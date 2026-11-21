@@ -51,7 +51,7 @@ Unauthenticated visitors (**Public**) can view all public pages: competition lis
 
 ### 2.2 Federation roles
 
-Assigned by an Administrator. Apply to all competitions and data. Holders must use a second sign-in factor (see [§4.14](#414-accounts--sign-in)).
+Assigned by an Administrator. Apply to all competitions and data. Holders of Administrator, Commission and Coordinator roles must use a second sign-in factor (see [§4.14](#414-accounts--sign-in)).
 
 | Role | Purpose |
 |---|---|
@@ -59,6 +59,7 @@ Assigned by an Administrator. Apply to all competitions and data. Holders must u
 | **Commission** | Create and oversee international (KV-level) competitions; add referees to the system; assign competition staff |
 | **Coordinator** | Manage the competition calendar; add referees to the system; read referee reports |
 | **Course Instructor** | Manage referee training courses and their participant lists |
+| **Content Editor** | Edit the global materials library (e.g. the Federation's communications staff), without other admin rights |
 
 ### 2.3 Competition roles
 
@@ -69,7 +70,7 @@ Assigned per competition (stored as the competition's **staff list**). A competi
 | **Competition Manager** | Runs the competition: recruits referees, manages registrations, edits competition details and info pages. One manager can be marked as **primary contact**. (Replaces the former separate Manager and Assistant roles, which had identical capabilities.) |
 | **Competition Responsible** | Local organiser: edits logistics and sees invited/confirmed referees and their contact details |
 | **JudoShiai Operator** | Uploads live and final results for the competition |
-| **Video Operator** | Manages the competition's video stream links and custom video page |
+| **Video Operator** | Manages the competition's video stream links and video page layout |
 
 Because the role is tied to a specific competition, the former rule "managers recruit referees for competitions in their region" is no longer needed — a manager acts on the competitions they are assigned to.
 
@@ -132,10 +133,11 @@ Legend: ✓ = allowed · **own** = records the user created, records about thems
 | Add referees to the system | | | | | ✓ | ✓ | ✓ | | | | | |
 | Referee reports (area, individual history, international list) | | | own history | | ✓ | ✓ | ✓ | | | | | |
 | Manage training courses and participants | | | | ✓ | | | ✓ | | | | | |
-| Edit competition info & documents | | | | | ✓ | ✓ | ✓ | ✓ | | | | |
-| Edit global materials library | | | | | | | ✓ | | | | | |
+| Edit competition info pages & files; copy from previous year | | | | | ✓ | ✓ | ✓ | ✓ | | | | |
+| Notify registered competitors of an info change | | | | | ✓ | ✓ | ✓ | ✓ | | | | |
+| Edit global materials library (also Content Editor) | | | | | | | ✓ | | | | | |
 | Upload results | | | | | | | ✓ | | | ✓ | | |
-| Manage video links / custom video page | | | | | | | ✓ | | | | ✓ | |
+| Manage video links / video page layout | | | | | | | ✓ | | | | ✓ | |
 | Manage results / video upload access (SFTP users, keys) | | | | | | | ✓ | | | | | |
 | Generate Samurai Cup standings | ? (Q8) | | | | ? (Q8) | | ✓ | | | | | |
 | View club members and club's previous competitors | | | | | | | ✓ | | | | | club |
@@ -172,6 +174,7 @@ Represents a judo competition event.
 - Name, city/venue, full address
 - Start date, end date
 - Registration deadline
+- Key facts: weigh-in times, entry fee, payment details, invitation PDF (shown on the overview)
 - Geographic area (Southwest / West / North / East / Southeast / South)
 - Number of tatami mats
 - Target number of referees needed
@@ -181,7 +184,7 @@ Represents a judo competition event.
 - Maximum competitor capacity
 - Current competitor count
 - Up to 4 video stream URLs (one per tatami)
-- Optional custom video HTML page toggle
+- Video page layout: grid of all tatami streams, or one large stream with a tatami selector
 - Extra competitor data field definitions — a configurable per-competition schema for event-specific fields (e.g. "Weight category note" or "Training camp")
 - Staff list — users holding competition roles for this competition (see [§2.3](#23-competition-roles)), with one manager optionally marked as primary contact
 - Reference to the previous year's edition of the same competition (for continuity)
@@ -231,7 +234,7 @@ A Person can be created by: SuomiSport sync, self sign-up, a guardian adding a c
 ### Account
 A way to sign in. An Account is linked to exactly one Person; a Person has at most one Account. A Person without an Account (e.g. a young child, or a foreign athlete) can still be registered by others.
 
-**Fields:** linked person, sign-in methods (verified email one-time code / magic link, passkeys, Google, Apple, Microsoft — no passwords), notification email, language preference, federation roles (zero or more of Administrator, Commission, Coordinator, Course Instructor — see [§2.2](#22-federation-roles)), second-factor status (required for federation roles), created by (self / guardian), blacklist flag (blocks sign-in), last sign-in.
+**Fields:** linked person, sign-in methods (verified email one-time code / magic link, passkeys, Google, Apple, Microsoft — no passwords), notification email, language preference, federation roles (zero or more of Administrator, Commission, Coordinator, Course Instructor, Content Editor — see [§2.2](#22-federation-roles)), second-factor status (required for federation roles), created by (self / guardian), blacklist flag (blocks sign-in), last sign-in.
 
 Competition roles are stored on the competition's staff list and Club Representative roles on the club, not on the account. Whether a person is a referee follows from their referee license level (see [§2.5](#25-profile-attributes-not-permissions)).
 
@@ -310,22 +313,24 @@ For field-level data types and constraints, see [Specifications §1: Database Sc
 
 ---
 
-### Documents & Info Pages (per Competition)
+### Info Pages & Files
+Content published for a competition (its **info section**) or for the Federation as a whole (the **global materials library**). Both use the same model.
 
-Each competition has a document space containing:
-- A **menu index** — a hierarchical list of menu items defining the navigation structure for that competition's info section
-- **HTML content pages** — rich-text pages editable via a WYSIWYG editor within the system; raw HTML editing is also supported
-- **Uploaded files** — PDFs, images, or other static files that menu items can link to
+**Page** — mandatory: scope (a competition, or global), address slug, Finnish title, status (Draft / Published / Unlisted). Optional: English title, Finnish content, English content, parent page (menus are at most two levels deep), menu order, category (global library only), last published at, last published by.
 
-There is also a **global document space** (not tied to any competition) for general Federation materials.
+**Page content** is an ordered list of **blocks** — no raw HTML. Available block types:
+- Text (basic formatting: bold, italic, lists, links), heading
+- Image (automatically resized), file attachment, button link
+- Table, timetable / schedule, venue (address + map), contact card, FAQ / expandable sections
+- Embed from an allow-listed provider only (e.g. YouTube, Google Maps)
 
-**Menu structure:** Each item is one of: a dropdown header (with child items), an HTML content page link, an external URL link, or a file download link. Items can be marked hidden — excluded from the public menu but still accessible by direct URL. Item titles are bilingual (Finnish and English).
+**File** — name, uploaded by, size, content type, versions. Replacing a file creates a new version and keeps its address unchanged. Files have a maximum upload size (see specifications).
 
-**Display:** The competition info tab renders as a navigation bar (dropdowns for nested items) with an inline frame below it. Clicking a menu item loads the corresponding page or file into the frame. The first available page loads automatically.
+**Menu** — the tree of published pages, plus optional external links and direct file links. Unlisted pages and files are reachable by direct link but not shown in the menu.
 
-**Access:** See the [permission matrix](#27-permission-matrix).
+**Standard page set:** a new competition starts with a standard set of draft pages: General info, Schedule, Weigh-in, Entry fee & payment, Travel & accommodation, Contacts.
 
-For storage format and menu structure details, see [Specifications §4: Competition Documents Storage Format](specifications.md#4-competition-documents-storage-format).
+For storage details, see [Specifications §4: Competition Documents Storage Format](specifications.md#4-competition-documents-storage-format).
 
 ---
 
@@ -442,7 +447,7 @@ A separate, regeneratable record of historical match results parsed from JudoShi
 **Requirements — video streaming (in scope):**
 - Each competition can have up to 4 video stream URLs (one per tatami), displayed as embedded players
 - The Video Operator of the competition manages the stream links
-- A custom HTML page can optionally replace the default video layout
+- The video page uses one of the fixed layouts: a grid of all tatami streams, or one large stream with a tatami selector. Organisers can add content blocks (§4.12) next to the streams. Custom HTML pages are not supported
 - A mobile-optimized view is available for use at the venue
 
 **Requirements — results view (in scope):**
@@ -557,21 +562,24 @@ For the exact file format, see [Specifications §2: JudoShiai File Formats](spec
 
 ---
 
-### 4.12 Competition Documents & Info
+### 4.12 Competition Info Pages & Files
 
-**Why:** Each competition has specific information (schedules, rules, accommodation, maps, entry fees) that must be published to participants and the public.
+**Why:** Each competition has specific information (schedules, rules, accommodation, maps, entry fees) that must be published to participants and the public — in a form that works on phones, can be linked to and found, and doesn't have to be rebuilt every year.
 
 **Requirements:**
-- Authorized users build a navigation menu for the competition's info tab, with items in Finnish and English
-- Menu items can be: a dropdown header (with child items), a link to an HTML content page, a link to an uploaded file, or a link to an external URL
-- Menu items can be hidden from public display (used to keep files accessible by direct URL without showing them in the nav)
-- HTML content pages are written and edited via a WYSIWYG editor within the system; raw HTML editing is also supported
-- Files (PDFs, images, other assets) can be uploaded and attached to menu items
-- Menu structure and item order are editable via drag-and-drop
-- The info tab renders the menu as a navigation bar; clicking an item loads the corresponding page into an inline frame
-- The first available page loads automatically when the info tab is opened
-- All content is publicly accessible (no login required to view)
-- Editing access: see the [permission matrix](#27-permission-matrix)
+- Authorized users (see the [permission matrix](#27-permission-matrix)) create and edit info pages from **blocks** (see [§3 Info Pages & Files](#info-pages--files)); raw HTML is not supported
+- Every page is a real page with its own address under the competition (e.g. `/kilpailut/<competition>/info/<page>`) — no inline frames. Pages are mobile-friendly, shareable, bookmarkable and indexable by search engines
+- The info section shows a menu of up to two levels; on phones it collapses into a compact menu. The first page opens by default
+- Pages have a status: **Draft** (only editors see it), **Published** (in the menu), **Unlisted** (reachable by link, not in the menu). Unlisted replaces the former "hidden" flag
+- Menu structure and order are editable via drag-and-drop
+- Files (PDFs, images, other assets) can be uploaded and used in blocks or linked from the menu; replacing a file keeps its address; images are resized automatically; uploads have a size limit
+- **Structured key facts** on the competition — weigh-in times, entry fee, payment details, invitation PDF — are entered as competition fields and shown on the competition overview, not only inside pages
+- **Standard page set:** a new competition starts with the standard draft pages listed in §3
+- **Copy from previous year:** with one action, editors copy the info pages and files of the previous year's edition of the competition (see the previous-edition reference on Competition), then update them
+- **Languages:** each page has a Finnish and an English version. If the English version is missing, English visitors see the Finnish version with a "not available in English" notice. Editors see which pages are missing a translation
+- **Notify registered competitors:** when publishing a change, the editor can choose to email everyone registered for the competition (for minors: their guardians or registering club representative), with a short change note and a link to the page
+- All published and unlisted content is publicly accessible (no login required)
+- Old addresses from the current system redirect to the new pages
 
 ---
 
@@ -580,9 +588,10 @@ For the exact file format, see [Specifications §2: JudoShiai File Formats](spec
 **Why:** The Federation publishes general judo resources (rulebooks, forms, guidelines) not tied to any specific competition.
 
 **Requirements:**
-- A global document space with the same menu-building, file-upload, and HTML-editing capabilities as competition documents
+- Uses the same pages, blocks, files, statuses and language rules as competition info pages (§4.12)
+- Pages and files can be assigned to **categories** (e.g. Rules, Forms, Referee materials) and the library is **searchable**
 - Accessible from the main navigation for all visitors
-- Editing access limited to administrators
+- Editing access: Administrators and **Content Editors** (see [§2.2](#22-federation-roles))
 
 ---
 
@@ -781,6 +790,7 @@ South West, West, North, East, South East, South.
 - Competitor records are never hard-deleted; a removal flag is used for soft deletes
 - Each individual has exactly one Person; duplicates are detected on creation and merged through admin review
 - Migration from the current system must match existing competitors, referees and users into Persons (using SuomiSport IDs where available), with a manual review queue for uncertain matches
+- Migration converts existing info pages to blocks where possible; content that cannot be converted becomes a single text block with unsafe code removed. Files are migrated as-is, and old page and file addresses redirect to the new ones
 - Competition records are retained indefinitely as historical records
 - The match history database can be fully regenerated from stored JudoShiai result files
 
@@ -806,7 +816,7 @@ Public
 ├── Competition list (past)
 └── Competition detail
     ├── Tab: Overview (name, dates, place, registration status, referee count)
-    ├── Tab: Info & Documents (configurable menu + downloadable files)
+    ├── Tab: Info (menu of info pages + files; key facts on Overview)
     ├── Tab: Competitor list (by category)
     ├── Tab: Registration (individual / kata / team forms)
     ├── Tab: Live results (JudoShiai data)
@@ -835,7 +845,7 @@ Authenticated — Manager / Admin
 │   ├── Edit competition details & categories
 │   ├── Manage referees (invite, track responses, mark attendance)
 │   ├── Manage competitor registrations (view, flag, analyze, close)
-│   ├── Upload documents & edit info menu
+│   ├── Edit info pages & files (standard set, copy from previous year, notify registrants)
 │   └── Manage SFTP users & download SSH keys
 ├── Referee management
 │   ├── Referee directory (filterable by area)
