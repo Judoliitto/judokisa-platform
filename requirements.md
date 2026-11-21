@@ -25,6 +25,8 @@
 
 These parts are kept as reference but must be redesigned before implementation. Ideas to evaluate when revisiting: HTTPS upload with per-competition tokens or a small uploader app instead of SFTP and SSH keys, live push updates to the results page, a Live → Provisional → Final results lifecycle, and versioned storage of uploaded files. Open: which upload methods JudoShiai supports.
 
+**Not included in the first implementation:** referee travel expenses, daily allowances and other compensation.
+
 **In scope:** video streaming (§4.7), the results views, and features that use results data (match history, StarttiCup eligibility, Samurai Cup). With no upload path in the first version, these use results data migrated from the current system.
 
 The permission matrix row for managing SFTP users and keys (§2.7) applies only once the upload path is brought back.
@@ -127,11 +129,13 @@ Legend: ✓ = allowed · **own** = records the user created, records about thems
 | Edit level, categories and registration settings | | | | | | | ✓ | ✓ | | | | |
 | Assign competition staff | | | | | ? (Q7) | ✓ | ✓ | | | | | |
 | Invite referees; record responses on a referee's behalf; record attendance | | | | | | | ✓ | ✓ | | | | |
-| View invited referees and their contact details | | | | | | | ✓ | ✓ | ✓ | | | |
-| Respond to own referee invitations | | | ✓ | | | | ✓ | | | | | |
-| Browse referee directory (filter by area, contact details) | | | | | ✓ | ✓ | ✓ | ✓ | | | | |
+| View invited / offered referees of the competition and their contact details | | | | | | | ✓ | ✓ | ✓ | | | |
+| Publish an open call; approve or decline offers | | | | | | | ✓ | ✓ | | | | |
+| Respond to own referee invitations; mark own availability; offer self for open calls | | | ✓ | | | | ✓ | | | | | |
+| Browse referee directory and suggestions (without contact details) | | | | | ✓ | ✓ | ✓ | ✓ | | | | |
+| View all referees' contact details | | | | | ✓ | ✓ | ✓ | | | | | |
 | Add referees to the system | | | | | ✓ | ✓ | ✓ | | | | | |
-| Referee reports (area, individual history, international list) | | | own history | | ✓ | ✓ | ✓ | | | | | |
+| Referee directory export, career pages and season statistics | | | own career page | | ✓ | ✓ | ✓ | | | | | |
 | Manage training courses and participants | | | | ✓ | | | ✓ | | | | | |
 | Edit competition info pages & files; copy from previous year | | | | | ✓ | ✓ | ✓ | ✓ | | | | |
 | Notify registered competitors of an info change | | | | | ✓ | ✓ | ✓ | ✓ | | | | |
@@ -177,7 +181,8 @@ Represents a judo competition event.
 - Key facts: weigh-in times, entry fee, payment details, invitation PDF (shown on the overview)
 - Geographic area (Southwest / West / North / East / Southeast / South)
 - Number of tatami mats
-- Target number of referees needed
+- Target number of referees needed, optionally broken down by minimum license level
+- Default reply deadline for referee invitations; open call for referees (on/off)
 - Match duration (minutes per bout)
 - Competition level — one of the codes in [§5 Competition Levels](#competition-levels)
 - Registration open/closed flag
@@ -263,13 +268,22 @@ For field-level data types and constraints, see [Specifications §1: Database Sc
 ---
 
 ### Referee Invitation
-Links a referee to a competition they have been asked to officiate. One invitation per referee per competition.
+Links a referee to a competition they have been asked to officiate, or have offered themselves for. One invitation per referee per competition.
 
-**Mandatory fields:** competition, referee (Person), status.
+**Mandatory fields:** competition, referee (Person), status, origin (invited by manager / offered via open call).
 
-**Optional fields:** invited by (user), invited at, responded at, response channel (direct link / on referee's behalf by manager or admin), attendance recorded at.
+**Optional fields:** invited by (account), invited at, reply deadline, responded at, response note, response channel (one-click link / signed in / on referee's behalf by manager or admin), reminders sent at, cancellation reason, attendance recorded at, attendance recorded by.
 
 Status values and allowed transitions are defined in [§5 Referee Invitation States](#referee-invitation-states). Used by [§4.2 Referee Recruitment](#42-referee-recruitment--management).
+
+---
+
+### Referee Availability
+A referee's own indication of when they can or cannot officiate.
+
+**Mandatory fields:** referee (Person), start date, end date, type (available / unavailable).
+
+**Optional fields:** note.
 
 ---
 
@@ -362,21 +376,53 @@ A separate, regeneratable record of historical match results parsed from JudoShi
 
 ### 4.2 Referee Recruitment & Management
 
-**Why:** For each competition, the right number of qualified referees must be recruited, confirmed, and tracked.
+**Why:** For each competition, the right number of qualified referees must be recruited, confirmed, and tracked — fairly across the referee pool, and with as little manual chasing as possible.
 
 **Requirements:**
-- A competition manager invites referees to a specific competition
-- Invited referees receive an email notification with a link to respond
-- Each referee can respond: Accept or Decline via a direct link (no login required for simple response)
-- Invitations can also be accepted/declined by the competition manager or an admin on a referee's behalf (for verbal confirmations)
-- Each invitation has a status that follows [§5 Referee Invitation States](#referee-invitation-states)
-- After the competition, the manager records who actually attended
-- The system shows a list of all invited referees with their current status and contact details
-- Referees can be browsed/filtered by geographic area for targeted regional recruitment
-- Reports available:
-  - **Report 1:** Referees by area with contact details and competition history
-  - **Report 2:** Individual referee career history (courses attended, competitions refereed)
-  - **Report 3:** International referee competition list
+
+*Staffing overview*
+- Each competition shows a **staffing view**: referees needed vs. invited, Maybe, Accepted and Declined, with any shortfall highlighted
+- The referee need can optionally be broken down by minimum license level (e.g. "at least 4 referees at A level") — see open question Q17
+
+*Finding and inviting referees*
+- When inviting, the manager sees a **ranked list of suggested referees**, based on: marked availability, area / distance to the venue, license level suitable for the competition level, no clash with another accepted competition on the same dates, and number of competitions refereed this season (to share the load fairly)
+- Only referees with an active license and active status are suggested; the manager can still search for and invite any referee
+- The manager can select several referees and **invite them in one action**
+- The manager can set a **reply deadline** for invitations
+
+*Availability and open calls*
+- Referees can mark dates or date ranges as **available or unavailable** for the coming season; managers see this when inviting
+- A competition can publish an **open call**: referees see it and can offer themselves ("I'm available"); the manager approves or declines each offer. An approved offer becomes an Accepted invitation
+
+*Responding*
+- Invitation emails contain one-click **Yes / Maybe / No** buttons that work without signing in (a single-purpose, expiring link — see §4.14), with an optional note
+- A referee can change their answer until the competition starts; withdrawing after accepting requires a reason and notifies the manager
+- The competition manager or an admin can record a response on a referee's behalf (e.g. after a phone call)
+- Referees who have not answered get an automatic reminder (default: 3 days after the invitation); the manager is notified when the reply deadline passes with no answer
+- Each invitation follows [§5 Referee Invitation States](#referee-invitation-states)
+
+*After accepting*
+- Accepted referees receive a **calendar invitation** (.ics) that is updated automatically if the competition's date or venue changes
+- Automatic reminders are sent 7 days and 1 day before the competition
+- The manager can send a message to all accepted referees (e.g. meeting time, schedule, accommodation)
+
+*Attendance*
+- After the competition, the manager sees the list of Accepted referees pre-marked as Attended and only changes no-shows; attendance feeds each referee's career history
+
+*Notifications*
+- Email is the primary channel; web push notifications are available for referees who install the site on their phone. No SMS
+
+*Directory and reports*
+- A filterable **referee directory** (area, license level, international status, activity this season) with Excel export
+- A **career page** per referee: competitions refereed, courses attended and license history; the referee can view and export their own
+- **Season statistics**: number of competitions per referee, to support fair distribution
+- The former fixed reports (by area, individual history, international list) are covered by the directory filters and career pages
+
+*Contact details*
+- Coordinators, Commission and Administrators see all referees' contact details
+- Competition managers and responsibles see contact details only for referees invited to, or offering themselves for, their own competition; other referees are invited through the system without exposing their details
+
+*Not included:* travel expenses, daily allowances and other referee compensation (see [Scope](#scope-of-the-first-implementation)).
 
 ---
 
@@ -696,11 +742,13 @@ For the exact file format, see [Specifications §2: JudoShiai File Formats](spec
 
 ### Referee Invitation States
 ```
-Asked → Declined (declined by referee)
-Asked → Promising (indicated willingness)
-Asked → Agreed (confirmed, e.g. verbally via manager)
-Agreed → Present (attended, recorded after event)
+Invited  → Maybe | Accepted | Declined     (referee may change between these until the competition starts)
+Offered  → Accepted | Declined             (open-call offer, decided by the manager)
+Accepted → Cancelled                       (referee withdraws; reason required; manager notified)
+After the competition: Accepted → Attended | No-show
 ```
+- *Maybe* replaces the former "Promising"; *Invited* replaces "Asked"; *Attended* replaces "Present"
+- Responses can be recorded by the referee (link or signed in) or by the competition manager / an admin on their behalf; the audit log records who
 
 ### License Validation
 - A competitor's license is valid if SuomiSport has an active (non-expired) license record for them
@@ -830,8 +878,9 @@ Authenticated — Everyone
 └── My data (download / request deletion)
 
 Authenticated — Referee
-├── Pending invitations (accept / decline)
-├── Competition and course history
+├── Invitations (Yes / Maybe / No) and open calls
+├── My availability
+├── My career page (competitions, courses, license history; export)
 └── Course list
 
 Authenticated — Club Representative
@@ -848,8 +897,8 @@ Authenticated — Manager / Admin
 │   ├── Edit info pages & files (standard set, copy from previous year, notify registrants)
 │   └── Manage SFTP users & download SSH keys
 ├── Referee management
-│   ├── Referee directory (filterable by area)
-│   ├── Reports (area report, individual history, international list)
+│   ├── Referee directory (filters, export) & season statistics
+│   ├── Career pages
 │   └── Course management (create, edit, participant list)
 ├── User management (admin only)
 │   ├── User list & search
