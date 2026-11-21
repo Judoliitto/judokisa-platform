@@ -1,0 +1,16 @@
+# Judokisa — Open Questions for Domain Experts
+
+Items that need confirmation from Judoliitto / domain experts before the requirements are final. When a question is answered, record the answer and update `requirements.md`.
+
+| # | Topic | Question | Where in requirements | Status | Answer |
+|---|---|---|---|---|---|
+| Q1 | Competition levels | What does **NSM** stand for (e.g. *Nuorten SM* = youth championships)? | §3 Competition, §5 Competition Levels | Open | |
+| Q2 | Competition levels | What does **FJO** stand for and which events use it? | §3 Competition, §5 Competition Levels | Open | |
+| Q3 | Samurai Cup | Is a competition counted in Samurai Cup only when its level is **SC**, or can e.g. an SM event also count? | §4.10, §5 | Open | |
+| Q4 | Categories | **N21** (U21 women) has min age 15 while **M21** (U21 men) has 18. Is this intentional or a data error? | §3 Competition Categories | Open | |
+| Q5 | Referee invitations | Which status changes are allowed beyond those listed? E.g. can *Promising* become *Agreed* or *Declined*, can *Agreed* become *Declined* (cancellation), and how is a no-show recorded? | §5 Referee Invitation States | Open | |
+| Q6 | Roles | Who can create non-KV competitions — Coordinators ("manage calendar entries"), or Administrators only? | §2.5 | Open | |
+| Q7 | Roles | Who can assign competition staff (managers, operators) — Commission and Admin only, or also Coordinators? | §2.5 | Open | |
+| Q8 | Samurai Cup | Who can generate Samurai Cup standings, and should the standings be public? | §2.5, §4.10 | Open | |
+| Q9 | Audit log | How long must audit log entries be retained? | §2.6 | Open | |
+| Q10 | Roles | Should Course Instructors manage all courses, or only the courses they are listed as instructors for? | §2.2 | Open | |

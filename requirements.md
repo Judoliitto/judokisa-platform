@@ -1,6 +1,8 @@
 # Judokisa — Product Requirements Document
 
 > **Purpose:** This document captures the *what* and *why* of the Judokisa system — complete enough for Claude to design and build a new implementation from scratch. Implementation details from the original codebase have been intentionally omitted.
+>
+> **Related documents:** [specifications.md](specifications.md) (*to be re-created*) · [appendix-clubs.md](appendix-clubs.md) (*to be added*) · [open-questions.md](open-questions.md) (items to confirm with domain experts)
 
 ---
 
@@ -16,22 +18,92 @@
 
 ## 2. User Roles & Permissions
 
-The system has distinct roles with specific capabilities. A user may hold multiple roles simultaneously.
+Access is based on three things: **federation roles** (apply across the whole system), **competition roles** (apply to one competition only), and **profile attributes** (facts about a person, not permissions). A user may hold several roles at the same time, and different competition roles in different competitions.
 
-| Role | Key Capabilities |
+### 2.1 Signed-in user (baseline)
+
+Every signed-in user, without any extra role, can:
+- Edit their own profile
+- Register competitors, kata pairs and teams for competitions with open registration
+- View, edit and remove the registrations they made themselves
+
+Unauthenticated visitors (**Public**) can view all public pages: competition listings, competition overview, info & documents, competitor lists, live results, video streams, press results and the global materials library.
+
+### 2.2 Federation roles
+
+Assigned by an Administrator. Apply to all competitions and data.
+
+| Role | Purpose |
 |---|---|
-| **Administrator** | Full access to everything: create/edit/delete competitions, manage all users, system configuration |
-| **Commission** | Create international (KV-level) competitions, add referees, assign roles |
-| **Coordinator** | Read reports, manage calendar entries, add referees to the system |
-| **Competition Manager** | Recruit referees for competitions in their region, access active referee contact lists |
-| **Competition Assistant** | Same capabilities as Competition Manager |
-| **Competition Responsible** | See invited/confirmed referees and their contacts, edit competition logistics |
-| **Course Instructor** | Manage referee training courses and participant lists |
-| **Referee** | View own profile, register for competitions, accept/decline referee invitations |
-| **JudoShiai Operator** | Upload live match results via SFTP |
-| **Video Operator** | Manage video streaming links for a competition |
-| **Registrant** (public) | Register competitors for competitions, update their own personal profile information |
-| **Public** (unauthenticated) | View competitions, watch live results, register competitors |
+| **Administrator** | Full access to everything, including user management, role assignment, GDPR operations, clubs, SuomiSport sync and system configuration |
+| **Commission** | Create and oversee international (KV-level) competitions; add referees to the system; assign competition staff |
+| **Coordinator** | Manage the competition calendar; add referees to the system; read referee reports |
+| **Course Instructor** | Manage referee training courses and their participant lists |
+
+### 2.3 Competition roles
+
+Assigned per competition (stored as the competition's **staff list**). A competition role gives rights **only for that competition**.
+
+| Role | Purpose |
+|---|---|
+| **Competition Manager** | Runs the competition: recruits referees, manages registrations, edits competition details and info pages. One manager can be marked as **primary contact**. (Replaces the former separate Manager and Assistant roles, which had identical capabilities.) |
+| **Competition Responsible** | Local organiser: edits logistics and sees invited/confirmed referees and their contact details |
+| **JudoShiai Operator** | Uploads live and final results for the competition |
+| **Video Operator** | Manages the competition's video stream links and custom video page |
+
+Because the role is tied to a specific competition, the former rule "managers recruit referees for competitions in their region" is no longer needed — a manager acts on the competitions they are assigned to.
+
+### 2.4 Profile attributes (not permissions)
+
+- **Referee** — a user is a referee when they hold a referee license level (D / C / B / A / INT B / INT A), synced from SuomiSport or set by an Administrator. Referees can see and respond to their own invitations and see their own competition and course history. Active/inactive status is kept on the profile.
+- **Registrant** — no longer a separate role. Anyone signed in can register competitors (see §2.1); "registrant" is simply the user recorded as having made a registration.
+
+### 2.5 Permission matrix
+
+Legend: ✓ = allowed · **own** = only records the user created or that concern them · **?** = to be confirmed (see [open questions](open-questions.md)). Competition-role columns apply only to competitions where the user holds that role.
+
+| Action | Public | Signed-in | Referee | Course Instr. | Coordinator | Commission | Admin | Comp. Manager | Comp. Responsible | JudoShiai Op. | Video Op. |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| View public competition pages, results, video, documents | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Edit own profile | | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Register competitors / kata pairs / teams (registration open) | | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Edit / remove registrations | | own | own | own | own | own | ✓ | ✓ | own | own | own |
+| View all registrations incl. contact details and validation flags | | | | | | | ✓ | ✓ | ✓ | | |
+| Run Analyze; close / reopen registration | | | | | | | ✓ | ✓ | | | |
+| Create competition (non-KV) | | | | | ? (Q6) | | ✓ | | | | |
+| Create KV competition | | | | | | ✓ | ✓ | | | | |
+| Edit competition logistics (venue, tatami, duration, referee target) | | | | | | | ✓ | ✓ | ✓ | | |
+| Edit level, categories and registration settings | | | | | | | ✓ | ✓ | | | |
+| Assign competition staff | | | | | ? (Q7) | ✓ | ✓ | | | | |
+| Invite referees; record responses on a referee's behalf; record attendance | | | | | | | ✓ | ✓ | | | |
+| View invited referees and their contact details | | | | | | | ✓ | ✓ | ✓ | | |
+| Respond to own referee invitations | | | ✓ | | | | ✓ | | | | |
+| Browse referee directory (filter by area, contact details) | | | | | ✓ | ✓ | ✓ | ✓ | | | |
+| Add referees to the system | | | | | ✓ | ✓ | ✓ | | | | |
+| Referee reports (area, individual history, international list) | | | own history | | ✓ | ✓ | ✓ | | | | |
+| Manage training courses and participants | | | | ✓ | | | ✓ | | | | |
+| Edit competition info & documents | | | | | ✓ | ✓ | ✓ | ✓ | | | |
+| Edit global materials library | | | | | | | ✓ | | | | |
+| Upload results | | | | | | | ✓ | | | ✓ | |
+| Manage video links / custom video page | | | | | | | ✓ | | | | ✓ |
+| Manage results / video upload access (SFTP users, keys) | | | | | | | ✓ | | | | |
+| Generate Samurai Cup standings | ? (Q8) | | | | ? (Q8) | | ✓ | | | | |
+| Manage users, assign federation roles, GDPR deletion, blacklist | | | | | | | ✓ | | | | |
+| Manage clubs | | | | | | | ✓ | | | | |
+| Trigger SuomiSport sync | | | | | | | ✓ | | | | |
+| View audit log | | | | | | | ✓ | | | | |
+
+### 2.6 Audit log
+
+The system records an audit entry (who, what, when, before/after values) for:
+- Federation role and competition staff assignments and removals
+- Creation, edits and removals of registrations (competitors, kata pairs, teams)
+- Referee invitation status changes, including who made the change (referee via link, or manager/admin on their behalf)
+- Registration opened/closed, Analyze runs
+- GDPR operations (sync opt-out, data deletion) and blacklist changes
+- Changes to results/video upload access
+
+Audit entries are read-only and visible to Administrators. Retention period: see [open questions](open-questions.md) (Q9).
 
 ---
 
@@ -48,22 +120,21 @@ Represents a judo competition event.
 - Number of tatami mats
 - Target number of referees needed
 - Match duration (minutes per bout)
-- Competition level: SM (Finnish Senior), NSM (Finnish Non-Senior), SC (Swedish), FJO (Finnish Youth), KV (International), Muu (Other), StarttiCup (Beginners), Kata, Team
+- Competition level — one of the codes in [§5 Competition Levels](#competition-levels)
 - Registration open/closed flag
 - Maximum competitor capacity
 - Current competitor count
 - Up to 4 video stream URLs (one per tatami)
 - Optional custom video HTML page toggle
-- Custom per-competition extra competitor data fields (configurable — e.g. "Weight category note" or "Training camp")
-- Reference to responsible person, competition manager, assistant, JudoShiai operator, video operator
+- Extra competitor data field definitions — a configurable per-competition schema for event-specific fields (e.g. "Weight category note" or "Training camp")
+- Staff list — users holding competition roles for this competition (see [§2.3](#23-competition-roles)), with one manager optionally marked as primary contact
+- Reference to the previous year's edition of the same competition (for continuity)
+- Categories (see below)
+
+For the full field list and data types, see [Specifications §1: Database Schema](specifications.md#1-database-schema).
 
 **Competition Categories:**
-Each competition has configurable categories for men/boys and women/girls. Each category has:
-- Short code (e.g. `M`, `N`, `P18`, `T15`)
-- English name and Finnish name
-- Minimum age and maximum age (0 = no limit)
-- Gender eligibility: `men` / `women` / `both`
-- List of weight classes
+Each competition has its own configurable set of categories. The structure of a category and the rules that apply to it are defined in [§5 Category Definition Rules](#category-definition-rules).
 
 The default category set and their standard weight classes are:
 
@@ -82,32 +153,20 @@ The default category set and their standard weight classes are:
 | T13 | U13 girls | U13 tytöt | 11 | 13 | Women | -28, -32, -36, -40, -44, -48, -52, +52 |
 | T11 | U11 girls | U11 tytöt | 9 | 11 | Women | -25, -28, -32, -36, -40, -44, -48, -52, +52 |
 
-Weight class notation: `-66` = under 66 kg (up to and including), `+100` = over 100 kg. Categories and weight classes are fully configurable per competition — the table above represents the standard defaults.
+Categories and weight classes are fully configurable per competition — the table above represents the standard defaults.
 
 ---
 
 ### User / Referee Profile
-Represents a registered system user — primarily referees and administrators.
+Represents a registered system user — referees, federation staff, competition staff and anyone who registers competitors.
 
 **Mandatory fields:** email (login identifier and notification address), first name, last name. Password is mandatory for email-based accounts; may be absent for social-auth-only accounts.
 
 **Optional profile fields:** phone number, date of birth, postal address, club affiliation (free text — referees may belong to clubs not in the club table), geographic area (one of six Finnish regions), judo grade (6th kyu through 10th dan), referee license level (D / C / B / A / INT B / INT A), SuomiSport IDs (internal and public), active/inactive flag, profile photo, GDPR no-sync flag (blocks SuomiSport sync), blacklist flag (blocks system access), default competition category code (pre-fills registration forms), default weight class in kg (pre-fills registration forms).
 
-**Role flags** (all boolean, all default false): referee, administrator, commission, coordinator, competition manager, competition assistant, competition responsible, course instructor, JudoShiai operator, video operator.
+**Federation roles:** zero or more of Administrator, Commission, Coordinator, Course Instructor (see [§2.2](#22-federation-roles)). Competition roles are stored on the competition's staff list, not on the user. Whether a user is a referee follows from their referee license level (see [§2.4](#24-profile-attributes-not-permissions)).
 
 For field-level data types and constraints, see [Specifications §1: Database Schema](specifications.md#1-database-schema).
-
----
-
-### Competition (Contest) — additional detail
-
-The competition record also tracks per-competition staff assignments (responsible person, manager, assistant, JudoShiai operator, video operator), extra competitor data field definitions (configurable JSON schema for fields specific to that event), video stream URLs per tatami (up to 4), and a reference to a prior year's competition for continuity.
-
-Referee invitations are tracked per competition with a status that progresses through: Asked → Declining / Promising / Agreed → Present.
-
-Competition categories are defined per competition and include: short code, English and Finnish names, minimum age, maximum age, gender eligibility, and an ordered list of weight classes.
-
-For the full field list and data types, see [Specifications §1: Database Schema](specifications.md#1-database-schema).
 
 ---
 
@@ -118,6 +177,39 @@ For the full field list and data types, see [Specifications §1: Database Schema
 **Optional fields:** country (IOC code, default Finland), club, gender, judo grade, registrant (who registered them), license validity flag (null = not yet checked), age eligibility flag (null = not yet checked), soft-delete flag, extra field values for competition-specific data.
 
 For field-level data types and constraints, see [Specifications §1: Database Schema](specifications.md#1-database-schema).
+
+---
+
+### Referee Invitation
+Links a referee to a competition they have been asked to officiate. One invitation per referee per competition.
+
+**Mandatory fields:** competition, referee (user), status.
+
+**Optional fields:** invited by (user), invited at, responded at, response channel (direct link / on referee's behalf by manager or admin), attendance recorded at.
+
+Status values and allowed transitions are defined in [§5 Referee Invitation States](#referee-invitation-states). Used by [§4.2 Referee Recruitment](#42-referee-recruitment--management).
+
+---
+
+### Kata Pair
+A registration entry for a kata (forms) competition, consisting of two athletes performing together.
+
+**Mandatory fields:** competition, category, person 1 (name, club), person 2 (name, club).
+
+**Optional fields:** grade, registrant (who registered the pair), soft-delete flag.
+
+Used by [§4.5 Kata Registration](#45-kata-registration).
+
+---
+
+### Team
+A registration entry for a team event, registered as a group for a specific category.
+
+**Mandatory fields:** competition, category, team name, club.
+
+**Optional fields:** registrant (who registered the team), soft-delete flag.
+
+Used by [§4.6 Team Event Registration](#46-team-event-registration).
 
 ---
 
@@ -152,7 +244,7 @@ There is also a **global document space** (not tied to any competition) for gene
 
 **Display:** The competition info tab renders as a navigation bar (dropdowns for nested items) with an inline frame below it. Clicking a menu item loads the corresponding page or file into the frame. The first available page loads automatically.
 
-**Access:** Editing requires one of: competition manager, competition assistant, coordinator, commission, or administrator role. The global document space requires administrator role.
+**Access:** See the [permission matrix](#25-permission-matrix).
 
 For storage format and menu structure details, see [Specifications §4: Competition Documents Storage Format](specifications.md#4-competition-documents-storage-format).
 
@@ -174,7 +266,7 @@ A separate, regeneratable record of historical match results parsed from JudoShi
 **Why:** The Federation needs to publish upcoming competitions and manage them from creation to post-event archival.
 
 **Requirements:**
-- Authorized roles can create competitions with all attributes
+- Authorized roles (see [permission matrix](#25-permission-matrix)) can create competitions with all attributes
 - Competitions appear in a public listing of upcoming events; past events are separately browsable
 - The default view shows a limited number of upcoming competitions; a toggle expands to the full list
 - Each competition has multiple public tab-views: overview, info/documents, competitor list, registration, live results, video streams
@@ -192,8 +284,8 @@ A separate, regeneratable record of historical match results parsed from JudoShi
 - A competition manager invites referees to a specific competition
 - Invited referees receive an email notification with a link to respond
 - Each referee can respond: Accept or Decline via a direct link (no login required for simple response)
-- Invitations can also be accepted/declined by admins on a referee's behalf (for verbal confirmations)
-- Referee status per competition progresses through: Asked → Refusing / Promising / Agreed → Present
+- Invitations can also be accepted/declined by the competition manager or an admin on a referee's behalf (for verbal confirmations)
+- Each invitation has a status that follows [§5 Referee Invitation States](#referee-invitation-states)
 - After the competition, the manager records who actually attended
 - The system shows a list of all invited referees with their current status and contact details
 - Referees can be browsed/filtered by geographic area for targeted regional recruitment
@@ -209,7 +301,7 @@ A separate, regeneratable record of historical match results parsed from JudoShi
 **Why:** Competitors must be registered for specific weight categories with validated licenses and age eligibility.
 
 **Requirements:**
-- Anyone can register competitors for a competition during the open registration window
+- Any signed-in user can register competitors for a competition during the open registration window
 - Registration requires: name, year of birth, gender, club, country, weight category, grade, contact info
 - The system validates:
   - Competitor's judo license (checked against SuomiSport data)
@@ -217,10 +309,10 @@ A separate, regeneratable record of historical match results parsed from JudoShi
 - Validation results are shown as flags — registration is allowed even with issues but issues are visible to organizers
 - Available categories are filtered by competition config and competitor's gender
 - A registrant can register multiple competitors from the same club in one session
-- Registered competitors can be edited or soft-deleted by the registrant or admin
-- Admin can view the full competitor list with all validation flags
+- Registered competitors can be edited or soft-deleted by the registrant, the competition manager or an admin
+- Competition staff and admins can view the full competitor list with all validation flags
 - **Analyze function:** Scans all registrations for a competition and flags potential problems: reversed first/last names, birth year mismatches vs. SuomiSport, duplicate entries, license issues
-- Registration can be manually closed by admins at any time (regardless of deadline)
+- Registration can be manually closed (and reopened) by the competition manager or an admin at any time, regardless of deadline
 - **StarttiCup (Beginners) restriction:** Competitors can only enter beginner-level competitions if they have not exceeded a win threshold in regular competitions (prevents experienced competitors from entering beginner events). See details in the following sections.
 
 ---
@@ -242,8 +334,7 @@ A separate, regeneratable record of historical match results parsed from JudoShi
 **Why:** Kata (forms) competitions use pairs of athletes, not individuals.
 
 **Requirements:**
-- Kata competitions accept pair registrations (two athletes per entry)
-- Each pair entry has: Person 1 (name, club), Person 2 (name, club), category, grade
+- Kata competitions accept pair registrations (two athletes per entry) — see [Kata Pair](#kata-pair) for the fields
 - Pairs can be edited after initial registration
 
 ---
@@ -255,7 +346,7 @@ A separate, regeneratable record of historical match results parsed from JudoShi
 **Requirements:**
 - Teams are registered as a group for a specific category
 - Team registration is separate from individual competitor registration
-- Teams have a team name and club affiliation
+- Each team has a team name and club affiliation — see [Team](#team) for the fields
 
 ---
 
@@ -289,7 +380,7 @@ For SFTP username conventions, SSH key type, and provisioning details, see [Spec
 
 ### 4.9 SuomiSport Integration
 
-**Why:** The national judo federation database (SuomiSport) is the authoritative source for referee licenses, club names, and competitor certifications.
+**Why:** SuomiSport is the national sports service platform used by Finnish sports federations, including Judoliitto, for licenses, memberships and training records. It is the authoritative source for referee licenses, club names, and competitor certifications.
 
 **Requirements:**
 - The system syncs referee personal and license data from SuomiSport: name, club, license dates, grade, contact info, guardian contact for minors
@@ -380,7 +471,7 @@ For the exact file format, see [Specifications §2: JudoShiai File Formats](spec
 - The info tab renders the menu as a navigation bar; clicking an item loads the corresponding page into an inline frame
 - The first available page loads automatically when the info tab is opened
 - All content is publicly accessible (no login required to view)
-- Editing access is limited to: competition manager, competition assistant, coordinator, commission, administrator
+- Editing access: see the [permission matrix](#25-permission-matrix)
 
 ---
 
@@ -405,8 +496,8 @@ For the exact file format, see [Specifications §2: JudoShiai File Formats](spec
 - Password reset by email
 - Users can edit their own profile: contact details, photo, area, grade
 - Admins can create, edit, deactivate, and view any user account
-- Admins assign roles to users
-- Registrants (club representatives who register competitors but are not referees) can be added by admins
+- Admins assign federation roles; competition staff are assigned per competition (see [§2](#2-user-roles--permissions))
+- Any signed-in user can register competitors — no separate registrant role is needed
 - GDPR compliance: users can be flagged to block SuomiSport sync; full user data deletion is supported
 - A user blacklist prevents specific individuals from using the system
 
@@ -429,10 +520,10 @@ For the exact file format, see [Specifications §2: JudoShiai File Formats](spec
 ### Competition Levels
 | Code | Meaning |
 |---|---|
-| SM | Finnish Senior Masters (main national championships) |
-| NSM | Finnish Non-Senior Masters |
-| SC | Swedish Competition (Nordic cross-border) |
-| FJO | Finnish Youth Organization events |
+| SM | Suomen mestaruus — Finnish Championships (main national championships) |
+| NSM | *To be confirmed* — see [open questions](open-questions.md) |
+| SC | Samurai Cup — competition counted in the Samurai Cup points series (§4.10) |
+| FJO | *To be confirmed* — see [open questions](open-questions.md) |
 | KV | International competition (requires Commission role to create) |
 | StarttiCup | Beginner-level competition series |
 | Kata | Forms/kata competition |
@@ -441,14 +532,14 @@ For the exact file format, see [Specifications §2: JudoShiai File Formats](spec
 
 ### Category Definition Rules
 - Categories are defined per competition
-- Each category specifies: code, English name, Finnish name, minimum age, maximum age (0 = no max), gender, weight classes
+- Each category specifies: short code (e.g. `M`, `N`, `P18`, `T15`), English name, Finnish name, minimum age, maximum age (0 = no limit), gender eligibility, and an ordered list of weight classes
 - Age eligibility uses year of birth vs. competition year (not exact birthdate)
-- Weight class notation: `-66` = under 66 kg, `+100` = over 100 kg
+- Weight class notation: `-66` = under 66 kg (up to and including), `+100` = over 100 kg
 - Category gender eligibility: `men` / `women` / `both`
 
 ### Referee Invitation States
 ```
-Asked → Refusing (declined by referee)
+Asked → Declined (declined by referee)
 Asked → Promising (indicated willingness)
 Asked → Agreed (confirmed, e.g. verbally via manager)
 Agreed → Present (attended, recorded after event)
@@ -466,7 +557,7 @@ Agreed → Present (attended, recorded after event)
 - Win count is derived from the match history database
 - The flag does not hard-block registration; it is surfaced as a warning visible to organizers during the analyze step
 
-For the exact query logic and beginner-event name patterns used, see [Specifications §8: StarttiCup Eligibility Logic](specifications.md#8-startticum-eligibility-logic).
+For the exact query logic and beginner-event name patterns used, see [Specifications §8: StarttiCup Eligibility Logic](specifications.md#8-startticup-eligibility-logic).
 
 ### SFTP Access Security
 - SFTP users have no shell access; they are confined to their competition directory only
@@ -481,7 +572,7 @@ South West, West, North, East, South East, South.
 
 ## 6. External Integrations
 
-### SuomiSport (Finnish Sports Federation Database)
+### SuomiSport (national sports service platform)
 - **What:** OAuth2-authenticated REST API
 - **Why:** Authoritative source for referee licenses, competitor certifications, and club master data
 - **Data consumed:** Referee personal data, license periods, judo grade, training course completions, club info, guardian contacts for minors
@@ -509,7 +600,8 @@ South West, West, North, East, South East, South.
 ### Access Control
 - All sensitive pages enforce role checks; unauthorized access returns a clear message
 - Public pages (competition list, competitor list, live results) require no login
-- Registration may be open to anonymous users or require login depending on context
+- Registering competitors requires signing in
+- Permissions follow the [permission matrix](#25-permission-matrix); security-relevant changes are written to the [audit log](#26-audit-log)
 
 ### Data Integrity
 - Competitor records are never hard-deleted; a removal flag is used for soft deletes
