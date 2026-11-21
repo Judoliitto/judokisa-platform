@@ -14,6 +14,21 @@
 
 **Primary language:** Finnish UI with English support for international events.
 
+### Scope of the first implementation
+
+**Out of scope (parked — legacy implementation, to be revisited):** the **results file upload** path — uploading JudoShiai files via SFTP, SFTP user provisioning and SSH key management.
+- [§4.7](#47-live-results--video-streaming) — the SFTP upload requirement only
+- [§4.8 SFTP User Management](#48-sftp-user-management) — entirely
+- [§4.11 Competition Results for Press](#411-competition-results-for-press) — entirely
+- [§5 SFTP Access Security](#sftp-access-security)
+- [§6 JudoShiai](#judoshiai-competition-management-software) — the upload integration only
+
+These parts are kept as reference but must be redesigned before implementation. Ideas to evaluate when revisiting: HTTPS upload with per-competition tokens or a small uploader app instead of SFTP and SSH keys, live push updates to the results page, a Live → Provisional → Final results lifecycle, and versioned storage of uploaded files. Open: which upload methods JudoShiai supports.
+
+**In scope:** video streaming (§4.7), the results views, and features that use results data (match history, StarttiCup eligibility, Samurai Cup). With no upload path in the first version, these use results data migrated from the current system.
+
+The permission matrix row for managing SFTP users and keys (§2.7) applies only once the upload path is brought back.
+
 ---
 
 ## 2. User Roles & Permissions
@@ -371,11 +386,12 @@ A separate, regeneratable record of historical match results parsed from JudoShi
 - The system validates:
   - Competitor's judo license (checked against SuomiSport data)
   - Age eligibility for the chosen category
-- Validation results are shown as flags — registration is allowed even with issues but issues are visible to organizers
+- Validation issues never block registration: the registrant sees a warning when submitting, and the issues are shown as flags to organizers
 - Available categories are filtered by competition config and competitor's gender
 - **Category proposal:** when a competitor is selected, the form pre-selects a default category based on their birth date (birth year vs. competition year, per [Category Definition Rules](#category-definition-rules)) and gender. The registrant can change it
   - If the person's saved default category is eligible, it is proposed first
   - Otherwise, if several categories are eligible (e.g. U18 and U21), the youngest eligible category is proposed; the registrant can choose any other category the competitor is eligible for
+  - Categories the competitor is **not** eligible for (age or gender) can still be chosen, but the registrant sees a clear warning explaining why before submitting, and the registration is flagged as an eligibility issue for organisers
   - The person's saved default weight class, if set, pre-fills the weight class
 - A guardian can register several children, and a Club Representative several club members, in one session
 - Registered competitors can be edited or soft-deleted by the registrant, the competitor themselves or anyone acting for them, the competition manager or an admin
@@ -421,18 +437,28 @@ A separate, regeneratable record of historical match results parsed from JudoShi
 
 ### 4.7 Live Results & Video Streaming
 
-**Why:** Spectators and remote followers want to follow competition results in real time.
+**Why:** Spectators and remote followers want to follow competition results and watch matches in real time.
 
-**Requirements:**
-- Each competition has a results view that displays data uploaded by the JudoShiai operator
-- Results are uploaded via SFTP; the system reads and renders them automatically
+**Requirements — video streaming (in scope):**
 - Each competition can have up to 4 video stream URLs (one per tatami), displayed as embedded players
+- The Video Operator of the competition manages the stream links
 - A custom HTML page can optionally replace the default video layout
 - A mobile-optimized view is available for use at the venue
+
+**Requirements — results view (in scope):**
+- Each competition has a results view that displays JudoShiai results data for the competition
+
+**Requirements — results upload (out of scope, legacy):**
+
+> **⚠️ Out of scope for the first implementation — legacy implementation, to be revisited.** The content below describes how the current system works and is kept for reference. It must be redesigned before it is built; see [Scope](#scope-of-the-first-implementation).
+
+- Results are uploaded by the JudoShiai operator via SFTP; the system reads and renders them automatically
 
 ---
 
 ### 4.8 SFTP User Management
+
+> **⚠️ Out of scope for the first implementation — legacy implementation, to be revisited.** The content below describes how the current system works and is kept for reference. It must be redesigned before it is built; see [Scope](#scope-of-the-first-implementation).
 
 **Why:** JudoShiai operators need secure file-upload access to exactly one competition's directory — no more.
 
@@ -485,6 +511,8 @@ For SFTP username conventions, SSH key type, and provisioning details, see [Spec
 ---
 
 ### 4.11 Competition Results for Press
+
+> **⚠️ Out of scope for the first implementation — legacy implementation, to be revisited.** The content below describes how the current system works and is kept for reference. It must be redesigned before it is built; see [Scope](#scope-of-the-first-implementation).
 
 **Why:** Journalists and press contacts need a clean, copy-paste-ready result list in a standardised format that can be dropped directly into a press release or news article without further editing.
 
@@ -578,7 +606,7 @@ For the exact file format, see [Specifications §2: JudoShiai File Formats](spec
 - Users can download their own data (and the data of persons they are guardians of) in a machine-readable format
 - Users can request deletion. Deletion removes contact and profile data; competition results are retained as sporting history — whether with name or anonymised is to be confirmed (Q13)
 - Users can opt out of SuomiSport sync (GDPR no-sync flag)
-- Competitor contact details (phone, email) on registrations are removed automatically after a retention period following the competition (proposed 12 months — Q12)
+- Competitor contact details (phone, email) on registrations are removed automatically after a retention period following the competition (3 months after the competition ends)
 - The system records consents and authorisations: who gave them, when, for whom, and to what
 - Public pages show a competitor's full name, club and category — also for minors, as today — but never date of birth or contact details
 
@@ -702,6 +730,9 @@ For the exact query logic and beginner-event name patterns used, see [Specificat
 - For persons with the GDPR no-sync flag, or not present in SuomiSport, all fields are Judokisa-owned
 
 ### SFTP Access Security
+
+> **⚠️ Out of scope for the first implementation — legacy implementation, to be revisited.** The content below describes how the current system works and is kept for reference. It must be redesigned before it is built; see [Scope](#scope-of-the-first-implementation).
+
 - SFTP users have no shell access; they are confined to their competition directory only
 - Only SSH key authentication is allowed — password authentication is disabled
 - Private keys are generated once per competition and downloadable only by admins
@@ -725,7 +756,7 @@ South West, West, North, East, South East, South.
 - **What:** Desktop software used by referees during competitions to manage brackets and record match results
 - **Why:** Live and final results come from JudoShiai — they are not entered manually into Judokisa
 - **Data consumed:** Competitor list (JSON), match results (JSON), final standings (JSON)
-- **Integration:** JudoShiai operator uploads files to the competition's SFTP directory; Judokisa reads and displays them
+- **Integration (legacy, upload path out of scope — see [Scope](#scope-of-the-first-implementation)):** JudoShiai operator uploads files to the competition's SFTP directory; Judokisa reads and displays them
 
 ### Email (Outbound)
 - **Why:** Sign-in codes and magic links, email verification, referee invitations, delegation requests and approvals, 18th-birthday notifications

@@ -15,7 +15,7 @@ Items that need confirmation from Judoliitto / domain experts before the require
 | Q9 | Audit log | How long must audit log entries be retained? | §2.6 | Open | |
 | Q10 | Roles | Should Course Instructors manage all courses, or only the courses they are listed as instructors for? | §2.2 | Open | |
 | Q11 | Privacy / legal | What is the legal basis for processing competitor and minor data (membership, legitimate interest, consent)? Guardian links are designed as *authorisation*, not GDPR consent — confirm with the federation's DPO or legal counsel. | §2.6, §4.14, §4.16 | Open | |
-| Q12 | Privacy | How long are competitor contact details (phone, email) kept after a competition? Proposed: 12 months. | §4.14 | Open | |
+| Q12 | Privacy | How long are competitor contact details (phone, email) kept after a competition? Proposed: 12 months. | §4.14 | Answered | 3 months after the competition ends. |
 | Q13 | Privacy | When a person requests deletion, do their past results keep their name (sporting history) or are they anonymised? | §4.14 | Open | |
 | Q14 | Privacy | Should guardians be able to have a minor shown publicly as first name + initial only? Does this conflict with federation result-publishing rules? | §4.14, §3 Person | Answered | Yes — minors are shown publicly with full name, club and category, as today. No initials option. |
 | Q15 | Identity | Which club membership data does SuomiSport provide (current only, history, multiple clubs)? This defines which persons a Club Representative can register. | §2.4, §4.9 | Open | |
