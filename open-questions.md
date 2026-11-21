@@ -21,3 +21,5 @@ Items that need confirmation from Judoliitto / domain experts before the require
 | Q15 | Identity | Which club membership data does SuomiSport provide (current only, history, multiple clubs)? This defines which persons a Club Representative can register. | §2.4, §4.9 | Open | |
 | Q16 | Identity | Are phone and email synced from SuomiSport (and therefore read-only), or kept separately in Judokisa so guardians can edit them? | §3 Person, §5 SuomiSport-owned fields | Answered | Phone and email are Judokisa-owned and editable; SuomiSport may only pre-fill them on creation. |
 | Q17 | Referees | Are there minimum referee license level requirements per competition level (e.g. SM needs N referees at A level or above)? | §4.2, §3 Competition | Open | |
+| Q18 | Operations | Who operates the system after launch (volunteer, contractor, federation staff) and receives monitoring alerts? | §7 Monitoring & Operations | Open | |
+| Q19 | Accessibility | Does Finnish accessibility legislation (Act on the Provision of Digital Services) formally apply to Judoliitto's service? | §7 Accessibility | Open | |

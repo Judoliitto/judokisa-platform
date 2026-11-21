@@ -25,7 +25,9 @@
 
 These parts are kept as reference but must be redesigned before implementation. Ideas to evaluate when revisiting: HTTPS upload with per-competition tokens or a small uploader app instead of SFTP and SSH keys, live push updates to the results page, a Live → Provisional → Final results lifecycle, and versioned storage of uploaded files. Open: which upload methods JudoShiai supports.
 
-**Not included in the first implementation:** referee travel expenses, daily allowances and other compensation.
+**Not included:**
+- Referee travel expenses, daily allowances and other compensation
+- Payments — entry fees are paid outside the system; each competition publishes payment instructions in its key facts and info pages (§4.12)
 
 **In scope:** video streaming (§4.7), the results views, and features that use results data (match history, StarttiCup eligibility, Samurai Cup). With no upload path in the first version, these use results data migrated from the current system.
 
@@ -178,7 +180,7 @@ Represents a judo competition event.
 - Name, city/venue, full address
 - Start date, end date
 - Registration deadline
-- Key facts: weigh-in times, entry fee, payment details, invitation PDF (shown on the overview)
+- Key facts: weigh-in times, entry fee, payment instructions (payments are handled outside the system), invitation PDF (shown on the overview)
 - Geographic area (Southwest / West / North / East / Southeast / South)
 - Number of tatami mats
 - Target number of referees needed, optionally broken down by minimum license level
@@ -842,16 +844,59 @@ South West, West, North, East, South East, South.
 - Competition records are retained indefinitely as historical records
 - The match history database can be fully regenerated from stored JudoShiai result files
 
-### Backup & Recovery
-- Automated nightly database backups with at least 14-day retention
-- Match history is regenerable from source files (not critical to back up separately)
+### Accessibility
+- The whole service meets **WCAG 2.2 level AA**: usable with keyboard and screen readers, sufficient contrast, usable when text is enlarged
+- An accessibility statement is published
+- Accessibility is checked with automated tests on every change
+- Whether accessibility legislation formally applies to Judoliitto is to be confirmed (Q19); the AA target applies regardless
 
 ### Performance
-- Public competition and results pages should be cacheable (high read volume, infrequent writes)
-- SuomiSport syncs run in the background and must not block the UI
+- User numbers are small; peak load and capacity are not design drivers
+- Public pages feel fast on a mobile phone over a 4G connection: main content visible within 2.5 s, response to a tap within 200 ms, no layout jumps while loading
+- Background jobs (SuomiSport sync, emails, reminders) must not block the UI
+
+### Availability, Backup & Recovery
+- Availability target: **99.5% per month**
+- No planned maintenance on competition weekends or on registration deadline days
+- Recovery point objective (maximum data loss): **1 hour**; recovery time objective (back online): **4 hours**
+- Backups are encrypted, stored in a second location, kept for **30 days**, and a restore is tested every quarter
+- Match history is regenerable from source files (not critical to back up separately)
+
+### Security
+- The system is built and verified against **OWASP ASVS level 2**
+- All traffic is encrypted (HTTPS only, HSTS); a strict Content Security Policy is enforced — no user-supplied code or HTML is executed anywhere
+- Rate limiting on sign-in, one-time codes and one-click email links
+- Dependencies are scanned automatically; secrets are never stored in code
+- A penetration test is carried out before launch
+- A public contact for reporting security issues is published (e.g. `security.txt`)
+
+### Privacy by Design
+- All data and services are hosted within the **EU/EEA**
+- Data processing agreements are in place with all service providers
+- A **data protection impact assessment (DPIA)** is completed before launch (the system processes children's data)
+- Application logs contain as little personal data as possible and have a limited retention period
+
+### Monitoring & Operations
+- Error tracking, and uptime monitoring with alerts to whoever operates the system (Q18)
+- Background jobs (SuomiSport sync, emails, reminders) are visible and failures alert the operator
+- Outgoing email is configured for deliverability (SPF, DKIM, DMARC) and bounces are handled
+- Infrastructure is defined as code; deployments are automated; a staging environment uses anonymised data
+
+### Cost & Hosting Model
+- The system aims to **minimise fixed costs**: prefer managed, **usage-based services** (e.g. serverless compute, managed databases and storage that scale to near zero) over always-on servers
+- Operational effort must stay low enough for a volunteer-run organisation — no servers to patch or maintain by hand
+
+### Maintainability
+- Automated tests and a build-and-test pipeline run on every change
+- Operations documentation covers deployment, backups/restore, and common admin tasks
+
+### Browser Support
+- Latest two versions of Chrome, Edge, Firefox and Safari, on desktop and mobile (iOS and Android). Internet Explorer is not supported
 
 ### Internationalisation
+- Languages: **Finnish and English** only (no Swedish)
 - Date formats follow Finnish convention (DD.MM.YYYY) for Finnish locale
+- All times are shown in Finnish time (Europe/Helsinki)
 - All user-visible strings support Finnish and English translation
 
 ---
