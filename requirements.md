@@ -29,7 +29,11 @@ These parts are kept as reference but must be redesigned before implementation. 
 - Referee travel expenses, daily allowances and other compensation
 - Payments — entry fees are paid outside the system; each competition publishes payment instructions in its key facts and info pages (§4.12)
 
-**In scope:** video streaming (§4.7), the results views, and features that use results data (match history, StarttiCup eligibility, Samurai Cup). With no upload path in the first version, these use results data migrated from the current system.
+**On hold (to be revisited):**
+- [§4.10 Samurai Cup Rankings](#410-samurai-cup-rankings)
+- [§5 StarttiCup Eligibility](#startticup-eligibility) and the StarttiCup restriction in §4.3
+
+**In scope:** video streaming (§4.7), the results views and match history. With no upload path in the first version, these use results data migrated from the current system.
 
 The permission matrix row for managing SFTP users and keys (§2.7) applies only once the upload path is brought back.
 
@@ -145,7 +149,7 @@ Legend: ✓ = allowed · **own** = records the user created, records about thems
 | Upload results | | | | | | | ✓ | | | ✓ | | |
 | Manage video links / video page layout | | | | | | | ✓ | | | | ✓ | |
 | Manage results / video upload access (SFTP users, keys) | | | | | | | ✓ | | | | | |
-| Generate Samurai Cup standings | ? (Q8) | | | | ? (Q8) | | ✓ | | | | | |
+| Generate Samurai Cup standings *(on hold)* | ? (Q8) | | | | ? (Q8) | | ✓ | | | | | |
 | View club members and club's previous competitors | | | | | | | ✓ | | | | | club |
 | Approve Club Representatives | | | | | | | ✓ | | | | | club |
 | Vouch for a guardian link | | | | | | | ✓ | | | | | club |
@@ -179,7 +183,8 @@ Represents a judo competition event.
 **Attributes:**
 - Name, city/venue, full address
 - Start date, end date
-- Registration deadline
+- Registration opens at (date and time) and registration deadline (date and time, Finnish time)
+- Changes allowed until (date and time; after this only competition staff can change entries)
 - Key facts: weigh-in times, entry fee, payment instructions (payments are handled outside the system), invitation PDF (shown on the overview)
 - Geographic area (Southwest / West / North / East / Southeast / South)
 - Number of tatami mats
@@ -188,7 +193,8 @@ Represents a judo competition event.
 - Match duration (minutes per bout)
 - Competition level — one of the codes in [§5 Competition Levels](#competition-levels)
 - Registration open/closed flag
-- Maximum competitor capacity
+- Maximum competitor capacity, and optional maximum per category
+- Waiting list promotion: automatic (default) or decided by the manager
 - Current competitor count
 - Up to 4 video stream URLs (one per tatami)
 - Video page layout: grid of all tatami streams, or one large stream with a tatami selector
@@ -261,7 +267,9 @@ A registration of one Person into one competition category.
 
 **Mandatory fields:** competition, person, competition category (including weight class), contact phone and email for the event (for minors: a guardian's or the registering club representative's), registered by (account), registered on behalf of via (self / guardian / coach / trusted helper / club representative / staff).
 
-**Optional fields:** extra field values for competition-specific data, license validity flag (null = not yet checked), age eligibility flag (null = not yet checked), soft-delete flag.
+**Status:** Registered / Waitlisted (with waiting list position) / Withdrawn.
+
+**Optional fields:** extra field values for competition-specific data, license validity flag (null = not yet checked), age eligibility flag (null = not yet checked), withdrawn at, soft-delete flag.
 
 Name, date of birth, gender, club, nationality and grade come from the linked Person; the registration stores a snapshot of club and grade as they were at registration time, so historical results stay correct.
 
@@ -451,17 +459,24 @@ A separate, regeneratable record of historical match results parsed from JudoShi
 - Competition staff and admins can view the full competitor list with all validation flags
 - **Analyze function:** Scans all registrations for a competition and flags potential problems: reversed first/last names, birth year mismatches vs. SuomiSport, duplicate entries, license issues
 - Registration can be manually closed (and reopened) by the competition manager or an admin at any time, regardless of deadline
-- **StarttiCup (Beginners) restriction:** Competitors can only enter beginner-level competitions if they have not exceeded a win threshold in regular competitions (prevents experienced competitors from entering beginner events). See details in the following sections.
+- **Automatic open and close:** registration opens and closes automatically at the configured times (Finnish time). After the deadline, only competition staff can add late entries
+- **Changes after the deadline:** registrants can change category or weight class and withdraw until the competition's "changes allowed until" time; after that only competition staff can change entries. A withdrawal after the registration deadline notifies the competition manager
+- **Capacity and waiting list:** when the competition (or a category with its own limit) is full, new registrations go to a waiting list in order of registration. When a place frees up, the next person on the list moves up automatically and is notified — or, if the competition is set to manual promotion, the manager chooses who moves up
+- **Confirmation emails:** registering, changing or withdrawing an entry sends a confirmation with a summary and a link to edit. It goes to the registrant and, for minors, to their guardians. Club Representatives receive one summary covering all their club's entries
+- **My registrations:** every signed-in user has one page listing all registrations they made or that concern them or persons they act for, including waiting list positions
+- **Public competitor list:** competitors grouped by category, with the number of competitors per category. Waitlisted competitors are not shown publicly, but see their own position
+- **StarttiCup (Beginners) restriction** *(on hold — see [Scope](#scope-of-the-first-implementation))*: Competitors can only enter beginner-level competitions if they have not exceeded a win threshold in regular competitions (prevents experienced competitors from entering beginner events). See details in the following sections.
 
 ---
 
-### 4.4 Bulk Registration via Excel
+### 4.4 Bulk Registration
 
 **Why:** Club coaches need to register many competitors at once efficiently.
 
 **Requirements:**
 - Download an Excel template pre-configured for a specific competition's categories
 - Upload a completed Excel file to bulk-register competitors; errors are reported row by row
+- **In-browser bulk registration:** Club Representatives see their club's members with the proposed category already filled in for each (see category proposal in §4.3), select members and register them all in one action. The Excel route remains available
 - Download current competitor list as Excel for record-keeping or re-use
 - Club Representatives can download a "my club's previous competitors" Excel template pre-filled with the club members who have competed before
 
@@ -545,6 +560,8 @@ For SFTP username conventions, SSH key type, and provisioning details, see [Spec
 ---
 
 ### 4.10 Samurai Cup Rankings
+
+> **⏸ On hold — not part of the first implementation.** Kept as reference from the current system; to be revisited. See [Scope](#scope-of-the-first-implementation).
 
 **Why:** The Federation runs a multi-event points series (Samurai Cup) to rank competitors across the season.
 
@@ -758,6 +775,9 @@ After the competition: Accepted → Attended | No-show
 - Name or birth year mismatches between registration and SuomiSport data are also flagged separately
 
 ### StarttiCup Eligibility
+
+> **⏸ On hold — not part of the first implementation.** Kept as reference from the current system; to be revisited. See [Scope](#scope-of-the-first-implementation).
+
 - A competitor is flagged as ineligible for StarttiCup if they have **more than 5 wins** in regular-level competitions (i.e. 6 or more wins triggers the flag)
 - Only wins from Finnish competitors are checked; foreign competitors (non-FIN) bypass the check entirely
 - Wins in other beginner-type events (recognized by naming conventions) are excluded from the count to avoid double-penalising beginners
@@ -910,7 +930,7 @@ Public
 └── Competition detail
     ├── Tab: Overview (name, dates, place, registration status, referee count)
     ├── Tab: Info (menu of info pages + files; key facts on Overview)
-    ├── Tab: Competitor list (by category)
+    ├── Tab: Competitor list (by category, with counts)
     ├── Tab: Registration (individual / kata / team forms)
     ├── Tab: Live results (JudoShiai data)
     └── Tab: Video streams (per tatami)
