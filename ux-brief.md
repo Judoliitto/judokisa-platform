@@ -36,7 +36,7 @@ Judokisa is the Finnish Judo Federation's (Judoliitto) web service for judo comp
 - **Few steps for frequent tasks.** Replying to a referee invitation, registering a child, and checking a schedule should each take seconds.
 - **Consistent and calm.** Volunteer-run, used a few times a season — predictable patterns over novelty. No dark patterns.
 - **No custom code in content.** Info pages are built from fixed blocks, so they all look consistent.
-- **Brand:** Judoliitto brand guidelines to be provided (logo, colors, typography). Hero images are available in `images/`.
+- **Brand:** Judoliitto brand guidelines to be provided (logo, colors, typography). Example hero images are available in `images/`.
 
 ---
 
@@ -55,14 +55,17 @@ Each flow lists the goal, the steps, the screens involved and the states the des
 *Refs: §4.1, §4.12, §3 Competition*
 
 ### F2. Follow a competition on the day — *Spectator, Sanna*
-**Goal:** See who competes, watch the stream, see results.
-1. Competition → **Competitor list** grouped by category with counts
-2. **Video** tab: grid of all tatami streams, or one large stream with a tatami selector
-3. **Results** tab (only shown when results exist — migrated results in the first version)
+**Goal:** See who competes, follow specific athletes, watch the stream, see results.
+1. **Follow** competitors — from the competitor list, results or a public competitor page (signed in: saved to the account; not signed in: on this device). Parents can follow all their children in one click, coaches their club members
+2. Competition → **Competitor list** grouped by category with counts; followed competitors highlighted; "show only followed" filter
+3. **Match list:** upcoming matches per tatami, followed competitors' matches highlighted, "next match" indicator, link to that tatami's stream *(needs live data — depends on the parked results upload; design it, but mark as later)*
+4. **Video** tab: grid of all tatami streams, or one large stream with a tatami selector
+5. **Results** tab (only shown when results exist — migrated results in the first version); followed competitors highlighted
+6. **Following** list in the personal area: followed competitors and their upcoming competitions
 
-**Screens:** Competitor list · Video page (2 layouts) · Results
-**States:** no streams yet · stream offline · phone portrait vs landscape · TV/large screen grid
-*Refs: §4.7, §4.3 (public list)*
+**Screens:** Competitor list · Match list (later) · Video page (2 layouts) · Results · Following list · Follow button / state
+**States:** no streams yet · stream offline · phone portrait vs landscape · TV/large screen grid · nothing followed yet · followed competitor not in this competition · followed athlete hid their public page · not signed in (device-only follows, prompt to sign in to keep them)
+*Refs: §4.7, §4.3 (public list), §4.18*
 
 ### F3. Sign in for the first time — *all signed-in users*
 **Goal:** Get in without a password.
@@ -163,7 +166,7 @@ Duplicate person review & merge · unmatched results and result reports · inapp
 |---|---|
 | Public | Front page / competition list · Competition: Overview, Info, Competitors, Registration, Results, Video · Competitor search · Public competitor page · Global materials library |
 | Account | Sign in · Code entry · First-time profile · Second-factor setup |
-| Personal | My profile (incl. profile picture, public page visibility) · My record · My people · Add child / link · Who can act for me · My registrations · My data |
+| Personal | My profile (incl. profile picture, public page visibility) · My record · Following · My people · Add child / link · Who can act for me · My registrations · My data |
 | Club | Club members · Membership confirmations · Bulk registration · Club entries summary · Club representatives |
 | Referee | Invitation response landing · Invitations & open calls · Availability · Career page |
 | Competition staff | Setup · Categories · Info page editor · Staffing & invites · Registrations management · Video settings · Attendance |
@@ -183,6 +186,7 @@ Duplicate person review & merge · unmatched results and result reports · inapp
 - Profile picture / initials avatar in several sizes
 - Record statistics: podium counts, wins by score, win %, head-to-head summary
 - Match row: opponent, round, result, winning score, technique
+- Follow button and "followed" highlight style (must work in lists, results, match list and on the video page)
 
 ## 7. Out of scope for the first implementation
 

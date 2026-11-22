@@ -23,7 +23,7 @@
 - [§5 SFTP Access Security](#sftp-access-security)
 - [§6 JudoShiai](#judoshiai-competition-management-software) — the upload integration only
 
-These parts are kept as reference but must be redesigned before implementation. Ideas to evaluate when revisiting: HTTPS upload with per-competition tokens or a small uploader app instead of SFTP and SSH keys, live push updates to the results page, a Live → Provisional → Final results lifecycle, and versioned storage of uploaded files. Open: which upload methods JudoShiai supports.
+These parts are kept as reference but must be redesigned before implementation. The upcoming match list for followed competitors (§4.18) also depends on this live data. Ideas to evaluate when revisiting: HTTPS upload with per-competition tokens or a small uploader app instead of SFTP and SSH keys, live push updates to the results page, a Live → Provisional → Final results lifecycle, and versioned storage of uploaded files. Open: which upload methods JudoShiai supports.
 
 **Not included:**
 - Referee travel expenses, daily allowances and other compensation
@@ -129,6 +129,7 @@ Legend: ✓ = allowed · **own** = records the user created, records about thems
 | View public competition pages, results, video, documents | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | View public competitor pages (competition record) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | View full competitor record (match history, head-to-head) | | own | own | own | own | own | ✓ | | | | | own + club |
+| Follow competitors (not signed in: on this device only) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Report a wrong or missing result | | own | own | own | own | own | ✓ | | | | | |
 | Report an inappropriate profile picture | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Remove a profile picture (moderation) | | | | | | | ✓ | | | | | |
@@ -793,6 +794,22 @@ For the exact file format, see [Specifications §2: JudoShiai File Formats](spec
 
 ---
 
+### 4.18 Following Competitors
+
+**Why:** Parents, coaches, friends and fans want to keep track of specific athletes — especially during a competition, when many matches run on several tatami at once.
+
+**Requirements:**
+- Anyone can **follow** a competitor whose public page is visible — from the public competitor page, competitor lists and results. Signed-in users' follows are saved on their account; visitors who are not signed in can follow on their current device only
+- Following is **private**: nobody else, including the athlete, can see who follows whom
+- One-click "follow all" for the persons a user acts for (e.g. a parent's children) and, for Club Representatives, their club members
+- A **Following** list in the personal area shows followed competitors and their upcoming competitions (competitions they are registered for)
+- During a competition, followed competitors are **highlighted** in the competitor list and results, with a "show only followed" filter
+- **Upcoming match list:** the competition shows the order of upcoming matches per tatami, with followed competitors' matches highlighted, a "next match" indicator per followed competitor, and a link to that tatami's video stream. *This needs live match data from JudoShiai and therefore depends on the results upload path, which is out of scope for the first implementation — see [Scope](#scope-of-the-first-implementation) and Q35*
+- Optional notifications (web push or email) when a followed competitor is registered for a published competition, and — once live data is available — when their match is coming up
+- If an athlete hides their public page, they can no longer be followed and existing follows stop showing them, except for persons who can act for them (§2.6)
+
+---
+
 ## 5. Business Rules
 
 ### Competition Levels
@@ -1014,7 +1031,8 @@ Public
 └── Competition detail
     ├── Tab: Overview (name, dates, place, status, key facts, registration status, referee count)
     ├── Tab: Info (menu of info pages + files)
-    ├── Tab: Competitor list (by category, with counts)
+    ├── Tab: Competitor list (by category, with counts; followed highlighted)
+    ├── Tab: Match list (upcoming matches per tatami; followed highlighted) — needs live data, on hold
     ├── Tab: Registration (individual / kata / team forms)
     ├── Tab: Results (migrated results; hidden when there are none)
     └── Tab: Video streams (per tatami, fixed layouts)
@@ -1025,6 +1043,7 @@ Authenticated — Everyone
 ├── My people (children / athletes I act for; add child; link existing person)
 ├── Who can act for me (guardians, coaches, helpers, club reps; approve / revoke / block)
 ├── My registrations (incl. waiting list positions)
+├── Following (followed competitors and their upcoming competitions)
 └── My data (download / request deletion)
 
 Authenticated — Referee
