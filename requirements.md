@@ -493,6 +493,8 @@ A separate, regeneratable record of historical match results parsed from JudoShi
 
 ### 4.5 Kata Registration
 
+> **Open:** registration rules for this entry type are still to be confirmed — see open questions Q24–Q26, Q28.
+
 **Why:** Kata (forms) competitions use pairs of athletes, not individuals.
 
 **Requirements:**
@@ -502,6 +504,8 @@ A separate, regeneratable record of historical match results parsed from JudoShi
 ---
 
 ### 4.6 Team Event Registration
+
+> **Open:** registration rules for this entry type are still to be confirmed — see open questions Q24, Q27, Q28.
 
 **Why:** Some competitions include team events requiring grouped entries.
 
