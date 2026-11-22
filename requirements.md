@@ -127,6 +127,11 @@ Legend: ✓ = allowed · **own** = records the user created, records about thems
 | Action | Public | Signed-in | Referee | Course Instr. | Coordinator | Commission | Admin | Comp. Manager | Comp. Responsible | JudoShiai Op. | Video Op. | Club Rep. |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | View public competition pages, results, video, documents | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| View public competitor pages (competition record) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| View full competitor record (match history, head-to-head) | | own | own | own | own | own | ✓ | | | | | own + club |
+| Report a wrong or missing result | | own | own | own | own | own | ✓ | | | | | |
+| Report an inappropriate profile picture | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Remove a profile picture (moderation) | | | | | | | ✓ | | | | | |
 | Edit own profile; manage own delegations | | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Register competitors / kata pairs / teams (registration open) | | own | own | own | own | own | ✓ | ✓ | own | own | own | own + club |
 | Edit / remove registrations | | own | own | own | own | own | ✓ | ✓ | own | own | own | own + club |
@@ -242,9 +247,15 @@ The identity of an individual — adult or child, Finnish or foreign, with or wi
 
 **Mandatory fields:** first name, last name, date of birth (exact date — needed for the age 13 and 18 rules and for duplicate detection). Exception: persons migrated from the current system may lack a date of birth; they are marked "date of birth missing" and asked for it the next time they sign in or are registered.
 
-**Optional fields:** gender, nationality (IOC code, default FIN), club membership(s) (club from the club table, or free text for clubs not in it; each membership is confirmed by a Club Representative of that club), judo grade (6th kyu through 10th dan), referee license level (D / C / B / A / INT B / INT A), referee active/inactive flag, SuomiSport IDs (internal and public), phone, email, postal address, geographic area (one of six Finnish regions), profile photo, default competition category code and default weight class (pre-fill registration forms), GDPR no-sync flag (blocks SuomiSport sync), blocked club representatives (clubs whose representatives may not act for this person).
+**Optional fields:** gender, nationality (IOC code, default FIN), club membership(s) (club from the club table, or free text for clubs not in it; each membership is confirmed by a Club Representative of that club), judo grade (6th kyu through 10th dan), referee license level (D / C / B / A / INT B / INT A), referee active/inactive flag, SuomiSport IDs (internal and public), phone, email, postal address, geographic area (one of six Finnish regions), profile picture (photo or avatar — see below), default competition category code and default weight class (pre-fill registration forms), GDPR no-sync flag (blocks SuomiSport sync), blocked club representatives (clubs whose representatives may not act for this person), public competitor page visible (default: yes — see [§4.17](#417-competitor-record--history)).
 
 **Field ownership:** once the SuomiSport sync is in place, every field records whether it is **SuomiSport-owned** (synced, read-only in Judokisa) or **Judokisa-owned** (editable). See [§5 SuomiSport-owned fields](#suomisport-owned-fields); in the first version all fields are Judokisa-owned.
+
+**Profile picture:** every Person can have a profile picture — an uploaded photo or a chosen avatar. Without one, an initials avatar is shown.
+- Set by the person themselves (13+), or by a guardian or trusted helper (§2.6); for children under 13, only guardians can set it
+- Uploaded photos are cropped to a square, resized, and stripped of embedded metadata (e.g. location)
+- Shown on the person's profile, personal record page and — if the public page is visible — the public competitor page
+- Anyone can report an inappropriate picture; Administrators can remove it
 
 **Contact details for minors:** for a person under 18, notifications and the contact details used in registrations are those of their guardians (or of the registering club representative), not the child's own.
 
@@ -367,9 +378,9 @@ For storage details, see [Specifications §4: Competition Documents Storage Form
 ---
 
 ### Match History
-A separate, regeneratable record of historical match results parsed from JudoShiai result files. In the first version, its data comes from the results migrated from the current system. Used for:
+A separate, regeneratable record of historical match results parsed from JudoShiai result files. Each entry records the competition, category, round, the competitors (each linked to a Person where matched), the result, the winning score (Ippon / Waza-ari / Yuko / other) and technique where available. In the first version, its data comes from the results migrated from the current system. Used for:
 - Displaying past competition results
-- Competitor win/loss statistics
+- Competitor records: podium counts, wins/losses, match history and head-to-head (§4.17)
 - Samurai Cup points calculation *(on hold)*
 - StarttiCup eligibility checking *(on hold)*
 
@@ -754,6 +765,34 @@ For the exact file format, see [Specifications §2: JudoShiai File Formats](spec
 
 ---
 
+### 4.17 Competitor Record & History
+
+**Why:** Athletes (and their parents) want to see their judo career in one place — competitions entered, podium places, wins and losses, and how they have fared against specific opponents. The public, coaches and media want to see an athlete's competition record.
+
+**Data source:** [Match History](#match-history). In the first version this is results migrated from the current system. Match details (opponent, score) are shown only where the source data contains them; otherwise the UI shows "details not available".
+
+**Personal record page (signed in)** — visible to the athlete, their guardians and trusted helpers, their coaches (coach delegations), and the Club Representatives of their club (see [§2.4](#24-club-roles) and [§2.6](#26-acting-on-behalf-of-others-delegations)):
+- **Summary:** number of competitions, podium places (1st / 2nd / 3rd counts), total wins and losses, win percentage, and wins broken down by **winning score** (Ippon / Waza-ari / Yuko / other — see below)
+- **Competition history:** every competition entered — date, competition, category and weight class, club at the time, final placement, wins and losses in that competition
+- **Full match history:** every match — competition, date, round, opponent (name, club), result (win / loss), the **winning score** (Ippon, Waza-ari or Yuko), and the winning technique where available
+- **Winning score:** each win and loss shows whether it was decided by **Ippon**, **Waza-ari** or **Yuko**. Yuko appears only in older results (it was removed from the IJF rules in 2017). Wins decided otherwise (e.g. penalties, decision, walkover) are shown as "other" with the reason where the data has it (see Q34). If the source data has no score, "not available" is shown
+- **Head-to-head:** per opponent — number of matches, wins, losses, and the date of the last match; opening an opponent shows the individual matches
+- Filters: season / year, category or age group; the summary updates to match the filter
+- Includes individual, kata and team results where the data distinguishes them (kata and team shown separately)
+
+**Public competitor page** — no login required:
+- Profile picture (see [§3 Person](#person)), name, club, and the **competition record**: competitions entered with final placement, podium counts (1st / 2nd / 3rd), and wins broken down by winning score (Ippon / Waza-ari / Yuko / other)
+- Does **not** show the full match history, head-to-head records, date of birth or contact details
+- Reached from competitor lists and results (names link to the page) and from a competitor search
+- **Visible by default.** The athlete (or, for a minor, a guardian) can hide the public page in personal settings. When hidden, the athlete does not appear in competitor search and their name in competitor lists and results is not linked; the name itself still appears in competition results
+
+**Linking results to persons:**
+- Each match history entry is linked to a [Person](#person). Migrated results are linked by SuomiSport ID where available, otherwise by name + club + birth year, with uncertain matches going to the admin review queue
+- Unlinked results are not shown on any record page
+- An athlete or guardian can report a wrong or missing result ("this is not me" / "a result is missing"); reports go to Administrators
+
+---
+
 ## 5. Business Rules
 
 ### Competition Levels
@@ -970,6 +1009,7 @@ Southwest, West, North, East, Southeast, South.
 Public
 ├── Competition list (upcoming)
 ├── Competition list (past)
+├── Competitor search → Public competitor page (competition record)
 ├── Global materials library (categories, search)
 └── Competition detail
     ├── Tab: Overview (name, dates, place, status, key facts, registration status, referee count)
@@ -980,7 +1020,8 @@ Public
     └── Tab: Video streams (per tatami, fixed layouts)
 
 Authenticated — Everyone
-├── My profile (edit personal data; competition history)
+├── My profile (edit personal data)
+├── My record (summary, competition history, match history, head-to-head) — also for my children
 ├── My people (children / athletes I act for; add child; link existing person)
 ├── Who can act for me (guardians, coaches, helpers, club reps; approve / revoke / block)
 ├── My registrations (incl. waiting list positions)
@@ -1016,7 +1057,8 @@ Authenticated — Competition staff (Manager / Responsible / Video Operator) and
 ├── User management (admin only)
 │   ├── User list & search
 │   ├── Create / edit / deactivate user; assign federation roles
-│   ├── Duplicate person review & merge
+│   ├── Duplicate person review & merge (incl. unmatched results)
+├── Result reports (wrong / missing results)
 │   └── GDPR management
 ├── Club management
 ├── Audit log
