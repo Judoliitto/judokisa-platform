@@ -58,13 +58,13 @@ Each flow lists the goal, the steps, the screens involved and the states the des
 **Goal:** See who competes, follow specific athletes, watch the stream, see results.
 1. **Follow** competitors — from the competitor list, results or a public competitor page (signed in: saved to the account; not signed in: on this device). Parents can follow all their children in one click, coaches their club members
 2. Competition → **Competitor list** grouped by category with counts; followed competitors highlighted; "show only followed" filter
-3. **Match list:** upcoming matches per tatami, followed competitors' matches highlighted, "next match" indicator, link to that tatami's stream *(needs live data — depends on the parked results upload; design it, but mark as later)*
+3. **Match list:** upcoming matches per tatami, followed competitors' matches highlighted, "next match" indicator, link to that tatami's stream (live — updates automatically from JudoShiai)
 4. **Video** tab: grid of all tatami streams, or one large stream with a tatami selector
-5. **Results** tab (only shown when results exist — migrated results in the first version); followed competitors highlighted
+5. **Results** tab: live during the competition, final afterwards, updating automatically; migrated results for past competitions; followed competitors highlighted
 6. **Following** list in the personal area: followed competitors and their upcoming competitions
 
-**Screens:** Competitor list · Match list (later) · Video page (2 layouts) · Results · Following list · Follow button / state
-**States:** no streams yet · stream offline · phone portrait vs landscape · TV/large screen grid · nothing followed yet · followed competitor not in this competition · followed athlete hid their public page · not signed in (device-only follows, prompt to sign in to keep them)
+**Screens:** Competitor list · Match list · Video page (2 layouts) · Results · Following list · Follow button / state
+**States:** no streams yet · stream offline · phone portrait vs landscape · TV/large screen grid · nothing followed yet · followed competitor not in this competition · followed athlete hid their public page · not signed in (device-only follows, prompt to sign in to keep them) · match list before the draw / between rounds · match-coming-up notification
 *Refs: §4.7, §4.3 (public list), §4.18*
 
 ### F3. Sign in for the first time — *all signed-in users*
@@ -135,9 +135,10 @@ Each flow lists the goal, the steps, the screens involved and the states the des
 4. **Staffing view:** needed vs invited / Maybe / Accepted / Declined; ranked suggestions; bulk invite; open call; reply deadline
 5. **Registrations:** full list with flags (eligibility, license unchecked, duplicates); mark licenses checked; Analyze; waiting list (manual promotion if chosen); close/reopen; late entries
 6. **Notify registrants** when publishing an info change
-7. After the event: **attendance** (pre-marked Attended, change no-shows) → **Complete**; or **Cancel** (notifies everyone)
+7. **On the day:** results upload status (JudoShiai connected, last update, errors); live results and match list
+8. After the event: **attendance** (pre-marked Attended, change no-shows) → **Complete**; or **Cancel** (notifies everyone)
 
-**Screens:** Competition setup (multi-section form) · Category editor · Info page block editor · Staffing view · Referee suggestions / invite · Registrations management · Notify dialog · Attendance · Cancel confirmation
+**Screens:** Competition setup (multi-section form) · Category editor · Info page block editor · Staffing view · Referee suggestions / invite · Registrations management · Notify dialog · Results upload status · Attendance · Cancel confirmation
 **States:** draft vs published · incomplete setup checklist · shortfall in referees · many flags · waiting list · deadline passed · cancelled · completed
 *Refs: §4.1, §4.2, §4.3, §4.12*
 
@@ -169,7 +170,7 @@ Duplicate person review & merge · unmatched results and result reports · inapp
 | Personal | My profile (incl. profile picture, public page visibility) · My record · Following · My people · Add child / link · Who can act for me · My registrations · My data |
 | Club | Club members · Membership confirmations · Bulk registration · Club entries summary · Club representatives |
 | Referee | Invitation response landing · Invitations & open calls · Availability · Career page |
-| Competition staff | Setup · Categories · Info page editor · Staffing & invites · Registrations management · Video settings · Attendance |
+| Competition staff | Setup · Categories · Info page editor · Staffing & invites · Registrations management · Video settings · Results upload status · Attendance |
 | Admin | Referee directory & licenses · Users & roles · Clubs · Duplicate review · Result reports · Picture reports · GDPR requests · Audit log · Global library editor |
 
 ## 6. Recurring UI elements to design
@@ -190,7 +191,7 @@ Duplicate person review & merge · unmatched results and result reports · inapp
 
 ## 7. Out of scope for the first implementation
 
-Results upload (SFTP), press results, Samurai Cup, StarttiCup eligibility, SuomiSport sync, training course improvements, payments, referee compensation. Do not design screens for these yet. See `requirements.md` §1 Scope.
+Legacy SFTP upload, press results, Samurai Cup, StarttiCup eligibility, SuomiSport sync, training course improvements, payments, referee compensation. Do not design screens for these yet. See `requirements.md` §1 Scope.
 
 ## 8. Open items affecting design
 

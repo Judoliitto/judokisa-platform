@@ -16,14 +16,14 @@
 
 ### Scope of the first implementation
 
-**Out of scope (parked — legacy implementation, to be revisited):** the **results file upload** path — uploading JudoShiai files via SFTP, SFTP user provisioning and SSH key management.
-- [§4.7](#47-results--video-streaming) — the SFTP upload requirement only
+**Results from JudoShiai — in scope, interface to be specified:** JudoShiai uploads results to Judokisa in real time through a **results interface** (see [§4.7](#47-results--video-streaming)). *How* the interface is implemented (protocol, authentication, data format) will be defined in the specification.
+
+**Out of scope (parked — legacy implementation, kept for reference):** the current system's SFTP-based upload mechanism. It may inform the interface design but is not built as such.
 - [§4.8 SFTP User Management](#48-sftp-user-management) — entirely
 - [§4.11 Competition Results for Press](#411-competition-results-for-press) — entirely
 - [§5 SFTP Access Security](#sftp-access-security)
-- [§6 JudoShiai](#judoshiai-competition-management-software) — the upload integration only
 
-These parts are kept as reference but must be redesigned before implementation. The upcoming match list for followed competitors (§4.18) also depends on this live data. Ideas to evaluate when revisiting: HTTPS upload with per-competition tokens or a small uploader app instead of SFTP and SSH keys, live push updates to the results page, a Live → Provisional → Final results lifecycle, and versioned storage of uploaded files. Open: which upload methods JudoShiai supports.
+Ideas to evaluate when specifying the results interface: HTTPS upload with per-competition tokens or a small uploader app instead of SFTP and SSH keys, a Live → Provisional → Final results lifecycle, and versioned storage of uploaded data. Open: which upload methods JudoShiai supports (Q36).
 
 **Not included:**
 - Referee travel expenses, daily allowances and other compensation
@@ -33,12 +33,11 @@ These parts are kept as reference but must be redesigned before implementation. 
 - Training course improvements (Q23) — current course management (course data, instructors, participant lists) stays as described in §3
 - [§4.9 SuomiSport Integration](#49-suomisport-integration) and the [§6 SuomiSport](#suomisport-national-sports-service-platform) integration — the sync design is to be revisited (Q21). Features that depend on SuomiSport data use the stand-ins in [§5 First Version Without SuomiSport Sync](#first-version-without-suomisport-sync)
 - [§4.10 Samurai Cup Rankings](#410-samurai-cup-rankings)
-- The **JudoShiai Operator** role (§2.3) — it has no tasks until the results upload path is brought back
 - [§5 StarttiCup Eligibility](#startticup-eligibility) and the StarttiCup restriction in §4.3
 
-**In scope:** video streaming (§4.7), the results view and match history. With no upload path in the first version, these use results data migrated from the current system; the Results tab is hidden for competitions without results.
+**In scope:** video streaming and live results (§4.7), the upcoming match list (§4.18), match history and competitor records (§4.17). Results come from the real-time results interface for new competitions and from migrated data for past ones.
 
-The permission matrix rows for uploading results and managing SFTP users and keys (§2.7) apply only once the upload path is brought back.
+The permission matrix row for managing SFTP users and keys (§2.7) refers to the legacy mechanism and is on hold.
 
 ---
 
@@ -80,7 +79,7 @@ Assigned per competition (stored as the competition's **staff list**). A competi
 |---|---|
 | **Competition Manager** | Runs the competition: recruits referees, manages registrations, edits competition details and info pages. One manager can be marked as **primary contact**. (Replaces the former separate Manager and Assistant roles, which had identical capabilities.) |
 | **Competition Responsible** | Local organizer: edits logistics and sees invited/confirmed referees and their contact details |
-| **JudoShiai Operator** *(on hold)* | Uploads live and final results for the competition — no tasks until the results upload path is brought back |
+| **JudoShiai Operator** | Runs JudoShiai at the venue and uploads live and final results for the competition through the results interface |
 | **Video Operator** | Manages the competition's video stream links and video page layout |
 
 Because the role is tied to a specific competition, the former rule "managers recruit referees for competitions in their region" is no longer needed — a manager acts on the competitions they are assigned to.
@@ -158,9 +157,10 @@ Legend: ✓ = allowed · **own** = records the user created, records about thems
 | Edit competition info pages & files; copy from previous year | | | | | ✓ | ✓ | ✓ | ✓ | | | | |
 | Notify registered competitors of an info change | | | | | ✓ | ✓ | ✓ | ✓ | | | | |
 | Edit global materials library (also Content Editor) | | | | | | | ✓ | | | | | |
-| Upload results *(on hold)* | | | | | | | ✓ | | | ✓ | | |
+| Upload results through the results interface | | | | | | | ✓ | | | ✓ | | |
+| View results upload status | | | | | | | ✓ | ✓ | ✓ | ✓ | | |
 | Manage video links / video page layout | | | | | | | ✓ | | | | ✓ | |
-| Manage results / video upload access (SFTP users, keys) *(on hold)* | | | | | | | ✓ | | | | | |
+| Manage SFTP users and keys *(legacy, on hold)* | | | | | | | ✓ | | | | | |
 | Generate Samurai Cup standings *(on hold)* | ? (Q8) | | | | ? (Q8) | | ✓ | | | | | |
 | View club members and club's previous competitors; add members and confirm club memberships | | | | | | | ✓ | | | | | club |
 | Approve Club Representatives | | | | | | | ✓ | | | | | club |
@@ -182,7 +182,7 @@ The system records an audit entry (who, what, when, before/after values) for:
 - Registration opened/closed, Analyze runs
 - GDPR operations (sync opt-out, data export, data deletion) and blacklist changes
 - Competition status changes (published, cancelled, completed)
-- Changes to results/video upload access *(on hold)*
+- Granting and revoking results upload access (JudoShiai Operator assignments and their credentials)
 
 Audit entries are read-only and visible to Administrators. Retention period: see [open questions](open-questions.md) (Q9).
 
@@ -379,7 +379,7 @@ For storage details, see [Specifications §4: Competition Documents Storage Form
 ---
 
 ### Match History
-A separate, regeneratable record of historical match results parsed from JudoShiai result files. Each entry records the competition, category, round, the competitors (each linked to a Person where matched), the result, the winning score (Ippon / Waza-ari / Yuko / other) and technique where available. In the first version, its data comes from the results migrated from the current system. Used for:
+A separate, regeneratable record of match results received from JudoShiai (through the results interface, or migrated from the current system). Each entry records the competition, category, round, the competitors (each linked to a Person where matched), the result, the winning score (Ippon / Waza-ari / Yuko / other) and technique where available. Used for:
 - Displaying past competition results
 - Competitor records: podium counts, wins/losses, match history and head-to-head (§4.17)
 - Samurai Cup points calculation *(on hold)*
@@ -538,14 +538,17 @@ A separate, regeneratable record of historical match results parsed from JudoShi
 - The video page uses one of the fixed layouts: a grid of all tatami streams, or one large stream with a tatami selector. Organizers can add content blocks (§4.12) next to the streams. Custom HTML pages are not supported
 - The video page works well on phones (one responsive page, no separate mobile view)
 
+**Requirements — results interface (in scope; implementation to be specified):**
+- During the competition, JudoShiai uploads data to Judokisa **in real time** through a results interface: the competitor list as drawn, the **match order per tatami** (upcoming matches), match results (incl. winning score), and final standings
+- Only the competition's JudoShiai Operator (or credentials issued to them for that competition) can upload, and only for that competition; access ends when the competition is completed
+- Uploads are idempotent — re-sending the same data does not create duplicates — and every upload is stored so match history can be regenerated
+- Competition staff see the **upload status**: connected / last update received / errors
+- The protocol, authentication method and data format are defined in the specification (see Q36). The legacy SFTP mechanism (§4.8) is kept for reference only
+
 **Requirements — results view (in scope):**
-- Each competition has a results view that displays JudoShiai results data for the competition. In the first version this is results migrated from the current system; the Results tab is hidden for competitions without results
-
-**Requirements — results upload (out of scope, legacy):**
-
-> **⚠️ Out of scope for the first implementation — legacy implementation, to be revisited.** The content below describes how the current system works and is kept for reference. It must be redesigned before it is built; see [Scope](#scope-of-the-first-implementation).
-
-- Results are uploaded by the JudoShiai operator via SFTP; the system reads and renders them automatically
+- Each competition has a results view showing live results during the competition and final results afterwards; the page **updates automatically** without reloading
+- Past competitions show results migrated from the current system; the Results tab is hidden for competitions without results
+- Received results feed [Match History](#match-history) and competitor records (§4.17)
 
 ---
 
@@ -770,7 +773,7 @@ For the exact file format, see [Specifications §2: JudoShiai File Formats](spec
 
 **Why:** Athletes (and their parents) want to see their judo career in one place — competitions entered, podium places, wins and losses, and how they have fared against specific opponents. The public, coaches and media want to see an athlete's competition record.
 
-**Data source:** [Match History](#match-history). In the first version this is results migrated from the current system. Match details (opponent, score) are shown only where the source data contains them; otherwise the UI shows "details not available".
+**Data source:** [Match History](#match-history) — results received through the results interface (§4.7) and results migrated from the current system. Match details (opponent, score) are shown only where the source data contains them; otherwise the UI shows "details not available".
 
 **Personal record page (signed in)** — visible to the athlete, their guardians and trusted helpers, their coaches (coach delegations), and the Club Representatives of their club (see [§2.4](#24-club-roles) and [§2.6](#26-acting-on-behalf-of-others-delegations)):
 - **Summary:** number of competitions, podium places (1st / 2nd / 3rd counts), total wins and losses, win percentage, and wins broken down by **winning score** (Ippon / Waza-ari / Yuko / other — see below)
@@ -804,8 +807,8 @@ For the exact file format, see [Specifications §2: JudoShiai File Formats](spec
 - One-click "follow all" for the persons a user acts for (e.g. a parent's children) and, for Club Representatives, their club members
 - A **Following** list in the personal area shows followed competitors and their upcoming competitions (competitions they are registered for)
 - During a competition, followed competitors are **highlighted** in the competitor list and results, with a "show only followed" filter
-- **Upcoming match list:** the competition shows the order of upcoming matches per tatami, with followed competitors' matches highlighted, a "next match" indicator per followed competitor, and a link to that tatami's video stream. *This needs live match data from JudoShiai and therefore depends on the results upload path, which is out of scope for the first implementation — see [Scope](#scope-of-the-first-implementation) and Q35*
-- Optional notifications (web push or email) when a followed competitor is registered for a published competition, and — once live data is available — when their match is coming up
+- **Upcoming match list:** the competition shows the order of upcoming matches per tatami, with followed competitors' matches highlighted, a "next match" indicator per followed competitor, and a link to that tatami's video stream. The match order comes from the real-time results interface (§4.7) and updates automatically
+- Optional notifications (web push or email) when a followed competitor is registered for a published competition, and when their match is coming up (e.g. a few matches before it starts)
 - If an athlete hides their public page, they can no longer be followed and existing follows stop showing them, except for persons who can act for them (§2.6)
 
 ---
@@ -925,9 +928,9 @@ Southwest, West, North, East, Southeast, South.
 ### JudoShiai (Competition Management Software)
 - **What:** Desktop software used by referees during competitions to manage brackets and record match results
 - **Why:** Live and final results come from JudoShiai — they are not entered manually into Judokisa
-- **Data consumed:** Competitor list (JSON), match results (JSON), final standings (JSON)
 - **Export to JudoShiai:** whether Judokisa should export the competitor list in a JudoShiai-importable format is open (Q20)
-- **Integration (legacy, upload path out of scope — see [Scope](#scope-of-the-first-implementation)):** JudoShiai operator uploads files to the competition's SFTP directory; Judokisa reads and displays them
+- **Integration:** JudoShiai uploads data to Judokisa in real time through the results interface (§4.7); implementation to be specified (Q36). *Legacy:* the current system uses SFTP uploads of JSON files (§4.8, kept for reference)
+- **Data received:** competitor list as drawn, match order per tatami, match results (incl. winning score), final standings
 
 ### Email (Outbound)
 - **Why:** Sign-in codes and magic links, email verification, registration confirmations, waiting list notifications, competition cancellations, info page change notifications, referee invitations, reminders and messages, calendar invitations (.ics), delegation requests and approvals, 18th-birthday notifications
@@ -964,7 +967,7 @@ Southwest, West, North, East, Southeast, South.
 - Migration from the current system must match existing competitors, referees and users into Persons (using SuomiSport IDs where available), with a manual review queue for uncertain matches
 - Migration converts existing info pages to blocks where possible; content that cannot be converted becomes a single text block with unsafe code removed. Files are migrated as-is, and old page and file addresses redirect to the new ones
 - Competition records are retained indefinitely as historical records
-- The match history database can be fully regenerated from stored JudoShiai result files; result files from the current system must be migrated and kept for this purpose
+- The match history database can be fully regenerated from stored JudoShiai uploads and result files; result files from the current system must be migrated and kept for this purpose
 
 ### Accessibility
 - The whole service meets **WCAG 2.2 level AA**: usable with keyboard and screen readers, sufficient contrast, usable when text is enlarged
@@ -1032,9 +1035,9 @@ Public
     ├── Tab: Overview (name, dates, place, status, key facts, registration status, referee count)
     ├── Tab: Info (menu of info pages + files)
     ├── Tab: Competitor list (by category, with counts; followed highlighted)
-    ├── Tab: Match list (upcoming matches per tatami; followed highlighted) — needs live data, on hold
+    ├── Tab: Match list (upcoming matches per tatami; followed highlighted; live)
     ├── Tab: Registration (individual / kata / team forms)
-    ├── Tab: Results (migrated results; hidden when there are none)
+    ├── Tab: Results (live and final; migrated for past competitions; hidden when there are none)
     └── Tab: Video streams (per tatami, fixed layouts)
 
 Authenticated — Everyone
@@ -1066,7 +1069,8 @@ Authenticated — Competition staff (Manager / Responsible / Video Operator) and
 │   ├── Competitor registrations (view, flag, license check, analyze, waiting list, close / reopen)
 │   ├── Info pages & files (standard set, copy from previous year, notify registrants)
 │   ├── Video streams & layout (Video Operator)
-│   └── SFTP users & SSH keys — on hold
+│   ├── Results upload status (JudoShiai connection, last update, errors)
+│   └── SFTP users & SSH keys — legacy, on hold
 ├── Referee management (Coordinator / Commission / Admin)
 │   ├── Referee directory (filters, export) & season statistics
 │   ├── Career pages
