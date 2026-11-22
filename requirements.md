@@ -30,6 +30,8 @@ These parts are kept as reference but must be redesigned before implementation. 
 - Payments — entry fees are paid outside the system; each competition publishes payment instructions in its key facts and info pages (§4.12)
 
 **On hold (to be revisited):**
+- Training course improvements (Q23) — current course management (course data, instructors, participant lists) stays as described in §3
+- [§4.9 SuomiSport Integration](#49-suomisport-integration) and the [§6 SuomiSport](#suomisport-national-sports-service-platform) integration — the sync design is to be revisited (Q21). Features that depend on SuomiSport data use the stand-ins in [§5 First Version Without SuomiSport Sync](#first-version-without-suomisport-sync)
 - [§4.10 Samurai Cup Rankings](#410-samurai-cup-rankings)
 - [§5 StarttiCup Eligibility](#startticup-eligibility) and the StarttiCup restriction in §4.3
 
@@ -48,7 +50,7 @@ Every individual in the system — adult or child, with or without a login — h
 ### 2.1 Signed-in user (baseline)
 
 Every signed-in user, without any extra role, can:
-- View and edit their own profile (fields synced from SuomiSport are read-only — see [§5 SuomiSport-owned fields](#suomisport-owned-fields))
+- View and edit their own profile (once the SuomiSport sync is in place, fields synced from SuomiSport are read-only — see [§5 SuomiSport-owned fields](#suomisport-owned-fields))
 - Register **themselves** for competitions with open registration — at any age, as long as they can sign in
 - Register the **persons they act for** through an active delegation (e.g. guardian → child, coach → athlete)
 - View, edit and remove the registrations they made, or that concern themselves or persons they act for
@@ -86,13 +88,13 @@ Because the role is tied to a specific competition, the former rule "managers re
 
 | Role | Purpose |
 |---|---|
-| **Club Representative** | Acts for one club — typically a coach. Can register any **member of their club** (club membership as recorded in SuomiSport) for competitions without a per-athlete link, see the club's previous competitors, vouch for guardian links of club members, and approve new representatives for the same club. |
+| **Club Representative** | Acts for one club — typically a coach. Can register any **member of their club** (club membership as recorded in Judokisa — confirmed by a Club Representative in the first version, see [§5 First Version Without SuomiSport Sync](#first-version-without-suomisport-sync)) for competitions without a per-athlete link, see the club's previous competitors, vouch for guardian links of club members, and approve new representatives for the same club. |
 
 A user becomes a Club Representative when approved by an Administrator or by an existing representative of the same club. A guardian (or an athlete aged 13+) can **block** a club's representatives from acting for that athlete.
 
 ### 2.5 Profile attributes (not permissions)
 
-- **Referee** — a user is a referee when they hold a referee license level (D / C / B / A / INT B / INT A), synced from SuomiSport or set by an Administrator. Referees can see and respond to their own invitations and see their own competition and course history. Active/inactive status is kept on the profile.
+- **Referee** — a user is a referee when they hold a referee license level (D / C / B / A / INT B / INT A), set by an Administrator or Coordinator (synced from SuomiSport once the sync is in place). Referees can see and respond to their own invitations and see their own competition and course history. Active/inactive status is kept on the profile.
 - **Registrant** — not a role. "Registrant" is simply the account recorded as having made a registration.
 
 ### 2.6 Acting on behalf of others (delegations)
@@ -141,6 +143,8 @@ Legend: ✓ = allowed · **own** = records the user created, records about thems
 | Browse referee directory and suggestions (without contact details) | | | | | ✓ | ✓ | ✓ | ✓ | | | | |
 | View all referees' contact details | | | | | ✓ | ✓ | ✓ | | | | | |
 | Add referees to the system | | | | | ✓ | ✓ | ✓ | | | | | |
+| Maintain referee license levels and expiry dates | | | | | ✓ | | ✓ | | | | | |
+| Mark a competitor's license as checked | | | | | | | ✓ | ✓ | | | | |
 | Referee directory export, career pages and season statistics | | | own career page | | ✓ | ✓ | ✓ | | | | | |
 | Manage training courses and participants | | | | ✓ | | | ✓ | | | | | |
 | Edit competition info pages & files; copy from previous year | | | | | ✓ | ✓ | ✓ | ✓ | | | | |
@@ -150,13 +154,13 @@ Legend: ✓ = allowed · **own** = records the user created, records about thems
 | Manage video links / video page layout | | | | | | | ✓ | | | | ✓ | |
 | Manage results / video upload access (SFTP users, keys) | | | | | | | ✓ | | | | | |
 | Generate Samurai Cup standings *(on hold)* | ? (Q8) | | | | ? (Q8) | | ✓ | | | | | |
-| View club members and club's previous competitors | | | | | | | ✓ | | | | | club |
+| View club members and club's previous competitors; add members and confirm club memberships | | | | | | | ✓ | | | | | club |
 | Approve Club Representatives | | | | | | | ✓ | | | | | club |
 | Vouch for a guardian link | | | | | | | ✓ | | | | | club |
 | Review possible duplicate persons; merge persons | | | | | | | ✓ | | | | | |
 | Manage users, assign federation roles, GDPR deletion, blacklist | | | | | | | ✓ | | | | | |
 | Manage clubs | | | | | | | ✓ | | | | | |
-| Trigger SuomiSport sync | | | | | | | ✓ | | | | | |
+| Trigger SuomiSport sync *(on hold)* | | | | | | | ✓ | | | | | |
 | View audit log | | | | | | | ✓ | | | | | |
 
 ### 2.8 Audit log
@@ -234,7 +238,7 @@ The identity of an individual — adult or child, Finnish or foreign, with or wi
 
 **Mandatory fields:** first name, last name, date of birth (exact date — needed for the age 13 and 18 rules and for duplicate detection).
 
-**Optional fields:** gender, nationality (IOC code, default FIN), club membership(s) (club from the club table, or free text for clubs not in it), judo grade (6th kyu through 10th dan), referee license level (D / C / B / A / INT B / INT A), referee active/inactive flag, SuomiSport IDs (internal and public), phone, email, postal address, geographic area (one of six Finnish regions), profile photo, default competition category code and default weight class (pre-fill registration forms), GDPR no-sync flag (blocks SuomiSport sync), blocked club representatives (clubs whose representatives may not act for this person).
+**Optional fields:** gender, nationality (IOC code, default FIN), club membership(s) (club from the club table, or free text for clubs not in it; each membership is confirmed by a Club Representative of that club), judo grade (6th kyu through 10th dan), referee license level (D / C / B / A / INT B / INT A), referee active/inactive flag, SuomiSport IDs (internal and public), phone, email, postal address, geographic area (one of six Finnish regions), profile photo, default competition category code and default weight class (pre-fill registration forms), GDPR no-sync flag (blocks SuomiSport sync), blocked club representatives (clubs whose representatives may not act for this person).
 
 **Field ownership:** every field records whether it is **SuomiSport-owned** (synced, read-only in Judokisa) or **Judokisa-owned** (editable). See [§5 SuomiSport-owned fields](#suomisport-owned-fields).
 
@@ -269,7 +273,7 @@ A registration of one Person into one competition category.
 
 **Status:** Registered / Waitlisted (with waiting list position) / Withdrawn.
 
-**Optional fields:** extra field values for competition-specific data, license validity flag (null = not yet checked), age eligibility flag (null = not yet checked), withdrawn at, soft-delete flag.
+**Optional fields:** extra field values for competition-specific data, license validity flag (null = not yet checked), license checked by and at, age eligibility flag (null = not yet checked), withdrawn at, soft-delete flag.
 
 Name, date of birth, gender, club, nationality and grade come from the linked Person; the registration stores a snapshot of club and grade as they were at registration time, so historical results stay correct.
 
@@ -445,7 +449,7 @@ A separate, regeneratable record of historical match results parsed from JudoShi
 - A registrant can also add a competitor who is not yet in the system (e.g. a foreign athlete); this creates a new Person, subject to the duplicate check
 - Registration requires: the Person (name, date of birth, gender, club, nationality, grade), category including weight class, and event contact details (for minors: a guardian's or the club representative's)
 - The system validates:
-  - Competitor's judo license (checked against SuomiSport data)
+  - Competitor's judo license — in the first version marked as checked by the competition manager (see [§5 First Version Without SuomiSport Sync](#first-version-without-suomisport-sync))
   - Age eligibility for the chosen category
 - Validation issues never block registration: the registrant sees a warning when submitting, and the issues are shown as flags to organizers
 - Available categories are filtered by competition config and competitor's gender
@@ -457,7 +461,7 @@ A separate, regeneratable record of historical match results parsed from JudoShi
 - A guardian can register several children, and a Club Representative several club members, in one session
 - Registered competitors can be edited or soft-deleted by the registrant, the competitor themselves or anyone acting for them, the competition manager or an admin
 - Competition staff and admins can view the full competitor list with all validation flags
-- **Analyze function:** Scans all registrations for a competition and flags potential problems: reversed first/last names, birth year mismatches vs. SuomiSport, duplicate entries, license issues
+- **Analyze function:** Scans all registrations for a competition and flags potential problems: reversed first/last names, duplicate entries, unchecked or invalid licenses (birth year mismatches vs. SuomiSport once the sync is in place)
 - Registration can be manually closed (and reopened) by the competition manager or an admin at any time, regardless of deadline
 - **Automatic open and close:** registration opens and closes automatically at the configured times (Finnish time). After the deadline, only competition staff can add late entries
 - **Changes after the deadline:** registrants can change category or weight class and withdraw until the competition's "changes allowed until" time; after that only competition staff can change entries. A withdrawal after the registration deadline notifies the competition manager
@@ -542,6 +546,8 @@ For SFTP username conventions, SSH key type, and provisioning details, see [Spec
 ---
 
 ### 4.9 SuomiSport Integration
+
+> **⏸ On hold — not part of the first implementation.** Kept as reference from the current system; to be revisited. See [Scope](#scope-of-the-first-implementation) and open questions Q21–Q22.
 
 **Why:** SuomiSport is the national sports service platform used by Finnish sports federations, including Judoliitto, for licenses, memberships and training records. It is the authoritative source for referee licenses, club names, and competitor certifications.
 
@@ -671,7 +677,7 @@ For the exact file format, see [Specifications §2: JudoShiai File Formats](spec
 - Sign-ins with the same verified email (e.g. Google and email code) belong to the same Account
 - Federation roles (Administrator, Commission, Coordinator) require a second factor: a passkey or an authenticator app
 - Referee invitation links allow one-click response without signing in; each link is limited to that single invitation and expires
-- Users can edit their own profile; SuomiSport-owned fields are shown read-only with a visible indicator (see [§5](#suomisport-owned-fields))
+- Users can edit their own profile; once the SuomiSport sync is in place, SuomiSport-owned fields are shown read-only with a visible indicator (see [§5](#suomisport-owned-fields))
 - Admins can create, edit, deactivate and view any account; admins assign federation roles; competition staff are assigned per competition and Club Representatives per club (see [§2](#2-user-roles--permissions))
 - A blacklist prevents specific individuals from signing in
 - No strong electronic identification (Suomi.fi, bank ID) in the first version; it may be added later to verify guardianship
@@ -708,7 +714,7 @@ For the exact file format, see [Specifications §2: JudoShiai File Formats](spec
 - A signed-in guardian can add a child: creating a new Person, or requesting a link to a Person that already exists (e.g. synced from SuomiSport)
 - A guardian can create a login for a child of any age; children under 13 cannot sign up on their own
 - A guardian link to an existing Person becomes active when one of the following verifies it:
-  - the guardian's verified email matches a guardian contact recorded in SuomiSport (automatic)
+  - the guardian's verified email matches a guardian contact recorded in SuomiSport (automatic) — *only once the SuomiSport sync is in place*
   - the child, if 13 or older with their own login, approves the request
   - a Club Representative of the child's club vouches for it
   - an existing guardian of the child invites them
@@ -770,7 +776,7 @@ After the competition: Accepted → Attended | No-show
 - Responses can be recorded by the referee (link or signed in) or by the competition manager / an admin on their behalf; the audit log records who
 
 ### License Validation
-- A competitor's license is valid if SuomiSport has an active (non-expired) license record for them
+- A competitor's license is valid if SuomiSport has an active (non-expired) license record for them. In the first version, the competition manager marks licenses as checked (see [§5 First Version Without SuomiSport Sync](#first-version-without-suomisport-sync))
 - License status is a flag — it does not block registration but is prominently visible to organizers
 - Name or birth year mismatches between registration and SuomiSport data are also flagged separately
 
@@ -799,9 +805,24 @@ For the exact query logic and beginner-event name patterns used, see [Specificat
 - Pending or rejected requests give no access to the subject's data
 - A guardian cannot revoke another guardian; only an Administrator can
 - A block on a club's representatives overrides the club-based default for that athlete
-- Club Representative authority applies only to persons who are members of that club (per SuomiSport club membership)
+- Club Representative authority applies only to persons who are members of that club (per confirmed club membership — see [§5 First Version Without SuomiSport Sync](#first-version-without-suomisport-sync))
+
+### First Version Without SuomiSport Sync
+The SuomiSport sync is on hold (see [Scope](#scope-of-the-first-implementation)). Until it is in place, the first version uses these stand-ins. The SuomiSport ID is still stored on each Person, so the sync can later replace manually entered data.
+
+| Normally from SuomiSport | First-version approach |
+|---|---|
+| Club membership (decides whom a Club Representative can register) | Recorded in Judokisa: a Club Representative adds members, or an athlete / guardian selects the club and a Club Representative of that club confirms it |
+| Competitor license check | The competition manager marks each competitor's license as checked (who and when are recorded); unchecked licenses are flagged to organisers |
+| Referee license levels and expiry dates | Entered and maintained by Administrators or Coordinators; initial values come from the migrated data |
+| Automatic guardian verification from SuomiSport guardian contacts | Not available; the other verification methods apply (athlete approval, Club Representative vouching, existing guardian invite, Administrator) |
+| Read-only SuomiSport-owned fields | All fields are Judokisa-owned and editable by those allowed in §2.6; the read-only marking applies once the sync is in place |
+| Course completions | Recorded in Judokisa by the course instructor |
 
 ### SuomiSport-owned Fields
+
+> Applies once the SuomiSport sync is in place. Until then, see [§5 First Version Without SuomiSport Sync](#first-version-without-suomisport-sync).
+
 - Fields synced from SuomiSport (e.g. name, date of birth, club membership, grade, licenses, referee license level) are read-only in Judokisa
 - The UI marks these fields clearly (e.g. an icon and the text "From SuomiSport — change it in SuomiSport") and links to SuomiSport where possible
 - **Phone and email are always Judokisa-owned and editable**, even when SuomiSport also holds contact details (SuomiSport values may pre-fill them when a Person is first created, but never overwrite later edits)
@@ -825,6 +846,9 @@ South West, West, North, East, South East, South.
 ## 6. External Integrations
 
 ### SuomiSport (national sports service platform)
+
+> **⏸ On hold — not part of the first implementation.** Kept as reference from the current system; to be revisited. See [Scope](#scope-of-the-first-implementation) and open questions Q21–Q22.
+
 - **What:** OAuth2-authenticated REST API
 - **Why:** Authoritative source for referee licenses, competitor certifications, and club master data
 - **Data consumed:** Referee personal data, license periods, judo grade, training course completions, club info, guardian contacts for minors
@@ -936,7 +960,7 @@ Public
     └── Tab: Video streams (per tatami)
 
 Authenticated — Everyone
-├── My profile (edit personal data; SuomiSport fields read-only; competition history)
+├── My profile (edit personal data; competition history)
 ├── My people (children / athletes I act for; add child; link existing person)
 ├── Who can act for me (guardians, coaches, helpers, club reps; approve / revoke / block)
 ├── My registrations
@@ -971,7 +995,8 @@ Authenticated — Manager / Admin
 │   ├── Duplicate person review & merge
 │   └── GDPR management
 ├── Club management
-├── SuomiSport sync (trigger & monitor progress)
+├── SuomiSport sync (trigger & monitor progress) — on hold
+├── Referee license levels & expiry (manual in first version)
 └── Samurai Cup rankings (select year → generate standings)
 ```
 
