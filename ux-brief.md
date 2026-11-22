@@ -1,0 +1,180 @@
+# Judokisa — UX Brief
+
+> **Purpose:** Input for the visual UX work (Claude Design). It describes who uses Judokisa, the main flows for key users, the screens and states each flow needs, and the design constraints. It is derived from [requirements.md](requirements.md) — when design work changes a requirement, update `requirements.md` too.
+>
+> **Status:** Draft — main flows for key users. Visual style, brand and component details come later.
+
+---
+
+## 1. Product in one paragraph
+
+Judokisa is the Finnish Judo Federation's (Judoliitto) web service for judo competitions: finding and following competitions, registering competitors (mostly children, often by parents or coaches), recruiting referees, and publishing competition info, results and video streams. Most visitors are on a phone, often at a venue or on the go. The service is in Finnish (default) and English.
+
+---
+
+## 2. Key users
+
+| Persona | Who | Main goals | Context |
+|---|---|---|---|
+| **Sanna, parent** | Mother of two judoka (9 and 14). Not technical | Register her children, know where and when to be, watch the stream when she can't attend | Phone, evenings, in a hurry |
+| **Mikko, club coach** (Club Representative) | Volunteer coach registering 20–40 club members per competition | Register many athletes fast with the right categories; keep the club's member list in order | Laptop at home or phone at the dojo; before deadlines |
+| **Aino, teen athlete** | 15-year-old with her own login | See her own competitions and results; register herself; decide who can act for her | Phone only |
+| **Jari, referee** | B-license referee, refs 6–10 competitions a season | Answer invitations quickly, tell when he's available, see the practical details | Phone, mostly from email |
+| **Leena, competition manager** | Organizes her club's annual tournament | Set up the competition, get enough referees, handle registrations and changes, publish info | Laptop; intense in the last two weeks before the event |
+| **Spectator** | Grandparent, fan, journalist — not signed in | Find the competition, see who competes, watch streams and see results | Phone or TV-sized screen |
+| *Secondary:* **Coordinator / Admin** | Federation staff and volunteers | Calendar, referee pool and licenses, users, clubs, duplicate review | Laptop |
+
+---
+
+## 3. Design principles and constraints
+
+- **Mobile first.** Every public and personal flow must work fully on a phone. Staff tools must work on a phone for quick tasks (check, approve, mark) but may assume a laptop for heavy editing.
+- **Accessible:** WCAG 2.2 AA — keyboard and screen reader support, sufficient contrast, usable at 200 % text size, touch targets at least 24×24 px (aim for 44×44).
+- **Bilingual:** Finnish and English. Finnish words are long ("Ilmoittautuminen", "Kilpailunjohtaja") — layouts must allow ~30–40 % longer labels than English. Dates DD.MM.YYYY, times in Finnish time.
+- **Warn, don't block.** Validation issues (age/gender eligibility, unchecked license) never stop a registration; they are shown clearly to the registrant and as flags to organizers.
+- **Act for others, visibly.** Many users act on behalf of someone else (parent → child, coach → athlete). The UI must always make clear *whose* data or registration is being handled.
+- **Few steps for frequent tasks.** Replying to a referee invitation, registering a child, and checking a schedule should each take seconds.
+- **Consistent and calm.** Volunteer-run, used a few times a season — predictable patterns over novelty. No dark patterns.
+- **No custom code in content.** Info pages are built from fixed blocks, so they all look consistent.
+- **Brand:** Judoliitto brand guidelines to be provided (logo, colors, typography). Hero images are available in `images/`.
+
+---
+
+## 4. Main flows
+
+Each flow lists the goal, the steps, the screens involved and the states the design must cover. References point to `requirements.md`.
+
+### F1. Find a competition and get the essentials — *Spectator, Sanna*
+**Goal:** Find an upcoming competition and understand when, where, and what to do.
+1. Open the front page → upcoming competitions list (filter by area, level, month; search)
+2. Open a competition → **Overview** tab: name, dates, venue with map, status, key facts (weigh-in times, entry fee, payment instructions, invitation PDF), registration status and deadline
+3. Browse the **Info** tab pages (schedule, travel, contacts)
+
+**Screens:** Front page / competition list · Competition overview · Info page
+**States:** registration not yet open / open (with deadline countdown) / full (waiting list) / closed · competition Cancelled (prominent banner) · Completed · past competitions list · English page missing → Finnish shown with notice
+*Refs: §4.1, §4.12, §3 Competition*
+
+### F2. Follow a competition on the day — *Spectator, Sanna*
+**Goal:** See who competes, watch the stream, see results.
+1. Competition → **Competitor list** grouped by category with counts
+2. **Video** tab: grid of all tatami streams, or one large stream with a tatami selector
+3. **Results** tab (only shown when results exist — migrated results in the first version)
+
+**Screens:** Competitor list · Video page (2 layouts) · Results
+**States:** no streams yet · stream offline · phone portrait vs landscape · TV/large screen grid
+*Refs: §4.7, §4.3 (public list)*
+
+### F3. Sign in for the first time — *all signed-in users*
+**Goal:** Get in without a password.
+1. "Sign in" → enter email → receive one-time code / magic link — or choose passkey, Google, Apple, Microsoft
+2. First time: confirm name and date of birth (creates or claims the Person)
+3. Federation roles: set up a second factor
+
+**Screens:** Sign in · Code entry · First-time profile · Second-factor setup
+**States:** code expired / wrong · email already linked to an existing Person (claim flow, see F6) · under 13 trying to sign up (blocked with guidance to ask a guardian) · migrated person with missing date of birth
+*Refs: §4.14, §5 Age Rules*
+
+### F4. Parent adds a child and registers them — *Sanna*
+**Goal:** Get her children into a competition with the right category.
+1. **My people** → "Add child": create a new child, or request a link to an existing child (e.g. already in the club's members)
+2. Link request waits for verification (child 13+ approves, club rep vouches, existing guardian invites, or admin) — pending state visible
+3. Competition → **Register** → choose who to register: herself, or one or more of her children
+4. For each child: the category is **proposed** from date of birth and gender (saved default first, otherwise youngest eligible); weight class pre-filled if saved; extra competition fields
+5. Ineligible category chosen → clear warning explaining why, still allowed
+6. Contact details default to Sanna's
+7. Review & submit → confirmation (and email); if full → waiting list position
+8. Later: **My registrations** → change category/weight or withdraw until the changes deadline
+
+**Screens:** My people · Add child / link existing · Registration form (multi-person) · Review · Confirmation · My registrations
+**States:** link pending / rejected · child has no login vs has own login · registration warning (age, gender) · waitlisted (with position) · past changes deadline (read-only, "contact the organizer") · registration closed · competition cancelled
+*Refs: §4.3, §4.16, §2.6*
+
+### F5. Coach registers club members in bulk — *Mikko*
+**Goal:** Register 30 athletes in one go, with correct categories, before the deadline.
+1. **Club members** list: members with confirmed membership; pending membership requests to confirm; "Add member"
+2. Competition → **Bulk registration**: club member list with a proposed category per member; tick members, adjust categories/weights inline
+3. Warnings shown per row (eligibility, unchecked license); members whose guardian has blocked the club are not selectable (with explanation)
+4. Submit → summary of all club entries (and one summary email)
+5. Alternative: download / upload Excel; row-level error report
+
+**Screens:** Club members · Membership confirmations · Bulk registration grid · Club entries summary · Excel upload result
+**States:** many rows (30–80) on laptop and phone · per-row warnings · partially failed submit · waitlisted rows · deadline approaching banner
+*Refs: §4.4, §2.4, §5 First Version Without SuomiSport Sync*
+
+### F6. Teen athlete takes control — *Aino*
+**Goal:** Use her own login, register herself, and manage who can act for her.
+1. Signs up → system finds her existing Person → **claim** request approved by a guardian, club rep or admin
+2. Registers herself for a competition (same form as F4, for herself)
+3. **Who can act for me:** sees guardians, coaches, trusted helpers and club reps; adds a personal coach; can block a club's representatives
+4. *Turning 18:* notification that guardian links have ended; can invite a parent back as trusted helper
+
+**Screens:** Claim identity · Who can act for me · Add coach · 18th-birthday notice
+**States:** claim pending / rejected · guardian request waiting for her approval · under-18 limits (cannot edit identity fields or add guardians)
+*Refs: §4.16, §2.6, §5 Age Rules*
+
+### F7. Referee answers an invitation — *Jari*
+**Goal:** Reply in seconds and know the practicalities.
+1. Email invitation with **Yes / Maybe / No** buttons → lands on a confirmation page without signing in; optional note
+2. Accepted → calendar invite (.ics); reminders 7 days and 1 day before; messages from the manager
+3. Signed in: **Invitations & open calls** list; offer himself for open calls
+4. **My availability:** mark available/unavailable dates for the season
+5. **My career page:** competitions, courses, license history; export
+
+**Screens:** One-click response landing · Invitations & open calls · Availability calendar · Career page
+**States:** link expired · answer changed · cancelling after accepting (reason required) · competition cancelled · reply deadline passed
+*Refs: §4.2, §5 Referee Invitation States*
+
+### F8. Manager sets up and runs a competition — *Leena*
+**Goal:** Publish the competition, staff it, manage registrations, keep participants informed.
+1. **Create competition** (Draft): basic details, dates, registration times, changes deadline, capacity and waiting list mode, key facts, categories (defaults editable), referee need, video layout — or **copy from previous year's edition**
+2. **Info pages:** standard draft page set; block editor; Draft / Published / Unlisted; Finnish and English with missing-translation hints
+3. **Publish**
+4. **Staffing view:** needed vs invited / Maybe / Accepted / Declined; ranked suggestions; bulk invite; open call; reply deadline
+5. **Registrations:** full list with flags (eligibility, license unchecked, duplicates); mark licenses checked; Analyze; waiting list (manual promotion if chosen); close/reopen; late entries
+6. **Notify registrants** when publishing an info change
+7. After the event: **attendance** (pre-marked Attended, change no-shows) → **Complete**; or **Cancel** (notifies everyone)
+
+**Screens:** Competition setup (multi-section form) · Category editor · Info page block editor · Staffing view · Referee suggestions / invite · Registrations management · Notify dialog · Attendance · Cancel confirmation
+**States:** draft vs published · incomplete setup checklist · shortfall in referees · many flags · waiting list · deadline passed · cancelled · completed
+*Refs: §4.1, §4.2, §4.3, §4.12*
+
+### F9. Admin housekeeping — *Coordinator / Admin (secondary)*
+Duplicate person review & merge · pending clubs (approve/merge) · federation role assignment · referee license levels & expiry · user search, deactivate, blacklist · GDPR export/deletion requests · audit log.
+**Screens:** simple list + detail patterns; laptop-first.
+*Refs: §2.7, §4.14, §5*
+
+---
+
+## 5. Screen inventory (first implementation)
+
+| Area | Screens |
+|---|---|
+| Public | Front page / competition list · Competition: Overview, Info, Competitors, Registration, Results, Video · Global materials library |
+| Account | Sign in · Code entry · First-time profile · Second-factor setup |
+| Personal | My profile · My people · Add child / link · Who can act for me · My registrations · My data |
+| Club | Club members · Membership confirmations · Bulk registration · Club entries summary · Club representatives |
+| Referee | Invitation response landing · Invitations & open calls · Availability · Career page |
+| Competition staff | Setup · Categories · Info page editor · Staffing & invites · Registrations management · Video settings · Attendance |
+| Admin | Referee directory & licenses · Users & roles · Clubs · Duplicate review · GDPR requests · Audit log · Global library editor |
+
+## 6. Recurring UI elements to design
+
+- Status badges: competition (Draft / Published / Cancelled / Completed), registration (Registered / Waitlisted / Withdrawn / Removed), invitation (Invited / Maybe / Accepted / Declined / Cancelled / Attended / No-show), delegation (Requested / Active / …)
+- Warning and flag patterns (registrant-facing warning vs organizer-facing flag)
+- "Acting for" indicator — whose data is shown or registered
+- Category chooser with proposed / eligible / ineligible states
+- Person picker (myself, my children, club members)
+- Deadline and countdown indicators
+- Empty states for every list
+- Info page blocks: text, heading, image, file, button, table, timetable, venue + map, contact card, FAQ, embed
+- Read-only field indicator (for future SuomiSport-owned fields)
+
+## 7. Out of scope for the first implementation
+
+Results upload (SFTP), press results, Samurai Cup, StarttiCup eligibility, SuomiSport sync, training course improvements, payments, referee compensation. Do not design screens for these yet. See `requirements.md` §1 Scope.
+
+## 8. Open items affecting design
+
+- Brand guidelines from Judoliitto (logo, colors, typography)
+- Kata pair and team registration rules use working assumptions (open questions Q24–Q28)
+- Content for real competitions to use as realistic sample data
