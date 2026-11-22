@@ -44,6 +44,19 @@ Judokisa is the Finnish Judo Federation's (Judoliitto) web service for judo comp
 
 Each flow lists the goal, the steps, the screens involved and the states the design must cover. References point to `requirements.md`.
 
+**Priority order** (flow IDs are kept stable; flows below are listed in this order):
+
+1. **F1** — Find a competition and get the essentials
+2. **F2** — Follow a competition on the day
+3. **F3** — Sign in for the first time
+4. **F4** — Parent adds a child and registers them
+5. **F5** — Coach registers club members in bulk
+6. **F9** — View a competitor record
+7. **F8** — Manager sets up and runs a competition
+8. **F7** — Referee answers an invitation
+9. **F6** — Teen athlete takes control
+10. **F10** — Admin housekeeping
+
 ### F1. Find a competition and get the essentials — *Spectator, Sanna*
 **Goal:** Find an upcoming competition and understand when, where, and what to do.
 1. Open the front page → upcoming competitions list (filter by area, level, month; search)
@@ -104,28 +117,17 @@ Each flow lists the goal, the steps, the screens involved and the states the des
 **States:** many rows (30–80) on laptop and phone · per-row warnings · partially failed submit · waitlisted rows · deadline approaching banner
 *Refs: §4.4, §2.4, §5 First Version Without SuomiSport Sync*
 
-### F6. Teen athlete takes control — *Aino*
-**Goal:** Use her own login, register herself, and manage who can act for her.
-1. Signs up → system finds her existing Person → **claim** request approved by a guardian, club rep or admin
-2. Registers herself for a competition (same form as F4, for herself)
-3. **Who can act for me:** sees guardians, coaches, trusted helpers and club reps; adds a personal coach; can block a club's representatives
-4. *Turning 18:* notification that guardian links have ended; can invite a parent back as trusted helper
+### F9. View a competitor record — *Aino, Sanna, Mikko, Spectator*
+**Goal:** See an athlete's judo career: competitions, podiums, wins and losses, and how they fared against specific opponents.
+1. **Public:** from a competitor list, results or competitor search → **public competitor page**: profile picture, name, club, competitions with placements, podium counts (1st / 2nd / 3rd), wins by score (Ippon / Waza-ari / Yuko / other)
+2. **Personal (athlete, guardians, helpers, coaches, club reps):** **My record** → summary (competitions, podiums, wins/losses, win %, wins by score) · competition history · full match history (opponent, round, result, winning score, technique) · head-to-head per opponent
+3. Filter by season and category; summary updates
+4. Report a wrong or missing result
+5. **Settings:** hide or show the public page (visible by default); set profile picture or avatar
 
-**Screens:** Claim identity · Who can act for me · Add coach · 18th-birthday notice
-**States:** claim pending / rejected · guardian request waiting for her approval · under-18 limits (cannot edit identity fields or add guardians)
-*Refs: §4.16, §2.6, §5 Age Rules*
-
-### F7. Referee answers an invitation — *Jari*
-**Goal:** Reply in seconds and know the practicalities.
-1. Email invitation with **Yes / Maybe / No** buttons → lands on a confirmation page without signing in; optional note
-2. Accepted → calendar invite (.ics); reminders 7 days and 1 day before; messages from the manager
-3. Signed in: **Invitations & open calls** list; offer himself for open calls
-4. **My availability:** mark available/unavailable dates for the season
-5. **My career page:** competitions, courses, license history; export
-
-**Screens:** One-click response landing · Invitations & open calls · Availability calendar · Career page
-**States:** link expired · answer changed · cancelling after accepting (reason required) · competition cancelled · reply deadline passed
-*Refs: §4.2, §5 Referee Invitation States*
+**Screens:** Competitor search · Public competitor page · My record (summary, competitions, matches, head-to-head, opponent detail) · Profile picture editor · Public page visibility setting
+**States:** no results yet · details not available for older results · public page hidden (names in lists not linked) · initials avatar when no picture · long careers (100+ matches) on phone · viewing a child's or club member's record ("acting for" indicator)
+*Refs: §4.17, §3 Person (profile picture)*
 
 ### F8. Manager sets up and runs a competition — *Leena*
 **Goal:** Publish the competition, staff it, manage registrations, keep participants informed.
@@ -142,17 +144,28 @@ Each flow lists the goal, the steps, the screens involved and the states the des
 **States:** draft vs published · incomplete setup checklist · shortfall in referees · many flags · waiting list · deadline passed · cancelled · completed
 *Refs: §4.1, §4.2, §4.3, §4.12*
 
-### F9. View a competitor record — *Aino, Sanna, Mikko, Spectator*
-**Goal:** See an athlete's judo career: competitions, podiums, wins and losses, and how they fared against specific opponents.
-1. **Public:** from a competitor list, results or competitor search → **public competitor page**: profile picture, name, club, competitions with placements, podium counts (1st / 2nd / 3rd), wins by score (Ippon / Waza-ari / Yuko / other)
-2. **Personal (athlete, guardians, helpers, coaches, club reps):** **My record** → summary (competitions, podiums, wins/losses, win %, wins by score) · competition history · full match history (opponent, round, result, winning score, technique) · head-to-head per opponent
-3. Filter by season and category; summary updates
-4. Report a wrong or missing result
-5. **Settings:** hide or show the public page (visible by default); set profile picture or avatar
+### F7. Referee answers an invitation — *Jari*
+**Goal:** Reply in seconds and know the practicalities.
+1. Email invitation with **Yes / Maybe / No** buttons → lands on a confirmation page without signing in; optional note
+2. Accepted → calendar invite (.ics); reminders 7 days and 1 day before; messages from the manager
+3. Signed in: **Invitations & open calls** list; offer himself for open calls
+4. **My availability:** mark available/unavailable dates for the season
+5. **My career page:** competitions, courses, license history; export
 
-**Screens:** Competitor search · Public competitor page · My record (summary, competitions, matches, head-to-head, opponent detail) · Profile picture editor · Public page visibility setting
-**States:** no results yet · details not available for older results · public page hidden (names in lists not linked) · initials avatar when no picture · long careers (100+ matches) on phone · viewing a child's or club member's record ("acting for" indicator)
-*Refs: §4.17, §3 Person (profile picture)*
+**Screens:** One-click response landing · Invitations & open calls · Availability calendar · Career page
+**States:** link expired · answer changed · cancelling after accepting (reason required) · competition cancelled · reply deadline passed
+*Refs: §4.2, §5 Referee Invitation States*
+
+### F6. Teen athlete takes control — *Aino*
+**Goal:** Use her own login, register herself, and manage who can act for her.
+1. Signs up → system finds her existing Person → **claim** request approved by a guardian, club rep or admin
+2. Registers herself for a competition (same form as F4, for herself)
+3. **Who can act for me:** sees guardians, coaches, trusted helpers and club reps; adds a personal coach; can block a club's representatives
+4. *Turning 18:* notification that guardian links have ended; can invite a parent back as trusted helper
+
+**Screens:** Claim identity · Who can act for me · Add coach · 18th-birthday notice
+**States:** claim pending / rejected · guardian request waiting for her approval · under-18 limits (cannot edit identity fields or add guardians)
+*Refs: §4.16, §2.6, §5 Age Rules*
 
 ### F10. Admin housekeeping — *Coordinator / Admin (secondary)*
 Duplicate person review & merge · unmatched results and result reports · inappropriate picture reports · pending clubs (approve/merge) · federation role assignment · referee license levels & expiry · user search, deactivate, blacklist · GDPR export/deletion requests · audit log.
