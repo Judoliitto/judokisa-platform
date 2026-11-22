@@ -18,7 +18,7 @@ Judokisa is the Finnish Judo Federation's (Judoliitto) web service for judo comp
 |---|---|---|---|
 | **Sanna, parent** | Mother of two judoka (9 and 14). Not technical | Register her children, know where and when to be, watch the stream when she can't attend | Phone, evenings, in a hurry |
 | **Mikko, club coach** (Club Representative) | Volunteer coach registering 20–40 club members per competition | Register many athletes fast with the right categories; keep the club's member list in order | Laptop at home or phone at the dojo; before deadlines |
-| **Aino, teen athlete** | 15-year-old with her own login | See her own competitions and results; register herself; decide who can act for her | Phone only |
+| **Aino, teen athlete** | 15-year-old with her own login | See her own competitions, results and record; register herself; decide who can act for her | Phone only |
 | **Jari, referee** | B-license referee, refs 6–10 competitions a season | Answer invitations quickly, tell when he's available, see the practical details | Phone, mostly from email |
 | **Leena, competition manager** | Organizes her club's annual tournament | Set up the competition, get enough referees, handle registrations and changes, publish info | Laptop; intense in the last two weeks before the event |
 | **Spectator** | Grandparent, fan, journalist — not signed in | Find the competition, see who competes, watch streams and see results | Phone or TV-sized screen |
@@ -138,8 +138,20 @@ Each flow lists the goal, the steps, the screens involved and the states the des
 **States:** draft vs published · incomplete setup checklist · shortfall in referees · many flags · waiting list · deadline passed · cancelled · completed
 *Refs: §4.1, §4.2, §4.3, §4.12*
 
-### F9. Admin housekeeping — *Coordinator / Admin (secondary)*
-Duplicate person review & merge · pending clubs (approve/merge) · federation role assignment · referee license levels & expiry · user search, deactivate, blacklist · GDPR export/deletion requests · audit log.
+### F9. View a competitor record — *Aino, Sanna, Mikko, Spectator*
+**Goal:** See an athlete's judo career: competitions, podiums, wins and losses, and how they fared against specific opponents.
+1. **Public:** from a competitor list, results or competitor search → **public competitor page**: profile picture, name, club, competitions with placements, podium counts (1st / 2nd / 3rd), wins by score (Ippon / Waza-ari / Yuko / other)
+2. **Personal (athlete, guardians, helpers, coaches, club reps):** **My record** → summary (competitions, podiums, wins/losses, win %, wins by score) · competition history · full match history (opponent, round, result, winning score, technique) · head-to-head per opponent
+3. Filter by season and category; summary updates
+4. Report a wrong or missing result
+5. **Settings:** hide or show the public page (visible by default); set profile picture or avatar
+
+**Screens:** Competitor search · Public competitor page · My record (summary, competitions, matches, head-to-head, opponent detail) · Profile picture editor · Public page visibility setting
+**States:** no results yet · details not available for older results · public page hidden (names in lists not linked) · initials avatar when no picture · long careers (100+ matches) on phone · viewing a child's or club member's record ("acting for" indicator)
+*Refs: §4.17, §3 Person (profile picture)*
+
+### F10. Admin housekeeping — *Coordinator / Admin (secondary)*
+Duplicate person review & merge · unmatched results and result reports · inappropriate picture reports · pending clubs (approve/merge) · federation role assignment · referee license levels & expiry · user search, deactivate, blacklist · GDPR export/deletion requests · audit log.
 **Screens:** simple list + detail patterns; laptop-first.
 *Refs: §2.7, §4.14, §5*
 
@@ -149,13 +161,13 @@ Duplicate person review & merge · pending clubs (approve/merge) · federation r
 
 | Area | Screens |
 |---|---|
-| Public | Front page / competition list · Competition: Overview, Info, Competitors, Registration, Results, Video · Global materials library |
+| Public | Front page / competition list · Competition: Overview, Info, Competitors, Registration, Results, Video · Competitor search · Public competitor page · Global materials library |
 | Account | Sign in · Code entry · First-time profile · Second-factor setup |
-| Personal | My profile · My people · Add child / link · Who can act for me · My registrations · My data |
+| Personal | My profile (incl. profile picture, public page visibility) · My record · My people · Add child / link · Who can act for me · My registrations · My data |
 | Club | Club members · Membership confirmations · Bulk registration · Club entries summary · Club representatives |
 | Referee | Invitation response landing · Invitations & open calls · Availability · Career page |
 | Competition staff | Setup · Categories · Info page editor · Staffing & invites · Registrations management · Video settings · Attendance |
-| Admin | Referee directory & licenses · Users & roles · Clubs · Duplicate review · GDPR requests · Audit log · Global library editor |
+| Admin | Referee directory & licenses · Users & roles · Clubs · Duplicate review · Result reports · Picture reports · GDPR requests · Audit log · Global library editor |
 
 ## 6. Recurring UI elements to design
 
@@ -168,6 +180,9 @@ Duplicate person review & merge · pending clubs (approve/merge) · federation r
 - Empty states for every list
 - Info page blocks: text, heading, image, file, button, table, timetable, venue + map, contact card, FAQ, embed
 - Read-only field indicator (for future SuomiSport-owned fields)
+- Profile picture / initials avatar in several sizes
+- Record statistics: podium counts, wins by score, win %, head-to-head summary
+- Match row: opponent, round, result, winning score, technique
 
 ## 7. Out of scope for the first implementation
 
