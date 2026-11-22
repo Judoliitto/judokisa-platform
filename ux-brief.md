@@ -2,7 +2,7 @@
 
 > **Purpose:** Input for the visual UX work (Claude Design). It describes who uses Judokisa, the main flows for key users, the screens and states each flow needs, and the design constraints. It is derived from [requirements.md](requirements.md) — when design work changes a requirement, update `requirements.md` too.
 >
-> **Status:** Draft — main flows for key users. Visual style, brand and component details come later.
+> **Status:** Draft — main flows for key users and a loose visual direction. Full palette and component details are developed in Claude Design.
 
 ---
 
@@ -36,7 +36,24 @@ Judokisa is the Finnish Judo Federation's (Judoliitto) web service for judo comp
 - **Few steps for frequent tasks.** Replying to a referee invitation, registering a child, and checking a schedule should each take seconds.
 - **Consistent and calm.** Volunteer-run, used a few times a season — predictable patterns over novelty. No dark patterns.
 - **No custom code in content.** Info pages are built from fixed blocks, so they all look consistent.
-- **Brand:** Judoliitto brand guidelines to be provided (logo, colors, typography). Example hero images are available in `images/`.
+- **Brand:** see [§3a Visual direction](#3a-visual-direction).
+
+### 3a. Visual direction
+
+A loose direction — the full palette, typography scale and components are to be developed in Claude Design.
+
+- **Logo:** Suomen Judoliitto logo, `images/judoliitto-logo-rgb.svg` (bold, italic, condensed letterforms with a dynamic swoosh mark)
+- **Main colors (from the logo):**
+  - **Dark blue `#16447E`** — the primary brand color: headers, primary actions, key text
+  - **White `#FFFFFF`** — the main background and the color used on dark blue
+  - **Sky blue `#17ACE4`** — secondary accent from the logo: highlights, links, active states; a candidate for the "followed competitor" highlight
+  - Build the rest of the palette (neutrals, success / warning / error, status badge colors) around these, keeping WCAG AA contrast. Warning and error colors must be clearly distinguishable from the blues
+- **Feel:** **clear** and **sporty**
+  - Clear: plenty of white space, strong hierarchy, high contrast, few colors per screen, plain language — easy to scan on a phone at a noisy venue
+  - Sporty: energy from the logo's italic, forward-leaning shapes; bold condensed headings; crisp results tables and live indicators — but not loud or gimmicky
+- **Typography:** a bold, condensed sans-serif for headings (echoing the logo) and a highly legible sans-serif for body text and tables; must support Finnish characters (ä, ö, å) and long Finnish words
+- **Imagery:** judo action photos; example hero images are in `images/` (`hero.avif`, `fjo-2022c-scaled-1.jpg`, `emmakrapuljubljana2025.jpg`) — check usage rights before production use
+- **Avoid:** heavy gradients, decorative clutter, red as a brand color (keep red for errors), dark-pattern styling
 
 ---
 
@@ -208,6 +225,6 @@ Legacy SFTP upload, press results, Samurai Cup, StarttiCup eligibility, SuomiSpo
 
 ## 8. Open items affecting design
 
-- Brand guidelines from Judoliitto (logo, colors, typography)
+- Full palette and typography to be developed in Claude Design from §3a
 - Kata pair and team registration rules use working assumptions (open questions Q24–Q28)
-- Content for real competitions to use as realistic sample data
+- Sample data for prototypes: [sample-data.md](sample-data.md) (real clubs, made-up people)

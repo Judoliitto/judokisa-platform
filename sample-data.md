@@ -1,0 +1,200 @@
+# Judokisa — Sample Data for Prototypes
+
+> **Purpose:** Realistic content for UX prototypes (Claude Design). **Clubs are real** (from [appendix-clubs.md](appendix-clubs.md)); **all people, competitions, addresses, results and payment details are made up.** Any resemblance to real persons is coincidental. Do not use in production.
+>
+> **"Today"** in the prototypes is **Sunday 22.11.2026**. Category ages use birth year vs. competition year (§5 Category Definition Rules).
+
+---
+
+## 1. Personas as data
+
+| Persona | Person | Born | Club | Notes |
+|---|---|---|---|---|
+| Sanna, parent | **Sanna Lehtinen** | 14.6.1985 | — (not a competitor) | Guardian of Eetu and Iida; signs in with Google |
+| Sanna's child | **Eetu Lehtinen** | 14.3.2017 | Vantaan Jukara | 6th kyu (yellow belt), usually -30 kg; no own login |
+| Sanna's child | **Iida Lehtinen** | 2.8.2012 | Vantaan Jukara | 3rd kyu (green belt), usually -44 kg; has own login (14) |
+| Mikko, coach | **Mikko Rantanen** | 3.11.1979 | Tampereen Judo | Club Representative for Tampereen Judo; 2nd dan |
+| Aino, teen athlete | **Aino Koskinen** | 21.5.2011 | Seinäjoen JS | 1st kyu (brown belt), -57 kg; own login; guardian: Tiina Koskinen |
+| Jari, referee | **Jari Mäkelä** | 9.9.1972 | Turun Judoseura | Referee license **B**, area **Southwest**, 7 competitions this season |
+| Leena, manager | **Leena Virtanen** | 27.1.1981 | Espoon JK | Competition Manager (primary contact) of *Espoon Kevätjudo 2027* |
+| Coordinator | **Petri Honkanen** | 12.4.1968 | Helsingin Judosport | Coordinator (federation role) |
+
+---
+
+## 2. Competitions
+
+| Competition | Date | Venue | Level | Status | Registration | Entrants | Use in flows |
+|---|---|---|---|---|---|---|---|
+| **Lahden Marraskuun Judo 2026** | Sun 22.11.2026 | Lahti, Kisapuiston urheiluhalli (made up) | Muu | Published — **live today** | Closed | 164 | F2 live: match list, results, video, following |
+| **Tampereen Talvijudo 2026** | Sat 12.12.2026 | Tampere, Hervannan liikuntahalli (made up) | SC | Published | **Open** until 1.12.2026 23:59 | 231 / 250 | F4 parent, F5 coach bulk registration |
+| **Rovaniemen Joulujudo 2026** | Sat 19.12.2026 | Rovaniemi | Muu | **Cancelled** (venue unavailable) | — | 58 (notified) | Cancelled banner state |
+| **Pohjoisen Judokisat 2027** | Sat 30.1.2027 | Oulu | Muu | Published | Open until 15.1.2027 — **full** | 180 / 180 + **6 on waiting list** | Waiting list states |
+| **Espoon Kevätjudo 2027** | Sat 13.3.2027 | Espoo, Tapiolan judosali (made up) | Muu | **Draft** → being set up | Opens 1.1.2027, closes 1.3.2027 | 0 / 300 | F8 manager setup, staffing |
+| **Judon SM-kilpailut 2027** | Sat–Sun 17.–18.4.2027 | Seinäjoki | SM | Published | Opens 1.2.2027 (**not yet open**) | 0 | "Not yet open" state |
+| **Savon Judo 2026** | Sat 17.10.2026 | Kuopio | SC | **Completed** | — | 142 | Past competition, results, records |
+
+### 2.1 Key facts example — Espoon Kevätjudo 2027
+
+| Field | Value |
+|---|---|
+| Weigh-in | Fri 12.3.2027 18:00–20:00 and Sat 13.3.2027 7:30–8:30 |
+| Competition starts | Sat 13.3.2027 at 10:00 |
+| Entry fee | 35 € per competitor · 40 € per kata pair |
+| Payment instructions | Bank transfer to Espoon JK, account FI00 0000 0000 0000 00 *(example)*, reference: competitor's name. Pay by 1.3.2027 |
+| Invitation | `Espoon-Kevatjudo-2027-kutsu.pdf` |
+| Tatami | 4 · match duration 4 min (U15 and younger 3 min) |
+| Referees needed | 12 (at least 2 with A license) |
+| Previous edition | Espoon Kevätjudo 2026 (copy info pages from it) |
+
+**Standard info pages (Draft):** Yleistä / General info · Aikataulu / Schedule · Punnitus / Weigh-in · Osallistumismaksu / Entry fee & payment · Matkat ja majoitus / Travel & accommodation · Yhteystiedot / Contacts — English versions missing for "Travel & accommodation" and "Contacts".
+
+---
+
+## 3. Mikko's club members — Tampereen Talvijudo 2026 (F5)
+
+Competition year 2026. Proposed category = saved default if eligible, otherwise youngest eligible.
+
+| Member | Born | Age (2026) | Grade | Proposed category | Weight | State |
+|---|---|---|---|---|---|---|
+| Onni Heikkinen | 2016 | 10 | 5th kyu | P11 U11 boys | -34 | ✓ |
+| Veeti Laine | 2015 | 11 | 5th kyu | P11 U11 boys *(P13 also eligible)* | -38 | ✓ |
+| Leevi Järvinen | 2013 | 13 | 4th kyu | P13 U13 boys | -46 | License not checked |
+| Elias Salonen | 2012 | 14 | 3rd kyu | P15 U15 boys | -50 | ✓ |
+| Niilo Hakala | 2010 | 16 | 2nd kyu | P18 U18 boys | -66 | ✓ |
+| Aatu Mattila | 2008 | 18 | 1st kyu | P18 U18 boys *(M21, M also eligible)* | -73 | ✓ |
+| Kasper Ojala | 2009 | 17 | 1st kyu | **M21 U21 men** (chosen by coach) | -73 | ⚠ Too young for U21 men (min. 18) |
+| Lauri Peltonen | 2000 | 26 | 1st dan | M Men | -81 | ✓ |
+| Venla Tuominen | 2016 | 10 | 6th kyu | T11 U11 girls | -28 | ✓ |
+| Emma Nieminen | 2014 | 12 | 5th kyu | T13 U13 girls | -36 | ✓ |
+| Sofia Lindqvist | 2011 | 15 | 3rd kyu | T15 U15 girls *(T18, N21 also eligible)* | -48 | Already registered |
+| Ella Koivisto | 2009 | 17 | 2nd kyu | T18 U18 girls | -57 | ✓ |
+| Topias Räsänen | 2014 | 12 | 6th kyu | — | — | Membership **pending** — confirm first |
+| Saga Berg | 2013 | 13 | 4th kyu | — | — | Not selectable — guardian has blocked club representatives |
+
+---
+
+## 4. Sanna registers her children — Tampereen Talvijudo 2026 (F4)
+
+| Child | Proposed | Weight | Notes |
+|---|---|---|---|
+| Eetu Lehtinen (age 9 in 2026) | P11 U11 boys | -30 (saved default) | Contact: Sanna Lehtinen, 040 000 0001 *(example)*, sanna.lehtinen@example.com |
+| Iida Lehtinen (age 14 in 2026) | T15 U15 girls | -44 (saved default) | Iida also sees the registration in her own account |
+
+After submitting: "2 registrations confirmed" · email to Sanna · registrations appear in *My registrations* with "changes allowed until 5.12.2026".
+
+---
+
+## 5. Live today — Lahden Marraskuun Judo 2026 (F2)
+
+3 tatami · Sanna follows **Eetu** and **Iida** (★ = followed).
+
+### 5.1 Match list (as of 11:42)
+
+| Tatami | # | Category | White | Blue | |
+|---|---|---|---|---|---|
+| 1 | **now** | P11 -30 | ★ **Eetu Lehtinen** (Vantaan Jukara) | Oliver Nyström (Kirkkonummen JS) | Eetu: **now on tatami 1** |
+| 1 | 2 | P11 -30 | Joona Rautio (Lahden JS) | Max Holmberg (Shogun, Espoo) | |
+| 1 | 3 | P11 -34 | Emil Kangas (Hyvinkään Judoseura) | Luka Pitkänen (Lahden JS) | |
+| 2 | **now** | T13 -40 | Lumi Väisänen (Orimattilan JS) | Nella Rissanen (Kouvolan JS) | |
+| 2 | 2 | T15 -44 | Siiri Hirvonen (Lahden JS) | Kerttu Ahonen (Riihimäen JS) | |
+| 2 | 3 | T15 -44 | ★ **Iida Lehtinen** (Vantaan Jukara) | Alisa Kettunen (Tikkurilan Judokat) | Iida: **in 2 matches** |
+| 3 | **now** | P15 -55 | Daniel Forsman (Judo-Kan, Espoo) | Eino Kemppainen (Lahden JS) | |
+| 3 | 2 | M -73 | Juho Lampinen (Helsingin Judosport) | Ville Kärkkäinen (Hämeenlinnan JS) | |
+
+Streams: Tatami 1 ● live · Tatami 2 ● live · Tatami 3 — offline (shows "stream not available").
+
+### 5.2 Results so far
+
+| Category | 1. | 2. | 3. | 3. |
+|---|---|---|---|---|
+| P11 -27 | Aleksi Vainio (Lahden JS) | Patrik Sjöberg (Kirkkonummen JS) | Otto Huttunen (Heinolan Judo) | Sisu Leppänen (Orimattilan JS) |
+| T11 -25 | Minea Ruotsalainen (Kouvolan JS) | Ronja Kivelä (Lahden JS) | Isla Heino (Riihimäen JS) | — |
+
+Recent matches: Aleksi Vainio beat Patrik Sjöberg by **Ippon** (o-soto-gari, 1:12) · Ronja Kivelä beat Isla Heino by **Waza-ari** · Otto Huttunen beat Sisu Leppänen by **other** (hansoku-make).
+
+---
+
+## 6. Aino Koskinen — competitor record (F9)
+
+### 6.1 Summary (public and personal)
+
+| Competitions | 🥇 1st | 🥈 2nd | 🥉 3rd | Wins | Losses *(personal only)* | Win % *(personal only)* |
+|---|---|---|---|---|---|---|
+| 7 | 2 | 2 | 2 | 17 | 6 | 74 % |
+
+**Wins by score:** Ippon 9 · Waza-ari 7 · Yuko 0 · Other 1 (hansoku-make)
+
+### 6.2 Competition history
+
+| Date | Competition | Category | Club | Place | W–L |
+|---|---|---|---|---|---|
+| 17.10.2026 | Savon Judo 2026 | T18 -57 | Seinäjoen JS | **1** | 3–0 |
+| 14.3.2026 | Espoon Kevätjudo 2026 | T18 -52 | Seinäjoen JS | **3** | 2–1 |
+| 18.10.2025 | Savon Judo 2025 | T15 -52 | Seinäjoen JS | **2** | 3–1 |
+| 12.4.2025 | Pohjanmaan Kevätjudo 2025 | T15 -52 | Seinäjoen JS | 5 | 1–2 |
+| 13.12.2024 | Tampereen Talvijudo 2024 | T15 -52 | Seinäjoen JS | **1** | 4–0 |
+| 5.10.2024 | Vaasan Syysjudo 2024 | T13 -48 | Seinäjoen JS | **3** | 2–1 |
+| 9.3.2024 | Pohjanmaan Kevätjudo 2024 | T13 -48 | Seinäjoen JS | **2** | 2–1 |
+
+### 6.3 Match history (personal; excerpt)
+
+| Date | Competition | Round | Opponent | Result | Score | Technique |
+|---|---|---|---|---|---|---|
+| 17.10.2026 | Savon Judo 2026 | Final | Ronja Saarinen (JS Sakura, Kuopio) | Win | Ippon | uchi-mata |
+| 17.10.2026 | Savon Judo 2026 | Semi-final | Pinja Kallio (Lahden JS) | Win | Waza-ari | seoi-nage |
+| 17.10.2026 | Savon Judo 2026 | Round 1 | Milla Hyvönen (Oulun JK) | Win | Ippon | osaekomi (kesa-gatame) |
+| 14.3.2026 | Espoon Kevätjudo 2026 | Bronze | Julia Sundström (Espoon JK) | Win | Waza-ari | ko-uchi-gari |
+| 14.3.2026 | Espoon Kevätjudo 2026 | Semi-final | Ronja Saarinen (JS Sakura, Kuopio) | Loss | Ippon | — |
+| 18.10.2025 | Savon Judo 2025 | Final | Milla Hyvönen (Oulun JK) | Loss | Waza-ari | — |
+| 12.4.2025 | Pohjanmaan Kevätjudo 2025 | Round 1 | Pinja Kallio (Lahden JS) | Win | Other | hansoku-make |
+| 9.3.2024 | Pohjanmaan Kevätjudo 2024 | Round 1 | Emilia Granholm (Budokan, Vaasa) | Win | Ippon | *details not available* |
+
+### 6.4 Head-to-head (personal)
+
+| Opponent | Club | Matches | W | L | Last met |
+|---|---|---|---|---|---|
+| Ronja Saarinen | JS Sakura, Kuopio | 3 | 2 | 1 | 17.10.2026 |
+| Milla Hyvönen | Oulun JK | 2 | 1 | 1 | 17.10.2026 |
+| Pinja Kallio | Lahden JS | 2 | 2 | 0 | 17.10.2026 |
+
+**Older record with Yuko** (for the Yuko state): Lauri Peltonen (Tampereen Judo), 14.11.2015, beat Tuomas Lahtinen (Rauman JS Samurai) by **Yuko**.
+
+---
+
+## 7. Referees — Espoon Kevätjudo 2027 staffing (F8)
+
+Need **12** (at least 2 × A) · Accepted 7 · Maybe 2 · Invited (no reply) 3 · Declined 2 → **shortfall 3**
+
+| Referee | License | Area | Status | This season |
+|---|---|---|---|---|
+| Kari Heinonen | A | South | Accepted | 9 |
+| Marja Söderholm | A | South | Accepted | 6 |
+| Timo Laaksonen | B | South | Accepted | 4 |
+| Anu Pesonen | B | Southwest | Accepted | 5 |
+| Henrik Wikström | C | South | Accepted | 2 |
+| Riikka Kantola | C | South | Accepted | 3 |
+| Sami Vuorinen | D | South | Accepted | 1 |
+| Jari Mäkelä | B | Southwest | Maybe — "depends on work shift" | 7 |
+| Outi Lindroos | C | Southeast | Maybe | 4 |
+| Pekka Rautiainen | A | West | Invited — no reply (reminder sent) | 8 |
+| Tuula Hämäläinen | C | South | Invited — no reply | 2 |
+| Markus Ek | D | South | Invited — no reply | 0 |
+| Johanna Kuusisto | B | East | Declined — "abroad" | 5 |
+| Ilkka Paananen | B | South | Declined | 10 |
+
+**Suggested referees** (available, no clash, few competitions this season): Niina Harju (B, South, 1) · Mikael Strand (C, South, 0) · Elina Toivonen (B, Southwest, 2).
+
+**Jari's invitations:** Espoon Kevätjudo 2027 — Maybe (reply by 15.1.2027) · Tampereen Talvijudo 2026 — Accepted · Pohjoisen Judokisat 2027 — Declined · Open call: Judon SM-kilpailut 2027 — "Offer to referee".
+**Jari's availability:** unavailable 20.–28.12.2026 and 6.–7.2.2027.
+
+---
+
+## 8. Other sample states
+
+- **Waiting list:** Pohjoisen Judokisat 2027 — Iida Lehtinen is **3rd** on the T15 -44 waiting list
+- **Guardian link pending:** Tiina Koskinen requested a link to Aino → waiting for Aino's approval
+- **Club membership pending:** Topias Räsänen → Tampereen Judo (requested by his guardian)
+- **Duplicate review:** "Ella Koivisto, 2009, Tampereen Judo" vs. "Ella Koivisto, 2009, Nokian Judo" — possible match
+- **Result report:** "This is not me" — Kasper Ojala, Savon Judo 2026, P18 -73
+- **Upload status (live):** Lahden Marraskuun Judo 2026 — JudoShiai connected, last update 11:41:58
+- **Migrated person without date of birth:** referee Sami Vuorinen — "date of birth missing"
