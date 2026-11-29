@@ -834,11 +834,16 @@ For the exact file format, see [Specifications §2: JudoShiai File Formats](spec
 | **Public read** | Anyone | No sign-in; rate limited; optional app key for higher limits and identification | **In scope** |
 | **On behalf of a user** | Personal apps; club apps used by a coach or parent | OAuth 2.1 / OpenID Connect: the user signs in to Judokisa and approves the app's permissions (scopes); short-lived tokens; no secret needed in mobile or browser apps | Out of scope — architecture must allow adding it |
 | **App to app** | Club systems | OAuth client credentials tied to one club; short-lived tokens; managed by the club's representatives | Out of scope — architecture must allow adding it |
-| **Personal access keys** | A user's own scripts | Scoped, expiring, revocable keys | Later, if needed |
+| **Personal access keys** | A user's own scripts | Read-only, expiring (e.g. after one year), revocable keys | Later, if needed |
 
 - **Read-only first:** external apps start with read access only. Write access (e.g. registering a club's members from the club's own system) is added later when concrete use cases require it
-- **Administrators approve** write access for external apps
-- **Effective permission = the user's or club's permissions ∩ the permissions approved for the app**; the backend evaluates this on every request with the same permission matrix (§2.7) and delegations (§2.6) as for Judokisa's own frontend
+- **Coarse permission levels, not fine-grained scopes.** An app or key gets one or more of a few levels:
+  - *Read my and my people's data* — own and dependants' registrations, records and upcoming competitions
+  - *Read my club's data* — for Club Representatives
+  - *Write* — added later; approved by an Administrator
+- **An app never has more access than its user or club**, and never more than its approved level. The backend checks both on every request, in the same place and with the same permission matrix (§2.7) and delegations (§2.6) as for Judokisa's own frontend — the level check is one extra condition, not a separate system
+- **Self-service registration:** anyone can register an app for public read and for reading their own data, without approval; each app gets an app identifier and rate limits
+- **No full-access keys:** a key or app with the same rights as the user's own sign-in is not offered, because a leaked key would expose minors' data and allow registrations on their behalf
 - **Identity stays as it is:** Person and Account remain the identity; an external app is a registered client with an owner (club or person) and an approved permission list. Club app credentials never exceed what the Club Representative role allows
 - **Minors:** under 13, only a guardian can approve an app; from 13, the athlete can approve apps for their own data (§5 Age Rules)
 - Users see and revoke approved apps in a "Connected apps" view next to "Who can act for me"
