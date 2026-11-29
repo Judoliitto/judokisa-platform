@@ -35,7 +35,7 @@ Ideas to evaluate when specifying the results interface: HTTPS upload with per-c
 - [§4.10 Samurai Cup Rankings](#410-samurai-cup-rankings)
 - [§5 StarttiCup Eligibility](#startticup-eligibility) and the StarttiCup restriction in §4.3
 
-**In scope:** video streaming and live results (§4.7), the upcoming match list (§4.18), match history and competitor records (§4.17). Results come from the real-time results interface for new competitions and from migrated data for past ones.
+**In scope:** video streaming and live results (§4.7), the upcoming match list (§4.18), match history and competitor records (§4.17), and the open API for clubs and personal apps (§4.19) — public read access only in the first implementation; user-delegated and app-to-app access come later. Results come from the real-time results interface for new competitions and from migrated data for past ones.
 
 The permission matrix row for managing SFTP users and keys (§2.7) refers to the legacy mechanism and is on hold.
 
@@ -810,6 +810,41 @@ For the exact file format, see [Specifications §2: JudoShiai File Formats](spec
 - **Upcoming match list:** the competition shows the order of upcoming matches per tatami, with followed competitors' matches highlighted, a "next match" indicator per followed competitor, and a link to that tatami's video stream. The match order comes from the real-time results interface (§4.7) and updates automatically
 - Optional notifications (web push or email) when a followed competitor is registered for a published competition, and when their match is coming up (e.g. a few matches before it starts)
 - If an athlete hides their public page, they can no longer be followed and existing follows stop showing them, except for persons who can act for them (§2.6)
+
+---
+
+### 4.19 Open API for Clubs and Personal Apps
+
+**Why:** Clubs and individuals want to use Judokisa data and functions in their own websites and apps (e.g. a club website listing its members' upcoming competitions and results, or a personal training app). A generic, documented API avoids one-off integrations and lets the Federation's data be reused safely.
+
+**Requirements:**
+- **API first:** the backend exposes a generic API, and Judokisa's own web and mobile frontends use the same API as any other client. Most endpoints available to Judokisa's frontend are also available to club and personal apps
+- **Scope to be determined in detail:** which endpoints are offered to external apps is defined in the specification. Some endpoints may be **read-only** for external apps (e.g. competitions, results, public competitor pages), while others allow writes (e.g. registering a club's members)
+- **Same rules for every client:** every request is authorized by the backend with the same permission model (§2.7), delegations (§2.6) and privacy rules, whether it comes from Judokisa's own frontend or an external app. An external app can never do more than the user or club it acts for
+- **Public data without sign-in:** public data (competition listings, competitor lists, results, public competitor pages) can be read without authentication, with rate limits
+- **Documented and versioned:** a published API description (e.g. OpenAPI), versioned endpoints, developer documentation, and a test environment with sample data (see [sample-data.md](sample-data.md))
+- **App register and control:** external apps are registered; users can see and revoke the apps they have authorized; Administrators can suspend an app
+- **Auditable:** the audit log (§2.8) records which app made each change on whose behalf
+- **The JudoShiai results interface (§4.7)** is one client of the same API, scoped to one competition
+
+**Access model (built incrementally):**
+
+| Access type | Who | How | First implementation |
+|---|---|---|---|
+| **Public read** | Anyone | No sign-in; rate limited; optional app key for higher limits and identification | **In scope** |
+| **On behalf of a user** | Personal apps; club apps used by a coach or parent | OAuth 2.1 / OpenID Connect: the user signs in to Judokisa and approves the app's permissions (scopes); short-lived tokens; no secret needed in mobile or browser apps | Out of scope — architecture must allow adding it |
+| **App to app** | Club systems | OAuth client credentials tied to one club; short-lived tokens; managed by the club's representatives | Out of scope — architecture must allow adding it |
+| **Personal access keys** | A user's own scripts | Scoped, expiring, revocable keys | Later, if needed |
+
+- **Read-only first:** external apps start with read access only. Write access (e.g. registering a club's members from the club's own system) is added later when concrete use cases require it
+- **Administrators approve** write access for external apps
+- **Effective permission = the user's or club's permissions ∩ the permissions approved for the app**; the backend evaluates this on every request with the same permission matrix (§2.7) and delegations (§2.6) as for Judokisa's own frontend
+- **Identity stays as it is:** Person and Account remain the identity; an external app is a registered client with an owner (club or person) and an approved permission list. Club app credentials never exceed what the Club Representative role allows
+- **Minors:** under 13, only a guardian can approve an app; from 13, the athlete can approve apps for their own data (§5 Age Rules)
+- Users see and revoke approved apps in a "Connected apps" view next to "Who can act for me"
+- **Architecture requirements for the first implementation** — so the later access types can be added without rework: a token-based authorization layer in the backend (not tied to the web frontend's session), permission scopes defined per endpoint, an app/client register in the data model, per-client rate limiting, and the app identifier recorded in the audit log
+- **Exception:** the JudoShiai results interface (§4.7) uses competition-scoped app-to-app credentials from the start. It is the first app-to-app client and sets the pattern for later club integrations
+- Sign-in and tokens can be handled by a managed identity service (e.g. Amazon Cognito, to be confirmed in the specification); authorization rules stay in Judokisa's own backend
 
 ---
 
