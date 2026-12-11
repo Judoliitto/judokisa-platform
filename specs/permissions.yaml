@@ -1,0 +1,473 @@
+# Judokisa permission matrix as data.
+#
+# Source: requirements.md §2.7 (one action per matrix row; a few rows are split
+# into two actions where the row names two different things — see `prd_row`).
+# Authorization tests are generated from this file (see "Test generation" below).
+# How the checks are enforced at runtime is described in specs/authorization.md.
+#
+# Change rule: a change to a permission updates this file and the spec that
+# motivates it in the same commit. Action IDs are stable: never rename or reuse.
+
+version: 1
+source: requirements.md §2.7
+
+# ---------------------------------------------------------------------------
+# Roles
+# ---------------------------------------------------------------------------
+# kind:
+#   baseline    — applies by being a visitor / having an account
+#   attribute   — follows from a profile fact, not an assignment (§2.5)
+#   federation  — assigned by an Administrator, applies system-wide (§2.2)
+#   competition — assigned on one competition's staff list (§2.3)
+#   club        — assigned on one club (§2.4)
+#
+# Inheritance: every signed-in user also has `public`, and every other role
+# also has `signed_in`. A user's effective permission for an action is the
+# union of the grants of all roles they hold. So a Coordinator's "own" in the
+# §2.7 table is not repeated here: it comes from `signed_in`.
+roles:
+  public:                  { kind: baseline,    inherits: [] }
+  signed_in:               { kind: baseline,    inherits: [public] }
+  referee:                 { kind: attribute,   inherits: [signed_in], note: "Holds a referee license level (§2.5)" }
+  administrator:           { kind: federation,  inherits: [signed_in] }
+  commission:              { kind: federation,  inherits: [signed_in] }
+  coordinator:             { kind: federation,  inherits: [signed_in] }
+  course_instructor:       { kind: federation,  inherits: [signed_in] }
+  content_editor:          { kind: federation,  inherits: [signed_in] }
+  maintainer:              { kind: federation,  inherits: [signed_in], note: "No access to competition, registration or personal data through this role (§2.2)" }
+  competition_manager:     { kind: competition, inherits: [signed_in] }
+  competition_responsible: { kind: competition, inherits: [signed_in] }
+  judoshiai_operator:      { kind: competition, inherits: [signed_in] }
+  video_operator:          { kind: competition, inherits: [signed_in] }
+  club_representative:     { kind: club,        inherits: [signed_in] }
+
+# ---------------------------------------------------------------------------
+# Scopes — which resources a grant covers
+# ---------------------------------------------------------------------------
+scopes:
+  all: >-
+    Every resource of this type.
+  own: >-
+    Records the user created, records about themselves, and records about
+    persons they act for through an Active delegation (§2.6, §5 Delegation
+    Rules). What each delegation type may do is narrowed further by the §2.6
+    table — see specs/authorization.md.
+  self: >-
+    Records about the user themselves only (e.g. their own referee
+    invitations, their own career page). No delegations.
+  club: >-
+    Persons with a confirmed membership in a club where the user is a Club
+    Representative, unless the person has blocked that club's representatives
+    (§2.4, §5 Delegation Rules). For club-level actions: that club itself.
+  competition: >-
+    The competition on whose staff list the user holds this role. Only valid
+    on competition roles.
+
+# ---------------------------------------------------------------------------
+# Action fields
+# ---------------------------------------------------------------------------
+#   id          stable action ID, `<resource>.<verb>`; used as x-permission in openapi.yaml
+#   prd_row     the §2.7 row text it comes from
+#   grants      role → scope. Roles not listed (after inheritance) are denied.
+#   open        cells marked "?" in §2.7: denied until the question is answered
+#               (the working assumption in open-questions.md). An answer changes
+#               only this entry.
+#   conditions  extra rules beyond role and scope (time windows, visibility…).
+#               Not covered by generated tests; each one is specified and tested
+#               by the named feature spec.
+#   status      active (default) | on_hold | legacy — on_hold/legacy actions get
+#               no endpoints and generated tests only assert they are denied to all.
+#   notes       anything a reader of the matrix would otherwise miss
+
+actions:
+
+  # --- Public content and competitor pages --------------------------------
+
+  - id: competition.view_public
+    prd_row: View public competition pages, results, video, documents
+    grants: { public: all }
+    conditions:
+      - Draft competitions and Draft pages are visible only to their staff and editors (§4.1, §4.12)
+
+  - id: competitor_page.view_public
+    prd_row: View public competitor pages (competition record)
+    grants: { public: all }
+    conditions:
+      - Only persons whose public competitor page is visible (§4.17); hidden pages are visible to those who can act for the person
+
+  - id: competitor_record.view_full
+    prd_row: View full competitor record (match history, head-to-head)
+    grants:
+      signed_in: own
+      administrator: all
+      club_representative: club
+    notes: "Q33 answered: coaches (coach delegations) and the athlete's Club Representatives see the full record."
+
+  - id: competitor.follow
+    prd_row: Follow competitors (not signed in, on this device only)
+    grants: { public: all }
+    conditions:
+      - Only competitors whose public page is visible, except for persons the user can act for (§4.18)
+      - Visitors who are not signed in follow on their device only; nothing is stored server-side for them
+      - Follows are private; no action reveals who follows whom (§4.18)
+
+  - id: result_report.create
+    prd_row: Report a wrong or missing result
+    grants:
+      signed_in: own
+      administrator: all
+
+  - id: profile_picture.report
+    prd_row: Report an inappropriate profile picture
+    grants: { public: all }
+    conditions:
+      - Rate limited (§7 Security)
+
+  - id: profile_picture.remove
+    prd_row: Remove a profile picture (moderation)
+    grants: { administrator: all }
+
+  # --- Own profile and delegations ----------------------------------------
+
+  - id: profile.edit
+    prd_row: Edit own profile; manage own delegations
+    grants:
+      signed_in: own
+      administrator: all
+    notes: >-
+      Which fields a delegate may edit depends on the delegation type and the
+      subject's age (§2.6 table, §3 Person profile picture rules) — defined in
+      specs/authorization.md.
+
+  - id: delegation.manage
+    prd_row: Edit own profile; manage own delegations
+    grants:
+      signed_in: own
+      administrator: all
+    notes: >-
+      Invite, approve, reject, revoke, block club representatives. Narrowed by
+      §2.6 (who may add coaches/helpers/guardians) and §5 Delegation Rules
+      (a guardian cannot revoke another guardian; only an Administrator can).
+
+  # --- Registrations ------------------------------------------------------
+
+  - id: registration.create
+    prd_row: Register competitors / kata pairs / teams (registration open)
+    grants:
+      signed_in: own
+      administrator: all
+      competition_manager: competition
+      club_representative: club
+    conditions:
+      - Registration is open (configured window or manual override); after closing only competition staff and administrators can add entries (§4.3)
+      - Kata pair — the registrant must be able to act for both athletes, otherwise the other athlete or their guardian confirms (Q25, working assumption)
+
+  - id: registration.edit
+    prd_row: Edit / remove registrations
+    grants:
+      signed_in: own
+      administrator: all
+      competition_manager: competition
+      club_representative: club
+    conditions:
+      - Registrants can change category or weight class and withdraw until the competition's "changes allowed until" time; after that only competition staff and administrators (§4.3)
+    notes: >-
+      Covers editing and withdrawing. "Remove" in the §2.7 row means withdraw;
+      removing an entry made by mistake is registration.remove.
+
+  - id: registration.remove
+    prd_row: Edit / remove registrations
+    grants:
+      administrator: all
+      competition_manager: competition
+    notes: >-
+      Status Removed (entry made by mistake). §3 Competitor and §4.3: "only
+      competition staff can remove". Read here as Competition Manager, the
+      role with full registration rights; confirm whether Competition
+      Responsible should also be able to remove.
+
+  - id: registration.view_all
+    prd_row: View all registrations incl. contact details and validation flags
+    grants:
+      administrator: all
+      competition_manager: competition
+      competition_responsible: competition
+
+  - id: registration.analyze
+    prd_row: Run Analyze; close / reopen registration
+    grants:
+      administrator: all
+      competition_manager: competition
+
+  - id: registration.set_open_state
+    prd_row: Run Analyze; close / reopen registration
+    grants:
+      administrator: all
+      competition_manager: competition
+
+  - id: competitor_license.mark_checked
+    prd_row: Mark a competitor's license as checked
+    grants:
+      administrator: all
+      competition_manager: competition
+
+  # --- Competitions -------------------------------------------------------
+
+  - id: competition.create
+    prd_row: Create competition (non-KV)
+    grants: { administrator: all }
+    open:
+      - role: coordinator
+        question: Q6
+        if_allowed: all
+
+  - id: competition.create_kv
+    prd_row: Create KV competition
+    grants:
+      administrator: all
+      commission: all
+
+  - id: competition.edit_logistics
+    prd_row: Edit competition logistics (venue, tatami, duration, referee target)
+    grants:
+      administrator: all
+      competition_manager: competition
+      competition_responsible: competition
+
+  - id: competition.edit_settings
+    prd_row: Edit level, categories and registration settings
+    grants:
+      administrator: all
+      competition_manager: competition
+
+  - id: competition.change_status
+    prd_row: Publish, cancel or complete a competition
+    grants:
+      administrator: all
+      competition_manager: competition
+
+  - id: competition_staff.assign
+    prd_row: Assign competition staff
+    grants:
+      administrator: all
+      commission: all
+    open:
+      - role: coordinator
+        question: Q7
+        if_allowed: all
+
+  - id: video.manage
+    prd_row: Manage video links / video page layout
+    grants:
+      administrator: all
+      video_operator: competition
+
+  # --- Referees -----------------------------------------------------------
+
+  - id: referee_invitation.manage
+    prd_row: Invite referees; record responses on a referee's behalf; record attendance
+    grants:
+      administrator: all
+      competition_manager: competition
+
+  - id: referee_invitation.view_competition
+    prd_row: View invited / offered referees of the competition and their contact details
+    grants:
+      administrator: all
+      competition_manager: competition
+      competition_responsible: competition
+
+  - id: open_call.manage
+    prd_row: Publish an open call; approve or decline offers
+    grants:
+      administrator: all
+      competition_manager: competition
+
+  - id: referee_invitation.respond
+    prd_row: Respond to own referee invitations; mark own availability; offer self for open calls
+    grants:
+      referee: self
+      administrator: all
+    conditions:
+      - The one-click email link allows responding to that single invitation without signing in; it is a separate, single-purpose credential (§4.14)
+      - Only referees with an active license are offered open calls (§4.2)
+
+  - id: referee_directory.browse
+    prd_row: Browse referee directory and suggestions (without contact details)
+    grants:
+      administrator: all
+      commission: all
+      coordinator: all
+      competition_manager: competition
+    notes: >-
+      Competition Managers browse in the context of their own competition
+      (suggestions and invite search). Contact details are not included;
+      see referee.view_contact_details.
+
+  - id: referee.view_contact_details
+    prd_row: View all referees' contact details
+    grants:
+      administrator: all
+      commission: all
+      coordinator: all
+
+  - id: referee.create
+    prd_row: Add referees to the system
+    grants:
+      administrator: all
+      commission: all
+      coordinator: all
+
+  - id: referee_license.maintain
+    prd_row: Maintain referee license levels and expiry dates
+    grants:
+      administrator: all
+      coordinator: all
+
+  - id: referee_reports.view
+    prd_row: Referee directory export, career pages and season statistics
+    grants:
+      referee: self
+      administrator: all
+      commission: all
+      coordinator: all
+    notes: "Referees see and export only their own career page."
+
+  - id: training_course.manage
+    prd_row: Manage training courses and participants
+    grants:
+      administrator: all
+      course_instructor: all
+    notes: "Q10 (only own courses?) is on hold with course improvements (Q23)."
+
+  # --- Info pages and materials library -----------------------------------
+
+  - id: info_page.edit
+    prd_row: Edit competition info pages & files; copy from previous year
+    grants:
+      administrator: all
+      commission: all
+      coordinator: all
+      competition_manager: competition
+
+  - id: info_page.notify_registrants
+    prd_row: Notify registered competitors of an info change
+    grants:
+      administrator: all
+      commission: all
+      coordinator: all
+      competition_manager: competition
+
+  - id: library.edit
+    prd_row: Edit global materials library (also Content Editor)
+    grants:
+      administrator: all
+      content_editor: all
+
+  # --- Results interface --------------------------------------------------
+
+  - id: results.upload
+    prd_row: Upload results through the results interface
+    grants:
+      administrator: all
+      judoshiai_operator: competition
+    conditions:
+      - Also allowed for competition-scoped app-to-app credentials issued to the JudoShiai Operator (§4.7, §4.19)
+      - Access ends when the competition is Completed (§4.7)
+
+  - id: results.view_upload_status
+    prd_row: View results upload status
+    grants:
+      administrator: all
+      competition_manager: competition
+      competition_responsible: competition
+      judoshiai_operator: competition
+
+  # --- Clubs --------------------------------------------------------------
+
+  - id: club_members.manage
+    prd_row: View club members and club's previous competitors; add members and confirm club memberships
+    grants:
+      administrator: all
+      club_representative: club
+
+  - id: club_representative.approve
+    prd_row: Approve Club Representatives
+    grants:
+      administrator: all
+      club_representative: club
+
+  - id: guardian_link.vouch
+    prd_row: Vouch for a guardian link
+    grants:
+      administrator: all
+      club_representative: club
+
+  - id: club.manage
+    prd_row: Manage clubs
+    grants: { administrator: all }
+
+  # --- Administration -----------------------------------------------------
+
+  - id: person.merge
+    prd_row: Review possible duplicate persons; merge persons
+    grants: { administrator: all }
+
+  - id: user.manage
+    prd_row: Manage users, assign federation roles, GDPR deletion, blacklist
+    grants: { administrator: all }
+
+  - id: audit_log.view
+    prd_row: View audit log
+    grants: { administrator: all }
+
+  # --- On hold and legacy -------------------------------------------------
+
+  - id: system_status.view
+    prd_row: View system status page, health, logs, integrations, background jobs (also Maintainer)
+    status: on_hold
+    grants:
+      administrator: all
+      maintainer: all
+    notes: "§4.20. Viewing logs is audit-logged (§2.8)."
+
+  - id: samurai_cup.generate
+    prd_row: Generate Samurai Cup standings
+    status: on_hold
+    grants: { administrator: all }
+    open:
+      - role: public
+        question: Q8
+        if_allowed: all
+      - role: coordinator
+        question: Q8
+        if_allowed: all
+
+  - id: suomisport.sync
+    prd_row: Trigger SuomiSport sync
+    status: on_hold
+    grants: { administrator: all }
+
+  - id: sftp.manage
+    prd_row: Manage SFTP users and keys (legacy)
+    status: legacy
+    grants: { administrator: all }
+
+# ---------------------------------------------------------------------------
+# Test generation
+# ---------------------------------------------------------------------------
+# For every active action and every role (after inheritance):
+#   - granted `all`: allowed on any resource
+#   - granted `own` / `self` / `club` / `competition`: allowed on a resource
+#     inside the scope, denied on one just outside it (e.g. another club's
+#     member, another competition, a person with only a Requested or Revoked
+#     delegation, a club member who has blocked the club's representatives)
+#   - not granted: denied
+#   - `open` entries: denied (working assumption)
+# Extra invariants:
+#   - maintainer and content_editor are denied every action not granted to
+#     them or to signed_in/public
+#   - a competition role on competition A grants nothing on competition B
+#   - on_hold and legacy actions: every role denied until the action is activated
+# `conditions` are not generated; each is covered by acceptance criteria in
+# the feature spec that defines it.
