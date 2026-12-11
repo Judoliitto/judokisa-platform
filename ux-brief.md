@@ -101,9 +101,8 @@ Each flow lists the goal, the steps, the screens involved and the states the des
 **Goal:** Get in without a password.
 1. "Sign in" → enter email → receive one-time code / magic link — or choose passkey, Google, Apple, Microsoft
 2. First time: confirm name and date of birth (creates or claims the Person)
-3. Federation roles: set up a second factor
 
-**Screens:** Sign in · Code entry · First-time profile · Second-factor setup
+**Screens:** Sign in · Code entry · First-time profile
 **States:** code expired / wrong · email already linked to an existing Person (claim flow, see F6) · under 13 trying to sign up (blocked with guidance to ask a guardian) · migrated person with missing date of birth
 *Refs: §4.14, §5 Age Rules*
 
@@ -196,7 +195,7 @@ Duplicate person review & merge · unmatched results and result reports · inapp
 | Area | Screens |
 |---|---|
 | Public | Front page / competition list · Competition: Overview, Info, Competitors, Registration, Results, Video · Competitor search · Public competitor page · Global materials library |
-| Account | Sign in · Code entry · First-time profile · Second-factor setup |
+| Account | Sign in · Code entry · First-time profile |
 | Personal | My profile (incl. profile picture, public page visibility) · My record · Following · My people · Add child / link · Who can act for me · My registrations · My data |
 | Club | Club members · Membership confirmations · Bulk registration · Club entries summary · Club representatives |
 | Referee | Invitation response landing · Invitations & open calls · Availability · Career page |
