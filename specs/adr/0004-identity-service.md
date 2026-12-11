@@ -36,7 +36,14 @@ Requirements (§4.14, §4.16, §4.19, §7):
 - **Gaps:**
   - **Magic link** is not native; it needs custom authentication Lambda triggers (an AWS sample exists).
   - **Same email, one account:** a Google or Apple sign-in creates a separate Cognito user unless a pre-sign-up trigger links it to the existing one. Only *verified* emails may be linked; Microsoft's email claim is not always verified, and linking on it would allow account takeover.
-  - **Outside apps:** no consent screen and no self-service app registration; app clients are created by an administrator. Fine for the first implementation (own frontend only), not for the later "Sign in with Judokisa".
+  - **Outside apps ("Sign in with Judokisa", later):** a Cognito user pool is a standards-compliant OpenID Connect provider (authorize, token and discovery endpoints, signed tokens), so the *protocol* is covered. What it lacks is the layer §4.19 needs around it:
+    1. **No consent step.** Cognito's sign-in flow has no "App X wants to read your data — Allow / Deny" screen, and none can be inserted: a Lambda trigger can refuse to issue a token but cannot ask the user anything (no consent screen in AWS docs; gap also described by a vendor — to verify).
+    2. **No record of approvals per user and app.** Tokens can be revoked, but the "Connected apps" list (§4.19) must be kept in Judokisa's database.
+    3. **No guardian approval for minors.** Under 13, only a guardian may approve an app (§4.19); that is Judokisa's delegation logic and must run before any token is issued.
+    4. **App registration is API-based, not self-service.** Our backend could create a Cognito app client per registered app, but there is no standard dynamic client registration, and a per-pool limit on app clients applies (to verify).
+    5. **Outside apps would use Cognito's managed login pages**, not Judokisa's own screens: limited styling, Finnish support unconfirmed, and WCAG outside our control.
+
+    None of this matters for the first implementation, where outside apps only read public data. It does mean "Sign in with Judokisa" needs either an approval layer of our own in front of Cognito (our own authorize endpoint and consent screen, issuing our own tokens — a small authorization server we maintain) or a full OpenID Connect provider (option B or C).
   - Managed login pages have limited styling; Finnish support to verify. Building our own screens on Cognito's API avoids both problems and keeps WCAG in our hands.
 - **Cost:** ~€0 at expected volume; Microsoft federated users are billed per user after the first 50 a month (small).
 - **Maintenance:** AWS-managed, same account and agreement as everything else; a few Lambda triggers to maintain.
@@ -61,7 +68,7 @@ Requirements (§4.14, §4.16, §4.19, §7):
 | Microsoft | Via OpenID Connect federation | Native | Build |
 | Magic link | Custom triggers | Varies | Build |
 | Same-email account linking | Pre-sign-up trigger | Usually native | Build |
-| Later: OIDC provider with consent for outside apps | Not supported natively | Closer to built in | Build |
+| Later: OIDC provider for outside apps | Protocol yes; consent, approvals, guardian rules, self-service registration and own sign-in pages missing | Closer to built in (consent and registration to verify) | Build |
 | Cost per year | ~€0 | €350–1,200 | ~€0 |
 | Security code we own | Small (triggers) | None | Large |
 | Extra vendor | No | Yes | No |
@@ -74,7 +81,7 @@ Requirements (§4.14, §4.16, §4.19, §7):
 2. **Judokisa's own account ID is the stable identifier**, stored in our database and mapped to the Cognito user ID. Tokens from Cognito prove identity; everything else refers to our ID. This keeps the identity service replaceable — the main defence against its gaps.
 3. **Link sign-in methods only on verified email.** Google and Apple emails count as verified; Microsoft only when the token says so; otherwise the user signs in with an email code first and links Microsoft from their profile.
 4. **Our own screens** (Finnish and English, WCAG 2.2 AA) call Cognito's API; no managed login pages.
-5. **"Sign in with Judokisa" for outside apps is a later, separate ADR.** Because of rule 2, it can then be met either by putting a consent and app-registration layer in front of Cognito, or by moving to an OpenID Connect provider (option B or C) without changing account IDs.
+5. **"Sign in with Judokisa" for outside apps is a later, separate ADR.** Because of rule 2, it can then be met either by putting our own approval layer in front of Cognito (authorize endpoint, consent screen with guardian rules, approval records, our own tokens), or by adding or moving to a full OpenID Connect provider (option B or C) — without changing account IDs.
 
 Why not B now: it solves a problem the first version doesn't have, at a cost that would be a large part of the running budget. Why not C: too much security code for a volunteer team before launch.
 

@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Judokisa sign-in mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #16447E;
+    --blue-dark: #0F3260;
+    --sky: #17ACE4;
+    --sky-tint: #E6F6FC;
+    --ink: #14213D;
+    --muted: #5A6478;
+    --line: #D5DBE5;
+    --bg: #F3F5F9;
+    --white: #FFFFFF;
+    --warn-bg: #FFF4DB;
+    --warn-ink: #7A4E00;
+    --ok: #1E7B4D;
+    --app: #2F7D5B;
+    --app-tint: #E7F3EC;
+    --logo: url("../images/judoliitto-logo-rgb.svg"); /* images/ is git-ignored: open this file from a checkout that has the logo */
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.45 Barlow, system-ui, sans-serif;
+  }
+  body.en [lang="fi"], body:not(.en) [lang="en"] { display: none !important; }
+
+  /* Page chrome */
+  .page { max-width: 1680px; margin: 0 auto; padding: 32px 16px 64px; }
+  .page-head { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 8px; }
+  h1.page-title { font: italic 800 40px/1 "Barlow Condensed", sans-serif; color: var(--blue); margin: 0; text-transform: uppercase; letter-spacing: .01em; }
+  .page-sub { color: var(--muted); max-width: 70ch; margin: 8px 0 0; }
+  .lang-toggle { display: inline-flex; border: 2px solid var(--blue); border-radius: 999px; overflow: hidden; }
+  .lang-toggle button { font: 600 15px Barlow, sans-serif; border: 0; padding: 8px 18px; background: var(--white); color: var(--blue); cursor: pointer; }
+  .lang-toggle button[aria-pressed="true"] { background: var(--blue); color: var(--white); }
+  .lang-toggle button:focus-visible { outline: 3px solid var(--sky); outline-offset: -3px; }
+
+  .flow { margin-top: 40px; }
+  .flow-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .flow-head h2 { font: italic 700 28px/1.1 "Barlow Condensed", sans-serif; color: var(--blue); margin: 0; text-transform: uppercase; }
+  .flow-head p { margin: 0; color: var(--muted); }
+  .frames { display: flex; gap: 28px; overflow-x: auto; padding: 20px 4px 12px; scroll-snap-type: x mandatory; }
+  .frame-wrap { flex: 0 0 340px; scroll-snap-align: start; }
+  .step { font: 700 14px Barlow, sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 8px; }
+  .step b { color: var(--blue); }
+  .note { font-size: 14px; color: var(--muted); margin: 10px 2px 0; }
+  .note strong { color: var(--ink); }
+
+  /* Phone frame */
+  .phone { width: 340px; height: 800px; background: var(--white); border: 1px solid var(--line); border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(20,33,61,.10); }
+  .urlbar { flex: 0 0 auto; background: #EEF1F6; padding: 10px 14px 8px; border-bottom: 1px solid var(--line); }
+  .url { display: flex; align-items: center; gap: 6px; background: var(--white); border-radius: 999px; padding: 6px 12px; font-size: 13px; color: var(--muted); }
+  .url .lock { width: 12px; height: 12px; }
+  .url b { color: var(--ink); font-weight: 600; }
+  .screen { flex: 1 1 auto; overflow: hidden; display: flex; flex-direction: column; }
+
+  /* Judokisa header */
+  .jk-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 3px solid var(--blue); }
+  .logo { display: block; width: 150px; height: 36px; background: var(--logo) left center / contain no-repeat; }
+  .jk-word { font: italic 800 15px "Barlow Condensed", sans-serif; color: var(--blue); text-transform: uppercase; letter-spacing: .04em; }
+  .mini-lang { font: 600 13px Barlow, sans-serif; color: var(--blue); border: 1.5px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+  .body { padding: 22px 20px; display: flex; flex-direction: column; gap: 14px; flex: 1 1 auto; }
+  h3.title { font: italic 800 30px/1.05 "Barlow Condensed", sans-serif; color: var(--blue); margin: 4px 0 0; text-transform: uppercase; }
+  .lead { margin: 0; color: var(--muted); font-size: 15px; }
+  label.lbl { font-weight: 600; font-size: 15px; display: block; margin-bottom: 6px; }
+  .input { width: 100%; height: 48px; border: 2px solid var(--line); border-radius: 10px; padding: 0 14px; font: 16px Barlow, sans-serif; color: var(--ink); background: var(--white); }
+  .input.filled { border-color: var(--blue); }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; border-radius: 10px; font: 700 16px Barlow, sans-serif; border: 2px solid transparent; cursor: default; text-align: center; padding: 0 14px; }
+  .btn.primary { background: var(--blue); color: var(--white); }
+  .btn.secondary { background: var(--white); color: var(--ink); border-color: var(--line); font-weight: 600; }
+  .btn.ghost { background: transparent; color: var(--blue); text-decoration: underline; font-weight: 600; min-height: 40px; }
+  .btn svg { width: 20px; height: 20px; flex: 0 0 auto; }
+  .divider { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .stack { display: flex; flex-direction: column; gap: 10px; }
+  .fine { font-size: 13px; color: var(--muted); margin: 0; }
+  .fine a, .link { color: var(--blue); font-weight: 600; }
+  .info { background: var(--sky-tint); border-left: 4px solid var(--sky); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+  .warn { background: var(--warn-bg); color: var(--warn-ink); border-radius: 8px; padding: 10px 12px; font-size: 13.5px; display: flex; gap: 8px; }
+  .warn svg { width: 18px; height: 18px; flex: 0 0 auto; margin-top: 1px; }
+
+  /* Code entry */
+  .code { display: flex; gap: 8px; justify-content: space-between; }
+  .code span { width: 44px; height: 56px; border: 2px solid var(--line); border-radius: 10px; display: grid; place-items: center; font: 700 26px "Barlow Condensed", sans-serif; color: var(--ink); }
+  .code span.f { border-color: var(--blue); }
+  .code span.cur { border-color: var(--sky); box-shadow: 0 0 0 3px var(--sky-tint); }
+
+  /* App context bar (outside app) */
+  .ctx { display: flex; gap: 12px; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .app-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--app); color: var(--white); display: grid; place-items: center; font: italic 800 20px "Barlow Condensed", sans-serif; flex: 0 0 auto; }
+  .ctx p { margin: 0; font-size: 14px; }
+  .ctx small { color: var(--muted); }
+
+  /* Consent */
+  .who { display: flex; gap: 10px; align-items: center; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--sky-tint); color: var(--blue); display: grid; place-items: center; font: 700 14px Barlow, sans-serif; flex: 0 0 auto; }
+  .perm { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .perm h4 { margin: 0 0 6px; font-size: 15px; }
+  .perm ul { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+  .perm li { display: flex; gap: 8px; align-items: flex-start; }
+  .perm li svg { width: 16px; height: 16px; flex: 0 0 auto; margin-top: 3px; }
+  .people { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .person { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+  .person .meta { color: var(--muted); font-size: 13px; display: block; }
+  .tick { width: 22px; height: 22px; border-radius: 6px; background: var(--blue); display: grid; place-items: center; flex: 0 0 auto; }
+  .tick svg { width: 14px; height: 14px; }
+  .tick.off { background: var(--white); border: 2px solid var(--line); }
+  .btn-row { display: flex; gap: 10px; }
+  .btn-row .btn { flex: 1; }
+  .sticky { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+
+  /* Outside app (deliberately different style) */
+  .app-screen { background: var(--app-tint); flex: 1; display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .app-top { background: var(--app); color: var(--white); padding: 16px 18px; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+  .app-top .app-icon { background: var(--white); color: var(--app); width: 32px; height: 32px; font-size: 16px; }
+  .app-body { padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+  .app-body h3 { margin: 0; font-size: 24px; line-height: 1.2; color: #1C3B2E; }
+  .app-body p { margin: 0; color: #3F5A4D; font-size: 15px; }
+  .jk-btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; border-radius: 10px; background: var(--blue); color: var(--white); font: 700 16px Barlow, sans-serif; border: 0; }
+  .jk-btn .mark { width: 26px; height: 26px; border-radius: 6px; background: var(--white); color: var(--blue); display: grid; place-items: center; font: italic 800 15px "Barlow Condensed", sans-serif; }
+  .app-card { background: var(--white); border-radius: 12px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); font-size: 14px; }
+  .app-card .row { display: flex; justify-content: space-between; gap: 8px; }
+  .app-card .k { color: #3F5A4D; font-size: 13px; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 600; background: var(--app-tint); color: var(--app); border-radius: 999px; padding: 2px 8px; }
+  .toast { background: #1C3B2E; color: var(--white); border-radius: 10px; padding: 10px 12px; font-size: 14px; display: flex; gap: 8px; align-items: center; }
+  .toast svg { width: 18px; height: 18px; }
+
+  .legend { margin-top: 48px; background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 20px 24px; max-width: 900px; }
+  .legend h2 { font: italic 700 22px "Barlow Condensed", sans-serif; color: var(--blue); margin: 0 0 8px; text-transform: uppercase; }
+  .legend ul { margin: 0; padding-left: 20px; }
+  .legend li { margin: 6px 0; }
+  /* Cognito managed login (scenario C): fixed layout, only logo/colours brandable */
+  .cg { flex: 1; background: #F2F3F3; display: flex; flex-direction: column; align-items: stretch; padding: 22px 16px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #16191F; }
+  .cg-card { background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.12); padding: 22px 18px; display: flex; flex-direction: column; gap: 12px; }
+  .cg-logo { height: 34px; background: var(--logo) center / contain no-repeat; margin-bottom: 4px; }
+  .cg h3 { margin: 0; font-size: 20px; font-weight: 700; text-align: center; }
+  .cg p { margin: 0; font-size: 14px; color: #414D5C; text-align: center; }
+  .cg label { font-size: 14px; font-weight: 700; display: block; margin-bottom: 4px; }
+  .cg-in { height: 36px; border: 2px solid #7D8998; border-radius: 8px; padding: 0 10px; display: flex; align-items: center; font-size: 14px; }
+  .cg-btn { min-height: 36px; border-radius: 20px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 14px; border: 2px solid var(--blue); color: var(--blue); background: #fff; }
+  .cg-btn.p { background: var(--blue); color: #fff; }
+  .cg-btn svg { width: 18px; height: 18px; }
+  .cg-or { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #5F6B7A; }
+  .cg-or::before, .cg-or::after { content: ""; flex: 1; height: 1px; background: #D1D5DB; }
+  .cg-opt { border: 2px solid #D1D5DB; border-radius: 8px; padding: 10px 12px; font-size: 14px; display: flex; gap: 10px; align-items: center; }
+  .cg-opt.sel { border-color: var(--blue); background: #F0F5FB; }
+  .cg-radio { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #7D8998; flex: 0 0 auto; }
+  .cg-opt.sel .cg-radio { border: 5px solid var(--blue); }
+  .cg-link { font-size: 14px; color: var(--blue); text-align: center; font-weight: 700; }
+  .cg-note { margin-top: auto; font-size: 12px; color: #5F6B7A; text-align: center; }
+  .flag { display: inline-block; font: 700 11px Barlow, sans-serif; text-transform: uppercase; letter-spacing: .05em; background: #FDE8E8; color: #9B1C1C; border-radius: 4px; padding: 2px 6px; }
+  .flow-c .phone { outline: 3px dashed #C9D1DD; outline-offset: 6px; }
+  table.cmp { border-collapse: collapse; width: 100%; font-size: 15px; margin-top: 8px; }
+  table.cmp th, table.cmp td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.cmp th { color: var(--blue); font-weight: 700; }
+  table.cmp td.y { color: var(--ok); font-weight: 600; }
+  table.cmp td.n { color: #9B1C1C; font-weight: 600; }
+  .legend + .legend { margin-top: 24px; }
+  @media (max-width: 420px) { .frame-wrap { flex-basis: 300px; } .phone { width: 300px; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-lock" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 7a4 4 0 1 1-3.9 5H9v2H7v2H4v-3l6.1-6.1A4 4 0 0 1 15 7Zm1.5 2.5h.01"/></symbol>
+  <symbol id="i-google" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8Z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.2-2.7l-3.5-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.2v2.8A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.2a11 11 0 0 0 0 9.9l3.6-2.8Z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.1-3.1A11 11 0 0 0 2.2 7.1l3.6 2.8C6.7 7.3 9.1 5.4 12 5.4Z"/></symbol>
+  <symbol id="i-apple" viewBox="0 0 24 24"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7a4.6 4.6 0 0 0-3.6-1.9c-1.5-.2-3 .9-3.7.9-.8 0-2-.9-3.2-.9-1.7 0-3.2 1-4.1 2.4-1.7 3-.4 7.4 1.3 9.8.8 1.2 1.8 2.5 3 2.5s1.7-.8 3.2-.8 1.9.8 3.2.8 2.1-1.2 2.9-2.4c.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-1-2.4-3.9ZM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4Z"/></symbol>
+  <symbol id="i-ms" viewBox="0 0 24 24"><path fill="#F25022" d="M2 2h9.5v9.5H2z"/><path fill="#7FBA00" d="M12.5 2H22v9.5h-9.5z"/><path fill="#00A4EF" d="M2 12.5h9.5V22H2z"/><path fill="#FFB900" d="M12.5 12.5H22V22h-9.5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 1 21h22L12 2Zm1 15h-2v-2h2v2Zm0-4h-2V9h2v4Z"/></symbol>
+</svg>
+
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title"><span lang="fi">Kirjautuminen — luonnos</span><span lang="en">Sign-in — draft</span></h1>
+      <p class="page-sub">
+        <span lang="fi">Kolme polkua: kirjautuminen Judokisaan (A), ulkopuolinen sovellus "Kirjaudu Judokisa-tunnuksella" omalla lupakerroksella (B) ja pelkällä Cognitolla (C) (§4.14, §4.19, UX F3). Henkilöt ovat sample-data.md:stä. Luonnos ei ole toimiva sivu.</span>
+        <span lang="en">Three paths: signing in to Judokisa (A), an outside app using "Sign in with Judokisa" with our own approval layer (B), and with Cognito only (C) (§4.14, §4.19, UX flow F3). People are from sample-data.md. A draft, not a working page.</span>
+      </p>
+    </div>
+    <div class="lang-toggle" role="group" aria-label="Language / Kieli">
+      <button type="button" data-lang="fi" aria-pressed="true">Suomi</button>
+      <button type="button" data-lang="en" aria-pressed="false">English</button>
+    </div>
+  </div>
+
+  <!-- ============ FLOW A ============ -->
+  <section class="flow" aria-labelledby="flow-a">
+    <div class="flow-head">
+      <h2 id="flow-a"><span lang="fi">A · Kirjautuminen Judokisaan</span><span lang="en">A · Signing in to Judokisa</span></h2>
+      <p><span lang="fi">Sanna kirjautuu ensimmäistä kertaa sähköpostikoodilla.</span><span lang="en">Sanna signs in for the first time with an email code.</span></p>
+    </div>
+    <div class="frames">
+
+      <!-- A1 -->
+      <div class="frame-wrap">
+        <p class="step"><b>A1</b> · <span lang="fi">Kirjaudu</span><span lang="en">Sign in</span></p>
+        <div class="phone">
+          <div class="urlbar"><div class="url"><svg class="lock"><use href="#i-lock"/></svg><b>judokisa.fi</b>/kirjaudu</div></div>
+          <div class="screen">
+            <div class="jk-head"><span class="logo" role="img" aria-label="Suomen Judoliitto"></span><span class="mini-lang"><span lang="fi">EN</span><span lang="en">FI</span></span></div>
+            <div class="body">
+              <h3 class="title"><span lang="fi">Kirjaudu sisään</span><span lang="en">Sign in</span></h3>
+              <p class="lead"><span lang="fi">Ei salasanoja. Saat kirjautumiskoodin sähköpostiisi.</span><span lang="en">No passwords. We'll email you a sign-in code.</span></p>
+              <div>
+                <label class="lbl"><span lang="fi">Sähköpostiosoite</span><span lang="en">Email address</span></label>
+                <div class="input filled" style="display:flex;align-items:center">sanna.lehtinen@example.com</div>
+              </div>
+              <div class="btn primary"><span lang="fi">Lähetä kirjautumiskoodi</span><span lang="en">Send sign-in code</span></div>
+              <div class="divider"><span lang="fi">tai</span><span lang="en">or</span></div>
+              <div class="stack">
+                <div class="btn secondary"><svg><use href="#i-key"/></svg><span lang="fi">Kirjaudu pääsyavaimella</span><span lang="en">Sign in with a passkey</span></div>
+                <div class="btn secondary"><svg><use href="#i-google"/></svg>Google</div>
+                <div class="btn secondary"><svg><use href="#i-apple"/></svg>Apple</div>
+                <div class="btn secondary"><svg><use href="#i-ms"/></svg>Microsoft</div>
+              </div>
+              <p class="fine"><span lang="fi">Alle 13-vuotias? Pyydä huoltajaa lisäämään sinut. <a href="#" onclick="return false">Lue lisää</a></span><span lang="en">Under 13? Ask a guardian to add you. <a href="#" onclick="return false">Learn more</a></span></p>
+            </div>
+          </div>
+        </div>
+        <p class="note"><span lang="fi">Sama sivu toimii myös ensimmäisellä kerralla — erillistä rekisteröitymistä ei ole.</span><span lang="en">The same page works the first time too — there is no separate sign-up.</span></p>
+      </div>
+
+      <!-- A2 -->
+      <div class="frame-wrap">
+        <p class="step"><b>A2</b> · <span lang="fi">Koodi</span><span lang="en">Code</span></p>
+        <div class="phone">
+          <div class="urlbar"><div class="url"><svg class="lock"><use href="#i-lock"/></svg><b>judokisa.fi</b>/kirjaudu/koodi</div></div>
+          <div class="screen">
+            <div class="jk-head"><span class="logo" role="img" aria-label="Suomen Judoliitto"></span><span class="mini-lang"><span lang="fi">EN</span><span lang="en">FI</span></span></div>
+            <div class="body">
+              <h3 class="title"><span lang="fi">Tarkista sähköpostisi</span><span lang="en">Check your email</span></h3>
+              <p class="lead"><span lang="fi">Lähetimme 6-numeroisen koodin osoitteeseen <b>sanna.lehtinen@example.com</b>. Koodi on voimassa 10 minuuttia.</span><span lang="en">We sent a 6-digit code to <b>sanna.lehtinen@example.com</b>. It is valid for 10 minutes.</span></p>
+              <div>
+                <label class="lbl"><span lang="fi">Kirjautumiskoodi</span><span lang="en">Sign-in code</span></label>
+                <div class="code" aria-hidden="true"><span class="f">4</span><span class="f">8</span><span class="f">2</span><span class="f">0</span><span class="cur"></span><span></span></div>
+              </div>
+              <div class="btn primary"><span lang="fi">Kirjaudu</span><span lang="en">Sign in</span></div>
+              <div class="info"><span lang="fi">Voit avata viestin toisella laitteella ja kirjoittaa koodin tähän.</span><span lang="en">You can open the email on another device and type the code here.</span></div>
+              <div class="stack" style="margin-top:auto">
+                <div class="btn ghost"><span lang="fi">Lähetä uusi koodi (0:45)</span><span lang="en">Send a new code (0:45)</span></div>
+                <div class="btn ghost"><span lang="fi">Vaihda sähköpostiosoite</span><span lang="en">Use a different email</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="note"><span lang="fi">Virhetilat: väärä tai vanhentunut koodi, liian monta yritystä (rajoitus §7).</span><span lang="en">Error states: wrong or expired code, too many attempts (rate limit, §7).</span></p>
+      </div>
+
+      <!-- A3 -->
+      <div class="frame-wrap">
+        <p class="step"><b>A3</b> · <span lang="fi">Ensimmäinen kerta</span><span lang="en">First time</span></p>
+        <div class="phone">
+          <div class="urlbar"><div class="url"><svg class="lock"><use href="#i-lock"/></svg><b>judokisa.fi</b>/tervetuloa</div></div>
+          <div class="screen">
+            <div class="jk-head"><span class="logo" role="img" aria-label="Suomen Judoliitto"></span><span class="mini-lang"><span lang="fi">EN</span><span lang="en">FI</span></span></div>
+            <div class="body">
+              <h3 class="title"><span lang="fi">Tervetuloa Judokisaan</span><span lang="en">Welcome to Judokisa</span></h3>
+              <p class="lead"><span lang="fi">Tarkista nimesi ja syntymäaikasi. Niiden avulla löydämme mahdolliset aiemmat tietosi.</span><span lang="en">Check your name and date of birth. We use them to find any earlier records of yours.</span></p>
+              <div><label class="lbl"><span lang="fi">Etunimi</span><span lang="en">First name</span></label><div class="input filled" style="display:flex;align-items:center">Sanna</div></div>
+              <div><label class="lbl"><span lang="fi">Sukunimi</span><span lang="en">Last name</span></label><div class="input filled" style="display:flex;align-items:center">Lehtinen</div></div>
+              <div><label class="lbl"><span lang="fi">Syntymäaika (pp.kk.vvvv)</span><span lang="en">Date of birth (dd.mm.yyyy)</span></label><div class="input filled" style="display:flex;align-items:center">14.06.1985</div></div>
+              <p class="fine"><span lang="fi">Syntymäaikaa ei näytetä julkisesti.</span><span lang="en">Your date of birth is never shown publicly.</span></p>
+              <div class="sticky">
+                <div class="btn primary"><span lang="fi">Jatka</span><span lang="en">Continue</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="note"><span lang="fi">Jos tiedot vastaavat olemassa olevaa henkilöä, siirrytään tunnistamisen vahvistukseen (F6).</span><span lang="en">If the details match an existing person, the claim flow follows (F6).</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FLOW B ============ -->
+  <section class="flow" aria-labelledby="flow-b">
+    <div class="flow-head">
+      <h2 id="flow-b"><span lang="fi">B · Ulkopuolinen sovellus: "Kirjaudu Judokisa-tunnuksella"</span><span lang="en">B · Outside app: "Sign in with Judokisa"</span></h2>
+      <p><span lang="fi">Sanna ottaa käyttöön kuvitteellisen Treeniloki-sovelluksen. Myöhempi vaihe, ei ensimmäisessä versiossa.</span><span lang="en">Sanna starts using a made-up app, Treeniloki. A later phase, not in the first version.</span></p>
+    </div>
+    <div class="frames">
+
+      <!-- B1 -->
+      <div class="frame-wrap">
+        <p class="step"><b>B1</b> · <span lang="fi">Sovelluksessa</span><span lang="en">In the app</span></p>
+        <div class="phone">
+          <div class="urlbar"><div class="url"><svg class="lock"><use href="#i-lock"/></svg><b>treeniloki.example</b></div></div>
+          <div class="screen app-screen">
+            <div class="app-top"><span class="app-icon">T</span>Treeniloki</div>
+            <div class="app-body">
+              <h3><span lang="fi">Kaikki judotreenit ja kisat yhdessä paikassa</span><span lang="en">All your judo training and competitions in one place</span></h3>
+              <p><span lang="fi">Näe lastesi tulevat kilpailut ja tulokset treenipäiväkirjan vieressä.</span><span lang="en">See your children's upcoming competitions and results next to your training diary.</span></p>
+              <div style="margin-top:auto" class="stack">
+                <button class="jk-btn" type="button" tabindex="-1"><span class="mark">J</span><span lang="fi">Kirjaudu Judokisa-tunnuksella</span><span lang="en">Sign in with Judokisa</span></button>
+                <p class="fine" style="text-align:center;color:#3F5A4D"><span lang="fi">Treeniloki ei näe tunnustasi eikä koodejasi.</span><span lang="en">Treeniloki never sees your sign-in details.</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="note"><span lang="fi">Sovelluksella on oma ilmeensä. <strong>Judokisa-painike</strong> on yhtenäinen kaikissa sovelluksissa.</span><span lang="en">The app has its own look. The <strong>Judokisa button</strong> looks the same in every app.</span></p>
+      </div>
+
+      <!-- B2 -->
+      <div class="frame-wrap">
+        <p class="step"><b>B2</b> · <span lang="fi">Kirjautuminen judokisa.fi:ssä</span><span lang="en">Sign in on judokisa.fi</span></p>
+        <div class="phone">
+          <div class="urlbar"><div class="url"><svg class="lock"><use href="#i-lock"/></svg><b>judokisa.fi</b>/kirjaudu?sovellus=…</div></div>
+          <div class="screen">
+            <div class="jk-head"><span class="logo" role="img" aria-label="Suomen Judoliitto"></span><span class="mini-lang"><span lang="fi">EN</span><span lang="en">FI</span></span></div>
+            <div class="body">
+              <div class="ctx"><span class="app-icon">T</span><p><span lang="fi"><b>Treeniloki</b> pyytää sinua kirjautumaan Judokisa-tunnuksella.</span><span lang="en"><b>Treeniloki</b> asks you to sign in with Judokisa.</span><br><small><span lang="fi">Palaat osoitteeseen treeniloki.example</span><span lang="en">You'll return to treeniloki.example</span></small></p></div>
+              <h3 class="title"><span lang="fi">Kirjaudu sisään</span><span lang="en">Sign in</span></h3>
+              <div>
+                <label class="lbl"><span lang="fi">Sähköpostiosoite</span><span lang="en">Email address</span></label>
+                <div class="input"></div>
+              </div>
+              <div class="btn primary"><span lang="fi">Lähetä kirjautumiskoodi</span><span lang="en">Send sign-in code</span></div>
+              <div class="divider"><span lang="fi">tai</span><span lang="en">or</span></div>
+              <div class="stack">
+                <div class="btn secondary"><svg><use href="#i-key"/></svg><span lang="fi">Kirjaudu pääsyavaimella</span><span lang="en">Sign in with a passkey</span></div>
+                <div class="btn secondary" style="border-color:var(--blue)"><svg><use href="#i-google"/></svg>Google</div>
+                <div class="btn secondary"><svg><use href="#i-apple"/></svg>Apple</div>
+                <div class="btn secondary"><svg><use href="#i-ms"/></svg>Microsoft</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="note"><span lang="fi">Sama Judokisan sivu kuin A1, mutta yläreunassa näkyy, mikä sovellus pyytää ja minne palataan. Osoiteriviltä näkyy aina judokisa.fi.</span><span lang="en">The same Judokisa page as A1, plus a banner saying which app is asking and where you'll return. The address bar always shows judokisa.fi.</span></p>
+      </div>
+
+      <!-- B3 -->
+      <div class="frame-wrap">
+        <p class="step"><b>B3</b> · <span lang="fi">Lupa</span><span lang="en">Consent</span></p>
+        <div class="phone">
+          <div class="urlbar"><div class="url"><svg class="lock"><use href="#i-lock"/></svg><b>judokisa.fi</b>/sovellukset/lupa</div></div>
+          <div class="screen">
+            <div class="jk-head"><span class="logo" role="img" aria-label="Suomen Judoliitto"></span><span class="mini-lang"><span lang="fi">EN</span><span lang="en">FI</span></span></div>
+            <div class="body" style="gap:12px">
+              <div class="who"><span class="app-icon">T</span><div><h3 class="title" style="font-size:24px;margin:0"><span lang="fi">Annetaanko Treenilokille lupa?</span><span lang="en">Allow Treeniloki?</span></h3><span class="fine"><span lang="fi">Kirjautuneena: Sanna Lehtinen</span><span lang="en">Signed in as Sanna Lehtinen</span></span></div></div>
+              <div class="warn"><svg><use href="#i-alert"/></svg><span><span lang="fi">Judoliitto ei ole tarkastanut tätä sovellusta. Anna lupa vain, jos luotat sen tekijään.</span><span lang="en">Judoliitto has not reviewed this app. Only allow it if you trust its developer.</span></span></div>
+              <div class="perm">
+                <h4><span lang="fi">Treeniloki saa lukea</span><span lang="en">Treeniloki will be able to read</span></h4>
+                <ul>
+                  <li><svg style="color:var(--ok)"><use href="#i-check"/></svg><span lang="fi">ilmoittautumiset, tulevat kilpailut ja kilpailuhistorian</span><span lang="en">registrations, upcoming competitions and competition records</span></li>
+                  <li><svg style="color:var(--ok)"><use href="#i-check"/></svg><span lang="fi">nimesi</span><span lang="en">your name</span></li>
+                  <li><svg style="color:var(--muted)"><use href="#i-x"/></svg><span lang="fi">ei voi ilmoittaa, muuttaa tietoja eikä nähdä yhteystietoja tai syntymäaikoja</span><span lang="en">cannot register, change anything, or see contact details or dates of birth</span></li>
+                </ul>
+                <div class="people">
+                  <div class="person"><span class="tick"><svg style="color:#fff"><use href="#i-check"/></svg></span><span class="avatar">SL</span><span>Sanna Lehtinen<span class="meta"><span lang="fi">sinä</span><span lang="en">you</span></span></span></div>
+                  <div class="person"><span class="tick"><svg style="color:#fff"><use href="#i-check"/></svg></span><span class="avatar">EL</span><span>Eetu Lehtinen<span class="meta"><span lang="fi">huollettava, 9 v</span><span lang="en">your child, 9</span></span></span></div>
+                  <div class="person"><span class="tick off"></span><span class="avatar">IL</span><span>Iida Lehtinen<span class="meta"><span lang="fi">14 v — päättää itse omalla tunnuksellaan</span><span lang="en">14 — decides with their own login</span></span></span></div>
+                </div>
+              </div>
+              <div class="sticky">
+                <div class="btn-row"><div class="btn secondary"><span lang="fi">Älä salli</span><span lang="en">Deny</span></div><div class="btn primary"><span lang="fi">Salli</span><span lang="en">Allow</span></div></div>
+                <p class="fine" style="text-align:center"><span lang="fi">Voit perua luvan milloin tahansa kohdassa <a href="#" onclick="return false">Yhdistetyt sovellukset</a>.</span><span lang="en">You can withdraw this any time in <a href="#" onclick="return false">Connected apps</a>.</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="note"><span lang="fi">Taso: <strong>"lue omat ja huollettavien tiedot"</strong> (§4.19). Alle 13-vuotiaan puolesta päättää huoltaja; 13 vuotta täyttänyt hyväksyy itse.</span><span lang="en">Level: <strong>"read my and my people's data"</strong> (§4.19). A guardian decides for a child under 13; from 13 the athlete approves for themselves.</span></p>
+      </div>
+
+      <!-- B4 -->
+      <div class="frame-wrap">
+        <p class="step"><b>B4</b> · <span lang="fi">Takaisin sovelluksessa</span><span lang="en">Back in the app</span></p>
+        <div class="phone">
+          <div class="urlbar"><div class="url"><svg class="lock"><use href="#i-lock"/></svg><b>treeniloki.example</b>/koti</div></div>
+          <div class="screen app-screen">
+            <div class="app-top"><span class="app-icon">T</span>Treeniloki</div>
+            <div class="app-body">
+              <div class="toast"><svg><use href="#i-check"/></svg><span lang="fi">Yhdistetty Judokisaan</span><span lang="en">Connected to Judokisa</span></div>
+              <h3><span lang="fi">Hei Sanna!</span><span lang="en">Hi Sanna!</span></h3>
+              <p><span lang="fi">Tulevat kilpailut</span><span lang="en">Upcoming competitions</span></p>
+              <div class="app-card">
+                <div class="row"><b>Tampereen Talvijudo 2026</b><span class="pill">SC</span></div>
+                <div class="k">la 12.12.2026 · Tampere</div>
+                <div style="margin-top:8px">Eetu Lehtinen · P11 −30 kg</div>
+              </div>
+              <div class="app-card">
+                <div class="row"><b>Pohjoisen Judokisat 2027</b></div>
+                <div class="k">la 30.1.2027 · Oulu</div>
+                <div style="margin-top:8px">Eetu Lehtinen · <span lang="fi">jonossa, sija 3</span><span lang="en">waiting list, place 3</span></div>
+              </div>
+              <p style="font-size:13px;margin-top:auto"><span lang="fi">Tiedot: Judokisa · Suomen Judoliitto</span><span lang="en">Data: Judokisa · Finnish Judo Federation</span></p>
+            </div>
+          </div>
+        </div>
+        <p class="note"><span lang="fi">Iidan tiedot eivät näy, koska Iida ei ole antanut lupaa omalla tunnuksellaan.</span><span lang="en">Iida's data doesn't appear: Iida hasn't approved the app with their own login.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FLOW C ============ -->
+  <section class="flow flow-c" aria-labelledby="flow-c">
+    <div class="flow-head">
+      <h2 id="flow-c"><span lang="fi">C · Ulkopuolinen sovellus pelkällä Cognitolla</span><span lang="en">C · Outside app with Cognito only</span></h2>
+      <p><span lang="fi">Sama tilanne kuin B, mutta ilman omaa lupakerrosta: sovellus ohjaa Cognito-palvelun valmiille kirjautumissivuille. Alkaa näkymästä B1.</span><span lang="en">Same situation as B, without our own approval layer: the app sends Sanna to Cognito's ready-made sign-in pages. Starts from screen B1.</span></p>
+    </div>
+    <div class="frames">
+
+      <!-- C1 -->
+      <div class="frame-wrap">
+        <p class="step"><b>C1</b> · <span lang="fi">Cognito-kirjautumissivu</span><span lang="en">Cognito sign-in page</span></p>
+        <div class="phone">
+          <div class="urlbar"><div class="url"><svg class="lock"><use href="#i-lock"/></svg><b>auth.judokisa.fi</b>/login?client_id=7f3k…</div></div>
+          <div class="screen cg">
+            <div class="cg-card">
+              <div class="cg-logo" role="img" aria-label="Suomen Judoliitto"></div>
+              <h3>Sign in</h3>
+              <div><label>Email address</label><div class="cg-in">sanna.lehtinen@example.com</div></div>
+              <div class="cg-btn p">Next</div>
+              <div class="cg-or">or</div>
+              <div class="cg-btn"><svg><use href="#i-google"/></svg>Continue with Google</div>
+              <div class="cg-btn"><svg><use href="#i-apple"/></svg>Continue with Apple</div>
+              <div class="cg-btn"><svg><use href="#i-ms"/></svg>Continue with Microsoft</div>
+            </div>
+            <p class="cg-note"><span lang="fi">Ei tietoa siitä, mikä sovellus pyytää kirjautumista.</span><span lang="en">Nothing says which app is asking.</span></p>
+          </div>
+        </div>
+        <p class="note"><span class="flag"><span lang="fi">Ero</span><span lang="en">Gap</span></span> <span lang="fi">Asettelu on Cognitossa kiinteä; vain logo, värit ja muutama muotoilu ovat muutettavissa. Teksti on englanniksi, ellei suomen kieli ole tuettu (tarkistettava). Saavutettavuus (WCAG) ei ole meidän hallinnassamme. Oma verkkotunnus auth.judokisa.fi on mahdollinen.</span><span lang="en">The layout is fixed by Cognito; only the logo, colours and a few styles can change. Texts are in English unless Finnish is supported (to verify). Accessibility (WCAG) is out of our hands. A custom domain such as auth.judokisa.fi is possible.</span></p>
+      </div>
+
+      <!-- C2 -->
+      <div class="frame-wrap">
+        <p class="step"><b>C2</b> · <span lang="fi">Kirjautumistavan valinta</span><span lang="en">Choose a method</span></p>
+        <div class="phone">
+          <div class="urlbar"><div class="url"><svg class="lock"><use href="#i-lock"/></svg><b>auth.judokisa.fi</b>/login</div></div>
+          <div class="screen cg">
+            <div class="cg-card">
+              <div class="cg-logo" role="img" aria-label="Suomen Judoliitto"></div>
+              <h3>Choose a sign-in method</h3>
+              <p>sanna.lehtinen@example.com</p>
+              <div class="cg-opt"><span class="cg-radio"></span>Passkey</div>
+              <div class="cg-opt sel"><span class="cg-radio"></span>Email one-time password</div>
+              <div class="cg-btn p">Next</div>
+              <div class="cg-link">Back</div>
+            </div>
+          </div>
+        </div>
+        <p class="note"><span lang="fi">Cognito kysyy ensin sähköpostin ja vasta sitten kirjautumistavan (valintapohjainen kirjautuminen). A-polussa sama tapahtuu yhdellä sivulla.</span><span lang="en">Cognito asks for the email first and the method second (choice-based sign-in). In flow A both are on one page.</span></p>
+      </div>
+
+      <!-- C3 -->
+      <div class="frame-wrap">
+        <p class="step"><b>C3</b> · <span lang="fi">Koodi</span><span lang="en">Code</span></p>
+        <div class="phone">
+          <div class="urlbar"><div class="url"><svg class="lock"><use href="#i-lock"/></svg><b>auth.judokisa.fi</b>/login</div></div>
+          <div class="screen cg">
+            <div class="cg-card">
+              <div class="cg-logo" role="img" aria-label="Suomen Judoliitto"></div>
+              <h3>Enter your code</h3>
+              <p>We sent a code to s***@e***.com</p>
+              <div><label>Code</label><div class="cg-in">482 0</div></div>
+              <div class="cg-btn p">Sign in</div>
+              <div class="cg-link">Resend code</div>
+            </div>
+            <p class="cg-note"><span lang="fi">Kirjautumisen jälkeen palataan suoraan sovellukseen — lupasivua ei ole.</span><span lang="en">After signing in, straight back to the app — there is no consent page.</span></p>
+          </div>
+        </div>
+        <p class="note"><span class="flag"><span lang="fi">Ero</span><span lang="en">Gap</span></span> <span lang="fi">Lupasivua (B3) ei voi lisätä Cognito-kulun väliin. Sovellus saa sen tason, joka sille annettiin rekisteröinnissä.</span><span lang="en">The consent page (B3) can't be inserted into Cognito's flow. The app gets whatever level it was given when it was registered.</span></p>
+      </div>
+
+      <!-- C4 -->
+      <div class="frame-wrap">
+        <p class="step"><b>C4</b> · <span lang="fi">Takaisin sovelluksessa</span><span lang="en">Back in the app</span></p>
+        <div class="phone">
+          <div class="urlbar"><div class="url"><svg class="lock"><use href="#i-lock"/></svg><b>treeniloki.example</b>/koti</div></div>
+          <div class="screen app-screen">
+            <div class="app-top"><span class="app-icon">T</span>Treeniloki</div>
+            <div class="app-body">
+              <div class="toast"><svg><use href="#i-check"/></svg><span lang="fi">Yhdistetty Judokisaan</span><span lang="en">Connected to Judokisa</span></div>
+              <h3><span lang="fi">Hei Sanna!</span><span lang="en">Hi Sanna!</span></h3>
+              <p><span lang="fi">Tulevat kilpailut</span><span lang="en">Upcoming competitions</span></p>
+              <div class="app-card">
+                <div class="row"><b>Tampereen Talvijudo 2026</b><span class="pill">SC</span></div>
+                <div class="k">la 12.12.2026 · Tampere</div>
+                <div style="margin-top:8px">Eetu Lehtinen · P11 −30 kg</div>
+                <div>Iida Lehtinen · T15 −44 kg</div>
+              </div>
+              <div class="app-card">
+                <div class="row"><b>Pohjoisen Judokisat 2027</b></div>
+                <div class="k">la 30.1.2027 · Oulu</div>
+                <div style="margin-top:8px">Eetu Lehtinen · <span lang="fi">jonossa, sija 3</span><span lang="en">waiting list, place 3</span></div>
+              </div>
+              <p style="font-size:13px;margin-top:auto"><span lang="fi">Tiedot: Judokisa · Suomen Judoliitto</span><span lang="en">Data: Judokisa · Finnish Judo Federation</span></p>
+            </div>
+          </div>
+        </div>
+        <p class="note"><span class="flag"><span lang="fi">Ero</span><span lang="en">Gap</span></span> <span lang="fi">Iidan (14) tiedot näkyvät, vaikka Iidalta ei kysytty. Vaihtoehto on, että API jättää 13 vuotta täyttäneet kokonaan pois. Kumpikin poikkeaa §4.19:stä.</span><span lang="en">Iida's (14) data appears although nobody asked Iida. The alternative is for the API to leave out everyone aged 13+ entirely. Both differ from §4.19.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="legend">
+    <h2><span lang="fi">B vai C?</span><span lang="en">B or C?</span></h2>
+    <table class="cmp">
+      <thead><tr><th></th><th><span lang="fi">B · Oma lupakerros</span><span lang="en">B · Own approval layer</span></th><th><span lang="fi">C · Pelkkä Cognito</span><span lang="en">C · Cognito only</span></th></tr></thead>
+      <tbody>
+        <tr><td><span lang="fi">Kirjautumissivu</span><span lang="en">Sign-in page</span></td><td class="y"><span lang="fi">Judokisan oma, sama kuin A</span><span lang="en">Judokisa's own, same as A</span></td><td class="n"><span lang="fi">Cognito, kiinteä asettelu</span><span lang="en">Cognito's, fixed layout</span></td></tr>
+        <tr><td><span lang="fi">Suomi ja englanti, WCAG 2.2 AA</span><span lang="en">Finnish and English, WCAG 2.2 AA</span></td><td class="y"><span lang="fi">Meidän hallinnassa</span><span lang="en">In our hands</span></td><td class="n"><span lang="fi">Suomi tarkistettava; WCAG ei hallinnassamme</span><span lang="en">Finnish to verify; WCAG not ours</span></td></tr>
+        <tr><td><span lang="fi">Näkyy, mikä sovellus pyytää</span><span lang="en">Shows which app is asking</span></td><td class="y"><span lang="fi">Kyllä</span><span lang="en">Yes</span></td><td class="n"><span lang="fi">Ei (vain sovelluskohtainen ulkoasu)</span><span lang="en">No (only per-app styling)</span></td></tr>
+        <tr><td><span lang="fi">Lupasivu ja "Yhdistetyt sovellukset"</span><span lang="en">Consent page and "Connected apps"</span></td><td class="y"><span lang="fi">Kyllä</span><span lang="en">Yes</span></td><td class="n"><span lang="fi">Ei</span><span lang="en">No</span></td></tr>
+        <tr><td><span lang="fi">Huoltajan ja 13+ urheilijan päätös</span><span lang="en">Guardian and 13+ athlete decide</span></td><td class="y"><span lang="fi">Kyllä</span><span lang="en">Yes</span></td><td class="n"><span lang="fi">Ei</span><span lang="en">No</span></td></tr>
+        <tr><td><span lang="fi">Varoitus tarkastamattomasta sovelluksesta</span><span lang="en">Warning for unreviewed apps</span></td><td class="y"><span lang="fi">Kyllä</span><span lang="en">Yes</span></td><td class="n"><span lang="fi">Ei</span><span lang="en">No</span></td></tr>
+        <tr><td><span lang="fi">Oma tietoturvakriittinen koodi</span><span lang="en">Security-critical code we own</span></td><td class="n"><span lang="fi">Pieni valtuutuspalvelin (omat tunnisteet)</span><span lang="en">A small authorization server (our own tokens)</span></td><td class="y"><span lang="fi">Ei juuri lainkaan</span><span lang="en">Almost none</span></td></tr>
+        <tr><td><span lang="fi">Täyttää §4.19</span><span lang="en">Meets §4.19</span></td><td class="y"><span lang="fi">Kyllä</span><span lang="en">Yes</span></td><td class="n"><span lang="fi">Ei — kelpaa vain sovelluksille, jotka lukevat julkista tietoa tai käyttäjän omia tietoja</span><span lang="en">No — fits only apps that read public data or the user's own data</span></td></tr>
+      </tbody>
+    </table>
+    <p class="fine" style="margin-top:10px"><span lang="fi">C:n ulkoasu on suuntaa antava: Cognito-sivujen tarkka asettelu, kielet ja muotoiluvaihtoehdot tarkistetaan ennen päätöstä.</span><span lang="en">C's look is indicative: the exact layout, languages and styling options of Cognito's pages are to be verified before deciding.</span></p>
+  </section>
+
+  <section class="legend">
+    <h2><span lang="fi">Päätettävää</span><span lang="en">Open design points</span></h2>
+    <ul lang="fi">
+      <li>A1: riittääkö sähköpostikoodi, vai tarvitaanko myös kirjautumislinkki (§4.14 "koodi <em>tai</em> linkki")?</li>
+      <li>B2–B3: Cognito ei tue lupasivua eikä omaa kirjautumissivua ulkopuolisille sovelluksille. Tämä näkymä vaatii oman lupakerroksen Cognito-palvelun eteen tai erillisen tunnistuspalvelun (ADR-0004, sääntö 5).</li>
+      <li>B3: jaetaanko sovellukselle sähköpostiosoite? Luonnoksessa vain nimi.</li>
+      <li>B3: saako vanhempi valita huollettavat yksitellen (luonnoksessa kyllä), vai koskeeko lupa kaikkia?</li>
+      <li>B3: miten sovellukset, jotka Judoliitto on tarkastanut, näytetään (ei varoitusta, merkki)?</li>
+    </ul>
+    <ul lang="en">
+      <li>A1: is the email code enough, or is a magic link also needed (§4.14 "code <em>or</em> link")?</li>
+      <li>B2–B3: Cognito has no consent page and no own sign-in page for outside apps. This view needs our own approval layer in front of Cognito, or a separate identity service (ADR-0004, rule 5).</li>
+      <li>B3: should the app get the email address? The draft shares only the name.</li>
+      <li>B3: can a parent pick children one by one (draft: yes), or does approval cover everyone?</li>
+      <li>B3: how are apps reviewed by Judoliitto shown (no warning, a badge)?</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+  document.querySelectorAll('.lang-toggle button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var en = b.dataset.lang === 'en';
+      document.body.classList.toggle('en', en);
+      document.documentElement.lang = en ? 'en' : 'fi';
+      document.querySelectorAll('.lang-toggle button').forEach(function (x) {
+        x.setAttribute('aria-pressed', String(x === b));
+      });
+    });
+  });
+</script>
+</body>
+</html>
