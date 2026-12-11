@@ -119,12 +119,12 @@ flowchart TB
 | CDN + WAF | CloudFront, AWS WAF | WAF has a fixed base cost — keep the rule set small |
 | Web frontend | Static assets on S3 via CloudFront; server rendering in Lambda if the framework needs it | Framework in ADR-0007 |
 | API, authorization, domain modules | API Gateway HTTP API + Lambda | One backend codebase; **no VPC** (avoids NAT Gateway cost) |
-| Identity service | Cognito Essentials or alternative | ADR-0004 |
+| Identity service | Cognito Essentials (proposed) | ADR-0004 |
 | Results ingest | Same API (separate route group and credentials); raw uploads to S3 with versioning | ADR-0006 |
 | Live updates | Polling CloudFront-cached JSON; API Gateway WebSocket or AppSync Events only if needed | ADR-0006 |
 | Jobs and scheduler | EventBridge Scheduler, SQS, Lambda | Dead-letter queues with alerts |
 | Notifications | SES; web push via VAPID from Lambda | |
-| Database | DynamoDB / Aurora Serverless v2 / external serverless Postgres | ADR-0003 |
+| Database | Aurora DSQL (proposed; fallback Aurora Serverless v2 with Data API) | ADR-0003 |
 | File storage | S3 + Lambda image processing | |
 | Audit log | Database table (append-only) | Separate store only if retention or volume demands it |
 | Secrets | SSM Parameter Store (free tier) or Secrets Manager | |
@@ -169,8 +169,8 @@ OWASP ASVS level 2 (§7). Architecture-level controls:
 |---|---|---|
 | [ADR-0001](adr/0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
 | [ADR-0002](adr/0002-cloud-provider.md) | Cloud provider: AWS eu-north-1 | Accepted |
-| ADR-0003 | Database | Planned (next) |
-| ADR-0004 | Identity service | Planned (next) |
+| [ADR-0003](adr/0003-database.md) | Database: recommended Aurora DSQL after a spike; fallback Aurora Serverless v2 | Proposed |
+| [ADR-0004](adr/0004-identity-service.md) | Identity service: recommended Cognito Essentials behind our own screens | Proposed |
 | ADR-0005 | API style and versioning | Planned |
 | ADR-0006 | Results interface transport and live updates | Planned (blocked on Q36) |
 | ADR-0007 | Language and frontend framework | Planned |

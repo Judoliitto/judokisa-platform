@@ -22,7 +22,7 @@ Status: **Planned** (not started) · **Draft** (being written) · **Review** (re
 | [_template.md](_template.md) | Feature spec template | Review |
 | [permissions.yaml](permissions.yaml) | §2.7 permission matrix as data | Review |
 | [architecture.md](architecture.md) | Building blocks, cross-cutting rules, service mapping, environments, security and cost guardrails — §4.19 architecture requirements, §7 | Draft |
-| [adr/](adr/) | Architecture decision records; list and status in architecture.md §8. [0001](adr/0001-record-architecture-decisions.md) recording decisions (Accepted), [0002](adr/0002-cloud-provider.md) cloud provider: AWS eu-north-1 (Accepted); planned: database, identity service, API style, results interface transport (Q36), language and frontend, IaC and CI/CD | Draft |
+| [adr/](adr/) | Architecture decision records; list and status in architecture.md §8. [0001](adr/0001-record-architecture-decisions.md) recording decisions (Accepted), [0002](adr/0002-cloud-provider.md) cloud provider: AWS eu-north-1 (Accepted), [0003](adr/0003-database.md) database (Proposed), [0004](adr/0004-identity-service.md) identity service (Proposed); planned: API style, results interface transport (Q36), language and frontend, IaC and CI/CD | Draft |
 | domain-model.md | §3 entities, types, constraints; state machines for competition, registration, delegation, referee invitation, page | Planned |
 | authorization.md | §2, §5 Age Rules, §5 Delegation Rules, §4.19 permission levels; how `permissions.yaml` is enforced | Planned |
 | privacy-and-data.md | §2.8 audit log, §4.14 Privacy & GDPR, retention jobs, logging rules, §7 Privacy by Design | Planned |

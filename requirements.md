@@ -179,7 +179,7 @@ Legend: ✓ = allowed · **own** = records the user created, records about thems
 The system records an audit entry (who, what, when, before/after values) for:
 - Federation role, competition staff and Club Representative assignments and removals
 - Delegation requests, approvals (including the verification method), rejections, revocations, blocks and automatic expiry at 18
-- Person merges and identity claims
+- Person merges and identity claims, including guardian invites to claim an account (§4.16)
 - Creation, edits and removals of registrations (competitors, kata pairs, teams), including on whose behalf they were made
 - Referee invitation status changes, including who made the change (referee via link, or manager/admin on their behalf)
 - Registration opened/closed, Analyze runs
@@ -742,7 +742,9 @@ For the exact file format, see [Specifications §2: JudoShiai File Formats](spec
 
 *Children and guardians*
 - A signed-in guardian can add a child: creating a new Person, or requesting a link to a Person that already exists (e.g. migrated, or added by a Club Representative)
+- A child does not need a login: a child is a Person without an Account, and guardians register them, see their record and receive their notifications through the guardian delegation. Their identity and history are kept from their first registration
 - A guardian can create a login for a child of any age; children under 13 cannot sign up on their own
+- **Guardian invite:** when the child has their own email address, a guardian can invite the child from "My people". The child signs up from the invitation link with any sign-in method, and the new Account is linked directly to the child's existing Person — no matching or further approval is needed, because the inviting guardian is already verified. The invitation is single-use and expires. A guardian's own email cannot be used, because one verified email belongs to one Account
 - A guardian link to an existing Person becomes active when one of the following verifies it:
   - the guardian's verified email matches a guardian contact recorded in SuomiSport (automatic) — *only once the SuomiSport sync is in place*
   - the child, if 13 or older with their own login, approves the request
@@ -751,7 +753,7 @@ For the exact file format, see [Specifications §2: JudoShiai File Formats](spec
   - an Administrator approves it
 - A pending request gives no access to the child's data
 - A child may have several guardians with equal rights; a guardian cannot remove another guardian — only an Administrator can (e.g. in custody disputes)
-- A person aged 13+ who signs up and matches an existing Person **claims** that identity; the claim must be approved by a guardian, a Club Representative of their club, or an Administrator
+- A person aged 13+ who signs up without a guardian invite and matches an existing Person **claims** that identity; the claim must be approved by a guardian, a Club Representative of their club, or an Administrator
 
 *Coaches and clubs*
 - By default, Club Representatives can register any member of their club (§2.4) — no per-athlete link is needed
@@ -1007,7 +1009,7 @@ Southwest, West, North, East, Southeast, South.
 - **Data received:** competitor list as drawn, match order per tatami, match results (incl. winning score), final standings
 
 ### Email (Outbound)
-- **Why:** Sign-in codes and magic links, email verification, registration confirmations, waiting list notifications, competition cancellations, info page change notifications, referee invitations, reminders and messages, calendar invitations (.ics), delegation requests and approvals, 18th-birthday notifications
+- **Why:** Sign-in codes and magic links, email verification, registration confirmations, waiting list notifications, competition cancellations, info page change notifications, referee invitations, reminders and messages, calendar invitations (.ics), delegation requests and approvals, guardian invitations for a child to claim their account, 18th-birthday notifications
 - **Delivery:** a transactional email service (deliverability requirements in §7)
 
 ### Web Push
@@ -1117,7 +1119,7 @@ Public
 Authenticated — Everyone
 ├── My profile (edit personal data)
 ├── My record (summary, competition history, match history, head-to-head) — also for my children
-├── My people (children / athletes I act for; add child; link existing person)
+├── My people (children / athletes I act for; add child; link existing person; invite a child to their own login)
 ├── Who can act for me (guardians, coaches, helpers, club reps; approve / revoke / block)
 ├── My registrations (incl. waiting list positions)
 ├── Following (followed competitors and their upcoming competitions)
