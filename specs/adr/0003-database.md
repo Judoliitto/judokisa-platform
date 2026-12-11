@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Proposed |
+| **Status** | Accepted (11.12.2026): Aurora DSQL, subject to the spike below; fallback Aurora Serverless v2 with the Data API |
 | **Date** | 11.12.2026 |
 | **Decider** | Markus Paasovaara |
 | **Depends on** | ADR-0002 (AWS eu-north-1, accepted) |
@@ -82,7 +82,7 @@ If the spike shows a blocker — most likely foreign keys, or conflict rates on 
 5. A migration tool that respects one DDL statement per transaction.
 6. Developer loop: local PostgreSQL plus a CI job against a DSQL cluster.
 
-## Consequences (if accepted)
+## Consequences
 
 - **SQL subset rule:** schema and queries use only features that both DSQL and ordinary PostgreSQL support — no triggers, extensions, stored procedures or sequences. Written into `domain-model.md` and AGENTS.md.
 - **IDs are UUIDs** (time-ordered, e.g. UUIDv7). The stable account identifier (§4.19) is one of these.

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Proposed |
+| **Status** | Accepted (11.12.2026): Cognito Essentials behind Judokisa's own sign-in screens; email one-time code in the first version |
 | **Date** | 11.12.2026 |
 | **Decider** | Markus Paasovaara |
 | **Depends on** | ADR-0002 (AWS eu-north-1, accepted) |
@@ -77,7 +77,7 @@ Requirements (§4.14, §4.16, §4.19, §7):
 
 **A. Cognito Essentials, behind Judokisa's own sign-in screens, with these rules:**
 
-1. **Email one-time code, not magic link, in the first version.** §4.14 says "one-time code *or* magic link"; the code is native and works when the email is opened on another device. Magic link can be added later with custom triggers. *(Needs your confirmation that this reading of §4.14 is right.)*
+1. **Email one-time code, not magic link, in the first version.** §4.14 says "one-time code *or* magic link"; the code is native and works when the email is opened on another device. Magic link can be added later with custom triggers. *(Accepted with this ADR on 11.12.2026.)*
 2. **Judokisa's own account ID is the stable identifier**, stored in our database and mapped to the Cognito user ID. Tokens from Cognito prove identity; everything else refers to our ID. This keeps the identity service replaceable — the main defence against its gaps.
 3. **Link sign-in methods only on verified email.** Google and Apple emails count as verified; Microsoft only when the token says so; otherwise the user signs in with an email code first and links Microsoft from their profile.
 4. **Our own screens** (Finnish and English, WCAG 2.2 AA) call Cognito's API; no managed login pages.
@@ -85,7 +85,7 @@ Requirements (§4.14, §4.16, §4.19, §7):
 
 Why not B now: it solves a problem the first version doesn't have, at a cost that would be a large part of the running budget. Why not C: too much security code for a volunteer team before launch.
 
-## Consequences (if accepted)
+## Consequences
 
 - `features/identity-accounts.md` specifies the sign-in screens, linking rules, guardian-created child logins and blacklist on top of Cognito.
 - **Children without email:** a child is a **Person without an Account** (§3) — the identity and all history live in Judokisa's database, and Cognito holds nothing about the child. Guardians act for the child through their delegation. When the child later gets an email address, they get an Account linked to the *existing* Person, so their history follows. The preferred route is a guardian invite (the guardian enters the child's email, the child signs up from the link, and the account attaches to the Person with no matching or approval step); the fallback is the §4.16 claim (self sign-up at 13+, matched on name + date of birth + club, approved by a guardian, Club Representative or Administrator). A guardian's email cannot be reused for the child, because one verified email belongs to one account. Details in `features/identity-accounts.md`.

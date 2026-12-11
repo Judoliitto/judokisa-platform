@@ -39,6 +39,14 @@ These are never traded off for speed. A change that breaks one is not done.
 4. **Age and guardian rules can't be bypassed.** Under 13 the guardian acts; 13–17 the guardian stays involved; at 18 guardian rights end automatically. Thresholds use the exact date of birth (category eligibility uses birth year). Pending or rejected delegations give no access. No flag, role or shortcut skips these checks.
 5. **No secrets in code.** Not in source, config, tests, Docker layers, CI files or logs. Use the secret store; mask secrets in CI output.
 
+## Technical conventions
+
+From the accepted ADRs in `specs/adr/`; see `specs/architecture.md` for the full picture.
+
+- **Cloud:** AWS, region eu-north-1. Use only the services listed in architecture.md §4; adding one needs a reason there. No VPC for Lambda (avoids NAT Gateway cost).
+- **Database SQL subset (ADR-0003):** schema and queries use only features that both Aurora DSQL and ordinary PostgreSQL support — no triggers, extensions, stored procedures or sequences. IDs are time-ordered UUIDs. Every write transaction runs in a retry wrapper and is idempotent. Batch large jobs under 10,000 changed rows per transaction. One DDL statement per migration step.
+- **Identity (ADR-0004):** Cognito proves who signed in; it never decides what they may do. Everything refers to Judokisa's own account ID, never the Cognito user ID or the email address. Link sign-in methods only on a verified email.
+
 ## Compatibility
 
 - **Until production** (the first real competition on Judokisa): breaking changes are allowed in the data model, API and URLs. Prefer the simplest correct design; don't add compatibility shims. Dev and beta data can be wiped and re-seeded.
