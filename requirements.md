@@ -845,6 +845,12 @@ For the exact file format, see [Specifications §2: JudoShiai File Formats](spec
 - **Self-service registration:** anyone can register an app for public read and for reading their own data, without approval; each app gets an app identifier and rate limits
 - **No full-access keys:** a key or app with the same rights as the user's own sign-in is not offered, because a leaked key would expose minors' data and allow registrations on their behalf
 - **Identity stays as it is:** Person and Account remain the identity; an external app is a registered client with an owner (club or person) and an approved permission list. Club app credentials never exceed what the Club Representative role allows
+- **Judokisa sign-in is the main way to give access:** an app that needs personal data uses Judokisa's own sign-in and identity ("Sign in with Judokisa", OAuth 2.1 / OpenID Connect). Judokisa is the identity provider: the user signs in to Judokisa and approves the app, and the app gets access through Judokisa's tokens. Apps do not need to build their own handling of sign-in, guardians or minors
+- **Other integration methods are reserved for later** — out of scope for the first implementation, but the architecture must allow adding them:
+  - *Account linking (OpenID pairing):* an app with its own existing users links each user to their Judokisa account once, through a Judokisa sign-in, and keeps the link
+  - *Club-level matching:* a club matches its own member records to Judokisa people
+  - other methods if concrete use cases require them
+  - For this, every account has a stable identifier that is never reused or reassigned, and sign-in follows the OpenID Connect standard so that the identity can be passed to other apps later
 - **Minors:** under 13, only a guardian can approve an app; from 13, the athlete can approve apps for their own data (§5 Age Rules)
 - Users see and revoke approved apps in a "Connected apps" view next to "Who can act for me"
 - **Architecture requirements for the first implementation** — so the later access types can be added without rework: a token-based authorization layer in the backend (not tied to the web frontend's session), permission scopes defined per endpoint, an app/client register in the data model, per-client rate limiting, and the app identifier recorded in the audit log
