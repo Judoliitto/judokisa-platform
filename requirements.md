@@ -34,6 +34,7 @@ Ideas to evaluate when specifying the results interface: HTTPS upload with per-c
 - [§4.9 SuomiSport Integration](#49-suomisport-integration) and the [§6 SuomiSport](#suomisport-national-sports-service-platform) integration — the sync design is to be revisited (Q21). Features that depend on SuomiSport data use the stand-ins in [§5 First Version Without SuomiSport Sync](#first-version-without-suomisport-sync)
 - [§4.10 Samurai Cup Rankings](#410-samurai-cup-rankings)
 - [§5 StarttiCup Eligibility](#startticup-eligibility) and the StarttiCup restriction in §4.3
+- [§4.20 System Status Page](#420-system-status-page) for Maintainers — in the first implementation, maintainers use the cloud provider's own monitoring tools and the alerts in §7 Monitoring & Operations
 
 **In scope:** video streaming and live results (§4.7), the upcoming match list (§4.18), match history and competitor records (§4.17), and the open API for clubs and personal apps (§4.19) — public read access only in the first implementation; user-delegated and app-to-app access come later. Results come from the real-time results interface for new competitions and from migrated data for past ones.
 
@@ -70,6 +71,7 @@ Assigned by an Administrator. Apply to all competitions and data. Whether federa
 | **Coordinator** | Manage the competition calendar; add referees to the system; maintain referee license levels and expiry dates; use the referee directory, career pages and season statistics |
 | **Course Instructor** | Manage referee training courses and their participant lists |
 | **Content Editor** | Edit the global materials library (e.g. the Federation's communications staff), without other admin rights |
+| **Maintainer** | Keep the system running: view the system status page — health, logs, integrations, background jobs ([§4.20](#420-system-status-page), *on hold*) — and receive technical alerts. For the volunteer developers who maintain the code base and operations. No access to competition, registration or personal data through this role, and no admin rights |
 
 ### 2.3 Competition roles
 
@@ -170,6 +172,7 @@ Legend: ✓ = allowed · **own** = records the user created, records about thems
 | Manage clubs | | | | | | | ✓ | | | | | |
 | Trigger SuomiSport sync *(on hold)* | | | | | | | ✓ | | | | | |
 | View audit log | | | | | | | ✓ | | | | | |
+| View system status page: health, logs, integrations, background jobs *(on hold; also Maintainer)* | | | | | | | ✓ | | | | | |
 
 ### 2.8 Audit log
 
@@ -183,6 +186,7 @@ The system records an audit entry (who, what, when, before/after values) for:
 - GDPR operations (sync opt-out, data export, data deletion) and blacklist changes
 - Competition status changes (published, cancelled, completed)
 - Granting and revoking results upload access (JudoShiai Operator assignments and their credentials)
+- Viewing system logs on the system status page (§4.20, on hold)
 
 Audit entries are read-only and visible to Administrators. Retention period: see [open questions](open-questions.md) (Q9).
 
@@ -267,7 +271,7 @@ A Person can be created by: migration from the current system, self sign-up, a g
 ### Account
 A way to sign in. An Account is linked to exactly one Person; a Person has at most one Account. A Person without an Account (e.g. a young child, or a foreign athlete) can still be registered by others.
 
-**Fields:** linked person, sign-in methods (verified email one-time code / magic link, passkeys, Google, Apple, Microsoft — no passwords), notification email, language preference, federation roles (zero or more of Administrator, Commission, Coordinator, Course Instructor, Content Editor — see [§2.2](#22-federation-roles)), created by (self / guardian / administrator), blacklist flag (blocks sign-in), last sign-in.
+**Fields:** linked person, sign-in methods (verified email one-time code / magic link, passkeys, Google, Apple, Microsoft — no passwords), notification email, language preference, federation roles (zero or more of Administrator, Commission, Coordinator, Course Instructor, Content Editor, Maintainer — see [§2.2](#22-federation-roles)), created by (self / guardian / administrator), blacklist flag (blocks sign-in), last sign-in.
 
 Competition roles are stored on the competition's staff list and Club Representative roles on the club, not on the account. Whether a person is a referee follows from their referee license level (see [§2.5](#25-profile-attributes-not-permissions)).
 
@@ -859,6 +863,30 @@ For the exact file format, see [Specifications §2: JudoShiai File Formats](spec
 
 ---
 
+### 4.20 System Status Page
+
+> **⏸ On hold — not part of the first implementation.** Captured so the architecture allows it. Until then, Maintainers use the cloud provider's own monitoring tools and alerts (§7 Monitoring & Operations).
+
+**Why:** Volunteer maintainers need a quick, real-time view of whether the system is working, especially on competition days, without access to the cloud console or to personal data. A shared view also makes it easier to bring in new maintainers.
+
+**Requirements:**
+- A simple, read-only page for **Maintainers and Administrators** (§2.2)
+- **Service health:** is the service up, error rates and response times, current version and latest deployment
+- **Logs:** recent errors and log entries, searchable by time and type. Logs shown here contain **no personal data** (names, emails, dates of birth and contact details are masked or left out); a log entry refers to a record by its identifier only
+- **Integrations:**
+  - JudoShiai results interface (§4.7): per active competition, last successful upload, recent failures
+  - Outgoing email: sent, delivered, bounced and failed
+  - Web push notifications: sent and failed
+  - Open API (§4.19): requests and rate-limit hits per registered app
+  - SuomiSport sync (§4.9, on hold): last run and errors, once the sync exists
+- **Background jobs:** queued, running and failed jobs (emails, reminders, syncs) and their last runs
+- **Backups:** last successful backup and last restore test (§7 Availability, Backup & Recovery)
+- Alerts (§7 Monitoring & Operations) link to the relevant part of the page
+- Viewing logs is recorded in the audit log (§2.8)
+- Later, if needed: simple actions such as retrying a failed job, and a public status message for competition days (Q41)
+
+---
+
 ## 5. Business Rules
 
 ### Competition Levels
@@ -1047,7 +1075,8 @@ Southwest, West, North, East, Southeast, South.
 - Application logs contain as little personal data as possible and have a limited retention period
 
 ### Monitoring & Operations
-- Error tracking, and uptime monitoring with alerts to whoever operates the system (Q18)
+- Error tracking, and uptime monitoring with alerts to whoever operates the system (Q18); Maintainers (§2.2) receive technical alerts
+- Logs are structured and contain no personal data beyond record identifiers, so that they can later be shown on the system status page (§4.20, on hold)
 - Background jobs (SuomiSport sync, emails, reminders) are visible and failures alert the operator
 - Outgoing email is configured for deliverability (SPF, DKIM, DMARC) and bounces are handled
 - Infrastructure is defined as code; deployments are automated; a staging environment uses anonymized data
@@ -1130,6 +1159,7 @@ Authenticated — Competition staff (Manager / Responsible / Video Operator) and
 │   └── GDPR management
 ├── Club management
 ├── Audit log
+├── System status (Maintainer / Admin) — on hold
 ├── SuomiSport sync — on hold
 └── Samurai Cup rankings — on hold
 ```
