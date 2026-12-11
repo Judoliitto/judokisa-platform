@@ -1,0 +1,183 @@
+# Architecture
+
+| | |
+|---|---|
+| **Status** | Draft |
+| **Requirements** | §1, §4.7, §4.14, §4.19 (architecture requirements), §7 |
+| **Depends on** | ADR-0002 cloud provider (Accepted: AWS), ADR-0003 database, ADR-0004 identity service |
+| **Last updated** | 11.12.2026 |
+
+This document describes the system's building blocks and the rules that hold across all of them. Section 3 is the logical, provider-neutral architecture; section 4 maps it to AWS services (ADR-0002). Technology choices are made in ADRs (section 8), not here.
+
+## 1. Goals and constraints
+
+| Goal | From | What it means for the architecture |
+|---|---|---|
+| Covers all requirements | Markus, criterion 1 | Every building block below has a service or component behind it, in the EU |
+| Low running cost | Markus, criterion 2; §7 Cost | Usage-based services that cost close to nothing when idle; no always-on servers; fixed costs listed and justified |
+| Easy to maintain | Markus, criterion 3; §7 Cost, Maintainability | Few services, one backend, one IaC tool, no servers to patch; runnable locally |
+| API first | §4.19 | Judokisa's own frontend uses the same public, versioned API as outside apps |
+| One authorization point | §4.19, AGENTS.md hard rule 1 | Every request — frontend, outside app, JudoShiai — is authorized in the backend, in one place, from `permissions.yaml` |
+| Privacy by design | §7 | EU hosting; no personal data in logs; minimal data to third parties |
+| Accessible and fast on phones | §7 Accessibility, Performance | Public pages server-rendered or pre-rendered and cached; WCAG 2.2 AA |
+| Reliable on competition days | §7 Availability | 99.5 %/month; no deploys during competitions and on deadline days; RPO 1 h, RTO 4 h |
+
+Scale is small (§9): thousands of persons, hundreds of competitors per competition, a few hundred spectators at peak. **Capacity is not a design driver; cost and simplicity are.**
+
+## 2. Context
+
+```mermaid
+flowchart LR
+  visitor[Public visitor] --> web
+  user[Signed-in user:<br/>athlete, guardian, coach,<br/>referee, staff, admin] --> web
+  web[Judokisa web app] --> api[Judokisa API]
+  extapp[Club and personal apps] --> api
+  judoshiai[JudoShiai at the venue] -->|results interface| api
+  api --> idp[Identity service]
+  idp --> social[Google / Apple / Microsoft]
+  api --> email[Email service]
+  api --> push[Browsers: web push]
+  web --> video[YouTube / Vimeo embeds]
+  maintainer[Maintainer] --> ops[Cloud monitoring]
+```
+
+SuomiSport is on hold (§4.9) and not shown.
+
+## 3. Logical architecture
+
+```mermaid
+flowchart TB
+  subgraph edge[Edge]
+    cdn[CDN + WAF<br/>cache, rate limits, TLS]
+  end
+  subgraph app[Application]
+    web[Web frontend<br/>public pages pre-rendered or server-rendered]
+    api[API<br/>/v1, OpenAPI]
+    authz[Authorization layer<br/>permissions.yaml]
+    domain[Domain modules<br/>identity, competitions, registration,<br/>referees, results, records, info pages]
+    ingest[Results ingest<br/>JudoShiai client]
+    jobs[Jobs and scheduler]
+  end
+  subgraph data[Data]
+    db[(Database)]
+    files[(File storage)]
+    raw[(Raw results uploads<br/>versioned)]
+    audit[(Audit log)]
+  end
+  idp[Identity service]
+  notify[Notifications<br/>email, web push, .ics]
+
+  cdn --> web
+  cdn --> api
+  web --> api
+  api --> authz --> domain
+  ingest --> authz
+  domain --> db
+  domain --> files
+  domain --> audit
+  ingest --> raw
+  ingest --> domain
+  jobs --> domain
+  domain --> notify
+  api -. verifies tokens .-> idp
+```
+
+### Building blocks
+
+| Block | Responsibility | Key rules |
+|---|---|---|
+| **CDN + WAF** | TLS, caching of public pages and public API responses, rate limiting, basic attack filtering | HTTPS only, HSTS; strict CSP; rate limits on sign-in, one-time codes, one-click links and public API (§7, §4.19) |
+| **Web frontend** | All screens in §8, Finnish and English | Public pages are fast on 4G and indexable (§4.12, §7 Performance); calls only the public API — no private backdoor endpoints |
+| **API** | Versioned REST API described in `api/openapi.yaml` | Every operation has `x-permission`; same API for own frontend, outside apps and JudoShiai (§4.19); style in ADR-0005 |
+| **Authorization layer** | Decides every request from: caller identity (account, app, competition credential), roles, delegations, age rules, app permission level | One implementation, called before any domain logic; generated tests from `permissions.yaml`; details in `authorization.md` |
+| **Domain modules** | Business logic per area, matching the feature specs | Modules inside one deployable backend (a modular monolith), not separate services; each module owns its tables |
+| **Identity service** | Sign-in (email code / magic link, passkeys, Google, Apple, Microsoft), tokens, stable account identifier | Managed service preferred; Judokisa keeps all *authorization* in its own backend; standard OpenID Connect so "Sign in with Judokisa" (§4.19) can be added; chosen in ADR-0004 |
+| **Results ingest** | Receives live data from JudoShiai: draws, match order per tatami, results, standings | Competition-scoped credentials; idempotent; every upload stored raw and versioned so match history can be regenerated (§4.7, §7); protocol in ADR-0006 (Q36) |
+| **Live updates** | Pushes or serves changing data (results, match list) to open pages | Pages update without reload (§4.7); simplest option first: short-interval polling of CDN-cached JSON, upgraded to push only if needed; decided with ADR-0006 |
+| **Jobs and scheduler** | Reminders, notifications, retention deletes (contact details 3 months after a competition), guardian expiry at 18, waiting list promotion, image processing | Idempotent and retry-safe; failures alert (§7 Monitoring); time-based rules evaluated in Europe/Helsinki; where possible, rules are evaluated at request time (e.g. "is registration open?") rather than by a job flipping a flag |
+| **Notifications** | Email, web push, calendar files (.ics), from the catalog in `features/notifications.md` | SPF, DKIM, DMARC; bounces handled; for minors, sent to guardians (§3 Person) |
+| **Database** | Persons, accounts, delegations, competitions, registrations, referees, pages, match history | Chosen in ADR-0003; transactions where rules require them (capacity and waiting list) |
+| **File storage** | Info page files and images, profile pictures, invitation PDFs | Images resized and metadata stripped on upload (§3); file versions keep their address (§3) |
+| **Audit log** | Append-only record of the events in §2.8 | Who, on whose behalf, via which app, what, when, before/after; read only by Administrators; retention Q9 |
+
+### Cross-cutting rules
+
+1. **No personal data in logs, metrics or traces** — record identifiers only (AGENTS.md hard rule 2, §7). Enforced by a logging helper that accepts IDs, not objects.
+2. **All times stored in UTC, shown and evaluated in Europe/Helsinki** (§4.15).
+3. **Everything translatable** — no user-visible text in code outside the translation files (§4.15).
+4. **Secrets only in the cloud's secret store**, never in code, config files or CI logs (hard rule 5).
+5. **Idempotency** for results ingest, job handlers and registration submits (double clicks on a weak phone connection).
+6. **Stable, never-reused account identifier** from day one (§4.19), separate from email address.
+7. **Breaking changes allowed until production**, then backwards compatible (specs/README.md).
+
+## 4. Service mapping
+
+> Cloud: **AWS, region eu-north-1 (Stockholm)**, backups copied to a second EU region (ADR-0002, accepted). Rows marked with an ADR stay open until that ADR is decided. Adding an AWS service not listed here needs a reason in this table (keeps maintenance easy).
+
+| Building block | AWS service | Notes |
+|---|---|---|
+| CDN + WAF | CloudFront, AWS WAF | WAF has a fixed base cost — keep the rule set small |
+| Web frontend | Static assets on S3 via CloudFront; server rendering in Lambda if the framework needs it | Framework in ADR-0007 |
+| API, authorization, domain modules | API Gateway HTTP API + Lambda | One backend codebase; **no VPC** (avoids NAT Gateway cost) |
+| Identity service | Cognito Essentials or alternative | ADR-0004 |
+| Results ingest | Same API (separate route group and credentials); raw uploads to S3 with versioning | ADR-0006 |
+| Live updates | Polling CloudFront-cached JSON; API Gateway WebSocket or AppSync Events only if needed | ADR-0006 |
+| Jobs and scheduler | EventBridge Scheduler, SQS, Lambda | Dead-letter queues with alerts |
+| Notifications | SES; web push via VAPID from Lambda | |
+| Database | DynamoDB / Aurora Serverless v2 / external serverless Postgres | ADR-0003 |
+| File storage | S3 + Lambda image processing | |
+| Audit log | Database table (append-only) | Separate store only if retention or volume demands it |
+| Secrets | SSM Parameter Store (free tier) or Secrets Manager | |
+| Monitoring | CloudWatch logs and alarms, budget alerts | Log retention limited (§7 Privacy) |
+| Backups | Database point-in-time recovery; AWS Backup copy to a second EU region | Quarterly restore test (§7) |
+
+## 5. Environments
+
+| Environment | Purpose | Data | Lifetime |
+|---|---|---|---|
+| Local | Development, tests | Seeded from `sample-data.md` | — |
+| Preview | One per pull request, for review | Seeded from `sample-data.md` | Deleted when the PR closes |
+| Staging | Release candidate, beta trials | `sample-data.md`; after production, anonymized copies (§7) | Permanent |
+| Production | Real use | Real data | Permanent; exists only from beta onward |
+
+Each environment is a separate, fully code-defined stack in its own cloud account or project, so a mistake in preview can never touch production data. No production data ever leaves production unanonymized.
+
+## 6. Security baseline
+
+OWASP ASVS level 2 (§7). Architecture-level controls:
+
+- Tokens from the identity service are verified in the backend on every request; no session state in the frontend that the backend trusts.
+- One-click referee links (§4.14) and results upload credentials (§4.7) are separate, narrowly scoped, expiring credentials — never a general sign-in.
+- Least-privilege roles per function; no shared admin credentials; CI deploys with short-lived federated credentials, not stored keys.
+- Uploads are type-checked, size-limited and processed out of band; user content is never rendered as HTML (§3 blocks).
+- Dependency and secret scanning in CI; penetration test before launch (§7).
+
+## 7. Cost guardrails
+
+- Prefer services billed per request or per second over per hour.
+- Every fixed monthly cost is listed in this section with its reason, once known.
+- Budget alerts per environment; preview environments must cost close to nothing when idle.
+- Log retention limited (e.g. 30 days) unless a requirement says otherwise.
+
+| Fixed cost | Reason | Estimate |
+|---|---|---|
+| *(filled in after ADR-0002–0004)* | | |
+
+## 8. Decisions
+
+| ADR | Decision | Status |
+|---|---|---|
+| [ADR-0001](adr/0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
+| [ADR-0002](adr/0002-cloud-provider.md) | Cloud provider: AWS eu-north-1 | Accepted |
+| ADR-0003 | Database | Planned (next) |
+| ADR-0004 | Identity service | Planned (next) |
+| ADR-0005 | API style and versioning | Planned |
+| ADR-0006 | Results interface transport and live updates | Planned (blocked on Q36) |
+| ADR-0007 | Language and frontend framework | Planned |
+| ADR-0008 | Infrastructure-as-code tool and CI/CD | Planned |
+
+## 9. Open points
+
+- Who operates the system and receives alerts (Q18) — affects monitoring setup, not structure.
+- Whether a second sign-in factor is required for federation roles (Q40) — affects ADR-0004.
+- JudoShiai's upload capabilities (Q36) — decides ADR-0006.
