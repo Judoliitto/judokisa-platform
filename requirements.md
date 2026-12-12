@@ -250,9 +250,9 @@ Categories and weight classes are fully configurable per competition — the tab
 ### Person
 The identity of an individual — adult or child, Finnish or foreign, with or without a login. Every competitor, referee, guardian, coach, club representative and staff member is a Person. A Person carries the individual's history (registrations, results, referee invitations, courses) across years.
 
-**Mandatory fields:** first name, last name, date of birth (exact date — needed for the age 13 and 18 rules and for duplicate detection). Exception: persons migrated from the current system may lack a date of birth; they are marked "date of birth missing" and asked for it the next time they sign in or are registered.
+**Mandatory fields:** first name, last name, gender (man / woman / unspecified; must be chosen, never empty), date of birth (exact date — needed for the age 13 and 18 rules and for duplicate detection). Exception: persons migrated from the current system may lack a date of birth; they are marked "date of birth missing" and asked for it the next time they sign in or are registered.
 
-**Optional fields:** gender, nationality (IOC code, default FIN), club membership(s) (club from the club table, or free text for clubs not in it; each membership is confirmed by a Club Representative of that club), judo grade (6th kyu through 10th dan), referee license level (D / C / B / A / INT B / INT A), referee active/inactive flag, SuomiSport IDs (internal and public), phone, email, postal address, geographic area (one of six Finnish regions), profile picture (photo or avatar — see below), default competition category code and default weight class (pre-fill registration forms), GDPR no-sync flag (blocks SuomiSport sync), blocked club representatives (clubs whose representatives may not act for this person), public competitor page visible (default: yes — see [§4.17](#417-competitor-record--history)).
+**Optional fields:** nationality (IOC code, default FIN), club membership(s) (club from the club table, or free text for clubs not in it; each membership is confirmed by a Club Representative of that club), judo grade (6th kyu through 10th dan), referee license level (D / C / B / A / INT B / INT A), referee active/inactive flag, SuomiSport IDs (internal and public), phone, email, postal address, geographic area (one of six Finnish regions), profile picture (photo or avatar — see below), default competition category code and default weight class (pre-fill registration forms), GDPR no-sync flag (blocks SuomiSport sync), blocked club representatives (clubs whose representatives may not act for this person), public competitor page visible (default: yes — see [§4.17](#417-competitor-record--history)).
 
 **Field ownership:** once the SuomiSport sync is in place, every field records whether it is **SuomiSport-owned** (synced, read-only in Judokisa) or **Judokisa-owned** (editable). See [§5 SuomiSport-owned fields](#suomisport-owned-fields); in the first version all fields are Judokisa-owned.
 
@@ -289,11 +289,13 @@ Permission for one person (the **delegate**) to act for another (the **subject**
 ### Competitor (Registration)
 A registration of one Person into one competition category.
 
-**Mandatory fields:** competition, person, competition category (including weight class), contact phone and email for the event — mandatory at registration, removed automatically 3 months after the competition (for minors: a guardian's or the registering club representative's), registered by (account), registered on behalf of via (self / guardian / coach / trusted helper / club representative / staff).
+**Mandatory fields:** competition, person, competition category (including weight class), contact email for the event (for minors: a guardian's or the registering club representative's), registered by (account), registered on behalf of via (self / guardian / coach / trusted helper / club representative / staff).
 
 **Status:** Registered / Waitlisted (with waiting list position) / Withdrawn (the competitor pulled out; still visible to organizers and kept in history) / Removed (entered by mistake; only competition staff can remove).
 
-**Optional fields:** extra field values for competition-specific data, license validity flag (null = not yet checked), license checked by and at, age eligibility flag (null = not yet checked), withdrawn at, removed by and at.
+**Optional fields:** contact phone for the event (pre-filled from the registrant's profile; an organizer who needs a phone for every entry adds it as a required extra field), extra field values for competition-specific data, license validity flag (null = not yet checked), license checked by and at, age eligibility flag and gender eligibility flag (null = not yet checked), withdrawn at, removed by and at.
+
+Event contact details (email and phone) are removed automatically 3 months after the competition.
 
 Name, date of birth, gender, club, nationality and grade come from the linked Person; the registration stores a snapshot of club and grade as they were at registration time, so historical results stay correct.
 
@@ -468,10 +470,10 @@ A separate, regeneratable record of match results received from JudoShiai (throu
 **Requirements:**
 - During the open registration window, a signed-in user can register themselves, persons they act for through a delegation, and — as a Club Representative — members of their club (see [§2.6](#26-acting-on-behalf-of-others-delegations))
 - A registrant can also add a competitor who is not yet in the system (e.g. a foreign athlete); this creates a new Person, subject to the duplicate check
-- Registration requires: the Person (name, date of birth, gender, club, nationality, grade), category including weight class, and event contact details (for minors: a guardian's or the club representative's)
+- Registration requires: the Person (name, date of birth, gender, club, nationality, grade), category including weight class, and an event contact email (for minors: a guardian's or the club representative's); a contact phone is optional and pre-filled from the registrant's profile
 - The system validates:
   - Competitor's judo license — in the first version marked as checked by the competition manager (see [§5 First Version Without SuomiSport Sync](#first-version-without-suomisport-sync))
-  - Age eligibility for the chosen category
+  - Age and gender eligibility for the chosen category
 - Validation issues never block registration: the registrant sees a warning when submitting, and the issues are shown as flags to organizers
 - Categories the competitor is eligible for (age and gender) are listed first, followed by the others
 - **Category proposal:** when a competitor is selected, the form pre-selects a default category based on their birth date (birth year vs. competition year, per [Category Definition Rules](#category-definition-rules)) and gender. The registrant can change it
@@ -479,6 +481,7 @@ A separate, regeneratable record of match results received from JudoShiai (throu
   - Otherwise, if several categories are eligible (e.g. U18 and U21), the youngest eligible category is proposed; the registrant can choose any other category the competitor is eligible for
   - Categories the competitor is **not** eligible for (age or gender) can still be chosen, but the registrant sees a clear warning explaining why before submitting, and the registration is flagged as an eligibility issue for organizers
   - The person's saved default weight class, if set, pre-fills the weight class
+- A competitor can be entered in several categories of the same competition (e.g. U18 and U21), but only once per category and in one weight class per category
 - A guardian can register several children, and a Club Representative several club members, in one session
 - Registered competitors can be edited or withdrawn by the registrant, the competitor themselves or anyone acting for them, the competition manager or an admin; only competition staff can remove an entry made by mistake
 - Competition staff and admins can view the full competitor list with all validation flags
@@ -909,7 +912,7 @@ For the exact file format, see [Specifications §2: JudoShiai File Formats](spec
 - Each category specifies: short code (e.g. `M`, `N`, `P18`, `T15`), English name, Finnish name, minimum age, maximum age (0 = no limit), gender eligibility, and an ordered list of weight classes
 - Age eligibility uses year of birth vs. competition year (not exact birthdate)
 - Weight class notation: `-66` = under 66 kg (up to and including), `+100` = over 100 kg
-- Category gender eligibility: `men` / `women` / `both`
+- Category gender eligibility: `men` / `women` / `both`. A person with gender *unspecified* is eligible only for `both` categories; men's and women's categories show an eligibility warning (warn, don't block)
 
 ### Referee Invitation States
 ```
@@ -942,6 +945,7 @@ For the exact query logic and beginner-event name patterns used, see [Specificat
 - A person's date of birth is stored as an exact date
 - **Category eligibility** uses year of birth vs. competition year (unchanged; see Category Definition Rules)
 - **Age 13 and 18 thresholds** (self sign-up, approving requests, guardian expiry) use the exact date of birth
+- A person born on 29 February reaches an age on 28 February in non-leap years
 - Under 13: cannot sign up on their own; a guardian can create a login for them
 - 13–17: can sign up on their own; guardians keep their rights until 18
 - 18: guardian delegations end automatically (see [§4.16](#416-identity-guardianship--delegation))
