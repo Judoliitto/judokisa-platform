@@ -113,6 +113,7 @@ A way to sign in; exactly one Person (§3 Account, ADR-0004).
 | blacklisted_at, blacklist_reason | timestamp, text | | Blocks sign-in (§4.14) |
 | deactivated_at | timestamp | | Admin deactivation |
 | last_sign_in_at | timestamp | | |
+| privacy_notice_version | text | ✓ | Version of the privacy notice shown at sign-up (privacy-and-data.md §6) |
 
 ### IdentityLink
 

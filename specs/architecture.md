@@ -129,6 +129,7 @@ flowchart TB
 | Audit log | Database table (append-only) | Separate store only if retention or volume demands it |
 | Secrets | SSM Parameter Store (free tier) or Secrets Manager | |
 | Monitoring | CloudWatch logs and alarms, budget alerts | Log retention limited (§7 Privacy) |
+| Usage analytics | Level 0: CloudWatch metrics and log queries. Level 1–2: CloudWatch RUM (cookie-less) or an EU cookie-less analytics service | ADR-0009; levels and rules in privacy-and-data.md §9.1 |
 | Backups | Database point-in-time recovery; AWS Backup copy to a second EU region | Quarterly restore test (§7) |
 
 ## 5. Environments
@@ -137,10 +138,10 @@ flowchart TB
 |---|---|---|---|
 | Local | Development, tests | Seeded from `sample-data.md` | — |
 | Preview | One per pull request, for review | Seeded from `sample-data.md` | Deleted when the PR closes |
-| Staging | Release candidate, beta trials | `sample-data.md`; after production, anonymized copies (§7) | Permanent |
+| Staging | Release candidate, beta trials | `sample-data.md` only; never copies of production (privacy-and-data.md §12) | Permanent |
 | Production | Real use | Real data | Permanent; exists only from beta onward |
 
-Each environment is a separate, fully code-defined stack in its own cloud account or project, so a mistake in preview can never touch production data. No production data ever leaves production unanonymized.
+Each environment is a separate, fully code-defined stack in its own cloud account or project, so a mistake in preview can never touch production data. No production data ever leaves production.
 
 ## 6. Security baseline
 
@@ -175,6 +176,7 @@ OWASP ASVS level 2 (§7). Architecture-level controls:
 | ADR-0006 | Results interface transport and live updates | Planned (blocked on Q36) |
 | ADR-0007 | Language and frontend framework | Planned |
 | ADR-0008 | Infrastructure-as-code tool and CI/CD | Planned |
+| ADR-0009 | Usage analytics tool (level 1–2) | Planned, before beta |
 
 ## 9. Open points
 

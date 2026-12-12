@@ -1082,12 +1082,26 @@ Southwest, West, North, East, Southeast, South.
 - A **data protection impact assessment (DPIA)** is completed before launch (the system processes children's data)
 - Application logs contain as little personal data as possible and have a limited retention period
 
+### Usage Analytics
+**Why:** The volunteer team needs basic usage data to decide what to improve — not to profile users.
+
+- Analytics is introduced in levels, each adding to the previous one:
+  - **Level 0 — server metrics (from launch):** requests per page and API operation, errors, response times, daily counts of registrations and sign-ins, browser and device share; from the service's own logs and database, with nothing running in the browser
+  - **Level 1 — cookie-less page analytics (beta):** page views, daily unique visitors counted without identifying anyone, referrers, device type, country, language and page load speed
+  - **Level 2 — product events and funnels (later):** named events in key flows (e.g. registration started → category chosen → submitted; sign-in method chosen); the list of events is part of the specification
+  - **Per-user analytics is not used:** no persistent user identifiers, cohorts or session recordings
+- No personal data in analytics, including record identifiers: addresses are reported as route patterns (e.g. `/persons/:id`)
+- No cookies or browser storage for analytics, so no consent banner is needed
+- Analytics data is processed in the EU/EEA and reported only in aggregate
+- Sign-in, GDPR and admin pages are counted as page views only, without events
+- The analytics tool is chosen in an architecture decision (ADR)
+
 ### Monitoring & Operations
 - Error tracking, and uptime monitoring with alerts to whoever operates the system (Q18); Maintainers (§2.2) receive technical alerts
 - Logs are structured and contain no personal data beyond record identifiers, so that they can later be shown on the system status page (§4.20, on hold)
 - Background jobs (SuomiSport sync, emails, reminders) are visible and failures alert the operator
 - Outgoing email is configured for deliverability (SPF, DKIM, DMARC) and bounces are handled
-- Infrastructure is defined as code; deployments are automated; a staging environment uses anonymized data
+- Infrastructure is defined as code; deployments are automated; a staging environment uses sample data only (never copies of production data)
 
 ### Cost & Hosting Model
 - The system aims to **minimize fixed costs**: prefer managed, **usage-based services** (e.g. serverless compute, managed databases and storage that scale to near zero) over always-on servers
