@@ -20,7 +20,7 @@ This document describes the system's building blocks and the rules that hold acr
 | One authorization point | §4.19, AGENTS.md hard rule 1 | Every request — frontend, outside app, JudoShiai — is authorized in the backend, in one place, from `permissions.yaml` |
 | Privacy by design | §7 | EU hosting; no personal data in logs; minimal data to third parties |
 | Accessible and fast on phones | §7 Accessibility, Performance | Public pages server-rendered or pre-rendered and cached; WCAG 2.2 AA |
-| Reliable on competition days | §7 Availability | 99.5 %/month; no deploys during competitions and on deadline days; RPO 1 h, RTO 4 h |
+| Reliable on competition days | §7 Availability | 99.5 %/month; planned maintenance avoided on competition weekends and deadline days (by judgment, not enforced); RPO 1 h, RTO 4 h |
 
 Scale is small (§9): thousands of persons, hundreds of competitors per competition, a few hundred spectators at peak. **Capacity is not a design driver; cost and simplicity are.**
 
@@ -128,7 +128,7 @@ flowchart TB
 | File storage | S3 + Lambda image processing | |
 | Audit log | Database table (append-only) | Separate store only if retention or volume demands it |
 | Secrets | SSM Parameter Store (free tier) or Secrets Manager | |
-| Monitoring | CloudWatch logs and alarms, budget alerts | Log retention limited (§7 Privacy) |
+| Monitoring | CloudWatch logs, alarms and dashboards; Route 53 health checks; budget alerts | Log retention limited (§7 Privacy); details in operations.md |
 | Usage analytics | Level 0: CloudWatch metrics and log queries. Level 1–2: CloudWatch RUM (cookie-less) or an EU cookie-less analytics service | ADR-0009; levels and rules in privacy-and-data.md §9.1 |
 | Backups | Database point-in-time recovery; AWS Backup copy to a second EU region | Quarterly restore test (§7) |
 

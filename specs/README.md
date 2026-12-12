@@ -26,7 +26,7 @@ Status: **Planned** (not started) · **Draft** (being written) · **Review** (re
 | [domain-model.md](domain-model.md) | §3 entities, types, constraints; state machines for competition, registration, delegation, referee invitation, page | Draft |
 | [authorization.md](authorization.md) | §2, §5 Age Rules, §5 Delegation Rules, §4.19 permission levels; how `permissions.yaml` is enforced | Draft |
 | [privacy-and-data.md](privacy-and-data.md) | §2.8 audit log, §4.14 Privacy & GDPR, retention jobs, logging rules, §7 Privacy by Design | Draft |
-| operations.md | §7 availability, backups, monitoring, CI harness | Planned |
+| [operations.md](operations.md) | §7 availability, backups, monitoring, CI harness | Draft |
 | api/conventions.md | Errors, pagination, rate limits, i18n, versioning | Planned |
 | api/openapi.yaml | The API contract | Planned |
 

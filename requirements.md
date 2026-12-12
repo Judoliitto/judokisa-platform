@@ -1063,7 +1063,7 @@ Southwest, West, North, East, Southeast, South.
 
 ### Availability, Backup & Recovery
 - Availability target: **99.5% per month**
-- No planned maintenance on competition weekends or on registration deadline days
+- No planned maintenance on competition weekends or on registration deadline days (a working practice for the developers, not an automated block — Q53)
 - Recovery point objective (maximum data loss): **1 hour**; recovery time objective (back online): **4 hours**
 - Backups are encrypted, stored in a second location, kept for **30 days**, and a restore is tested every quarter
 - Match history is regenerable from source files (not critical to back up separately)
