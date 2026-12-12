@@ -54,7 +54,7 @@ Every signed-in user, without any extra role, can:
 - View and edit their own profile (once the SuomiSport sync is in place, fields synced from SuomiSport are read-only — see [§5 SuomiSport-owned fields](#suomisport-owned-fields))
 - Register **themselves** for competitions with open registration — at any age, as long as they can sign in
 - Register the **persons they act for** through an active delegation (e.g. guardian → child, coach → athlete)
-- View, edit and remove the registrations they made, or that concern themselves or persons they act for
+- View, edit and withdraw the registrations that concern themselves or persons they act for, and the registrations they made for as long as they can still register that athlete (access ends when the delegation is revoked, the club is blocked or the membership ends)
 - Manage their own delegations: invite guardians, coaches or trusted helpers, approve or reject requests, revoke links, block club representatives
 - Download their own data and request deletion (see [§4.14](#414-accounts--sign-in))
 
@@ -118,6 +118,8 @@ A **delegation** lets one person act for another. There are three types; club-wi
 | Coach delegation | ✓ | – | – | – | – |
 | Trusted helper | ✓ | ✓ | – | – | – |
 | Club Representative (club members) | ✓ | – | – | – | – |
+
+**Who sees contact details:** a person's phone, email and postal address are visible to those who may edit them — the person, guardians and trusted helpers — and to Administrators. Coaches and Club Representatives see name, date of birth, gender, club and grade, but not contact details.
 
 How delegations are requested, verified and ended is described in [§4.16](#416-identity-guardianship--delegation) and [§5 Delegation Rules](#delegation-rules).
 
@@ -291,7 +293,7 @@ A registration of one Person into one competition category.
 
 **Mandatory fields:** competition, person, competition category (including weight class), contact email for the event (for minors: a guardian's or the registering club representative's), registered by (account), registered on behalf of via (self / guardian / coach / trusted helper / club representative / staff).
 
-**Status:** Registered / Waitlisted (with waiting list position) / Withdrawn (the competitor pulled out; still visible to organizers and kept in history) / Removed (entered by mistake; only competition staff can remove).
+**Status:** Registered / Waitlisted (with waiting list position) / Withdrawn (the competitor pulled out; still visible to organizers and kept in history) / Removed (entered by mistake; only the Competition Manager or an Administrator can remove).
 
 **Optional fields:** contact phone for the event (pre-filled from the registrant's profile; an organizer who needs a phone for every entry adds it as a required extra field), extra field values for competition-specific data, license validity flag (null = not yet checked), license checked by and at, age eligibility flag and gender eligibility flag (null = not yet checked), withdrawn at, removed by and at.
 
@@ -483,7 +485,7 @@ A separate, regeneratable record of match results received from JudoShiai (throu
   - The person's saved default weight class, if set, pre-fills the weight class
 - A competitor can be entered in several categories of the same competition (e.g. U18 and U21), but only once per category and in one weight class per category
 - A guardian can register several children, and a Club Representative several club members, in one session
-- Registered competitors can be edited or withdrawn by the registrant, the competitor themselves or anyone acting for them, the competition manager or an admin; only competition staff can remove an entry made by mistake
+- Registered competitors can be edited or withdrawn by the registrant, the competitor themselves or anyone acting for them, the competition manager or an admin; only the Competition Manager or an Administrator can remove an entry made by mistake
 - Competition staff and admins can view the full competitor list with all validation flags
 - **Analyze function:** Scans all registrations for a competition and flags potential problems: reversed first/last names, duplicate entries, unchecked or invalid licenses (birth year mismatches vs. SuomiSport once the sync is in place)
 - Registration can be manually closed (and reopened) by the competition manager or an admin at any time, regardless of deadline

@@ -48,9 +48,9 @@ scopes:
   all: >-
     Every resource of this type.
   own: >-
-    Records the user created, records about themselves, and records about
-    persons they act for through an Active delegation (§2.6, §5 Delegation
-    Rules). What each delegation type may do is narrowed further by the §2.6
+    Records about the user themselves, records about persons they act for
+    through an Active delegation (§2.6, §5 Delegation Rules), and records the
+    user created while they could still act for the persons in them (Q46). What each delegation type may do is narrowed further by the §2.6
     table — see specs/authorization.md.
   self: >-
     Records about the user themselves only (e.g. their own referee
@@ -181,10 +181,8 @@ actions:
       administrator: all
       competition_manager: competition
     notes: >-
-      Status Removed (entry made by mistake). §3 Competitor and §4.3: "only
-      competition staff can remove". Read here as Competition Manager, the
-      role with full registration rights; confirm whether Competition
-      Responsible should also be able to remove.
+      Status Removed (entry made by mistake). Competition Manager and
+      Administrator only; not Competition Responsible (Q47 answered).
 
   - id: registration.view_all
     prd_row: View all registrations incl. contact details and validation flags
