@@ -172,7 +172,7 @@ OWASP ASVS level 2 (§7). Architecture-level controls:
 | [ADR-0002](adr/0002-cloud-provider.md) | Cloud provider: AWS eu-north-1 | Accepted |
 | [ADR-0003](adr/0003-database.md) | Database: Aurora DSQL after a spike; fallback Aurora Serverless v2 | Accepted |
 | [ADR-0004](adr/0004-identity-service.md) | Identity service: Cognito Essentials behind our own screens | Accepted |
-| ADR-0005 | API style and versioning | Planned |
+| [ADR-0005](adr/0005-api-style.md) | API style: REST-style HTTP + JSON, OpenAPI 3.1, `/api/v1` | Accepted |
 | ADR-0006 | Results interface transport and live updates | Planned (blocked on Q36) |
 | ADR-0007 | Language and frontend framework | Planned |
 | ADR-0008 | Infrastructure-as-code tool and CI/CD | Planned |
