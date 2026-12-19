@@ -29,6 +29,14 @@ Build only from specs with status **Approved**, or a Draft that the product owne
 - **No AI attribution in git.** Commit messages and pull request descriptions contain no `Co-Authored-By` lines for AI tools, no session links (e.g. `Claude-Session:`) and no "Generated with" footers.
 - **Languages:** requirements, specs, code and commit messages in English. The UI is Finnish (default) and English only — no Swedish. Federation-facing material is in Finnish.
 
+## Licences and contributions
+
+Code is EUPL-1.2 ([LICENSE](LICENSE)); documents are CC BY 4.0 ([LICENSE-docs](LICENSE-docs)).
+
+- **Sign off every commit** (`git commit -s`) under the [Developer Certificate of Origin](https://developercertificate.org/). The sign-off is the human committer's; it is not AI attribution.
+- **Check a dependency's licence before adding it.** Permissive licences (MIT, BSD, ISC, Apache-2.0) are fine, and so are weak-copyleft libraries used unmodified (MPL-2.0, LGPL). Anything else, including GPL and AGPL, is raised as a question before it is added.
+- **Never copy code from elsewhere** unless its licence allows it; record where it came from in the commit message.
+
 ## Hard rules
 
 These are never traded off for speed. A change that breaks one is not done.

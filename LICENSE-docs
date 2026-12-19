@@ -1,0 +1,20 @@
+Documentation licence
+
+The documents in this repository are licensed under the Creative Commons
+Attribution 4.0 International licence (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+This covers:
+- Markdown documents (*.md) anywhere in the repository, including the
+  requirements, open questions, UX brief, sample data and specifications
+- design mockups and prototypes in design/
+
+Everything else, including source code, configuration and machine-read
+specification files such as specs/api/openapi.yaml and
+specs/permissions.yaml, is licensed under the European Union Public Licence
+v. 1.2 (EUPL-1.2); see LICENSE.
+
+Attribution: "Judokisa contributors", with a link to the repository.
+
+Neither licence grants rights to the names or logos of Judokisa or the
+Finnish Judo Federation (Suomen Judoliitto).

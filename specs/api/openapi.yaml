@@ -65,7 +65,8 @@ info:
     backwards compatible only; clients must ignore unknown response fields and tolerate
     unknown enum values and error codes.
   license:
-    name: To be decided
+    name: EUPL-1.2
+    identifier: EUPL-1.2
   # Contact and terms of service are added before the API is offered to outside apps (Q39).
 
 servers:
