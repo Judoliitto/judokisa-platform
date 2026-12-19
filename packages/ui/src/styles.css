@@ -1,0 +1,55 @@
+/*
+ * The design system's style sheet. An app imports this file once and writes no
+ * styles of its own (design-system.md §3, BR-UI-002).
+ */
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./fonts.css";
+
+/* Components in this package use Tailwind classes too. */
+@source "./";
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    font-size: 100%;
+    color: var(--color-ink);
+    background-color: var(--color-bg);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+  /* Long Finnish words wrap with hyphens instead of being clipped (design-system.md §11). */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  /* One visible focus indicator for everything that can take focus (BR-UI-005). */
+  :focus-visible {
+    outline: var(--focus-ring) solid var(--color-navy-600);
+    outline-offset: 2px;
+  }
+  [data-surface="navy"] :focus-visible {
+    outline-color: var(--color-sky-300);
+  }
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline-color: Highlight;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

@@ -4,7 +4,31 @@
   "private": true,
   "type": "module",
   "license": "EUPL-1.2",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css"
+  },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\" \"eslint/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@fontsource/barlow": "5.3.1",
+    "@fontsource/barlow-condensed": "5.3.1",
+    "lucide-react": "1.94.0",
+    "react-aria-components": "1.23.0",
+    "tailwindcss": "4.3.5"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@eslint/css": "^2.0.1",
+    "@types/node": "^24.19.5",
+    "@types/react": "19.3.4",
+    "eslint": "^10.17.0",
+    "react": "19.3.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0"
   }
 }

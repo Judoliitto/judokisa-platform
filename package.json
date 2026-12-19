@@ -10,6 +10,7 @@
   "scripts": {
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm specs && pnpm secrets && pnpm licence-check && pnpm translations",
     "typecheck": "pnpm -r --parallel typecheck",
+    "test": "pnpm -r --if-present test",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -23,6 +24,7 @@
     "stack:down": "node tools/dev/down.mjs"
   },
   "devDependencies": {
+    "@eslint/css": "^2.0.1",
     "@eslint/js": "^10.0.1",
     "@types/node": "^24.19.5",
     "eslint": "^10.17.0",

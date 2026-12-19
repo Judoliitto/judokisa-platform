@@ -52,6 +52,7 @@ Starting values come from the prototype's "Design tokens" sheet. Ratios are agai
 | `sky-300` | `#7FD3F2` | Labels and outlines on navy |
 | `sky-200` | `#BFE9F9` | Date-block months on navy |
 | `sky-50` | `#E3F5FC` | Followed row background |
+| `on-navy` | `#FFFFFF` | Text and icons on navy |
 | `on-navy-muted` | `#C9D6E6` | Secondary text on navy |
 | `ink` | `#14202E` | Body text |
 | `muted` | `#4A5868` | Secondary text: club, date, meta |
@@ -74,26 +75,32 @@ Starting values come from the prototype's "Design tokens" sheet. Ratios are agai
 
 **Medals:** gold `#F2C230`, silver `#D5DBE2`, bronze `#E2B48A`. These are always shown with the place number, never colour alone.
 
+**Token names in `tokens.css`:** each colour is `--color-<token>`, used as `text-navy-600`, `bg-surface` and so on. Status sets are `<set>-fg`, `<set>-bg` and their accents (`success-dot`, `success-tag`, `warning-bar`, `warning-notice`, `error-banner`); medals are `medal-gold`, `medal-silver`, `medal-bronze`.
+
+**Focus indicator:** a 2 px `navy-600` outline 2 px outside the element; `sky-300` on navy surfaces (marked `data-surface="navy"`); the system highlight colour in forced-colours mode.
+
 ### 4.2 Typefaces and scale
 
-| Typeface | Use | Weights |
-|---|---|---|
-| Barlow Condensed | Headings, tabs, names in match lists, numbers; italic for titles | 600, 700, 800 |
-| Barlow | Body, labels, tables, buttons; tabular numbers for times | 400, 500, 600, 700 |
-
-| Token | Example | Phone (px) | Web (px) |
+| Typeface | Use | Weights | Class |
 |---|---|---|---|
-| `display` | Judokilpailut | 42 | 72 |
-| `title` | Competition name | 30 | 54, capitals |
-| `section` | Tulevat kilpailut | 26 | 26–34 |
-| `card-title` | List item name | 21 | 27 |
-| `tab` | Otteluvuorot | 17 | 19 |
-| `athlete` | Eetu Lehtinen | 19 | 20 |
-| `body` | Body text, line height 1.45–1.55 | 15–16 | 16–17 |
-| `meta` | Club, date (muted) | 13–14 | 14–15 |
-| `label` | SC · Länsi-Suomi | 12 | 12–13 |
+| Barlow Condensed | Headings, tabs, names in match lists, numbers; italic for titles | 600, 700, 800; italic 700, 800 | `font-display` |
+| Barlow | Body, labels, tables, buttons; tabular numbers for times | 400, 500, 600, 700 | `font-body` |
 
-Sizes are defined in `rem`, so text scales with the user's setting and stays usable at 200 %.
+Weights are `font-regular` 400, `font-medium` 500, `font-semibold` 600, `font-bold` 700, `font-extrabold` 800; `tracking-wide` (0.04em) is for capitals.
+
+| Token | Example | Phone (px) | Web (px) | Fixed (phone / web) |
+|---|---|---|---|---|
+| `display` | Judokilpailut | 42 | 72 | |
+| `title` | Competition name | 30 | 54, capitals | |
+| `section` | Tulevat kilpailut | 26 | 26–34 | web 32 |
+| `card-title` | List item name | 21 | 27 | |
+| `tab` | Otteluvuorot | 17 | 19 | |
+| `athlete` | Eetu Lehtinen | 19 | 20 | |
+| `body` | Body text, line height 1.45–1.55 | 15–16 | 16–17 | 16 / 17, line height 1.5 |
+| `meta` | Club, date (muted) | 13–14 | 14–15 | 14 / 15 |
+| `label` | SC · Länsi-Suomi | 12 | 12–13 | 12 / 13 |
+
+Sizes are defined in `rem`, so text scales with the user's setting and stays usable at 200 %. One class per token (`text-body`, `text-display`) gives the phone size below the `lg` breakpoint and the web size from it.
 
 ### 4.3 Shape, motion, spacing and layout
 
@@ -110,6 +117,22 @@ Sizes are defined in `rem`, so text scales with the user's setting and stays usa
 | Web layout | Max width 1240 px; 40 px gutters; 72 px header; 56 px sticky tab bar; main column plus a 300–420 px side column with a 48 px gap |
 
 Where the prototype gives a range, slice 0a fixes one value per token and records it here.
+
+**Fixed in slice 0a** (`tokens.css`):
+
+| Token group | Value | Class |
+|---|---|---|
+| Breakpoints | `md` 768 px; `lg` 1024 px, where the web layout starts | `md:`, `lg:` |
+| Skew | −8°, −10°, −12° | `skew-control` and `unskew-control` (counter-skew) in packages/ui |
+| Radius | 3 px buttons, panels, search; 12 px inputs and cards on phone; 999 px chips | `rounded-sm`, `rounded-lg`, `rounded-full` |
+| Borders | 1.5 px outline buttons | `border-outline` in packages/ui |
+| Elevation | Search `0 10px 24px rgba(14,45,85,.18)` | `shadow-search`, `shadow-menu`, `shadow-toast` |
+| Spacing | 4 … 48 px as the scale, plus 44 px (touch target), 56 px and 72 px (headers) | `p-1` … `p-12` (key = px ÷ 4), `size-11`, `h-14`, `h-18` |
+| Layout | Max width 1240 px; phone frame 390 px | `max-w-page`, `max-w-phone` |
+| Live indicator | The pulse above | `animate-live-pulse` |
+| Focus ring | 2 px, offset 2 px | Global in packages/ui `styles.css` |
+
+The tab underline (3–4 px) and the side column (300–420 px) are fixed when slice 1 builds them.
 
 ## 5. Components
 
@@ -143,6 +166,21 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 ### 5.1 Component catalogue
 
 A local-only page, `/_dev/ui`, shows every component in every state, in Finnish and English, on phone and web widths. Agents and reviewers check it before building something new. It is refused in staging and production, like the other development features (BR-DEV-005).
+
+The web server reads `JUDOKISA_ENV` (`local`, `preview`, `staging`, `production`; a built server without it counts as `production`) and `JUDOKISA_DEV_UI_CATALOGUE` (`on` or `off`; on by default locally and in preview stacks). With the catalogue `on` in staging or production the server does not start, and the error names the setting (AC-UI-007).
+
+### 5.2 How CI keeps styling in packages/ui
+
+The design-system lint rules live in `packages/ui/eslint/` and apply to every file in `apps/` and `packages/` outside packages/ui:
+
+| Rule | Refuses |
+|---|---|
+| `design-system/no-style-values` | Colour literals (`#16447E`, `rgb()`, `hsl()` …), `font-family`, Tailwind arbitrary values (`text-[#16447E]`, `p-[13px]`, `[color:red]`, `w-(--x)`), and inline `style` that sets colour, size, spacing or font, or that lint can't read (BR-UI-002) |
+| `design-system/no-raw-interactive` | Raw `button`, `input`, `select`, `textarea` and `dialog`, naming the component to use (BR-UI-003) |
+| `design-system/no-stylesheet` | Any style declaration in a CSS file; an app's style sheet only imports `@judokisa/ui/styles.css` (BR-UI-002) |
+| `no-restricted-imports` | Importing `lucide-react`, React Aria, Tailwind or the fonts directly instead of through `@judokisa/ui` |
+
+The contrast test (`packages/ui/src/contrast.test.ts`, AC-UI-003) checks every pair in `packages/ui/src/contrast-pairs.ts`. A component that puts a token on a new background adds the pair there.
 
 ## 6. Following the UX brief and the prototype
 
