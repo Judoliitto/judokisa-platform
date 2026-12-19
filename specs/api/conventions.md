@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Draft |
 | **Area code** | `API` |
-| **Requirements** | [§4.19](../../requirements.md#419-open-api-for-clubs-and-personal-apps), [§4.15](../../requirements.md#415-language-support), [§7 Security](../../requirements.md#security) |
+| **Requirements** | [§4.19](../requirements.md#419-open-api-for-clubs-and-personal-apps), [§4.15](../requirements.md#415-language-support), [§7 Security](../requirements.md#security) |
 | **Depends on** | [ADR-0005](../adr/0005-api-style.md) (Accepted), [authorization.md](../authorization.md), [privacy-and-data.md](../privacy-and-data.md), [operations.md](../operations.md) |
 | **Last updated** | 19.12.2026 |
 

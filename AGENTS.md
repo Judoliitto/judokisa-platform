@@ -6,18 +6,18 @@ Instructions for every coding agent (and human) working in this repository. Tool
 
 Judokisa is the Finnish Judo Federation's competition site (judokisa.fi): competition calendar, registrations (self, guardian for a child, coach for a club), referee recruitment, real-time results from JudoShiai, video, info pages and competitor records. Open source, built by volunteers with AI-assisted development, on serverless AWS in the EU with low fixed costs.
 
-The repository currently holds the requirements and specifications; code is added here as it is built.
+Everything that says what to build lives in `specs/`; code is added in its own folders next to it as it is built.
 
 ## Read first
 
 | File | Use it for |
 |---|---|
-| [requirements.md](requirements.md) | What and why. Source of truth for intent |
+| [specs/requirements.md](specs/requirements.md) | What and why. Source of truth for intent |
 | [specs/README.md](specs/README.md) | Index of specs, conventions, IDs, glossary |
 | [specs/permissions.yaml](specs/permissions.yaml) | Who may do what. Authorization tests are generated from it |
-| [open-questions.md](open-questions.md) | Unconfirmed domain rules. Build the *working assumption* until answered |
-| [ux-brief.md](ux-brief.md) | Personas, design principles, flows F1–F10 |
-| [sample-data.md](sample-data.md) | The only allowed source of test and seed data |
+| [specs/open-questions.md](specs/open-questions.md) | Unconfirmed domain rules. Build the *working assumption* until answered |
+| [specs/ux-brief.md](specs/ux-brief.md) | Personas, design principles, flows F1–F10 |
+| [specs/sample-data.md](specs/sample-data.md) | The only allowed source of test and seed data |
 
 Build only from specs with status **Approved**, or a Draft that the product owner has agreed to.
 

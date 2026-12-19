@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft (research note, input for ADR-0006 and `features/results-interface.md`) |
-| **Requirements** | [§4.7](../../requirements.md#47-results--video-streaming), [§6 JudoShiai](../../requirements.md#judoshiai-competition-management-software), Q20, Q31, Q34, Q36 |
+| **Requirements** | [§4.7](../requirements.md#47-results--video-streaming), [§6 JudoShiai](../requirements.md#judoshiai-competition-management-software), Q20, Q31, Q34, Q36 |
 | **Sources** | JudoShiai user guide v4.3 (<https://www.judoshiai.org/doku.php?id=judoshiai-en:judoshiai-en>, page dated 27.12.2024); JudoShiai source, git `2099621b`; a local test run of that source (19.12.2026, made-up competition from sample-data.md) |
 | **Last updated** | 19.12.2026 |
 
@@ -152,7 +152,7 @@ B can also use the file mirror as an extra source: it can watch the results fold
 
 ## 6. Decisions and open questions
 
-Recorded in [open-questions.md](../../open-questions.md) as Q59–Q70; Q20 and Q36 are answered.
+Recorded in [open-questions.md](../open-questions.md) as Q59–Q70; Q20 and Q36 are answered.
 
 **Decided (19.12.2026)**
 - **Q61:** Judokisa accepts **HTTPS uploads only**; option A (JudoShiai's SFTP upload) is not used. Option B (venue uploader) or C (HTTPS upload added to JudoShiai) is chosen later. The results interface is designed so that both can use it.

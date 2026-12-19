@@ -8,11 +8,18 @@ This is a new implementation, built by volunteers on serverless AWS in the EU. T
 
 | Document | What it is |
 |---|---|
-| [requirements.md](requirements.md) | What the system does and why |
+| [specs/requirements.md](specs/requirements.md) | What the system does and why |
 | [specs/README.md](specs/README.md) | Specifications: index, conventions, status |
-| [open-questions.md](open-questions.md) | Domain rules still to be confirmed |
-| [ux-brief.md](ux-brief.md) | Users, design principles and user flows |
+| [specs/open-questions.md](specs/open-questions.md) | Domain rules still to be confirmed |
+| [specs/ux-brief.md](specs/ux-brief.md) | Users, design principles and user flows |
 | [AGENTS.md](AGENTS.md) | Working rules for contributors and coding agents |
+
+## Repository layout
+
+| Folder | What it holds |
+|---|---|
+| [specs/](specs/) | Everything that says what to build: requirements, open questions, UX brief and design mockups, sample data, ADRs, specifications, and the machine-read contracts (`openapi.yaml`, `permissions.yaml`) |
+| Code folders | Added next to `specs/` when the language and frontend decision (planned ADR) is accepted |
 
 ## License
 

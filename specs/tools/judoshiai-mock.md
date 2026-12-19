@@ -4,9 +4,9 @@
 |---|---|
 | **Status** | Draft |
 | **Area code** | `JSM` |
-| **Requirements** | [§4.7](../../requirements.md#47-results--video-streaming), [§4.18](../../requirements.md), [§7 Availability](../../requirements.md) |
+| **Requirements** | [§4.7](../requirements.md#47-results--video-streaming), [§4.18](../requirements.md), [§7 Availability](../requirements.md) |
 | **UX flows** | F2 (live day), competition staff "on the day" (upload status) |
-| **Depends on** | [research/judoshiai-integration.md](../research/judoshiai-integration.md), [sample-data.md](../../sample-data.md) §5 |
+| **Depends on** | [research/judoshiai-integration.md](../research/judoshiai-integration.md), [sample-data.md](../sample-data.md) §5 |
 | **Last updated** | 19.12.2026 |
 
 ## 1. Goal
@@ -39,7 +39,7 @@ A small program that behaves like JudoShiai running at a venue, as seen from out
 
 ### 3.1 Scenario file
 
-A scenario is a text file (YAML) in the repository under `tools/judoshiai-mock/scenarios/`. All names, clubs and categories come from [sample-data.md](../../sample-data.md) (hard rule 3).
+A scenario is a text file (YAML) in the repository under `tools/judoshiai-mock/scenarios/`. All names, clubs and categories come from [sample-data.md](../sample-data.md) (hard rule 3).
 
 | Section | Content |
 |---|---|

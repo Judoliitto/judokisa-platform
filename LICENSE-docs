@@ -7,7 +7,7 @@ https://creativecommons.org/licenses/by/4.0/legalcode
 This covers:
 - Markdown documents (*.md) anywhere in the repository, including the
   requirements, open questions, UX brief, sample data and specifications
-- design mockups and prototypes in design/
+- design mockups and prototypes in specs/design/
 
 Everything else, including source code, configuration and machine-read
 specification files such as specs/api/openapi.yaml and

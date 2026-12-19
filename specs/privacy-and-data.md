@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Draft |
 | **Area code** | `PRV` |
-| **Requirements** | [§2.8](../requirements.md#28-audit-log), [§4.14 Privacy & GDPR](../requirements.md#414-accounts--sign-in), [§4.17](../requirements.md#417-competitor-record--history), [§7 Privacy by Design, Monitoring, Data Integrity](../requirements.md#7-non-functional-requirements) |
+| **Requirements** | [§2.8](requirements.md#28-audit-log), [§4.14 Privacy & GDPR](requirements.md#414-accounts--sign-in), [§4.17](requirements.md#417-competitor-record--history), [§7 Privacy by Design, Monitoring, Data Integrity](requirements.md#7-non-functional-requirements) |
 | **Depends on** | [domain-model.md](domain-model.md), [authorization.md](authorization.md), [architecture.md](architecture.md) |
 | **Last updated** | 12.12.2026 |
 
@@ -201,7 +201,7 @@ Rules for every level:
 ## 12. Environments and test data
 
 - Production data exists only in production and its backups.
-- Staging, preview and local environments use data generated from [sample-data.md](../sample-data.md) only (AGENTS.md hard rule 3). Copies of production, even anonymized, are not used: anonymising children's data reliably is hard and a copy of production is the most likely leak (§7 Monitoring & Operations).
+- Staging, preview and local environments use data generated from [sample-data.md](sample-data.md) only (AGENTS.md hard rule 3). Copies of production, even anonymized, are not used: anonymising children's data reliably is hard and a copy of production is the most likely leak (§7 Monitoring & Operations).
 - A backup is restored only into production or into an isolated restore-test environment that is deleted after the quarterly test (§7).
 
 ## 13. Business rules
@@ -228,7 +228,7 @@ Rules for every level:
 
 ## 14. Acceptance criteria
 
-People and competitions from [sample-data.md](../sample-data.md).
+People and competitions from [sample-data.md](sample-data.md).
 
 ### `AC-PRV-001` — Entry contacts are erased after 3 months
 Verifies: `BR-PRV-001`, `BR-PRV-002`

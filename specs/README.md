@@ -1,18 +1,29 @@
 # Judokisa — Specifications
 
-The specifications turn [requirements.md](../requirements.md) (the *what* and *why*) into the *how*: data, API, rules and acceptance criteria that code and tests are built from.
+The specifications turn [requirements.md](requirements.md) (the *what* and *why*) into the *how*: data, API, rules and acceptance criteria that code and tests are built from.
 
 - **Source of truth for intent:** `requirements.md`. A spec never contradicts it silently. If a spec needs a change in the requirements, update the requirements in the same change or raise it as an open question.
-- **Domain rules not yet confirmed:** [open-questions.md](../open-questions.md). Specs build the *working assumption* and cite the question (e.g. `Q24`).
-- **Design and flows:** [ux-brief.md](../ux-brief.md) (flows F1–F10). **Test and seed data:** [sample-data.md](../sample-data.md) only.
+- **Domain rules not yet confirmed:** [open-questions.md](open-questions.md). Specs build the *working assumption* and cite the question (e.g. `Q24`).
+- **Design and flows:** [ux-brief.md](ux-brief.md) (flows F1–F10). **Test and seed data:** [sample-data.md](sample-data.md) only.
 
-> **Location:** the specs live in this repository, which grows into the full code repository. Specs, code and generated tests change together in the same commits.
+> **Location:** everything that says what to build lives in this folder; code lives in its own folders next to it. Specs, code and generated tests change together in the same commits.
 
 ---
 
 ## Index
 
 Status: **Planned** (not started) · **Draft** (being written) · **Review** (ready for Markus) · **Approved** (build from it). Only Approved specs are built; a Draft may be built against with Markus's agreement.
+
+### Product
+
+| Document | What it is |
+|---|---|
+| [requirements.md](requirements.md) | What the system does and why. Source of truth for intent |
+| [appendix-clubs.md](appendix-clubs.md) | Club list |
+| [open-questions.md](open-questions.md) | Domain rules still to be confirmed, with working assumptions |
+| [ux-brief.md](ux-brief.md) | Personas, design principles, flows F1–F10 |
+| [design/](design/) | Mockups and clickable prototypes (HTML) |
+| [sample-data.md](sample-data.md) | The only allowed source of test and seed data |
 
 ### Shared
 

@@ -2,7 +2,7 @@
 
 > **Purpose:** This document captures the *what* and *why* of the Judokisa system — complete enough for Claude to design and build a new implementation from scratch. Implementation details from the original codebase have been intentionally omitted.
 >
-> **Related documents:** [specifications.md](specifications.md) (*to be re-created*) · [appendix-clubs.md](appendix-clubs.md) (*to be added*) · [open-questions.md](open-questions.md) (items to confirm with domain experts)
+> **Related documents:** [specs index](README.md) (detailed specifications, one file per area) · [appendix-clubs.md](appendix-clubs.md) (club list) · [open-questions.md](open-questions.md) (items to confirm with domain experts)
 
 ---
 
@@ -224,7 +224,7 @@ Represents a judo competition event.
 - Reference to the previous year's edition of the same competition (for continuity)
 - Categories (see below)
 
-For the full field list and data types, see [Specifications §1: Database Schema](specifications.md#1-database-schema).
+For the full field list and data types, see [domain-model.md](domain-model.md).
 
 **Competition Categories:**
 Each competition has its own configurable set of categories. The structure of a category and the rules that apply to it are defined in [§5 Category Definition Rules](#category-definition-rules).
@@ -302,7 +302,7 @@ Event contact details (email and phone) are removed automatically 3 months after
 
 Name, date of birth, gender, club, nationality and grade come from the linked Person; the registration stores a snapshot of club and grade as they were at registration time, so historical results stay correct.
 
-For field-level data types and constraints, see [Specifications §1: Database Schema](specifications.md#1-database-schema).
+For field-level data types and constraints, see [domain-model.md](domain-model.md).
 
 ---
 
@@ -362,7 +362,7 @@ Used by [§4.6 Team Event Registration](#46-team-event-registration).
 
 **Optional fields:** level (Update / Main Training / Other / Seminar), SuomiSport course ID (set when synced from the national database). Each course has a list of instructors and a list of participating referees (many-to-many), with a completion status per participant recorded by the instructor.
 
-For field-level data types and constraints, see [Specifications §1: Database Schema](specifications.md#1-database-schema).
+For field-level data types and constraints, see [domain-model.md](domain-model.md).
 
 ---
 
@@ -383,7 +383,7 @@ Content published for a competition (its **info section**) or for the Federation
 
 **Standard page set:** a new competition starts with a standard set of draft pages: General info, Schedule, Weigh-in, Entry fee & payment, Travel & accommodation, Contacts.
 
-For storage details, see [Specifications §4: Competition Documents Storage Format](specifications.md#4-competition-documents-storage-format).
+Storage details are specified in features/info-pages.md (planned).
 
 ---
 
@@ -576,7 +576,7 @@ A separate, regeneratable record of match results received from JudoShiai (throu
 - SSH keypairs are generated per competition; the private key is downloadable by admins
 - SFTP users are provisioned and deprovisioned via the system (backed by server-side scripting)
 
-For SFTP username conventions, SSH key type, and provisioning details, see [Specifications §7: SFTP User Management](specifications.md#7-sftp-user-management).
+SFTP is legacy and has no spec of its own; see [research/judoshiai-integration.md](research/judoshiai-integration.md) for how JudoShiai uploads results.
 
 ---
 
@@ -653,7 +653,7 @@ Women over 78 kg
 - Results are read exclusively from the result file uploaded by the JudoShiai operator via SFTP — not from the competitor registration table
 - If no results file has been uploaded yet, the view returns nothing
 
-For the exact file format, see [Specifications §2: JudoShiai File Formats](specifications.md#2-judoshiai-file-formats).
+For the exact file formats, see [research/judoshiai-integration.md](research/judoshiai-integration.md).
 
 **Category ordering:**
 - Categories appear in the order they exist in the uploaded results file — no re-sorting is applied
@@ -946,7 +946,7 @@ After the competition: Accepted → Attended | No-show
 - Win count is derived from the match history database
 - The flag does not hard-block registration; it is surfaced as a warning visible to organizers during the analyze step
 
-For the exact query logic and beginner-event name patterns used, see [Specifications §8: StarttiCup Eligibility Logic](specifications.md#8-startticup-eligibility-logic).
+The query logic and beginner-event name patterns are specified when the StarttiCup check is taken off hold.
 
 ### Age Rules
 - A person's date of birth is stored as an exact date. It is not verified against any trusted source in the first version; once the SuomiSport sync exists it comes from SuomiSport and is read-only

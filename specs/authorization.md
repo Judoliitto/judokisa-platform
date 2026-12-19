@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Draft |
 | **Area code** | `AUTH` |
-| **Requirements** | [§2](../requirements.md#2-user-roles--permissions), [§4.14](../requirements.md#414-accounts--sign-in), [§4.16](../requirements.md#416-identity-guardianship--delegation), [§4.19](../requirements.md#419-open-api-for-clubs-and-personal-apps), [§5 Age Rules](../requirements.md#age-rules), [§5 Delegation Rules](../requirements.md#delegation-rules) |
+| **Requirements** | [§2](requirements.md#2-user-roles--permissions), [§4.14](requirements.md#414-accounts--sign-in), [§4.16](requirements.md#416-identity-guardianship--delegation), [§4.19](requirements.md#419-open-api-for-clubs-and-personal-apps), [§5 Age Rules](requirements.md#age-rules), [§5 Delegation Rules](requirements.md#delegation-rules) |
 | **Depends on** | [permissions.yaml](permissions.yaml), [domain-model.md](domain-model.md), [ADR-0004](adr/0004-identity-service.md), [architecture.md](architecture.md) |
 | **Last updated** | 12.12.2026 |
 
@@ -227,7 +227,7 @@ Lists are filtered **in the query** by the caller's scope, not by loading everyt
 
 ## 13. Acceptance criteria
 
-People, clubs and competitions from [sample-data.md](../sample-data.md). "Today" is 22.11.2026 unless stated.
+People, clubs and competitions from [sample-data.md](sample-data.md). "Today" is 22.11.2026 unless stated.
 
 ### `AC-AUTH-001` — Guardian registers a child without a login
 Verifies: `BR-AUTH-007`, `BR-AUTH-009`

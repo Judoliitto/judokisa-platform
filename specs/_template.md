@@ -10,7 +10,7 @@ Conventions, ID formats and area codes: specs/README.md.
 |---|---|
 | **Status** | Planned / Draft / Review / Approved |
 | **Area code** | `<AREA>` |
-| **Requirements** | <§ links, e.g. [§4.3](../../requirements.md#43-competitor-registration)> |
+| **Requirements** | <§ links, e.g. [§4.3](../requirements.md#43-competitor-registration)> |
 | **UX flows** | <F4, F5 — or "None"> |
 | **Depends on** | <other specs, e.g. domain-model.md, authorization.md> |
 | **Last updated** | <DD.MM.YYYY> |
