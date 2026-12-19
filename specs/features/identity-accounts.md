@@ -45,7 +45,7 @@ Entities are defined in domain-model.md §3. Specific to this feature:
 | IdentityLink | one row per identity-service user | All sign-in methods of one account share one identity-service user (linked by verified email), so normally one row |
 | IdentityClaim *(new)* | `claimant_account_id`, `claimed_person_id`, `provisional_person_id`, `status` enum(pending, approved, rejected, cancelled), `decided_by_account_id`, `decided_at`, `approver_kind` enum(guardian, club_representative, administrator), `admin_only` bool | A sign-up that matched an existing Person (BR-ID-013). The Administrator queue shows it through a ReviewItem of kind `identity_claim` |
 | ClaimInvitation | `kind` gains `admin_invite` | Expires 14 days after sending (BR-ID-019) |
-| Session (identity service) | refresh token | Not stored by Judokisa; held only in an HttpOnly cookie (BR-ID-007) |
+| Session *(new)* | `id`, `account_id`, `created_at`, `last_used_at`, `revoked_at` | Judokisa's record of a signed-in device, so a session can end after 30 idle days (BR-ID-007). The refresh token itself is held only in the HttpOnly cookie, never stored |
 
 Retention: provisional Persons merged by an approved claim keep only `merged_into_person_id` (domain-model.md). Expired and used claim invitations: privacy-and-data.md §4 (Q49).
 
@@ -126,7 +126,7 @@ Paths are under `/api/v1`. Visitor operations (`session.manage`, `account.create
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-ID-007` | Access tokens last at most 60 minutes. The session is renewed with a refresh token held only in the HttpOnly session cookie, and ends 30 days after sign-in (Q57) | §7 Security |
+| `BR-ID-007` | Access tokens last at most 60 minutes. The session is renewed with a refresh token held only in the HttpOnly session cookie. It extends with use: it ends after 30 days without use, and at the latest when the refresh token expires (180 days after sign-in). The identity service cannot do the 30-day idle limit itself, so Judokisa records each session's last use and refuses and revokes an idle one (Q57) | §7 Security |
 | `BR-ID-008` | Sign out ends the session on that device; sign out everywhere ends every session of the account | §7 Security |
 | `BR-ID-009` | A blacklisted or deactivated account cannot sign in, and requests with its existing access tokens get 401 from the next request on (authorization.md §3) | §4.14 |
 
@@ -141,7 +141,7 @@ Paths are under `/api/v1`. Visitor operations (`session.manage`, `account.create
 | `BR-ID-014` | The sign-up response never shows any data of the matched Person, and is the same for one or several matches | §7 Privacy by Design |
 | `BR-ID-015` | A claim is approved or rejected by a guardian of the claimed person (effective delegation with `add_guardian`), a Club Representative of a club where the claimed person has a confirmed membership and has not blocked the club, or an Administrator. It is **Administrator-only** when several Persons matched, the claimed person already has an account, or the claimed person is blacklisted | §4.16, authorization.md §6.3 |
 | `BR-ID-016` | Approving a claim merges the provisional Person into the claimed Person (the claimed one is kept) and links the account to it. Rejecting keeps the provisional Person as the account's Person. Either way the claimant is notified | §4.16 |
-| `BR-ID-017` | A pending claim gives no access to the claimed Person's data, history or registrations | §5 Delegation Rules |
+| `BR-ID-017` | A pending claim gives no access to the claimed Person's data, history or registrations. While it is pending the claimant, including a 13–17-year-old, may use the account and register themselves with the provisional Person (Q55); on approval the guardians see those registrations | §5 Delegation Rules, Q55 |
 | `BR-ID-018` | A guardian with `add_guardian`, or an Administrator, can invite a Person without an account to create one, at any age. The email must not belong to any account (409 `email_in_use`), so a guardian cannot reuse their own | §4.16 |
 | `BR-ID-019` | A claim invitation is single-use, expires 14 days after sending, and can be revoked. A new invitation for the same Person revokes the previous one. Redeeming it links the new account directly to the invited Person: no matching and no approval. The redeemer may sign in with any method whose verified email is not used by another account | §4.16 |
 | `BR-ID-020` | The `turned_18` invitation (issued by `features/delegations.md`) is redeemed the same way | §4.16 |
@@ -164,7 +164,7 @@ Paths are under `/api/v1`. Visitor operations (`session.manage`, `account.create
 |---|---|---|
 | `BR-ID-028` | Blacklisting an account blocks sign-in at the identity service and in the API, ends its sessions, and blocks new sign-up with its email | §4.14 |
 | `BR-ID-029` | Deactivation blocks sign-in and ends sessions like a blacklist, without blocking the email; reactivation restores the account as it was. Neither changes the Person, its history, or what guardians may do for it | §4.14 |
-| `BR-ID-030` | An Administrator may change an account's sign-in email after checking the person's identity outside Judokisa (lost email access, Q56). Both addresses are told | §4.14 |
+| `BR-ID-030` | An Administrator may change an account's sign-in email after checking the person's identity outside Judokisa (lost email access, Q56). The Administrator must record how the identity was checked (club, phone, in person or other, with a note); it goes to the audit entry. Both addresses are told | §4.14 |
 
 ## 7. Acceptance criteria
 
@@ -353,7 +353,8 @@ Defined in `features/notifications.md`.
 | Question | Working assumption built | Affects |
 |---|---|---|
 | Q40 — Second factor for federation roles | Not required; passkeys available | BR-ID-001 |
-| Q55 — Account while an identity claim is pending | Account works at once with a provisional Person, merged on approval | BR-ID-013, BR-ID-016 |
-| Q56 — Recovery when the sign-in email is lost | Administrator changes the email after an identity check outside Judokisa | BR-ID-030 |
-| Q57 — How long a session lasts | 30 days from sign-in, then sign in again | BR-ID-007 |
-| Q58 — Date of birth changes across the 13 or 18 threshold | Administrator only | BR-ID-025 |
+| Q55 — Account while an identity claim is pending (answered) | Account works at once with a provisional Person, also for 13–17; merged on approval | BR-ID-013, BR-ID-016, BR-ID-017 |
+| Q56 — Recovery when the sign-in email is lost (answered) | Administrator changes the email after an identity check, recorded on the admin screen | BR-ID-030 |
+| Q57 — How long a session lasts (answered) | 30 days without use; outer limit 180 days | BR-ID-007 |
+| Q58 — Date of birth changes across the 13 or 18 threshold (answered) | Administrator only | BR-ID-025 |
+| Q74 — Is the date of birth verified anywhere (answered) | Not in the first version; SuomiSport once the sync exists | BR-ID-025 |

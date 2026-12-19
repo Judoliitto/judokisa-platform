@@ -210,6 +210,20 @@ actions:
       §2.6 (who may add coaches/helpers/guardians) and §5 Delegation Rules
       (a guardian cannot revoke another guardian; only an Administrator can).
 
+  - id: delegation.request
+    prd_row: "§4.16 Add a child: create a new child Person or request a guardian link"
+    grants: { signed_in: all }
+    conditions:
+      - A match to an existing Person creates a request that gives no access until verified (features/delegations.md BR-ID-031, BR-ID-034)
+      - The caller must be 18 or older (BR-ID-036)
+
+  - id: delegation_invitation.accept
+    prd_row: "§4.16 Accept or decline an invitation to act for a person"
+    grants: { public: all }
+    conditions:
+      - Valid, unused, unexpired, unrevoked invitation token in the request body
+      - Accepting needs a signed-in account whose Person is 18 or older; preview and decline do not (BR-ID-036, BR-ID-038)
+
   # --- Registrations ------------------------------------------------------
 
   - id: registration.create

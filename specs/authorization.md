@@ -131,7 +131,8 @@ The §2.6 table as capabilities. A relationship gives only the capabilities tick
 
 | Operation | Who may |
 |---|---|
-| Request to become a guardian of a person | Any signed-in user (it gives no access until verified) |
+| Request to become a guardian of a person | Separate action `delegation.request`: any signed-in adult (it gives no access until verified) |
+| Accept an invitation to act for a person | Separate action `delegation_invitation.accept`: the holder of the invitation link, signed in, 18+ |
 | Approve a guardian request | The athlete if 13+; an existing guardian (`add_guardian`); a Club Representative of the athlete's club (vouch, `guardian_link.vouch`); an Administrator |
 | Revoke a guardian | Administrator only — a guardian cannot revoke another guardian, and the athlete cannot revoke a guardian before 18 |
 | Add or revoke a coach | A guardian; the athlete if 13+ |

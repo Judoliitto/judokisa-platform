@@ -715,6 +715,8 @@ For the exact file format, see [Specifications §2: JudoShiai File Formats](spec
 - Users can edit their own profile; once the SuomiSport sync is in place, SuomiSport-owned fields are shown read-only with a visible indicator (see [§5](#suomisport-owned-fields))
 - Admins can create, edit, deactivate and view any account; admins assign federation roles; competition staff are assigned per competition and Club Representatives per club (see [§2](#2-user-roles--permissions))
 - A blacklist prevents specific individuals from signing in
+- A sign-in lasts while it is used: it ends after 30 days without use (and at the latest after a fixed outer limit); users can sign out on one device or everywhere
+- A user who has lost access to their sign-in email is helped by an Administrator, who checks their identity outside Judokisa, records how, and changes the email; both addresses are notified
 - No strong electronic identification (Suomi.fi, bank ID) in the first version; it may be added later to verify guardianship
 
 **Privacy & GDPR:**
@@ -758,9 +760,10 @@ For the exact file format, see [Specifications §2: JudoShiai File Formats](spec
   - a Club Representative of the child's club vouches for it
   - an existing guardian of the child invites them
   - an Administrator approves it
-- A pending request gives no access to the child's data
+- A pending request gives no access to the child's data. A request nobody confirms within 30 days expires; everyone who can confirm it is notified when it is made
+- Guardians, coaches and trusted helpers must be 18 or older
 - A child may have several guardians with equal rights; a guardian cannot remove another guardian — only an Administrator can (e.g. in custody disputes)
-- A person aged 13+ who signs up without a guardian invite and matches an existing Person **claims** that identity; the claim must be approved by a guardian, a Club Representative of their club, or an Administrator
+- A person aged 13+ who signs up without a guardian invite and matches an existing Person **claims** that identity; the claim must be approved by a guardian, a Club Representative of their club, or an Administrator. While the claim is pending, the person (also aged 13–17) can use their account and register themselves; once approved, their history appears and guardians see those registrations
 
 *Coaches and clubs*
 - By default, Club Representatives can register any member of their club (§2.4) — no per-athlete link is needed
@@ -769,7 +772,7 @@ For the exact file format, see [Specifications §2: JudoShiai File Formats](spec
 
 *Turning 18*
 - On the 18th birthday, all Guardian delegations for the person end automatically; guardians and the person are notified
-- If the person has no login, they receive an invitation (to the last known contact address) to claim their identity
+- If the person has no login, they receive an invitation to claim their identity — only at their own recorded email, never at an address that belongs to a former guardian's account. Without such an address no invitation is sent; the person can sign up and claim their record
 - Coach delegations remain, now managed by the person themselves
 - The person can invite a former guardian back as a **trusted helper**
 
@@ -946,7 +949,8 @@ After the competition: Accepted → Attended | No-show
 For the exact query logic and beginner-event name patterns used, see [Specifications §8: StarttiCup Eligibility Logic](specifications.md#8-startticup-eligibility-logic).
 
 ### Age Rules
-- A person's date of birth is stored as an exact date
+- A person's date of birth is stored as an exact date. It is not verified against any trusted source in the first version; once the SuomiSport sync exists it comes from SuomiSport and is read-only
+- Once set, a date of birth can be corrected by those allowed to edit identity fields (§2.6), except a change that moves the person across 13 or 18 on that day: only an Administrator may make it. Every change is audit-logged
 - **Category eligibility** uses year of birth vs. competition year (unchanged; see Category Definition Rules)
 - **Age 13 and 18 thresholds** (self sign-up, approving requests, guardian expiry) use the exact date of birth
 - A person born on 29 February reaches an age on 28 February in non-leap years

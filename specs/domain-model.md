@@ -145,12 +145,27 @@ One person acting for another (§3 Delegation, §2.6).
 | type | enum(guardian, coach, trusted_helper) | ✓ | |
 | status | enum(requested, active, rejected, revoked, expired) | ✓ | Section 10.3 |
 | requested_by_account_id, requested_at | id, timestamp | ✓ | |
-| verification_method | enum(athlete_approval, club_representative_vouch, existing_guardian_invite, administrator, suomisport_match) | | Set on approval; `suomisport_match` only once sync exists |
+| verification_method | enum(created_person, athlete_approval, club_representative_vouch, existing_guardian_invite, administrator, suomisport_match) | | Set on approval; `created_person` when the guardian created the child Person; `suomisport_match` only once sync exists |
 | approved_by_account_id, approved_at | id, timestamp | | |
 | valid_until | date | | Guardian: subject's 18th birthday |
 | revoked_by_account_id, revoked_at | id, timestamp | | |
+| end_reason | enum(rejected, revoked, stepped_down, turned_18, request_expired, erased, merged) | | Set when the delegation leaves `requested` or `active` (features/delegations.md) |
 
 **Effective** only while `status = active` and, for guardians, before `valid_until` (§5 Delegation Rules). At most one non-ended delegation per (subject, delegate, type).
+
+### DelegationInvitation
+
+An invitation to act for a person as guardian, coach or trusted helper, accepted by the invitee's account (features/delegations.md).
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| subject_person_id | id | ✓ | |
+| type | enum(guardian, coach, trusted_helper) | ✓ | |
+| email | text | ✓ | PD. Where it was sent; cleared when it ends |
+| invited_by_account_id | id | ✓ | |
+| token_id | id | ✓ | ActionToken |
+| status | enum(pending, accepted, declined, expired, revoked) | ✓ | Expires 14 days after sending |
+| delegation_id | id | | Set on acceptance |
 
 ### ClaimInvitation
 
@@ -356,7 +371,8 @@ Unlinked contestants (null person_id) are never shown on record pages (§4.17); 
 
 | Table | Module | Fields | Notes |
 |---|---|---|---|
-| ActionToken | identity | purpose enum(referee_response, claim_invitation), subject_id, token_hash, expires_at, last_used_at, revoked_at | Single-purpose links (§4.14). Only a hash is stored. Referee links stay usable until the competition starts |
+| Session | identity | account_id, created_at, last_used_at, revoked_at | A signed-in device; ends after 30 idle days (features/identity-accounts.md BR-ID-007). The refresh token is not stored |
+| ActionToken | identity | purpose enum(referee_response, claim_invitation, delegation_invitation), subject_id, token_hash, expires_at, last_used_at, revoked_at | Single-purpose links (§4.14). Only a hash is stored. Referee links stay usable until the competition starts |
 | ReviewItem | identity | kind enum(duplicate_person, result_link, identity_claim, pending_club), subject ids (json), status enum(open, resolved, dismissed), resolved_by_account_id, resolution (json) | One Administrator queue (§4.16, §4.17, Q29) |
 | PersonMerge | identity | kept_person_id, merged_person_id, merged_by_account_id, merged_at, moved_counts (json) | Audit-logged; merged person keeps `merged_into_person_id` |
 | PictureReport | identity | person_id, reporter_account_id (nullable), reason, status enum(open, removed, dismissed) | Anyone can report (§3) |
