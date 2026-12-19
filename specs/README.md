@@ -50,7 +50,7 @@ Status: **Planned** (not started) · **Draft** (being written) · **Review** (re
 |---|---|---|---|
 | [features/identity-accounts.md](features/identity-accounts.md) | §4.14; §4.16 sign-up, identity claims, child logins | F3, F4, F6 | Draft |
 | [features/delegations.md](features/delegations.md) | §2.6; §4.16 guardians, coaches, trusted helpers, club blocks, turning 18, "Who can act for me" | F4, F6 | Draft |
-| features/clubs.md | §2.4, §5 First Version: club membership, Club Representatives | F5 | Planned |
+| [features/clubs.md](features/clubs.md) | §2.4, §3 Club, §5 First Version: club list, club membership, Club Representatives | F5 | Draft |
 | features/competitions.md | §4.1, §3 categories, §5 levels, §4.7 video | F1, F8 | Planned |
 | features/registration.md | §4.3–§4.6 (individual, bulk, kata, team) | F4, F5 | Planned |
 | features/results-interface.md | §4.7 upload and results view, §3 Match History | F2 | Planned |
@@ -112,7 +112,7 @@ Area codes:
 | `AUTH` | Authorization | `ADM` | Administration |
 | `PRV` | Privacy, audit, retention | `MIG` | Migration |
 | `NTF` | Notifications | `OPS` | Operations |
-| `JSM` | JudoShiai mock (development tool) | | |
+| `JSM` | JudoShiai mock (development tool) | `CLB` | Clubs, memberships, Club Representatives |
 
 ### How the pieces connect
 

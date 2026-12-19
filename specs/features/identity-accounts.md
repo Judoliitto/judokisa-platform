@@ -26,7 +26,7 @@ Let everyone who needs a login get one without a password, and tie it to exactly
 
 **Out of scope**
 - Guardian, coach and trusted helper links, "Who can act for me", club blocks, turning 18 — `features/delegations.md`
-- Club membership and Club Representatives — `features/clubs.md`
+- Club membership and Club Representatives — [features/clubs.md](clubs.md)
 - Admin user search, role assignment, blacklist and deactivation screens, duplicate merge — `features/admin.md`
 - Data export and erasure — privacy-and-data.md §5
 - Public page visibility and picture reports — `features/competitor-record.md`, `features/admin.md`

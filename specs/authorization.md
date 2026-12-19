@@ -88,7 +88,7 @@ What "inside the scope" means for each kind of resource. A resource is described
 | Referee invitation, availability, career page | — | the invited person is the caller | — | invitation's competition |
 | Result report | the caller made it, or it concerns the caller or a person in the acts-for set | — | — | — |
 | Competition and its child records (staff, categories, pages, video, uploads) | — | — | — | the competition itself |
-| Club and its memberships and representatives | — | — | the club itself | — |
+| Club and its memberships and representatives | a membership of a person in the acts-for set, or of the caller (`club_membership.manage`) | the caller's own representative row | the club itself | — |
 
 Creating a record is checked against the record that would be created: e.g. `registration.create` for Eetu in Tampereen Talvijudo is checked as an Entry whose participant is Eetu and whose competition is Tampereen Talvijudo. For a kata pair or team, **every** participant must be covered (Q25 working assumption: otherwise the other athlete or their guardian confirms).
 
@@ -125,6 +125,7 @@ The §2.6 table as capabilities. A relationship gives only the capabilities tick
 | `profile.edit` | `edit_contact` and/or `edit_identity`, per field changed | A request that changes a field the caller may not change is denied as a whole, not partly applied |
 | `delegation.manage` | depends on the delegation type (below) | |
 | `competitor_record.view_full` | `view_full_record` | |
+| `club_membership.manage` (person side, `own`) | `manage_helpers` | Only the side that did not start a request confirms it (features/clubs.md BR-CLB-006) |
 | Reading a Person's contact fields | `view_contact` | Section 8 |
 
 `delegation.manage` in detail:

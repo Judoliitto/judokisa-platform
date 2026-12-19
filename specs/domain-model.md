@@ -212,14 +212,19 @@ Because typed-in names create a pending Club (Q29 working assumption), membershi
 | person_id, club_id | id | ✓ | A person may belong to several clubs |
 | status | enum(requested, confirmed, ended) | ✓ | Only `confirmed` gives Club Representative authority (§5) |
 | requested_by_account_id | id | ✓ | |
-| confirmed_by_account_id, confirmed_at | id, timestamp | | A Club Representative of that club, or an Administrator |
+| started_by_side | enum(person, club) | ✓ | The other side confirms (features/clubs.md BR-CLB-006) |
+| confirmed_by_account_id, confirmed_at | id, timestamp | | The other side: a Club Representative of that club or the person side, or an Administrator |
 | ended_at | timestamp | | |
+| ended_by_account_id | id | | |
+| end_reason | enum(rejected, left, removed_by_club, merged, erased) | | Set when `status` becomes `ended` |
 
 | ClubRepresentative field | Type | Req | Notes |
 |---|---|---|---|
-| club_id, account_id | id | ✓ | |
-| approved_by_account_id, approved_at | id, timestamp | ✓ | Administrator or existing representative (§2.4) |
-| removed_by_account_id, removed_at | id, timestamp | | |
+| club_id, account_id | id | ✓ | One non-ended row per pair |
+| status | enum(requested, active, rejected, expired, removed) | ✓ | Starts `requested` (features/clubs.md BR-CLB-015) |
+| requested_at | timestamp | ✓ | Requests expire after 30 days |
+| approved_by_account_id, approved_at | id, timestamp | | Administrator or existing representative (§2.4); set on approval |
+| removed_by_account_id, removed_at | id, timestamp | | Also set when the representative steps down |
 
 ## 4. Competitions (module `competitions`)
 
@@ -374,7 +379,7 @@ Unlinked contestants (null person_id) are never shown on record pages (§4.17); 
 |---|---|---|---|
 | Session | identity | account_id, created_at, last_used_at, revoked_at | A signed-in device; ends after 30 idle days (features/identity-accounts.md BR-ID-007). The refresh token is not stored |
 | ActionToken | identity | purpose enum(referee_response, claim_invitation, delegation_invitation), subject_id, token_hash, expires_at, last_used_at, revoked_at | Single-purpose links (§4.14). Only a hash is stored. Referee links stay usable until the competition starts |
-| ReviewItem | identity | kind enum(duplicate_person, result_link, identity_claim, pending_club), subject ids (json), status enum(open, resolved, dismissed), resolved_by_account_id, resolution (json) | One Administrator queue (§4.16, §4.17, Q29) |
+| ReviewItem | identity | kind enum(duplicate_person, result_link, identity_claim, pending_club, pending_membership), subject ids (json), status enum(open, resolved, dismissed), resolved_by_account_id, resolution (json) | One Administrator queue (§4.16, §4.17, Q29) |
 | PersonMerge | identity | kept_person_id, merged_person_id, merged_by_account_id, merged_at, moved_counts (json) | Audit-logged; merged person keeps `merged_into_person_id` |
 | PictureReport | identity | person_id, reporter_account_id (nullable), reason, status enum(open, removed, dismissed) | Anyone can report (§3) |
 | AppClient | api | name, owner_account_id or owner_club_id, kind enum(public_read, user_delegated, club, competition_results, migration), competition_id (competition_results only), levels (json), status enum(active, suspended), rate_limit_tier | App register (§4.19). First version: public_read keys and JudoShiai clients only |
@@ -442,7 +447,8 @@ after the competition: accepted ──▶ attended | no_show
 
 - **Page:** draft ↔ published ↔ unlisted (any to any by editors).
 - **ClaimInvitation:** pending → accepted | expired | revoked.
-- **ClubMembership:** requested → confirmed → ended; requested → ended (rejected).
+- **ClubMembership:** requested → confirmed → ended; requested → ended (rejected or cancelled).
+- **ClubRepresentative:** requested → active → removed; requested → rejected | expired | removed (cancelled).
 - **ResultsUpload:** received → processed | failed (a failed upload can be reprocessed).
 
 ## 11. Age and eligibility rules

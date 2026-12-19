@@ -48,7 +48,7 @@ Because the role is tied to a specific competition, the former rule "managers re
 |---|---|
 | **Club Representative** | Acts for one club — typically a coach. Can register any **member of their club** (club membership as recorded in Judokisa — confirmed by a Club Representative in the first version, see [§5 First Version Without SuomiSport Sync](5-business-rules.md#first-version-without-suomisport-sync)) for competitions without a per-athlete link, see the club's previous competitors, vouch for guardian links of club members, and approve new representatives for the same club. |
 
-A user becomes a Club Representative when approved by an Administrator or by an existing representative of the same club. A guardian (or an athlete aged 13+) can **block** a club's representatives from acting for that athlete.
+A signed-in adult (18+) asks to become a Club Representative of an approved club; an existing representative of the same club or an Administrator approves the request, and an undecided request expires after 30 days. A representative can step down, and an Administrator can remove one; representatives cannot remove each other. The role has no end date and does not require membership in the club (Q77, Q78). A guardian (or an athlete aged 13+) can **block** a club's representatives from acting for that athlete.
 
 ## 2.5 Profile attributes (not permissions)
 

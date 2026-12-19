@@ -458,17 +458,60 @@ actions:
 
   # --- Clubs --------------------------------------------------------------
 
+  - id: club.view
+    prd_row: "§3 Club Read the club list (display name, country)"
+    grants: { public: all }
+    conditions:
+      - Approved clubs by default; pending clubs only when asked for, marked as not confirmed; merged clubs resolve to the kept club (features/clubs.md BR-CLB-001)
+      - Never returns representatives or members
+
   - id: club_members.manage
     prd_row: View club members and club's previous competitors; add members and confirm club memberships
     grants:
       administrator: all
       club_representative: club
+    conditions:
+      - Member lists show Basic fields only, never contact details; blocked members by name only (BR-CLB-013)
+      - Previous competitors show public data only (BR-CLB-014)
+    notes: >-
+      Club-level: listing members and previous competitors, adding members.
+      Deciding on a single membership is club_membership.manage.
+
+  - id: club_membership.manage
+    prd_row: "§2.4, §5 First Version Request, confirm, reject or end a club membership"
+    grants:
+      signed_in: own
+      club_representative: club
+      administrator: all
+    conditions:
+      - "`own` is the person side and needs `manage_helpers` (a guardian, or the athlete if 13+) (BR-CLB-012)"
+      - "`club` is the club side: memberships in the caller's club, including requested ones"
+      - Only the side that did not start a request confirms or rejects it; either side ends a membership (BR-CLB-006, BR-CLB-011)
+      - Nobody confirms a membership they requested themselves
+
+  - id: club_representative.request
+    prd_row: "§2.4 Ask to become a Club Representative; see one's own club roles"
+    grants: { signed_in: all }
+    conditions:
+      - The caller is 18 or over and the club is approved (BR-CLB-015)
 
   - id: club_representative.approve
     prd_row: Approve Club Representatives
     grants:
       administrator: all
       club_representative: club
+    conditions:
+      - Nobody approves their own request (BR-AUTH-012)
+    notes: Also covers listing the club's representatives and pending requests.
+
+  - id: club_representative.remove
+    prd_row: "§2.4 Step down as, or remove, a Club Representative"
+    grants:
+      signed_in: self
+      administrator: all
+    notes: >-
+      `self` lets a representative step down or cancel their own request.
+      Representatives cannot remove each other (BR-CLB-017, Q78).
 
   - id: guardian_link.vouch
     prd_row: Vouch for a guardian link

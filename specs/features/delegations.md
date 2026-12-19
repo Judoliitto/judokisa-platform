@@ -26,7 +26,7 @@ Let guardians, coaches and trusted helpers act for an athlete, with every link v
 
 **Out of scope**
 - What each relationship may do — authorization.md §6.2 (capabilities) and §7 (age rules)
-- Club membership and Club Representative approval — `features/clubs.md`
+- Club membership and Club Representative approval — [features/clubs.md](clubs.md)
 - The guardian's invitation to a child's own login (ClaimInvitation) and identity claims — `features/identity-accounts.md`
 - Routing a minor's notifications to guardians — `features/notifications.md`
 - Admin screens (the Administrator queue of guardian requests, custody cases) — `features/admin.md`; this spec defines the rules they follow
