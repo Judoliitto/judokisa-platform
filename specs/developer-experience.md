@@ -72,7 +72,8 @@ The setup command is `pnpm bootstrap`, not `pnpm setup`: `setup` is a built-in p
 | `pnpm stack:down` | Stops the containers; the data stays. `pnpm stack:down --volumes` deletes it too |
 | `pnpm db:reset` | Drops, migrates and re-seeds the local database from sample-data.md |
 | `pnpm job <name>` | Runs a scheduled job now (e.g. auto-complete competitions, delete contact details) |
-| `pnpm test` | Unit, integration and generated authorization tests against local PostgreSQL |
+| `pnpm test` | Unit and generated authorization tests; no database needed |
+| `pnpm test:integration` | Integration tests against the local stack's PostgreSQL, each test file in a throw-away database |
 | `pnpm test:e2e` | Playwright end-to-end and accessibility tests against the running local stack |
 | `pnpm check` | Type check, lint, format, spec check and SQL subset lint: the same checks CI runs first |
 | `pnpm judoshiai-mock` | Starts the JudoShiai mock against the local API |
@@ -112,10 +113,11 @@ Sign-in is **mocked**, as in the design prototype, until Cognito is set up in sl
   - the registration deadline closing;
   - auto-completion 7 days after the competition (BR-CMP-022).
 - It can't be set in staging or production (section 7).
+- The setting is `JUDOKISA_CLOCK`, an ISO 8601 time with a UTC offset; the clock starts there and keeps running.
 
 ### 5.6 Concurrency and retries
 
-- The retry wrapper (ADR-0003) has a local test mode that fails a chosen transaction's first attempt with a conflict, so every write's retry path can be tested without a real race.
+- The retry wrapper (ADR-0003) has a local test mode that fails a chosen transaction's first attempt with a conflict, so every write's retry path can be tested without a real race. The setting is `JUDOKISA_FORCE_CONFLICTS`, a comma-separated list of transaction names such as `entry.create`.
 - Capacity races (the last place in a category) are tested with parallel requests against local PostgreSQL. The full registration-burst test runs against DSQL (ADR-0003 spike, then in CI against a preview stack).
 
 ### 5.7 Dependency licences

@@ -38,3 +38,7 @@ jobs:
         run: docker compose --env-file .env.local ps
       - name: Running it again keeps the stack
         run: pnpm bootstrap
+      # Tests that need PostgreSQL (packages/db: migrations, seed, reset, real serialization
+      # failures). Each test file uses its own throw-away database in the stack's PostgreSQL.
+      - name: Integration tests
+        run: pnpm test:integration

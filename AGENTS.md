@@ -135,7 +135,7 @@ Needs Node.js 24 or newer (`.node-version`) and pnpm (`npm install -g pnpm`; the
 | Command | What it does |
 |---|---|
 | `pnpm install` | Installs dependencies |
-| `pnpm check` | Everything CI's first job runs: type check, lint, format check, spec check, secret scanning, licence check and translations check. A change that fails it is not done |
+| `pnpm check` | Everything CI's first job runs: type check, lint, format check, spec check, SQL subset lint, secret scanning, licence check and translations check. A change that fails it is not done |
 | `pnpm format` | Formats the code with Prettier |
 | `pnpm specs` | Spec check only (`python3 scripts/check-specs.py`): links, IDs, questions, permissions, API tables, index. Run it after every change under `specs/` |
 | `pnpm licence-check` | Lists any dependency whose licence the policy in developer-experience.md §5.7 doesn't allow; agreed exceptions live in `tools/licence-exceptions.json` |
@@ -143,6 +143,12 @@ Needs Node.js 24 or newer (`.node-version`) and pnpm (`npm install -g pnpm`; the
 | `pnpm bootstrap` | Takes a fresh clone to a running local stack: checks versions, installs, generates `.env.local`, starts PostgreSQL and Mailpit. Needs a container runtime (Docker, OrbStack or Podman). Safe to run again |
 | `pnpm dev` | Starts every workspace package that has a `dev` script and prints the local addresses and debugger ports |
 | `pnpm stack:down` | Stops the local containers (`--volumes` also deletes the local data) |
+| `pnpm db:migrate` | Applies new migrations from `packages/db/migrations` (one DDL statement per file) |
+| `pnpm db:seed` | Loads `packages/db/seed` (data copied from sample-data.md); refused in staging and production |
+| `pnpm db:reset` | Drops the local tables, migrates and seeds again: the fix for schema drift between branches. Local only |
+| `pnpm sql-lint` | SQL subset lint for migrations (ADR-0003); part of `pnpm check` |
+| `pnpm test` | Unit tests; no database needed |
+| `pnpm test:integration` | Tests against the local stack's PostgreSQL, each in a throw-away database (run `pnpm bootstrap` first) |
 
 More are added as the code grows (local stack, tests, generated authorization tests, OpenAPI contract tests, accessibility tests); see developer-experience.md §5.1.
 
