@@ -1,0 +1,280 @@
+// Generated from specs/api/openapi.yaml by scripts/generate.mjs. Do not edit;
+// run `pnpm --filter @judokisa/api-client generate` after changing the contract.
+
+export type paths = Record<string, never>;
+export type webhooks = Record<string, never>;
+export interface components {
+  schemas: {
+    /** @description One item's outcome in a batch operation; the batch never fails as a whole for one bad item (conventions §8). */
+    BatchItemResult: {
+      id?: components["schemas"]["Uuid"];
+      /** @description Position of the item in the request. */
+      index: number;
+      /** @enum {string} */
+      outcome: "succeeded" | "failed";
+      problem?: components["schemas"]["Problem"];
+      warnings?: components["schemas"]["Warning"][];
+    };
+    /**
+     * Format: date
+     * @example 2026-12-12
+     */
+    Date: string;
+    FieldIssue: {
+      code: string;
+      params?: components["schemas"]["MessageParams"];
+      /** @description JSON Pointer (RFC 6901) into the request body, e.g. `/weightClass`. */
+      pointer: string;
+    };
+    /** @description Returned with 202 for work that takes long, such as a data export. Poll its `Location`. */
+    Job: {
+      createdAt: components["schemas"]["Timestamp"];
+      finishedAt?: components["schemas"]["Timestamp"];
+      id: components["schemas"]["Uuid"];
+      problem?: components["schemas"]["Problem"];
+      /**
+       * Format: uri-reference
+       * @description Where the result is, once succeeded.
+       */
+      resultLocation?: string;
+      /** @enum {string} */
+      status: "queued" | "running" | "succeeded" | "failed";
+    };
+    /** @enum {string} */
+    Language: "fi" | "en";
+    /**
+     * @description Text in both UI languages. `en` may be null; the client then shows Finnish with a notice (§4.12).
+     *     Responses always carry both, so one cached copy serves everyone (conventions §3).
+     */
+    LText: {
+      en: string | null;
+      fi: string;
+    };
+    /** @description Values the frontend puts into the translated message. Codes, IDs, numbers and allowed values only; never personal data. */
+    MessageParams: {
+      [key: string]: string | number | boolean | unknown[] | null;
+    };
+    /**
+     * @description Envelope fields of every list response. A list schema is
+     *     `allOf: [PageInfo, {properties: {items: {type: array, items: <Item>}}}]`.
+     */
+    PageInfo: {
+      /** @description Cursor for the next page; null on the last page. */
+      nextCursor: string | null;
+    };
+    /**
+     * @description RFC 9457 Problem Details, sent as `application/problem+json`. `detail` is for developers and
+     *     never shown to users; the frontend translates `code` and `params`. No field ever contains
+     *     personal data, stack traces or internal paths (BR-API-002).
+     */
+    Problem: {
+      code: components["schemas"]["ProblemCode"];
+      detail?: string;
+      /** @description Field-level problems, for `validation_failed`. */
+      errors?: components["schemas"]["FieldIssue"][];
+      params?: components["schemas"]["MessageParams"];
+      status: number;
+      title: string;
+      /** @description Links the response to server logs, which hold IDs only. */
+      traceId?: string;
+      /**
+       * Format: uri
+       * @description `https://judokisa.fi/api/problems/<code with dashes>`
+       */
+      type: string;
+    };
+    /**
+     * @description Stable machine-readable code. Shared codes are listed here; each feature spec adds its own
+     *     (e.g. `registration_closed`). Clients must tolerate codes they do not know.
+     * @example malformed_request
+     * @example multiple_credentials
+     * @example if_match_required
+     * @example unauthenticated
+     * @example forbidden
+     * @example not_found
+     * @example conflict
+     * @example idempotency_key_reused
+     * @example version_mismatch
+     * @example payload_too_large
+     * @example unsupported_media_type
+     * @example validation_failed
+     * @example unknown_field
+     * @example rate_limited
+     * @example internal_error
+     * @example service_unavailable
+     */
+    ProblemCode: string;
+    /**
+     * Format: date-time
+     * @description RFC 3339 in UTC. The API never sends local times; clients show Finnish time.
+     * @example 2026-12-01T21:59:00Z
+     */
+    Timestamp: string;
+    /**
+     * Format: uuid
+     * @description Time-ordered UUID (UUIDv7, ADR-0003).
+     */
+    Uuid: string;
+    /** @description A non-blocking issue returned with a successful response (conventions §6, BR-API-003). */
+    Warning: {
+      /** @description Defined by the feature spec, e.g. `age_ineligible`. Clients must tolerate unknown codes. */
+      code: string;
+      params?: components["schemas"]["MessageParams"];
+      pointer?: string;
+    };
+  };
+  responses: {
+    /** @description Malformed request, missing If-Match or more than one credential. */
+    BadRequest: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/problem+json": components["schemas"]["Problem"];
+      };
+    };
+    /** @description Conflicts with the current state, or an idempotency key was reused with a different body. */
+    Conflict: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/problem+json": components["schemas"]["Problem"];
+      };
+    };
+    /** @description The caller may see the resource but not do this action. */
+    Forbidden: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/problem+json": components["schemas"]["Problem"];
+      };
+    };
+    /** @description Server error. Carries a `traceId`, never internals. */
+    InternalError: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/problem+json": components["schemas"]["Problem"];
+      };
+    };
+    /** @description The resource does not exist or the caller may not see it; the two are indistinguishable. */
+    NotFound: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/problem+json": components["schemas"]["Problem"];
+      };
+    };
+    /** @description Request body over 1 MB. */
+    PayloadTooLarge: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/problem+json": components["schemas"]["Problem"];
+      };
+    };
+    /** @description `If-Match` does not match. The body carries the problem; the `ETag` header carries the current version. */
+    PreconditionFailed: {
+      headers: {
+        ETag: components["headers"]["ETag"];
+        [name: string]: unknown;
+      };
+      content: {
+        "application/problem+json": components["schemas"]["Problem"];
+      };
+    };
+    /** @description Temporarily unavailable. */
+    ServiceUnavailable: {
+      headers: {
+        "Retry-After": components["headers"]["RetryAfter"];
+        [name: string]: unknown;
+      };
+      content: {
+        "application/problem+json": components["schemas"]["Problem"];
+      };
+    };
+    /** @description Rate limit exceeded (operations.md §10). */
+    TooManyRequests: {
+      headers: {
+        "Retry-After": components["headers"]["RetryAfter"];
+        [name: string]: unknown;
+      };
+      content: {
+        "application/problem+json": components["schemas"]["Problem"];
+      };
+    };
+    /** @description No valid credential where one is needed. */
+    Unauthorized: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/problem+json": components["schemas"]["Problem"];
+      };
+    };
+    /** @description Validation failed or the request has unknown fields. */
+    UnprocessableContent: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/problem+json": components["schemas"]["Problem"];
+      };
+    };
+    /** @description Request body is not `application/json`. */
+    UnsupportedMediaType: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/problem+json": components["schemas"]["Problem"];
+      };
+    };
+  };
+  parameters: {
+    /** @description Opaque cursor from a previous page's `nextCursor`. Expires after 24 hours. */
+    Cursor: string;
+    /**
+     * @description Validate and report warnings and the outcome without saving anything (conventions §6).
+     *     A dry-run result is not a promise; warnings are evaluated again on the real request.
+     */
+    DryRun: boolean;
+    /**
+     * @description Client-generated UUID. A repeat with the same key and body within 24 hours returns the original
+     *     response; the same key with a different body gets 409 (conventions §7, BR-API-005).
+     *     Each operation states whether it is required.
+     */
+    IdempotencyKey: components["schemas"]["Uuid"];
+    /** @description The `ETag` of the version being changed. A stale value gets 412 (conventions §7, BR-API-004). */
+    IfMatch: string;
+    /** @description Maximum items per page (conventions §8). */
+    Limit: number;
+  };
+  requestBodies: never;
+  headers: {
+    /** @description Set after production on operations of a version being replaced (RFC 9745). */
+    Deprecation: string;
+    /** @description Version of the returned resource; send it back in `If-Match` when changing it. */
+    ETag: string;
+    /** @description Address of the created resource or job. */
+    Location: string;
+    /** @description Requests allowed in the current window. */
+    RateLimitLimit: number;
+    /** @description Requests left in the current window. */
+    RateLimitRemaining: number;
+    /** @description Seconds until the window resets. */
+    RateLimitReset: number;
+    /** @description Seconds to wait before retrying. */
+    RetryAfter: number;
+    /** @description When a deprecated version stops working (RFC 8594); at least 12 months after the next version is published (Q54). */
+    Sunset: string;
+  };
+  pathItems: never;
+}
+export type $defs = Record<string, never>;
+export type operations = Record<string, never>;

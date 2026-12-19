@@ -1,0 +1,19 @@
+{
+  "common": {
+    "siteName": "Judokisa",
+    "languageSwitch": "In English",
+    "languageNav": "Kieli"
+  },
+  "home": {
+    "title": "Judokisa – Suomen Judoliiton kilpailut",
+    "heading": "Judokisa",
+    "intro": "Suomen Judoliiton kilpailupalvelu. Sivusto on rakenteilla."
+  },
+  "error": {
+    "notFoundTitle": "Sivua ei löytynyt",
+    "notFoundText": "Etsimääsi sivua ei ole olemassa tai se on siirretty.",
+    "unexpectedTitle": "Jotain meni vikaan",
+    "unexpectedText": "Yritä hetken päästä uudelleen.",
+    "backHome": "Etusivulle"
+  }
+}

@@ -97,6 +97,13 @@ If the check shows a blocker, this ADR is superseded by a new one, as ADR-0001 r
 - The OpenAPI file generates the TypeScript client and types used by both the rendering server and the browser.
 - The UI's Finnish and English texts live in one message catalogue per language. The translations check in CI (operations.md §6) reads it.
 
+## Slice-0 results
+
+Recorded as each part of the check is done.
+
+- **i18n library: [use-intl](https://github.com/amannn/next-intl/tree/main/packages/use-intl) (MIT)** (#6). ICU message syntax for plurals and selects, dates and numbers through `Intl` with one fixed time zone (`Europe/Helsinki`), and no global instance, so concurrent server renders can't mix languages. Messages are plain JSON, one file per language (`apps/web/src/i18n/messages/`), typed so a wrong key fails the type check, and read by the translations check (`pnpm translations`). Considered: i18next with react-i18next (larger, a global instance by default, its own plural syntax) and Lingui (needs a compile step and macros).
+- **Language in the address,** not a cookie: Finnish at `/`, English under `/en`, `/fi/...` redirects to `/...`. One URL always gives the same HTML, so CloudFront can cache it and search engines index both languages. `<html lang>` follows the address. The account preference is Q90.
+
 ## To verify in slice 0
 
 - Node.js LTS version supported by Lambda in eu-north-1; Lambda Web Adapter layer availability and licence (Apache-2.0) in eu-north-1.

@@ -5,7 +5,15 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   {
-    ignores: ["**/node_modules/", "**/dist/", "**/build/", "**/coverage/", "specs/", "design/"],
+    ignores: [
+      "**/node_modules/",
+      "**/dist/",
+      "**/build/",
+      "**/coverage/",
+      "**/.react-router/",
+      "specs/",
+      "design/",
+    ],
   },
   js.configs.recommended,
   {
@@ -28,6 +36,26 @@ export default tseslint.config(
       "import-x/no-extraneous-dependencies": [
         "error",
         { devDependencies: false, optionalDependencies: false, peerDependencies: true },
+      ],
+    },
+  },
+  {
+    // React Router config is read at build time only and never ships.
+    files: ["apps/web/src/routes.ts"],
+    rules: { "import-x/no-extraneous-dependencies": "off" },
+  },
+  {
+    // Loaders and actions throw responses (redirect(), data()) by React Router's design.
+    files: ["apps/web/src/**/*.{ts,tsx}"],
+    rules: {
+      "@typescript-eslint/only-throw-error": [
+        "error",
+        {
+          allow: [
+            { from: "lib", name: "Response" },
+            { from: "package", package: "react-router", name: "DataWithResponseInit" },
+          ],
+        },
       ],
     },
   },

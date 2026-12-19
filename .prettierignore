@@ -3,3 +3,4 @@ specs/
 design/
 images/
 *.md
+.react-router/

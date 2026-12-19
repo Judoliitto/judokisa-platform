@@ -1,0 +1,19 @@
+{
+  "common": {
+    "siteName": "Judokisa",
+    "languageSwitch": "Suomeksi",
+    "languageNav": "Language"
+  },
+  "home": {
+    "title": "Judokisa – Finnish Judo Federation competitions",
+    "heading": "Judokisa",
+    "intro": "The Finnish Judo Federation's competition service. The site is under construction."
+  },
+  "error": {
+    "notFoundTitle": "Page not found",
+    "notFoundText": "The page you are looking for does not exist or has moved.",
+    "unexpectedTitle": "Something went wrong",
+    "unexpectedText": "Please try again in a moment.",
+    "backHome": "To the front page"
+  }
+}
