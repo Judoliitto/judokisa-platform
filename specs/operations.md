@@ -56,7 +56,7 @@ Environments are as in [architecture.md §5](architecture.md#5-environments): lo
 |---|---|---|
 | 1. Checks | Every push to a pull request | The CI harness (section 6); a failing check blocks merge |
 | 2. Preview | Pull request opened or updated | A preview stack is deployed and seeded; the link is posted on the PR; deleted when the PR closes |
-| 3. Review | — | At least one human approves (AGENTS.md Definition of done) |
+| 3. Review | Pull request ready | A review agent, separate from the author and on a model of the same grade or higher, finds no open P0 or P1 bug. P2 and P3 findings become GitHub issues (AGENTS.md Review) |
 | 4. Staging | Merge to the main branch | Automatic deploy, migrations, smoke tests |
 | 5. Production | A release tag, approved by a Maintainer | Migrations, deploy, smoke tests; automatic rollback of the code if smoke tests fail |
 

@@ -43,7 +43,7 @@ Planned, to be confirmed in slice 0 (ADR-0007, ADR-0008).
 | API | API Gateway + Lambda (Lambda Web Adapter) | `node` process, plain HTTP server | Same code | API Gateway limits, Lambda cold start |
 | Web (server rendering) | CloudFront + Lambda, assets on S3 | Framework dev server with hot reload; proxies `/api` so it stays on the same origin | Same code | CloudFront caching and routing |
 | Database | Aurora DSQL | PostgreSQL in a container, version matching DSQL's PostgreSQL compatibility | Close: only the ADR-0003 SQL subset is used, and the subset lint runs locally. Transactions run at `REPEATABLE READ`, so concurrent writes fail with serialization errors like DSQL's optimistic conflicts | DSQL's exact conflict behaviour, IAM-token connections, limits |
-| Sign-in | Cognito | Local token issuer (our own small service): email code flow, signs tokens with a local key, publishes its keys at a local JWKS address | Same token verification code. Token claims have the same shape as Cognito's | Cognito's flows, limits and Lambda triggers |
+| Sign-in | Cognito | Mock sign-in (section 5.4): a local token issuer (our own small service) that signs tokens with a local key and publishes its keys at a local JWKS address | Same token verification, sessions and authorization code. Token claims have the same shape as Cognito's | Email codes, Cognito's flows, limits and Lambda triggers |
 | Email | SES | Mailpit (MIT): SMTP server with an inbox in the browser | Same message content | SES delivery, bounces, DKIM |
 | Files | S3 | Folder on disk behind the storage interface; the API serves upload and download addresses locally | Good | Pre-signed addresses, bucket policies |
 | Jobs and queues | EventBridge Scheduler, SQS, Lambda | In-process scheduler and queue calling the same job handlers | Same handlers | Dead-letter queues, retries by SQS |
@@ -88,8 +88,17 @@ Planned names. They are added to AGENTS.md "Commands" when they exist.
 
 ### 5.4 Signing in locally
 
-- The normal email-code flow works: the code arrives in Mailpit.
-- **Development sign-in page** (local only): lists the seeded accounts with their roles and ages. Choosing one has the local token issuer sign that account in. It only chooses *who* signs in: every request then passes token verification and the authorization layer as usual, and the age and guardian rules apply (hard rule 4).
+Sign-in is **mocked**, as in the design prototype, until Cognito is set up in slice 0b (delivery-plan.md).
+
+- **Sign-in screen:** shows the development personas of sample-data.md §1.1 as shortcuts. It also has "Sign in with another email", which signs in a new address without a code, so that sign-up (date of birth, the under-13 rule) can be tested.
+- **Persona switch:** in the account menu, "Switch persona" signs out and back in as another persona. It doesn't merge sessions or carry rights across.
+- **The mock only proves *who* signed in.** It issues a token for that account through the local token issuer, and everything after that is the real code:
+  - token verification;
+  - sessions, refresh and sign-out;
+  - the authorization layer with roles, staff places, club memberships and delegations read from the database.
+- **The mock can't grant anything:** it has no setting that adds a role or skips the age and guardian rules (hard rule 4, AC-AUTH-010).
+- **Changing roles for a test** means changing the seed data, or doing it through the application as an Administrator — never through the mock.
+- **Email-code sign-in** replaces the shortcuts in deployed environments. The shortcuts stay available locally afterwards for development.
 
 ### 5.5 Time
 
@@ -126,11 +135,12 @@ Planned names. They are added to AGENTS.md "Commands" when they exist.
 | `BR-DEV-002` | Everyday development and every local test run need no AWS account, AWS credentials or real secret | §7 Maintainability; hard rule 5 |
 | `BR-DEV-003` | Domain code reaches the database, identity service, email, files, jobs and push only through interfaces with an AWS adapter and a local adapter. The local adapters still pass through token verification, the authorization layer, the retry wrapper and the SQL subset | Section 3; hard rule 1 |
 | `BR-DEV-004` | Deployed environments trust tokens only from the identity service issuers configured in the infrastructure code. Tokens from the local token issuer are rejected | Hard rule 1; ADR-0004 |
-| `BR-DEV-005` | Development features — the local token issuer, the development sign-in page, the settable clock, forced conflicts and the local adapters — are refused at start-up in staging and production: the service does not start if one is configured there. The settable clock and forced conflicts are allowed in preview stacks | Hard rule 4; section 3 |
+| `BR-DEV-005` | Development features — the local token issuer, mock sign-in and persona switch, the settable clock, forced conflicts and the local adapters — are refused at start-up in staging and production: the service does not start if one is configured there. The settable clock and forced conflicts are allowed in preview stacks | Hard rule 4; section 3 |
 | `BR-DEV-006` | Local logs follow the same logging rules as production: identifiers only | Hard rule 2 |
 | `BR-DEV-007` | Local, preview and personal stacks contain only data from sample-data.md | Hard rule 3; privacy-and-data.md §12 |
 | `BR-DEV-008` | Local PostgreSQL runs write transactions at `REPEATABLE READ` and the retry wrapper treats serialization failures as conflicts, as it does for DSQL | ADR-0003 |
 | `BR-DEV-009` | Every scheduled job can be run on demand locally with `pnpm job <name>`, through the same handler that runs on AWS | Section 4 |
+| `BR-DEV-010` | Mock sign-in only establishes which account is signed in. Roles, staff places, memberships and delegations come from the database, and every request passes the same token verification and authorization layer as in deployed environments. The mock has no way to add a role or skip a rule | Hard rules 1 and 4; section 5.4 |
 
 ## 8. Acceptance criteria
 
@@ -145,16 +155,18 @@ Then the calendar at the local web address lists the sample competitions from sa
 And the CI job that runs these steps on a clean runner finishes within 15 minutes
 ```
 
-### `AC-DEV-002` — Sign-in code arrives in the local inbox
+### `AC-DEV-002` — Mock sign-in respects authorization
 
-Verifies: `BR-DEV-003`, `BR-DEV-006`
+Verifies: `BR-DEV-003`, `BR-DEV-006`, `BR-DEV-010`
 
 ```gherkin
 Given the local stack is running
-When Iida requests a sign-in code with her sample email address
-Then the code appears in the local Mailpit inbox
-And entering it signs Iida in, and her request to list her entries passes the authorization layer
-And the local logs refer to Iida only by her account ID, never by her name or email address
+When a developer signs in with the shortcut for Jari Mäkelä
+And opens Iida Lehtinen's entry in Tampereen Talvijudo 2026 by its ID
+Then the answer is 404
+When the developer switches persona to Sanna Lehtinen
+Then the same entry opens
+And the local logs refer to both accounts only by their account IDs
 ```
 
 ### `AC-DEV-003` — Local tokens are rejected in deployed environments

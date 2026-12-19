@@ -18,8 +18,10 @@ Everything that says what to build lives in `specs/`; code is added in its own f
 | [specs/open-questions.md](specs/open-questions.md) | Unconfirmed domain rules. Build the *working assumption* until answered |
 | [specs/ux-brief.md](specs/ux-brief.md) | Personas, design principles, flows F1–F10 |
 | [specs/sample-data.md](specs/sample-data.md) | The only allowed source of test and seed data |
+| [specs/design-system.md](specs/design-system.md) | Tokens, components and styling rules. Read before building any screen |
+| [specs/delivery-plan.md](specs/delivery-plan.md) | Slices in build order, each defined by acceptance criteria IDs |
 
-Build only from specs with status **Approved**, or a Draft that the product owner has agreed to.
+Build only from specs with status **Approved**, or a Draft that the product owner has agreed to. A slice marked *agreed for build* in `delivery-plan.md` counts as that agreement, for its listed acceptance criteria only.
 
 ## Working agreement
 
@@ -29,12 +31,69 @@ Build only from specs with status **Approved**, or a Draft that the product owne
 - **No AI attribution in git.** Commit messages and pull request descriptions contain no `Co-Authored-By` lines for AI tools, no session links (e.g. `Claude-Session:`) and no "Generated with" footers.
 - **Languages:** requirements, specs, code and commit messages in English. The UI is Finnish (default) and English only — no Swedish. Federation-facing material is in Finnish.
 
+## Picking up work
+
+Scope lives in the repo, the work itself in GitHub, and "done" in the tests:
+
+| Question | Where the answer is |
+|---|---|
+| What is built, in what order, and what is left out? | `specs/delivery-plan.md`: slices defined by AC IDs |
+| Who is doing what, and what is next? | GitHub issues and the project board |
+| What is done? | Tests named after AC IDs, passing in CI; the per-slice progress report |
+
+1. **Take an issue from the current slice** that is open, unassigned and not blocked. Assign it to yourself (or add the `in progress` label) before starting, and work on a branch named after it, e.g. `12-calendar-list`.
+2. **One issue = one pull request = one thin vertical piece** (API, authorization, screen and tests for a few ACs), small enough for one session. Split it if it isn't.
+3. **Each issue names:**
+   - its slice;
+   - the AC IDs it makes pass;
+   - the files or areas it touches;
+   - what blocks it (`blocked by #n`);
+   - what is out of scope.
+4. **Stay inside the listed ACs.** Something missing or unclear gets a comment on the issue, or a new issue. Domain questions go to `open-questions.md` with a working assumption, which you then build.
+5. **Parallel work:** run in parallel only on issues that touch different files, each in its own branch or worktree. If two issues need the same file, the second is `blocked by` the first.
+6. **What you learn goes into the repo in the same PR:** a spec fix, an open question, or an ADR result (slice-0 verifications). Don't keep it in a side note or a progress file.
+7. **Done:** the issue's ACs pass in CI and the Definition of done below holds. The PR says `Closes #n`. Changes to scope or order go to `delivery-plan.md` through a PR that Markus reviews.
+
+Labels: `slice-0` … `slice-5`, `in progress`, `blocked`, `needs-decision` (waiting for Markus), and for bugs `bug`, `P0`–`P3`, `found-in-review`.
+
+## Review
+
+Every pull request is reviewed by an agent; no human review is required.
+
+- **The reviewer is a different agent from the author:** a separate session that did not write the change. It gets the diff, the linked issue and the specs it cites, not the author's reasoning.
+- **The reviewer's model is of the same grade as the author's, or higher.** It is never a smaller or cheaper model.
+- **The reviewer looks for P0 and P1 bugs** (table below), checking the change against the issue's ACs, the business rules they verify and the hard rules. It does not spend effort on style.
+- **P0 or P1 found:** the PR does not merge. The author fixes it, and the reviewer checks the fix.
+- **P2 or P3 found:** the PR may merge. Each P2 gets its own GitHub issue, labelled `bug`, its priority, `found-in-review` and the slice. A PR's P3 findings may share one issue. Each issue links the PR and names the file and the spec ID involved.
+
+| Priority | Meaning | Examples | Merge |
+|---|---|---|---|
+| **P0** | Breaks a hard rule, loses or corrupts data, opens a security hole, or stops a core flow | An endpoint without the authorization check; a name or email in a log; an age or guardian rule bypassed; a secret committed; a migration that drops data; sign-in or registration broken | Blocked |
+| **P1** | A listed AC or business rule is wrong, users see or store wrong data, a flow can't be completed with a keyboard or screen reader, or a screen breaks a UX brief §3 principle | Wrong capacity count; wrong contact details on an entry; a wrong deadline because of the time zone; a missing Finnish text on a required screen | Blocked |
+| **P2** | Wrong behaviour that has a workaround or appears only in an edge case not covered by an AC; a minor accessibility or performance problem; a screen that differs from the prototype without a reason given in the PR | A confusing error message; a slow but working list; a focus order that is awkward but usable | Allowed; issue |
+| **P3** | Cosmetic issues, code quality, naming, small refactors | Duplicated helper, unclear name, spacing | Allowed; issue |
+
+When unsure between two priorities, the reviewer picks the higher one. Product decisions still go to Markus: changes to `delivery-plan.md`, `permissions.yaml` grants and the answers in `open-questions.md`.
+
+## Building UI
+
+- **Before building a screen,** read:
+  - `specs/design-system.md`;
+  - the screen's flow in `specs/ux-brief.md`;
+  - the matching prototype screen in `specs/design/`, and its reference screenshot.
+- **Use only `packages/ui`:**
+  - its tokens and components;
+  - no colour literals, fonts, arbitrary sizes or raw `button`/`input` elements in feature code (CI lint enforces this).
+- **A missing token or component** is added to `packages/ui` and to design-system.md in the same PR, never built inline in a screen.
+- **The PR attaches screenshots** of changed screens at 390 px and 1440 px, in Finnish. If the screen differs from the prototype, the PR says why.
+- **When the prototype and a spec disagree,** follow the spec, and add the difference to `open-questions.md`.
+
 ## Licences and contributions
 
 Code is EUPL-1.2 ([LICENSE](LICENSE)); documents are CC BY 4.0 ([LICENSE-docs](LICENSE-docs)).
 
 - **Contributions are made under the project's licences** (inbound = outbound). No sign-off or contributor agreement is required.
-- **Check a dependency's licence before adding it.** Permissive licences (MIT, BSD, ISC, Apache-2.0) are fine, and so are weak-copyleft libraries used unmodified (MPL-2.0, LGPL). Anything else, including GPL and AGPL, is raised as a question before it is added.
+- **Check a dependency's licence before adding it.** Permissive licences (MIT, BSD, ISC, Apache-2.0) are fine, and so are weak-copyleft libraries used unmodified (MPL-2.0, LGPL). Fonts under the SIL Open Font License are fine. Anything else, including GPL and AGPL, is raised as a question before it is added.
 - **Never copy code from elsewhere** unless its licence allows it; record where it came from in the commit message.
 
 ## Hard rules
@@ -84,4 +143,4 @@ A change is done when:
 - every new endpoint has `x-permission` and is in `api/openapi.yaml`;
 - UI changes meet WCAG 2.2 AA (automated checks pass; keyboard and screen reader usable) and have Finnish and English texts;
 - the hard rules above hold;
-- CI is green and one human has reviewed it.
+- CI is green, and the review agent has found no open P0 or P1 bug (see "Review").

@@ -1,0 +1,194 @@
+# Delivery plan
+
+| | |
+|---|---|
+| **Status** | Draft |
+| **Requirements** | [§1](requirements/1-overview.md), [§7](requirements/7-non-functional.md) |
+| **Depends on** | Every feature spec it lists; developer-experience.md; ADR-0003, ADR-0004, ADR-0007, ADR-0008 |
+| **Last updated** | 19.12.2026 |
+
+This file says **what** is built and in which order: slices, the acceptance criteria that define each one, and what is left out. GitHub says **who and when**: issues, assignments and the project board. Tests say **what is done**. See AGENTS.md "Picking up work".
+
+## 1. How slices work
+
+- **A slice is one user flow working end to end:** database, API, authorization, screens in Finnish and English, deployed to a preview stack. It is never a single layer.
+- **A slice is defined by acceptance criteria IDs.** Its business rules are the ones those criteria verify. Nothing outside the list is built in that slice, even if the same spec describes it.
+- **An AC belongs to the first slice where its whole scenario can pass.** A slice may build part of a rule that a later AC completes, but an AC counts as done only when every line of it passes.
+- **Agreed for build:** Markus agrees a slice before work on it starts. That agreement stands in for the spec being Approved, but only for the listed ACs and the rules they verify (AGENTS.md "Read first"). Each slice's agreement is shown in section 3.
+- **Local phase first.** Slices 0a–5 are built and run **locally only**, with no AWS accounts (developer-experience.md). Sign-in is mocked with persona shortcuts, and roles come from the seed data. Slice 0b sets up the cloud once the AWS accounts are ready, and from then on every slice is also deployed.
+- **A slice is done when:**
+  - every listed AC has a passing test named after it, in CI. In the local phase CI runs the local stack in containers on the CI runner; after slice 0b it also runs against a preview stack;
+  - the slice has been shown: on the local stack in the local phase, on staging afterwards;
+  - the specs are updated with what was learned;
+  - the definition of done in AGENTS.md holds.
+- **After a slice:** the spec sections it covered are proposed for Approved status.
+- **Cross-cutting foundations** are built in the first slice that needs them and then reused. Examples are the authorization layer, the logging helper, the retry wrapper and error responses.
+
+## 2. Slice overview
+
+| Slice | Flow | Outcome | Agreed for build |
+|---|---|---|---|
+| 0a | Local walking skeleton | The local stack and CI run one real page from the database through the API and the authorization layer; the design system foundation exists | Not yet |
+| 1 | F1 Public calendar | Anyone can browse competitions and see a competition's overview | Not yet |
+| 2 | F3 Mock sign-in | A developer signs in as any persona from the seed, as in the prototype; an adult signs up; sessions and sign-out work; authorization is real | Not yet |
+| 3 | F8 Competition setup | A manager creates, sets up, publishes and completes a competition | Not yet |
+| 4 | F4 Registration | An adult registers themselves, and a guardian registers their children, with capacity, withdrawal and My registrations | Not yet |
+| 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets her own login, and guardian rights end at 18 | Not yet |
+| 0b | Cloud foundation, when the AWS accounts are ready | Pulumi stacks, CI deploys, preview and staging; the AWS verifications; real email-code sign-in with Cognito replaces the shortcuts in deployed environments | Not yet; can start alongside any local slice |
+
+Later, in an order decided when slice 5 ends:
+
+- the waiting list and changes after registration;
+- bulk and club registration (F5);
+- organizer tools and exports, including JudoShiai;
+- results interface (F2, needs ADR-0006);
+- Google, Apple and Microsoft sign-in;
+- clubs and memberships management;
+- referees (F7);
+- info pages;
+- administration (F10).
+
+## 3. Slices
+
+### Slice 0a — Local walking skeleton
+
+**Outcome:**
+- A fresh clone runs locally with one command, without an AWS account.
+- CI runs the checks and tests against the local stack in containers.
+- One public page lists competitions read from the database, through the API and the authorization layer, built with the design system's tokens and base components.
+
+**Agreed for build:** not yet.
+
+**Builds**
+- The monorepo layout, local stack and commands in developer-experience.md.
+- The CI checks from operations.md §6 that run without AWS: type check, lint, tests, spec check, secret scanning, SQL subset lint.
+- The shared foundations:
+  - the authorization layer generated from `permissions.yaml`, with `x-permission` enforced;
+  - the logging helper;
+  - the retry wrapper;
+  - error responses.
+- The design system foundation (design-system.md): tokens, base components, the page shell and the Finnish and English message catalogues.
+- One read operation (`listCompetitions`) and one page, enough to prove the path. Slice 1 finishes them.
+
+**Acceptance criteria:** `AC-DEV-001`, `AC-DEV-004`, `AC-PRV-005`, `AC-API-004`, `AC-UI-001`, `AC-UI-002`, `AC-UI-003`, `AC-UI-004`, `AC-UI-007`
+
+**Also before slice 1:** reference screenshots of the F1 prototype screens (design-system.md §6).
+
+**Local verifications:** the React Router v8 check of ADR-0007, without the CloudFront part: calendar and sign-in screens, JavaScript size, Lighthouse, i18n library and the local loop.
+
+**Not in this slice:** sign-in, any write operation, anything on AWS.
+
+### Slice 1 — F1 Public calendar
+
+**Outcome:** a visitor browses upcoming and past competitions, opens one and sees its overview, categories and registration state. Pages are server-rendered, cached by CloudFront and have link previews.
+
+**Agreed for build:** not yet.
+
+**Acceptance criteria:**
+- `AC-CMP-001`, `AC-CMP-002`, `AC-CMP-003`, `AC-CMP-004`
+- `AC-CLB-001`
+- `AC-API-005`
+- `AC-PRV-008`
+- `AC-UI-006`
+
+**Not in this slice:** following competitions, results, the public competitor list (slice 4), info pages.
+
+### Slice 2 — F3 Mock sign-in
+
+**Outcome:**
+- The sign-in screen offers the development personas as shortcuts, as in the design prototype, and the account menu can switch persona (developer-experience.md §5.4).
+- "Sign in with another email" lets an adult sign up, getting an Account and a Person. A child under 13 can't sign up alone.
+- Sessions, refresh and signing out on one device or everywhere work.
+- Every request is authorized from the seed's roles, staff places, memberships and delegations.
+
+**Agreed for build:** not yet.
+
+**Acceptance criteria:**
+- `AC-ID-003`, `AC-ID-011`, `AC-ID-014`, `AC-ID-015`, `AC-ID-016`
+- `AC-AUTH-010`, `AC-AUTH-011`, `AC-AUTH-015`
+- `AC-DEV-002`
+
+**Not in this slice:**
+- Email codes and Cognito (`AC-ID-001`, slice 0b).
+- Google, Apple and Microsoft sign-in (`AC-ID-002`), passkeys, identity claims, changing the sign-in email.
+
+### Slice 3 — F8 Competition setup
+
+**Outcome:** an Administrator creates a competition. Its manager sets it up with categories, weight classes and extra fields, publishes it, and completes it after the event, or the job does.
+
+**Agreed for build:** not yet.
+
+**Acceptance criteria:**
+- `AC-CMP-005`, `AC-CMP-006`, `AC-CMP-008`, `AC-CMP-009`, `AC-CMP-010`, `AC-CMP-013`, `AC-CMP-014`, `AC-CMP-015`, `AC-CMP-016`, `AC-CMP-017`
+- `AC-AUTH-006`, `AC-AUTH-007`
+- `AC-API-002`
+- `AC-PRV-006`
+- `AC-DEV-006`
+
+**Not in this slice:** copying the previous edition (`AC-CMP-007`), rules that need entries (`AC-CMP-011`, `AC-CMP-012`, slice 4), video streams (`AC-CMP-018`), referee setup.
+
+### Slice 4 — F4 Registration
+
+**Outcome:**
+- An adult registers themselves.
+- A guardian registers their children; delegations come from the seed, and slice 5 adds the flows that create them.
+- Proposals, eligibility warnings, contact details and extra fields work.
+- The last place is handled correctly, and confirmations are sent.
+- Registrants can withdraw and see My registrations, and the public competitor list shows the registered competitors.
+
+**Agreed for build:** not yet.
+
+**Acceptance criteria:**
+- `AC-REG-001`, `AC-REG-002`, `AC-REG-003`, `AC-REG-004`, `AC-REG-005`, `AC-REG-006`, `AC-REG-007`, `AC-REG-008`, `AC-REG-009`, `AC-REG-010`, `AC-REG-011`, `AC-REG-012`, `AC-REG-014`, `AC-REG-016`, `AC-REG-017`, `AC-REG-018`, `AC-REG-019`, `AC-REG-020`
+- `AC-CMP-011`, `AC-CMP-012`
+- `AC-AUTH-001`, `AC-AUTH-002`, `AC-AUTH-003`, `AC-AUTH-008`, `AC-AUTH-009`, `AC-AUTH-014`, `AC-AUTH-016`
+- `AC-API-001`, `AC-API-003`
+- `AC-DEV-005`
+
+**Not in this slice:** waiting-list promotion and moving into a full category (`AC-REG-013`, `AC-REG-015`), the organizer tools, bulk, kata and team entries, erasing contact details after 3 months.
+
+### Slice 5 — F4, F6 Family
+
+**Outcome:** a guardian adds a new or existing child, a teen approves or refuses her guardian, a guardian invites a child to her own login, and guardian rights end at 18 even before the job runs. "Who can act for me" lists everyone who can.
+
+**Agreed for build:** not yet.
+
+**Acceptance criteria:**
+- `AC-ID-007`, `AC-ID-008`, `AC-ID-009`, `AC-ID-010`, `AC-ID-012`
+- `AC-ID-017`, `AC-ID-018`, `AC-ID-019`, `AC-ID-021`, `AC-ID-022`, `AC-ID-025`, `AC-ID-027`, `AC-ID-030`
+
+**Not in this slice:** coaches and trusted helpers (`AC-ID-023`, `AC-ID-024`, `AC-ID-026`, `AC-ID-028`), club vouching and club blocks (`AC-ID-020`, `AC-ID-029`), identity claims (`AC-ID-004` to `AC-ID-006`).
+
+### Slice 0b — Cloud foundation
+
+Starts when the AWS accounts are ready, and can run alongside a local slice.
+
+**Outcome:** pull requests get a preview stack, merges deploy to staging, and sign-in in deployed environments uses email codes through Cognito. The slices built so far run on AWS.
+
+**Agreed for build:** not yet.
+
+**Builds**
+- Pulumi stacks for preview and staging (ADR-0008); the OIDC deploy roles; the CI deploy jobs; the infrastructure policy check.
+- Cognito with email one-time codes and SES (ADR-0004). The sign-in screens get the email and code steps from identity-accounts.md, and mock sign-in is refused there (BR-DEV-005).
+- CloudFront, WAF and rate limits in front of the web and API Lambdas.
+
+**Acceptance criteria:** `AC-DEV-003`, `AC-ID-001`, `AC-PRV-007`, `AC-OPS-008`
+
+**Verifications** (results go into the named ADR or spec; ADR-0007 and ADR-0008 call them slice 0):
+
+| Item | Where it is recorded |
+|---|---|
+| Aurora DSQL spike, all six points | ADR-0003 |
+| Pulumi S3 state locking; preview stack time; DSQL, Cognito and Lambda Web Adapter through Pulumi; policy pack | ADR-0008 |
+| React Router v8 behind CloudFront: cold start, cache headers, same-origin `/api` | ADR-0007 |
+| Cognito email-code sign-in: API in eu-north-1 on Essentials, SES sender, code lifetime and resend limits, request quotas, Finnish and English texts | architecture.md §9, identity-accounts.md |
+
+Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL subset. Both the DSQL plan and its Aurora PostgreSQL fallback accept that code, so the DSQL spike can come later without rework.
+
+## 4. Progress
+
+Progress is measured, not ticked. Once the code exists, CI reports, for each slice, which listed ACs have a passing test. The report is posted on every merge to main, and it is the record of what is done. This file changes only when scope or order changes.
+
+## 5. Open questions
+
+None. Questions found while building go to open-questions.md with a working assumption, and the slice keeps going on that assumption.

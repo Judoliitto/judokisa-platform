@@ -1,0 +1,265 @@
+# Design system
+
+| | |
+|---|---|
+| **Status** | Draft |
+| **Area code** | `UI` |
+| **Requirements** | [§7](requirements/7-non-functional.md) Accessibility, Performance, Maintainability; [§4.15](requirements/4.15-language-support.md) |
+| **UX flows** | F1–F10 |
+| **Depends on** | ux-brief.md §3, §3a, §6; the prototype in design/; ADR-0007 (React Router v8); developer-experience.md |
+| **Last updated** | 19.12.2026 |
+
+## 1. Goal
+
+Every screen looks and behaves the same, follows the UX brief and the prototype, and meets WCAG 2.2 AA, whoever or whichever agent builds it. Colours, fonts, sizes, spacing and interactive behaviour are defined **once**, in `packages/ui`, and CI stops them from being redefined anywhere else.
+
+## 2. Scope
+
+**In scope**
+- Design tokens, typefaces, type scale, shape, motion, spacing and layout.
+- The component inventory, and where each component comes from.
+- The rules that keep styling in one place, and how CI checks them.
+- How screens are matched against the UX brief and the prototype.
+
+**Out of scope**
+- Screen content and states: each feature spec's "UI states" section.
+- Info page block content rules: features/info-pages.md (Planned).
+
+## 3. Where things live
+
+| What | Where | Role |
+|---|---|---|
+| Rules and inventory | This file | What exists, and the rules for using it |
+| Tokens | `packages/ui/src/tokens.css`, the only file that defines a colour, font, size, radius, shadow or spacing value | Implementation, single source of truth |
+| Components | `packages/ui`: base components built on React Aria Components (Apache-2.0), styled with Tailwind v4 (MIT) using only our tokens | Implementation |
+| Fonts | Barlow and Barlow Condensed (SIL Open Font License), self-hosted from our own origin through `packages/ui` | Implementation |
+| Visual reference | The prototype in `design/`, and reference screenshots captured from it in `design/reference/` | What screens should look like |
+| Text | The Finnish and English message catalogues | No text is written inside components or screens |
+
+**Tailwind's default theme is cleared.** `tokens.css` sets Tailwind v4's `@theme` with the defaults reset, so only our tokens exist as classes; `bg-red-500` or `p-[13px]` doesn't compile or fails lint.
+
+## 4. Tokens
+
+Starting values come from the prototype's "Design tokens" sheet. Ratios are against white unless stated, and are checked by AC-UI-003.
+
+### 4.1 Colour
+
+| Token | Value | Use |
+|---|---|---|
+| `navy-600` | `#16447E` | Primary brand: header, title band, primary buttons, headings, links (9.6:1) |
+| `navy-800` | `#0E2D55` | Live panel, footer, tatami labels, link hover, text on tints |
+| `sky-500` | `#17ACE4` | Accent: followed star, accent bars, "Now" tag, call to action on navy (with `navy-800` text). **Never text on white** |
+| `sky-300` | `#7FD3F2` | Labels and outlines on navy |
+| `sky-200` | `#BFE9F9` | Date-block months on navy |
+| `sky-50` | `#E3F5FC` | Followed row background |
+| `on-navy-muted` | `#C9D6E6` | Secondary text on navy |
+| `ink` | `#14202E` | Body text |
+| `muted` | `#4A5868` | Secondary text: club, date, meta |
+| `disabled` | `#8794A3` | Disabled controls, unfollowed star. **Never informative text** |
+| `border` | `#C5CFDA` | Input and control borders |
+| `line` | `#DDE3EA` | Dividers, table lines |
+| `surface` | `#F3F6F9` | Panels, page sections |
+| `bg` | `#FFFFFF` | Page background |
+| `judogi-blue` | `#2453B8` | Blue judogi marker in match rows |
+| `video-offline` | `#1B2836` | Offline video placeholder |
+
+**Status sets.** Each has a foreground, background and accent. Warning and error are kept clearly apart from the blues, and red is never a brand colour.
+
+| Set | Meaning | Foreground | Background | Accent |
+|---|---|---|---|---|
+| `success` | Open, live, success | `#17643F` | `#E6F4EC` | dot `#22B15E`, tag `#1F7A4D` |
+| `warning` | Full, waiting list, warning | `#8A4B00` | `#FFF1D6` | bar `#E09200`, notice text `#6B3A00` |
+| `error` | Cancelled, error | `#B3261E` | `#FDE8E8` | banner `#B3261E` with white text |
+| `neutral` | Closed, completed, not open | `#44515F` | `#EEF1F5` | — |
+
+**Medals:** gold `#F2C230`, silver `#D5DBE2`, bronze `#E2B48A`. These are always shown with the place number, never colour alone.
+
+### 4.2 Typefaces and scale
+
+| Typeface | Use | Weights |
+|---|---|---|
+| Barlow Condensed | Headings, tabs, names in match lists, numbers; italic for titles | 600, 700, 800 |
+| Barlow | Body, labels, tables, buttons; tabular numbers for times | 400, 500, 600, 700 |
+
+| Token | Example | Phone (px) | Web (px) |
+|---|---|---|---|
+| `display` | Judokilpailut | 42 | 72 |
+| `title` | Competition name | 30 | 54, capitals |
+| `section` | Tulevat kilpailut | 26 | 26–34 |
+| `card-title` | List item name | 21 | 27 |
+| `tab` | Otteluvuorot | 17 | 19 |
+| `athlete` | Eetu Lehtinen | 19 | 20 |
+| `body` | Body text, line height 1.45–1.55 | 15–16 | 16–17 |
+| `meta` | Club, date (muted) | 13–14 | 14–15 |
+| `label` | SC · Länsi-Suomi | 12 | 12–13 |
+
+Sizes are defined in `rem`, so text scales with the user's setting and stays usable at 200 %.
+
+### 4.3 Shape, motion, spacing and layout
+
+| Token group | Values |
+|---|---|
+| Skew | Buttons and segmented controls −8°; date blocks and tatami tabs −10°; hero bands and accent bars −12°. Content inside is counter-skewed so text stays upright |
+| Radius | 2–4 px buttons, panels, search; 10–14 px inputs and cards on phone; 999 px chips and switches; 50 % avatars and medals |
+| Borders | 1 px line; 1.5 px outline buttons; 2 px search, registration card, section rules; 3–4 px active tab underline |
+| Elevation | Search `0 8–10px 20–28px rgba(14,45,85,.18)`; menus `0 12px 32px rgba(14,45,85,.18)`; toasts `0 12px 32px rgba(0,0,0,.3)` |
+| Live indicator | 8 px `success` dot, pulse 1.6 s ease-in-out (opacity 1 → .35, scale 1 → .8); still when the user prefers reduced motion |
+| Spacing scale | 4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 48 |
+| Touch targets | At least 44 × 44 px; rows and tabs 48–56 px |
+| Phone layout | 16 px side padding; 56 px header; 48 px sticky tab bar |
+| Web layout | Max width 1240 px; 40 px gutters; 72 px header; 56 px sticky tab bar; main column plus a 300–420 px side column with a 48 px gap |
+
+Where the prototype gives a range, slice 0a fixes one value per token and records it here.
+
+## 5. Components
+
+Base components wrap React Aria Components, which provide keyboard, focus and screen-reader behaviour. Domain components are built from base components only. Each component is built in the first slice that needs it.
+
+| Component | Kind | UX brief §6 | First slice |
+|---|---|---|---|
+| Page shell: header, account menu, language switch, footer, skip link | Base | — | 0a |
+| Button, Link, IconButton | Base | — | 0a |
+| Tabs (sticky) | Base | — | 1 |
+| Status badge | Base | Status badges | 1 |
+| Notice (info, warning, error) | Base | Warning and flag patterns | 1 |
+| Empty state, loading skeleton | Base | Empty states | 1 |
+| Competition card, date block | Domain | — | 1 |
+| Deadline and countdown indicator | Domain | Deadline indicators | 1 |
+| Text field, code field, date field, select, checkbox, radio group, switch | Base | — | 2 |
+| Dialog, menu, toast | Base | — | 2 |
+| Avatar (picture or initials, several sizes) | Base | Profile picture / initials avatar | 2 |
+| Persona shortcuts (development only) | Domain | — | 2 |
+| Table (sortable, responsive) | Base | — | 3 |
+| Read-only field indicator | Base | Read-only field indicator | 3 |
+| "Acting for" indicator | Domain | Acting for indicator | 4 |
+| Person picker | Domain | Person picker | 4 |
+| Category chooser (proposed, eligible, ineligible) | Domain | Category chooser | 4 |
+| Follow button and followed highlight | Domain | Follow button | Later |
+| Live indicator, match row, score badge, medal | Domain | Match row, record statistics | Later |
+| Info page blocks | Domain | Info page blocks | Later |
+
+**Icons:** Lucide (ISC), imported through `packages/ui` only.
+
+### 5.1 Component catalogue
+
+A local-only page, `/_dev/ui`, shows every component in every state, in Finnish and English, on phone and web widths. Agents and reviewers check it before building something new. It is refused in staging and production, like the other development features (BR-DEV-005).
+
+## 6. Following the UX brief and the prototype
+
+1. **Every UI issue names its flow** (F1–F10) and the prototype screen it builds. The seed uses the same sample data as the prototype, so the two can be compared directly.
+2. **Reference screenshots:** a script captures prototype screens at 390 px and 1440 px widths into `design/reference/`. The screens of each slice are captured before that slice starts.
+3. **A PR that changes a screen** attaches screenshots of our version at the same widths, from the local stack.
+4. **The review agent compares them** (AGENTS.md "Review"):
+   - breaking a UX brief §3 principle is **P1**: for example no "acting for" indicator, blocking where the brief says warn, a keyboard dead end or a touch target under 24 px;
+   - looking different from the prototype without a reason given in the PR is **P2**.
+5. **When the prototype and the specs disagree, the specs win.** The difference goes to open-questions.md, not silently into the code.
+6. **The prototype's development shortcuts become real development features:** sign-in shortcuts (developer-experience.md §5.4) and the "simulate 18th birthday" button (the settable clock, §5.5). Its other prototype-only behaviour, such as code 123456 always working, is not copied.
+
+## 7. Business rules
+
+| ID | Rule | Source |
+|---|---|---|
+| `BR-UI-001` | Colour, font, font size, radius, shadow and spacing values are defined only in `packages/ui/src/tokens.css`. Tailwind's default theme is reset, so only these tokens exist | Section 3 |
+| `BR-UI-002` | Code outside `packages/ui` contains no colour literals (hex, `rgb()`, `hsl()`), no `font-family`, no Tailwind arbitrary values and no inline `style` that sets colour, size, spacing or font. CI lint fails on any | Section 3 |
+| `BR-UI-003` | Code outside `packages/ui` uses its components for interactive elements; it doesn't use raw `button`, `input`, `select`, `textarea` or `dialog` elements | §7 Accessibility |
+| `BR-UI-004` | A screen that needs something the design system lacks adds the token or component to `packages/ui`, and to section 4 or 5 of this file, in the same PR | Section 1 |
+| `BR-UI-005` | Every text and background token pair that the components use meets WCAG 2.2 AA: 4.5:1 for normal text, 3:1 for large text and for control outlines and focus indicators. `sky-500` and `disabled` are never used for informative text on white | §7 Accessibility; ux-brief §3 |
+| `BR-UI-006` | Fonts, icons and styles are served from Judokisa's own origin. Pages make no request to a third-party font or style service | §7 Privacy by Design |
+| `BR-UI-007` | Motion stops or is replaced when the user prefers reduced motion. Skewed shapes keep text upright, and the clickable area is at least 44 × 44 px | §7 Accessibility; ux-brief §3 |
+| `BR-UI-008` | User-visible text comes only from the Finnish and English message catalogues. Layouts allow Finnish labels 40 % longer than English without clipping, at 320 px width and at 200 % text size | §4.15; ux-brief §3 |
+| `BR-UI-009` | Status is never shown by colour alone: badges carry text, medals carry the place number, and the followed highlight carries a star | §7 Accessibility |
+| `BR-UI-010` | The component catalogue `/_dev/ui` exists only locally and in preview stacks | Section 5.1; BR-DEV-005 |
+
+## 8. Acceptance criteria
+
+### `AC-UI-001` — Colour literal outside the design system fails CI
+
+Verifies: `BR-UI-001`, `BR-UI-002`
+
+```gherkin
+Given a competition page component outside packages/ui
+When it uses the class "text-[#16447E]" or an inline style with color "#16447E"
+Then lint fails and names the file and the rule
+When it uses the class "text-navy-600"
+Then lint passes
+```
+
+### `AC-UI-002` — Raw interactive elements are refused
+
+Verifies: `BR-UI-003`
+
+```gherkin
+Given a screen outside packages/ui renders a plain "button" element
+When lint runs
+Then it fails and points to the Button component
+```
+
+### `AC-UI-003` — Token contrast
+
+Verifies: `BR-UI-005`
+
+```gherkin
+Given the token pairs used by the components in packages/ui
+When the contrast test runs
+Then every text pair is at least 4.5:1, or 3:1 for large text
+And every control outline and focus indicator is at least 3:1 against its background
+```
+
+### `AC-UI-004` — No third-party requests
+
+Verifies: `BR-UI-006`
+
+```gherkin
+When a visitor opens the calendar and Tampereen Talvijudo 2026 on the local stack
+Then every request the page makes goes to Judokisa's own origin
+```
+
+### `AC-UI-005` — Reduced motion
+
+Verifies: `BR-UI-007`
+
+```gherkin
+Given the browser reports that the user prefers reduced motion
+When the component catalogue shows the live indicator
+Then the dot does not pulse
+```
+
+### `AC-UI-006` — Finnish labels fit
+
+Verifies: `BR-UI-008`, `BR-UI-009`
+
+```gherkin
+Given the language is Finnish and the width is 320 px with text at 200 %
+When a visitor opens Pohjoisen Judokisat 2027
+Then no text is clipped or overlaps
+And the "full" state shows its text, not only the warning colour
+```
+
+### `AC-UI-007` — Catalogue only in development
+
+Verifies: `BR-UI-010`
+
+```gherkin
+Given the web server configured for staging
+When it starts with the component catalogue enabled
+Then start-up fails with an error naming the setting
+```
+
+## 9. Notifications
+
+None. Email templates use the same tokens, through features/notifications.md (Planned).
+
+## 10. Audit, privacy and logging
+
+Self-hosted fonts and icons mean that loading a page sends no visitor data to a third party (BR-UI-006).
+
+## 11. Edge cases
+
+- **Long Finnish words** ("Ilmoittautumisaika"): use hyphenation (`hyphens: auto` with `lang="fi"`) and wrapping, never truncation, for headings and labels.
+- **Windows high-contrast mode:** use system colours for focus and borders (`forced-colors`).
+- **Missing translation:** shows the English text and fails the translations check in CI; never shows a message key.
+- **Prototype ranges** (section 4): one value per token is fixed in slice 0a.
+
+## 12. Open questions
+
+None.

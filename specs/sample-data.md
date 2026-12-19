@@ -18,8 +18,31 @@
 | Jari, referee | **Jari Mäkelä** | 9.9.1972 | Turun Judoseura | Referee license **B**, area **Southwest**, 7 competitions this season |
 | Leena, manager | **Leena Virtanen** | 27.1.1981 | Espoon JK | Competition Manager (primary contact) of *Espoon Kevätjudo 2027* |
 | Coordinator | **Petri Honkanen** | 12.4.1968 | Helsingin Judosport | Coordinator (federation role) |
+| Administrator | **Kaisa Nieminen** | 8.8.1976 | — | Administrator (federation role); added for development sign-in |
+| Commission member | **Antti Salo** | 30.1.1970 | Oulun JK | Competition Commission member; creates KV competitions; added for development sign-in |
+| Competition Responsible | **Heidi Laine** | 5.5.1988 | Espoon JK | Competition Responsible of *Espoon Kevätjudo 2027*; added for development sign-in |
+| Maintainer | **Ville Mattila** | 19.10.1990 | — | Maintainer only: no access to personal data; added for development sign-in |
 
 Email addresses, where a flow needs one, are `firstname.lastname@example.com` without Finnish letters (e.g. `jari.makela@example.com`). `example.com` is reserved and never delivers mail.
+
+### 1.1 Development sign-in personas
+
+While sign-in is mocked (developer-experience.md §5.4), the sign-in screen offers these people as shortcuts, as in the design prototype. Choosing one only says *who* signs in. Their roles, staff places, club memberships and delegations come from this seed data, and the authorization layer checks them on every request.
+
+| Shortcut | What they can do (from the seed) |
+|---|---|
+| Sanna Lehtinen | Guardian of Eetu (no login) and Iida (own login) |
+| Iida Lehtinen | 14-year-old with her own login; guardian Sanna |
+| Aino Koskinen | 15-year-old with her own login; Tiina Koskinen's guardian request is pending |
+| Mikko Rantanen | Club Representative of Tampereen Judo |
+| Jari Mäkelä | Referee, licence B |
+| Leena Virtanen | Competition Manager of Espoon Kevätjudo 2027 |
+| Heidi Laine | Competition Responsible of Espoon Kevätjudo 2027 |
+| Petri Honkanen | Coordinator |
+| Antti Salo | Competition Commission member |
+| Kaisa Nieminen | Administrator |
+| Ville Mattila | Maintainer |
+| Sami Vuorinen | Referee migrated without a date of birth |
 
 ---
 

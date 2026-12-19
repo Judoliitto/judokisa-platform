@@ -37,6 +37,8 @@ Status: **Planned** (not started) · **Draft** (being written) · **Review** (re
 | [domain-model.md](domain-model.md) | §3 entities, types, constraints; state machines for competition, registration, delegation, referee invitation, page | Draft |
 | [authorization.md](authorization.md) | §2, §5 Age Rules, §5 Delegation Rules, §4.19 permission levels; how `permissions.yaml` is enforced | Draft |
 | [privacy-and-data.md](privacy-and-data.md) | §2.8 audit log, §4.14 Privacy & GDPR, retention jobs, logging rules, §7 Privacy by Design | Draft |
+| [design-system.md](design-system.md) | Tokens, typefaces, components and the rules that keep styling in `packages/ui`; matching screens to the UX brief and prototype — §7 Accessibility, §4.15 | Draft |
+| [delivery-plan.md](delivery-plan.md) | Slices in build order, each defined by acceptance criteria; what is agreed for build | Draft |
 | [developer-experience.md](developer-experience.md) | §7 Maintainability: local-first stack, commands, debugging, local sign-in and clock, where each test runs | Draft |
 | [operations.md](operations.md) | §7 availability, backups, monitoring, CI harness | Draft |
 | [api/conventions.md](api/conventions.md) | Errors, pagination, rate limits, i18n, versioning | Draft |
@@ -116,7 +118,7 @@ Area codes:
 | `PRV` | Privacy, audit, retention | `MIG` | Migration |
 | `NTF` | Notifications | `OPS` | Operations |
 | `JSM` | JudoShiai mock (development tool) | `CLB` | Clubs, memberships, Club Representatives |
-| `DEV` | Developer experience, local stack | | |
+| `DEV` | Developer experience, local stack | `UI` | Design system |
 
 ### How the pieces connect
 

@@ -40,7 +40,7 @@ Judokisa is the Finnish Judo Federation's (Judoliitto) web service for judo comp
 
 ### 3a. Visual direction
 
-A loose direction — the full palette, typography scale and components are to be developed in Claude Design.
+A loose direction. The full palette, typography scale and components were developed in the prototype and are specified in [design-system.md](design-system.md), which is the source of truth for implementation.
 
 - **Logo:** Suomen Judoliitto logo, `images/judoliitto-logo-rgb.svg` (bold, italic, condensed letterforms with a dynamic swoosh mark)
 - **Main colors (from the logo):**
@@ -224,6 +224,6 @@ Legacy SFTP upload, press results, Samurai Cup, StarttiCup eligibility, SuomiSpo
 
 ## 8. Open items affecting design
 
-- Full palette and typography to be developed in Claude Design from §3a
+- Full palette and typography: done in the prototype; specified in [design-system.md](design-system.md)
 - Kata pair and team registration rules use working assumptions (open questions Q24–Q28)
 - Sample data for prototypes: [sample-data.md](sample-data.md) (real clubs, made-up people)
