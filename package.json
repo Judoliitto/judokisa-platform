@@ -17,7 +17,10 @@
     "secrets": "secretlint --secretlintignore .secretlintignore \"**/*\"",
     "licence-check": "node tools/check-licences.mjs",
     "screenshots:prototype": "node tools/prototype-screenshots/capture.mjs",
-    "translations": "node tools/check-translations.mjs"
+    "translations": "node tools/check-translations.mjs",
+    "bootstrap": "node tools/dev/bootstrap.mjs",
+    "dev": "node tools/dev/dev.mjs",
+    "stack:down": "node tools/dev/down.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -1,0 +1,54 @@
+{
+  // Debugger configurations for the local stack (specs/developer-experience.md §5.2).
+  // Start the stack with `pnpm dev`, then attach. Each process listens for the debugger on
+  // the port that `pnpm dev` prints (JUDOKISA_INSPECT_PORT, passed to node --inspect).
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Attach: API",
+      "type": "node",
+      "request": "attach",
+      "address": "127.0.0.1",
+      "port": 9229,
+      "restart": true,
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "Attach: web server",
+      "type": "node",
+      "request": "attach",
+      "address": "127.0.0.1",
+      "port": 9230,
+      "restart": true,
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "Attach: job runner",
+      "type": "node",
+      "request": "attach",
+      "address": "127.0.0.1",
+      "port": 9231,
+      "restart": true,
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      // Runs `pnpm test <the open file>` and attaches to every Node.js process it starts,
+      // whatever the test runner. Needs the `test` script (added with the first tests).
+      "name": "Debug: current test file",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["test", "${relativeFile}"],
+      "cwd": "${workspaceFolder}",
+      "autoAttachChildProcesses": true,
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**", "**/node_modules/**"]
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Attach: API + web server",
+      "configurations": ["Attach: API", "Attach: web server"]
+    }
+  ]
+}

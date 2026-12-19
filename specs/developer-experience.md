@@ -42,7 +42,7 @@ Planned, to be confirmed in slice 0 (ADR-0007, ADR-0008).
 |---|---|---|---|---|
 | API | API Gateway + Lambda (Lambda Web Adapter) | `node` process, plain HTTP server | Same code | API Gateway limits, Lambda cold start |
 | Web (server rendering) | CloudFront + Lambda, assets on S3 | Framework dev server with hot reload; proxies `/api` so it stays on the same origin | Same code | CloudFront caching and routing |
-| Database | Aurora DSQL | PostgreSQL in a container, version matching DSQL's PostgreSQL compatibility | Close: only the ADR-0003 SQL subset is used, and the subset lint runs locally. Transactions run at `REPEATABLE READ`, so concurrent writes fail with serialization errors like DSQL's optimistic conflicts | DSQL's exact conflict behaviour, IAM-token connections, limits |
+| Database | Aurora DSQL | PostgreSQL 16 in a container (`compose.yaml`), the major version DSQL is compatible with | Close: only the ADR-0003 SQL subset is used, and the subset lint runs locally. Transactions run at `REPEATABLE READ`, so concurrent writes fail with serialization errors like DSQL's optimistic conflicts | DSQL's exact conflict behaviour, IAM-token connections, limits |
 | Sign-in | Cognito | Mock sign-in (section 5.4): a local token issuer (our own small service) that signs tokens with a local key and publishes its keys at a local JWKS address | Same token verification, sessions and authorization code. Token claims have the same shape as Cognito's | Email codes, Cognito's flows, limits and Lambda triggers |
 | Email | SES | Mailpit (MIT): SMTP server with an inbox in the browser | Same message content | SES delivery, bounces, DKIM |
 | Files | S3 | Folder on disk behind the storage interface; the API serves upload and download addresses locally | Good | Pre-signed addresses, bucket policies |
@@ -63,10 +63,13 @@ Planned, to be confirmed in slice 0 (ADR-0007, ADR-0008).
 
 Planned names. They are added to AGENTS.md "Commands" when they exist.
 
+The setup command is `pnpm bootstrap`, not `pnpm setup`: `setup` is a built-in pnpm command (it edits the shell profile to install pnpm), so pnpm never runs a script with that name.
+
 | Command | What it does |
 |---|---|
-| `pnpm setup` | Checks the Node.js and container runtime versions, installs dependencies, generates `.env.local` and local keys, and starts the containers. It then migrates and seeds the database |
-| `pnpm dev` | Starts the API, web, token issuer and job runner with hot reload; prints the local addresses |
+| `pnpm bootstrap` | Checks the Node.js, pnpm and container runtime versions, installs dependencies, generates `.env.local` and local keys, and starts the containers. It then migrates and seeds the database. Safe to run again: it keeps `.env.local` and the data |
+| `pnpm dev` | Starts the API, web, token issuer and job runner with hot reload; prints the local addresses. It starts every workspace package that has a `dev` script, and the containers if they are stopped |
+| `pnpm stack:down` | Stops the containers; the data stays. `pnpm stack:down --volumes` deletes it too |
 | `pnpm db:reset` | Drops, migrates and re-seeds the local database from sample-data.md |
 | `pnpm job <name>` | Runs a scheduled job now (e.g. auto-complete competitions, delete contact details) |
 | `pnpm test` | Unit, integration and generated authorization tests against local PostgreSQL |
@@ -77,7 +80,8 @@ Planned names. They are added to AGENTS.md "Commands" when they exist.
 
 ### 5.2 Debugging
 
-- Committed editor launch configurations attach the debugger to the API, the web server (server-side code), the job runner and a single test.
+- Committed editor launch configurations (`.vscode/launch.json`) attach the debugger to the API, the web server (server-side code), the job runner and a single test.
+- `pnpm dev` gives each process a debugger port in `JUDOKISA_INSPECT_PORT`: API 9229, web server 9230, job runner 9231, token issuer 9232. A package's `dev` script passes it on as `node --inspect=127.0.0.1:$JUDOKISA_INSPECT_PORT`.
 - Browser code is debugged in the browser's developer tools with source maps.
 - Logs locally follow the same rules as in production: identifiers only, no personal data (hard rule 2, privacy-and-data.md §8).
 
@@ -161,7 +165,7 @@ Changing the table above is a change to this spec and goes through a pull reques
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-DEV-001` | A fresh clone on macOS, Linux or Windows (WSL) needs only Node.js, pnpm (its version pinned by the `packageManager` field) and a container runtime. `pnpm setup` followed by `pnpm dev` starts the full local stack, with seeded data, in no more than 15 minutes on a typical laptop and home connection | §7 Maintainability |
+| `BR-DEV-001` | A fresh clone on macOS, Linux or Windows (WSL) needs only Node.js, pnpm (its version pinned by the `packageManager` field) and a container runtime. `pnpm bootstrap` followed by `pnpm dev` starts the full local stack, with seeded data, in no more than 15 minutes on a typical laptop and home connection | §7 Maintainability |
 | `BR-DEV-002` | Everyday development and every local test run need no AWS account, AWS credentials or real secret | §7 Maintainability; hard rule 5 |
 | `BR-DEV-003` | Domain code reaches the database, identity service, email, files, jobs and push only through interfaces with an AWS adapter and a local adapter. The local adapters still pass through token verification, the authorization layer, the retry wrapper and the SQL subset | Section 3; hard rule 1 |
 | `BR-DEV-004` | Deployed environments trust tokens only from the identity service issuers configured in the infrastructure code. Tokens from the local token issuer are rejected | Hard rule 1; ADR-0004 |
@@ -182,7 +186,7 @@ Verifies: `BR-DEV-001`, `BR-DEV-002`, `BR-DEV-007`
 
 ```gherkin
 Given a machine with only Node.js, pnpm and a container runtime, and no AWS credentials
-When a developer runs "pnpm setup" and then "pnpm dev"
+When a developer runs "pnpm bootstrap" and then "pnpm dev"
 Then the calendar at the local web address lists the sample competitions from sample-data.md
 And the CI job that runs these steps on a clean runner finishes within 15 minutes
 ```
@@ -281,7 +285,8 @@ None. Local email goes to Mailpit; nothing leaves the laptop.
 ## 11. Edge cases
 
 - **Apple silicon and Windows:** images used locally must exist for arm64 and amd64. Windows is supported through WSL 2.
-- **Ports already taken:** `pnpm setup` reports which port and how to change it.
+- **Ports already taken:** `pnpm bootstrap` and `pnpm dev` report which port and how to change it in `.env.local`.
+- **Several checkouts or worktrees:** they share one set of containers (the Compose project name is fixed), so ports don't clash. The local database password is therefore a fixed local-only value, not a generated one; the containers listen on 127.0.0.1 only.
 - **Schema drift between branches:** `pnpm db:reset` is the documented fix. Before production, migrations may be rewritten (AGENTS.md Compatibility).
 - **Time zones:** the local clock and seed use Europe/Helsinki for deadlines, as in production, whatever the laptop's time zone.
 
