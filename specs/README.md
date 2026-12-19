@@ -29,6 +29,8 @@ Status: **Planned** (not started) · **Draft** (being written) · **Review** (re
 | [operations.md](operations.md) | §7 availability, backups, monitoring, CI harness | Draft |
 | [api/conventions.md](api/conventions.md) | Errors, pagination, rate limits, i18n, versioning | Draft |
 | [api/openapi.yaml](api/openapi.yaml) | The API contract. Skeleton: shared components only; each feature spec adds its operations | Draft |
+| [research/judoshiai-integration.md](research/judoshiai-integration.md) | JudoShiai's interfaces and data formats as verified from its docs and source; input for ADR-0006 and the results interface (§4.7, §6) | Draft |
+| [tools/judoshiai-mock.md](tools/judoshiai-mock.md) | Development tool that simulates JudoShiai at a venue for testing the results interface (§4.7) | Draft |
 
 ### Features (in writing order)
 

@@ -92,7 +92,7 @@ flowchart TB
 | **Authorization layer** | Decides every request from: caller identity (account, app, competition credential), roles, delegations, age rules, app permission level | One implementation, called before any domain logic; generated tests from `permissions.yaml`; details in `authorization.md` |
 | **Domain modules** | Business logic per area, matching the feature specs | Modules inside one deployable backend (a modular monolith), not separate services; each module owns its tables |
 | **Identity service** | Sign-in (email code / magic link, passkeys, Google, Apple, Microsoft), tokens, stable account identifier | Managed service preferred; Judokisa keeps all *authorization* in its own backend; standard OpenID Connect so "Sign in with Judokisa" (§4.19) can be added; chosen in ADR-0004 |
-| **Results ingest** | Receives live data from JudoShiai: draws, match order per tatami, results, standings | Competition-scoped credentials; idempotent; every upload stored raw and versioned so match history can be regenerated (§4.7, §7); protocol in ADR-0006 (Q36) |
+| **Results ingest** | Receives live data from JudoShiai: draws, match order per tatami, results, standings | Competition-scoped credentials; idempotent; every upload stored raw and versioned so match history can be regenerated (§4.7, §7); HTTPS only — sent by a venue uploader or an HTTPS upload in JudoShiai (Q36 answered, Q61); details in ADR-0006 |
 | **Live updates** | Pushes or serves changing data (results, match list) to open pages | Pages update without reload (§4.7); simplest option first: short-interval polling of CDN-cached JSON, upgraded to push only if needed; decided with ADR-0006 |
 | **Jobs and scheduler** | Reminders, notifications, retention deletes (contact details 3 months after a competition), guardian expiry at 18, waiting list promotion, image processing | Idempotent and retry-safe; failures alert (§7 Monitoring); time-based rules evaluated in Europe/Helsinki; where possible, rules are evaluated at request time (e.g. "is registration open?") rather than by a job flipping a flag |
 | **Notifications** | Email, web push, calendar files (.ics), from the catalog in `features/notifications.md` | SPF, DKIM, DMARC; bounces handled; for minors, sent to guardians (§3 Person) |
@@ -173,7 +173,7 @@ OWASP ASVS level 2 (§7). Architecture-level controls:
 | [ADR-0003](adr/0003-database.md) | Database: Aurora DSQL after a spike; fallback Aurora Serverless v2 | Accepted |
 | [ADR-0004](adr/0004-identity-service.md) | Identity service: Cognito Essentials behind our own screens | Accepted |
 | [ADR-0005](adr/0005-api-style.md) | API style: REST-style HTTP + JSON, OpenAPI 3.1, `/api/v1` | Accepted |
-| ADR-0006 | Results interface transport and live updates | Planned (blocked on Q36) |
+| ADR-0006 | Results interface transport and live updates | Planned (Q36 answered: HTTPS only; uploader vs. JudoShiai upload open, Q61) |
 | ADR-0007 | Language and frontend framework | Planned |
 | ADR-0008 | Infrastructure-as-code tool and CI/CD | Planned |
 | ADR-0009 | Usage analytics tool (level 1–2) | Planned, before beta |
@@ -182,4 +182,4 @@ OWASP ASVS level 2 (§7). Architecture-level controls:
 
 - Who operates the system and receives alerts (Q18) — affects monitoring setup, not structure.
 - Whether a second sign-in factor is required for federation roles (Q40) — affects ADR-0004.
-- JudoShiai's upload capabilities (Q36) — decides ADR-0006.
+- Whether JudoShiai data is sent by a venue uploader or by an HTTPS upload in JudoShiai (Q61) — affects ADR-0006, not the API.

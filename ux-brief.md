@@ -136,7 +136,7 @@ Each flow lists the goal, the steps, the screens involved and the states the des
 ### F9. View a competitor record — *Aino, Sanna, Mikko, Spectator*
 **Goal:** See an athlete's judo career: competitions, podiums, wins and losses, and how they fared against specific opponents.
 1. **Public:** from a competitor list, results or competitor search → **public competitor page**: profile picture, name, club, competitions with placements, podium counts (1st / 2nd / 3rd), wins by score (Ippon / Waza-ari / Yuko / other)
-2. **Personal (athlete, guardians, helpers, coaches, club reps):** **My record** → summary (competitions, podiums, wins/losses, win %, wins by score) · competition history · full match history (opponent, round, result, winning score, technique) · head-to-head per opponent
+2. **Personal (athlete, guardians, helpers, coaches, club reps):** **My record** → summary (competitions, podiums, wins/losses, win %, wins by score) · competition history · full match history (opponent, round, result, winning score, technique type) · head-to-head per opponent
 3. Filter by season and category; summary updates
 4. Report a wrong or missing result
 5. **Settings:** hide or show the public page (visible by default); set profile picture or avatar
@@ -215,7 +215,7 @@ Duplicate person review & merge · unmatched results and result reports · inapp
 - Read-only field indicator (for future SuomiSport-owned fields)
 - Profile picture / initials avatar in several sizes
 - Record statistics: podium counts, wins by score, win %, head-to-head summary
-- Match row: opponent, round, result, winning score, technique
+- Match row: opponent, round, result, winning score, technique type (throw / hold-down / choke / armlock, when known)
 - Follow button and "followed" highlight style (must work in lists, results, match list and on the video page)
 
 ## 7. Out of scope for the first implementation

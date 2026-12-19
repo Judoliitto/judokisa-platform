@@ -44,7 +44,7 @@ The style chosen here shapes every endpoint, so it is decided before `api/openap
 ## Consequences
 
 - Screens that need data from several resources get dedicated read endpoints (e.g. a "my registrations" view) rather than many calls; these still have one permission action each.
-- JudoShiai's results interface (ADR-0006) is a set of operations in the same API, not a separate protocol, unless Q36 shows JudoShiai cannot make HTTPS calls.
+- JudoShiai's results interface (ADR-0006) is a set of operations in the same API, not a separate protocol. JudoShiai itself cannot make HTTPS calls (Q36), so a venue uploader or an HTTPS upload added to JudoShiai calls these operations (Q61).
 - Generated TypeScript types for the frontend come from the OpenAPI file, so the contract and the code cannot drift silently.
 
 ## To verify (with ADR-0007)

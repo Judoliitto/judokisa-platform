@@ -16,14 +16,14 @@
 
 ### Scope of the first implementation
 
-**Results from JudoShiai — in scope, interface to be specified:** JudoShiai uploads results to Judokisa in real time through a **results interface** (see [§4.7](#47-results--video-streaming)). *How* the interface is implemented (protocol, authentication, data format) will be defined in the specification.
+**Results from JudoShiai — in scope, interface to be specified:** JudoShiai data reaches Judokisa in real time through an **HTTPS results interface** (see [§4.7](#47-results--video-streaming)). JudoShiai itself can only upload by FTP/SFTP (Q36), so the data is sent either by a small Judokisa uploader at the venue or by an HTTPS upload added to JudoShiai; which one is decided later (Q61). The protocol details, authentication and data format are defined in the specification.
 
 **Out of scope (parked — legacy implementation, kept for reference):** the current system's SFTP-based upload mechanism. It may inform the interface design but is not built as such.
 - [§4.8 SFTP User Management](#48-sftp-user-management) — entirely
 - [§4.11 Competition Results for Press](#411-competition-results-for-press) — entirely
 - [§5 SFTP Access Security](#sftp-access-security)
 
-Ideas to evaluate when specifying the results interface: HTTPS upload with per-competition tokens or a small uploader app instead of SFTP and SSH keys, a Live → Provisional → Final results lifecycle, and versioned storage of uploaded data. Open: which upload methods JudoShiai supports (Q36).
+Ideas to evaluate when specifying the results interface: per-competition tokens instead of SFTP and SSH keys, a Live → Provisional → Final results lifecycle, and versioned storage of uploaded data.
 
 **Not included:**
 - Referee travel expenses, daily allowances and other compensation
@@ -388,7 +388,7 @@ For storage details, see [Specifications §4: Competition Documents Storage Form
 ---
 
 ### Match History
-A separate, regeneratable record of match results received from JudoShiai (through the results interface, or migrated from the current system). Each entry records the competition, category, round, the competitors (each linked to a Person where matched), the result, the winning score (Ippon / Waza-ari / Yuko / other) and technique where available. Used for:
+A separate, regeneratable record of match results received from JudoShiai (through the results interface, or migrated from the current system). Each entry records the competition, category, round, the competitors (each linked to a Person where matched), the result, and the result details in JudoShiai's own terms: win code (e.g. ippon, waza-ari, decision, hansoku-make, fusen-gachi), golden score, the scores of both competitors and the technique type (throw, hold-down, choke, armlock) where available. Technique names are not recorded, because JudoShiai does not record them (Q64). Used for:
 - Displaying past competition results
 - Competitor records: podium counts, wins/losses, match history and head-to-head (§4.17)
 - Samurai Cup points calculation *(on hold)*
@@ -509,6 +509,7 @@ A separate, regeneratable record of match results received from JudoShiai (throu
 - Upload a completed Excel file to bulk-register competitors; errors are reported row by row
 - **In-browser bulk registration:** Club Representatives see their club's members with the proposed category already filled in for each (see category proposal in §4.3), select members and register them all in one action. The Excel route remains available
 - Download current competitor list as Excel for record-keeping or re-use
+- Download the competitor list as a **JudoShiai import file** (CSV); each row carries the entry's ID in JudoShiai's ID column, so results link back to the right person (Q62, §6 JudoShiai)
 - Club Representatives can download a "my club's previous competitors" Excel template pre-filled with the club members who have competed before
 
 ---
@@ -553,7 +554,7 @@ A separate, regeneratable record of match results received from JudoShiai (throu
 - Only the competition's JudoShiai Operator (or credentials issued to them for that competition) can upload, and only for that competition; access ends when the competition is completed
 - Uploads are idempotent — re-sending the same data does not create duplicates — and every upload is stored so match history can be regenerated
 - Competition staff see the **upload status**: connected / last update received / errors
-- The protocol, authentication method and data format are defined in the specification (see Q36). The legacy SFTP mechanism (§4.8) is kept for reference only
+- Uploads use HTTPS only; JudoShiai's own FTP/SFTP upload is not used. The data is sent by a Judokisa uploader at the venue or by an HTTPS upload added to JudoShiai (Q61). The protocol details, authentication method and data format are defined in the specification. The legacy SFTP mechanism (§4.8) is kept for reference only
 
 **Requirements — results view (in scope):**
 - Each competition has a results view showing live results during the competition and final results afterwards; the page **updates automatically** without reloading
@@ -790,7 +791,7 @@ For the exact file format, see [Specifications §2: JudoShiai File Formats](spec
 **Personal record page (signed in)** — visible to the athlete, their guardians and trusted helpers, their coaches (coach delegations), and the Club Representatives of their club (see [§2.4](#24-club-roles) and [§2.6](#26-acting-on-behalf-of-others-delegations)):
 - **Summary:** number of competitions, podium places (1st / 2nd / 3rd counts), total wins and losses, win percentage, and wins broken down by **winning score** (Ippon / Waza-ari / Yuko / other — see below)
 - **Competition history:** every competition entered — date, competition, category and weight class, club at the time, final placement, wins and losses in that competition
-- **Full match history:** every match — competition, date, round, opponent (name, club), result (win / loss), the **winning score** (Ippon, Waza-ari or Yuko), and the winning technique where available
+- **Full match history:** every match — competition, date, round, opponent (name, club), result (win / loss), the **winning score** (Ippon, Waza-ari or Yuko), and the technique type (throw, hold-down, choke, armlock) where available
 - **Winning score:** each win and loss shows whether it was decided by **Ippon**, **Waza-ari** or **Yuko**. Yuko appears only in older results (it was removed from the IJF rules in 2017). Wins decided otherwise (e.g. penalties, decision, walkover) are shown as "other" with the reason where the data has it (see Q34). If the source data has no score, "not available" is shown
 - **Head-to-head:** per opponent — number of matches, wins, losses, and the date of the last match; opening an opponent shows the individual matches
 - Filters: season / year, category or age group; the summary updates to match the filter
@@ -1011,8 +1012,8 @@ Southwest, West, North, East, Southeast, South.
 ### JudoShiai (Competition Management Software)
 - **What:** Desktop software used by referees during competitions to manage brackets and record match results
 - **Why:** Live and final results come from JudoShiai — they are not entered manually into Judokisa
-- **Export to JudoShiai:** whether Judokisa should export the competitor list in a JudoShiai-importable format is open (Q20)
-- **Integration:** JudoShiai uploads data to Judokisa in real time through the results interface (§4.7); implementation to be specified (Q36). *Legacy:* the current system uses SFTP uploads of JSON files (§4.8, kept for reference)
+- **Export to JudoShiai:** Judokisa exports the competitor list as a CSV file that JudoShiai imports, with the entry ID in JudoShiai's ID column (Q20, Q62)
+- **Integration:** JudoShiai data reaches Judokisa in real time through the HTTPS results interface (§4.7). JudoShiai itself only uploads by FTP/SFTP, so a Judokisa uploader at the venue or an HTTPS upload added to JudoShiai sends the data (Q36, Q61). *Legacy:* the current system uses SFTP uploads of JSON files (§4.8, kept for reference)
 - **Data received:** competitor list as drawn, match order per tatami, match results (incl. winning score), final standings
 
 ### Email (Outbound)

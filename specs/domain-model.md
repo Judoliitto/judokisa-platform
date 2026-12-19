@@ -325,9 +325,25 @@ Migrated result files from the current system are stored the same way with `kind
 
 | Table | Fields | Notes |
 |---|---|---|
-| Match | competition_id, category_id, weight_class, round, tatami, sequence, status enum(scheduled, in_progress, finished), contestant1/2_person_id (nullable), contestant1/2_name_as_received, contestant1/2_club_as_received, winner (1, 2, null), winning_score enum(ippon, waza_ari, yuko, other, unknown), other_reason, technique, is_bye, source_upload_id, source_key | `source_key` = JudoShiai's own match ID → upsert. Byes not counted, walkovers count, disqualification = loss (Q31, Q34) |
-| Placement | competition_id, category_id, weight_class, position, person_id (nullable), name_as_received, club_as_received, entry_type | Ties share a position (two 3rds) |
+| Match | competition_id, category_id, weight_class, round, tatami, sequence, status enum(scheduled, in_progress, finished), contestant1/2_entry_id (nullable), contestant1/2_person_id (nullable), contestant1/2_name_as_received, contestant1/2_club_as_received, winner (1, 2, null), contestant1/2_score (ippon, waza_ari, yuko, shido, hansoku_make — as received), contestant1/2_points, win_code enum (JudoShiai, see below), golden_score bool, duration_s, is_bye, source_upload_id, source_key | Compatible with JudoShiai (Q64): contestant 1 = JudoShiai "blue", contestant 2 = "white". Entry is linked through the entry ID that Judokisa wrote into JudoShiai's ID column (Q62); name and club are kept as received. `source_key` = upload source + JudoShiai category index + match number (unique within one JudoShiai database; Q63) → upsert. Byes not counted, walkovers count, disqualification = loss (Q31, Q34) |
+| Placement | competition_id, category_id, weight_class, position, entry_id (nullable), person_id (nullable), name_as_received, club_as_received, entry_type | Ties share a position (two 3rds) |
 | PersonRecordSummary *(cached)* | person_id, season, competitions, golds, silvers, bronzes, wins, losses, wins_ippon, wins_waza_ari, wins_yuko, wins_other | Rebuilt from Match and Placement |
+
+**JudoShiai enumerations (Q64).** Match results keep JudoShiai's own values as received; Judokisa only derives display groups from them.
+
+| `win_code` (JudoShiai) | Derived `winning_score` | Derived `technique_type` |
+|---|---|---|
+| throw_ippon, hold_ippon, choke_ippon, armlock_ippon | ippon | throw, hold, choke, armlock |
+| ippon, waza_ari_awasete_ippon, gs_ippon | ippon | — |
+| throw_waza_ari, hold_waza_ari | waza_ari | throw, hold |
+| waza_ari, gs_waza_ari | waza_ari | — |
+| yuko, gs_yuko | yuko | — |
+| sogo_gachi, hansoku_make, direct_hansoku_make, double_hansoku_make, kiken_gachi, fusen_gachi, decision, gs_decision, golden_score_one_point, shido, both_no_show | other (reason = the win code) | — |
+| unknown | unknown | — |
+
+- If JudoShiai sends no win code (0), it is derived from the winner's points as JudoShiai does: 10 = ippon, 5 = waza-ari, 1 = decision, 0 with shidos = shido. The exact encoding is still to be verified (Q60).
+- Technique names (e.g. o-soto-gari) are not stored; JudoShiai does not record them.
+- Which "other" codes records show separately is Q65.
 
 Unlinked contestants (null person_id) are never shown on record pages (§4.17); uncertain links go to the review queue (section 8).
 

@@ -112,7 +112,7 @@ Streams: Tatami 1 ● live · Tatami 2 ● live · Tatami 3 — offline (shows "
 | P11 -27 | Aleksi Vainio (Lahden JS) | Patrik Sjöberg (Kirkkonummen JS) | Otto Huttunen (Heinolan Judo) | Sisu Leppänen (Orimattilan JS) |
 | T11 -25 | Minea Ruotsalainen (Kouvolan JS) | Ronja Kivelä (Lahden JS) | Isla Heino (Riihimäen JS) | — |
 
-Recent matches: Aleksi Vainio beat Patrik Sjöberg by **Ippon** (o-soto-gari, 1:12) · Ronja Kivelä beat Isla Heino by **Waza-ari** · Otto Huttunen beat Sisu Leppänen by **other** (hansoku-make).
+Recent matches: Aleksi Vainio beat Patrik Sjöberg by **Ippon** (throw, 1:12) · Ronja Kivelä beat Isla Heino by **Waza-ari** · Otto Huttunen beat Sisu Leppänen by **other** (hansoku-make).
 
 ---
 
@@ -140,15 +140,15 @@ Recent matches: Aleksi Vainio beat Patrik Sjöberg by **Ippon** (o-soto-gari, 1:
 
 ### 6.3 Match history (personal; excerpt)
 
-| Date | Competition | Round | Opponent | Result | Score | Technique |
+| Date | Competition | Round | Opponent | Result | Score | Technique type |
 |---|---|---|---|---|---|---|
-| 17.10.2026 | Savon Judo 2026 | Final | Ronja Saarinen (JS Sakura, Kuopio) | Win | Ippon | uchi-mata |
-| 17.10.2026 | Savon Judo 2026 | Semi-final | Pinja Kallio (Lahden JS) | Win | Waza-ari | seoi-nage |
-| 17.10.2026 | Savon Judo 2026 | Round 1 | Milla Hyvönen (Oulun JK) | Win | Ippon | osaekomi (kesa-gatame) |
-| 14.3.2026 | Espoon Kevätjudo 2026 | Bronze | Julia Sundström (Espoon JK) | Win | Waza-ari | ko-uchi-gari |
+| 17.10.2026 | Savon Judo 2026 | Final | Ronja Saarinen (JS Sakura, Kuopio) | Win | Ippon | throw |
+| 17.10.2026 | Savon Judo 2026 | Semi-final | Pinja Kallio (Lahden JS) | Win | Waza-ari | throw |
+| 17.10.2026 | Savon Judo 2026 | Round 1 | Milla Hyvönen (Oulun JK) | Win | Ippon | hold-down |
+| 14.3.2026 | Espoon Kevätjudo 2026 | Bronze | Julia Sundström (Espoon JK) | Win | Waza-ari | — |
 | 14.3.2026 | Espoon Kevätjudo 2026 | Semi-final | Ronja Saarinen (JS Sakura, Kuopio) | Loss | Ippon | — |
 | 18.10.2025 | Savon Judo 2025 | Final | Milla Hyvönen (Oulun JK) | Loss | Waza-ari | — |
-| 12.4.2025 | Pohjanmaan Kevätjudo 2025 | Round 1 | Pinja Kallio (Lahden JS) | Win | Other | hansoku-make |
+| 12.4.2025 | Pohjanmaan Kevätjudo 2025 | Round 1 | Pinja Kallio (Lahden JS) | Win | Other (hansoku-make) | — |
 | 9.3.2024 | Pohjanmaan Kevätjudo 2024 | Round 1 | Emilia Granholm (Budokan, Vaasa) | Win | Ippon | *details not available* |
 
 ### 6.4 Head-to-head (personal)
