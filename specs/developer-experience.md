@@ -81,7 +81,7 @@ The setup command is `pnpm bootstrap`, not `pnpm setup`: `setup` is a built-in p
 ### 5.2 Debugging
 
 - Committed editor launch configurations (`.vscode/launch.json`) attach the debugger to the API, the web server (server-side code), the job runner and a single test.
-- `pnpm dev` gives each process a debugger port in `JUDOKISA_INSPECT_PORT`: API 9229, web server 9230, job runner 9231, token issuer 9232. A package's `dev` script passes it on as `node --inspect=127.0.0.1:$JUDOKISA_INSPECT_PORT`.
+- `pnpm dev` gives each process a debugger port in `JUDOKISA_INSPECT_PORT`: web server 9229 (as in `apps/web`'s `pnpm dev:debug`), API 9230, job runner 9231, token issuer 9232. A package's `dev` script passes it on as `node --inspect=127.0.0.1:$JUDOKISA_INSPECT_PORT`.
 - Browser code is debugged in the browser's developer tools with source maps.
 - Logs locally follow the same rules as in production: identifiers only, no personal data (hard rule 2, privacy-and-data.md §8).
 

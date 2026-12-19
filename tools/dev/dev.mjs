@@ -4,6 +4,8 @@
 //
 // Each process gets JUDOKISA_INSPECT_PORT; a package's dev script passes it to
 // `node --inspect=127.0.0.1:$JUDOKISA_INSPECT_PORT` so the editor can attach (§5.2, .vscode/launch.json).
+// The web app's dev server also gets WEB_PORT and API_ORIGIN (apps/web/README.md), and every
+// process PORT for its own address.
 import { spawn } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -24,12 +26,14 @@ import {
 const known = {
   "@judokisa/web": {
     label: "web",
-    inspect: 9230,
+    inspect: 9229,
+    port: "JUDOKISA_WEB_PORT",
     address: (env) => `http://localhost:${String(port(env, "JUDOKISA_WEB_PORT"))}`,
   },
   "@judokisa/api": {
     label: "api",
-    inspect: 9229,
+    inspect: 9230,
+    port: "JUDOKISA_API_PORT",
     address: (env) => `http://localhost:${String(port(env, "JUDOKISA_API_PORT"))}`,
   },
   "@judokisa/jobs": { label: "jobs", inspect: 9231 },
@@ -62,7 +66,9 @@ for (const dir of globs) {
     const file = join(base, name, "package.json");
     if (!existsSync(file)) continue;
     const pkg = JSON.parse(readFileSync(file, "utf8"));
-    if (pkg.scripts?.dev) packages.push({ name: pkg.name, dir: join(base, name) });
+    if (pkg.scripts?.dev) {
+      packages.push({ name: pkg.name, dir: join(base, name), scripts: pkg.scripts });
+    }
   }
 }
 
@@ -72,10 +78,13 @@ const processes = packages.map((pkg) => {
   const info = known[pkg.name] ?? { label: pkg.name.replace(/^@judokisa\//, "") };
   const inspect = info.inspect ?? nextInspect++;
   const address = info.address?.(env);
-  console.log(
-    `  ${info.label.padEnd(14)} ${address ?? "(no address)"}  debugger 127.0.0.1:${String(inspect)}`,
-  );
-  return { ...pkg, label: info.label, inspect };
+  // The debugger listens only if the dev script passes JUDOKISA_INSPECT_PORT to node --inspect.
+  const debug = pkg.scripts.dev.includes("JUDOKISA_INSPECT_PORT")
+    ? `debugger 127.0.0.1:${String(inspect)}`
+    : "no debugger in its dev script";
+  console.log(`  ${info.label.padEnd(14)} ${address ?? "(no address)"}  ${debug}`);
+  const ownPort = info.port ? { PORT: String(port(env, info.port)) } : {};
+  return { ...pkg, label: info.label, inspect, ownPort };
 });
 printAddresses(env);
 
@@ -92,7 +101,14 @@ const width = Math.max(...processes.map((p) => p.label.length));
 const children = processes.map((p) => {
   const child = spawn("pnpm", ["run", "dev"], {
     cwd: p.dir,
-    env: { ...env, JUDOKISA_INSPECT_PORT: String(p.inspect), FORCE_COLOR: env.FORCE_COLOR ?? "1" },
+    env: {
+      ...env,
+      WEB_PORT: String(port(env, "JUDOKISA_WEB_PORT")),
+      API_ORIGIN: `http://localhost:${String(port(env, "JUDOKISA_API_PORT"))}`,
+      ...p.ownPort,
+      JUDOKISA_INSPECT_PORT: String(p.inspect),
+      FORCE_COLOR: env.FORCE_COLOR ?? "1",
+    },
     stdio: ["ignore", "pipe", "pipe"],
   });
   const prefix = `[${p.label.padEnd(width)}] `;

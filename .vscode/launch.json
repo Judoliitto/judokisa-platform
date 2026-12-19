@@ -9,16 +9,17 @@
       "type": "node",
       "request": "attach",
       "address": "127.0.0.1",
-      "port": 9229,
+      "port": 9230,
       "restart": true,
       "skipFiles": ["<node_internals>/**"]
     },
     {
+      // Port 9229, as in apps/web's `pnpm dev:debug`.
       "name": "Attach: web server",
       "type": "node",
       "request": "attach",
       "address": "127.0.0.1",
-      "port": 9230,
+      "port": 9229,
       "restart": true,
       "skipFiles": ["<node_internals>/**"]
     },

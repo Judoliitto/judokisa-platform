@@ -96,8 +96,8 @@ const smtpPort = value("JUDOKISA_SMTP_PORT", "1025");
 
 const kept = [
   ["JUDOKISA_ENV", "local"],
-  ["JUDOKISA_WEB_PORT", "3000"],
-  ["JUDOKISA_API_PORT", "3001"],
+  ["JUDOKISA_WEB_PORT", "5173"],
+  ["JUDOKISA_API_PORT", "3000"],
   ["JUDOKISA_PG_USER", pgUser],
   ["JUDOKISA_PG_PASSWORD", pgPassword],
   ["JUDOKISA_PG_DB", pgDb],

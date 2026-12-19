@@ -12,8 +12,8 @@ export const envFile = join(root, ".env.local");
 
 /** Local addresses and ports; each can be changed in .env.local. */
 export const ports = [
-  { key: "JUDOKISA_WEB_PORT", default: 3000, what: "web" },
-  { key: "JUDOKISA_API_PORT", default: 3001, what: "API" },
+  { key: "JUDOKISA_WEB_PORT", default: 5173, what: "web" },
+  { key: "JUDOKISA_API_PORT", default: 3000, what: "API" },
   { key: "JUDOKISA_PG_PORT", default: 5432, what: "PostgreSQL", service: "postgres" },
   { key: "JUDOKISA_SMTP_PORT", default: 1025, what: "Mailpit SMTP", service: "mailpit" },
   { key: "JUDOKISA_MAILPIT_PORT", default: 8025, what: "Mailpit inbox", service: "mailpit" },
