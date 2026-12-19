@@ -19,6 +19,8 @@
 | Leena, manager | **Leena Virtanen** | 27.1.1981 | Espoon JK | Competition Manager (primary contact) of *Espoon Kevätjudo 2027* |
 | Coordinator | **Petri Honkanen** | 12.4.1968 | Helsingin Judosport | Coordinator (federation role) |
 
+Email addresses, where a flow needs one, are `firstname.lastname@example.com` without Finnish letters (e.g. `jari.makela@example.com`). `example.com` is reserved and never delivers mail.
+
 ---
 
 ## 2. Competitions

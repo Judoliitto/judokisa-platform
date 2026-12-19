@@ -117,6 +117,7 @@ Validation issues that must not block (eligibility, unchecked licence, possible 
 | Signed-in user | `Authorization: Bearer <access token>` from the identity service |
 | App key (public read, optional) | `Judokisa-App-Key: <key>` header; never in the URL. It identifies the app and raises its rate limit; it grants nothing extra |
 | Results client | `Authorization: Bearer <token>` obtained with the client's credentials (ADR-0006) |
+| Session cookie | `__Secure-` cookie, `HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth`, holding the refresh token. Accepted only by the refresh and sign-out operations (features/identity-accounts.md) |
 | Action token (email link) | The link opens a site page; the page sends the token in the **body** of a `POST` (e.g. `/action-tokens/redeem`), never as an API query parameter |
 
 Public operations accept requests with no credential at all (authorization.md §3, `BR-AUTH-022`). Without an app key the caller gets the anonymous per-IP rate limit; with one, the higher per-key limit (operations.md §10). A request with more than one credential gets 400.

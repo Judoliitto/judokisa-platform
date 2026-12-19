@@ -127,6 +127,67 @@ actions:
     prd_row: Remove a profile picture (moderation)
     grants: { administrator: all }
 
+  # --- Sign-in and accounts (not §2.7 rows; features/identity-accounts.md) --
+
+  - id: session.manage
+    prd_row: "§4.14 Sign in, keep and end a session"
+    grants: { public: all }
+    conditions:
+      - Rate limited per email address and IP (operations.md §10)
+      - The session cookie is accepted only by the refresh and sign-out operations (BR-ID-007)
+
+  - id: account.create
+    prd_row: "§4.14, §4.16 Sign up: first-time profile or claim invitation"
+    grants: { public: all }
+    conditions:
+      - Caller presents a verified identity-service token that has no account yet (authorization.md §3, New identity)
+      - Under 13 without a claim invitation is refused and nothing is stored (BR-ID-012)
+
+  - id: account.manage
+    prd_row: "§4.14 Own account: sign-in email, sign-in methods, language, sessions"
+    grants: { signed_in: self }
+    notes: >-
+      Self only: no delegate can change another person's sign-in. Administrator
+      actions on accounts (deactivate, blacklist, email recovery) are user.manage.
+
+  - id: person.view
+    prd_row: "§2.6, §2.7 View a person's profile (non-public fields)"
+    grants:
+      signed_in: own
+      club_representative: club
+      competition_manager: competition
+      administrator: all
+    conditions:
+      - Fields returned follow authorization.md §8 (public, basic, contact)
+      - Competition scope covers only persons entered in that competition
+
+  - id: identity_claim.approve
+    prd_row: "§4.16 Approve or reject a 13+ identity claim"
+    grants:
+      signed_in: own
+      club_representative: club
+      administrator: all
+    conditions:
+      - For `own`, the caller needs the add_guardian capability for the claimed person (a guardian); coaches and trusted helpers cannot decide
+      - Administrator only when several persons matched, the claimed person has an account, or is blacklisted (BR-ID-015)
+      - The claimant cannot decide their own claim
+
+  - id: claim_invitation.create
+    prd_row: "§4.16 Invite a person to create a login for their existing identity (guardian invite)"
+    grants:
+      signed_in: own
+      administrator: all
+    conditions:
+      - For `own`, the caller needs the add_guardian capability for the person
+      - Only for persons without an account, to an email no account uses (BR-ID-018)
+    notes: Also covers revoking an invitation.
+
+  - id: claim_invitation.accept
+    prd_row: "§4.16 Redeem a claim invitation"
+    grants: { public: all }
+    conditions:
+      - Valid, unused, unexpired, unrevoked invitation token in the request body (BR-ID-019)
+
   # --- Own profile and delegations ----------------------------------------
 
   - id: profile.edit

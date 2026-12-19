@@ -39,7 +39,8 @@ Every request is resolved to exactly one principal before authorization.
 | **Public-read app** | App key (AppClient kind `public_read`) | role `public` | The key only identifies the app and sets its rate limit tier; it adds no permissions (§4.19) |
 | **Account** | Identity-service access token, verified (signature, issuer, audience, expiry), mapped to the account through IdentityLink | the account's roles and relationships (section 4) | Group or role claims inside the token are ignored: Cognito never decides permissions (ADR-0004). A blacklisted or deactivated account is treated as no credential (401) |
 | **Results client** | App credential of an AppClient of kind `competition_results` | role `judoshiai_operator` on that one competition, nothing else | Only `results.upload` and `results.view_upload_status`. Ends when the credential is revoked or the competition is completed (§4.7) |
-| **Action token** | Single-purpose link token (ActionToken) | the one operation the token was issued for, on that one record | `referee_response` → `referee_invitation.respond` for one invitation; `claim_invitation` → accept that one ClaimInvitation. Only the hash is stored; expired, revoked or used tokens give 401 |
+| **New identity** | Verified identity-service access token with no IdentityLink yet | role `public`, plus `account.create` | Only between first sign-in and account creation (features/identity-accounts.md BR-ID-010) |
+| **Action token** | Single-purpose link token (ActionToken) | the one operation the token was issued for, on that one record | `referee_response` → `referee_invitation.respond` for one invitation. `claim_invitation` tokens are not a principal: a New identity sends the token in the body of `createAccount`, and the token decides which Person the account is linked to. Only the hash is stored; expired, revoked or used tokens give 401 |
 
 **Public data needs no credential.** Every action granted to `public` works without signing in and without an app key; an app key only raises the rate limit and identifies the app (§4.19).
 
@@ -137,7 +138,8 @@ The §2.6 table as capabilities. A relationship gives only the capabilities tick
 | Add or revoke a trusted helper | The athlete (18+; the subject of a trusted helper is always an adult) |
 | Block or unblock a club's representatives | A guardian; the athlete if 13+ |
 | End one's own role as delegate (step down) | The delegate, for any type |
-| Approve a 13+ identity claim | A guardian, a Club Representative of the person's club, or an Administrator (§4.16) |
+| Approve a 13+ identity claim | Separate action `identity_claim.approve`: a guardian, a Club Representative of the person's club, or an Administrator (§4.16, features/identity-accounts.md BR-ID-015) |
+| Invite a person to their own login | Separate action `claim_invitation.create`: a guardian (`add_guardian`) or an Administrator |
 
 Nobody can approve a request they made themselves, or approve themselves as a Club Representative.
 

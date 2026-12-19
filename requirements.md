@@ -181,6 +181,7 @@ Legend: ✓ = allowed · **own** = records the user created, records about thems
 The system records an audit entry (who, what, when, before/after values) for:
 - Federation role, competition staff and Club Representative assignments and removals
 - Delegation requests, approvals (including the verification method), rejections, revocations, blocks and automatic expiry at 18
+- Sign-in email changes, sign-in method links and removals, and changes to identity fields (name, date of birth, gender)
 - Person merges and identity claims, including guardian invites to claim an account (§4.16)
 - Creation, edits and removals of registrations (competitors, kata pairs, teams), including on whose behalf they were made
 - Referee invitation status changes, including who made the change (referee via link, or manager/admin on their behalf)

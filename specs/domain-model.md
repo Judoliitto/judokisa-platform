@@ -107,7 +107,7 @@ A way to sign in; exactly one Person (§3 Account, ADR-0004).
 |---|---|---|---|
 | id | id | ✓ | **The stable account identifier**: never reused or reassigned (§4.19) |
 | person_id | id | ✓ | Unique |
-| notification_email | text | ✓ | PD. Verified; one verified email belongs to one account |
+| notification_email | text | ✓ | PD. Verified; one verified email belongs to one account. Also the person's contact email; `Person.email` is used only for persons without an account (features/identity-accounts.md BR-ID-024) |
 | language | enum(fi, en) | ✓ | Default `fi` |
 | created_by | enum(self, guardian, administrator, claim_invitation) | ✓ | |
 | blacklisted_at, blacklist_reason | timestamp, text | | Blocks sign-in (§4.14) |
@@ -159,12 +159,26 @@ Lets someone get an account for an existing Person: a guardian invite (§4.16) o
 | Field | Type | Req | Notes |
 |---|---|---|---|
 | person_id | id | ✓ | The person whose account is being created |
-| kind | enum(guardian_invite, turned_18) | ✓ | |
+| kind | enum(guardian_invite, turned_18, admin_invite) | ✓ | Expires 14 days after sending |
 | email | text | ✓ | PD. Where the invitation goes; erased when it ends |
 | invited_by_account_id | id | | Guardian; null for `turned_18` |
 | token_id | id | ✓ | ActionToken (section 8) |
 | status | enum(pending, accepted, expired, revoked) | ✓ | Single use |
 | accepted_account_id | id | | |
+
+### IdentityClaim
+
+A sign-up that matched an existing Person (§4.16, features/identity-accounts.md). The Administrator queue shows Administrator-only claims through a ReviewItem of kind `identity_claim`.
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| claimant_account_id | id | ✓ | The new account |
+| claimed_person_id | id | ✓ | The matched Person |
+| provisional_person_id | id | ✓ | Created at sign-up; merged into the claimed Person on approval |
+| status | enum(pending, approved, rejected, cancelled) | ✓ | |
+| admin_only | bool | ✓ | Several matches, claimed person has an account, or is blacklisted |
+| decided_by_account_id, decided_at | id, timestamp | | |
+| approver_kind | enum(guardian, club_representative, administrator) | | Set on decision |
 
 ### Club, ClubMembership, ClubRepresentative
 
