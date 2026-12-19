@@ -58,7 +58,7 @@ Labels: `slice-0a`, `slice-0b`, `slice-1` … `slice-5`, `in progress`, `blocked
 
 ## Review
 
-Every pull request is reviewed by an agent; no human review is required.
+Every pull request is reviewed by an agent; no human review is required. The workflow `.github/workflows/agent-review.yml` runs it, following `REVIEW.md`.
 
 - **The reviewer is a different agent from the author:** a separate session that did not write the change. It gets the diff, the linked issue and the specs it cites, not the author's reasoning.
 - **The reviewer's model is of the same grade as the author's, or higher.** It is never a smaller or cheaper model.
