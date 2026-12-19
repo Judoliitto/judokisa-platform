@@ -54,7 +54,7 @@ Scope lives in the repo, the work itself in GitHub, and "done" in the tests:
 6. **What you learn goes into the repo in the same PR:** a spec fix, an open question, or an ADR result (slice-0 verifications). Don't keep it in a side note or a progress file.
 7. **Done:** the issue's ACs pass in CI and the Definition of done below holds. The PR says `Closes #n`. Changes to scope or order go to `delivery-plan.md` through a PR that Markus reviews.
 
-Labels: `slice-0` … `slice-5`, `in progress`, `blocked`, `needs-decision` (waiting for Markus), and for bugs `bug`, `P0`–`P3`, `found-in-review`.
+Labels: `slice-0a`, `slice-0b`, `slice-1` … `slice-5`, `in progress`, `blocked`, `needs-decision` (waiting for Markus), and for bugs `bug`, `P0`–`P3`, `found-in-review`.
 
 ## Review
 

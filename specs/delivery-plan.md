@@ -28,8 +28,8 @@ This file says **what** is built and in which order: slices, the acceptance crit
 
 | Slice | Flow | Outcome | Agreed for build |
 |---|---|---|---|
-| 0a | Local walking skeleton | The local stack and CI run one real page from the database through the API and the authorization layer; the design system foundation exists | Not yet |
-| 1 | F1 Public calendar | Anyone can browse competitions and see a competition's overview | Not yet |
+| 0a | Local walking skeleton | The local stack and CI run one real page from the database through the API and the authorization layer; the design system foundation exists | Agreed 19.12.2026 |
+| 1 | F1 Public calendar | Anyone can browse competitions and see a competition's overview | Agreed 19.12.2026 |
 | 2 | F3 Mock sign-in | A developer signs in as any persona from the seed, as in the prototype; an adult signs up; sessions and sign-out work; authorization is real | Not yet |
 | 3 | F8 Competition setup | A manager creates, sets up, publishes and completes a competition | Not yet |
 | 4 | F4 Registration | An adult registers themselves, and a guardian registers their children, with capacity, withdrawal and My registrations | Not yet |
@@ -57,7 +57,7 @@ Later, in an order decided when slice 5 ends:
 - CI runs the checks and tests against the local stack in containers.
 - One public page lists competitions read from the database, through the API and the authorization layer, built with the design system's tokens and base components.
 
-**Agreed for build:** not yet.
+**Agreed for build:** 19.12.2026.
 
 **Builds**
 - The monorepo layout, local stack and commands in developer-experience.md.
@@ -70,7 +70,7 @@ Later, in an order decided when slice 5 ends:
 - The design system foundation (design-system.md): tokens, base components, the page shell and the Finnish and English message catalogues.
 - One read operation (`listCompetitions`) and one page, enough to prove the path. Slice 1 finishes them.
 
-**Acceptance criteria:** `AC-DEV-001`, `AC-DEV-004`, `AC-PRV-005`, `AC-API-004`, `AC-UI-001`, `AC-UI-002`, `AC-UI-003`, `AC-UI-004`, `AC-UI-007`
+**Acceptance criteria:** `AC-DEV-001`, `AC-DEV-004`, `AC-PRV-005`, `AC-API-004`, `AC-UI-001`, `AC-UI-002`, `AC-UI-003`, `AC-UI-007`
 
 **Also before slice 1:** reference screenshots of the F1 prototype screens (design-system.md §6).
 
@@ -80,16 +80,16 @@ Later, in an order decided when slice 5 ends:
 
 ### Slice 1 — F1 Public calendar
 
-**Outcome:** a visitor browses upcoming and past competitions, opens one and sees its overview, categories and registration state. Pages are server-rendered, cached by CloudFront and have link previews.
+**Outcome:** a visitor browses upcoming and past competitions, opens one and sees its overview, categories and registration state. Pages are server-rendered, send the cache headers CloudFront will use from slice 0b, and have link previews.
 
-**Agreed for build:** not yet.
+**Agreed for build:** 19.12.2026.
 
 **Acceptance criteria:**
 - `AC-CMP-001`, `AC-CMP-002`, `AC-CMP-003`, `AC-CMP-004`
 - `AC-CLB-001`
 - `AC-API-005`
 - `AC-PRV-008`
-- `AC-UI-006`
+- `AC-UI-004`, `AC-UI-006`
 
 **Not in this slice:** following competitions, results, the public competitor list (slice 4), info pages.
 

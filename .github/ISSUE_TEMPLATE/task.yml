@@ -1,0 +1,62 @@
+name: Task
+description: One thin piece of a slice, done in one pull request (AGENTS.md "Picking up work")
+labels: []
+body:
+  - type: input
+    id: slice
+    attributes:
+      label: Slice
+      description: From specs/delivery-plan.md, e.g. 0a or 1. Also add the matching slice label.
+    validations:
+      required: true
+  - type: input
+    id: flow
+    attributes:
+      label: UX flow and prototype screen
+      description: e.g. "F1 · calendar list". Write "None" for tasks without UI.
+    validations:
+      required: true
+  - type: textarea
+    id: acs
+    attributes:
+      label: Acceptance criteria
+      description: The AC IDs this task makes pass completely. Write "None (foundation for …)" if it only prepares a later AC.
+    validations:
+      required: true
+  - type: textarea
+    id: builds
+    attributes:
+      label: What to build
+      description: Short list, with the spec sections and rule IDs it comes from.
+    validations:
+      required: true
+  - type: textarea
+    id: touches
+    attributes:
+      label: Files and areas it touches
+      description: Used to decide which tasks can run in parallel.
+    validations:
+      required: true
+  - type: input
+    id: blocked
+    attributes:
+      label: Blocked by
+      description: e.g. "#3, #5", or "Nothing".
+    validations:
+      required: true
+  - type: textarea
+    id: out
+    attributes:
+      label: Out of scope
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      value: |
+        - The listed ACs pass in CI, with tests named after their IDs
+        - The Definition of done in AGENTS.md holds
+        - The review agent has found no open P0 or P1 bug
+    validations:
+      required: true

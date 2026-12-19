@@ -1,0 +1,35 @@
+name: Bug
+description: A bug, including P2 and P3 findings from agent review (AGENTS.md "Review")
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: Also add the matching P0–P3 label. P0 and P1 block merging.
+      options: ["P0", "P1", "P2", "P3"]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong
+      description: Expected vs actual. Use only people from specs/sample-data.md; never real personal data.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: File and the spec ID involved (BR-, AC-), e.g. "apps/api/src/entries.ts · BR-REG-011"
+    validations:
+      required: true
+  - type: input
+    id: pr
+    attributes:
+      label: Found in
+      description: The pull request where review found it, if any (also add the found-in-review label)
+  - type: input
+    id: slice
+    attributes:
+      label: Slice
