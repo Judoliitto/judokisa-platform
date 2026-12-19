@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **Requirements** | §3 Core Entities, §2.6, §2.8, §4.7, §4.12, §4.16–§4.19, §5 |
 | **Depends on** | ADR-0003 (Aurora DSQL, SQL subset), ADR-0004 (Cognito, own account ID), architecture.md |
-| **Last updated** | 11.12.2026 |
+| **Last updated** | 19.12.2026 |
 
 Entities, fields, types, constraints and state machines for the first implementation. Feature specs refer here instead of redefining data. Field-level rules that belong to one feature (validation messages, UI) stay in the feature spec.
 
@@ -356,7 +356,8 @@ Migrated result files from the current system are stored the same way with `kind
 | sogo_gachi, hansoku_make, direct_hansoku_make, double_hansoku_make, kiken_gachi, fusen_gachi, decision, gs_decision, golden_score_one_point, shido, both_no_show | other (reason = the win code) | — |
 | unknown | unknown | — |
 
-- If JudoShiai sends no win code (0), it is derived from the winner's points as JudoShiai does: 10 = ippon, 5 = waza-ari, 1 = decision, 0 with shidos = shido. The exact encoding is still to be verified (Q60).
+- If JudoShiai sends no win code (0), it is derived from the scores the winner has over the loser: ippon (or the hansoku-make flag on the loser) = ippon or other (hansoku-make), waza-ari = waza-ari, yuko = yuko, none = decision, or shido when only the shidos differ. JudoShiai's points agree: 10 / 7 / 5 / 1, hikiwake 11 each (confirmed in a test run, Q60).
+- The win code is stored as received even when it doesn't match the scores (JudoShiai doesn't check it); such matches are flagged for review, not corrected.
 - Technique names (e.g. o-soto-gari) are not stored; JudoShiai does not record them.
 - Which "other" codes records show separately is Q65.
 

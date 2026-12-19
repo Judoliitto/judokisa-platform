@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Draft (research note, input for ADR-0006 and `features/results-interface.md`) |
 | **Requirements** | [§4.7](../../requirements.md#47-results--video-streaming), [§6 JudoShiai](../../requirements.md#judoshiai-competition-management-software), Q20, Q31, Q34, Q36 |
-| **Sources** | JudoShiai user guide v4.3 (<https://www.judoshiai.org/doku.php?id=judoshiai-en:judoshiai-en>, page dated 27.12.2024); JudoShiai source, git `2099621b` |
+| **Sources** | JudoShiai user guide v4.3 (<https://www.judoshiai.org/doku.php?id=judoshiai-en:judoshiai-en>, page dated 27.12.2024); JudoShiai source, git `2099621b`; a local test run of that source (19.12.2026, made-up competition from sample-data.md) |
 | **Last updated** | 19.12.2026 |
 
 JudoShiai is GPL-3.0-or-later. This note describes its file formats and interfaces as observed facts. No JudoShiai code may be copied into Judokisa (AGENTS.md, Licences).
@@ -15,7 +15,7 @@ Source references are `path:line` in the JudoShiai repository.
 
 1. **JudoShiai cannot push to an HTTPS API.** Its only built-in way to send data off the venue is **"Results → Copy to Server"**, which uses **FTP or SFTP** to mirror the results folder.
 2. **The mirror is near real-time.** It checks the folder about every 2 seconds and uploads changed files, sending `next*` files first.
-3. **The mirrored files have gaps.** They include JSON snapshots, but **not structured match-by-match results** (score, win type). Those exist only in the SQLite database (`.shi`) and through JudoShiai's local web API.
+3. **The live files have gaps.** During the competition they carry the match order and category progress, but **not structured match-by-match results** (score, win type) and **not the standings**. Both come out (`matches.json`, `results.json`) only when the operator runs "Print All". Live, the results exist only in the SQLite database (`.shi`) and through JudoShiai's local web API.
 4. **JudoShiai has a local, pull-only JSON API** on the venue network (`POST http://<laptop>:8088/json`). It can return the categories, the next matches per tatami, and **the result of any SQL query on the database**. The password is optional.
 5. **Each competitor has a free-text `id` field that the CSV import fills in and the JSON files output again.** If Judokisa exports the competitor list with its own ID in that column, results can be linked to persons exactly instead of by name and club.
 6. **JudoShiai doesn't record the technique name** (e.g. o-soto-gari). It records only the score type and, optionally, a technique *type* (throw, hold-down, choke, armlock).
@@ -31,8 +31,8 @@ Source references are `path:line` in the JudoShiai repository.
 | A2 | JudoShiai can make HTTPS calls, so the interface is part of our REST API (ADR-0005) | **No.** libcurl is linked but only used internally. Upload is FTP/SFTP only | `common/svg-common.c:296`; `judoshiai/ftp.c:279` (protocols ftp/sftp) |
 | A3 | Data received: competitor list as drawn | **Partly.** `competitors.json` (competitor → category) and bracket images (`.svg`/`.png`). The bracket structure (who meets whom) is only in the `matches` table | `write-results.c:1651`, `print.c:281`, `db.c:106` |
 | A4 | Data received: match order per tatami | **Yes.** `nextmatches.json`, rewritten within about 1 s of a change. Gives category and names/clubs only, **no competitor or match ID**. The JSON API `op:"matches"` adds category + match number | `write-results.c:2100–2167`, `main.c:605`, `comm.c:443` |
-| A5 | Data received: match results including winning score | **Not in the files.** `matches.json` exists in the code but is never written. Results are in the `.shi` `matches` table (scores, points, win code, time) and reachable through JSON API `op:"sql"` | `db-matches.c:2313` (unused), `comm.c:429` |
-| A6 | Data received: final standings | **Yes, but only when "Print All" runs** (or competitors are edited / categories drawn with auto-update on). `results.json` has positions per category. Positions are also stored in `categories.pos1..pos8` | `write-results.c:1550`, `:609–655`; `competitors.c:490` |
+| A5 | Data received: match results including winning score | **Not live.** `matches.json` (every match: indexes, scores, points, win code, time, date) is written only by "Print All" with "Create Statistics" ticked. Live, results are in the `.shi` `matches` table and reachable through JSON API `op:"sql"` | `write-results.c:1797`, `db-matches.c:2274–2317`, `comm.c:429`; test run |
+| A6 | Data received: final standings | **Yes, but only when "Print All" runs** (or competitors are edited / categories drawn with auto-update on). Confirmed in the test run: finishing a category did not rewrite `results.json`. `results.json` has positions per category. Positions are also stored in `categories.pos1..pos8` | `write-results.c:1550`, `:609–655`; `competitors.c:490` |
 | A7 | `Match.source_key` = JudoShiai's own match ID (domain-model.md) | **No single ID.** A match is identified by `(category index, match number)`, unique within one `.shi` database. Redrawing a category recreates its matches with the same numbers | `db.c:125` `UNIQUE("category","number")` |
 | A8 | Contestants are linked to Person by name + club (domain-model.md) | **Can be exact.** Competitors have a free-text `id` (CSV import column "ID") that comes back out in `results.json` / `competitors.json` | `import.c:39`, `write-results.c:143` |
 | A9 | Winning score: Ippon / Waza-ari / Yuko / other (§3 Match History) | **JudoShiai has more detail** (answers most of Q34): a `legend` win code plus bit-packed scores. See 4.3 | `common/common.h:14`, `print.c:2883` |
@@ -48,19 +48,23 @@ Source references are `path:line` in the JudoShiai repository.
 
 - The operator sets a results folder ("Results → Print All"). With **Automatic Web Page Update** on, JudoShiai rewrites files there as the competition goes on.
 - "Copy to Server": protocol `ftp` or `sftp`, server, port (0 = default), path, user, password and optional SSH key files. A background thread checks the folder every ~2 s and uploads files that changed. `next*` files go first. Subfolders are uploaded only on the first full pass. A log is written to `judoftp_<timestamp>.log`.
-- What gets rewritten and when (from the source; to be confirmed by running JudoShiai, see Q59):
+- What gets rewritten and when (source, confirmed by the test run; Q59):
 
 | File | Content | Rewritten |
 |---|---|---|
 | `info.json` | `{name, date, place}` | Print All |
-| `categories.json` | `{categories:[{ix, category, tatami, group, match_status, flags, mtime, mul, matches:[{tatami, matches, matched}]}]}` | Print All, category view refresh |
-| `competitors.json` | `[{ix, id, coachid, pos, flags, last, first, club, country, category, belt, …coach info}]` | Print All, competitor edits/draws with auto-update |
-| `results.json` | `[{category, numcomp, clubtext, nameord, competitors:[…competitor + position]}]` | Print All, competitor edits/draws with auto-update |
-| `nextmatches.json` | `[{tatami, matches:[{num:0 = previous winner, cat, first1, last1, club1}, {num:1.., cat, first1, last1, club1, first2, last2, club2}]}]` | About 1 s after the match order changes |
+| `categories.json` | `{categories:[{ix, category, tatami, group, match_status, flags, mtime, mul, matches:[{tatami, matches, matched}]}]}` (`matched` = matches played) | Print All, draw, **every result** |
+| `competitors.json` | `[{ix, id, coachid, pos, flags, last, first, club, country, category, belt, tatami, waittime, matchnum, round, …}]` | Print All, competitor edits with auto-update (not on draw or results in the test run) |
+| `results.json` | `[{category, numcomp, clubtext, nameord, competitors:[{ix, pos, first, last, club, country}]}]`, medallists only. **No `id`**: link by `ix` to `competitors.json` | Print All, competitor edits with auto-update (not on results or category completion in the test run) |
+| `matches.json` | `[{category, number, comp1, comp2, score1, score2, points1, points2, time, flags, date, legend}]`, all matches, competitor indexes only | Print All with "Create Statistics" |
+| `nextmatches.json` | `[{tatami, matches:[{num:0 = previous winner, cat, first1, last1, club1}, {num:1.., cat, first1, last1, club1, first2, last2, club2}]}]` | About 1 s after the match order changes: draw, every result, corrections |
 | `medals.json`, `statistics.json` | Medal table, statistics | Print All with "Create Statistics" |
-| `<hex(category)>.svg/.png/.pdf` | Bracket or pool sheet image | When a result is entered (the category being worked on) |
+| `<hex(category name)>.png/.map/.html` | Sheet image (file name = hex of the category name, e.g. `5031312d3237` = "P11-27") | `.png` on every result in that category; `.map` on draw and when the category finishes; `.html` on Print All |
+| `c-<ix>.txt`, `c-<hex>.txt`, `c-matches.txt`, `c-winners.txt`, `c-ids.txt` | Plain-text helper files for JudoShiai's own web pages (competitor and category data, per-category match and win counts) | Category and match files on draw and every result; `c-winners.txt` when a category finishes |
+| `nextm.html`, `nextmatches.html` | Next-matches pages | With `nextmatches.json` |
 | `*.html`, `style.css`, `*.js` | Static web results | Print All / auto-update |
 
+- Test-run sequence (Q59): after **draw**, the category files, `categories.json` and `next*` changed. After **each result**, that category's `.png` and `c-<hex>.txt`, `c-matches.txt`, `categories.json` and `next*` changed, within the 3 s we waited. After the **last match of a category**, also its `.map` and `c-winners.txt`. A **correction** (the same match sent again) changed only the `.png` and `next*`. **Print All** added `matches.json`, `medals.json`, `statistics.json` and the per-competitor and per-category `.html` files and rewrote `results.json` and `competitors.json`.
 - JudoShiai's own Flutter results app (`flutter/results/lib/utils.dart:227–449`) polls these JSON files about once a second. This confirms they are the intended live feed.
 
 ### 3.2 Built-in web server and JSON API (LAN only)
@@ -72,9 +76,11 @@ Source references are `path:line` in the JudoShiai repository.
 | `categories` | — | `[{index, category, tatami, group, system, numcomp, table, wishsys, status, count, matchedcnt, sysdescr}]` |
 | `matches` | `tatami` | Next matches on that tatami: `[{category, number, comp1:{last, first, club, country}, comp2:{…}}]` |
 | `getcomp` | `ix` | `{index, last, first, club, country, regcat, cat, weight, ecat?}` |
-| `sql` | `cmd` | Any SQL result as an array of string arrays (first row = column names) |
+| `sql` | `cmd` | Any SQL statement, writes included; result as an array of string arrays (first row = column names) |
 | `setcomp`, `setweight`, `draw`, `movcat`, `validate`, `accrcard`, `lang` | | Write and admin operations; not for us |
 
+- `GET /matchresult?t=&c=&m=&min=&s1=&s2=&v1=&v2=&h1=&h2=&l=` stores a match result (tatami, category, match, time, scores, votes, hansoku-make, legend). **It has no authentication at all** (`httpd.c:220–223`, `is_accepted()` always true): anyone on the venue network can write results. The test run used it to enter results. `GET /sqlcmd?sql=…` likewise runs any SQL without a password.
+- The JSON API `sql` op runs on a read-write connection: the test run inserted and deleted a row through it. A Judokisa uploader must send `SELECT` statements only. Bugs and requests for the maintainers are in [judoshiai-change-requests.md](judoshiai-change-requests.md).
 - Security: the password is optional. When set, it is compared as a **CRC32** (`comm.c:390`), which is weak. The API is fine on the venue's own network but must never be exposed to the internet.
 - Other ports (guide): 2310 TCP is the communication node for JudoTimer/JudoInfo (an internal binary protocol, `common/websock-protocol.c`), and 2315–2319 are websockets. These are not suitable for us.
 
@@ -103,15 +109,17 @@ The operator's backups (`shiai_yyyymmdd_hhmmss.shi`) are full copies of this fil
 
 ### 4.3 Scores and win codes
 
-- `blue_score` / `white_score` are bit-packed: `(s>>16)&15` = ippon, `(s>>12)&15` = waza-ari, `(s>>8)&15` = yuko, `s&8` = hansoku-make, `s&7` = shidos (`matches.c:339–343`, `:3788`). **Inconsistency:** `get_win_code` reads waza-ari as `(s>>8)&15` (`print.c:2888`). This must be checked against real data (Q60).
-- `blue_points` / `white_points`: the winner's points. `get_win_code` treats 10 as ippon / waza-ari-awasete-ippon, 5 as waza-ari, 1 as decision, and 0 + shido as shido (`print.c:2903–2927`).
+- `blue_score` / `white_score` are bit-packed: `(s>>16)&15` = ippon, `(s>>12)&15` = waza-ari, `(s>>8)&15` = yuko, `s&8` = hansoku-make, `s&7` = shidos (`matches.c:339–343`, `:3788`; JudoTimer `comm.c:89`). Confirmed in the test run: one waza-ari is stored as 4096, ippon as 65536. Hansoku-make sets `8` on the loser and the ippon bit on the winner. `get_win_code` (`print.c:2888`) reads waza-ari as `(s>>8)&15`, i.e. the yuko bits; this affects only JudoShiai's printed win codes, not the stored data. Judokisa decodes the stored bits.
+- `blue_points` / `white_points`: the winner's points, computed by JudoShiai when the result arrives (`matches.c:3477–3510`): **10** = ippon (also hansoku-make, fusen-gachi), **7** = waza-ari, **5** = yuko, **1** = decision (hantei) or fewer shidos, **11/11** = hikiwake. Test run: 10, 7 and 1 seen as expected. Two waza-ari sent as a score are stored as they come (score 8192, 7 points); JudoShiai does not turn them into ippon. `get_win_code` assumes 5 = waza-ari, which no longer matches.
+- **JudoShiai stores the win code as sent and doesn't check it against the scores.** A result can say "hold ippon" with only a waza-ari score. Judokisa keeps the received values and flags such combinations for review rather than correcting them.
 - `legend`: a win code, with bit `0x100` meaning golden score. Values (`common/common.h:14`): unknown, throw/hold/choke/armlock ippon, sogo-gachi, **hansoku-make**, **kiken-gachi**, throw/hold waza-ari, **decision (hantei)**, shido, **fusen-gachi**, ippon, waza-ari, waza-ari-awasete-ippon, yuko, golden-score variants, direct hansoku-make, double hansoku-make, **both no-show**.
-- `time`: match duration in seconds. `date`: stored per match, format not yet verified (Q60).
-- Byes: a match with one empty competitor. Detection rule to be confirmed (Q60).
+- `time`: match duration in seconds, as sent. `date`: **Unix time in seconds (UTC)** when the result was stored; a correction overwrites it. Unplayed matches have 0 in every result field.
+- Byes: a match with one empty competitor. Not covered by the test run (it used pool categories only); still open (Q60).
+- Win code numbers (`common/common.h:14`): 0 unknown, 1 throw ippon, 2 hold ippon, 3 choke ippon, 4 armlock ippon, 5 sogo-gachi, 6 hansoku-make, 7 kiken-gachi, 8 throw waza-ari, 9 hold waza-ari, 10 decision (yusei-gachi), 11 shido, 12 fusen-gachi, then the later additions. The user guide's legend table uses the same numbers 0–12.
 
 ### 4.4 Placements
 
-`results.json` competitors carry `pos`. Ties are shared: two 3rds, two 5ths, two 7ths (`write-results.c:609–655`).
+`results.json` competitors carry `pos` (test run: 1st, 2nd and 3rd of a four-person pool). Ties are shared: two 3rds, two 5ths, two 7ths (`write-results.c:609–655`).
 
 ### 4.5 JudoShiai's GDPR filter
 
@@ -122,6 +130,11 @@ The published files skip a competitor when (`judoshiai/gdpr.c:67`):
 - their category's age is below the configured category age.
 
 Data read from the files can therefore be missing young competitors. The JSON API and the database are not filtered.
+
+### 4.6 Corrections and redraws (test run)
+
+- Sending a result for a match that already has one **overwrites it in place**: same category and match number, new scores, points, time and `date`.
+- The JSON API `draw` for a category that already has results **did nothing** and returned `{}`, without an error. Redraws of started categories therefore only happen through the GUI, if at all (Q66).
 
 ## 5. Integration options
 
@@ -146,7 +159,9 @@ Recorded in [open-questions.md](../../open-questions.md) as Q59–Q70; Q20 and Q
 - **Q62:** The first version exports a JudoShiai-importable CSV with the entry ID in JudoShiai's ID column.
 - **Q64:** Match History is compatible with JudoShiai: no technique names; JudoShiai's enumerations (win code, golden score, scores, technique type) are stored as received. See domain-model.md section 7.
 
-**Still open:** Q59 (which files are rewritten when), Q60 (encoding), Q63 (several databases per competition), Q65 (which win codes records show separately), Q66 (redraws and corrections), Q67 (whose privacy rule applies), Q68 (JudoShiai versions), Q69 (working with the JudoShiai maintainers), Q70 (who may download the export).
+**Answered by the test run (19.12.2026):** Q59 (which files are rewritten when; sections 3.1 and 3.2) and most of Q60 (encoding; section 4.3). Byes are still to be checked.
+
+**Still open:** Q60 (byes only), Q63 (several databases per competition), Q65 (which win codes records show separately), Q66 (redraws and corrections), Q67 (whose privacy rule applies), Q68 (JudoShiai versions), Q69 (working with the JudoShiai maintainers), Q70 (who may download the export).
 
 ## 7. Spec changes made from these findings
 
@@ -154,4 +169,5 @@ Recorded in [open-questions.md](../../open-questions.md) as Q59–Q70; Q20 and Q
 - domain-model.md: Match (entry link, scores, win code, golden score, duration, source key), Placement (entry link), JudoShiai enumerations table
 - architecture.md, ADR-0005: JudoShiai cannot call HTTPS itself; a venue uploader or a JudoShiai upload calls the API
 - sample-data.md, ux-brief.md: technique names replaced by technique type
+- Test run (19.12.2026): sections 3.1, 3.2 and 4.3 corrected; `matches.json` is written after all; `/matchresult` has no authentication
 - Still to do: `features/results-interface.md` and ADR-0006
