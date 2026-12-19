@@ -1,0 +1,405 @@
+# Judokisa API contract.
+#
+# Status: Draft (skeleton). Shared parts only: credentials, headers, parameters,
+# problem and warning formats, list envelope, job resource and shared error
+# responses. Operations are added by each feature spec when it is written
+# (specs/README.md, writing order), under that feature's tag.
+#
+# Rules: specs/api/conventions.md (the "how"), ADR-0005 (the style),
+# specs/authorization.md (who may call what), specs/permissions.yaml (action IDs).
+#
+# Every operation MUST declare (CI fails otherwise, operations.md §6):
+#   operationId    camelCase verb + noun (conventions §1)
+#   tags           exactly one feature tag below
+#   x-permission   an active action ID from permissions.yaml (hard rule 1)
+#   x-public-api   public-read | first-party | results-client (conventions §14, Q38)
+#   x-cache        on every GET: public-slow | public-live | private (conventions §10)
+#   x-audit        on operations that write the audit log: the §2.8 event name
+#   responses      the shared error responses that can occur, by $ref
+#
+# Shape of an operation (example only; not part of the contract):
+#
+#   /competitions/{competitionId}/registrations/{registrationId}/withdraw:
+#     post:
+#       operationId: withdrawRegistration
+#       tags: [registration]
+#       x-permission: registration.remove
+#       x-public-api: first-party
+#       x-audit: registration_withdrawn
+#       security: [{ accountToken: [] }]
+#       parameters:
+#         - $ref: '#/components/parameters/IfMatch'
+#       responses:
+#         '200': { ... updated resource, ETag header ... }
+#         '400': { $ref: '#/components/responses/BadRequest' }
+#         '401': { $ref: '#/components/responses/Unauthorized' }
+#         '403': { $ref: '#/components/responses/Forbidden' }
+#         '404': { $ref: '#/components/responses/NotFound' }
+#         '409': { $ref: '#/components/responses/Conflict' }
+#         '412': { $ref: '#/components/responses/PreconditionFailed' }
+#         '429': { $ref: '#/components/responses/TooManyRequests' }
+#
+# Credentials per x-public-api value:
+#   public-read     security: [{}, { appKey: [] }, { accountToken: [] }]
+#                   (none, an app key or a signed-in user; the response is the same for all, BR-API-007)
+#   first-party     security: [{ accountToken: [] }], or [{}] for operations a visitor may call
+#                   (e.g. sign-in, redeeming an action token in the request body)
+#   results-client  security: [{ resultsClient: [] }]
+# A request carrying more than one credential gets 400 multiple_credentials
+# (authorization.md §3); OpenAPI cannot express this, the router enforces it.
+
+openapi: 3.1.0
+
+info:
+  title: Judokisa API
+  version: 1.0.0-draft
+  summary: Competition calendar, registrations, referees, results and competitor records of the Finnish Judo Federation.
+  description: |
+    One API for Judokisa's own web frontend, club and personal apps, and JudoShiai (requirements §4.19).
+    Every operation is authorized in the backend in one place; none is exempt.
+
+    Conventions (errors, warnings, dry run, versions, idempotency, pagination, caching,
+    rate limits, languages) are in `specs/api/conventions.md`.
+
+    Until production, anything in `v1` may change. After production, `v1` changes are
+    backwards compatible only; clients must ignore unknown response fields and tolerate
+    unknown enum values and error codes.
+  license:
+    name: To be decided
+  # Contact and terms of service are added before the API is offered to outside apps (Q39).
+
+servers:
+  - url: /api/v1
+    description: Same origin as the site, in every environment (local, preview, staging, production)
+  - url: https://judokisa.fi/api/v1
+    description: Production
+
+security: []   # Set per operation; see the header comment.
+
+# Feature tags, one per feature spec. A tag gets operations when its spec is written.
+tags:
+  - name: identity-accounts
+    description: Accounts, sign-in, profile, guardians and delegations (features/identity-accounts.md)
+  - name: competitions
+    description: Calendar, competition settings, categories, staff, video (features/competitions.md)
+  - name: registration
+    description: Individual, bulk, kata and team registration (features/registration.md)
+  - name: results-interface
+    description: Results upload from JudoShiai and public results (features/results-interface.md, ADR-0006)
+  - name: competitor-record
+    description: Competitor pages, records, following (features/competitor-record.md)
+  - name: open-api
+    description: App register and app keys (features/open-api.md)
+  - name: referees
+    description: Referee directory, invitations, open calls, courses (features/referees.md)
+  - name: info-pages
+    description: Info pages, library and files (features/info-pages.md)
+  - name: notifications
+    description: Notification preferences and push subscriptions (features/notifications.md)
+  - name: admin
+    description: Users, roles, clubs, merges, reports, moderation, audit log (features/admin.md)
+
+paths: {}
+
+components:
+
+  securitySchemes:
+    accountToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Access token from the identity service (ADR-0004). Proves who signed in, nothing more:
+        roles and scopes come from Judokisa's database, and claims in the token are ignored
+        (authorization.md §3, §11).
+    appKey:
+      type: apiKey
+      in: header
+      name: Judokisa-App-Key
+      description: |
+        Optional key of a registered public-read app (AppClient kind `public_read`). Identifies the
+        app and gives it the per-key rate limit instead of the per-IP one (operations.md §10).
+        Grants no extra access (BR-AUTH-022). Never sent in the URL.
+    resultsClient:
+      type: http
+      scheme: bearer
+      description: |
+        Token of a results client (AppClient kind `competition_results`), confined to one competition's
+        `results.upload` and `results.view_upload_status` (authorization.md §3). How the token is
+        obtained is decided in ADR-0006 (Q36).
+
+  parameters:
+    Limit:
+      name: limit
+      in: query
+      description: Maximum items per page (conventions §8).
+      schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+    Cursor:
+      name: cursor
+      in: query
+      description: Opaque cursor from a previous page's `nextCursor`. Expires after 24 hours.
+      schema: { type: string, maxLength: 512 }
+    DryRun:
+      name: dryRun
+      in: query
+      description: |
+        Validate and report warnings and the outcome without saving anything (conventions §6).
+        A dry-run result is not a promise; warnings are evaluated again on the real request.
+      schema: { type: boolean, default: false }
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: The `ETag` of the version being changed. A stale value gets 412 (conventions §7, BR-API-004).
+      schema: { type: string }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      description: |
+        Client-generated UUID. A repeat with the same key and body within 24 hours returns the original
+        response; the same key with a different body gets 409 (conventions §7, BR-API-005).
+        Each operation states whether it is required.
+      schema: { $ref: '#/components/schemas/Uuid' }
+
+  headers:
+    ETag:
+      description: Version of the returned resource; send it back in `If-Match` when changing it.
+      schema: { type: string }
+    Location:
+      description: Address of the created resource or job.
+      schema: { type: string, format: uri-reference }
+    RetryAfter:
+      description: Seconds to wait before retrying.
+      schema: { type: integer, minimum: 0 }
+    RateLimitLimit:
+      description: Requests allowed in the current window.
+      schema: { type: integer }
+    RateLimitRemaining:
+      description: Requests left in the current window.
+      schema: { type: integer }
+    RateLimitReset:
+      description: Seconds until the window resets.
+      schema: { type: integer }
+    Deprecation:
+      description: Set after production on operations of a version being replaced (RFC 9745).
+      schema: { type: string }
+    Sunset:
+      description: When a deprecated version stops working (RFC 8594); at least 12 months after the next version is published (Q54).
+      schema: { type: string }
+
+  schemas:
+
+    # --- Primitive types (conventions §1, §3) ------------------------------
+
+    Uuid:
+      type: string
+      format: uuid
+      description: Time-ordered UUID (UUIDv7, ADR-0003).
+    Date:
+      type: string
+      format: date
+      examples: ['2026-12-12']
+    Timestamp:
+      type: string
+      format: date-time
+      pattern: 'Z$'
+      description: RFC 3339 in UTC. The API never sends local times; clients show Finnish time.
+      examples: ['2026-12-01T21:59:00Z']
+    Language:
+      type: string
+      enum: [fi, en]
+    LText:
+      type: object
+      description: |
+        Text in both UI languages. `en` may be null; the client then shows Finnish with a notice (§4.12).
+        Responses always carry both, so one cached copy serves everyone (conventions §3).
+      required: [fi, en]
+      additionalProperties: false
+      properties:
+        fi: { type: string }
+        en: { type: [string, 'null'] }
+
+    # --- Errors and warnings (conventions §5, §6) --------------------------
+
+    Problem:
+      type: object
+      description: |
+        RFC 9457 Problem Details, sent as `application/problem+json`. `detail` is for developers and
+        never shown to users; the frontend translates `code` and `params`. No field ever contains
+        personal data, stack traces or internal paths (BR-API-002).
+      required: [type, title, status, code]
+      properties:
+        type:
+          type: string
+          format: uri
+          description: '`https://judokisa.fi/api/problems/<code with dashes>`'
+        title: { type: string }
+        status: { type: integer, minimum: 400, maximum: 599 }
+        code: { $ref: '#/components/schemas/ProblemCode' }
+        detail: { type: string }
+        params:
+          $ref: '#/components/schemas/MessageParams'
+        errors:
+          type: array
+          description: Field-level problems, for `validation_failed`.
+          items: { $ref: '#/components/schemas/FieldIssue' }
+        traceId:
+          type: string
+          description: Links the response to server logs, which hold IDs only.
+    ProblemCode:
+      type: string
+      description: |
+        Stable machine-readable code. Shared codes are listed here; each feature spec adds its own
+        (e.g. `registration_closed`). Clients must tolerate codes they do not know.
+      examples:
+        - malformed_request        # 400 unparseable JSON or wrong parameter type
+        - multiple_credentials     # 400 more than one credential (authorization.md §3)
+        - if_match_required        # 400 an edit or action without If-Match
+        - unauthenticated          # 401 credential missing, expired, revoked or blacklisted
+        - forbidden                # 403 may see the resource but not do this
+        - not_found                # 404 does not exist or may not be seen (authorization.md §10)
+        - conflict                 # 409 conflicts with the current state; features use specific codes
+        - idempotency_key_reused   # 409 same Idempotency-Key, different body
+        - version_mismatch         # 412 If-Match does not match the current version
+        - payload_too_large        # 413 body over 1 MB
+        - unsupported_media_type   # 415 body is not application/json
+        - validation_failed        # 422 see `errors`
+        - unknown_field            # 422 request has a field the operation does not define (BR-API-008)
+        - rate_limited             # 429 see Retry-After
+        - internal_error           # 500
+        - service_unavailable      # 503
+    FieldIssue:
+      type: object
+      required: [pointer, code]
+      properties:
+        pointer:
+          type: string
+          description: JSON Pointer (RFC 6901) into the request body, e.g. `/weightClass`.
+        code: { type: string }
+        params: { $ref: '#/components/schemas/MessageParams' }
+    Warning:
+      type: object
+      description: A non-blocking issue returned with a successful response (conventions §6, BR-API-003).
+      required: [code]
+      properties:
+        code:
+          type: string
+          description: Defined by the feature spec, e.g. `age_ineligible`. Clients must tolerate unknown codes.
+        pointer: { type: string }
+        params: { $ref: '#/components/schemas/MessageParams' }
+    MessageParams:
+      type: object
+      description: Values the frontend puts into the translated message. Codes, IDs, numbers and allowed values only; never personal data.
+      additionalProperties:
+        type: [string, number, boolean, array, 'null']
+
+    # --- Lists (conventions §8) --------------------------------------------
+
+    PageInfo:
+      type: object
+      description: |
+        Envelope fields of every list response. A list schema is
+        `allOf: [PageInfo, {properties: {items: {type: array, items: <Item>}}}]`.
+      required: [nextCursor]
+      properties:
+        nextCursor:
+          type: [string, 'null']
+          description: Cursor for the next page; null on the last page.
+
+    BatchItemResult:
+      type: object
+      description: One item's outcome in a batch operation; the batch never fails as a whole for one bad item (conventions §8).
+      required: [index, outcome]
+      properties:
+        index: { type: integer, minimum: 0, description: Position of the item in the request. }
+        outcome: { type: string, enum: [succeeded, failed] }
+        id: { $ref: '#/components/schemas/Uuid' }
+        warnings:
+          type: array
+          items: { $ref: '#/components/schemas/Warning' }
+        problem: { $ref: '#/components/schemas/Problem' }
+
+    # --- Long-running work (conventions §2) --------------------------------
+
+    Job:
+      type: object
+      description: Returned with 202 for work that takes long, such as a data export. Poll its `Location`.
+      required: [id, status, createdAt]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        status: { type: string, enum: [queued, running, succeeded, failed] }
+        createdAt: { $ref: '#/components/schemas/Timestamp' }
+        finishedAt: { $ref: '#/components/schemas/Timestamp' }
+        resultLocation:
+          type: string
+          format: uri-reference
+          description: Where the result is, once succeeded.
+        problem: { $ref: '#/components/schemas/Problem' }
+
+  responses:
+    BadRequest:
+      description: Malformed request, missing If-Match or more than one credential.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unauthorized:
+      description: No valid credential where one is needed.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Forbidden:
+      description: The caller may see the resource but not do this action.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    NotFound:
+      description: The resource does not exist or the caller may not see it; the two are indistinguishable.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Conflict:
+      description: Conflicts with the current state, or an idempotency key was reused with a different body.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    PreconditionFailed:
+      description: '`If-Match` does not match. The body carries the problem; the `ETag` header carries the current version.'
+      headers:
+        ETag: { $ref: '#/components/headers/ETag' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    PayloadTooLarge:
+      description: Request body over 1 MB.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    UnsupportedMediaType:
+      description: Request body is not `application/json`.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    UnprocessableContent:
+      description: Validation failed or the request has unknown fields.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    TooManyRequests:
+      description: Rate limit exceeded (operations.md §10).
+      headers:
+        Retry-After: { $ref: '#/components/headers/RetryAfter' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    InternalError:
+      description: Server error. Carries a `traceId`, never internals.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    ServiceUnavailable:
+      description: Temporarily unavailable.
+      headers:
+        Retry-After: { $ref: '#/components/headers/RetryAfter' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }

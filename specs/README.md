@@ -28,7 +28,7 @@ Status: **Planned** (not started) · **Draft** (being written) · **Review** (re
 | [privacy-and-data.md](privacy-and-data.md) | §2.8 audit log, §4.14 Privacy & GDPR, retention jobs, logging rules, §7 Privacy by Design | Draft |
 | [operations.md](operations.md) | §7 availability, backups, monitoring, CI harness | Draft |
 | [api/conventions.md](api/conventions.md) | Errors, pagination, rate limits, i18n, versioning | Draft |
-| api/openapi.yaml | The API contract | Planned |
+| [api/openapi.yaml](api/openapi.yaml) | The API contract. Skeleton: shared components only; each feature spec adds its operations | Draft |
 
 ### Features (in writing order)
 

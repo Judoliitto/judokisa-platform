@@ -6,7 +6,7 @@
 | **Area code** | `API` |
 | **Requirements** | [§4.19](../../requirements.md#419-open-api-for-clubs-and-personal-apps), [§4.15](../../requirements.md#415-language-support), [§7 Security](../../requirements.md#security) |
 | **Depends on** | [ADR-0005](../adr/0005-api-style.md) (Accepted), [authorization.md](../authorization.md), [privacy-and-data.md](../privacy-and-data.md), [operations.md](../operations.md) |
-| **Last updated** | 12.12.2026 |
+| **Last updated** | 19.12.2026 |
 
 Rules every operation in [openapi.yaml](openapi.yaml) follows, so feature specs only describe what is specific to them. Built on ADR-0005 (REST-style HTTP + JSON, OpenAPI 3.1, `/api/v1`); if that ADR changes, this file changes with it.
 
@@ -37,7 +37,7 @@ Nesting goes at most one level (`/competitions/{id}/registrations`); a record wi
 
 Records that are never hard-deleted (domain-model.md §1) have no `DELETE`; they change status through an action.
 
-Error statuses: 400 malformed request · 401 no valid credential · 403 may see but not do · 404 not found or not visible (authorization.md §10) · 409 conflicts with the current state · 412 version mismatch (section 7) · 422 validation failed · 429 rate limited · 500 server error · 503 temporarily unavailable.
+Error statuses: 400 malformed request, missing `If-Match` or more than one credential · 401 no valid credential · 403 may see but not do · 404 not found or not visible (authorization.md §10) · 409 conflicts with the current state · 412 version mismatch (section 7) · 413 body too large · 415 body is not JSON · 422 validation failed · 429 rate limited · 500 server error · 503 temporarily unavailable.
 
 ## 3. Data formats
 
