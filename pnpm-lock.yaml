@@ -290,6 +290,8 @@ importers:
 
   packages/db: {}
 
+  packages/log: {}
+
   packages/ui:
     dependencies:
       '@fontsource/barlow':
