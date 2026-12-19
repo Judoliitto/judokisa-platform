@@ -8,3 +8,4 @@ coverage/
 *.tsbuildinfo
 .env.local
 .env.*.local
+.react-router/
