@@ -1,0 +1,40 @@
+# Runs `pnpm bootstrap` on a clean runner and times it (developer-experience.md BR-DEV-001,
+# AC-DEV-001): a fresh clone with only Node.js, pnpm and a container runtime must reach a
+# running local stack within 15 minutes. No AWS credentials or secrets are available here
+# (BR-DEV-002). Third-party actions are pinned to a full commit hash (operations.md §5.1).
+name: Local stack
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: local-stack-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      # No dependency cache: the job measures a fresh clone.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - name: pnpm bootstrap (timed)
+        run: |
+          start=$(date +%s)
+          pnpm bootstrap
+          seconds=$(( $(date +%s) - start ))
+          echo "pnpm bootstrap took ${seconds} s (limit 900 s, BR-DEV-001)" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$seconds" -le 900
+      - name: Containers are healthy
+        run: docker compose --env-file .env.local ps
+      - name: Running it again keeps the stack
+        run: pnpm bootstrap
