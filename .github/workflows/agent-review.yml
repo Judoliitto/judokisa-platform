@@ -69,4 +69,6 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           RESULT: ${{ steps.review.outputs.structured_output }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          BASE_REF: ${{ github.base_ref }}
+          WORKFLOW_FILE: .github/workflows/agent-review.yml
         run: bash .github/scripts/agent-review-result.sh

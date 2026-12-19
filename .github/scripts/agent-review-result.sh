@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Turns the review agent's structured result into GitHub issues, a summary
 # comment and a pass/fail result (AGENTS.md "Review").
-# Inputs (environment): GH_TOKEN, REPO, PR, RESULT, RUN_URL.
+# Inputs (environment): GH_TOKEN, REPO, PR, RESULT, RUN_URL, BASE_REF, WORKFLOW_FILE.
 set -euo pipefail
 
 marker="<!-- agent-review-summary -->"
@@ -20,7 +20,33 @@ post_summary() {
 
 work=$(mktemp -d)
 
+# The review action skips itself when this PR's copy of the review workflow
+# differs from the base branch's (it refuses to run a workflow the PR may have
+# edited). That is expected, not a breakage, so the summary says so plainly.
+# The job still fails: otherwise touching the workflow would be a way to get a
+# green review without any review.
+workflow_differs() {
+  [ -n "${WORKFLOW_FILE:-}" ] && [ -n "${BASE_REF:-}" ] && [ -f "$WORKFLOW_FILE" ] || return 1
+  gh api -H "Accept: application/vnd.github.raw" \
+    "repos/$REPO/contents/$WORKFLOW_FILE?ref=$BASE_REF" > "$work/base-workflow.yml" 2>/dev/null || return 1
+  ! cmp -s "$WORKFLOW_FILE" "$work/base-workflow.yml"
+}
+
 if [ -z "${RESULT:-}" ] || ! jq -e '.findings | type == "array"' <<<"$RESULT" >/dev/null 2>&1; then
+  if workflow_differs; then
+    if gh pr diff "$PR" -R "$REPO" --name-only 2>/dev/null | grep -qxF "$WORKFLOW_FILE"; then
+      reason="This pull request changes \`$WORKFLOW_FILE\`, and the review action only runs a workflow that is identical to the one on \`$BASE_REF\`."
+      next="Every change to the review workflow is skipped like this. This check stays red so that the pull request is merged only by a deliberate human decision: check it by hand against REVIEW.md first. Reviews run again on the next pull request after this one is merged."
+    else
+      reason="\`$WORKFLOW_FILE\` on \`$BASE_REF\` has changed since this branch was created, and the review action only runs a workflow that is identical to the one on \`$BASE_REF\`."
+      next="Update this branch from \`$BASE_REF\` to get a review."
+    fi
+    printf '%s\n### Agent review skipped (expected)\n\n%s\n\n%s\n\n<sub>[Workflow run](%s)</sub>\n' \
+      "$marker" "$reason" "$next" "$RUN_URL" > "$work/summary.md"
+    post_summary "$work/summary.md"
+    echo "::error::Agent review skipped (expected): the review workflow differs from $BASE_REF; a human decides on merging"
+    exit 1
+  fi
   printf '%s\n**Agent review failed to produce a result.** See the [workflow run](%s). Merging should wait for a successful review.\n' \
     "$marker" "$RUN_URL" > "$work/summary.md"
   post_summary "$work/summary.md"
