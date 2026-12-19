@@ -63,6 +63,7 @@ Every pull request is reviewed by an agent; no human review is required. The wor
 - **The reviewer is a different agent from the author:** a separate session that did not write the change. It gets the diff, the linked issue and the specs it cites, not the author's reasoning.
 - **The reviewer's model is of the same grade as the author's, or higher.** It is never a smaller or cheaper model.
 - **The reviewer looks for P0 and P1 bugs** (table below), checking the change against the issue's ACs, the business rules they verify and the hard rules. It does not spend effort on style.
+- **A PR that changes the review workflow** can't be reviewed by it: the review action refuses to run a changed copy of itself. The check stays red with "Agent review skipped (expected)", and Markus decides on merging after checking it against `REVIEW.md`.
 - **P0 or P1 found:** the PR does not merge. The author fixes it, and the reviewer checks the fix.
 - **P2 or P3 found:** the PR may merge. Each P2 gets its own GitHub issue, labelled `bug`, its priority, `found-in-review` and the slice. A PR's P3 findings may share one issue. Each issue links the PR and names the file and the spec ID involved.
 
