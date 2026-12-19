@@ -92,6 +92,7 @@ Every check runs on every pull request and blocks merge on failure. AGENTS.md "C
 | Translations | A user-visible text key lacks Finnish or English | §4.15 |
 | Performance budget | Lighthouse CI misses the section 3 page-speed targets on key public pages | §7 Performance |
 | Infrastructure policy | A log group has no retention or more than 30 days; a Lambda is attached to a VPC; a resource is outside the EU; an S3 bucket is public other than the static site | privacy-and-data.md §8, architecture.md §4 |
+| Agent review | The review agent reports an open P0 or P1, or produces no result; P2 and P3 findings are filed as issues (`.github/workflows/agent-review.yml`, `REVIEW.md`) | AGENTS.md Review |
 | Secret scanning | A secret-like value is committed | Hard rule 5 |
 | Dependency scanning | A dependency has a known Moderate, High or Critical vulnerability without a recorded exception | §7 Security |
 | Test data check | Fixtures or seeds contain names not in sample-data.md | Hard rule 3 |
