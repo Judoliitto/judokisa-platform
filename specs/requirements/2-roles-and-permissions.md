@@ -35,7 +35,7 @@ Assigned per competition (stored as the competition's **staff list**). A competi
 
 | Role | Purpose |
 |---|---|
-| **Competition Manager** | Runs the competition: recruits referees, manages registrations, edits competition details and info pages. One manager can be marked as **primary contact**. (Replaces the former separate Manager and Assistant roles, which had identical capabilities.) |
+| **Competition Manager** | Runs the competition: recruits referees, manages registrations, edits competition details and info pages, and assigns the Competition Responsible, JudoShiai Operator and Video Operator of their competition (Q82). One manager can be marked as **primary contact**; their email is the reply address of the competition's emails (Q83). (Replaces the former separate Manager and Assistant roles, which had identical capabilities.) |
 | **Competition Responsible** | Local organizer: edits logistics and sees invited/confirmed referees and their contact details |
 | **JudoShiai Operator** | Runs JudoShiai at the venue and uploads live and final results for the competition through the results interface |
 | **Video Operator** | Manages the competition's video stream links and video page layout |
@@ -102,7 +102,7 @@ Legend: ✓ = allowed · **own** = records the user created, records about thems
 | Edit competition logistics (venue, tatami, duration, referee target) | | | | | | | ✓ | ✓ | ✓ | | | |
 | Edit level, categories and registration settings | | | | | | | ✓ | ✓ | | | | |
 | Publish, cancel or complete a competition | | | | | | | ✓ | ✓ | | | | |
-| Assign competition staff | | | | | ? (Q7) | ✓ | ✓ | | | | | |
+| Assign competition staff | | | | | ? (Q7) | ✓ | ✓ | ✓ (not managers, Q82) | | | | |
 | Invite referees; record responses on a referee's behalf; record attendance | | | | | | | ✓ | ✓ | | | | |
 | View invited / offered referees of the competition and their contact details | | | | | | | ✓ | ✓ | ✓ | | | |
 | Publish an open call; approve or decline offers | | | | | | | ✓ | ✓ | | | | |

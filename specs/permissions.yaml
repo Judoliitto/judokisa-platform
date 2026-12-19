@@ -300,6 +300,21 @@ actions:
       administrator: all
       commission: all
 
+  - id: competition.view_manage
+    prd_row: "§4.1 View a competition's management pages, including drafts and the staff list"
+    grants:
+      administrator: all
+      commission: all
+      coordinator: all
+      competition_manager: competition
+      competition_responsible: competition
+      judoshiai_operator: competition
+      video_operator: competition
+    notes: >-
+      Not a §2.7 row. Draft competitions are visible to their staff and editors
+      (condition on competition.view_public); this is the action that lets them
+      read drafts and staff-only fields (features/competitions.md BR-CMP-001, BR-CMP-025).
+
   - id: competition.edit_logistics
     prd_row: Edit competition logistics (venue, tatami, duration, referee target)
     grants:
@@ -312,18 +327,25 @@ actions:
     grants:
       administrator: all
       competition_manager: competition
+    conditions:
+      - Changing the level to or from KV also needs competition.create_kv (BR-CMP-007)
 
   - id: competition.change_status
     prd_row: Publish, cancel or complete a competition
     grants:
       administrator: all
       competition_manager: competition
+    conditions:
+      - Publish only a complete draft; cancel a draft or published competition; complete a published one on or after its end date (BR-CMP-020 to BR-CMP-022)
 
   - id: competition_staff.assign
     prd_row: Assign competition staff
     grants:
       administrator: all
       commission: all
+      competition_manager: competition
+    conditions:
+      - A Competition Manager assigns and removes only the Competition Responsible, JudoShiai Operator and Video Operator roles, and does not set the primary contact (Q82, BR-CMP-024)
     open:
       - role: coordinator
         question: Q7

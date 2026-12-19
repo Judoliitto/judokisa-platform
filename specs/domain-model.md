@@ -233,17 +233,18 @@ Because typed-in names create a pending Club (Q29 working assumption), membershi
 | Field | Type | Req | Notes |
 |---|---|---|---|
 | name | text | ✓ | Not translated |
-| venue_name, street_address, city | text | ✓ | |
+| slug | text | ✓ | Unique; address `/kilpailut/<slug>` (features/competitions.md BR-CMP-015) |
+| venue_name, street_address, city | text | publish | Required to publish (BR-CMP-020) |
 | status | enum(draft, published, cancelled, completed) | ✓ | Section 10.1 |
 | level | enum(SM, NSM, SC, FJO, KV, StarttiCup, Kata, Team, Muu) | ✓ | §5; NSM/FJO labels pending Q1, Q2 |
-| area | enum(…six areas) | ✓ | |
+| area | enum(…six areas) | publish | |
 | starts_on, ends_on | date | ✓ | ends_on ≥ starts_on |
-| registration_opens_at, registration_closes_at | timestamp | ✓ | Finnish time in UI |
-| changes_allowed_until | timestamp | ✓ | ≥ registration_closes_at |
+| registration_opens_at, registration_closes_at | timestamp | publish | Finnish time in UI |
+| changes_allowed_until | timestamp | publish | ≥ registration_closes_at, ≤ end of ends_on |
 | registration_override | enum(none, closed, open) | ✓ | Manual close / reopen (§4.3); default none |
 | max_entries | int | | Competition capacity |
 | waitlist_promotion | enum(automatic, manual) | ✓ | Default automatic |
-| tatami_count | int | ✓ | 1–4 for video; more allowed |
+| tatami_count | int | publish | 1–4 for video; more allowed |
 | match_duration_minutes | int | | |
 | referee_target | int | | |
 | referee_reply_days | int | | Default reply deadline for invitations |
@@ -254,8 +255,13 @@ Because typed-in names create a pending Club (Q29 working assumption), membershi
 | invitation_file_id | id | | Invitation PDF |
 | video_layout | enum(grid, single_with_selector) | ✓ | Default grid |
 | previous_edition_id | id | | Previous year's competition |
+| published_at | timestamp | | Set once on publish; a cancelled competition is public only if set |
+| cancelled_at, cancelled_by_account_id, cancellation_reason | timestamp, id, ltext | | Set on cancel |
+| completed_at, completed_by_account_id | timestamp, id | | Account null when the job completed it |
 
-Derived: `registration_open(now)` = override `open`, or override `none` and opens_at ≤ now < closes_at. Entry count = active entries (section 5). No job flips these flags (architecture.md, jobs rule).
+Req *publish* = may be empty in a draft, required to publish (features/competitions.md BR-CMP-020).
+
+Derived: `registration_open(now)` = status `published` and (override `open`, or override `none` and opens_at ≤ now < closes_at). Entry count = active entries (section 5). No job flips these flags (architecture.md, jobs rule).
 
 Child tables:
 
@@ -279,7 +285,7 @@ Child tables:
 | max_entries | int | | Optional per-category capacity (§3) |
 | position | int | ✓ | Display order |
 
-**CategoryWeightClass:** category_id, position, label (e.g. `-66`, `+100`). Individual categories only. Defaults come from the §3 table when a competition is created.
+**CategoryWeightClass:** category_id, position, label (e.g. `-66`, `+100`, or `open` for open weight, Q85). Individual categories only, at least one each (features/competitions.md BR-CMP-016). Defaults come from the §3 table when a competition is created.
 
 ## 5. Registration (module `registration`)
 
@@ -413,7 +419,7 @@ draft ──publish──▶ published ──complete──▶ completed
   │                    │
   └──cancel──▶ cancelled ◀──cancel──┘
 ```
-Cancelling notifies everyone registered and all invited referees. Completing ends JudoShiai credentials.
+Cancelling notifies everyone registered and all invited referees (only if it was published). Completing ends JudoShiai credentials; the job completes a competition 7 days after `ends_on` (Q81). Cancelled and completed are final, and nothing returns to draft. Rules: features/competitions.md.
 
 ### 10.2 Entry (§3 Competitor, §4.3)
 

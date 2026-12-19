@@ -17,7 +17,8 @@
 - Categories are defined per competition
 - Each category specifies: short code (e.g. `M`, `N`, `P18`, `T15`), English name, Finnish name, minimum age, maximum age (0 = no limit), gender eligibility, and an ordered list of weight classes
 - Age eligibility uses year of birth vs. competition year (not exact birthdate)
-- Weight class notation: `-66` = under 66 kg (up to and including), `+100` = over 100 kg
+- Weight class notation: `-66` = under 66 kg (up to and including), `+100` = over 100 kg. An open-weight category has the single weight class `open` (Q85)
+- A category or weight class that has entries cannot be deleted; other changes are allowed, and the entries' eligibility is re-checked (warn, don't block). Lowering a capacity moves nobody to the waiting list (Q80)
 - Category gender eligibility: `men` / `women` / `both`. A person with gender *unspecified* is eligible only for `both` categories; men's and women's categories show an eligibility warning (warn, don't block)
 
 ## Referee Invitation States
