@@ -185,10 +185,9 @@ Cached public pages served by CloudFront do not count against the API limits.
 
 ## 13. Business rules
 
-`BR-OPS-001` is retired (automated deploy freeze removed); IDs are not reused.
-
 | ID | Rule | Source |
 |---|---|---|
+| `BR-OPS-001` | *Retired:* automated deploy freeze removed | — |
 | `BR-OPS-002` | Every check in section 6 must pass before a change can merge | §7 Maintainability, AGENTS.md |
 | `BR-OPS-003` | After production, every migration keeps the previous release working | AGENTS.md Compatibility |
 | `BR-OPS-004` | Production deploys run smoke tests and roll back the code automatically on failure | §7 Availability |
@@ -199,10 +198,13 @@ Cached public pages served by CloudFront do not count against the API limits.
 | `BR-OPS-009` | Requests over a rate limit get 429 with a retry time | §7 Security |
 | `BR-OPS-010` | CI and deploys use short-lived federated credentials only | Hard rule 5, architecture.md §6 |
 | `BR-OPS-011` | Only named operators can access production personal data, with a second factor and recorded sessions | §2.2, §7 Privacy |
+| `BR-OPS-012` | Results uploads replayed after an outage are stored once each, and the match list ends up the same as without the outage | Section 8 |
 
 ## 14. Acceptance criteria
 
-`AC-OPS-001` and `AC-OPS-002` are retired with the deploy freeze.
+### `AC-OPS-001` — *Retired* with the deploy freeze
+
+### `AC-OPS-002` — *Retired* with the deploy freeze
 
 ### `AC-OPS-003` — Failed smoke test rolls back
 Verifies: `BR-OPS-004`
@@ -222,7 +224,7 @@ Then the operator is alerted with the queue name and message ID, without Sanna's
 ```
 
 ### `AC-OPS-005` — Results upload replay is safe
-Verifies: section 8
+Verifies: `BR-OPS-012`
 ```gherkin
 Given the results interface was down during Lahden Marraskuun Judo 2026
 When JudoShiai sends the same uploads again after recovery

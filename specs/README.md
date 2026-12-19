@@ -112,6 +112,7 @@ Area codes:
 | `AUTH` | Authorization | `ADM` | Administration |
 | `PRV` | Privacy, audit, retention | `MIG` | Migration |
 | `NTF` | Notifications | `OPS` | Operations |
+| `JSM` | JudoShiai mock (development tool) | | |
 
 ### How the pieces connect
 
@@ -119,6 +120,20 @@ Area codes:
 - Authorization tests are **generated from `permissions.yaml`**: for each action and role, the allowed scope is tested as allowed and everything outside it as denied.
 - Acceptance criteria (Given / When / Then) become automated tests; a test name starts with the criterion ID.
 - Features refer to notifications by `NTF-` ID instead of describing emails inline.
+- **Refer by ID, don't repeat.** A rule, question, action or operation is written in one place; everything else names its ID. Code does the same: it names the ID where a rule is enforced (`// BR-ID-017`), never a copy of the rule.
+
+### Spec check
+
+`python3 scripts/check-specs.py` keeps the specs consistent with each other. It runs in CI and should be run after every change here. It fails when:
+
+- a relative link or `#anchor` doesn't resolve;
+- a `BR-`/`AC-`/`NTF-` ID is defined twice, uses an area code not in the table above, or is referenced but never defined; an acceptance criterion has no `Verifies:` line naming a business rule;
+- a `Qn` doesn't exist, a spec's open-questions table shows an answered question as still open, or a `permissions.yaml` open cell cites an answered question;
+- a permission action named in a spec isn't in `permissions.yaml`, or a grant uses an unknown role or scope;
+- an `openapi.yaml` operation lacks a valid `operationId`, `x-permission`, `x-public-api` or (for GET) `x-cache`, isn't listed in a feature spec's API table, or has a different permission there; an **Approved** spec lists an operation that isn't in `openapi.yaml`;
+- this index and a spec disagree on its status, or a spec isn't linked here.
+
+It warns when a business rule has no acceptance criterion or a spec passes ~500 lines. A retired ID stays defined, as a row or heading marked *Retired*.
 
 ### Breaking changes and compatibility
 

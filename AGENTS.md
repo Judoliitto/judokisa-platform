@@ -70,7 +70,11 @@ From the accepted ADRs in `specs/adr/`; see `specs/architecture.md` for the full
 
 ## Commands
 
-None yet — added here when the code and CI exist (install, type check, lint, unit tests, generated authorization tests, OpenAPI contract tests, accessibility tests).
+| Command | What it does |
+|---|---|
+| `python3 scripts/check-specs.py` | Spec check: links, IDs, questions, permissions, API tables, index. Run it after every change under `specs/`; a change with errors is not done |
+
+More are added when the code and CI exist (install, type check, lint, unit tests, generated authorization tests, OpenAPI contract tests, accessibility tests).
 
 ## Definition of done
 
