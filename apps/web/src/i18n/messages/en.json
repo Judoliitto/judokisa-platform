@@ -2,7 +2,11 @@
   "common": {
     "siteName": "Judokisa",
     "languageSwitch": "Suomeksi",
-    "languageNav": "Language"
+    "languageNav": "Language",
+    "languageSwitchShort": "FI",
+    "skipToContent": "Skip to content",
+    "homeLink": "Judokisa, front page",
+    "mainNav": "Main menu"
   },
   "home": {
     "title": "Judokisa – Finnish Judo Federation competitions",
@@ -15,5 +19,43 @@
     "unexpectedTitle": "Something went wrong",
     "unexpectedText": "Please try again in a moment.",
     "backHome": "To the front page"
+  },
+  "nav": {
+    "competitions": "Competitions"
+  },
+  "footer": {
+    "organisation": "Judokisa · Finnish Judo Federation",
+    "timeNote": "Times in Finnish time · dates dd.mm.yyyy"
+  },
+  "devUi": {
+    "title": "Component catalogue – Judokisa",
+    "heading": "Component catalogue",
+    "intro": "For development: the design system's tokens and components in every state. Not available in staging or production.",
+    "colours": "Colours",
+    "type": "Typography",
+    "buttons": "Buttons",
+    "iconButtons": "Icon buttons",
+    "links": "Links",
+    "pageShell": "Page shell at phone width (390 px)",
+    "pageShellFrame": "Front page at phone width",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "primary": "Primary",
+    "secondary": "Secondary",
+    "accent": "Accent",
+    "sampleAction": "Register",
+    "sampleSecondary": "Show past competitions",
+    "sampleAccent": "Match order",
+    "sampleSearch": "Search",
+    "sampleMenu": "Menu",
+    "sampleFollow": "Follow",
+    "sampleText": "Tampereen Talvijudo 2026 is held in Tampere.",
+    "sampleLink": "Read more",
+    "sampleHeading": "Upcoming competitions",
+    "sampleAthlete": "Eetu Lehtinen",
+    "sampleMeta": "Sat 12.12.2026 · Tampere · SC",
+    "sampleLabel": "SC · Western Finland",
+    "onNavy": "On navy",
+    "otherLanguage": "Kirjasto suomeksi"
   }
 }

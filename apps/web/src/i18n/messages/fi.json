@@ -2,7 +2,11 @@
   "common": {
     "siteName": "Judokisa",
     "languageSwitch": "In English",
-    "languageNav": "Kieli"
+    "languageNav": "Kieli",
+    "languageSwitchShort": "EN",
+    "skipToContent": "Siirry sisältöön",
+    "homeLink": "Judokisa, etusivu",
+    "mainNav": "Päävalikko"
   },
   "home": {
     "title": "Judokisa – Suomen Judoliiton kilpailut",
@@ -15,5 +19,43 @@
     "unexpectedTitle": "Jotain meni vikaan",
     "unexpectedText": "Yritä hetken päästä uudelleen.",
     "backHome": "Etusivulle"
+  },
+  "nav": {
+    "competitions": "Kilpailut"
+  },
+  "footer": {
+    "organisation": "Judokisa · Suomen Judoliitto",
+    "timeNote": "Ajat Suomen aikaa · päivämäärät pp.kk.vvvv"
+  },
+  "devUi": {
+    "title": "Komponenttikirjasto – Judokisa",
+    "heading": "Komponenttikirjasto",
+    "intro": "Kehityskäyttöön: suunnittelujärjestelmän tokenit ja komponentit kaikissa tiloissa. Ei käytössä testi- eikä tuotantoympäristössä.",
+    "colours": "Värit",
+    "type": "Typografia",
+    "buttons": "Painikkeet",
+    "iconButtons": "Kuvakepainikkeet",
+    "links": "Linkit",
+    "pageShell": "Sivupohja puhelimen leveydellä (390 px)",
+    "pageShellFrame": "Etusivu puhelimen leveydellä",
+    "enabled": "Käytössä",
+    "disabled": "Ei käytössä",
+    "primary": "Ensisijainen",
+    "secondary": "Toissijainen",
+    "accent": "Korostus",
+    "sampleAction": "Ilmoittaudu",
+    "sampleSecondary": "Näytä menneet kilpailut",
+    "sampleAccent": "Otteluvuorot",
+    "sampleSearch": "Hae",
+    "sampleMenu": "Valikko",
+    "sampleFollow": "Seuraa",
+    "sampleText": "Tampereen Talvijudo 2026 pidetään Tampereella.",
+    "sampleLink": "Lue lisää",
+    "sampleHeading": "Tulevat kilpailut",
+    "sampleAthlete": "Eetu Lehtinen",
+    "sampleMeta": "la 12.12.2026 · Tampere · SC",
+    "sampleLabel": "SC · Länsi-Suomi",
+    "onNavy": "Navyn päällä",
+    "otherLanguage": "Catalogue in English"
   }
 }

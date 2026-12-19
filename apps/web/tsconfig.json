@@ -7,7 +7,8 @@
     "jsx": "react-jsx",
     "types": ["node", "vite/client"],
     "rootDirs": [".", "./.react-router/types"],
-    "noEmit": true
+    "noEmit": true,
+    "allowImportingTsExtensions": true
   },
   "include": ["src", ".react-router/types/**/*", "react-router.config.ts", "vite.config.ts"]
 }

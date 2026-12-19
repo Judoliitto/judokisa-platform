@@ -1,0 +1,4 @@
+/* The app's only style sheet: the design system's styles, and this app's source
+   files for Tailwind to scan. No styles of its own (design-system.md §3). */
+@import "@judokisa/ui/styles.css";
+@source "./";

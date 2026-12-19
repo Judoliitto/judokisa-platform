@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
+import { Link } from "@judokisa/ui";
 import {
-  Link,
   Links,
   Meta,
   Outlet,
@@ -10,8 +10,12 @@ import {
   useLocation,
 } from "react-router";
 import { IntlProvider, useLocale, useTranslations } from "use-intl";
+import { AppShell } from "./components/AppShell";
 import { MESSAGES, TIME_ZONE, localeFromPath, pathInLocale } from "./i18n/locale";
 import type { Route } from "./+types/root";
+import styles from "./app.css?url";
+
+export const links: Route.LinksFunction = () => [{ rel: "stylesheet", href: styles }];
 
 export function Layout({ children }: { children: ReactNode }) {
   // The language comes from the address, so the error page is translated too.
@@ -26,7 +30,7 @@ export function Layout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <IntlProvider locale={locale} messages={MESSAGES[locale]} timeZone={TIME_ZONE}>
-          {children}
+          <AppShell>{children}</AppShell>
         </IntlProvider>
         <ScrollRestoration />
         <Scripts />
@@ -46,15 +50,13 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const title = notFound ? t("notFoundTitle") : t("unexpectedTitle");
 
   return (
-    <>
+    <div className="mx-auto flex max-w-page flex-col gap-4 px-4 py-10 lg:px-10">
       <title>{title}</title>
-      <main>
-        <h1>{title}</h1>
-        <p>{notFound ? t("notFoundText") : t("unexpectedText")}</p>
-        <p>
-          <Link to={pathInLocale("/", locale)}>{t("backHome")}</Link>
-        </p>
-      </main>
-    </>
+      <h1 className="text-section font-bold text-navy-600 uppercase italic">{title}</h1>
+      <p>{notFound ? t("notFoundText") : t("unexpectedText")}</p>
+      <p>
+        <Link href={pathInLocale("/", locale)}>{t("backHome")}</Link>
+      </p>
+    </div>
   );
 }

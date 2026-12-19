@@ -9,10 +9,12 @@
     "dev:debug": "node --inspect --conditions=development node_modules/@react-router/dev/bin.cjs dev",
     "build": "react-router build",
     "start": "react-router-serve ./build/server/index.js",
-    "typecheck": "react-router typegen && tsc"
+    "typecheck": "react-router typegen && tsc",
+    "test": "react-router build && node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@judokisa/api-client": "workspace:*",
+    "@judokisa/ui": "workspace:*",
     "@react-router/node": "8.5.5",
     "@react-router/serve": "8.5.5",
     "isbot": "5.2.6",
@@ -23,6 +25,7 @@
   },
   "devDependencies": {
     "@react-router/dev": "8.5.5",
+    "@tailwindcss/vite": "4.3.5",
     "@types/node": "^24.19.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",

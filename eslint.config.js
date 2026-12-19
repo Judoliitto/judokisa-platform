@@ -1,7 +1,9 @@
 // @ts-check
+import css from "@eslint/css";
 import js from "@eslint/js";
 import { importX } from "eslint-plugin-import-x";
 import tseslint from "typescript-eslint";
+import { designSystemConfig } from "./packages/ui/eslint/index.js";
 
 export default tseslint.config(
   {
@@ -15,7 +17,7 @@ export default tseslint.config(
       "design/",
     ],
   },
-  js.configs.recommended,
+  { files: ["**/*.{js,mjs,cjs,ts,tsx}"], extends: [js.configs.recommended] },
   {
     files: ["**/*.ts", "**/*.tsx"],
     extends: [tseslint.configs.strictTypeChecked],
@@ -59,6 +61,22 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // node:test's describe() and it() return promises that the runner awaits.
+    files: ["**/*.test.{ts,tsx}"],
+    rules: {
+      "@typescript-eslint/no-floating-promises": [
+        "error",
+        {
+          allowForKnownSafeCalls: [
+            { from: "package", package: "node:test", name: ["describe", "it", "test", "suite"] },
+          ],
+        },
+      ],
+    },
+  },
+  // Styling and interactive elements only through packages/ui (design-system.md, BR-UI-002, BR-UI-003).
+  ...designSystemConfig({ css }),
   {
     files: ["**/*.js", "**/*.mjs"],
     languageOptions: {
