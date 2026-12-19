@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Draft |
 | **Area code** | `JSM` |
-| **Requirements** | [§4.7](../requirements.md#47-results--video-streaming), [§4.18](../requirements.md), [§7 Availability](../requirements.md) |
+| **Requirements** | [§4.7](../requirements/4.07-results-and-video.md), [§4.18](../requirements/README.md), [§7 Availability](../requirements/README.md) |
 | **UX flows** | F2 (live day), competition staff "on the day" (upload status) |
 | **Depends on** | [research/judoshiai-integration.md](../research/judoshiai-integration.md), [sample-data.md](../sample-data.md) §5 |
 | **Last updated** | 19.12.2026 |

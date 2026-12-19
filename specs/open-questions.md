@@ -1,6 +1,6 @@
 # Judokisa — Open Questions for Domain Experts
 
-Items that need confirmation from Judoliitto / domain experts before the requirements are final. When a question is answered, record the answer and update `requirements.md`.
+Items that need confirmation from Judoliitto / domain experts before the requirements are final. When a question is answered, record the answer and update the requirements in [requirements/](requirements/README.md).
 
 **Needed by:** *Build* — developers use the working assumption until answered · *Launch* — must be answered before go-live · *Later* — not needed for the first implementation. Until a question is answered, the **working assumption** is what gets built.
 

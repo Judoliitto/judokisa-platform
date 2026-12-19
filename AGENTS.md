@@ -12,7 +12,7 @@ Everything that says what to build lives in `specs/`; code is added in its own f
 
 | File | Use it for |
 |---|---|
-| [specs/requirements.md](specs/requirements.md) | What and why. Source of truth for intent |
+| [specs/requirements/](specs/requirements/README.md) | What and why. Source of truth for intent |
 | [specs/README.md](specs/README.md) | Index of specs, conventions, IDs, glossary |
 | [specs/permissions.yaml](specs/permissions.yaml) | Who may do what. Authorization tests are generated from it |
 | [specs/open-questions.md](specs/open-questions.md) | Unconfirmed domain rules. Build the *working assumption* until answered |

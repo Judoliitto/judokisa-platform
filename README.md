@@ -8,7 +8,7 @@ This is a new implementation, built by volunteers on serverless AWS in the EU. T
 
 | Document | What it is |
 |---|---|
-| [specs/requirements.md](specs/requirements.md) | What the system does and why |
+| [specs/requirements/](specs/requirements/README.md) | What the system does and why |
 | [specs/README.md](specs/README.md) | Specifications: index, conventions, status |
 | [specs/open-questions.md](specs/open-questions.md) | Domain rules still to be confirmed |
 | [specs/ux-brief.md](specs/ux-brief.md) | Users, design principles and user flows |

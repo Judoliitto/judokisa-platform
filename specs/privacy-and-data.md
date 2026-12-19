@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Draft |
 | **Area code** | `PRV` |
-| **Requirements** | [§2.8](requirements.md#28-audit-log), [§4.14 Privacy & GDPR](requirements.md#414-accounts--sign-in), [§4.17](requirements.md#417-competitor-record--history), [§7 Privacy by Design, Monitoring, Data Integrity](requirements.md#7-non-functional-requirements) |
+| **Requirements** | [§2.8](requirements/2-roles-and-permissions.md#28-audit-log), [§4.14 Privacy & GDPR](requirements/4.14-accounts-and-sign-in.md), [§4.17](requirements/4.17-competitor-record.md), [§7 Privacy by Design, Monitoring, Data Integrity](requirements/7-non-functional.md) |
 | **Depends on** | [domain-model.md](domain-model.md), [authorization.md](authorization.md), [architecture.md](architecture.md) |
 | **Last updated** | 12.12.2026 |
 

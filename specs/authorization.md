@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Draft |
 | **Area code** | `AUTH` |
-| **Requirements** | [§2](requirements.md#2-user-roles--permissions), [§4.14](requirements.md#414-accounts--sign-in), [§4.16](requirements.md#416-identity-guardianship--delegation), [§4.19](requirements.md#419-open-api-for-clubs-and-personal-apps), [§5 Age Rules](requirements.md#age-rules), [§5 Delegation Rules](requirements.md#delegation-rules) |
+| **Requirements** | [§2](requirements/2-roles-and-permissions.md), [§4.14](requirements/4.14-accounts-and-sign-in.md), [§4.16](requirements/4.16-identity-and-delegation.md), [§4.19](requirements/4.19-open-api.md), [§5 Age Rules](requirements/5-business-rules.md#age-rules), [§5 Delegation Rules](requirements/5-business-rules.md#delegation-rules) |
 | **Depends on** | [permissions.yaml](permissions.yaml), [domain-model.md](domain-model.md), [ADR-0004](adr/0004-identity-service.md), [architecture.md](architecture.md) |
 | **Last updated** | 12.12.2026 |
 

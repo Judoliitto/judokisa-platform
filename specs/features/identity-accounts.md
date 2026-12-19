@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Draft |
 | **Area code** | `ID` (shared with `features/delegations.md`) |
-| **Requirements** | [§4.14](../requirements.md#414-accounts--sign-in), [§4.16](../requirements.md#416-identity-guardianship--delegation) (sign-up, claims, child logins), [§3 Person, Account](../requirements.md#3-core-entities), [§5 Age Rules](../requirements.md#age-rules) |
+| **Requirements** | [§4.14](../requirements/4.14-accounts-and-sign-in.md), [§4.16](../requirements/4.16-identity-and-delegation.md) (sign-up, claims, child logins), [§3 Person, Account](../requirements/3-core-entities.md), [§5 Age Rules](../requirements/5-business-rules.md#age-rules) |
 | **UX flows** | F3; F6 step 1; F4 (guardian invite to a child) |
 | **Depends on** | [ADR-0004](../adr/0004-identity-service.md), [domain-model.md](../domain-model.md) §3, [authorization.md](../authorization.md) §3, §6–§8, [privacy-and-data.md](../privacy-and-data.md), [api/conventions.md](../api/conventions.md) |
 | **Last updated** | 19.12.2026 |

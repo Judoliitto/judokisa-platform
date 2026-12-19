@@ -1,6 +1,6 @@
 # Judokisa permission matrix as data.
 #
-# Source: requirements.md §2.7 (one action per matrix row; a few rows are split
+# Source: requirements §2.7 (requirements/2-roles-and-permissions.md) (one action per matrix row; a few rows are split
 # into two actions where the row names two different things — see `prd_row`).
 # Authorization tests are generated from this file (see "Test generation" below).
 # How the checks are enforced at runtime is described in specs/authorization.md.
@@ -9,7 +9,7 @@
 # motivates it in the same commit. Action IDs are stable: never rename or reuse.
 
 version: 1
-source: requirements.md §2.7
+source: requirements/2-roles-and-permissions.md §2.7
 
 # ---------------------------------------------------------------------------
 # Roles

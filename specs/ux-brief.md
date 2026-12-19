@@ -1,6 +1,6 @@
 # Judokisa — UX Brief
 
-> **Purpose:** Input for the visual UX work (Claude Design). It describes who uses Judokisa, the main flows for key users, the screens and states each flow needs, and the design constraints. It is derived from [requirements.md](requirements.md) — when design work changes a requirement, update `requirements.md` too.
+> **Purpose:** Input for the visual UX work (Claude Design). It describes who uses Judokisa, the main flows for key users, the screens and states each flow needs, and the design constraints. It is derived from [requirements/](requirements/README.md) — when design work changes a requirement, update the requirements too.
 >
 > **Status:** Draft — main flows for key users and a loose visual direction. Full palette and component details are developed in Claude Design.
 
@@ -59,7 +59,7 @@ A loose direction — the full palette, typography scale and components are to b
 
 ## 4. Main flows
 
-Each flow lists the goal, the steps, the screens involved and the states the design must cover. References point to `requirements.md`.
+Each flow lists the goal, the steps, the screens involved and the states the design must cover. References (§) point to [requirements/](requirements/README.md).
 
 **Priority order** (flow IDs are kept stable; flows below are listed in this order):
 
@@ -220,7 +220,7 @@ Duplicate person review & merge · unmatched results and result reports · inapp
 
 ## 7. Out of scope for the first implementation
 
-Legacy SFTP upload, press results, Samurai Cup, StarttiCup eligibility, SuomiSport sync, training course improvements, payments, referee compensation. Do not design screens for these yet. See `requirements.md` §1 Scope.
+Legacy SFTP upload, press results, Samurai Cup, StarttiCup eligibility, SuomiSport sync, training course improvements, payments, referee compensation. Do not design screens for these yet. See §1 Scope in [requirements/1-overview.md](requirements/1-overview.md).
 
 ## 8. Open items affecting design
 

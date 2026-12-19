@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Draft |
 | **Area code** | `ID` (shared with `features/identity-accounts.md`; IDs continue from there) |
-| **Requirements** | [§2.6](../requirements.md#26-acting-on-behalf-of-others-delegations), [§4.16](../requirements.md#416-identity-guardianship--delegation) (children and guardians, coaches and clubs, turning 18, transparency), [§5 Delegation Rules](../requirements.md#delegation-rules), [§5 Age Rules](../requirements.md#age-rules) |
+| **Requirements** | [§2.6](../requirements/2-roles-and-permissions.md#26-acting-on-behalf-of-others-delegations), [§4.16](../requirements/4.16-identity-and-delegation.md) (children and guardians, coaches and clubs, turning 18, transparency), [§5 Delegation Rules](../requirements/5-business-rules.md#delegation-rules), [§5 Age Rules](../requirements/5-business-rules.md#age-rules) |
 | **UX flows** | F4 steps 1–2; F6 steps 3–4 |
 | **Depends on** | [authorization.md](../authorization.md) §6–§7, [domain-model.md](../domain-model.md) §3, §10.3, [features/identity-accounts.md](identity-accounts.md), [privacy-and-data.md](../privacy-and-data.md) |
 | **Last updated** | 19.12.2026 |

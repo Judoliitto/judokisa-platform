@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft (research note, input for ADR-0006 and `features/results-interface.md`) |
-| **Requirements** | [§4.7](../requirements.md#47-results--video-streaming), [§6 JudoShiai](../requirements.md#judoshiai-competition-management-software), Q20, Q31, Q34, Q36 |
+| **Requirements** | [§4.7](../requirements/4.07-results-and-video.md), [§6 JudoShiai](../requirements/6-integrations.md#judoshiai-competition-management-software), Q20, Q31, Q34, Q36 |
 | **Sources** | JudoShiai user guide v4.3 (<https://www.judoshiai.org/doku.php?id=judoshiai-en:judoshiai-en>, page dated 27.12.2024); JudoShiai source, git `2099621b`; a local test run of that source (19.12.2026, made-up competition from sample-data.md) |
 | **Last updated** | 19.12.2026 |
 

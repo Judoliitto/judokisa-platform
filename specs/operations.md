@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Draft |
 | **Area code** | `OPS` |
-| **Requirements** | [§7 Availability, Security, Monitoring & Operations, Cost, Maintainability](requirements.md#7-non-functional-requirements), [§4.20](requirements.md#420-system-status-page) (on hold) |
+| **Requirements** | [§7 Availability, Security, Monitoring & Operations, Cost, Maintainability](requirements/7-non-functional.md), [§4.20](requirements/4.20-status-page.md) (on hold) |
 | **Depends on** | [architecture.md](architecture.md), [privacy-and-data.md](privacy-and-data.md), [authorization.md](authorization.md), ADR-0002, ADR-0003, ADR-0004; ADR-0008 (planned) decides tools |
 | **Last updated** | 12.12.2026 |
 

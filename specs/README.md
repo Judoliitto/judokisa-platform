@@ -1,8 +1,8 @@
 # Judokisa — Specifications
 
-The specifications turn [requirements.md](requirements.md) (the *what* and *why*) into the *how*: data, API, rules and acceptance criteria that code and tests are built from.
+The specifications turn [requirements/](requirements/README.md) (the *what* and *why*) into the *how*: data, API, rules and acceptance criteria that code and tests are built from.
 
-- **Source of truth for intent:** `requirements.md`. A spec never contradicts it silently. If a spec needs a change in the requirements, update the requirements in the same change or raise it as an open question.
+- **Source of truth for intent:** `requirements/`, one file per section. A spec never contradicts it silently. If a spec needs a change in the requirements, update the requirements in the same change or raise it as an open question.
 - **Domain rules not yet confirmed:** [open-questions.md](open-questions.md). Specs build the *working assumption* and cite the question (e.g. `Q24`).
 - **Design and flows:** [ux-brief.md](ux-brief.md) (flows F1–F10). **Test and seed data:** [sample-data.md](sample-data.md) only.
 
@@ -18,7 +18,7 @@ Status: **Planned** (not started) · **Draft** (being written) · **Review** (re
 
 | Document | What it is |
 |---|---|
-| [requirements.md](requirements.md) | What the system does and why. Source of truth for intent |
+| [requirements/](requirements/README.md) | What the system does and why, one file per section. Source of truth for intent |
 | [appendix-clubs.md](appendix-clubs.md) | Club list |
 | [open-questions.md](open-questions.md) | Domain rules still to be confirmed, with working assumptions |
 | [ux-brief.md](ux-brief.md) | Personas, design principles, flows F1–F10 |
