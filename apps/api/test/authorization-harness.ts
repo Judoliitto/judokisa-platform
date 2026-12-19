@@ -17,7 +17,7 @@ import {
   type ResourceFacts,
   type RoleId,
 } from "@judokisa/authz";
-import { testClock } from "@judokisa/db";
+import { testServices } from "./services.ts";
 import { createApp } from "../src/app.ts";
 import { API_BASE } from "../src/app.ts";
 import type { Route } from "../src/route.ts";
@@ -143,7 +143,7 @@ export function describeRouteAuthorization(routes: readonly Route[]): void {
           };
           const app = createApp({
             routes: [probe],
-            services: { clock: testClock(new Date("2026-12-01T10:00:00Z")) },
+            services: testServices("2026-12-01T10:00:00Z"),
             resolvePrincipal: () => Promise.resolve(principal),
             logSink: () => undefined,
             onDecision: (decided) => decisions.push(decided.permission),

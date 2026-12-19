@@ -2,7 +2,7 @@
 // x-permission; the router (app.ts) authorizes it before the handler runs, and the contract
 // test (contract.test.ts) fails if it is missing from specs/api/openapi.yaml or differs there.
 import type { ActionId, Principal, ResourceFacts } from "@judokisa/authz";
-import type { Clock } from "@judokisa/db";
+import type { Clock, Pool } from "@judokisa/db";
 import type { Logger } from "@judokisa/log";
 
 export type HttpMethod = "get" | "post" | "put" | "patch" | "delete";
@@ -10,12 +10,13 @@ export type HttpMethod = "get" | "post" | "put" | "patch" | "delete";
 /** `x-cache` (conventions §10). */
 export type CacheClass = "public-slow" | "public-live" | "private";
 
-/**
- * What handlers and scope loaders may use. Extend this interface when a service is added
- * (the database pool and transaction runner come with the first domain module).
- */
+/** Read queries; writes go through the transaction runner (ADR-0003) when the first one comes. */
+export type Database = Pick<Pool, "query">;
+
+/** What handlers and scope loaders may use. Extend this interface when a service is added. */
 export interface Services {
   readonly clock: Clock;
+  readonly db: Database;
 }
 
 export interface RequestContext {

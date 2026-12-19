@@ -100,7 +100,35 @@ tags:
   - name: admin
     description: Users, roles, clubs, merges, reports, moderation, audit log (features/admin.md)
 
-paths: {}
+paths:
+
+  /competitions:
+    get:
+      operationId: listCompetitions
+      tags: [competitions]
+      summary: List public competitions for the calendar
+      description: |
+        Published competitions, sorted by start date, then name, then ID (features/competitions.md §4).
+        The same for every caller (BR-API-007).
+
+        Walking skeleton (issue #8): status `published` only, every one on one page, so `nextCursor`
+        is null. Slice 1 adds the rest of BR-CMP-001–BR-CMP-003: cancelled and completed
+        competitions, the `when`, `area`, `level`, `month` and `q` filters, and `limit` and `cursor`.
+      x-permission: competition.view_public
+      x-public-api: public-read
+      x-cache: public-slow
+      security: [{}, { appKey: [] }, { accountToken: [] }]
+      responses:
+        '200':
+          description: The competitions.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CompetitionList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
 components:
 
@@ -319,6 +347,32 @@ components:
           type: array
           items: { $ref: '#/components/schemas/Warning' }
         problem: { $ref: '#/components/schemas/Problem' }
+
+    # --- Competitions (features/competitions.md) ---------------------------
+
+    CompetitionSummary:
+      type: object
+      description: A competition in the calendar list. Slice 1 adds city, level, area and registration state.
+      required: [id, slug, name, startsOn, endsOn]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        slug:
+          type: string
+          description: The competition's address, `/kilpailut/<slug>` (BR-CMP-015).
+        name:
+          type: string
+          description: Not translated (domain-model.md §4).
+        startsOn: { $ref: '#/components/schemas/Date' }
+        endsOn: { $ref: '#/components/schemas/Date' }
+    CompetitionList:
+      allOf:
+        - $ref: '#/components/schemas/PageInfo'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/CompetitionSummary' }
 
     # --- Long-running work (conventions §2) --------------------------------
 

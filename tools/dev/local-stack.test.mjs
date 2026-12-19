@@ -5,9 +5,11 @@
 //
 // Run it with `pnpm test:stack` after `pnpm bootstrap`. It starts its own `pnpm dev`, so stop
 // one you have running first (the ports are taken otherwise).
+/* global fetch, AbortSignal -- Node.js 24 globals */
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { after, before, describe, it } from "node:test";
+import { setTimeout as sleep } from "node:timers/promises";
 import { localEnv, port, root } from "./lib.mjs";
 
 const env = localEnv();
@@ -44,11 +46,12 @@ async function get(url) {
 async function waitFor(url, ready) {
   const deadline = Date.now() + startTimeout;
   for (;;) {
-    if (dev.exitCode !== null) assert.fail(`pnpm dev stopped:\n${output}`);
+    if (dev.exitCode !== null || dev.signalCode !== null)
+      assert.fail(`pnpm dev stopped:\n${output}`);
     const result = await get(url);
     if (ready(result)) return result;
     if (Date.now() > deadline) assert.fail(`${url} did not answer in time:\n${output}`);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await sleep(1000);
   }
 }
 
@@ -68,12 +71,23 @@ before(() => {
   }
 });
 
+/** Signals the whole process group; it may already be gone. */
+function signalGroup(signal) {
+  try {
+    process.kill(-dev.pid, signal);
+  } catch (error) {
+    if (error.code !== "ESRCH") throw error;
+  }
+}
+
 after(async () => {
-  if (dev.exitCode !== null) return;
   const exited = new Promise((resolve) => dev.once("exit", resolve));
-  process.kill(-dev.pid, "SIGTERM");
-  await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 10_000))]);
-  if (dev.exitCode === null) process.kill(-dev.pid, "SIGKILL");
+  if (dev.exitCode === null && dev.signalCode === null) {
+    signalGroup("SIGTERM");
+    await Promise.race([exited, sleep(10_000)]);
+  }
+  // Anything left of the API or web processes.
+  signalGroup("SIGKILL");
 });
 
 describe("AC-DEV-001: fresh clone runs", () => {
