@@ -25,7 +25,9 @@ Each file is named `<flow>-<screen>[-<state>]-<width>.png` and shows the whole s
 | | `F1-info-travel` | "Matkat ja majoitus" |
 | | `F1-info-contacts` | "Yhteystiedot" |
 
-Not captured: the state "English page missing → Finnish shown with notice", because it appears only in the English UI and these references are in Finnish. Switch to EN in the prototype to see it on "Matkat ja majoitus" and "Yhteystiedot".
+Not captured:
+- **Registration closed** (deadline passed, competition still to come): the prototype has no competition in this state. Its scenario list covers open, full, not yet open, cancelled and completed only.
+- **English page missing → Finnish shown with notice**: it appears only in the English UI, and these references are in Finnish. Switch to EN in the prototype to see it on "Matkat ja majoitus" and "Yhteystiedot".
 
 ## Re-running
 
