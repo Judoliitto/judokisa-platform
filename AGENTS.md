@@ -33,7 +33,7 @@ Build only from specs with status **Approved**, or a Draft that the product owne
 
 Code is EUPL-1.2 ([LICENSE](LICENSE)); documents are CC BY 4.0 ([LICENSE-docs](LICENSE-docs)).
 
-- **Sign off every commit** (`git commit -s`) under the [Developer Certificate of Origin](https://developercertificate.org/). The sign-off is the human committer's; it is not AI attribution.
+- **Contributions are made under the project's licences** (inbound = outbound). No sign-off or contributor agreement is required.
 - **Check a dependency's licence before adding it.** Permissive licences (MIT, BSD, ISC, Apache-2.0) are fine, and so are weak-copyleft libraries used unmodified (MPL-2.0, LGPL). Anything else, including GPL and AGPL, is raised as a question before it is added.
 - **Never copy code from elsewhere** unless its licence allows it; record where it came from in the commit message.
 

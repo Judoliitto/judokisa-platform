@@ -21,4 +21,4 @@ Copyright © 2026 the Judokisa contributors. Contributors keep the copyright to 
 - **Code** and machine-read specification files: licensed under the EUPL, version 1.2 — see [LICENSE](LICENSE).
 - **Documents** (Markdown and design files): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) — see [LICENSE-docs](LICENSE-docs).
 
-Contributions are accepted under the same licences. Every commit is signed off under the [Developer Certificate of Origin](https://developercertificate.org/) (`git commit -s`).
+By contributing, you agree your contribution is licensed under the project's licences.
