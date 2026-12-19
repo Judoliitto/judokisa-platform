@@ -2,6 +2,7 @@
 // Lambda through Lambda Web Adapter. Settings are checked before the port is opened, so a
 // development feature configured in staging or production stops start-up (BR-DEV-005).
 import { serve } from "@hono/node-server";
+import { createPool, type Pool } from "@judokisa/db";
 import { code, createLogger, errorFields } from "@judokisa/log";
 import { createApp } from "./app.ts";
 import { readApiConfig } from "./config.ts";
@@ -10,15 +11,18 @@ import { routes } from "./routes/index.ts";
 const log = createLogger();
 
 let config;
+let db: Pool;
 try {
   config = readApiConfig(process.env);
+  // Connects on the first query. DATABASE_URL holds a password: never log it.
+  db = createPool(process.env);
 } catch (error) {
   log.error("api.start_refused", errorFields(error));
   // Rethrown so the process exits non-zero and the message, which names the setting, is printed.
   throw error;
 }
 
-const app = createApp({ routes, services: { clock: config.clock } });
+const app = createApp({ routes, services: { clock: config.clock, db } });
 
 const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
   log.info("api.started", {
@@ -30,6 +34,7 @@ const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
 
 const stop = (): void => {
   server.close();
+  void db.end();
 };
 process.on("SIGINT", stop);
 process.on("SIGTERM", stop);

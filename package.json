@@ -12,6 +12,7 @@
     "typecheck": "pnpm -r --parallel typecheck",
     "test": "pnpm -r --if-present test",
     "test:integration": "pnpm -r --if-present test:integration",
+    "test:stack": "node --test tools/dev/local-stack.test.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

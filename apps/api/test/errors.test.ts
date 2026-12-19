@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { Principal } from "@judokisa/authz";
-import { testClock } from "@judokisa/db";
+import { testServices } from "./services.ts";
 import { API_BASE, MAX_BODY_BYTES, createApp, type AppOptions } from "../src/app.ts";
 import { problem, problemCode, problemId, type FieldIssue } from "../src/problem.ts";
 import { defineRoute, type Route } from "../src/route.ts";
@@ -118,7 +118,7 @@ function app(routes: Route[], principal?: Principal) {
   const lines: string[] = [];
   const options: AppOptions = {
     routes,
-    services: { clock: testClock(new Date("2026-11-20T10:00:00Z")) },
+    services: testServices("2026-11-20T10:00:00Z"),
     logSink: (line) => lines.push(line),
     ...(principal ? { resolvePrincipal: () => Promise.resolve(principal) } : {}),
   };

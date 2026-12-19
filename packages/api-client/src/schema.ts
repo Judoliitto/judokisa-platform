@@ -1,7 +1,33 @@
 // Generated from specs/api/openapi.yaml by scripts/generate.mjs. Do not edit;
 // run `pnpm --filter @judokisa/api-client generate` after changing the contract.
 
-export type paths = Record<string, never>;
+export interface paths {
+  "/competitions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List public competitions for the calendar
+     * @description Published competitions, sorted by start date, then name, then ID (features/competitions.md §4).
+     *     The same for every caller (BR-API-007).
+     *
+     *     Walking skeleton (issue #8): status `published` only, every one on one page, so `nextCursor`
+     *     is null. Slice 1 adds the rest of BR-CMP-001–BR-CMP-003: cancelled and completed
+     *     competitions, the `when`, `area`, `level`, `month` and `q` filters, and `limit` and `cursor`.
+     */
+    get: operations["listCompetitions"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+}
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
@@ -14,6 +40,19 @@ export interface components {
       outcome: "succeeded" | "failed";
       problem?: components["schemas"]["Problem"];
       warnings?: components["schemas"]["Warning"][];
+    };
+    CompetitionList: components["schemas"]["PageInfo"] & {
+      items: components["schemas"]["CompetitionSummary"][];
+    };
+    /** @description A competition in the calendar list. Slice 1 adds city, level, area and registration state. */
+    CompetitionSummary: {
+      endsOn: components["schemas"]["Date"];
+      id: components["schemas"]["Uuid"];
+      /** @description Not translated (domain-model.md §4). */
+      name: string;
+      /** @description The competition's address, `/kilpailut/<slug>` (BR-CMP-015). */
+      slug: string;
+      startsOn: components["schemas"]["Date"];
     };
     /**
      * Format: date
@@ -277,4 +316,30 @@ export interface components {
   pathItems: never;
 }
 export type $defs = Record<string, never>;
-export type operations = Record<string, never>;
+export interface operations {
+  listCompetitions: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The competitions. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CompetitionList"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+}

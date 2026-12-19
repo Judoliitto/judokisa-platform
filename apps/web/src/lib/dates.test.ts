@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { formatDateRange } from "./dates.ts";
+
+describe("formatDateRange", () => {
+  it("shows one day with its weekday", () => {
+    assert.equal(formatDateRange("2026-12-12", "2026-12-12", "fi"), "la 12.12.2026");
+    assert.equal(formatDateRange("2026-12-12", "2026-12-12", "en"), "Sat 12.12.2026");
+  });
+
+  it("writes the shared month and year once", () => {
+    assert.equal(formatDateRange("2027-04-17", "2027-04-18", "fi"), "la–su 17.–18.4.2027");
+    assert.equal(formatDateRange("2027-04-17", "2027-04-18", "en"), "Sat–Sun 17.–18.4.2027");
+  });
+
+  it("writes both months, and both years, when they differ", () => {
+    assert.equal(formatDateRange("2027-04-30", "2027-05-01", "fi"), "pe–la 30.4.–1.5.2027");
+    assert.equal(formatDateRange("2026-12-31", "2027-01-01", "fi"), "to–pe 31.12.2026–1.1.2027");
+  });
+
+  it("does not move a date in any time zone", () => {
+    assert.equal(formatDateRange("2026-11-22", "2026-11-22", "fi"), "su 22.11.2026");
+  });
+
+  it("refuses something that is not a date", () => {
+    assert.throws(() => formatDateRange("22.11.2026", "22.11.2026", "fi"), RangeError);
+  });
+});

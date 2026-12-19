@@ -3,5 +3,6 @@
 // (app.ts) authorizes each one before its handler runs; the contract test checks each
 // against specs/api/openapi.yaml.
 import type { Route } from "../route.ts";
+import { competitionRoutes } from "./competitions.ts";
 
-export const routes: readonly Route[] = [];
+export const routes: readonly Route[] = [...competitionRoutes];

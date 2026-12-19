@@ -1,7 +1,8 @@
-# Runs `pnpm bootstrap` on a clean runner and times it (developer-experience.md BR-DEV-001,
-# AC-DEV-001): a fresh clone with only Node.js, pnpm and a container runtime must reach a
-# running local stack within 15 minutes. No AWS credentials or secrets are available here
-# (BR-DEV-002). Third-party actions are pinned to a full commit hash (operations.md §5.1).
+# Runs `pnpm bootstrap` and `pnpm dev` on a clean runner and times them (developer-experience.md
+# BR-DEV-001, AC-DEV-001): a fresh clone with only Node.js, pnpm and a container runtime must
+# reach a running local stack, whose calendar lists the sample competitions, within 15 minutes.
+# No AWS credentials or secrets are available here (BR-DEV-002).
+# Third-party actions are pinned to a full commit hash (operations.md §5.1).
 name: Local stack
 
 on:
@@ -30,12 +31,21 @@ jobs:
       - name: pnpm bootstrap (timed)
         run: |
           start=$(date +%s)
+          echo "JUDOKISA_CI_START=${start}" >> "$GITHUB_ENV"
           pnpm bootstrap
           seconds=$(( $(date +%s) - start ))
           echo "pnpm bootstrap took ${seconds} s (limit 900 s, BR-DEV-001)" | tee -a "$GITHUB_STEP_SUMMARY"
           test "$seconds" -le 900
       - name: Containers are healthy
         run: docker compose --env-file .env.local ps
+      # AC-DEV-001: `pnpm dev` starts the API and the web app, and the calendar lists the
+      # published sample competitions. The limit counts from the start of bootstrap.
+      - name: pnpm dev serves the calendar (AC-DEV-001, timed)
+        run: |
+          pnpm test:stack
+          seconds=$(( $(date +%s) - JUDOKISA_CI_START ))
+          echo "pnpm bootstrap + pnpm dev to the calendar took ${seconds} s (limit 900 s, AC-DEV-001)" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$seconds" -le 900
       - name: Running it again keeps the stack
         run: pnpm bootstrap
       # Tests that need PostgreSQL (packages/db: migrations, seed, reset, real serialization
