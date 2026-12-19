@@ -55,30 +55,33 @@ A scenario is a text file (YAML) in the repository under `tools/judoshiai-mock/s
 | Event | Effect in the mock |
 |---|---|
 | `import` | Competitors appear in the DB; `competitors.json` is written (with auto-update on) |
-| `draw <category>` | Category matches are created; `categories.json` and `competitors.json` are rewritten |
+| `draw <category>` | Category matches are created; `categories.json` and `nextmatches.json` are rewritten. A draw of a category that has results is ignored, like JudoShiai's JSON API |
 | `start <tatami> <category> <match>` | Match order changes; `nextmatches.json` is rewritten within 1 s |
-| `result <match> winner=<blue/white> score=<ippon/waza_ari/yuko/decision/shido/hansoku_make/fusen_gachi/kiken_gachi/both_no_show> gs=<bool> time=<s> type=<throw/hold/choke/armlock>` | `matches` row updated; next-match order advances; the category image is rewritten |
+| `result <match> winner=<blue/white> score=<ippon/waza_ari/yuko/decision/shido/hansoku_make/fusen_gachi/kiken_gachi/both_no_show> gs=<bool> time=<s> type=<throw/hold/choke/armlock>` | `matches` row updated (a repeated result overwrites it); next-match order advances; `categories.json`, `nextmatches.json` and the category image are rewritten. `results.json` is not |
 | `correct <match> …` | Same fields as `result`, on a finished match |
 | `redraw <category>` | All matches of the category are deleted and recreated with the same numbers |
 | `withdraw <competitor>` | Competitor's remaining matches become fusen-gachi for the opponent |
-| `print_all` | `info.json`, `results.json`, `medals.json`, `competitors.json`, `categories.json` rewritten; placements computed from the scenario's `final_positions` |
+| `print_all` | `info.json`, `results.json`, `medals.json`, `competitors.json`, `categories.json` rewritten, and `matches.json` + `statistics.json` when the scenario sets `create_statistics`; placements computed from the scenario's `final_positions` |
 | `outage <duration>` | Stops writing/serving (choose: folder writes paused, API returns connection refused, or both) |
 | `slow <ms>` | API responses delayed |
 | `edit_competitor <ref> …` | Name or club change, `hide_name` toggle |
 
 ### 3.3 Encoding
 
-Default encoding as read from the source (research 4.3):
+Default encoding, confirmed by a JudoShiai test run (research 4.3):
 
 - score = `ippon<<16 | waza_ari<<12 | yuko<<8 | hm<<3 | shidos`
-- points: 10 / 5 / 1
+- points: ippon 10, waza-ari 7, yuko 5, decision or fewer shidos 1, hikiwake 11 / 11
+- hansoku-make: `8` on the loser's score and the ippon bit on the winner's
+- date: Unix time in seconds (UTC) when the result was stored; corrections overwrite it
+- the win code is not checked against the scores; scenarios may send inconsistent pairs on purpose
 - legend = win code + `0x100` for golden score
 
-The table is data in the scenario, not code, because Q60 is still open.
+The table stays data in the scenario, not code, so later JudoShiai versions can be followed (Q68). Byes are still unverified (Q60).
 
 ### 3.4 Output
 
-Into the configured results folder, the same file names as JudoShiai: `info.json`, `categories.json`, `competitors.json`, `results.json`, `nextmatches.json`, `medals.json`, plus `<hex(category)>.svg` placeholders.
+Into the configured results folder, the same file names as JudoShiai: `info.json`, `categories.json`, `competitors.json`, `results.json`, `matches.json`, `nextmatches.json`, `medals.json`, `statistics.json`, plus `<hex(category)>.svg` placeholders.
 
 The JSON shapes follow research section 3.1 exactly. Files are written atomically (write to a temporary file, then rename), so a reader never sees half a file.
 
@@ -105,7 +108,7 @@ Control interface (mock only):
 |---|---|
 | `BR-JSM-001` | The mock's files and API responses use JudoShiai's field names and structure exactly as documented in the research note; any difference is a bug in the mock or in the note |
 | `BR-JSM-002` | Given the same scenario and seed, two runs produce byte-identical files at the same simulated times |
-| `BR-JSM-003` | `nextmatches.json` is rewritten within 1 s (simulated time) of any match-order change; `results.json` only on `print_all`, competitor edit or draw (until Q59 says otherwise; then the trigger table is changed in config) |
+| `BR-JSM-003` | `nextmatches.json` is rewritten within 1 s (simulated time) of any match-order change; `categories.json` on every draw and result; `results.json` and `matches.json` only on `print_all` (Q59, confirmed by a test run). `results.json` carries no `id`; competitors are linked by `ix` through `competitors.json` |
 | `BR-JSM-004` | Matches are keyed by `(category index, match number)`; a redraw reuses numbers |
 | `BR-JSM-005` | Competitors with `hide_name` are left out of the folder files but present in the API and the DB, as in JudoShiai |
 | `BR-JSM-006` | All test data comes from sample-data.md; the mock ships no other names |
@@ -173,7 +176,7 @@ New people, if needed, are added to sample-data.md first.
 
 ## 9. Open questions
 
-The mock depends on Q59 (which files are rewritten when) and Q60 (encoding). Both are config, so the mock can be built now and corrected later.
+Q59 and Q60 were answered by a JudoShiai test run, except byes. The triggers and encoding stay config, so the mock can follow later JudoShiai versions.
 
 Two decisions for the product owner:
 
