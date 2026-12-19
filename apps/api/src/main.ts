@@ -1,0 +1,35 @@
+// Starts the API as a plain Node HTTP server (ADR-0007): locally with `pnpm dev`, and on
+// Lambda through Lambda Web Adapter. Settings are checked before the port is opened, so a
+// development feature configured in staging or production stops start-up (BR-DEV-005).
+import { serve } from "@hono/node-server";
+import { code, createLogger, errorFields } from "@judokisa/log";
+import { createApp } from "./app.ts";
+import { readApiConfig } from "./config.ts";
+import { routes } from "./routes/index.ts";
+
+const log = createLogger();
+
+let config;
+try {
+  config = readApiConfig(process.env);
+} catch (error) {
+  log.error("api.start_refused", errorFields(error));
+  // Rethrown so the process exits non-zero and the message, which names the setting, is printed.
+  throw error;
+}
+
+const app = createApp({ routes, services: { clock: config.clock } });
+
+const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
+  log.info("api.started", {
+    port: info.port,
+    environment: code(config.environment),
+    operations: routes.length,
+  });
+});
+
+const stop = (): void => {
+  server.close();
+};
+process.on("SIGINT", stop);
+process.on("SIGTERM", stop);

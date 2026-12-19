@@ -1,0 +1,311 @@
+// The authorization decision (specs/authorization.md §5), driven by the matrix generated from
+// specs/permissions.yaml. One function decides every API request; the API router calls it
+// before any handler runs (hard rule 1).
+//
+// Deny is the default: anything this module cannot positively match to a grant is denied.
+//
+// Built in slice 0a: steps 1–6 for the principals of section 3, with the caller's own person
+// as the only `own` relationship. Delegations (the acts-for set, section 6.1) arrive with
+// accounts in slice 2; until then `own` covers only the caller themselves, which can only
+// deny more, never allow more.
+import { actions, roles } from "./permissions.generated.ts";
+
+export type ActionId = keyof typeof actions;
+export type RoleId = keyof typeof roles;
+export type Scope = "all" | "own" | "self" | "club" | "competition";
+
+type RoleKind = (typeof roles)[RoleId]["kind"];
+export type FederationRoleId = {
+  [R in RoleId]: (typeof roles)[R]["kind"] extends "federation" ? R : never;
+}[RoleId];
+export type CompetitionRoleId = {
+  [R in RoleId]: (typeof roles)[R]["kind"] extends "competition" ? R : never;
+}[RoleId];
+export type ClubRoleId = {
+  [R in RoleId]: (typeof roles)[R]["kind"] extends "club" ? R : never;
+}[RoleId];
+
+/** Who is calling (authorization.md §3). Every request resolves to exactly one. */
+export type Principal =
+  | { readonly kind: "visitor" }
+  | { readonly kind: "public_read_app"; readonly appId: string }
+  | { readonly kind: "new_identity" }
+  | AccountPrincipal
+  | {
+      readonly kind: "results_client";
+      readonly appId: string;
+      readonly competitionId: string;
+    }
+  | {
+      readonly kind: "action_token";
+      readonly action: ActionId;
+      readonly recordId: string;
+    };
+
+export type PrincipalKind = Principal["kind"];
+
+/** A signed-in account and the facts loaded for it from the database (§4), never from a token. */
+export interface AccountPrincipal {
+  readonly kind: "account";
+  readonly accountId: string;
+  readonly personId: string;
+  readonly federationRoles: readonly FederationRoleId[];
+  readonly competitionRoles: readonly {
+    readonly role: CompetitionRoleId;
+    readonly competitionId: string;
+  }[];
+  readonly clubRoles: readonly { readonly role: ClubRoleId; readonly clubId: string }[];
+  /** Holds a referee licence level (§2.5). */
+  readonly referee: boolean;
+  /** Age in whole years from the exact date of birth, Europe/Helsinki; null if unknown (treated as a minor, §7). */
+  readonly age: number | null;
+}
+
+/**
+ * The scope facts of the resource the action is about, loaded by the operation before the
+ * check (§5.1). Leave out what does not apply; a scoped grant never covers a missing fact.
+ */
+export interface ResourceFacts {
+  /** The competition the resource belongs to. */
+  readonly competitionId?: string;
+  /** Clubs whose `club` scope covers it: for a person, clubs with a confirmed, unblocked membership. */
+  readonly clubIds?: readonly string[];
+  /** Persons the resource is about (a profile, an entry's participants). */
+  readonly personIds?: readonly string[];
+  /** The record itself, for action-token principals. */
+  readonly recordId?: string;
+}
+
+export type DenyReason =
+  | "unknown_action"
+  | "action_not_active"
+  | "principal_restricted"
+  | "not_granted"
+  | "out_of_scope"
+  | "missing_capability";
+
+export type Decision =
+  | { readonly allowed: true; readonly scope: Scope }
+  | { readonly allowed: false; readonly reason: DenyReason };
+
+/** Capabilities of §6.2 that the layer checks. */
+type Capability =
+  | "register"
+  | "view_contact"
+  | "edit_contact"
+  | "edit_identity"
+  | "manage_helpers"
+  | "add_guardian"
+  | "view_full_record";
+
+/**
+ * §6.3: the capability a person-side action needs when the covering grant is `own` or `club`.
+ * Field-level rules (e.g. which profile fields) are conditions checked by the feature module
+ * afterwards. `club_membership.manage` needs `manage_helpers` on the person side only; with
+ * `club` scope it is the club's own action and needs no person capability.
+ */
+const PERSON_CAPABILITY: Partial<Record<ActionId, Capability>> = {
+  "registration.create": "register",
+  "registration.edit": "register",
+  "profile.edit": "edit_contact",
+  "competitor_record.view_full": "view_full_record",
+};
+const OWN_CAPABILITY: Partial<Record<ActionId, Capability>> = {
+  ...PERSON_CAPABILITY,
+  "club_membership.manage": "manage_helpers",
+};
+
+/** §6.2, Club Representative column. */
+const CLUB_CAPABILITIES: ReadonlySet<Capability> = new Set(["register", "view_full_record"]);
+
+/** §6.2 "Athlete themselves" with the age limits of §7. Unknown age counts as a minor. */
+function selfHasCapability(capability: Capability, age: number | null): boolean {
+  const years = age ?? 0;
+  switch (capability) {
+    case "register":
+    case "view_contact":
+    case "edit_contact":
+    case "view_full_record":
+      return true;
+    case "edit_identity":
+      return years >= 18;
+    case "manage_helpers":
+      return years >= 13;
+    case "add_guardian":
+      return false;
+  }
+}
+
+/** The results client's only actions (§3). */
+const RESULTS_CLIENT_ACTIONS: ReadonlySet<string> = new Set([
+  "results.upload",
+  "results.view_upload_status",
+]);
+
+export function isActionId(value: string): value is ActionId {
+  return Object.hasOwn(actions, value);
+}
+
+/** Every role the given roles imply, following `inherits` (§5 step 4). */
+export function expandRoles(given: Iterable<RoleId>): Set<RoleId> {
+  const result = new Set<RoleId>();
+  const queue = [...given];
+  for (let role = queue.pop(); role !== undefined; role = queue.pop()) {
+    if (result.has(role)) continue;
+    result.add(role);
+    queue.push(...(roles[role].inherits as readonly RoleId[]));
+  }
+  return result;
+}
+
+/** The grants of an action. `open` cells are not grants (BR-AUTH-002). */
+export function grantsOf(action: ActionId): ReadonlyMap<RoleId, Scope> {
+  return new Map(Object.entries(actions[action].grants) as [RoleId, Scope][]);
+}
+
+/** True when the action is granted to visitors, so signing in is not what is missing. */
+export function isPublicAction(action: ActionId): boolean {
+  return actions[action].status === "active" && grantsOf(action).get("public") === "all";
+}
+
+export function roleKind(role: RoleId): RoleKind {
+  return roles[role].kind;
+}
+
+/**
+ * Decides whether the principal may do the action on the resource (authorization.md §5,
+ * steps 1–6). Feature `conditions` (step 8) are checked by the feature module afterwards.
+ */
+export function authorize(
+  principal: Principal,
+  action: string,
+  resource: ResourceFacts = {},
+): Decision {
+  // 1. Unknown action.
+  if (!isActionId(action)) return deny("unknown_action");
+  // 2. Status.
+  if (actions[action].status !== "active") return deny("action_not_active");
+
+  // 3. Principal restriction.
+  switch (principal.kind) {
+    case "results_client":
+      if (!RESULTS_CLIENT_ACTIONS.has(action)) return deny("principal_restricted");
+      return resource.competitionId === principal.competitionId
+        ? decideByRoles(action, resource, {
+            roles: ["judoshiai_operator"],
+            competitionIds: new Map([["judoshiai_operator", new Set([principal.competitionId])]]),
+          })
+        : deny("out_of_scope");
+    case "action_token":
+      if (principal.action !== action) return deny("principal_restricted");
+      return resource.recordId !== undefined && resource.recordId === principal.recordId
+        ? { allowed: true, scope: "self" }
+        : deny("out_of_scope");
+    case "visitor":
+    case "public_read_app":
+    case "new_identity":
+      // A New identity also has account.create, which is granted to `public`.
+      return decideByRoles(action, resource, { roles: ["public"] });
+    case "account":
+      return decideByRoles(action, resource, accountRoles(principal), principal);
+  }
+}
+
+interface HeldRoles {
+  roles: readonly RoleId[];
+  competitionIds?: ReadonlyMap<RoleId, ReadonlySet<string>>;
+  clubIds?: ReadonlyMap<RoleId, ReadonlySet<string>>;
+}
+
+function accountRoles(principal: AccountPrincipal): HeldRoles {
+  const competitionIds = new Map<RoleId, Set<string>>();
+  for (const { role, competitionId } of principal.competitionRoles) {
+    let ids = competitionIds.get(role);
+    if (!ids) competitionIds.set(role, (ids = new Set()));
+    ids.add(competitionId);
+  }
+  const clubIds = new Map<RoleId, Set<string>>();
+  for (const { role, clubId } of principal.clubRoles) {
+    let ids = clubIds.get(role);
+    if (!ids) clubIds.set(role, (ids = new Set()));
+    ids.add(clubId);
+  }
+  return {
+    roles: [
+      "signed_in",
+      ...principal.federationRoles,
+      ...competitionIds.keys(),
+      ...clubIds.keys(),
+      ...(principal.referee ? (["referee"] as const) : []),
+    ],
+    competitionIds,
+    clubIds,
+  };
+}
+
+function decideByRoles(
+  action: ActionId,
+  resource: ResourceFacts,
+  held: HeldRoles,
+  account?: AccountPrincipal,
+): Decision {
+  // 4. Roles, with inheritance. A competition or club role keeps the IDs it was held on.
+  const expanded = expandRoles(held.roles);
+  const grants = grantsOf(action);
+  let granted = false;
+  let capabilityMissing = false;
+
+  // 5–6. Scope, then capability. Any covering grant allows.
+  for (const [role, scope] of grants) {
+    if (!expanded.has(role)) continue;
+    granted = true;
+    switch (scope) {
+      case "all":
+        return { allowed: true, scope };
+      case "competition": {
+        const ids = held.competitionIds?.get(role);
+        if (resource.competitionId !== undefined && ids?.has(resource.competitionId)) {
+          return { allowed: true, scope };
+        }
+        break;
+      }
+      case "club": {
+        const ids = held.clubIds?.get(role);
+        if (ids && resource.clubIds?.some((id) => ids.has(id))) {
+          const needs = PERSON_CAPABILITY[action];
+          if (needs === undefined || CLUB_CAPABILITIES.has(needs)) return { allowed: true, scope };
+          capabilityMissing = true;
+        }
+        break;
+      }
+      case "self":
+        if (account && coversOnly(resource.personIds, account.personId)) {
+          return { allowed: true, scope };
+        }
+        break;
+      case "own":
+        // Until delegations exist (slice 2) the caller's own person is the only relationship.
+        if (account && coversOnly(resource.personIds, account.personId)) {
+          const needs = OWN_CAPABILITY[action];
+          if (needs === undefined || selfHasCapability(needs, account.age)) {
+            return { allowed: true, scope };
+          }
+          capabilityMissing = true;
+        }
+        break;
+    }
+  }
+  if (!granted) return deny("not_granted");
+  return deny(capabilityMissing ? "missing_capability" : "out_of_scope");
+}
+
+/** The resource is about this person and nobody else. */
+function coversOnly(personIds: readonly string[] | undefined, personId: string): boolean {
+  return (
+    personIds !== undefined && personIds.length > 0 && personIds.every((id) => id === personId)
+  );
+}
+
+function deny(reason: DenyReason): Decision {
+  return { allowed: false, reason };
+}

@@ -1,2 +1,3 @@
-// Authorization layer generated from specs/permissions.yaml. Built in issue #5.
-export {};
+// Authorization layer generated from specs/permissions.yaml (specs/authorization.md).
+export * from "./authorize.ts";
+export { actions, roles } from "./permissions.generated.ts";

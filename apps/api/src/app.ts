@@ -1,0 +1,166 @@
+// The API router: one place where every operation is authorized (AGENTS.md hard rule 1,
+// specs/authorization.md §11). For each request, in this order:
+//   1. resolve the principal from the credential;
+//   2. read the JSON body, if any (conventions §13);
+//   3. load the resource's scope facts (the route's `scope`);
+//   4. authorize the route's `x-permission` action through @judokisa/authz;
+//   5. only then run the handler.
+// Routes are registered only here, from the route table; there is no other way to add one.
+import { authorize, isPublicAction, type Decision, type Principal } from "@judokisa/authz";
+import { code, createLogger, errorFields, type Logger } from "@judokisa/log";
+import { Hono, type Context } from "hono";
+import { resolvePrincipal as credentialPrincipal, type PrincipalResolver } from "./principal.ts";
+import { ApiProblem, problem, problemBody } from "./problem.ts";
+import type { ApiResult, CacheClass, RequestContext, Route, Services } from "./route.ts";
+
+export const API_BASE = "/api/v1";
+
+/** Request bodies over this are refused with 413 (conventions §13). */
+export const MAX_BODY_BYTES = 1024 * 1024;
+
+const CACHE_CONTROL: Record<CacheClass, string> = {
+  "public-slow": "public, max-age=60, stale-while-revalidate=300",
+  "public-live": "public, max-age=5",
+  private: "private, no-store",
+};
+
+export interface AppOptions {
+  readonly routes: readonly Route[];
+  readonly services: Services;
+  /** How credentials become principals. Tests pass their own; the server uses the default. */
+  readonly resolvePrincipal?: PrincipalResolver;
+  /** Where log lines go. Default: standard output. */
+  readonly logSink?: (line: string) => void;
+  /** Called with every authorization decision, before the handler would run. For metrics and tests. */
+  readonly onDecision?: (route: Route, principal: Principal, decision: Decision) => void;
+}
+
+/** `/competitions/{competitionId}` → `/competitions/:competitionId`. */
+export function honoPath(path: string): string {
+  return API_BASE + path.replace(/\{([A-Za-z][A-Za-z0-9]*)\}/g, ":$1");
+}
+
+export function createApp(options: AppOptions): Hono {
+  const { routes, services, logSink, onDecision } = options;
+  const resolve = options.resolvePrincipal ?? credentialPrincipal;
+  const app = new Hono();
+  const loggers = new WeakMap<Request, Logger>();
+  const loggerFor = (c: Context): Logger => {
+    let log = loggers.get(c.req.raw);
+    if (!log) {
+      log = createLogger({ requestId: c.req.header("x-request-id"), sink: logSink });
+      loggers.set(c.req.raw, log);
+    }
+    return log;
+  };
+
+  checkRouteTable(routes);
+
+  for (const route of routes) {
+    app.on(route.method.toUpperCase(), honoPath(route.path), async (c) => {
+      const log = loggerFor(c);
+      const principal = await resolve(c.req.raw);
+      const body = await readJsonBody(c.req.raw);
+      const context: RequestContext = {
+        principal,
+        params: c.req.param(),
+        query: new URL(c.req.url).searchParams,
+        body,
+        log,
+        services,
+      };
+
+      const facts = route.scope ? await route.scope(context) : {};
+      if (facts === null) throw problem(404, "not_found");
+
+      const decision = authorize(principal, route.permission, facts);
+      onDecision?.(route, principal, decision);
+      if (!decision.allowed) {
+        log.info("authz.denied", {
+          action: code(route.permission),
+          principalKind: code(principal.kind),
+          reason: code(decision.reason),
+        });
+        throw deniedProblem(route, principal);
+      }
+
+      const result = await route.handler(context);
+      return respond(route, result, log);
+    });
+  }
+
+  app.notFound(() => {
+    throw problem(404, "not_found");
+  });
+
+  app.onError((error, c) => {
+    const log = loggerFor(c);
+    const known = error instanceof ApiProblem ? error : undefined;
+    if (!known) log.error("api.unhandled_error", errorFields(error));
+    const answer = known ?? problem(500, "internal_error");
+    const headers = new Headers(answer.options.headers);
+    headers.set("content-type", "application/problem+json");
+    headers.set("cache-control", "no-store");
+    headers.set("x-request-id", log.requestId);
+    log.info("api.response", { status: answer.status });
+    return new Response(JSON.stringify(problemBody(answer, log.requestId)), {
+      status: answer.status,
+      headers,
+    });
+  });
+
+  return app;
+}
+
+/** 401 when signing in could help; otherwise 404 or the route's 403 (authorization.md §10). */
+function deniedProblem(route: Route, principal: Principal): ApiProblem {
+  const anonymous =
+    principal.kind === "visitor" ||
+    principal.kind === "public_read_app" ||
+    principal.kind === "new_identity";
+  if (anonymous && !isPublicAction(route.permission)) return problem(401, "unauthenticated");
+  return route.deniedStatus === 403 ? problem(403, "forbidden") : problem(404, "not_found");
+}
+
+function respond(route: Route, result: ApiResult, log: Logger): Response {
+  const status = result.status ?? 200;
+  const headers = new Headers(result.headers);
+  headers.set(
+    "cache-control",
+    route.method === "get" ? CACHE_CONTROL[route.cache] : CACHE_CONTROL.private,
+  );
+  headers.set("x-request-id", log.requestId);
+  log.info("api.response", { status });
+  if (status === 204 || result.body === undefined) return new Response(null, { status, headers });
+  headers.set("content-type", "application/json");
+  return new Response(JSON.stringify(result.body), { status, headers });
+}
+
+async function readJsonBody(request: Request): Promise<unknown> {
+  if (request.method === "GET" || request.method === "HEAD") return undefined;
+  const length = Number(request.headers.get("content-length") ?? "0");
+  if (length > MAX_BODY_BYTES) throw problem(413, "payload_too_large");
+  const bytes = new Uint8Array(await request.arrayBuffer());
+  if (bytes.byteLength === 0) return undefined;
+  if (bytes.byteLength > MAX_BODY_BYTES) throw problem(413, "payload_too_large");
+  const type = (request.headers.get("content-type") ?? "").split(";")[0]?.trim().toLowerCase();
+  if (type !== "application/json") throw problem(415, "unsupported_media_type");
+  try {
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)) as unknown;
+  } catch {
+    throw problem(400, "malformed_request");
+  }
+}
+
+/** Two routes with the same operationId, or the same method and path, are a programming error. */
+function checkRouteTable(routes: readonly Route[]): void {
+  const ids = new Set<string>();
+  const addresses = new Set<string>();
+  for (const route of routes) {
+    const address = `${route.method} ${route.path}`;
+    if (ids.has(route.operationId)) throw new Error(`Duplicate operationId ${route.operationId}`);
+    if (addresses.has(address)) throw new Error(`Duplicate route ${address}`);
+    ids.add(route.operationId);
+    addresses.add(address);
+  }
+}

@@ -1,0 +1,39 @@
+# @judokisa/api
+
+The Judokisa API at `/api/v1` (ADR-0005), a plain Node HTTP server on [Hono](https://hono.dev/).
+
+- `pnpm dev` (root) starts it with `.env.local` on port 3000, debugger on 9230.
+- `pnpm --filter @judokisa/api test` runs its tests.
+
+## How a request is handled
+
+`src/app.ts` is the only place routes are registered. For every request it resolves the
+principal, reads the JSON body, loads the route's scope facts, asks `@judokisa/authz` about
+the route's `x-permission`, and only then runs the handler (hard rule 1). Errors are Problem
+Details built in `src/problem.ts`, which accepts only codes, IDs and literal values
+(BR-API-002).
+
+## Adding an operation
+
+1. Add the operation to `specs/api/openapi.yaml` with `operationId`, `x-permission`,
+   `x-public-api` and, for GET, `x-cache` (conventions §14).
+2. Write the route in a domain module, e.g. `src/routes/competitions.ts`:
+
+   ```ts
+   export const competitionRoutes = [
+     defineRoute({
+       operationId: "listCompetitions",
+       method: "get",
+       path: "/competitions", // OpenAPI path under /api/v1
+       permission: "competition.view_public", // the x-permission; a typo fails the type check
+       cache: "public-slow", // the x-cache; required on GET
+       handler: async ({ query, services }) => ({ body: { items: [], nextCursor: null } }),
+     }),
+   ];
+   ```
+
+   For an operation about one resource, add `scope` to load its facts (competition, clubs,
+   persons) before the check, and return `null` when it does not exist.
+3. List the module in `src/routes/index.ts`.
+4. `pnpm test` runs the contract test (the route must match openapi.yaml) and the generated
+   authorization tests for the new route.
