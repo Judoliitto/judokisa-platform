@@ -221,6 +221,8 @@ importers:
 
   packages/db: {}
 
+  packages/log: {}
+
   packages/ui: {}
 
 packages:

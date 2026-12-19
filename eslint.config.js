@@ -32,6 +32,34 @@ export default tseslint.config(
     },
   },
   {
+    // Hard rule 2: shipped code logs only through @judokisa/log, which accepts
+    // IDs and codes only (privacy-and-data.md §8, AC-PRV-005).
+    files: ["apps/*/src/**/*.{ts,tsx}", "packages/*/src/**/*.{ts,tsx}"],
+    ignores: ["packages/log/src/**", "**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}"],
+    rules: {
+      "no-console": "error",
+      "no-restricted-properties": [
+        "error",
+        { object: "process", property: "stdout", message: "Log with @judokisa/log." },
+        { object: "process", property: "stderr", message: "Log with @judokisa/log." },
+      ],
+    },
+  },
+  {
+    // node:test's describe() and it() return promises that the runner awaits.
+    files: ["**/*.test.{ts,tsx}"],
+    rules: {
+      "@typescript-eslint/no-floating-promises": [
+        "error",
+        {
+          allowForKnownSafeCalls: [
+            { from: "package", package: "node:test", name: ["describe", "it", "test", "suite"] },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ["**/*.js", "**/*.mjs"],
     languageOptions: {
       globals: { console: "readonly", process: "readonly", URL: "readonly" },
