@@ -1,0 +1,52 @@
+# The local stack's containers (specs/developer-experience.md §4).
+# Start and stop them through the pnpm scripts, which pass --env-file .env.local:
+#   pnpm bootstrap   generates .env.local and starts these containers
+#   pnpm stack:down  stops them (data is kept in the named volume; --volumes deletes it)
+# The project name is fixed, so all checkouts and worktrees on a machine share one stack.
+# Ports listen on 127.0.0.1 only; the defaults below are local-only values, not secrets.
+# Both images are published for amd64 and arm64 (§11).
+name: judokisa
+
+services:
+  postgres:
+    # Aurora DSQL is compatible with PostgreSQL 16 (ADR-0003); keep the major version in step.
+    image: postgres:16.16-alpine
+    environment:
+      POSTGRES_USER: ${JUDOKISA_PG_USER:-judokisa}
+      POSTGRES_PASSWORD: ${JUDOKISA_PG_PASSWORD:-judokisa-local}
+      POSTGRES_DB: ${JUDOKISA_PG_DB:-judokisa}
+    # Transactions default to REPEATABLE READ so concurrent writes fail with
+    # serialization errors, like DSQL's optimistic conflicts (BR-DEV-008).
+    # The clock and deadlines use Europe/Helsinki whatever the laptop's time zone (§11).
+    command:
+      - postgres
+      - -c
+      - default_transaction_isolation=repeatable read
+      - -c
+      - timezone=Europe/Helsinki
+    ports:
+      - 127.0.0.1:${JUDOKISA_PG_PORT:-5432}:5432
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  mailpit:
+    # SMTP server with a browser inbox standing in for SES (MIT licence).
+    image: axllent/mailpit:v1.35.1
+    environment:
+      TZ: Europe/Helsinki
+    ports:
+      - 127.0.0.1:${JUDOKISA_SMTP_PORT:-1025}:1025
+      - 127.0.0.1:${JUDOKISA_MAILPIT_PORT:-8025}:8025
+    healthcheck:
+      test: [CMD, /mailpit, readyz]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres-data:

@@ -1,0 +1,71 @@
+// Every foreground/background token pair that packages/ui components use, checked by
+// the contrast test (AC-UI-003, BR-UI-005). A component that puts a token on a new
+// background adds the pair here in the same change.
+//
+// kind: "text" needs 4.5:1, "large-text" 3:1 (24 px, or 18.66 px bold),
+// "non-text" 3:1 (control outlines, focus indicators). Disabled controls are exempt
+// (WCAG 1.4.3), so `disabled` appears only on its own as a disabled state.
+
+export type ContrastKind = "text" | "large-text" | "non-text";
+
+export interface ContrastPair {
+  foreground: string;
+  background: string;
+  kind: ContrastKind;
+  /** Where the pair is used. */
+  use: string;
+}
+
+export const CONTRAST_PAIRS: readonly ContrastPair[] = [
+  // Page
+  { foreground: "ink", background: "bg", kind: "text", use: "body text" },
+  { foreground: "muted", background: "bg", kind: "text", use: "secondary text" },
+  { foreground: "ink", background: "surface", kind: "text", use: "text on panels" },
+  { foreground: "muted", background: "surface", kind: "text", use: "secondary text on panels" },
+  // Link
+  { foreground: "navy-600", background: "bg", kind: "text", use: "Link inline and standalone" },
+  { foreground: "navy-800", background: "bg", kind: "text", use: "Link hover" },
+  { foreground: "navy-600", background: "surface", kind: "text", use: "Link on panels" },
+  // Button
+  { foreground: "on-navy", background: "navy-600", kind: "text", use: "Button primary" },
+  { foreground: "on-navy", background: "navy-800", kind: "text", use: "Button primary hover" },
+  { foreground: "navy-600", background: "bg", kind: "non-text", use: "Button secondary outline" },
+  { foreground: "navy-600", background: "surface", kind: "text", use: "Button secondary hover" },
+  { foreground: "navy-800", background: "sky-500", kind: "text", use: "Button accent" },
+  { foreground: "navy-800", background: "sky-300", kind: "text", use: "Button accent hover" },
+  // IconButton
+  { foreground: "navy-600", background: "bg", kind: "non-text", use: "IconButton plain icon" },
+  {
+    foreground: "navy-600",
+    background: "sky-50",
+    kind: "non-text",
+    use: "IconButton plain pressed",
+  },
+  { foreground: "on-navy", background: "navy-600", kind: "non-text", use: "IconButton on navy" },
+  {
+    foreground: "on-navy",
+    background: "navy-800",
+    kind: "non-text",
+    use: "IconButton on navy hover",
+  },
+  // Page shell
+  { foreground: "on-navy", background: "navy-600", kind: "text", use: "header links" },
+  { foreground: "sky-500", background: "navy-600", kind: "non-text", use: "current nav underline" },
+  { foreground: "on-navy", background: "navy-800", kind: "text", use: "footer text and links" },
+  {
+    foreground: "on-navy-muted",
+    background: "navy-800",
+    kind: "text",
+    use: "footer secondary text",
+  },
+  { foreground: "sky-200", background: "navy-800", kind: "text", use: "footer link hover" },
+  { foreground: "navy-600", background: "bg", kind: "text", use: "skip link" },
+  // Focus indicators (styles.css)
+  { foreground: "navy-600", background: "bg", kind: "non-text", use: "focus ring on white" },
+  { foreground: "navy-600", background: "surface", kind: "non-text", use: "focus ring on panels" },
+  { foreground: "sky-300", background: "navy-600", kind: "non-text", use: "focus ring on header" },
+  { foreground: "sky-300", background: "navy-800", kind: "non-text", use: "focus ring on footer" },
+];
+
+/** Tokens never used for informative text on white (BR-UI-005). */
+export const NEVER_TEXT_ON_WHITE = ["sky-500", "disabled"] as const;

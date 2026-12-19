@@ -1,0 +1,48 @@
+import type { ReactNode } from "react";
+import { useHref, useLocation, useNavigate } from "react-router";
+import { Link, PageShell, RouterProvider } from "@judokisa/ui";
+import { useLocale, useTranslations } from "use-intl";
+import { pathInLocale } from "../i18n/locale";
+
+/**
+ * The site's page frame around every page, error pages included. Links in
+ * packages/ui navigate on the client through React Router (RouterProvider).
+ */
+export function AppShell({ children }: { children: ReactNode }) {
+  const t = useTranslations();
+  const locale = useLocale();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const other = locale === "fi" ? "en" : "fi";
+  const home = pathInLocale("/", locale);
+
+  return (
+    <RouterProvider navigate={(path) => void navigate(path)} useHref={useHref}>
+      <PageShell
+        skipLinkLabel={t("common.skipToContent")}
+        siteName={t("common.siteName")}
+        home={{ href: home, label: t("common.homeLink") }}
+        navLabel={t("common.mainNav")}
+        nav={
+          <Link
+            variant="nav"
+            href={home}
+            {...(pathname === home ? { "aria-current": "page" } : {})}
+          >
+            {t("nav.competitions")}
+          </Link>
+        }
+        actions={
+          <Link variant="header" href={pathInLocale(pathname, other)} lang={other} hrefLang={other}>
+            {t("common.languageSwitchShort")}
+            <span className="sr-only"> – {t("common.languageSwitch")}</span>
+          </Link>
+        }
+        footer={<p>{t("footer.organisation")}</p>}
+        footerNote={<p>{t("footer.timeNote")}</p>}
+      >
+        {children}
+      </PageShell>
+    </RouterProvider>
+  );
+}
