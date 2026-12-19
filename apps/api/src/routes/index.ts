@@ -1,0 +1,7 @@
+// The route table: every operation the API serves. A domain module exports its routes from
+// its own file in this folder (e.g. `competitions.ts`) and is listed here. The router
+// (app.ts) authorizes each one before its handler runs; the contract test checks each
+// against specs/api/openapi.yaml.
+import type { Route } from "../route.ts";
+
+export const routes: readonly Route[] = [];

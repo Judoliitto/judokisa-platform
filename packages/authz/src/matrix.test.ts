@@ -1,0 +1,261 @@
+// Generated authorization tests (permissions.yaml "Test generation", operations.md §6).
+// The cases are built from specs/permissions.yaml itself, not from the generated module, so
+// a generator bug or a hand-edited generated file fails here too.
+//
+// For every active action and every role (after inheritance):
+//   granted `all`: allowed on any resource;
+//   granted a scope: allowed inside it, denied just outside (another competition, club, person);
+//   not granted (including `open` cells): denied even on a resource inside every scope.
+// on_hold and legacy actions are denied to every role.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { describe, it } from "node:test";
+import { parse } from "yaml";
+import { authorize, type AccountPrincipal, type Principal, type ResourceFacts } from "./index.ts";
+
+interface YamlRole {
+  kind: string;
+  inherits?: string[];
+}
+interface YamlAction {
+  id: string;
+  status?: string;
+  grants?: Record<string, string>;
+}
+const matrix = parse(
+  readFileSync(new URL("../../../specs/permissions.yaml", import.meta.url), "utf8"),
+) as { roles: Record<string, YamlRole>; actions: YamlAction[] };
+
+// Sample-data style fixed IDs (UUIDv7 shape); no person data is needed for these checks.
+const COMPETITION_A = "0193b6e2-0000-7000-8000-00000000000a";
+const COMPETITION_B = "0193b6e2-0000-7000-8000-00000000000b";
+const CLUB_A = "0193b6e2-0000-7000-8000-0000000000c1";
+const CLUB_B = "0193b6e2-0000-7000-8000-0000000000c2";
+const PERSON_SELF = "0193b6e2-0000-7000-8000-0000000000e1";
+const PERSON_OTHER = "0193b6e2-0000-7000-8000-0000000000e2";
+const ACCOUNT = "0193b6e2-0000-7000-8000-0000000000a1";
+
+const inside: ResourceFacts = {
+  competitionId: COMPETITION_A,
+  clubIds: [CLUB_A],
+  personIds: [PERSON_SELF],
+};
+const outside: ResourceFacts = {
+  competitionId: COMPETITION_B,
+  clubIds: [CLUB_B],
+  personIds: [PERSON_OTHER],
+};
+
+function expand(role: string): Set<string> {
+  const result = new Set<string>();
+  const queue = [role];
+  for (let r = queue.pop(); r !== undefined; r = queue.pop()) {
+    if (result.has(r)) continue;
+    result.add(r);
+    queue.push(...(matrix.roles[r]?.inherits ?? []));
+  }
+  return result;
+}
+
+/** A principal that holds exactly this role, on competition A or club A where it applies. */
+function principalWith(role: string): Principal {
+  if (role === "public") return { kind: "visitor" };
+  const base: AccountPrincipal = {
+    kind: "account",
+    accountId: ACCOUNT,
+    personId: PERSON_SELF,
+    federationRoles: [],
+    competitionRoles: [],
+    clubRoles: [],
+    referee: false,
+    age: 30,
+  };
+  switch (matrix.roles[role]?.kind) {
+    case "baseline":
+      return base;
+    case "attribute":
+      return { ...base, referee: true };
+    case "federation":
+      return { ...base, federationRoles: [role as AccountPrincipal["federationRoles"][number]] };
+    case "competition":
+      return {
+        ...base,
+        competitionRoles: [
+          {
+            role: role as AccountPrincipal["competitionRoles"][number]["role"],
+            competitionId: COMPETITION_A,
+          },
+        ],
+      };
+    case "club":
+      return {
+        ...base,
+        clubRoles: [
+          { role: role as AccountPrincipal["clubRoles"][number]["role"], clubId: CLUB_A },
+        ],
+      };
+    default:
+      throw new Error(`unknown role ${role}`);
+  }
+}
+
+/**
+ * §6.2 capabilities, for scoped grants whose relationship lacks the capability the action
+ * needs: a Club Representative never has edit_contact, so `profile.edit` with club scope
+ * would be denied. An adult athlete (age 30 above) has every capability the matrix asks for.
+ */
+const CLUB_DENIED_ACTIONS = new Set(["profile.edit"]);
+
+const roleIds = Object.keys(matrix.roles);
+
+describe("generated authorization tests from permissions.yaml", () => {
+  it("covers every action and role in the matrix", () => {
+    assert.ok(matrix.actions.length > 0);
+    assert.ok(roleIds.includes("public") && roleIds.includes("signed_in"));
+  });
+
+  for (const action of matrix.actions) {
+    const status = action.status ?? "active";
+    describe(action.id, () => {
+      for (const role of roleIds) {
+        const principal = principalWith(role);
+        if (status !== "active") {
+          it(`${role}: denied (${status})`, () => {
+            assert.equal(authorize(principal, action.id, inside).allowed, false);
+            assert.equal(authorize(principal, action.id, outside).allowed, false);
+          });
+          continue;
+        }
+        const scopes = [...expand(role)]
+          .map((r) => action.grants?.[r])
+          .filter((s): s is string => s !== undefined);
+        if (scopes.length === 0) {
+          it(`${role}: not granted, denied`, () => {
+            const decision = authorize(principal, action.id, inside);
+            assert.deepEqual(decision, { allowed: false, reason: "not_granted" });
+          });
+          continue;
+        }
+        if (scopes.includes("all")) {
+          it(`${role}: all, allowed anywhere`, () => {
+            assert.equal(authorize(principal, action.id, inside).allowed, true);
+            assert.equal(authorize(principal, action.id, outside).allowed, true);
+            assert.equal(authorize(principal, action.id, {}).allowed, true);
+          });
+          continue;
+        }
+        const coverable = scopes.filter(
+          (s) => !(s === "club" && CLUB_DENIED_ACTIONS.has(action.id)),
+        );
+        it(`${role}: ${scopes.join("+")}, ${coverable.length > 0 ? "allowed inside" : "missing capability"}, denied outside`, () => {
+          assert.equal(authorize(principal, action.id, inside).allowed, coverable.length > 0);
+          assert.equal(authorize(principal, action.id, outside).allowed, false);
+          assert.equal(authorize(principal, action.id, {}).allowed, false);
+        });
+      }
+    });
+  }
+});
+
+describe("invariants", () => {
+  it("an unknown action is denied to everyone", () => {
+    for (const role of roleIds) {
+      assert.deepEqual(authorize(principalWith(role), "competition.do_anything", inside), {
+        allowed: false,
+        reason: "unknown_action",
+      });
+    }
+  });
+
+  it("a competition role on competition A grants nothing on competition B", () => {
+    for (const action of matrix.actions) {
+      for (const [role, scope] of Object.entries(action.grants ?? {})) {
+        if (scope !== "competition") continue;
+        const decision = authorize(principalWith(role), action.id, {
+          competitionId: COMPETITION_B,
+        });
+        assert.equal(decision.allowed, false, `${role} ${action.id}`);
+      }
+    }
+  });
+
+  it("an account holding every role still cannot use an on_hold or legacy action", () => {
+    const everything: AccountPrincipal = {
+      kind: "account",
+      accountId: ACCOUNT,
+      personId: PERSON_SELF,
+      federationRoles: roleIds.filter(
+        (r) => matrix.roles[r]?.kind === "federation",
+      ) as AccountPrincipal["federationRoles"][number][],
+      competitionRoles: [],
+      clubRoles: [],
+      referee: true,
+      age: 30,
+    };
+    for (const action of matrix.actions.filter((a) => (a.status ?? "active") !== "active")) {
+      assert.deepEqual(authorize(everything, action.id, inside), {
+        allowed: false,
+        reason: "action_not_active",
+      });
+    }
+  });
+});
+
+describe("principal restrictions (authorization.md §3)", () => {
+  const resultsClient: Principal = {
+    kind: "results_client",
+    appId: "0193b6e2-0000-7000-8000-0000000000f1",
+    competitionId: COMPETITION_A,
+  };
+
+  it("a results client uploads results only for its own competition", () => {
+    assert.equal(
+      authorize(resultsClient, "results.upload", { competitionId: COMPETITION_A }).allowed,
+      true,
+    );
+    assert.equal(
+      authorize(resultsClient, "results.upload", { competitionId: COMPETITION_B }).allowed,
+      false,
+    );
+  });
+
+  it("a results client can do nothing else, not even public reads", () => {
+    for (const action of matrix.actions) {
+      if ((action.status ?? "active") !== "active") continue;
+      if (action.id === "results.upload" || action.id === "results.view_upload_status") continue;
+      assert.deepEqual(authorize(resultsClient, action.id, inside), {
+        allowed: false,
+        reason: "principal_restricted",
+      });
+    }
+  });
+
+  it("an action token allows only its one action on its one record", () => {
+    const record = "0193b6e2-0000-7000-8000-0000000000d1";
+    const token: Principal = {
+      kind: "action_token",
+      action: "referee_invitation.respond",
+      recordId: record,
+    };
+    assert.equal(
+      authorize(token, "referee_invitation.respond", { recordId: record }).allowed,
+      true,
+    );
+    assert.equal(
+      authorize(token, "referee_invitation.respond", { recordId: PERSON_OTHER }).allowed,
+      false,
+    );
+    assert.equal(authorize(token, "competition.view_public", {}).allowed, false);
+  });
+
+  it("a teen cannot manage their own club memberships before 13, and can at 13", () => {
+    const teen = (age: number | null): Principal => ({
+      ...(principalWith("signed_in") as AccountPrincipal),
+      age,
+    });
+    const own: ResourceFacts = { personIds: [PERSON_SELF] };
+    assert.equal(authorize(teen(12), "club_membership.manage", own).allowed, false);
+    assert.equal(authorize(teen(null), "club_membership.manage", own).allowed, false);
+    assert.equal(authorize(teen(13), "club_membership.manage", own).allowed, true);
+  });
+});

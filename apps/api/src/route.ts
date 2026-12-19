@@ -1,0 +1,69 @@
+// How an operation is declared. Every route names its OpenAPI operationId and its
+// x-permission; the router (app.ts) authorizes it before the handler runs, and the contract
+// test (contract.test.ts) fails if it is missing from specs/api/openapi.yaml or differs there.
+import type { ActionId, Principal, ResourceFacts } from "@judokisa/authz";
+import type { Clock } from "@judokisa/db";
+import type { Logger } from "@judokisa/log";
+
+export type HttpMethod = "get" | "post" | "put" | "patch" | "delete";
+
+/** `x-cache` (conventions §10). */
+export type CacheClass = "public-slow" | "public-live" | "private";
+
+/**
+ * What handlers and scope loaders may use. Extend this interface when a service is added
+ * (the database pool and transaction runner come with the first domain module).
+ */
+export interface Services {
+  readonly clock: Clock;
+}
+
+export interface RequestContext {
+  /** Who is calling, resolved from the credential (authorization.md §3). */
+  readonly principal: Principal;
+  /** Path parameters by their OpenAPI names. */
+  readonly params: Readonly<Record<string, string>>;
+  readonly query: URLSearchParams;
+  /** The parsed JSON body; undefined when the request has none. Validate before use. */
+  readonly body: unknown;
+  /** Logs IDs and codes only (@judokisa/log). */
+  readonly log: Logger;
+  readonly services: Services;
+}
+
+export interface ApiResult {
+  readonly status?: 200 | 201 | 202 | 204;
+  readonly body?: unknown;
+  readonly headers?: Readonly<Record<string, string>>;
+}
+
+interface RouteBase {
+  /** As in openapi.yaml: camelCase verb + noun. */
+  readonly operationId: string;
+  /** The OpenAPI path under /api/v1, with `{name}` parameters: `/competitions/{competitionId}`. */
+  readonly path: `/${string}`;
+  /** The `x-permission` action from permissions.yaml. Checked before the handler runs. */
+  readonly permission: ActionId;
+  /**
+   * Answer to a signed-in caller who is denied: 404 (default) when they may not even see the
+   * resource, 403 when they can see it but not do this (authorization.md §10).
+   */
+  readonly deniedStatus?: 403 | 404;
+  /**
+   * Loads the scope facts of the resource (authorization.md §5.1) before the check. Return
+   * null when the resource does not exist: the answer is 404. Leave out for actions granted
+   * `all` that are not about one resource. Must not change anything.
+   */
+  readonly scope?: (context: RequestContext) => Promise<ResourceFacts | null>;
+  /** Runs only after the authorization layer allowed the request. */
+  readonly handler: (context: RequestContext) => Promise<ApiResult>;
+}
+
+export type Route =
+  | (RouteBase & { readonly method: "get"; readonly cache: CacheClass })
+  | (RouteBase & { readonly method: Exclude<HttpMethod, "get">; readonly cache?: never });
+
+/** Declares a route with its types checked. */
+export function defineRoute<const R extends Route>(route: R): R {
+  return route;
+}

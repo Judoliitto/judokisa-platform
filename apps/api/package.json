@@ -5,6 +5,21 @@
   "type": "module",
   "license": "EUPL-1.2",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "dev": "node --watch --inspect=127.0.0.1:${JUDOKISA_INSPECT_PORT:-9230} src/main.ts",
+    "start": "node src/main.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.13",
+    "@judokisa/authz": "workspace:*",
+    "@judokisa/db": "workspace:*",
+    "@judokisa/log": "workspace:*",
+    "hono": "5.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "~6.0.3",
+    "yaml": "2.9.1"
   }
 }

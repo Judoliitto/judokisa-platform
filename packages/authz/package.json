@@ -4,7 +4,18 @@
   "private": true,
   "type": "module",
   "license": "EUPL-1.2",
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "generate": "node scripts/generate.mjs",
+    "typecheck": "node scripts/generate.mjs --check && tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "yaml": "2.9.1"
   }
 }
