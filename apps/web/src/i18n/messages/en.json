@@ -10,8 +10,12 @@
   },
   "home": {
     "title": "Judokisa – Finnish Judo Federation competitions",
-    "heading": "Judokisa",
-    "intro": "The Finnish Judo Federation's competition service. The site is under construction."
+    "heading": "Judo competitions",
+    "intro": "Find a competition, follow matches and see results."
+  },
+  "calendar": {
+    "heading": "Competitions",
+    "empty": "No published competitions."
   },
   "error": {
     "notFoundTitle": "Page not found",

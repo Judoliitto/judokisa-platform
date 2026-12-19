@@ -10,8 +10,12 @@
   },
   "home": {
     "title": "Judokisa – Suomen Judoliiton kilpailut",
-    "heading": "Judokisa",
-    "intro": "Suomen Judoliiton kilpailupalvelu. Sivusto on rakenteilla."
+    "heading": "Judokilpailut",
+    "intro": "Löydä kilpailu, seuraa otteluita ja katso tulokset."
+  },
+  "calendar": {
+    "heading": "Kilpailut",
+    "empty": "Ei julkaistuja kilpailuja."
   },
   "error": {
     "notFoundTitle": "Sivua ei löytynyt",
