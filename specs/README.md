@@ -33,10 +33,11 @@ Status: **Planned** (not started) · **Draft** (being written) · **Review** (re
 | [_template.md](_template.md) | Feature spec template | Review |
 | [permissions.yaml](permissions.yaml) | §2.7 permission matrix as data | Review |
 | [architecture.md](architecture.md) | Building blocks, cross-cutting rules, service mapping, environments, security and cost guardrails — §4.19 architecture requirements, §7 | Draft |
-| [adr/](adr/) | Architecture decision records; list and status in architecture.md §8. [0001](adr/0001-record-architecture-decisions.md) recording decisions (Accepted), [0002](adr/0002-cloud-provider.md) cloud provider: AWS eu-north-1 (Accepted), [0003](adr/0003-database.md) database: Aurora DSQL (Accepted), [0004](adr/0004-identity-service.md) identity service: Cognito (Accepted), [0005](adr/0005-api-style.md) API style: REST + OpenAPI (Accepted); planned: results interface transport (Q36), language and frontend, IaC and CI/CD, analytics tool | Draft |
+| [adr/](adr/) | Architecture decision records; list and status in architecture.md §8. [0001](adr/0001-record-architecture-decisions.md) recording decisions (Accepted), [0002](adr/0002-cloud-provider.md) cloud provider: AWS eu-north-1 (Accepted), [0003](adr/0003-database.md) database: Aurora DSQL (Accepted), [0004](adr/0004-identity-service.md) identity service: Cognito (Accepted), [0005](adr/0005-api-style.md) API style: REST + OpenAPI (Accepted), [0007](adr/0007-language-and-frontend.md) language, rendering and frontend: TypeScript, React Router v8 (Accepted), [0008](adr/0008-infrastructure-as-code-and-ci-cd.md) IaC and CI/CD: Pulumi, GitHub Actions (Accepted); planned: results interface transport (Q36), analytics tool | Draft |
 | [domain-model.md](domain-model.md) | §3 entities, types, constraints; state machines for competition, registration, delegation, referee invitation, page | Draft |
 | [authorization.md](authorization.md) | §2, §5 Age Rules, §5 Delegation Rules, §4.19 permission levels; how `permissions.yaml` is enforced | Draft |
 | [privacy-and-data.md](privacy-and-data.md) | §2.8 audit log, §4.14 Privacy & GDPR, retention jobs, logging rules, §7 Privacy by Design | Draft |
+| [developer-experience.md](developer-experience.md) | §7 Maintainability: local-first stack, commands, debugging, local sign-in and clock, where each test runs | Draft |
 | [operations.md](operations.md) | §7 availability, backups, monitoring, CI harness | Draft |
 | [api/conventions.md](api/conventions.md) | Errors, pagination, rate limits, i18n, versioning | Draft |
 | [api/openapi.yaml](api/openapi.yaml) | The API contract. Skeleton: shared components only; each feature spec adds its operations | Draft |
@@ -115,6 +116,7 @@ Area codes:
 | `PRV` | Privacy, audit, retention | `MIG` | Migration |
 | `NTF` | Notifications | `OPS` | Operations |
 | `JSM` | JudoShiai mock (development tool) | `CLB` | Clubs, memberships, Club Representatives |
+| `DEV` | Developer experience, local stack | | |
 
 ### How the pieces connect
 

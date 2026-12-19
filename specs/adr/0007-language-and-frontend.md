@@ -1,0 +1,113 @@
+# ADR-0007: Language, rendering and frontend framework
+
+| | |
+|---|---|
+| **Status** | Accepted (19.12.2026): TypeScript on Node.js; server rendering for public pages only, signed-in screens in the browser; React Router v8 in framework mode. Confirmed by a one-day check in slice 0 |
+| **Date** | 19.12.2026 |
+| **Decider** | Markus Paasovaara |
+| **Affects** | architecture.md §4 (web frontend row), developer-experience.md, ADR-0005 (same-origin `/api`), ADR-0008 (what is deployed), operations.md §3 page-speed targets |
+
+## Context
+
+Judokisa has two kinds of screens:
+
+- **Public pages:** the calendar, competition pages, results, competitor pages and info pages. Most visitors arrive on these from a search, a link in WhatsApp or Facebook, or a club newsletter, and many are on a phone at a venue.
+- **Signed-in screens:** registration, My people, staff tools and administration. These are interactive forms used by a few hundred people at a time.
+
+Every page uses the same public API (ADR-0005, §4.19). The developer experience must let everything run and be debugged on a laptop (developer-experience.md). The team consists of volunteers and AI agents, so one language and few concepts matter more than raw capability.
+
+## Decision drivers
+
+1. **Public pages work without JavaScript running first.** Search engines index competition and result pages; competitor pages carry `noindex` (Q52). Link previews show the competition's name and date; the services that build them read only the HTML. The first view is fast on 4G (operations.md §3).
+2. **Signed-in screens are pleasant to build:** forms, validation, optimistic updates, Finnish and English, WCAG 2.2 AA.
+3. **Runs as an ordinary Node.js HTTP server,** locally and on Lambda (through AWS Lambda Web Adapter), with no hosting-specific build layer.
+4. **One language** across the frontend, API, infrastructure code (ADR-0008) and tools.
+5. **Easy for volunteers:** familiar, well documented, permissively licensed.
+
+## Language
+
+| Option | Notes |
+|---|---|
+| **TypeScript on Node.js** | One language for the browser, server rendering, API, infrastructure code and tools. Types generated from `api/openapi.yaml` (ADR-0005). The most common skill among web volunteers |
+| Python, Go or Kotlin for the API | Each is good for an API, but it adds a second language: the frontend is TypeScript anyway, and types would have to be shared through generated code in two languages |
+
+**Recommendation: TypeScript everywhere,** on the current Node.js LTS release that Lambda supports (version checked in slice 0). The API uses a light HTTP framework that runs as a plain Node server, Hono or Fastify (both MIT), chosen in the slice-0 skeleton.
+
+## Rendering
+
+| Option | Pros | Cons |
+|---|---|---|
+| A. Browser-only app (static files on S3) | Simplest infrastructure and local setup; any framework works | No link preview per page; indexing slower and less reliable; slower first view on a phone (download the code, then call the API) |
+| B. Pages built in advance | Fast and cheap to serve | The data changes all the time (registration counts, new competitions, live results). It needs rebuild triggers, and counts go stale |
+| **C. Server rendering for public pages, browser rendering for signed-in screens** | Proper indexing and link previews; fast first view; public HTML is cached by CloudFront | One more Lambda and its adapter; cold starts (mostly hidden by the cache) |
+
+**Decision (agreed 19.12.2026): C.**
+
+- **Public HTML is identical for every visitor.** Anything personal ("you are registered", "followed") is added in the browser after the page loads. This matches BR-API-007 for API responses, and lets CloudFront cache public pages like public API responses (`x-cache: public-slow` / `public-live`).
+- **Signed-in screens** render in the browser. They have no cached HTML and are never indexed (`noindex`).
+- **The rendering server reads data only through the public API,** like any other client. It has no direct database access, so the authorization layer is not bypassed (hard rule 1).
+- Pages still work as plain links and forms where practical; this is a progressive enhancement, not a no-JavaScript requirement for signed-in screens.
+
+## Frontend framework
+
+The framework must render on the server, take over in the browser, run as a plain Node server and handle both kinds of screens.
+
+| Criterion | React Router v8 (framework mode) | SvelteKit (adapter-node) | Astro | Next.js |
+|---|---|---|---|---|
+| Licence | MIT | MIT | MIT | MIT |
+| Server rendering + browser takeover | Yes | Yes | Yes (islands) | Yes |
+| Runs as a plain Node server | Yes (`react-router-serve` or our own server) | Yes (`adapter-node`) | Yes (`@astrojs/node`) | Self-hosting works, but the AWS Lambda path goes through OpenNext, an extra layer we would maintain |
+| Signed-in, form-heavy screens | Good (loaders, actions, middleware) | Good (form actions) | Weaker: needs a UI framework inside islands | Good |
+| JavaScript sent to a phone | Larger (React runtime) | Small | Smallest for static pages | Larger |
+| Volunteer familiarity | High (React) | Medium | Medium | High |
+| How reliably AI agents write it | High: by far the most training material | Lower: Svelte 5 changed the syntax, and agents mix old and new | Medium | High |
+| Component and accessibility libraries | Many (e.g. React Aria) | Fewer | Uses React or Svelte ones | Many |
+
+- **Next.js** is ruled out: it fails driver 3.
+- **Astro** is ruled out as the main framework: it fails driver 2 unless a second UI framework is used inside it.
+- **SvelteKit** sends less JavaScript and has simpler code, but React wins on driver 5. More volunteers know React, AI agents (who write much of the code) write it more reliably, and accessible component libraries for WCAG 2.2 AA are mature.
+
+**Decision: React Router v8 in framework mode, with React 19.**
+
+- React Router v8 was released on 17.6.2026. All the v7 opt-in features (middleware, split route modules, the Vite environment API) are on by default, it is ESM-only, and it needs Node.js 22+, React 19 and Vite 7+. Imports come from `react-router` (`react-router-dom` is gone).
+- **Pin the current minor version** when the code starts.
+- **React's larger runtime is made acceptable by the rendering decision:** public pages arrive as cached HTML, and the performance budget in CI (operations.md §6) guards the JavaScript size.
+
+### Check in slice 0 (one day)
+
+Build the F1 calendar (server-rendered, with a filter and `og:` link-preview tags) and the F3 sign-in (email → code → signed in, Finnish and English, against the local token issuer) from the mockups in `design/`. Confirm:
+
+| Measure | How |
+|---|---|
+| JavaScript on the calendar page (compressed) | Build output, recorded here as the starting budget |
+| Lighthouse on throttled 4G, mobile | Lighthouse CI against the operations.md §3 targets |
+| Accessibility | axe checks; keyboard and screen-reader walk-through of the sign-in form |
+| Finnish and English texts | The i18n library handles messages, plurals and dates; library chosen here |
+| Local loop | Hot reload, breakpoints in server and browser code |
+| Running behind CloudFront | Through Lambda Web Adapter in a preview stack: cold start, cache headers, `/api` on the same origin (ADR-0005 to verify) |
+
+If the check shows a blocker, this ADR is superseded by a new one, as ADR-0001 requires.
+
+## Consequences
+
+- Two Lambda functions behind CloudFront:
+  - **web:** server rendering for public pages; static assets come from S3;
+  - **api:** `/api/v1`.
+- Public-page cache rules follow the same classes as the API (`public-slow`, `public-live`). A page's cache class is declared in the page's route, and is tested like `x-cache`.
+- The OpenAPI file generates the TypeScript client and types used by both the rendering server and the browser.
+- The UI's Finnish and English texts live in one message catalogue per language. The translations check in CI (operations.md §6) reads it.
+
+## To verify in slice 0
+
+- Node.js LTS version supported by Lambda in eu-north-1; Lambda Web Adapter layer availability and licence (Apache-2.0) in eu-north-1.
+- React Router's streaming responses through Lambda Web Adapter and CloudFront.
+- Cold start of the rendering Lambda (expected to be hidden by the cache; measured anyway).
+
+## Sources (to re-check in slice 0 unless dated)
+
+- [AWS Lambda Web Adapter](https://github.com/awslabs/aws-lambda-web-adapter)
+- [React Router v8 release (Remix blog)](https://remix.run/blog/react-router-v8), [InfoQ on React Router v8](https://www.infoq.com/news/2026/08/react-route-v8/) (checked 19.12.2026)
+- [React Router documentation](https://reactrouter.com/)
+- [SvelteKit adapter-node](https://svelte.dev/docs/kit/adapter-node)
+- [Astro Node adapter](https://docs.astro.build/en/guides/integrations-guide/node/)
+- [OpenNext for AWS](https://opennext.js.org/aws)

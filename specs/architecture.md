@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **Requirements** | §1, §4.7, §4.14, §4.19 (architecture requirements), §7 |
 | **Depends on** | ADR-0002 cloud provider (AWS), ADR-0003 database (Aurora DSQL), ADR-0004 identity service (Cognito) — all accepted |
-| **Last updated** | 11.12.2026 |
+| **Last updated** | 19.12.2026 |
 
 This document describes the system's building blocks and the rules that hold across all of them. Section 3 is the logical, provider-neutral architecture; section 4 maps it to AWS services (ADR-0002). Technology choices are made in ADRs (section 8), not here.
 
@@ -117,7 +117,7 @@ flowchart TB
 | Building block | AWS service | Notes |
 |---|---|---|
 | CDN + WAF | CloudFront, AWS WAF | WAF has a fixed base cost — keep the rule set small |
-| Web frontend | Static assets on S3 via CloudFront; server rendering in Lambda if the framework needs it | Framework in ADR-0007 |
+| Web frontend | Static assets on S3 via CloudFront; public pages server-rendered in Lambda (Lambda Web Adapter) and cached by CloudFront; signed-in screens rendered in the browser | ADR-0007 (React Router v8) |
 | API, authorization, domain modules | API Gateway HTTP API + Lambda | One backend codebase; **no VPC** (avoids NAT Gateway cost) |
 | Identity service | Cognito Essentials, behind our own sign-in screens; email one-time code, passkeys, Google, Apple, Microsoft (OpenID Connect federation) | ADR-0004 |
 | Results ingest | Same API (separate route group and credentials); raw uploads to S3 with versioning | ADR-0006 |
@@ -136,7 +136,7 @@ flowchart TB
 
 | Environment | Purpose | Data | Lifetime |
 |---|---|---|---|
-| Local | Development, tests | Seeded from `sample-data.md` | — |
+| Local | Development, tests; runs without AWS ([developer-experience.md](developer-experience.md)) | Seeded from `sample-data.md` | — |
 | Preview | One per pull request, for review | Seeded from `sample-data.md` | Deleted when the PR closes |
 | Staging | Release candidate, beta trials | `sample-data.md` only; never copies of production (privacy-and-data.md §12) | Permanent |
 | Production | Real use | Real data | Permanent; exists only from beta onward |
@@ -174,11 +174,25 @@ OWASP ASVS level 2 (§7). Architecture-level controls:
 | [ADR-0004](adr/0004-identity-service.md) | Identity service: Cognito Essentials behind our own screens | Accepted |
 | [ADR-0005](adr/0005-api-style.md) | API style: REST-style HTTP + JSON, OpenAPI 3.1, `/api/v1` | Accepted |
 | ADR-0006 | Results interface transport and live updates | Planned (Q36 answered: HTTPS only; uploader vs. JudoShiai upload open, Q61) |
-| ADR-0007 | Language and frontend framework | Planned |
-| ADR-0008 | Infrastructure-as-code tool and CI/CD | Planned |
+| [ADR-0007](adr/0007-language-and-frontend.md) | Language, rendering and frontend: TypeScript; server rendering for public pages only; React Router v8 | Accepted |
+| [ADR-0008](adr/0008-infrastructure-as-code-and-ci-cd.md) | IaC and CI/CD: Pulumi in TypeScript, state in S3 per account; GitHub Actions with OIDC | Accepted |
 | ADR-0009 | Usage analytics tool (level 1–2) | Planned, before beta |
 
 ## 9. Open points
+
+To verify in the first build phase (slice 0):
+
+- **Aurora DSQL:** the spike in ADR-0003.
+- **Pulumi:** stack locking with the S3 state backend, and the other ADR-0008 items.
+- **Cognito email-code sign-in** (ADR-0004), configured through Pulumi:
+  - email one-time codes through the API in eu-north-1 on Essentials;
+  - SES with our own domain as the sender (Cognito's default email has a low daily limit, to verify);
+  - code lifetime and resend limits that fit the sign-in screens in identity-accounts.md;
+  - sign-in request quotas at a registration-deadline peak;
+  - Finnish and English message texts.
+
+Other open points:
+
 
 - Who operates the system and receives alerts (Q18) — affects monitoring setup, not structure.
 - Whether a second sign-in factor is required for federation roles (Q40) — affects ADR-0004.
