@@ -54,7 +54,7 @@ Planned, to be confirmed in slice 0 (ADR-0007, ADR-0008).
 **Container runtime:** any OCI-compatible runtime that runs Compose files works, for example Docker Desktop, Podman or OrbStack. Docker Desktop's licence terms are the volunteer's own choice; nothing in the project depends on one runtime.
 
 **Not chosen:**
-- **MinIO** for local S3, because its AGPL licence would need a question (AGENTS.md).
+- **MinIO** for local S3, because of its AGPL licence. This was decided before section 5.7, which would now allow an AGPL tool that only runs locally; container images are not npm packages, so `pnpm licence-check` does not cover them.
 - **LocalStack**, because the local adapters above are simpler. It may still be useful later for S3 or SQS details; check its current terms first.
 
 ## 5. Day-to-day use
@@ -114,6 +114,36 @@ Sign-in is **mocked**, as in the design prototype, until Cognito is set up in sl
 - The retry wrapper (ADR-0003) has a local test mode that fails a chosen transaction's first attempt with a conflict, so every write's retry path can be tested without a real race.
 - Capacity races (the last place in a category) are tested with parallel requests against local PostgreSQL. The full registration-burst test runs against DSQL (ADR-0003 spike, then in CI against a preview stack).
 
+### 5.7 Dependency licences
+
+The rule is decided once, by licence category and by whether the code ships to users. `pnpm licence-check` ([tools/check-licences.mjs](../tools/check-licences.mjs)) enforces it; nobody has to decide a licence that fits a category.
+
+| Category | Shipped code (`dependencies`) | Development tools (`devDependencies`) |
+|---|---|---|
+| Permissive: MIT, BSD, ISC, Apache-2.0, PSF-2.0, BlueOak, CC0, SIL OFL fonts | Allowed | Allowed |
+| Weak copyleft: MPL-2.0, LGPL, EPL-2.0, Artistic-2.0 | Allowed if unmodified | Allowed |
+| Strong copyleft: GPL, AGPL | Not allowed | Allowed |
+| Any other OSI-approved licence | Not allowed | Allowed |
+| Not open source: source-available (BUSL, SSPL, Commons Clause), proprietary, `UNLICENSED`, missing or custom | Not allowed | Not allowed |
+
+**Why the tiers differ:**
+- **Development tools are never distributed.** Each developer and CI downloads them from npm and runs them unmodified, and open-source licence conditions apply only to distributing or modifying the code. So any OSI-approved licence is fine for them.
+- **Shipped code reaches users.** The frontend bundle is distributed to browsers, and the backend runs as a network service, which AGPL covers. Strong copyleft there would conflict with Judokisa's EUPL-1.2 licence.
+- **Licences that are not open source can limit use itself,** not only redistribution, so they need a decision in either tier.
+
+**How the check applies it:**
+- It scans every workspace package. It checks `dependencies` and `optionalDependencies` against the shipped-code column, and `devDependencies` against the development-tools column. A package in both must meet the shipped-code rule.
+- OSI approval comes from the SPDX licence list (the `spdx-license-list` package). The shipped-code list is kept by category in the script. A new ID is added there only if it plainly belongs to one of the two categories; otherwise it is a decision.
+- A weak-copyleft package that ships and has a pnpm patch (`patchedDependencies`) fails, because it is no longer unmodified.
+- Lint (`import-x/no-extraneous-dependencies`) fails if shipped source (`apps/*/src`, `packages/*/src`, tests excluded) imports a package that is not in its own `dependencies`. This keeps runtime libraries out of `devDependencies`, so the shipped-code tier sees everything that ships.
+
+**When the check fails:**
+1. Choose another package; or
+2. move it to `devDependencies` if it really is a development tool; or
+3. raise it with the product owner. An agreed exception is recorded in [tools/licence-exceptions.json](../tools/licence-exceptions.json) as `"package-name": "reason and date"`.
+
+Changing the table above is a change to this spec and goes through a pull request that the product owner reviews.
+
 ## 6. Tests: where each runs
 
 | Test | Locally | CI | Needs a preview stack |
@@ -131,7 +161,7 @@ Sign-in is **mocked**, as in the design prototype, until Cognito is set up in sl
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-DEV-001` | A fresh clone on macOS, Linux or Windows (WSL) needs only Node.js, pnpm (through Corepack) and a container runtime. `pnpm setup` followed by `pnpm dev` starts the full local stack, with seeded data, in no more than 15 minutes on a typical laptop and home connection | §7 Maintainability |
+| `BR-DEV-001` | A fresh clone on macOS, Linux or Windows (WSL) needs only Node.js, pnpm (its version pinned by the `packageManager` field) and a container runtime. `pnpm setup` followed by `pnpm dev` starts the full local stack, with seeded data, in no more than 15 minutes on a typical laptop and home connection | §7 Maintainability |
 | `BR-DEV-002` | Everyday development and every local test run need no AWS account, AWS credentials or real secret | §7 Maintainability; hard rule 5 |
 | `BR-DEV-003` | Domain code reaches the database, identity service, email, files, jobs and push only through interfaces with an AWS adapter and a local adapter. The local adapters still pass through token verification, the authorization layer, the retry wrapper and the SQL subset | Section 3; hard rule 1 |
 | `BR-DEV-004` | Deployed environments trust tokens only from the identity service issuers configured in the infrastructure code. Tokens from the local token issuer are rejected | Hard rule 1; ADR-0004 |
@@ -141,6 +171,8 @@ Sign-in is **mocked**, as in the design prototype, until Cognito is set up in sl
 | `BR-DEV-008` | Local PostgreSQL runs write transactions at `REPEATABLE READ` and the retry wrapper treats serialization failures as conflicts, as it does for DSQL | ADR-0003 |
 | `BR-DEV-009` | Every scheduled job can be run on demand locally with `pnpm job <name>`, through the same handler that runs on AWS | Section 4 |
 | `BR-DEV-010` | Mock sign-in only establishes which account is signed in. Roles, staff places, memberships and delegations come from the database, and every request passes the same token verification and authorization layer as in deployed environments. The mock has no way to add a role or skip a rule | Hard rules 1 and 4; section 5.4 |
+| `BR-DEV-011` | A dependency of shipped code has a permissive licence, or a weak-copyleft licence and no local patch. A development-only dependency has a permissive or OSI-approved licence. Any other licence fails `pnpm check` unless it is an exception the product owner agreed, recorded with its reason | §7 Maintainability; section 5.7 |
+| `BR-DEV-012` | Shipped source imports only packages listed in its own package's `dependencies` | Section 5.7 |
 
 ## 8. Acceptance criteria
 
@@ -209,6 +241,32 @@ Verifies: `BR-DEV-009`
 Given a sample competition whose end date is 8 days before the local clock
 When a developer runs "pnpm job complete-competitions"
 Then the competition's status is completed, as BR-CMP-022 requires
+```
+
+### `AC-DEV-007` — Licence tiers
+
+Verifies: `BR-DEV-011`
+
+```gherkin
+Given a workspace package
+When it adds a GPL-3.0 package to "dependencies"
+Then "pnpm licence-check" fails and names the package and its licence
+When the same package is in "devDependencies" instead
+Then "pnpm licence-check" passes
+When a "devDependencies" package has the licence BUSL-1.1 and no recorded exception
+Then "pnpm licence-check" fails
+When an Artistic-2.0 package in "dependencies" has a pnpm patch
+Then "pnpm licence-check" fails
+```
+
+### `AC-DEV-008` — Shipped code imports only its dependencies
+
+Verifies: `BR-DEV-012`
+
+```gherkin
+Given a file under packages/ui/src that is not a test
+When it imports a package listed only in the root "devDependencies"
+Then "pnpm lint" fails with import-x/no-extraneous-dependencies
 ```
 
 ## 9. Notifications
