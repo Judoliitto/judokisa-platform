@@ -19,7 +19,10 @@ This is a new implementation, built by volunteers on serverless AWS in the EU. T
 | Folder | What it holds |
 |---|---|
 | [specs/](specs/) | Everything that says what to build: requirements, open questions, UX brief and design mockups, sample data, ADRs, specifications, and the machine-read contracts (`openapi.yaml`, `permissions.yaml`) |
-| Code folders | Added next to `specs/` when the language and frontend decision (planned ADR) is accepted |
+| `apps/` | `api` (the `/api/v1` backend) and `web` (server-rendered pages and signed-in screens) |
+| `packages/` | Shared code: `ui` (design system), `db` (migrations, retry wrapper), `authz` (authorization layer from `permissions.yaml`) |
+| `tools/` | Development tools and checks |
+| `.github/` | CI workflows, the review agent and issue templates |
 
 ## License
 

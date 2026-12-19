@@ -1,3 +1,10 @@
 .DS_Store
 *.zip
 images/
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.env.local
+.env.*.local

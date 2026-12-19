@@ -93,7 +93,7 @@ When unsure between two priorities, the reviewer picks the higher one. Product d
 Code is EUPL-1.2 ([LICENSE](LICENSE)); documents are CC BY 4.0 ([LICENSE-docs](LICENSE-docs)).
 
 - **Contributions are made under the project's licences** (inbound = outbound). No sign-off or contributor agreement is required.
-- **Check a dependency's licence before adding it.** Permissive licences (MIT, BSD, ISC, Apache-2.0) are fine, and so are weak-copyleft libraries used unmodified (MPL-2.0, LGPL). Fonts under the SIL Open Font License are fine. Anything else, including GPL and AGPL, is raised as a question before it is added.
+- **Dependencies must pass `pnpm licence-check`.** The policy, by licence category and by whether the code ships, is in [specs/developer-experience.md §5.7](specs/developer-experience.md#57-dependency-licences).
 - **Never copy code from elsewhere** unless its licence allows it; record where it came from in the commit message.
 
 ## Hard rules
@@ -129,11 +129,17 @@ From the accepted ADRs in `specs/adr/`; see `specs/architecture.md` for the full
 
 ## Commands
 
+Needs Node.js 24 or newer (`.node-version`) and pnpm (`npm install -g pnpm`; the `packageManager` field pins the version).
+
 | Command | What it does |
 |---|---|
-| `python3 scripts/check-specs.py` | Spec check: links, IDs, questions, permissions, API tables, index. Run it after every change under `specs/`; a change with errors is not done |
+| `pnpm install` | Installs dependencies |
+| `pnpm check` | Everything CI's first job runs: type check, lint, format check, spec check, secret scanning and licence check. A change that fails it is not done |
+| `pnpm format` | Formats the code with Prettier |
+| `pnpm specs` | Spec check only (`python3 scripts/check-specs.py`): links, IDs, questions, permissions, API tables, index. Run it after every change under `specs/` |
+| `pnpm licence-check` | Lists any dependency whose licence the policy in developer-experience.md §5.7 doesn't allow; agreed exceptions live in `tools/licence-exceptions.json` |
 
-More are added when the code and CI exist (install, type check, lint, unit tests, generated authorization tests, OpenAPI contract tests, accessibility tests).
+More are added as the code grows (local stack, tests, generated authorization tests, OpenAPI contract tests, accessibility tests); see developer-experience.md §5.1.
 
 ## Definition of done
 
