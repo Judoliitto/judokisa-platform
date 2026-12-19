@@ -76,10 +76,11 @@ Source references are `path:line` in the JudoShiai repository.
 | `categories` | — | `[{index, category, tatami, group, system, numcomp, table, wishsys, status, count, matchedcnt, sysdescr}]` |
 | `matches` | `tatami` | Next matches on that tatami: `[{category, number, comp1:{last, first, club, country}, comp2:{…}}]` |
 | `getcomp` | `ix` | `{index, last, first, club, country, regcat, cat, weight, ecat?}` |
-| `sql` | `cmd` | Any SQL result as an array of string arrays (first row = column names) |
+| `sql` | `cmd` | Any SQL statement, writes included; result as an array of string arrays (first row = column names) |
 | `setcomp`, `setweight`, `draw`, `movcat`, `validate`, `accrcard`, `lang` | | Write and admin operations; not for us |
 
-- `GET /matchresult?t=&c=&m=&min=&s1=&s2=&v1=&v2=&h1=&h2=&l=` stores a match result (tatami, category, match, time, scores, votes, hansoku-make, legend). **It has no authentication at all** (`httpd.c:220–223`, `is_accepted()` always true): anyone on the venue network can write results. The test run used it to enter results.
+- `GET /matchresult?t=&c=&m=&min=&s1=&s2=&v1=&v2=&h1=&h2=&l=` stores a match result (tatami, category, match, time, scores, votes, hansoku-make, legend). **It has no authentication at all** (`httpd.c:220–223`, `is_accepted()` always true): anyone on the venue network can write results. The test run used it to enter results. `GET /sqlcmd?sql=…` likewise runs any SQL without a password.
+- The JSON API `sql` op runs on a read-write connection: the test run inserted and deleted a row through it. A Judokisa uploader must send `SELECT` statements only. Bugs and requests for the maintainers are in [judoshiai-change-requests.md](judoshiai-change-requests.md).
 - Security: the password is optional. When set, it is compared as a **CRC32** (`comm.c:390`), which is weak. The API is fine on the venue's own network but must never be exposed to the internet.
 - Other ports (guide): 2310 TCP is the communication node for JudoTimer/JudoInfo (an internal binary protocol, `common/websock-protocol.c`), and 2315–2319 are websockets. These are not suitable for us.
 
