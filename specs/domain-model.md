@@ -297,25 +297,30 @@ Child tables:
 |---|---|---|---|
 | competition_id, category_id | id | ✓ | Category's entry_type decides the entry type |
 | weight_class | text | | Required for individual entries; one of the category's labels |
-| status | enum(registered, waitlisted, withdrawn, removed) | ✓ | Section 10.2 |
-| waitlist_position | int | | Only while waitlisted |
+| status | enum(pending_confirmation, registered, waitlisted, withdrawn, removed) | ✓ | Section 10.2; `pending_confirmation` only for kata pairs (features/registration-bulk-kata-team.md) |
+| club_id | id | | The club the entry competes for; copied to the participants' snapshots |
+| waitlisted_at | timestamp | | Queue order while waitlisted; the position is derived (features/registration.md BR-REG-015) |
+| over_capacity | bool | ✓ | Default false; staff registered it beyond capacity |
 | team_name | text | | Team entries |
 | team_club_id | id | | Team entries (Q27) |
-| contact_email | text | ✓ | PD. For minors: guardian's or the registering club representative's. **Erased 3 months after the competition ends** (§4.14) |
+| contact_email | text | ✓ | PD. For minors pre-filled with their own email, else a guardian's, else typed (Q88). **Erased 3 months after the competition ends** (§4.14) |
 | contact_phone | text | | PD. Optional; pre-filled from the registrant's profile (Q45). Same rules for minors and erasure as contact_email |
 | registered_by_account_id | id | ✓ | The registrant |
 | registered_via | enum(self, guardian, coach, trusted_helper, club_representative, staff) | ✓ | On whose behalf (§2.8) |
 | via_app_client_id | id | | Set when made through an outside app (later) |
-| withdrawn_at | timestamp | | |
+| withdrawn_at, withdrawn_by_account_id | timestamp, id | | |
+| withdraw_reason | enum(withdrawn, partner_declined, not_confirmed, erased) | | Set with withdrawn_at |
 | removed_by_account_id, removed_at | id, timestamp | | Staff only |
 
-**EntryParticipant:** entry_id, person_id, position (1 for individual; 1–2 for kata; 1…n for teams), club_id_snapshot, grade_snapshot, license_status enum(unchecked, valid, invalid) default unchecked, license_checked_by_account_id, license_checked_at, age_eligible (bool, null = not evaluated), gender_eligible (bool, null = not evaluated).
+**EntryParticipant:** entry_id, person_id, position (1 for individual; 1–2 for kata; 1…n for teams), club_id_snapshot, grade_snapshot, license_status enum(unchecked, valid, invalid) default unchecked, license_checked_by_account_id, license_checked_at. Age and gender eligibility are derived when read (section 11), not stored.
 
 Constraints: individual = exactly 1 participant; kata = exactly 2 (may be from different clubs, Q25); team = 0…n, members from the team's club, editable until changes_allowed_until (Q27). A person has at most one active entry per category, with one weight class; they may have entries in several categories of the same competition (Q44).
 
-**EntryExtraValue:** entry_id, extra_field_definition_id, value (text).
+**EntryExtraValue:** entry_id, extra_field_definition_id, value (text). PD possible; cleared with the entry's contact details.
 
-Capacity counts entries with status `registered` per competition and per category; waitlisted, withdrawn and removed do not count.
+**Registration support tables** (features/registration-organizers.md, registration-bulk-kata-team.md): AnalyzeRun (competition_id, run_by_account_id, run_at, findings json, counts json); EntryFlagDismissal (entry_id, kind, dismissed_by_account_id, dismissed_at, basis_hash); BulkUpload (competition_id, club_id, uploaded_by_account_id, storage_key, status, report json — PD, deleted after 24 hours).
+
+Capacity counts entries with status `registered` per competition and per category; pending, waitlisted, withdrawn and removed do not count. Competition and Category carry a cached `registered_count`, written in the same transaction as the entry, so concurrent submits for the last place conflict (features/registration.md BR-REG-014).
 
 ## 6. Referees and courses (module `referees`)
 
@@ -424,13 +429,16 @@ Cancelling notifies everyone registered and all invited referees (only if it was
 ### 10.2 Entry (§3 Competitor, §4.3)
 
 ```
-(new) ──▶ registered        capacity available
+(new) ──▶ registered        capacity available (or staff over capacity)
 (new) ──▶ waitlisted        category or competition full
+(new) ──▶ pending_confirmation   kata pair whose partner's side must confirm
+pending_confirmation ──confirm──▶ registered | waitlisted
+pending_confirmation ──decline / registration closes──▶ withdrawn
 waitlisted ──promote──▶ registered     automatic or by the manager
-registered | waitlisted ──withdraw──▶ withdrawn     registrant until changes_allowed_until; staff any time
-registered | waitlisted ──remove──▶ removed         staff only (entered by mistake)
+registered | waitlisted ──withdraw──▶ withdrawn     registrant side per features/registration.md; staff any time
+registered | waitlisted | pending_confirmation ──remove──▶ removed   staff only (entered by mistake)
 ```
-Withdrawn and removed are final. A freed place triggers promotion of the first waitlisted entry (automatic mode).
+Withdrawn and removed are final. A freed place triggers promotion of the first waitlisted entry that fits (automatic mode, until changes close).
 
 ### 10.3 Delegation (§2.6, §4.16)
 
@@ -464,7 +472,7 @@ after the competition: accepted ──▶ attended | no_show
 | Category eligibility | Birth year | `competition_year − birth_year` within [min_age, max_age] (null = no limit), where competition_year is the year of `starts_on` (§5) |
 | Gender eligibility | Person gender | Category `both`, or equal to the person's gender (man → men, woman → women). `unspecified` is eligible only for `both` (Q43) |
 | 13 and 18 thresholds | Exact date of birth | `age_on(today)`; self sign-up at 13, guardian expiry on the 18th birthday, from 00:00 Finnish time (§5) |
-| Minor's contacts | Exact date of birth | Under 18 at the time of sending: notifications and entry contacts use guardians / the registering club representative (§3) |
+| Minor's contacts | Exact date of birth | Under 18 at the time of sending: notifications go to guardians (§3); entry contacts are pre-filled per Q88 |
 
 Birthdays on 29 February: in non-leap years the person reaches an age on 28 February (Q42).
 

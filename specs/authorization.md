@@ -84,13 +84,13 @@ What "inside the scope" means for each kind of resource. A resource is described
 | Resource | `own` covers it when… | `self` | `club` covers it when… | `competition` |
 |---|---|---|---|---|
 | Person (profile, record, delegations) | the person is the caller, or in the caller's acts-for set | the person is the caller | the person has a **confirmed** membership in the caller's club and has not blocked that club (PersonClubBlock) | — |
-| Entry (registration) | a participant is the caller or in the acts-for set; or the caller registered it **and** could still register every participant now (Q46) | — | a participant is covered by `club` for Person | entry's competition |
+| Entry (registration) | a participant is the caller or in the acts-for set; or the caller registered it **and** could still register every participant now (Q46) | — | a participant is covered by `club` for Person; for a team entry, the team's club is the caller's club | entry's competition |
 | Referee invitation, availability, career page | — | the invited person is the caller | — | invitation's competition |
 | Result report | the caller made it, or it concerns the caller or a person in the acts-for set | — | — | — |
 | Competition and its child records (staff, categories, pages, video, uploads) | — | — | — | the competition itself |
 | Club and its memberships and representatives | a membership of a person in the acts-for set, or of the caller (`club_membership.manage`) | the caller's own representative row | the club itself | — |
 
-Creating a record is checked against the record that would be created: e.g. `registration.create` for Eetu in Tampereen Talvijudo is checked as an Entry whose participant is Eetu and whose competition is Tampereen Talvijudo. For a kata pair or team, **every** participant must be covered (Q25 working assumption: otherwise the other athlete or their guardian confirms).
+Creating a record is checked against the record that would be created: e.g. `registration.create` for Eetu in Tampereen Talvijudo is checked as an Entry whose participant is Eetu and whose competition is Tampereen Talvijudo. For a kata pair, at least one participant must be covered; an uncovered partner's side confirms (Q25 working assumption, features/registration-bulk-kata-team.md BR-REG-212). A team is checked against its club (BR-REG-221).
 
 ## 6. Delegations and capabilities
 

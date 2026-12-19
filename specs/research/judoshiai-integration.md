@@ -161,7 +161,7 @@ Recorded in [open-questions.md](../open-questions.md) as Q59–Q70; Q20 and Q36 
 
 **Answered by the test run (19.12.2026):** Q59 (which files are rewritten when; sections 3.1 and 3.2) and most of Q60 (encoding; section 4.3). Byes are still to be checked.
 
-**Still open:** Q60 (byes only), Q63 (several databases per competition), Q65 (which win codes records show separately), Q66 (redraws and corrections), Q67 (whose privacy rule applies), Q68 (JudoShiai versions), Q69 (working with the JudoShiai maintainers), Q70 (who may download the export).
+**Still open:** Q60 (byes only), Q63 (several databases per competition), Q65 (which win codes records show separately), Q66 (redraws and corrections), Q68 (JudoShiai versions), Q69 (working with the JudoShiai maintainers). Answered since: Q67 (Judokisa's privacy rules apply), Q70 (the export follows `registration.view_all`).
 
 ## 7. Spec changes made from these findings
 

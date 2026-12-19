@@ -234,7 +234,9 @@ actions:
       competition_manager: competition
       club_representative: club
     conditions:
-      - Registration is open (configured window or manual override); after closing only competition staff and administrators can add entries (§4.3)
+      - Registration is open (configured window or manual override); after closing only competition staff and administrators can add entries (§4.3, BR-REG-105)
+      - Only Competition Managers and Administrators may register over capacity (BR-REG-107, Q87)
+      - Team entries only by a Club Representative of the team's club, competition staff or Administrators (BR-REG-221, Q27 working assumption)
       - Kata pair — the registrant must be able to act for both athletes, otherwise the other athlete or their guardian confirms (Q25, working assumption)
 
   - id: registration.edit
@@ -246,9 +248,37 @@ actions:
       club_representative: club
     conditions:
       - Registrants can change category or weight class and withdraw until the competition's "changes allowed until" time; after that only competition staff and administrators (§4.3)
+      - On a team entry, a member's side may only take that member off the team (BR-REG-223)
+      - No status changes after the competition is completed or cancelled (BR-REG-020)
     notes: >-
       Covers editing and withdrawing. "Remove" in the §2.7 row means withdraw;
       removing an entry made by mistake is registration.remove.
+
+  - id: registration.view
+    prd_row: "§4.3 View a registration (My registrations, club entries)"
+    grants:
+      signed_in: own
+      administrator: all
+      competition_manager: competition
+      competition_responsible: competition
+      club_representative: club
+    notes: >-
+      Not a §2.7 row. Reading one entry; the staff list of all entries is
+      registration.view_all. Fields follow authorization.md §8.
+
+  - id: registration.manage_waitlist
+    prd_row: "§4.3 Promote waitlisted entries by hand"
+    grants:
+      administrator: all
+      competition_manager: competition
+    notes: "Not a §2.7 row; part of managing registrations (features/registration-organizers.md BR-REG-104)."
+
+  - id: registration.create_person
+    prd_row: "§4.3 Add a competitor not yet in Judokisa (e.g. a foreign athlete)"
+    grants:
+      administrator: all
+      competition_manager: competition
+    notes: "Not a §2.7 row. Q89; guardians and Club Representatives use their own flows (features/registration-organizers.md BR-REG-106)."
 
   - id: registration.remove
     prd_row: Edit / remove registrations

@@ -53,7 +53,8 @@ Every PD field is marked in domain-model.md. A new PD field must be added there,
 
 | Data | Kept until | Then | Source |
 |---|---|---|---|
-| Entry contact email and phone | 3 months after the competition's `ends_on` | Fields cleared | §4.14, Q12 |
+| Entry contact email and phone, entry extra field values | 3 months after the competition's `ends_on` | Fields cleared | §4.14, Q12, features/registration.md |
+| Bulk registration uploads and their reports | 24 hours after upload | Deleted | features/registration-bulk-kata-team.md BR-REG-204 |
 | Competitions, entries (without contacts), results, ResultsUpload files | Indefinitely | — | §7 Data Integrity |
 | ClaimInvitation email | The invitation is accepted, expires or is revoked | Field cleared | domain-model.md |
 | ActionToken | 90 days after expiry or revocation | Row deleted (only a hash was stored) | Q49 |

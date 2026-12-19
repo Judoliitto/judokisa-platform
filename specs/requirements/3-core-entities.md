@@ -68,7 +68,7 @@ The identity of an individual — adult or child, Finnish or foreign, with or wi
 - Shown on the person's profile, personal record page and — if the public page is visible — the public competitor page
 - Anyone can report an inappropriate picture; Administrators can remove it
 
-**Contact details for minors:** for a person under 18, notifications and the contact details used in registrations are those of their guardians (or of the registering club representative), not the child's own.
+**Contact details for minors:** for a person under 18, notifications go to their guardians (and to the child if they have a login). The event contact on a registration is pre-filled with the child's own email, otherwise a guardian's; if neither exists, the registrant types a parent's email (Q88).
 
 A Person can be created by: migration from the current system, self sign-up, a guardian adding a child, a Club Representative adding a club member, an Administrator or Coordinator adding a referee, a registrant adding a competitor not yet in the system (e.g. a foreign athlete), or — once in place — the SuomiSport sync. Every new Person is checked against existing ones (name + date of birth + club); possible matches go to a merge review instead of creating a duplicate.
 
@@ -95,7 +95,7 @@ Permission for one person (the **delegate**) to act for another (the **subject**
 ## Competitor (Registration)
 A registration of one Person into one competition category.
 
-**Mandatory fields:** competition, person, competition category (including weight class), contact email for the event (for minors: a guardian's or the registering club representative's), registered by (account), registered on behalf of via (self / guardian / coach / trusted helper / club representative / staff).
+**Mandatory fields:** competition, person, competition category (including weight class), contact email for the event (for minors: see Contact details for minors under Person), registered by (account), registered on behalf of via (self / guardian / coach / trusted helper / club representative / staff).
 
 **Status:** Registered / Waitlisted (with waiting list position) / Withdrawn (the competitor pulled out; still visible to organizers and kept in history) / Removed (entered by mistake; only the Competition Manager or an Administrator can remove).
 

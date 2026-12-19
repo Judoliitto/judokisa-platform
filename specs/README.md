@@ -52,7 +52,9 @@ Status: **Planned** (not started) · **Draft** (being written) · **Review** (re
 | [features/delegations.md](features/delegations.md) | §2.6; §4.16 guardians, coaches, trusted helpers, club blocks, turning 18, "Who can act for me" | F4, F6 | Draft |
 | [features/clubs.md](features/clubs.md) | §2.4, §3 Club, §5 First Version: club list, club membership, Club Representatives | F5 | Draft |
 | [features/competitions.md](features/competitions.md) | §4.1, §3 categories, §5 levels, §4.7 video | F1, F8 | Draft |
-| features/registration.md | §4.3–§4.6 (individual, bulk, kata, team) | F4, F5 | Planned |
+| [features/registration.md](features/registration.md) | §4.3 entries: who and when, form, eligibility, contacts, capacity and waiting list, changes, public list | F4, F5 | Draft |
+| [features/registration-organizers.md](features/registration-organizers.md) | §4.3 staff list, licence check, Analyze, close and reopen, late entries, removal; §4.4 exports incl. JudoShiai | F8 | Draft |
+| [features/registration-bulk-kata-team.md](features/registration-bulk-kata-team.md) | §4.4 bulk and Excel, §4.5 kata pairs, §4.6 teams | F5 | Draft |
 | features/results-interface.md | §4.7 upload and results view, §3 Match History | F2 | Planned |
 | features/competitor-record.md | §4.17, §4.18 (following, match list) | F2, F9 | Planned |
 | features/open-api.md | §4.19 (public read, app register) | — | Planned |
