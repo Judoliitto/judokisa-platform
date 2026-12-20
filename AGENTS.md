@@ -50,7 +50,7 @@ Scope lives in the repo, the work itself in GitHub, and "done" in the tests:
    - what blocks it (`blocked by #n`);
    - what is out of scope.
 4. **Stay inside the listed ACs.** Something missing or unclear gets a comment on the issue, or a new issue. Domain questions go to `open-questions.md` with a working assumption, which you then build.
-5. **Parallel work:** run in parallel only on issues that touch different files, each in its own branch or worktree. If two issues need the same file, the second is `blocked by` the first.
+5. **Parallel work:** run in parallel only on issues that change different files, each in its own branch or worktree. If two issues need to change the same file, the second is `blocked by` the first. Shared files that both only add to (such as `specs/api/openapi.yaml`, the seed, or a route list) don't block: each issue keeps its edits there additive, and merges the latest main into its branch and re-runs the checks before merging.
 6. **Batch small fixes:** P3 findings, and P2s that are one-line fixes, are fixed together in one branch and one PR, not one PR each.
 7. **What you learn goes into the repo in the same PR:** a spec fix, an open question, or an ADR result (slice-0 verifications). Don't keep it in a side note or a progress file.
 8. **Done:** the issue's ACs pass in CI and the Definition of done below holds. The PR says `Closes #n`. Changes to scope or order go to `delivery-plan.md` through a PR that Markus reviews.
@@ -159,7 +159,7 @@ More are added as the code grows (local stack, tests, generated authorization te
 A change is done when:
 - it implements an Approved spec (or an agreed Draft), and the spec is updated if the implementation taught us something;
 - acceptance criteria it touches have passing tests; authorization tests generated from `permissions.yaml` pass;
-- every new endpoint has `x-permission` and is in `api/openapi.yaml`;
+- every new endpoint has `x-permission` and is in `specs/api/openapi.yaml`;
 - UI changes meet WCAG 2.2 AA (automated checks pass; keyboard and screen reader usable) and have Finnish and English texts;
 - the hard rules above hold;
 - CI is green, and the review agent has found no open P0 or P1 bug (see "Review").
