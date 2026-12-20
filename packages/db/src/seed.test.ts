@@ -47,6 +47,32 @@ describe("seed data", () => {
     ]);
   });
 
+  it("matches whole values, full names and dates of birth (BR-DEV-007)", async () => {
+    const sources = await readSeedSources(repositoryRoot);
+    const columns = (row: Record<string, unknown>) =>
+      checkSeedData([parseSeedFile("0001-persons.json", file([row]))], sources).map(
+        (problem) => problem.column,
+      );
+    const eetu = {
+      first_name: "Eetu",
+      last_name: "Lehtinen",
+      date_of_birth: "2017-03-14",
+      phone: null,
+    };
+    assert.deepEqual(columns(eetu), []);
+    assert.deepEqual(columns({ ...eetu, phone: "040 000 0001" }), []);
+    // A fragment or an empty string is not a value from the specs.
+    assert.deepEqual(columns({ club_name: "Vantaan Juka" }), ["club_name"]);
+    assert.deepEqual(columns({ first_name: "" }), ["first_name"]);
+    // Both names exist, but not as one person.
+    assert.deepEqual(columns({ first_name: "Sanna", last_name: "Koskinen" }), ["first_name"]);
+    // A date that the specs give to somebody else.
+    assert.deepEqual(columns({ ...eetu, date_of_birth: "2012-08-02" }), ["date_of_birth"]);
+    assert.deepEqual(columns({ ...eetu, phone: "040 000 0002" }), ["phone"]);
+    assert.deepEqual(columns({ home_address: "Testikatu 1" }), ["home_address"]);
+    assert.deepEqual(columns({ email: "sanna" }), ["email"]);
+  });
+
   it("refuses a file without a spec source, a bad table name or mixed columns", () => {
     assert.throws(
       () => parseSeedFile("0001-a.json", JSON.stringify({ source: "x", table: "a", rows: [] })),
