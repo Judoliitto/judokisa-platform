@@ -17,7 +17,7 @@ You coordinate; you don't implement. Implementation, fixes and spec edits happen
 
 - **Start everything that can run.** Sessions can only be started on a turn the user began. On such a turn, start every unblocked issue, and also start sessions for blocked ones with a brief that says to wait in a background loop until the blocker's issue closes.
 - **At most 3 sessions working at once,** so the 5-hour usage window isn't hit mid-merge. Waiting sessions don't count.
-- **Parallel only on different files** (AGENTS.md "Picking up work" 5). Where issues share a file only by adding to it (`openapi.yaml`, seed, route lists), they may run in parallel. Each owns its own files, keeps shared edits additive, and merges main before merging.
+- **Parallel work** follows AGENTS.md "Picking up work" 5: issues that only add to a shared file (`openapi.yaml`, seed, route lists) may run in parallel. Each owns its own files, keeps shared edits additive, and merges main before merging.
 - **Cheapest model that fits:**
   - Haiku: docs, test data, one-file fixes.
   - Sonnet: most issues, and batches of small fixes.
