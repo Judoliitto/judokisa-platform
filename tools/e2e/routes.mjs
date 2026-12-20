@@ -9,6 +9,16 @@ export const publicRoutes = [
   { path: "/en", locale: "en", shows: ["Tampereen Talvijudo 2026"] },
   { path: "/?menneet=1", locale: "fi", shows: ["Menneet kilpailut", "Savon Judo 2026"] },
   { path: "/?kuukausi=2027-04", locale: "fi", shows: ["Judon SM-kilpailut 2027"] },
+  {
+    path: "/kilpailut/lahden-marraskuun-judo-2026/video",
+    locale: "fi",
+    shows: ["Lahden Marraskuun Judo 2026", "Tatami 1"],
+  },
+  {
+    path: "/en/kilpailut/lahden-marraskuun-judo-2026/video",
+    locale: "en",
+    shows: ["Lahden Marraskuun Judo 2026", "Tatami 1"],
+  },
 ];
 
 // Problems that have a bug issue of their own and are left out of AC-UI-006 until it is fixed.

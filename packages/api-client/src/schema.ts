@@ -32,6 +32,31 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/competitions/{competitionKey}/video": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get a competition's video page
+     * @description The video page of a public competition (BR-CMP-001): its layout, one stream per tatami that
+     *     has one, in tatami order, and the blocks shown next to the streams (BR-CMP-026, BR-CMP-027).
+     *     Each stream carries the player address Judokisa derived from the stored URL; YouTube
+     *     players use youtube-nocookie.com and Vimeo players `dnt=1`. Clients load a player only
+     *     after the viewer starts it (BR-PRV-013). A competition that is not public, or does not
+     *     exist, gets 404. The same for every caller (BR-API-007).
+     */
+    get: operations["getCompetitionVideo"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -79,6 +104,20 @@ export interface components {
        * @enum {string}
        */
       status: "published" | "cancelled" | "completed";
+    };
+    /** @description A competition's video page (features/competitions.md §4 getCompetitionVideo). */
+    CompetitionVideo: {
+      /**
+       * @description Info page blocks shown next to the streams (BR-CMP-027; features/info-pages.md). Always
+       *     empty until info pages are built.
+       */
+      blocks: Record<string, never>[];
+      competitionId: components["schemas"]["Uuid"];
+      /** @description Not translated (domain-model.md §4). */
+      competitionName: string;
+      layout: components["schemas"]["VideoLayout"];
+      /** @description In tatami order. Empty when no stream is set. */
+      streams: components["schemas"]["VideoStream"][];
     };
     /**
      * Format: date
@@ -188,6 +227,23 @@ export interface components {
      * @description Time-ordered UUID (UUIDv7, ADR-0003).
      */
     Uuid: string;
+    /**
+     * @description `grid` shows every stream; `single_with_selector` one large stream and a tatami selector (BR-CMP-027).
+     * @enum {string}
+     */
+    VideoLayout: "grid" | "single_with_selector";
+    /** @description One tatami's stream (BR-CMP-026). */
+    VideoStream: {
+      /**
+       * Format: uri
+       * @description The player address, on www.youtube-nocookie.com or player.vimeo.com. Load it only after the
+       *     viewer starts the video (BR-PRV-013).
+       */
+      embedUrl: string;
+      /** @enum {string} */
+      provider: "youtube" | "vimeo";
+      tatamiNumber: number;
+    };
     /** @description A non-blocking issue returned with a successful response (conventions §6, BR-API-003). */
     Warning: {
       /** @description Defined by the feature spec, e.g. `age_ineligible`. Clients must tolerate unknown codes. */
@@ -310,6 +366,8 @@ export interface components {
     };
   };
   parameters: {
+    /** @description The competition's ID or its slug (features/competitions.md §4). */
+    CompetitionKey: string;
     /** @description Opaque cursor from a previous page's `nextCursor`. Expires after 24 hours. */
     Cursor: string;
     /**
@@ -383,6 +441,35 @@ export interface operations {
       };
       400: components["responses"]["BadRequest"];
       401: components["responses"]["Unauthorized"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  getCompetitionVideo: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The competition's ID or its slug (features/competitions.md §4). */
+        competitionKey: components["parameters"]["CompetitionKey"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The video page. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CompetitionVideo"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
       500: components["responses"]["InternalError"];
       503: components["responses"]["ServiceUnavailable"];

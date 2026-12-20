@@ -142,5 +142,17 @@
     "sampleCancelledMeta": "la 19.12.2026 · Rovaniemi · Muu",
     "formFields": "Lomakekentät",
     "sampleTextField": "Paikkakunta"
+  },
+  "video": {
+    "title": "Video – {name}",
+    "description": "Tatamien videolähetykset: {name}.",
+    "heading": "Video",
+    "empty": "Tälle kilpailulle ei ole vielä lähetyksiä.",
+    "tatami": "Tatami {number}",
+    "start": "Käynnistä tatamin {number} lähetys",
+    "player": "Tatamin {number} lähetys",
+    "noticeYoutube": "Video ladataan YouTubesta vasta, kun käynnistät sen.",
+    "noticeVimeo": "Video ladataan Vimeosta vasta, kun käynnistät sen.",
+    "selector": "Valitse tatami"
   }
 }

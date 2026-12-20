@@ -1,6 +1,6 @@
-// AC-UI-004 and AC-UI-006 (design-system.md §8) for every public page of routes.mjs, against
-// the running local stack: run `pnpm dev`, then `pnpm test:e2e`. CI's local-stack job does this.
-/* global fetch, AbortSignal -- Node.js 24 globals */
+// AC-UI-004 and AC-UI-006 (design-system.md §8) for every public page of routes.mjs, and
+// AC-PRV-008 (privacy-and-data.md §14) on the video page, against the running local stack: run `pnpm dev`, then `pnpm test:e2e`. CI's local-stack job does this.
+/* global fetch, AbortSignal, document -- Node.js 24 globals; document in the browser */
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -109,4 +109,39 @@ describe("AC-UI-006: Finnish labels fit", () => {
       });
     }
   }
+});
+
+describe("AC-PRV-008 — Video loads on click", () => {
+  it("AC-PRV-008: Lahden Marraskuun Judo 2026 asks YouTube for tatami 1 only after the start", async () => {
+    await withContext({ serviceWorkers: "block" }, async (context) => {
+      // Foreign requests are recorded and aborted: nothing reaches YouTube, even after the click.
+      const foreign = await watchRequests(context, origin);
+      const page = await context.newPage();
+      await open(page, {
+        path: "/kilpailut/lahden-marraskuun-judo-2026/video",
+        shows: ["Tatami 1"],
+      });
+      await scrollThrough(page);
+      assert.deepEqual(foreign, [], "requests before the viewer starts the video");
+      assert.equal(await page.locator("iframe").count(), 0, "no player before the start");
+
+      await page.getByRole("button", { name: "Käynnistä tatamin 1 lähetys" }).click();
+      const player = page.locator("iframe");
+      await player.waitFor();
+      assert.equal(
+        await player.getAttribute("src"),
+        "https://www.youtube-nocookie.com/embed/P2Rsiwl2RYE?autoplay=1",
+      );
+      await page.waitForFunction(() => document.activeElement?.tagName === "IFRAME");
+      const deadline = Date.now() + 10_000;
+      while (!foreign.some((url) => url.startsWith("https://www.youtube-nocookie.com/embed/"))) {
+        if (Date.now() > deadline) assert.fail(`the player was not asked for: ${String(foreign)}`);
+        await sleep(100);
+      }
+      assert.ok(
+        foreign.every((url) => new URL(url).hostname === "www.youtube-nocookie.com"),
+        `only the privacy-enhanced player is asked for: ${String(foreign)}`,
+      );
+    });
+  });
 });
