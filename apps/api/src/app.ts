@@ -8,6 +8,8 @@
 //   5. only then run the handler.
 // A record that does not exist is answered exactly like one the caller is not covered for, so
 // IDs cannot be probed (BR-AUTH-015, authorization.md §10).
+// A public read (a GET whose `x-cache` is public) is cached and shared, so its scope loader and
+// handler see a visitor whoever calls: the response cannot vary by caller (BR-API-007).
 // Routes are registered only here, from the route table; there is no other way to add one.
 import { authorize, isPublicAction, type Decision, type Principal } from "@judokisa/authz";
 import { code, createLogger, errorFields, type Logger } from "@judokisa/log";
@@ -26,6 +28,12 @@ const CACHE_CONTROL: Record<CacheClass, string> = {
   "public-live": "public, max-age=5",
   private: "private, no-store",
 };
+
+/** What a public read's scope loader and handler are told about the caller, whoever it is. */
+const EVERY_CALLER: Principal = { kind: "visitor" };
+
+/** Headers that would make a shared, cached response belong to one caller. */
+const CALLER_HEADERS = ["set-cookie", "vary"] as const;
 
 export interface AppOptions {
   readonly routes: readonly Route[];
@@ -65,7 +73,7 @@ export function createApp(options: AppOptions): Hono {
       const principal = await resolve(c.req.raw);
       const body = await readJsonBody(c.req.raw);
       const context: RequestContext = {
-        principal,
+        principal: isPublicRead(route) ? EVERY_CALLER : principal,
         params: c.req.param(),
         query: new URL(c.req.url).searchParams,
         body,
@@ -106,7 +114,7 @@ export function createApp(options: AppOptions): Hono {
     const answer = known ?? problem(500, "internal_error");
     const headers = new Headers(answer.options.headers);
     headers.set("content-type", "application/problem+json");
-    headers.set("cache-control", "no-store");
+    headers.set("cache-control", CACHE_CONTROL.private);
     headers.set("x-request-id", log.requestId);
     log.info("api.response", { status: answer.status });
     return new Response(JSON.stringify(problemBody(answer, log.requestId)), {
@@ -127,6 +135,11 @@ function isAnonymous(principal: Principal): boolean {
   );
 }
 
+/** A GET whose response CloudFront may cache and give to anyone (conventions §10). */
+function isPublicRead(route: Route): boolean {
+  return route.method === "get" && route.cache !== "private";
+}
+
 /** 401 when signing in could help; otherwise 404 or the route's 403 (authorization.md §10). */
 function deniedProblem(route: Route, principal: Principal): ApiProblem {
   if (isAnonymous(principal) && !isPublicAction(route.permission)) {
@@ -142,6 +155,7 @@ function respond(route: Route, result: ApiResult, log: Logger): Response {
     "cache-control",
     route.method === "get" ? CACHE_CONTROL[route.cache] : CACHE_CONTROL.private,
   );
+  if (isPublicRead(route)) for (const name of CALLER_HEADERS) headers.delete(name);
   headers.set("x-request-id", log.requestId);
   log.info("api.response", { status });
   if (status === 204 || result.body === undefined) return new Response(null, { status, headers });
@@ -186,7 +200,10 @@ async function readLimited(request: Request): Promise<Uint8Array> {
   }
 }
 
-/** Two routes with the same operationId, or the same method and path, are a programming error. */
+/**
+ * Programming errors that stop start-up: two routes with the same operationId or the same method
+ * and path, and a publicly cached read of an action that visitors may not do.
+ */
 function checkRouteTable(routes: readonly Route[]): void {
   const ids = new Set<string>();
   const addresses = new Set<string>();
@@ -194,6 +211,11 @@ function checkRouteTable(routes: readonly Route[]): void {
     const address = `${route.method} ${route.path}`;
     if (ids.has(route.operationId)) throw new Error(`Duplicate operationId ${route.operationId}`);
     if (addresses.has(address)) throw new Error(`Duplicate route ${address}`);
+    if (isPublicRead(route) && !isPublicAction(route.permission)) {
+      throw new Error(
+        `Public cache on ${route.operationId}, but ${route.permission} is not public`,
+      );
+    }
     ids.add(route.operationId);
     addresses.add(address);
   }
