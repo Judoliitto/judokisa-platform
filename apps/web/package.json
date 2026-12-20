@@ -5,7 +5,7 @@
   "type": "module",
   "license": "EUPL-1.2",
   "scripts": {
-    "dev": "react-router dev",
+    "dev": "node --inspect=127.0.0.1:${JUDOKISA_INSPECT_PORT:-9229} --conditions=development node_modules/@react-router/dev/bin.cjs dev",
     "dev:debug": "node --inspect --conditions=development node_modules/@react-router/dev/bin.cjs dev",
     "build": "react-router build",
     "start": "react-router-serve ./build/server/index.js",

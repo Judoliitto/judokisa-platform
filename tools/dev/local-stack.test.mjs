@@ -108,4 +108,9 @@ describe("AC-DEV-001: fresh clone runs", () => {
     }
     for (const name of notPublic) assert.ok(!body.includes(name), `${name} is a draft`);
   });
+
+  // developer-experience.md §5.2: the editor attaches to the web server on 9229.
+  it("the web server listens for the debugger on port 9229", () => {
+    assert.match(output, /\[web\s*\] Debugger listening on ws:\/\/127\.0\.0\.1:9229\//);
+  });
 });
