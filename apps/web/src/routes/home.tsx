@@ -7,6 +7,7 @@ import {
   Select,
   TextField,
 } from "@judokisa/ui";
+import { useEffect, useRef } from "react";
 import { Form, useLocation, useNavigate } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
 import { LinkPreview } from "../components/LinkPreview";
@@ -112,6 +113,14 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const { upcoming, past, all, filters, months } = loaderData;
   const pathname = locale === "fi" ? "/" : "/en";
   const { search } = useLocation();
+  const formRef = useRef<HTMLFormElement>(null);
+  const submitted = useRef(false);
+  useEffect(() => {
+    if (submitted.current) {
+      formRef.current?.querySelector<HTMLButtonElement>('button[type="submit"]')?.focus();
+      submitted.current = false;
+    }
+  }, [search]);
   const navigate = useNavigate();
   const filtered = hasFilters(filters);
   const monthLabel = (month: string) =>
@@ -142,8 +151,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       </div>
 
       <Form
-        // Remounted on every address, so the fields show the filters of the page.
         key={search}
+        ref={formRef}
         method="get"
         action={pathname}
         preventScrollReset
@@ -156,6 +165,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             if (typeof value === "string" && value.trim() !== "") params.append(name, value.trim());
           }
           const query = params.toString();
+          submitted.current = (query ? `?${query}` : "") !== search;
           void navigate(query ? `${pathname}?${query}` : pathname, { preventScrollReset: true });
         }}
         role="search"
@@ -215,16 +225,20 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         >
           {t("calendar.upcomingHeading")}
         </h2>
-        {filtered && (
-          <p role="status" className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-meta">
-            <span className="font-semibold">
-              {t("calendar.filters.resultCount", { count: upcoming.total })}
-            </span>
-            <Link href={calendarHref(pathname, { filters: null, past: past !== null, all: false })}>
-              {t("calendar.filters.clear")}
-            </Link>
-          </p>
-        )}
+        <p role="status" className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-meta">
+          {filtered && (
+            <>
+              <span className="font-semibold">
+                {t("calendar.filters.resultCount", { count: upcoming.total })}
+              </span>
+              <Link
+                href={calendarHref(pathname, { filters: null, past: past !== null, all: false })}
+              >
+                {t("calendar.filters.clear")}
+              </Link>
+            </>
+          )}
+        </p>
         {upcoming.items.length === 0 ? (
           <p className="py-5 text-muted">
             {filtered ? t("calendar.filters.noMatches") : t("calendar.emptyUpcoming")}

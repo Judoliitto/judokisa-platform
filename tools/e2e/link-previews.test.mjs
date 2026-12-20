@@ -50,6 +50,25 @@ describe("AC-CMP-019 — Link previews", () => {
     assert.ok(tags["og:description"]?.includes("Peruttu"));
   });
 
+  for (const [prefix, locale] of [
+    ["", "fi_FI"],
+    ["/en", "en_GB"],
+  ]) {
+    it(`AC-CMP-019: the video page has a preview in ${locale}`, async () => {
+      const { status, title, tags } = await preview(
+        `${prefix}/kilpailut/lahden-marraskuun-judo-2026/video`,
+      );
+      assert.equal(status, 200);
+      assert.ok(title?.includes("Lahden Marraskuun Judo 2026"));
+      assert.equal(tags["og:title"], title);
+      assert.equal(tags["og:description"], tags["description"]);
+      assert.ok(tags["og:description"]);
+      assert.equal(tags["og:type"], "website");
+      assert.equal(tags["og:site_name"], "Judokisa");
+      assert.equal(tags["og:locale"], locale);
+    });
+  }
+
   it("AC-CMP-019: the calendar has a preview", async () => {
     const { title, tags } = await preview("/");
     assert.equal(title, "Judokisa – Suomen Judoliiton kilpailut");

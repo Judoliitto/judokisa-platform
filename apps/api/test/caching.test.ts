@@ -7,6 +7,7 @@ import type { Principal } from "@judokisa/authz";
 import { testServices } from "./services.ts";
 import { API_BASE, createApp } from "../src/app.ts";
 import { defineRoute, type Route, type Services } from "../src/route.ts";
+import { problem } from "../src/problem.ts";
 import { routes } from "../src/routes/index.ts";
 
 // Sanna Lehtinen and Savon Judo 2026 from specs/sample-data.md; IDs made up for the test.
@@ -98,11 +99,14 @@ describe("AC-API-005: public responses are cacheable and the same for everyone",
     );
     assert.equal(asVisitor.headers["set-cookie"], undefined);
     assert.equal(asVisitor.headers["vary"], undefined);
+    assert.equal(asVisitor.headers["access-control-allow-origin"], "*");
+    assert.equal(asVisitor.headers["access-control-allow-credentials"], undefined);
   });
 
   it("AC-API-005: Sanna's own registrations are private, no-store", async () => {
     const own = await get([myRegistrations], "/me/registrations", sanna);
     assert.equal(own.status, 200);
+    assert.equal(own.headers["access-control-allow-origin"], undefined);
     assert.equal(own.headers["cache-control"], "private, no-store");
     assert.deepEqual(JSON.parse(own.body), { caller: "account" });
   });
@@ -110,6 +114,7 @@ describe("AC-API-005: public responses are cacheable and the same for everyone",
   it("AC-API-005: a refusal is private, no-store", async () => {
     const refused = await get([myRegistrations], "/me/registrations", visitor);
     assert.equal(refused.status, 401);
+    assert.equal(refused.headers["access-control-allow-origin"], undefined);
     assert.equal(refused.headers["cache-control"], "private, no-store");
   });
 
@@ -121,9 +126,25 @@ describe("AC-API-005: public responses are cacheable and the same for everyone",
       assert.equal(asSanna.headers["cache-control"], "public, max-age=5");
       assert.equal(asSanna.headers["set-cookie"], undefined);
       assert.equal(asSanna.headers["vary"], undefined);
+      assert.equal(asSanna.headers["access-control-allow-origin"], "*");
     }
     const listed = await get([careless], "/careless", sanna);
     assert.deepEqual(JSON.parse(listed.body), { caller: "visitor" });
+  });
+
+  it("conventions §12: public read errors remain readable across origins", async () => {
+    for (const status of [404, 422, 500] as const) {
+      const failing: Route = {
+        ...careless,
+        handler: () => {
+          throw problem(status, "not_found");
+        },
+      };
+      const response = await get([failing], "/careless", visitor);
+      assert.equal(response.status, status);
+      assert.equal(response.headers["access-control-allow-origin"], "*");
+      assert.equal(response.headers["cache-control"], "private, no-store");
+    }
   });
 
   it("BR-API-007: a public cache class on an action that visitors may not do stops start-up", () => {
