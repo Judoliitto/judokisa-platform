@@ -35,3 +35,35 @@ export function formatDateRange(startsOn: string, endsOn: string, locale: Locale
   }
   return `${days} ${startText}–${endText}`;
 }
+
+/**
+ * The parts of a date block: the day or days, and the month number of the start and the end
+ * ("17–18" in April; "30–1" from April to May).
+ */
+export function dateBlockParts(
+  startsOn: string,
+  endsOn: string,
+): { day: string; startMonth: number; endMonth: number } {
+  const start = parseDate(startsOn);
+  const end = parseDate(endsOn);
+  return {
+    day: startsOn === endsOn ? day(start) : `${day(start)}–${day(end)}`,
+    startMonth: start.getUTCMonth() + 1,
+    endMonth: end.getUTCMonth() + 1,
+  };
+}
+
+const finnishDay = new Intl.DateTimeFormat("fi-FI", {
+  timeZone: "Europe/Helsinki",
+  day: "numeric",
+  month: "numeric",
+  year: "numeric",
+});
+
+/** The day of a moment (RFC 3339) in Finnish time, D.M.YYYY: "2026-12-01T21:59:00Z" → "1.12.2026". */
+export function formatFinnishDay(timestamp: string): string {
+  const at = new Date(timestamp);
+  if (Number.isNaN(at.getTime())) throw new RangeError(`Not a time: ${timestamp}`);
+  const parts = Object.fromEntries(finnishDay.formatToParts(at).map((p) => [p.type, p.value]));
+  return `${String(parts["day"])}.${String(parts["month"])}.${String(parts["year"])}`;
+}

@@ -108,12 +108,37 @@ paths:
       tags: [competitions]
       summary: List public competitions for the calendar
       description: |
-        Published competitions, sorted by start date, then name, then ID (features/competitions.md §4).
-        The same for every caller (BR-API-007).
+        Public competitions only: published or completed, or cancelled after having been published
+        (BR-CMP-001). Drafts are never listed. The same for every caller (BR-API-007).
 
-        Walking skeleton (issue #8): status `published` only, every one on one page, so `nextCursor`
-        is null. Slice 1 adds the rest of BR-CMP-001–BR-CMP-003: cancelled and completed
-        competitions, the `when`, `area`, `level`, `month` and `q` filters, and `limit` and `cursor`.
+        `when=upcoming` (the default): competitions that end today or later in Finnish time, sorted by
+        start date, then name, then ID. `when=past`: the others, newest first (start date descending,
+        then name, then ID). A cancelled competition stays in its list with status `cancelled`
+        (BR-CMP-002). The calendar asks for 10 and pages through the rest with `cursor` (BR-CMP-003).
+
+        Filters combine with AND. `month` keeps competitions whose dates overlap the month; `q`
+        matches the name or the city, ignoring case and accents. A malformed or unknown parameter
+        value, or a cursor from another `when` or older than 24 hours, gets 400 `malformed_request`.
+      parameters:
+        - name: when
+          in: query
+          schema: { type: string, enum: [upcoming, past], default: upcoming }
+        - name: area
+          in: query
+          schema: { $ref: '#/components/schemas/Area' }
+        - name: level
+          in: query
+          schema: { $ref: '#/components/schemas/CompetitionLevel' }
+        - name: month
+          in: query
+          description: A month, YYYY-MM.
+          schema: { type: string, pattern: '^\d{4}-(0[1-9]|1[0-2])$', examples: ['2027-04'] }
+        - name: q
+          in: query
+          description: Text to find in the name or the city (not personal data, conventions §8).
+          schema: { type: string, maxLength: 100 }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
       x-permission: competition.view_public
       x-public-api: public-read
       x-cache: public-slow
@@ -350,10 +375,27 @@ components:
 
     # --- Competitions (features/competitions.md) ---------------------------
 
+    Area:
+      type: string
+      description: Geographic area (requirements §5 Geographic Areas).
+      enum: [southwest, west, north, east, southeast, south]
+    CompetitionLevel:
+      type: string
+      description: Competition level (requirements §5 Competition Levels).
+      enum: [SM, NSM, SC, FJO, KV, StarttiCup, Kata, Team, Muu]
+    RegistrationState:
+      type: string
+      description: |
+        Derived (features/competitions.md §3): `open` while registration is open and places are left,
+        `full` while open with `max_entries` reached (new entries go to the waiting list),
+        `not_open_yet` before `registrationOpensAt`, otherwise `closed`. Cancelled and completed
+        competitions are `closed`.
+      enum: [not_open_yet, open, full, closed]
     CompetitionSummary:
       type: object
-      description: A competition in the calendar list. Slice 1 adds city, level, area and registration state.
-      required: [id, slug, name, startsOn, endsOn]
+      description: A competition in the calendar list (features/competitions.md §5 "Competition list").
+      required:
+        [id, slug, name, status, level, area, city, startsOn, endsOn, registrationState, registrationOpensAt, registrationClosesAt]
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
         slug:
@@ -362,8 +404,27 @@ components:
         name:
           type: string
           description: Not translated (domain-model.md §4).
+        status:
+          type: string
+          description: Public statuses only (BR-CMP-001).
+          enum: [published, cancelled, completed]
+        level: { $ref: '#/components/schemas/CompetitionLevel' }
+        area:
+          oneOf:
+            - $ref: '#/components/schemas/Area'
+            - type: 'null'
+        city: { type: [string, 'null'] }
         startsOn: { $ref: '#/components/schemas/Date' }
         endsOn: { $ref: '#/components/schemas/Date' }
+        registrationState: { $ref: '#/components/schemas/RegistrationState' }
+        registrationOpensAt:
+          oneOf:
+            - $ref: '#/components/schemas/Timestamp'
+            - type: 'null'
+        registrationClosesAt:
+          oneOf:
+            - $ref: '#/components/schemas/Timestamp'
+            - type: 'null'
     CompetitionList:
       allOf:
         - $ref: '#/components/schemas/PageInfo'

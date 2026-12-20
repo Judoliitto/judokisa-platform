@@ -1,0 +1,30 @@
+import type { ReactNode } from "react";
+import { cx } from "./classes.ts";
+
+/** success: open, live. warning: full, waiting list. error: cancelled. neutral: closed, completed, not open. */
+export type StatusTone = "success" | "warning" | "error" | "neutral";
+
+export interface StatusBadgeProps {
+  tone: StatusTone;
+  /** The status in words, from the message catalogue: never colour alone (BR-UI-009). */
+  children: ReactNode;
+}
+
+// Text colour, and the colour of the dot in front of it (decorative; the text carries the meaning).
+const TONES: Record<StatusTone, { text: string; dot: string }> = {
+  success: { text: "text-success-fg", dot: "bg-success-dot" },
+  warning: { text: "text-warning-fg", dot: "bg-warning-bar" },
+  error: { text: "text-error-fg", dot: "bg-error-fg" },
+  neutral: { text: "text-neutral-fg", dot: "bg-disabled" },
+};
+
+/** A status in a list row or card: a coloured dot and the status text (design-system.md §5). */
+export function StatusBadge({ tone, children }: StatusBadgeProps) {
+  const { text, dot } = TONES[tone];
+  return (
+    <span className={cx("inline-flex items-baseline gap-2 text-meta font-semibold", text)}>
+      <span aria-hidden="true" className={cx("size-2 shrink-0 self-center rounded-full", dot)} />
+      <span>{children}</span>
+    </span>
+  );
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Neutral placeholder icon until the federation logo is settled (Q92): navy square,
+       sky accent bar skewed like the site's bands. Colours: navy-600 and sky-500 (design-system.md §4.1). -->
+  <rect width="32" height="32" rx="4" fill="#16447E"/>
+  <path d="M11 24 L17 8 H22 L16 24 Z" fill="#17ACE4"/>
+</svg>

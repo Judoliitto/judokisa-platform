@@ -10,11 +10,49 @@
   "home": {
     "title": "Judokisa – Suomen Judoliiton kilpailut",
     "heading": "Judokilpailut",
-    "intro": "Löydä kilpailu, seuraa otteluita ja katso tulokset."
+    "intro": "Löydä kilpailu, seuraa otteluita ja katso tulokset.",
+    "description": "Suomen Judoliiton kilpailukalenteri: tulevat ja menneet judokilpailut, ilmoittautuminen ja tulokset."
   },
   "calendar": {
-    "heading": "Kilpailut",
-    "empty": "Ei julkaistuja kilpailuja."
+    "upcomingHeading": "Tulevat kilpailut",
+    "pastHeading": "Menneet kilpailut",
+    "emptyUpcoming": "Ei tulevia kilpailuja.",
+    "emptyPast": "Ei menneitä kilpailuja.",
+    "showAll": "Näytä kaikki tulevat kilpailut",
+    "showAllPast": "Näytä kaikki menneet kilpailut",
+    "showPast": "Näytä menneet kilpailut",
+    "hidePast": "Piilota menneet kilpailut",
+    "registrationOpen": "Ilmoittautuminen auki {date} asti",
+    "registrationFull": "Täynnä · jonotuslista käytössä",
+    "registrationNotOpenYet": "Ilmoittautuminen avautuu {date}",
+    "registrationClosed": "Ilmoittautuminen päättynyt",
+    "cancelled": "Peruttu",
+    "completed": "Päättynyt",
+    "months": {
+      "1": "tammi",
+      "2": "helmi",
+      "3": "maalis",
+      "4": "huhti",
+      "5": "touko",
+      "6": "kesä",
+      "7": "heinä",
+      "8": "elo",
+      "9": "syys",
+      "10": "loka",
+      "11": "marras",
+      "12": "joulu"
+    },
+    "levels": {
+      "SM": "SM",
+      "NSM": "NSM",
+      "SC": "SC",
+      "FJO": "FJO",
+      "KV": "KV",
+      "StarttiCup": "StarttiCup",
+      "Kata": "Kata",
+      "Team": "Joukkue",
+      "Muu": "Muu"
+    }
   },
   "error": {
     "notFoundTitle": "Sivua ei löytynyt",
@@ -59,6 +97,11 @@
     "sampleMeta": "la 12.12.2026 · Tampere · SC",
     "sampleLabel": "SC · Länsi-Suomi",
     "onNavy": "Navyn päällä",
-    "otherLanguage": "Catalogue in English"
+    "otherLanguage": "Catalogue in English",
+    "statusBadges": "Tilamerkit",
+    "dateBlocks": "Päivämäärälaatat",
+    "competitionCards": "Kilpailukortit",
+    "sampleOpen": "Ilmoittautuminen auki 1.12.2026 asti",
+    "sampleCancelledMeta": "la 19.12.2026 · Rovaniemi · Muu"
   }
 }

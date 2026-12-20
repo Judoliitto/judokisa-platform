@@ -498,3 +498,4 @@ Then the request is denied with 409 "tatami_has_stream"
 | Q83 — What the primary contact is used for (answered) | Reply-To of the competition's emails; not shown publicly | BR-CMP-025 |
 | Q84 — What copying the previous edition copies (answered) | Settings, categories, extra fields, key facts, referee need; dates +364 days; not staff, streams, invitation file, entries | BR-CMP-012 |
 | Q85 — Open-weight categories (answered) | An individual category may have the single weight class `open` | BR-CMP-016 |
+| Q95 — Missing registration time (open); Q96 — calendar prototype vs this spec (open) | Q95: a missing opening time counts as open, a missing closing time as not open. Q96: a running competition stays in the upcoming list; cards show the state with its date, no countdown; past competitions open below the upcoming list | §3 registration state, §5 Competition list, BR-CMP-002 |

@@ -12,3 +12,91 @@
 @import "@fontsource/barlow-condensed/800.css";
 @import "@fontsource/barlow-condensed/700-italic.css";
 @import "@fontsource/barlow-condensed/800-italic.css";
+
+/*
+ * Metric-matched fallbacks (issue #34). Until a web font has loaded, text is set in Arial
+ * (or its metric twin Liberation Sans) scaled to Barlow's width and line metrics, so lines
+ * break at the same words and nothing moves when Barlow arrives. Values measured in
+ * Chromium against Arial: size-adjust = Barlow width ÷ Arial width over a Finnish and English
+ * sample; ascent and descent are Barlow's (1.0 and 0.2 em) divided by size-adjust.
+ */
+@font-face {
+  font-family: "Barlow Fallback";
+  font-style: normal;
+  font-weight: 400;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  size-adjust: 96.74%;
+  ascent-override: 103.37%;
+  descent-override: 20.67%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Barlow Fallback";
+  font-style: normal;
+  font-weight: 500;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  size-adjust: 97.64%;
+  ascent-override: 102.42%;
+  descent-override: 20.48%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Barlow Fallback";
+  font-style: normal;
+  font-weight: 600;
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"),
+    local("LiberationSans-Bold");
+  size-adjust: 91.71%;
+  ascent-override: 109.04%;
+  descent-override: 21.81%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Barlow Fallback";
+  font-style: normal;
+  font-weight: 700;
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"),
+    local("LiberationSans-Bold");
+  size-adjust: 92.58%;
+  ascent-override: 108.01%;
+  descent-override: 21.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Barlow Condensed Fallback";
+  font-style: normal;
+  font-weight: 600 700;
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"),
+    local("LiberationSans-Bold");
+  size-adjust: 76.31%;
+  ascent-override: 131.04%;
+  descent-override: 26.21%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Barlow Condensed Fallback";
+  font-style: normal;
+  font-weight: 800;
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"),
+    local("LiberationSans-Bold");
+  size-adjust: 78.1%;
+  ascent-override: 128.04%;
+  descent-override: 25.61%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Barlow Condensed Fallback";
+  font-style: italic;
+  font-weight: 700 800;
+  src:
+    local("Arial Bold Italic"), local("Arial-BoldItalicMT"), local("Liberation Sans Bold Italic"),
+    local("LiberationSans-BoldItalic");
+  size-adjust: 75.53%;
+  ascent-override: 132.4%;
+  descent-override: 26.48%;
+  line-gap-override: 0%;
+}

@@ -1,6 +1,16 @@
 import type { ReactNode } from "react";
 import { data, useLocation } from "react-router";
-import { Button, IconButton, Link, Menu, Search, Star } from "@judokisa/ui";
+import {
+  Button,
+  CompetitionCard,
+  DateBlock,
+  IconButton,
+  Link,
+  Menu,
+  Search,
+  Star,
+  StatusBadge,
+} from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
 import { pathInLocale } from "../i18n/locale";
 import { webConfig } from "../lib/config.server";
@@ -158,6 +168,9 @@ export default function DevUi() {
           <Link variant="standalone" href={pathname}>
             {t("devUi.sampleLink")}
           </Link>
+          <Link variant="button" href={pathname}>
+            {t("devUi.sampleSecondary")}
+          </Link>
         </Row>
         <OnNavy>
           <Link variant="header" href={pathname}>
@@ -177,6 +190,48 @@ export default function DevUi() {
             {t("devUi.sampleLink")}
           </Link>
         </div>
+      </Section>
+
+      <Section title={t("devUi.statusBadges")}>
+        <Row>
+          <StatusBadge tone="success">{t("devUi.sampleOpen")}</StatusBadge>
+          <StatusBadge tone="warning">{t("calendar.registrationFull")}</StatusBadge>
+          <StatusBadge tone="error">{t("calendar.cancelled")}</StatusBadge>
+          <StatusBadge tone="neutral">{t("calendar.completed")}</StatusBadge>
+        </Row>
+      </Section>
+
+      <Section title={t("devUi.dateBlocks")}>
+        <Row>
+          <DateBlock day="12" month={t("calendar.months.12")} />
+          <DateBlock day="17–18" month={t("calendar.months.4")} />
+          <DateBlock day="30–1" month={`${t("calendar.months.4")}–${t("calendar.months.5")}`} />
+          <DateBlock day="19" month={t("calendar.months.12")} tone="muted" />
+        </Row>
+      </Section>
+
+      <Section title={t("devUi.competitionCards")}>
+        <ul className="divide-y divide-line border-b border-line">
+          <li>
+            <CompetitionCard
+              href={pathname}
+              name="Tampereen Talvijudo 2026"
+              details={t("devUi.sampleMeta")}
+              dateBlock={{ day: "12", month: t("calendar.months.12") }}
+              status={{ tone: "success", label: t("devUi.sampleOpen") }}
+            />
+          </li>
+          <li>
+            <CompetitionCard
+              href={pathname}
+              name="Rovaniemen Joulujudo 2026"
+              details={t("devUi.sampleCancelledMeta")}
+              dateBlock={{ day: "19", month: t("calendar.months.12"), tone: "muted" }}
+              status={{ tone: "error", label: t("calendar.cancelled") }}
+              cancelled
+            />
+          </li>
+        </ul>
       </Section>
 
       <Section title={t("devUi.pageShell")}>
