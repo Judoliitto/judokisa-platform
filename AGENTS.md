@@ -27,9 +27,22 @@ Build only from specs with status **Approved**, or a Draft that the product owne
 
 - **Recommend, don't decide.** Product and domain decisions belong to the product owner (Markus). Present options with a recommendation. Ask sharp questions when something is unclear.
 - **Never guess a domain rule silently.** If the specs and requirements don't answer it, add it to `open-questions.md` with a proposed working assumption and say so.
-- **Work in small steps.** One area at a time; show what changed. Agents may commit changes, push branches and create pull requests autonomously. They may merge after the required review approves the change and all required checks pass, provided the change has no major impact on specifications or requirements. Changes with a major impact on specifications or requirements require Markus's approval before merging.
+- **Work in small steps.** One area at a time; show what changed. Agents may commit changes, push branches and create pull requests autonomously. They may merge after the required review approves the change and all required checks pass, provided the change has no major impact on specifications or requirements and is not one of the changes listed under "Boundaries". Changes with a major impact on specifications or requirements require Markus's approval before merging.
 - **No AI attribution in git.** Commit messages and pull request descriptions contain no `Co-Authored-By` lines for AI tools, no session links (e.g. `Claude-Session:`) and no "Generated with" footers.
 - **Languages:** requirements, specs, code and commit messages in English. The UI is Finnish (default) and English only — no Swedish. Federation-facing material is in Finnish.
+
+## Boundaries
+
+Some changes are never merged by an agent, however small, and whatever the review says. The agent opens the PR, adds the `needs-decision` label, and tells Markus. **Markus approves and merges it himself.**
+
+1. **Agent authority, approval requirements and review governance:** anything that changes what agents may do on their own, what needs whose approval, or how changes are reviewed and merged. That includes:
+   - this file's "Working agreement", "Boundaries" and "Review" sections;
+   - `REVIEW.md` and `.github/workflows/agent-review.yml`;
+   - checked-in agent settings and skills (`.claude/`);
+   - CI checks or branch rules that gate merging.
+2. **Product decisions:** `delivery-plan.md` scope or order, `permissions.yaml` grants, and answers in `open-questions.md`.
+
+A PR that mixes one of these with other work is split, and only the other part may merge on its own. Splitting a change out doesn't move it out of these boundaries.
 
 ## Picking up work
 

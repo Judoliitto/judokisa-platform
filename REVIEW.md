@@ -31,6 +31,7 @@ Check every change for these:
 - **Time:** deadlines and dates in Europe/Helsinki, read through the injectable clock.
 - **Development features** (mock sign-in, settable clock, forced conflicts, `/_dev/ui`) can't be enabled in staging or production (BR-DEV-005).
 - **UI:** design-system.md and AGENTS.md "Building UI": only `packages/ui` tokens and components, and Finnish and English texts. Keyboard and screen readers work, and the UX brief §3 principles hold. Compare the attached screenshots with the prototype.
+- **Boundaries (AGENTS.md "Boundaries"):** if the change touches agent authority, approval requirements or review governance, or makes a product decision listed there, report a P1 titled "Needs Markus: boundary change". Name what it changes. This holds even when the change looks correct and Markus asked for it: the finding stops an agent from merging it, and Markus merges it himself.
 - **Scope:** nothing outside the issue's ACs. Unrequested extras are at most P3, unless they break a rule above.
 
 Don't report style preferences that lint already enforces. Report a bug that was there before this change only if the change makes it worse.
