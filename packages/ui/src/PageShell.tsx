@@ -1,31 +1,44 @@
 import type { ReactNode } from "react";
+import logoColour from "../assets/brand/judoliitto-logo-rgb.svg";
+import logoWhite from "../assets/brand/judoliitto-logo-white.svg";
 import { Link } from "./Link.tsx";
 
 export interface PageShellProps {
   /** Text of the skip link, e.g. "Siirry sisältöön". */
   skipLinkLabel: string;
-  /** Where the site name in the header goes, and its accessible name. */
+  /**
+   * Where the logo in the header goes, and the link's accessible name. The name
+   * includes "Suomen Judoliitto", the text shown in the logo (WCAG 2.5.3).
+   */
   home: { href: string; label: string };
-  siteName: string;
   /** Accessible name of the main navigation, e.g. "Päävalikko". */
   navLabel: string;
   /** Main navigation links (Link variant="nav"). Shown from the web layout up. */
   nav?: ReactNode;
   /** Right side of the header: language switch, account menu. */
   actions?: ReactNode;
-  /** Footer text next to the site name, e.g. the organisation. */
+  /** Footer text next to the logo, naming the site and the organisation. */
   footer?: ReactNode;
   /** Footer text at the far end on the web, below on the phone. */
   footerNote?: ReactNode;
   children: ReactNode;
 }
 
-/** The site name, set as the prototype's wordmark. */
-function Wordmark({ siteName }: { siteName: string }) {
+/**
+ * The federation's logo, white for the navy header and footer (TRADEMARKS.md).
+ * A light forced-colours theme turns those backgrounds light, so it gets the
+ * colour logo. Always decorative: the text or link around it gives the name.
+ */
+function Logo({ className }: { className: string }) {
   return (
-    <span className="font-display text-card-title font-extrabold tracking-wide uppercase italic">
-      {siteName}
-    </span>
+    <picture className="flex">
+      <source
+        media="(forced-colors: active) and (prefers-color-scheme: light)"
+        srcSet={logoColour}
+      />
+      {/* width and height are the file's proportions, so nothing shifts while it loads. */}
+      <img src={logoWhite} alt="" width={633} height={149} className={className} />
+    </picture>
   );
 }
 
@@ -37,7 +50,6 @@ function Wordmark({ siteName }: { siteName: string }) {
 export function PageShell({
   skipLinkLabel,
   home,
-  siteName,
   navLabel,
   nav,
   actions,
@@ -56,9 +68,12 @@ export function PageShell({
       </a>
       <header data-surface="navy" className="bg-navy-600 text-on-navy">
         <div className="mx-auto flex h-14 max-w-page items-center gap-6 px-4 lg:h-18 lg:px-10">
-          <Link href={home.href} variant="header" aria-label={home.label}>
-            <Wordmark siteName={siteName} />
-          </Link>
+          {/* Pulls back the link's padding, so the logo starts at the gutter. */}
+          <div className="-mx-2 flex">
+            <Link href={home.href} variant="header" aria-label={home.label}>
+              <Logo className="h-6 w-auto lg:h-8" />
+            </Link>
+          </div>
           {nav ? (
             <nav aria-label={navLabel} className="hidden h-full items-stretch lg:flex">
               {nav}
@@ -73,9 +88,7 @@ export function PageShell({
       <footer data-surface="navy" className="bg-navy-800 text-meta text-on-navy-muted">
         <div className="mx-auto flex max-w-page flex-col gap-4 px-4 py-8 lg:flex-row lg:items-center lg:justify-between lg:px-10">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <span className="text-on-navy">
-              <Wordmark siteName={siteName} />
-            </span>
+            <Logo className="h-6 w-auto" />
             {footer}
           </div>
           {footerNote}
