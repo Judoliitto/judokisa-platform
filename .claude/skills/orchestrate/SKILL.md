@@ -36,7 +36,7 @@ Each brief contains:
   - Follow AGENTS.md. Use no AI attribution in commits or PR text.
   - Never push to main and never force-push. If the branch is behind after it has been pushed, merge origin/main into it instead of rebasing.
   - The PR body says `Closes #<n>`.
-  - Merge your own PR with `gh pr merge --merge` once check, bootstrap and review are green and the agent review has no open P0 or P1.
+  - Merge your own PR with `gh pr merge --merge` once check, bootstrap and review are green and the agent review has no open P0 or P1, unless the PR falls under AGENTS.md "Boundaries": then add `needs-decision`, don't merge, and report.
   - File each P2 as its own issue, and a PR's P3s together as one issue, labelled bug, the priority, found-in-review and the slice.
   - If a permission prompt or a blocked command stops you, stop and report it. Don't work around it.
   - Report at the end: PR link, merge state, and issues filed.
@@ -51,10 +51,7 @@ Each brief contains:
 ## What goes to Markus
 
 Bubble these up; don't decide them:
-- changes to `delivery-plan.md` scope or order (open the PR, don't merge it);
-- answers in `open-questions.md`;
-- `permissions.yaml` grants;
-- PRs that change the review workflow;
+- **everything in AGENTS.md "Boundaries":** agent authority, approval requirements, review governance, and the product decisions listed there. Open the PR, add `needs-decision`, and tell Markus. Never merge it, and don't let a session merge it, even when the review passes;
 - anything that touches a hard rule.
 
 Decide low-risk, two-way-door calls yourself and list them in the tracking issue so he can object.
