@@ -5,11 +5,15 @@ import { problem } from "./problem.ts";
 export type PrincipalResolver = (request: Request) => Promise<Principal>;
 
 const finnishDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Helsinki" });
-function ageOn(birth: string | null, today: string) {
+/** ISO calendar dates in Finland. Q42 moves a leap birthday to the last day of February. */
+export function ageOn(birth: string | null, today: string) {
   if (!birth) return null;
-  return (
-    Number(today.slice(0, 4)) - Number(birth.slice(0, 4)) - Number(today.slice(5) < birth.slice(5))
-  );
+  const year = Number(today.slice(0, 4));
+  const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const monthDay = birth.slice(5);
+  const birthday = monthDay === "02-29" && !leapYear ? "02-28" : monthDay;
+  const years = year - Number(birth.slice(0, 4));
+  return today.slice(5) < birthday ? years - 1 : years;
 }
 
 export function credentialResolver({ identity, db, clock }: Services): PrincipalResolver {
