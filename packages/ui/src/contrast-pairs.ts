@@ -68,6 +68,15 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   { foreground: "on-navy-muted", background: "muted", kind: "text", use: "DateBlock muted month" },
   // CompetitionCard chevron
   { foreground: "navy-600", background: "bg", kind: "non-text", use: "CompetitionCard chevron" },
+  // VideoPlayer placeholder (the tatami label is large text on navy-800)
+  { foreground: "on-navy", background: "navy-800", kind: "large-text", use: "VideoPlayer label" },
+  {
+    foreground: "on-navy-muted",
+    background: "video-offline",
+    kind: "text",
+    use: "VideoPlayer notice",
+  },
+  { foreground: "on-navy", background: "navy-600", kind: "non-text", use: "VideoPlayer play icon" },
   // Page shell
   { foreground: "on-navy", background: "navy-600", kind: "text", use: "header links" },
   { foreground: "sky-500", background: "navy-600", kind: "non-text", use: "current nav underline" },

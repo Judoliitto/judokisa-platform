@@ -130,6 +130,7 @@ Where the prototype gives a range, slice 0a fixes one value per token and record
 | Elevation | Search `0 10px 24px rgba(14,45,85,.18)` | `shadow-search`, `shadow-menu`, `shadow-toast` |
 | Spacing | 4 … 48 px as the scale, plus 44 px (touch target), 56 px and 72 px (headers); 64 px and 80 px for the date block (slice 1) | `p-1` … `p-12` (key = px ÷ 4), `size-11`, `h-14`, `h-18`, `size-16`, `w-20` |
 | Layout | Max width 1240 px; phone frame 390 px | `max-w-page`, `max-w-phone` |
+| Video | 16:9, a minimum height for video players | `aspect-video` |
 | Live indicator | The pulse above | `animate-live-pulse` |
 | Focus ring | 2 px, offset 2 px | Global in packages/ui `styles.css` |
 
@@ -149,6 +150,7 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | Empty state, loading skeleton | Base | Empty states | 1 |
 | Competition card, date block | Domain | — | 1 |
 | Deadline and countdown indicator | Domain | Deadline indicators | 1 |
+| Video player (click-to-load): a first-party placeholder with the tatami label, a play button and a notice naming the video service; the service's player loads only when the viewer starts it, then takes focus (privacy-and-data.md BR-PRV-013) | Domain | — | 1 |
 | Text field, code field, date field, select, checkbox, radio group, switch | Base | — | 2 |
 | Dialog, menu, toast | Base | — | 2 |
 | Avatar (picture or initials, several sizes) | Base | Profile picture / initials avatar | 2 |

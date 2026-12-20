@@ -103,6 +103,7 @@
   --container-page: 77.5rem; /* 1240 px web max width */
 
   /* §4.3 Shape */
+  --aspect-video: 16 / 9; /* video players */
   --radius-sm: 3px;
   --radius-lg: 12px;
   --radius-full: 9999px;

@@ -7,5 +7,6 @@ export { IconButton, type IconButtonProps, type IconButtonVariant } from "./Icon
 export { Link, type LinkProps, type LinkVariant } from "./Link.tsx";
 export { PageShell, type PageShellProps } from "./PageShell.tsx";
 export { StatusBadge, type StatusBadgeProps, type StatusTone } from "./StatusBadge.tsx";
+export { VideoPlayer, type VideoPlayerProps } from "./VideoPlayer.tsx";
 export { RouterProvider } from "react-aria-components";
 export * from "./icons.ts";

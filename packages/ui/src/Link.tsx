@@ -11,7 +11,8 @@ export interface LinkProps extends Omit<AriaLinkOptions, "elementType" | "isDisa
    * header and nav: on the navy header; nav marks the current page (aria-current="page").
    * footer: on the navy footer. card: the title of a card, whose whole area it makes clickable
    * (the card is `relative`). button: looks like a secondary Button, for a link that is a
-   * page's main way on (e.g. "Show past competitions").
+   * page's main way on (e.g. "Show past competitions"); with `aria-current`, filled navy, as
+   * in a row of choices such as the video page's tatami selector.
    */
   variant?: LinkVariant;
   /** The language of the link text, e.g. on the language switch. */
@@ -31,7 +32,7 @@ const VARIANTS: Record<LinkVariant, string> = {
   nav: "inline-flex h-full items-center border-b-4 border-transparent px-4 font-display text-tab font-bold tracking-wide text-on-navy uppercase data-current:border-sky-500 data-hovered:border-sky-300",
   footer: "text-on-navy underline underline-offset-2 data-hovered:text-sky-200",
   button:
-    "inline-flex min-h-11 items-center justify-center rounded-sm border-outline border-navy-600 bg-bg px-5 py-2 font-body text-body font-semibold text-navy-600 no-underline data-hovered:bg-surface data-pressed:bg-surface",
+    "inline-flex min-h-11 items-center justify-center rounded-sm border-outline border-navy-600 bg-bg px-5 py-2 font-body text-body font-semibold text-navy-600 no-underline data-current:bg-navy-600 data-current:text-on-navy data-hovered:bg-surface data-pressed:bg-surface data-current:data-hovered:bg-navy-800",
   card: "text-inherit no-underline after:absolute after:inset-0 data-hovered:underline",
 };
 
