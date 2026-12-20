@@ -115,8 +115,8 @@ export interface paths {
      *     has one, in tatami order, and the blocks shown next to the streams (BR-CMP-026, BR-CMP-027).
      *     Each stream carries the player address Judokisa derived from the stored URL; YouTube
      *     players use youtube-nocookie.com and Vimeo players `dnt=1`. Clients load a player only
-     *     after the viewer starts it (BR-PRV-013). A competition that is not public, or does not
-     *     exist, gets 404. The same for every caller (BR-API-007).
+     *     after the viewer starts it (BR-PRV-013). A competition that is not public, is cancelled
+     *     (BR-CMP-005), or does not exist, gets 404. The same for every caller (BR-API-007).
      */
     get: operations["getCompetitionVideo"];
     put?: never;
