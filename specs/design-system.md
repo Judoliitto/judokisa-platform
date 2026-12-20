@@ -141,6 +141,25 @@ Where the prototype gives a range, slice 0a fixes one value per token and record
 | Tab underline | 4 px; tabs 48 px high on the phone, 56 px on the web | `TabNav` (Link variant `tab`) |
 | Side column | 420 px on the web | `w-side` |
 
+### 4.4 Logo
+
+The Suomen Judoliitto logo is used with the federation's permission. It is **excluded from EUPL-1.2 and CC BY 4.0**: see [TRADEMARKS.md](../TRADEMARKS.md). The files are in [packages/ui/assets/brand/](../packages/ui/assets/brand/README.md):
+
+| File | What it is | Used |
+|---|---|---|
+| `judoliitto-logo-rgb.svg` | The official colour logo from judo.fi, unchanged | Header and footer in a light forced-colours theme, where the navy turns light |
+| `judoliitto-logo-white.svg` | A recolour of that file: its dark blue (`#16447E`) changed to white | Header and footer, on navy |
+
+`PageShell` draws the logo; screens don't place it themselves.
+
+| Where | Logo height |
+|---|---|
+| Header, phone (bar 56 px) | 24 px |
+| Header, web (bar 72 px) | 32 px |
+| Footer | 24 px |
+
+The image is always decorative (`alt=""`). In the header it sits in the link to the home page, and the link's `aria-label` is the accessible name, which includes "Suomen Judoliitto", the text shown in the logo (WCAG 2.5.3). In the footer the text beside it names the organisation.
+
 ## 5. Components
 
 Base components wrap React Aria Components, which provide keyboard, focus and screen-reader behaviour. Domain components are built from base components only. Each component is built in the first slice that needs it.
