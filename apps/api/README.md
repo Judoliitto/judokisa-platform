@@ -14,6 +14,12 @@ the route's `x-permission`, and only then runs the handler (hard rule 1). Errors
 Details built in `src/problem.ts`, which accepts only codes, IDs and literal values
 (BR-API-002).
 
+`Cache-Control` comes from the route's `cache` (conventions §10). On a public read (`public-slow`
+or `public-live`) the handler and `scope` always see a visitor, whoever calls, and `Set-Cookie`
+and `Vary` are removed, so one cached response serves everyone (BR-API-007). A public `cache` on
+an action that visitors may not do stops start-up. Anything that depends on the caller is a
+`private` operation.
+
 ## Adding an operation
 
 1. Add the operation to `specs/api/openapi.yaml` with `operationId`, `x-permission`,

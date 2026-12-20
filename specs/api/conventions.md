@@ -6,7 +6,7 @@
 | **Area code** | `API` |
 | **Requirements** | [§4.19](../requirements/4.19-open-api.md), [§4.15](../requirements/4.15-language-support.md), [§7 Security](../requirements/7-non-functional.md#security) |
 | **Depends on** | [ADR-0005](../adr/0005-api-style.md) (Accepted), [authorization.md](../authorization.md), [privacy-and-data.md](../privacy-and-data.md), [operations.md](../operations.md) |
-| **Last updated** | 19.12.2026 |
+| **Last updated** | 20.12.2026 |
 
 Rules every operation in [openapi.yaml](openapi.yaml) follows, so feature specs only describe what is specific to them. Built on ADR-0005 (REST-style HTTP + JSON, OpenAPI 3.1, `/api/v1`); if that ADR changes, this file changes with it.
 
@@ -128,9 +128,9 @@ Public operations accept requests with no credential at all (authorization.md §
 |---|---|---|
 | Public, slowly changing (competition list, info pages, competitor pages) | `public, max-age=60, stale-while-revalidate=300` | Cached by CloudFront |
 | Public, live (match list, results of a running competition) | `public, max-age=5` | Polled by pages (ADR-0006) |
-| Anything for a signed-in user or app | `private, no-store` | Never cached by CloudFront |
+| Anything that depends on who asks, and every error | `private, no-store` | Never cached by CloudFront |
 
-Public responses never depend on who is asking, so they are identical for all visitors and safe to cache. Each operation's cache class is set with `x-cache: public-slow | public-live | private` in openapi.yaml.
+Public responses never depend on who is asking, so they are identical for all visitors and safe to cache: a signed-in user or app reading a public operation gets the same body and headers as a visitor. A response never sets a cookie or `Vary` when it is public. Each operation's cache class is set with `x-cache: public-slow | public-live | private` in openapi.yaml.
 
 ## 11. Rate limits
 
