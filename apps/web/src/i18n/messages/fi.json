@@ -99,7 +99,8 @@
     "backHome": "Etusivulle"
   },
   "nav": {
-    "competitions": "Kilpailut"
+    "competitions": "Kilpailut",
+    "clubs": "Seurat"
   },
   "footer": {
     "organisation": "Judokisa · Suomen Judoliitto",
@@ -142,5 +143,19 @@
     "sampleCancelledMeta": "la 19.12.2026 · Rovaniemi · Muu",
     "formFields": "Lomakekentät",
     "sampleTextField": "Paikkakunta"
+  },
+  "clubs": {
+    "title": "Seurat – Judokisa",
+    "heading": "Seurat",
+    "intro": "Suomen Judoliiton judoseurat.",
+    "description": "Suomen judoseurat: hae seuraa nimellä.",
+    "search": {
+      "label": "Hae seuroista",
+      "field": "Seuran nimi",
+      "submit": "Hae",
+      "clear": "Näytä kaikki seurat"
+    },
+    "count": "{count, plural, one {# seura} other {# seuraa}}",
+    "empty": "Haulla ei löytynyt seuroja."
   }
 }

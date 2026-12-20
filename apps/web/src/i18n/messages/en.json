@@ -99,7 +99,8 @@
     "backHome": "To the front page"
   },
   "nav": {
-    "competitions": "Competitions"
+    "competitions": "Competitions",
+    "clubs": "Clubs"
   },
   "footer": {
     "organisation": "Judokisa · Finnish Judo Federation",
@@ -142,5 +143,19 @@
     "sampleCancelledMeta": "Sat 19.12.2026 · Rovaniemi · Other",
     "formFields": "Form fields",
     "sampleTextField": "Town"
+  },
+  "clubs": {
+    "title": "Clubs – Judokisa",
+    "heading": "Clubs",
+    "intro": "The judo clubs of the Finnish Judo Federation.",
+    "description": "Finnish judo clubs: search for a club by name.",
+    "search": {
+      "label": "Search clubs",
+      "field": "Club name",
+      "submit": "Search",
+      "clear": "Show all clubs"
+    },
+    "count": "{count, plural, one {# club} other {# clubs}}",
+    "empty": "No clubs match your search."
   }
 }
