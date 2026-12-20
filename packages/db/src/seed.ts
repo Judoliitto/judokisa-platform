@@ -143,7 +143,11 @@ export function checkSeedData(files: SeedFile[], sourceText: string): SeedProble
         if (value === null) continue;
         const text = String(value);
         let bad = unknown.some((pair) => pair.column === column);
-        if (column.includes("email") || text.includes("@")) {
+        if (
+          column === "email" ||
+          column.endsWith("_email") ||
+          (typeof value === "string" && (column.includes("email") || text.includes("@")))
+        ) {
           bad ||= !exampleEmail.test(text);
         } else if (birthColumn.test(column)) {
           bad ||= !personLines.some((line) => containsWhole(line, asWritten(text)));

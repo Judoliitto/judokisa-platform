@@ -120,7 +120,7 @@ Two competitions are inserted by `apps/api/test/integration/competition-overview
 | Previous edition | — | Savon Judo 2026 |
 | Purpose | A cancelled draft. Its slug and ID must give 404 (AC-CMP-001). | The next edition of Savon Judo 2026. The overview links to Savon Judo 2026 as its previous edition (BR-CMP-004). |
 
-The test also adds two categories to Savon Judo 2027 (`OPEN`, with one weight class `open`, and `KATA`) to check the category answers (BR-CMP-016).
+The test also adds two categories to Savon Judo 2027 (`OPEN`, with one weight class `open`, `max_entries` 40 and `registered_count` 12, and `KATA`, with no capacity (`max_entries` null) and `registered_count` 0) to check the category answers (BR-CMP-016).
 
 ---
 
