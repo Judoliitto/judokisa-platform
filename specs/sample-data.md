@@ -106,6 +106,22 @@ Every competition in the table of section 2 has the twelve default individual ca
 
 Espoon Kevätjudo 2027 and Judon SM-kilpailut 2027 have no entries yet.
 
+### 2.4 Competitions used by integration tests
+
+Two competitions are inserted by `apps/api/test/integration/competition-overview.test.ts` after the seed is loaded. They are **not** in the seed and not in the table of section 2. The test uses these values.
+
+| Field | Peruttu luonnos 2027 | Savon Judo 2027 |
+|---|---|---|
+| Slug | `peruttu-luonnos-2027` | `savon-judo-2027` |
+| Status | Cancelled, before it was ever published | Published |
+| Level | Muu | SC |
+| Date | Sat 6.2.2027 | Sat 16.10.2027 |
+| City | Espoo | Kuopio |
+| Previous edition | — | Savon Judo 2026 |
+| Purpose | A cancelled draft. Its slug and ID must give 404 (AC-CMP-001). | The next edition of Savon Judo 2026. The overview links to Savon Judo 2026 as its previous edition (BR-CMP-004). |
+
+The test also adds two categories to Savon Judo 2027 (`OPEN`, with one weight class `open`, and `KATA`) to check the category answers (BR-CMP-016).
+
 ---
 
 ## 3. Mikko's club members — Tampereen Talvijudo 2026 (F5)
