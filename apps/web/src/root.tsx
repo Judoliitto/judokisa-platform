@@ -1,3 +1,5 @@
+import { useRouteLoaderData } from "react-router";
+import { webConfig } from "./lib/config.server";
 import type { ReactNode } from "react";
 import { Link } from "@judokisa/ui";
 import {
@@ -21,6 +23,10 @@ export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
 ];
 
+export function loader() {
+  return { local: webConfig.environment === "local" };
+}
+
 export function Layout({ children }: { children: ReactNode }) {
   // The language comes from the address, so the error page is translated too.
   const locale = localeFromPath(useLocation().pathname);
@@ -34,7 +40,9 @@ export function Layout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <IntlProvider locale={locale} messages={MESSAGES[locale]} timeZone={TIME_ZONE}>
-          <AppShell>{children}</AppShell>
+          <AppShell local={useRouteLoaderData<typeof loader>("root")?.local ?? false}>
+            {children}
+          </AppShell>
         </IntlProvider>
         <ScrollRestoration />
         <Scripts />

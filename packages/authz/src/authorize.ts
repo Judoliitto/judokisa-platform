@@ -3,11 +3,7 @@
 // before any handler runs (hard rule 1).
 //
 // Deny is the default: anything this module cannot positively match to a grant is denied.
-//
-// Built in slice 0a: steps 1–6 for the principals of section 3, with the caller's own person
-// as the only `own` relationship. Delegations (the acts-for set, section 6.1) arrive with
-// accounts in slice 2; until then `own` covers only the caller themselves, which can only
-// deny more, never allow more.
+
 import { actions, roles } from "./permissions.generated.ts";
 
 export type ActionId = keyof typeof actions;
@@ -59,6 +55,8 @@ export interface AccountPrincipal {
   readonly referee: boolean;
   /** Age in whole years from the exact date of birth, Europe/Helsinki; null if unknown (treated as a minor, §7). */
   readonly age: number | null;
+  /** Children with an active guardian delegation, evaluated on this request. */
+  readonly guardianFor?: readonly string[];
 }
 
 /**
@@ -284,10 +282,19 @@ function decideByRoles(
         }
         break;
       case "own":
-        // Until delegations exist (slice 2) the caller's own person is the only relationship.
-        if (account && coversOnly(resource.personIds, account.personId)) {
+        if (
+          account &&
+          resource.personIds?.length &&
+          resource.personIds.every(
+            (id) => id === account.personId || account.guardianFor?.includes(id),
+          )
+        ) {
           const needs = OWN_CAPABILITY[action];
-          if (needs === undefined || selfHasCapability(needs, account.age)) {
+          if (
+            !resource.personIds.includes(account.personId) ||
+            needs === undefined ||
+            selfHasCapability(needs, account.age)
+          ) {
             return { allowed: true, scope };
           }
           capabilityMissing = true;

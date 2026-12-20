@@ -2,6 +2,54 @@
 // run `pnpm --filter @judokisa/api-client generate` after changing the contract.
 
 export interface paths {
+  "/auth/local": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["signInLocalPersona"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/auth/local/jwks": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getLocalKeys"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/auth/local/personas": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["listLocalPersonas"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/clubs": {
     parameters: {
       query?: never;
@@ -119,6 +167,22 @@ export interface paths {
      *     (BR-CMP-005), or does not exist, gets 404. The same for every caller (BR-API-007).
      */
     get: operations["getCompetitionVideo"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/me": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getMyAccount"];
     put?: never;
     post?: never;
     delete?: never;
@@ -308,6 +372,25 @@ export interface components {
     };
     /** @enum {string} */
     Language: "fi" | "en";
+    LocalKeys: {
+      keys: {
+        [key: string]: unknown;
+      }[];
+    };
+    LocalPersonas: {
+      items: {
+        firstName: string;
+        /**
+         * Format: uuid
+         * @description Seed account ID
+         */
+        id: string;
+        lastName: string;
+      }[];
+    };
+    LocalSignIn: {
+      accessToken: string;
+    };
     /**
      * @description Text in both UI languages. `en` may be null; the client then shows Finnish with a notice (§4.12).
      *     Responses always carry both, so one cached copy serves everyone (conventions §3).
@@ -320,6 +403,12 @@ export interface components {
     MessageParams: {
       [key: string]: string | number | boolean | unknown[] | null;
     };
+    MyAccount: {
+      /** Format: uuid */
+      accountId: string;
+      person: components["schemas"]["PersonSummary"];
+      roles: string[];
+    };
     /**
      * @description Envelope fields of every list response. A list schema is
      *     `allOf: [PageInfo, {properties: {items: {type: array, items: <Item>}}}]`.
@@ -327,6 +416,12 @@ export interface components {
     PageInfo: {
       /** @description Cursor for the next page; null on the last page. */
       nextCursor: string | null;
+    };
+    PersonSummary: {
+      firstName: string;
+      /** Format: uuid */
+      id: string;
+      lastName: string;
     };
     /**
      * @description RFC 9457 Problem Details, sent as `application/problem+json`. `detail` is for developers and
@@ -571,6 +666,82 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  signInLocalPersona: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          /** Format: uuid */
+          accountId: string;
+        };
+      };
+    };
+    responses: {
+      /** @description Local development only. Sets the HttpOnly session cookie. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LocalSignIn"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
+    };
+  };
+  getLocalKeys: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Local development only. LocalKeys */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LocalKeys"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
+    };
+  };
+  listLocalPersonas: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Local development only. LocalPersonas */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LocalPersonas"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
+    };
+  };
   listClubs: {
     parameters: {
       query?: {
@@ -727,6 +898,29 @@ export interface operations {
       429: components["responses"]["TooManyRequests"];
       500: components["responses"]["InternalError"];
       503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  getMyAccount: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Own account and Person */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyAccount"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
     };
   };
 }

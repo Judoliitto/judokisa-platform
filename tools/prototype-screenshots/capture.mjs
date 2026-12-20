@@ -46,6 +46,18 @@ const openInfo = (page) => async (frame) => {
  * `widths` limits a screen to the frames where it differs.
  */
 const SCREENS = [
+  {
+    name: "F3-sign-in",
+    steps: [
+      async (frame) => {
+        if (await frame.getByRole("button", { name: "Oma tili" }).count()) {
+          await frame.getByRole("button", { name: "Oma tili" }).click();
+          await frame.getByText("Kirjaudu ulos").click();
+        }
+        await frame.getByRole("button", { name: "Kirjaudu", exact: true }).click();
+      },
+    ],
+  },
   { name: "F1-calendar", steps: [] },
   { name: "F1-calendar-past", steps: [showPast] },
   { name: "F1-overview-open", steps: [openCompetition(/Tampereen Talvijudo 2026/)] },
@@ -102,6 +114,7 @@ async function main() {
   const page = await browser.newPage({ viewport: { width: 2000, height: 1200 }, locale: "fi-FI" });
   page.setDefaultTimeout(10_000);
   for (const screen of SCREENS) {
+    if (process.argv[2] && screen.name !== process.argv[2]) continue;
     await load(page);
     for (const { id, width } of FRAMES) {
       if (screen.widths && !screen.widths.includes(width)) continue;

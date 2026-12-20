@@ -162,3 +162,22 @@ describe("AC-CMP-004 — Tabs follow the content", () => {
     });
   }
 });
+
+it("AC-ID-015: keyboard sign-in sets a script-inaccessible, auth-only cookie", async () => {
+  await withContext({}, async (context) => {
+    const page = await context.newPage();
+    await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
+    const shortcut = page.getByRole("button", { name: "Sanna Lehtinen" });
+    await shortcut.focus();
+    await page.keyboard.press("Enter");
+    await page.getByText("Kirjautuneena Sanna Lehtinen").waitFor();
+    const cookie = (await context.cookies()).find((item) => item.name === "__Secure-judokisa");
+    assert.ok(cookie);
+    assert.equal(cookie.httpOnly, true);
+    assert.equal(cookie.secure, true);
+    assert.equal(cookie.sameSite, "Strict");
+    assert.equal(cookie.path, "/api/v1/auth");
+    await page.goto(origin + "/api/v1/auth/local/jwks");
+    assert.equal(await page.evaluate(() => document.cookie.includes("__Secure-judokisa=")), false);
+  });
+});

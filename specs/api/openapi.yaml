@@ -104,6 +104,87 @@ tags:
 
 paths:
 
+  /auth/local/jwks:
+    get:
+      operationId: getLocalKeys
+      tags: [identity-accounts]
+      x-permission: session.manage
+      x-public-api: first-party
+      security: [{}]
+      x-cache: private
+      responses:
+        '200':
+          description: Local development only. LocalKeys
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LocalKeys' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /auth/local/personas:
+    get:
+      operationId: listLocalPersonas
+      tags: [identity-accounts]
+      x-permission: session.manage
+      x-public-api: first-party
+      security: [{}]
+      x-cache: private
+      responses:
+        '200':
+          description: Local development only. LocalPersonas
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LocalPersonas' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /auth/local:
+    post:
+      operationId: signInLocalPersona
+      tags: [identity-accounts]
+      x-permission: session.manage
+      x-public-api: first-party
+      security: [{}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [accountId]
+              properties:
+                accountId: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Local development only. Sets the HttpOnly session cookie.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LocalSignIn' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /me:
+    get:
+      operationId: getMyAccount
+      tags: [identity-accounts]
+      x-permission: account.manage
+      x-public-api: first-party
+      security: [{ accountToken: [] }]
+      x-cache: private
+      responses:
+        '200':
+          description: Own account and Person
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MyAccount' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /competitions:
     get:
       operationId: listCompetitions
@@ -379,6 +460,43 @@ components:
       schema: { type: string }
 
   schemas:
+    LocalKeys:
+      type: object
+      required: [keys]
+      properties:
+        keys: { type: array, items: { type: object, additionalProperties: true } }
+    PersonSummary:
+      type: object
+      required: [id, firstName, lastName]
+      properties:
+        id: { type: string, format: uuid }
+        firstName: { type: string }
+        lastName: { type: string }
+    LocalPersonas:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [id, firstName, lastName]
+            properties:
+              id: { type: string, format: uuid, description: Seed account ID }
+              firstName: { type: string }
+              lastName: { type: string }
+    LocalSignIn:
+      type: object
+      required: [accessToken]
+      properties:
+        accessToken: { type: string }
+    MyAccount:
+      type: object
+      required: [accountId, person, roles]
+      properties:
+        accountId: { type: string, format: uuid }
+        person: { $ref: '#/components/schemas/PersonSummary' }
+        roles: { type: array, items: { type: string } }
 
     # --- Primitive types (conventions §1, §3) ------------------------------
 

@@ -16,7 +16,8 @@
     "@judokisa/authz": "workspace:*",
     "@judokisa/db": "workspace:*",
     "@judokisa/log": "workspace:*",
-    "hono": "5.0.3"
+    "hono": "5.0.3",
+    "jose": "^6.3.1"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",

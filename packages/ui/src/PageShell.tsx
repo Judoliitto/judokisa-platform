@@ -67,7 +67,7 @@ export function PageShell({
         {skipLinkLabel}
       </a>
       <header data-surface="navy" className="bg-navy-600 text-on-navy">
-        <div className="mx-auto flex h-14 max-w-page items-center gap-6 px-4 lg:h-18 lg:px-10">
+        <div className="mx-auto flex min-h-14 max-w-page flex-wrap items-center gap-x-6 px-4 lg:h-18 lg:px-10">
           {/* Pulls back the link's padding, so the logo starts at the gutter. */}
           <div className="-mx-2 flex">
             <Link href={home.href} variant="header" aria-label={home.label}>
@@ -79,7 +79,7 @@ export function PageShell({
               {nav}
             </nav>
           ) : null}
-          <div className="ml-auto flex items-center gap-4">{actions}</div>
+          <div className="ml-auto flex flex-wrap items-center gap-4">{actions}</div>
         </div>
       </header>
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-hidden">

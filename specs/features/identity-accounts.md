@@ -55,6 +55,9 @@ Paths are under `/api/v1`. Visitor operations (`session.manage`, `account.create
 
 | operationId | Method and path | Permission action | Notes |
 |---|---|---|---|
+| `getLocalKeys` | `GET /auth/local/jwks` | `session.manage` | Local issuer public keys only (developer-experience.md §5.4) |
+| `listLocalPersonas` | `GET /auth/local/personas` | `session.manage` | Local shortcuts from sample-data.md §1.1 |
+| `signInLocalPersona` | `POST /auth/local` | `session.manage` | Local shortcut account ID. Sets session cookie and returns access token |
 | `startEmailSignIn` | `POST /auth/email-code` | `session.manage` | Body: email. Always 202 (BR-ID-004) |
 | `verifyEmailSignIn` | `POST /auth/email-code/verify` | `session.manage` | Body: challenge ID, code. Sets the session cookie; returns access token and `accountState` (`active`, `needs_profile`, `needs_date_of_birth`) |
 | `startPasskeySignIn` | `POST /auth/passkey` | `session.manage` | Returns WebAuthn request options |

@@ -15,6 +15,7 @@ export type Database = Pick<Pool, "query">;
 
 /** What handlers and scope loaders may use. Extend this interface when a service is added. */
 export interface Services {
+  readonly identity?: import("./local-identity.ts").LocalIdentity;
   readonly clock: Clock;
   readonly db: Database;
 }

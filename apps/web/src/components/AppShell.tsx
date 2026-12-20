@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { SessionContext, type Session } from "../lib/session";
+import { useState, type ReactNode } from "react";
 import { useHref, useLocation, useNavigate } from "react-router";
 import { Link, PageShell, RouterProvider } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
@@ -8,7 +9,8 @@ import { languageSwitchHref, pathInLocale } from "../i18n/locale";
  * The site's page frame around every page, error pages included. Links in
  * packages/ui navigate on the client through React Router (RouterProvider).
  */
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children, local }: { children: ReactNode; local: boolean }) {
+  const [session, signedIn] = useState<Session | null>(null);
   const t = useTranslations();
   const locale = useLocale();
   const navigate = useNavigate();
@@ -46,15 +48,22 @@ export function AppShell({ children }: { children: ReactNode }) {
           </>
         }
         actions={
-          <Link
-            variant="header"
-            href={languageSwitchHref({ pathname, search }, other)}
-            lang={other}
-            hrefLang={other}
-          >
-            {t("common.languageSwitchShort")}
-            <span className="sr-only"> – {t("common.languageSwitch")}</span>
-          </Link>
+          <>
+            <Link
+              variant="header"
+              href={languageSwitchHref({ pathname, search }, other)}
+              lang={other}
+              hrefLang={other}
+            >
+              {t("common.languageSwitchShort")}
+              <span className="sr-only"> – {t("common.languageSwitch")}</span>
+            </Link>
+            {local && (
+              <Link variant="header" href={pathInLocale("/kirjaudu", locale)}>
+                {session ? t("signIn.account") : t("signIn.link")}
+              </Link>
+            )}
+          </>
         }
         footer={
           <>
@@ -66,7 +75,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         }
         footerNote={<p>{t("footer.timeNote")}</p>}
       >
-        {children}
+        <SessionContext.Provider value={{ session, signedIn }}>{children}</SessionContext.Provider>
       </PageShell>
     </RouterProvider>
   );
