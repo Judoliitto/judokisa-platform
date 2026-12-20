@@ -21,6 +21,7 @@ Status: **Planned** (not started) · **Draft** (being written) · **Review** (re
 | [requirements/](requirements/README.md) | What the system does and why, one file per section. Source of truth for intent |
 | [appendix-clubs.md](appendix-clubs.md) | Club list |
 | [open-questions.md](open-questions.md) | Domain rules still to be confirmed, with working assumptions |
+| [decision-log.md](decision-log.md) | Confirmed domain decisions by original question ID |
 | [ux-brief.md](ux-brief.md) | Personas, design principles, flows F1–F10 |
 | [design/](design/) | Mockups and clickable prototypes (HTML) |
 | [sample-data.md](sample-data.md) | The only allowed source of test and seed data |
@@ -105,7 +106,7 @@ IDs are never renumbered or reused. A retired rule keeps its ID and is marked *R
 | API operation | `operationId` in camelCase | `createRegistration` | `api/openapi.yaml` |
 | Architecture decision | `ADR-nnnn` | `ADR-0002` | `adr/nnnn-title.md` |
 | UX flow | `F1`–`F10` | `F4` | `ux-brief.md` |
-| Open question | `Qn` | `Q24` | `open-questions.md` |
+| Domain question or decision | `Qn` | `Q24` | `open-questions.md` or `decision-log.md` |
 
 Area codes:
 
@@ -150,7 +151,7 @@ It warns when a business rule has no acceptance criterion or a spec passes ~500 
 
 ### Working assumptions
 
-Build the working assumption from `open-questions.md` until a question is answered. When an answer arrives: update `open-questions.md`, then every spec that cites the question, then the code. In `permissions.yaml`, an open cell is a single `open:` entry, so an answer changes one place.
+Build the working assumption from `open-questions.md` until a question is answered. When an answer arrives, move the question to the [decision log](decision-log.md) under its original ID, update the affected requirements and specs, then update the code. For a partial answer, keep the unresolved part in the open register. In `permissions.yaml`, an open cell is a single `open:` entry, so an answer changes one place.
 
 ---
 
