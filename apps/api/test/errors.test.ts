@@ -235,6 +235,52 @@ describe("shared error responses (conventions §5, §13; authorization.md §3, �
     assert.equal(await code(response), "payload_too_large");
   });
 
+  it("a chunked body without Content-Length is 413 as soon as it passes 1 MB", async () => {
+    const { app: api } = app([echoRoute]);
+    const chunk = new Uint8Array(64 * 1024).fill(0x20);
+    const offered = 200; // 12.5 MB, far over the limit
+    let pulled = 0;
+    let cancelled = false;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (pulled === offered) {
+          controller.close();
+          return;
+        }
+        pulled++;
+        controller.enqueue(chunk);
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const request = new Request(`http://localhost${API_BASE}/echo`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body,
+      duplex: "half",
+    });
+    assert.equal(request.headers.get("content-length"), null);
+    const response = await api.request(request);
+    assert.equal(response.status, 413);
+    assert.equal(await code(response), "payload_too_large");
+    assert.ok(cancelled, "the rest of the body is refused");
+    assert.ok(pulled <= MAX_BODY_BYTES / chunk.byteLength + 3, `read ${String(pulled)} chunks`);
+  });
+
+  it("a chunked body under the limit is read whole", async () => {
+    const { app: api } = app([echoRoute]);
+    const parts = ['{"text":"', "Tampereen ", 'Talvijudo"}'];
+    const request = new Request(`http://localhost${API_BASE}/echo`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: ReadableStream.from(parts.map((part) => new TextEncoder().encode(part))),
+      duplex: "half",
+    });
+    const response = await api.request(request);
+    assert.deepEqual(await response.json(), { text: "Tampereen Talvijudo" });
+  });
+
   it("more than one credential is 400 multiple_credentials", async () => {
     const { app: api } = app([echoRoute]);
     const response = await api.request(

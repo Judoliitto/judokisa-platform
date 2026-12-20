@@ -6,7 +6,7 @@
 | **Area code** | `AUTH` |
 | **Requirements** | [§2](requirements/2-roles-and-permissions.md), [§4.14](requirements/4.14-accounts-and-sign-in.md), [§4.16](requirements/4.16-identity-and-delegation.md), [§4.19](requirements/4.19-open-api.md), [§5 Age Rules](requirements/5-business-rules.md#age-rules), [§5 Delegation Rules](requirements/5-business-rules.md#delegation-rules) |
 | **Depends on** | [permissions.yaml](permissions.yaml), [domain-model.md](domain-model.md), [ADR-0004](adr/0004-identity-service.md), [architecture.md](architecture.md) |
-| **Last updated** | 12.12.2026 |
+| **Last updated** | 20.12.2026 |
 
 How every request is decided: who the caller is, which roles and relationships they have, and how `permissions.yaml` plus the delegation and age rules turn that into allow or deny. Feature specs refer here for "who may"; they define only their own `conditions`.
 
@@ -186,6 +186,7 @@ where `app_allowed` checks the app's approved level and, for a user-delegated ap
 
 - **401** — no valid credential where one is needed, or the credential is expired, revoked, blacklisted or deactivated.
 - **404** — the caller may not even see the resource (e.g. another person's registration, a draft competition). Same response as for an ID that does not exist, so IDs cannot be probed.
+- **Order:** an anonymous caller of an action that needs sign-in gets 401 before any record is looked up. For every other caller, an ID that does not exist gets the same response as an existing record the caller is not covered for, including 403 on operations that answer 403; only a caller covered for every record (scope `all`) gets 404 for it on such an operation (Q93).
 - **403** — the caller can see the resource but may not do this action (e.g. a coach viewing an entry tries to change the athlete's email).
 - **Conditions** (window closed, capacity full…) return the feature's own error with a reason code, so the UI can explain; exact codes are in `api/conventions.md`.
 
@@ -409,5 +410,6 @@ Answered while writing this spec: Q46 (section 5.1, BR-AUTH-021), Q47 (permissio
 | Question | Working assumption built | Affects |
 |---|---|---|
 | Q6, Q7, Q8 | Denied (open cells) | permissions.yaml |
+| Q93 — Missing ID on a 403 operation | Answered like an existing record the caller is not covered for | Section 10 |
 | Q25 | Every kata/team participant must be covered, otherwise the other side confirms | BR-AUTH-013 |
 | Q40 — Second factor for federation roles | Not required in the first version | Section 3 |
