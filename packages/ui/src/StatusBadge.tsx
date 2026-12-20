@@ -6,6 +6,11 @@ export type StatusTone = "success" | "warning" | "error" | "neutral";
 
 export interface StatusBadgeProps {
   tone: StatusTone;
+  /**
+   * dot: a coloured dot and text, for lists and cards on white. chip: text on the tone's
+   * background, which also reads on navy (the competition header).
+   */
+  variant?: "dot" | "chip";
   /** The status in words, from the message catalogue: never colour alone (BR-UI-009). */
   children: ReactNode;
 }
@@ -19,7 +24,26 @@ const TONES: Record<StatusTone, { text: string; dot: string }> = {
 };
 
 /** A status in a list row or card: a coloured dot and the status text (design-system.md §5). */
-export function StatusBadge({ tone, children }: StatusBadgeProps) {
+const CHIPS: Record<StatusTone, string> = {
+  success: "bg-success-bg text-success-fg",
+  warning: "bg-warning-bg text-warning-fg",
+  error: "bg-error-bg text-error-fg",
+  neutral: "bg-neutral-bg text-neutral-fg",
+};
+
+export function StatusBadge({ tone, variant = "dot", children }: StatusBadgeProps) {
+  if (variant === "chip") {
+    return (
+      <span
+        className={cx(
+          "inline-block max-w-full rounded-sm px-2 py-1 text-meta font-bold hyphens-auto wrap-anywhere",
+          CHIPS[tone],
+        )}
+      >
+        {children}
+      </span>
+    );
+  }
   const { text, dot } = TONES[tone];
   return (
     <span

@@ -6,8 +6,12 @@ import { serverApi } from "../lib/api.server";
 import type { Route } from "./+types/competition-video";
 
 // A competition's video page (ux-brief.md F2 "Video" tab; features/competitions.md BR-CMP-027).
+// A child of the competition page layout, which shows the header and the tabs.
 // Read-only in slice 1. Server-rendered from the public API, the same for every visitor.
 // No request goes to YouTube or Vimeo until the viewer starts a stream (BR-PRV-013, AC-PRV-008).
+
+/** The page's tab in the competition layout (routes/competition.tsx). */
+export const handle = { tab: "video" };
 
 /** The address parameter that picks the tatami in the `single_with_selector` layout. */
 const TATAMI_PARAM = "tatami";
@@ -51,17 +55,13 @@ export default function CompetitionVideo({ loaderData, params }: Route.Component
   const current = video.streams.find((stream) => stream.tatamiNumber === selected);
 
   return (
-    <div className="mx-auto flex max-w-page flex-col gap-6 px-4 py-10 lg:px-10">
+    <div className="mx-auto flex max-w-page flex-col gap-6 px-4 py-6 lg:px-10 lg:py-8">
       <title>{t("title", { name })}</title>
       <meta name="description" content={t("description", { name })} />
-      <div className="flex flex-col gap-2">
-        <h1 className="font-display text-title font-extrabold text-navy-600 uppercase italic">
-          {name}
-        </h1>
-        <h2 className="font-display text-section font-extrabold text-navy-600 uppercase italic">
-          {t("heading")}
-        </h2>
-      </div>
+      {/* The competition's name is the h1 of the page layout (routes/competition.tsx). */}
+      <h2 className="font-display text-section font-extrabold text-navy-600 uppercase italic">
+        {t("heading")}
+      </h2>
 
       {video.streams.length === 0 ? (
         <p className="text-muted">{t("empty")}</p>

@@ -5,7 +5,8 @@
     "languageSwitchShort": "FI",
     "skipToContent": "Skip to content",
     "homeLink": "Suomen Judoliitto – Judokisa, front page",
-    "mainNav": "Main menu"
+    "mainNav": "Main menu",
+    "siteName": "Judokisa"
   },
   "home": {
     "title": "Judokisa – Finnish Judo Federation competitions",
@@ -142,7 +143,12 @@
     "sampleOpen": "Registration open until 1.12.2026",
     "sampleCancelledMeta": "Sat 19.12.2026 · Rovaniemi · Other",
     "formFields": "Form fields",
-    "sampleTextField": "Town"
+    "sampleTextField": "Town",
+    "statusChips": "Status chips",
+    "tabs": "Tabs",
+    "notices": "Notices",
+    "registrationPanels": "Registration state",
+    "sampleReason": "The venue is not available."
   },
   "video": {
     "title": "Video – {name}",
@@ -155,6 +161,55 @@
     "noticeYoutube": "The video loads from YouTube only when you start it.",
     "noticeVimeo": "The video loads from Vimeo only when you start it.",
     "selector": "Choose a tatami"
+  },
+  "competition": {
+    "pageTitle": "{name} – Judokisa",
+    "breadcrumbLabel": "Breadcrumb",
+    "breadcrumbCompetitions": "Competitions",
+    "tabsLabel": "Competition pages",
+    "tabs": {
+      "overview": "Overview",
+      "video": "Video"
+    },
+    "cancelledTitle": "Competition cancelled",
+    "finnishOnly": "in Finnish only",
+    "venueHeading": "Venue",
+    "venueMissing": "The venue will be announced later.",
+    "directions": "Get directions",
+    "areas": {
+      "southwest": "Southwest Finland",
+      "west": "West Finland",
+      "north": "North Finland",
+      "east": "East Finland",
+      "southeast": "Southeast Finland",
+      "south": "South Finland"
+    },
+    "registration": {
+      "label": "Registration",
+      "openHeading": "Registration is open",
+      "openUntil": "Registration open until {date} at {time}",
+      "countdown": "{days} d {hours} h left",
+      "registered": "{count} / {max} registered",
+      "registeredCount": "{count} registered",
+      "changesUntil": "Changes and withdrawals until {date} at {time}.",
+      "fullHeading": "The competition is full",
+      "closes": "Registration closes {date} at {time}",
+      "fullText": "New registrations go to the waiting list, in the order they are made.",
+      "notOpenHeading": "Registration is not open yet",
+      "opens": "Registration opens {date} at {time}",
+      "closedHeading": "Registration closed",
+      "completedHeading": "Competition completed"
+    },
+    "facts": {
+      "heading": "Key facts",
+      "weighIn": "Weigh-in",
+      "entryFee": "Entry fee",
+      "paymentInstructions": "Payment instructions",
+      "tatami": "Tatami",
+      "referees": "Referees",
+      "refereesValue": "{accepted} / {target}",
+      "previousEdition": "Previous edition"
+    }
   },
   "clubs": {
     "title": "Clubs – Judokisa",

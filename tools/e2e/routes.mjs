@@ -12,12 +12,36 @@ export const publicRoutes = [
   {
     path: "/kilpailut/lahden-marraskuun-judo-2026/video",
     locale: "fi",
-    shows: ["Lahden Marraskuun Judo 2026", "Tatami 1"],
+    shows: ["Tatami 1"],
   },
   {
     path: "/en/kilpailut/lahden-marraskuun-judo-2026/video",
     locale: "en",
-    shows: ["Lahden Marraskuun Judo 2026", "Tatami 1"],
+    shows: ["Tatami 1"],
+  },
+  // The competition overview in each state (F1; features/competitions.md §5).
+  {
+    path: "/kilpailut/tampereen-talvijudo-2026",
+    locale: "fi",
+    shows: ["Ilmoittautuminen on auki", "231 / 250 paikkaa täynnä"],
+  },
+  {
+    path: "/en/kilpailut/tampereen-talvijudo-2026",
+    locale: "en",
+    shows: ["Registration open until 1.12.2026 at 23:59", "231 / 250 registered"],
+  },
+  { path: "/kilpailut/pohjoisen-judokisat-2027", locale: "fi", shows: ["Kilpailu on täynnä"] },
+  {
+    path: "/kilpailut/judon-sm-kilpailut-2027",
+    locale: "fi",
+    shows: ["Ilmoittautuminen ei ole vielä auki", "Avautuu 1.2.2027 klo 00.00"],
+  },
+  { path: "/kilpailut/rovaniemen-joulujudo-2026", locale: "fi", shows: ["Kilpailu on peruttu"] },
+  { path: "/kilpailut/savon-judo-2026", locale: "fi", shows: ["Kilpailu on päättynyt"] },
+  {
+    path: "/kilpailut/lahden-marraskuun-judo-2026",
+    locale: "fi",
+    shows: ["Ilmoittautuminen on päättynyt"],
   },
   { path: "/seurat", locale: "fi", shows: ["Tampereen Judo", "Suomi"] },
   { path: "/seurat?q=Tampere", locale: "fi", shows: ["1 seura", "Tampereen Judo"] },

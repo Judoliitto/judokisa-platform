@@ -61,6 +61,59 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   { foreground: "warning-fg", background: "bg", kind: "text", use: "StatusBadge warning" },
   { foreground: "error-fg", background: "bg", kind: "text", use: "StatusBadge error" },
   { foreground: "neutral-fg", background: "bg", kind: "text", use: "StatusBadge neutral" },
+  // StatusBadge chip (also on the navy competition header)
+  {
+    foreground: "success-fg",
+    background: "success-bg",
+    kind: "text",
+    use: "StatusBadge chip success",
+  },
+  {
+    foreground: "warning-fg",
+    background: "warning-bg",
+    kind: "text",
+    use: "StatusBadge chip warning",
+  },
+  { foreground: "error-fg", background: "error-bg", kind: "text", use: "StatusBadge chip error" },
+  {
+    foreground: "neutral-fg",
+    background: "neutral-bg",
+    kind: "text",
+    use: "StatusBadge chip neutral",
+  },
+  // TabNav (Link variant tab)
+  { foreground: "muted", background: "bg", kind: "text", use: "TabNav tab" },
+  { foreground: "navy-600", background: "bg", kind: "text", use: "TabNav current tab" },
+  { foreground: "navy-600", background: "bg", kind: "non-text", use: "TabNav current underline" },
+  // Notice
+  { foreground: "on-navy", background: "error-banner", kind: "text", use: "Notice error banner" },
+  { foreground: "warning-notice", background: "warning-bg", kind: "text", use: "Notice warning" },
+  { foreground: "ink", background: "surface", kind: "text", use: "Notice info" },
+  // RegistrationPanel
+  { foreground: "success-fg", background: "bg", kind: "large-text", use: "RegistrationPanel open" },
+  { foreground: "warning-fg", background: "bg", kind: "large-text", use: "RegistrationPanel full" },
+  {
+    foreground: "navy-600",
+    background: "bg",
+    kind: "non-text",
+    use: "RegistrationPanel open border",
+  },
+  { foreground: "muted", background: "bg", kind: "text", use: "RegistrationPanel label" },
+  // Competition header band (Link variant onNavy, level and area label)
+  { foreground: "on-navy", background: "navy-600", kind: "text", use: "Link onNavy, header text" },
+  { foreground: "sky-200", background: "navy-600", kind: "text", use: "Link onNavy hover" },
+  {
+    foreground: "sky-300",
+    background: "navy-600",
+    kind: "text",
+    use: "competition level and area",
+  },
+  {
+    foreground: "sky-300",
+    background: "error-banner",
+    kind: "non-text",
+    use: "focus ring on the error banner",
+  },
   // DateBlock
   { foreground: "on-navy", background: "navy-600", kind: "large-text", use: "DateBlock day" },
   { foreground: "sky-200", background: "navy-600", kind: "text", use: "DateBlock month" },

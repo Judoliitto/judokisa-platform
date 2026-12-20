@@ -1,0 +1,66 @@
+// AC-CMP-019 (features/competitions.md): the calendar and competition pages carry link
+// previews in their own language, and a competition that is not public has none. Reads the
+// server-rendered HTML of the running local stack, like a link preview service: run `pnpm dev`,
+// then `pnpm test:e2e`.
+/* global fetch -- Node.js 24 global */
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { localEnv, port } from "../dev/lib.mjs";
+
+const origin = `http://localhost:${String(port(localEnv(), "JUDOKISA_WEB_PORT"))}`;
+
+/** The meta tags of a page, by `property` or `name`, and its title. */
+async function preview(path) {
+  const response = await fetch(origin + path);
+  const html = await response.text();
+  const tags = {};
+  for (const [tag] of html.matchAll(/<meta\b[^>]*>/g)) {
+    const key = /(?:property|name)="([^"]+)"/.exec(tag)?.[1];
+    const content = /content="([^"]*)"/.exec(tag)?.[1];
+    if (key && content !== undefined) tags[key] = content.replaceAll("&amp;", "&");
+  }
+  const title = /<title>([^<]*)<\/title>/.exec(html)?.[1];
+  return { status: response.status, title, tags };
+}
+
+describe("AC-CMP-019 — Link previews", () => {
+  it("AC-CMP-019: Tampereen Talvijudo 2026 previews its name, date, place and registration state in Finnish", async () => {
+    const { status, title, tags } = await preview("/kilpailut/tampereen-talvijudo-2026");
+    assert.equal(status, 200);
+    assert.equal(title, "Tampereen Talvijudo 2026 – Judokisa");
+    assert.equal(tags["og:title"], "Tampereen Talvijudo 2026");
+    assert.equal(tags["og:type"], "website");
+    assert.equal(tags["og:site_name"], "Judokisa");
+    assert.equal(tags["og:locale"], "fi_FI");
+    for (const part of ["la 12.12.2026", "Tampere", "Ilmoittautuminen auki 1.12.2026 asti"]) {
+      assert.ok(tags["og:description"]?.includes(part), part);
+    }
+    assert.equal(tags["description"], tags["og:description"]);
+  });
+
+  it("AC-CMP-019: the English page previews in English", async () => {
+    const { tags } = await preview("/en/kilpailut/tampereen-talvijudo-2026");
+    assert.equal(tags["og:locale"], "en_GB");
+    assert.ok(tags["og:description"]?.includes("Sat 12.12.2026"));
+    assert.ok(tags["og:description"]?.includes("Registration open until 1.12.2026"));
+  });
+
+  it("AC-CMP-019: the cancelled Rovaniemen Joulujudo 2026 says it is cancelled", async () => {
+    const { tags } = await preview("/kilpailut/rovaniemen-joulujudo-2026");
+    assert.ok(tags["og:description"]?.includes("Peruttu"));
+  });
+
+  it("AC-CMP-019: the calendar has a preview", async () => {
+    const { title, tags } = await preview("/");
+    assert.equal(title, "Judokisa – Suomen Judoliiton kilpailut");
+    assert.ok(tags["og:title"]);
+    assert.ok(tags["og:description"]);
+  });
+
+  it("AC-CMP-019: the draft Espoon Kevätjudo 2027 answers 404 with no preview of it", async () => {
+    const { status, title, tags } = await preview("/kilpailut/espoon-kevatjudo-2027");
+    assert.equal(status, 404);
+    assert.ok(!title?.includes("Espoon"));
+    assert.equal(tags["og:title"], undefined);
+  });
+});

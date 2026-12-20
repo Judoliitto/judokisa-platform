@@ -102,6 +102,7 @@
 
   --container-phone: 24.375rem; /* 390 px, the prototype's phone frame */
   --container-page: 77.5rem; /* 1240 px web max width */
+  --container-side: 26.25rem; /* 420 px web side column */
 
   /* §4.3 Shape */
   --aspect-video: 16 / 9; /* video players */

@@ -1,0 +1,252 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { CapacityBar, Link, Notice, RegistrationPanel } from "@judokisa/ui";
+import { useRouteLoaderData } from "react-router";
+import { useLocale, useTranslations } from "use-intl";
+import {
+  PANEL_TONE,
+  competitionPath,
+  countdown,
+  dateAndTime,
+  directionsHref,
+  inLocale,
+  registrationView,
+  type CompetitionOverview,
+  type RegistrationView,
+} from "../lib/competition";
+import { useRegistrationChip } from "../lib/competition-texts";
+import { formatDateRange } from "../lib/dates";
+import { LinkPreview } from "../components/LinkPreview";
+import type { loader as competitionLoader } from "./competition";
+
+// The competition's Overview tab (ux-brief.md F1 step 2; features/competitions.md §5
+// "Overview", BR-CMP-004): registration state, key facts and the venue. The competition comes
+// from the page's layout route (routes/competition.tsx).
+
+export const handle = { tab: "overview" };
+
+export default function CompetitionOverviewPage() {
+  const loaded = useRouteLoaderData<typeof competitionLoader>("routes/competition");
+  if (!loaded) throw new Error("The competition layout did not load");
+  const { competition } = loaded;
+  const t = useTranslations("competition");
+  const tc = useTranslations("calendar");
+  const locale = useLocale();
+  const view = registrationView(competition);
+  const chip = useRegistrationChip(view);
+  const place = [competition.venueName, competition.city].filter(Boolean).join(", ");
+  const dates = formatDateRange(competition.startsOn, competition.endsOn, locale);
+
+  return (
+    <div className="mx-auto flex max-w-page flex-col gap-10 px-4 py-6 lg:flex-row lg:gap-12 lg:px-10 lg:py-8">
+      <LinkPreview
+        title={t("pageTitle", { name: competition.name })}
+        heading={competition.name}
+        description={[dates, place, tc(`levels.${competition.level}` as "levels.Muu"), chip]
+          .filter(Boolean)
+          .join(" · ")}
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-10">
+        <Registration competition={competition} view={view} />
+        {/* #45 adds the categories section here (listCompetitionCategories). */}
+        {competition.status !== "cancelled" && <KeyFacts competition={competition} />}
+      </div>
+      <aside aria-labelledby="venue-heading" className="flex flex-col gap-3 lg:w-side lg:shrink-0">
+        <SectionHeading id="venue-heading">{t("venueHeading")}</SectionHeading>
+        <p className="font-semibold">
+          {[competition.venueName, competition.streetAddress, competition.city]
+            .filter(Boolean)
+            .join(", ") || t("venueMissing")}
+        </p>
+        {directionsHref(competition) && (
+          <p>
+            <Link variant="standalone" href={directionsHref(competition) ?? ""}>
+              {t("directions")}
+            </Link>
+          </p>
+        )}
+      </aside>
+    </div>
+  );
+}
+
+function SectionHeading({ id, children }: { id?: string; children: ReactNode }) {
+  return (
+    <h2
+      id={id}
+      className="border-l-4 border-sky-500 pl-3 font-display text-section font-extrabold text-navy-600 italic lg:uppercase"
+    >
+      {children}
+    </h2>
+  );
+}
+
+/** Time left in the last 7 days; shown after the page has loaded, so a cached page is never stale. */
+function Countdown({ closesAt }: { closesAt: string }) {
+  const t = useTranslations("competition");
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    setNow(new Date());
+    const timer = setInterval(() => {
+      setNow(new Date());
+    }, 60_000);
+    return () => {
+      clearInterval(timer);
+    };
+  }, []);
+  const left = now && countdown(closesAt, now);
+  if (!left) return null;
+  return (
+    <span className="inline-block rounded-sm bg-success-bg px-2 py-1 text-meta font-bold text-success-fg">
+      {t("registration.countdown", left)}
+    </span>
+  );
+}
+
+function Registration({
+  competition,
+  view,
+}: {
+  competition: CompetitionOverview;
+  view: RegistrationView;
+}) {
+  const t = useTranslations("competition");
+  const locale = useLocale();
+  if (view.kind === "cancelled") return null;
+  if (view.kind === "completed") {
+    return <Notice tone="info" title={t("registration.completedHeading")} />;
+  }
+
+  const capacity =
+    competition.maxEntries === null ? (
+      <p className="text-meta text-muted">
+        {t("registration.registeredCount", { count: competition.registeredCount })}
+      </p>
+    ) : (
+      <div className="flex flex-col gap-2">
+        <CapacityBar
+          value={competition.registeredCount}
+          max={competition.maxEntries}
+          tone={view.kind === "full" ? "warning" : "navy"}
+        />
+        <p className="text-meta text-muted">
+          {t("registration.registered", {
+            count: competition.registeredCount,
+            max: competition.maxEntries,
+          })}
+        </p>
+      </div>
+    );
+  const changes = competition.changesAllowedUntil && (
+    <p className="text-meta text-muted">
+      {t("registration.changesUntil", dateAndTime(competition.changesAllowedUntil, locale))}
+    </p>
+  );
+
+  switch (view.kind) {
+    case "open":
+      return (
+        <RegistrationPanel
+          tone={PANEL_TONE.open}
+          label={t("registration.label")}
+          heading={t("registration.openHeading")}
+        >
+          {view.closesAt && (
+            <div className="flex flex-wrap items-center gap-3">
+              <p>{t("registration.openUntil", dateAndTime(view.closesAt, locale))}</p>
+              <Countdown closesAt={view.closesAt} />
+            </div>
+          )}
+          {capacity}
+          {changes}
+        </RegistrationPanel>
+      );
+    case "full":
+      return (
+        <RegistrationPanel
+          tone={PANEL_TONE.full}
+          label={t("registration.label")}
+          heading={t("registration.fullHeading")}
+        >
+          {view.closesAt && <p>{t("registration.closes", dateAndTime(view.closesAt, locale))}</p>}
+          {capacity}
+          <p className="text-meta text-muted">{t("registration.fullText")}</p>
+        </RegistrationPanel>
+      );
+    case "not_open_yet":
+      return (
+        <RegistrationPanel
+          tone={PANEL_TONE.not_open_yet}
+          label={t("registration.label")}
+          heading={t("registration.notOpenHeading")}
+        >
+          {view.opensAt && <p>{t("registration.opens", dateAndTime(view.opensAt, locale))}</p>}
+        </RegistrationPanel>
+      );
+    default:
+      return (
+        <RegistrationPanel
+          tone={PANEL_TONE.closed}
+          label={t("registration.label")}
+          heading={t("registration.closedHeading")}
+        >
+          {capacity}
+        </RegistrationPanel>
+      );
+  }
+}
+
+function KeyFacts({ competition }: { competition: CompetitionOverview }) {
+  const t = useTranslations("competition");
+  const locale = useLocale();
+  const rows: { label: string; value: ReactNode }[] = [];
+  const bilingual = (label: string, value: CompetitionOverview["weighIn"]) => {
+    if (!value) return;
+    const { text, finnishOnly } = inLocale(value, locale);
+    rows.push({
+      label,
+      value: (
+        <>
+          <span lang={finnishOnly ? "fi" : undefined}>{text}</span>
+          {finnishOnly && <span className="text-muted"> ({t("finnishOnly")})</span>}
+        </>
+      ),
+    });
+  };
+  bilingual(t("facts.weighIn"), competition.weighIn);
+  bilingual(t("facts.entryFee"), competition.entryFee);
+  bilingual(t("facts.paymentInstructions"), competition.paymentInstructions);
+  if (competition.tatamiCount !== null) {
+    rows.push({ label: t("facts.tatami"), value: String(competition.tatamiCount) });
+  }
+  if (competition.referees) {
+    rows.push({
+      label: t("facts.referees"),
+      value: t("facts.refereesValue", competition.referees),
+    });
+  }
+  if (competition.previousEdition) {
+    rows.push({
+      label: t("facts.previousEdition"),
+      value: (
+        <Link href={competitionPath(competition.previousEdition.slug, locale)}>
+          {competition.previousEdition.name}
+        </Link>
+      ),
+    });
+  }
+  if (rows.length === 0) return null;
+
+  return (
+    <section aria-labelledby="facts-heading" className="flex flex-col gap-3">
+      <SectionHeading id="facts-heading">{t("facts.heading")}</SectionHeading>
+      <dl className="divide-y divide-line border-t border-line">
+        {rows.map((row) => (
+          <div key={row.label} className="flex flex-col gap-1 py-3 md:flex-row md:gap-6 lg:py-4">
+            <dt className="font-semibold text-muted md:shrink-0 md:basis-1/3">{row.label}</dt>
+            <dd className="min-w-0 flex-1 hyphens-auto">{row.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}

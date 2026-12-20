@@ -157,6 +157,34 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
+  /competitions/{competitionKey}:
+    get:
+      operationId: getCompetition
+      tags: [competitions]
+      summary: The competition overview
+      description: |
+        What the competition page's overview shows (BR-CMP-004) and which tabs the page has
+        (BR-CMP-005). `competitionKey` is the competition ID or its slug. A competition that is not
+        public (BR-CMP-001), and an unknown key, get the same 404. The same for every caller
+        (BR-API-007).
+      parameters:
+        - $ref: '#/components/parameters/CompetitionKey'
+      x-permission: competition.view_public
+      x-public-api: public-read
+      x-cache: public-slow
+      security: [{}, { appKey: [] }, { accountToken: [] }]
+      responses:
+        '200':
+          description: The competition.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CompetitionOverview' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
   /competitions/{competitionKey}/video:
     get:
       operationId: getCompetitionVideo
@@ -552,6 +580,96 @@ components:
             Info page blocks shown next to the streams (BR-CMP-027; features/info-pages.md). Always
             empty until info pages are built.
           items: { type: object }
+
+    CompetitionTab:
+      type: string
+      description: A tab of the competition page (BR-CMP-005), in the order the page shows them.
+      enum: [overview, info, competitors, registration, match_list, results, video]
+    CompetitionOverview:
+      type: object
+      description: |
+        The competition overview (features/competitions.md §5 "Overview", BR-CMP-004). Times are UTC;
+        the client shows them in Finnish time. `referees` is null when no referee target is set.
+        `cancellationReason` is set only for a cancelled competition. `previousEdition` is set only
+        when the previous edition is public. `tabs` lists the tabs to show (BR-CMP-005).
+      required:
+        [id, slug, name, status, level, area, venueName, streetAddress, city, startsOn, endsOn, registrationState, registrationOpensAt, registrationClosesAt, changesAllowedUntil, registeredCount, maxEntries, referees, tatamiCount, weighIn, entryFee, paymentInstructions, cancellationReason, previousEdition, tabs]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        slug: { type: string }
+        name:
+          type: string
+          description: Not translated (domain-model.md §4).
+        status:
+          type: string
+          description: Public statuses only (BR-CMP-001).
+          enum: [published, cancelled, completed]
+        level: { $ref: '#/components/schemas/CompetitionLevel' }
+        area:
+          oneOf:
+            - $ref: '#/components/schemas/Area'
+            - type: 'null'
+        venueName: { type: [string, 'null'] }
+        streetAddress: { type: [string, 'null'] }
+        city: { type: [string, 'null'] }
+        startsOn: { $ref: '#/components/schemas/Date' }
+        endsOn: { $ref: '#/components/schemas/Date' }
+        registrationState: { $ref: '#/components/schemas/RegistrationState' }
+        registrationOpensAt:
+          oneOf:
+            - $ref: '#/components/schemas/Timestamp'
+            - type: 'null'
+        registrationClosesAt:
+          oneOf:
+            - $ref: '#/components/schemas/Timestamp'
+            - type: 'null'
+        changesAllowedUntil:
+          oneOf:
+            - $ref: '#/components/schemas/Timestamp'
+            - type: 'null'
+        registeredCount:
+          type: integer
+          minimum: 0
+          description: Registered entries, not counting the waiting list.
+        maxEntries: { type: [integer, 'null'], minimum: 1 }
+        referees:
+          oneOf:
+            - type: object
+              required: [accepted, target]
+              additionalProperties: false
+              properties:
+                accepted: { type: integer, minimum: 0, description: Accepted referee invitations. }
+                target: { type: integer, minimum: 0 }
+            - type: 'null'
+        tatamiCount: { type: [integer, 'null'], minimum: 1 }
+        weighIn:
+          oneOf:
+            - $ref: '#/components/schemas/LText'
+            - type: 'null'
+        entryFee:
+          oneOf:
+            - $ref: '#/components/schemas/LText'
+            - type: 'null'
+        paymentInstructions:
+          oneOf:
+            - $ref: '#/components/schemas/LText'
+            - type: 'null'
+        cancellationReason:
+          oneOf:
+            - $ref: '#/components/schemas/LText'
+            - type: 'null'
+        previousEdition:
+          oneOf:
+            - type: object
+              required: [slug, name]
+              additionalProperties: false
+              properties:
+                slug: { type: string }
+                name: { type: string }
+            - type: 'null'
+        tabs:
+          type: array
+          items: { $ref: '#/components/schemas/CompetitionTab' }
 
     # --- Clubs (features/clubs.md) -----------------------------------------
 

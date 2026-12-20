@@ -5,7 +5,8 @@
     "languageSwitchShort": "EN",
     "skipToContent": "Siirry sisältöön",
     "homeLink": "Suomen Judoliitto – Judokisa, etusivu",
-    "mainNav": "Päävalikko"
+    "mainNav": "Päävalikko",
+    "siteName": "Judokisa"
   },
   "home": {
     "title": "Judokisa – Suomen Judoliiton kilpailut",
@@ -142,7 +143,12 @@
     "sampleOpen": "Ilmoittautuminen auki 1.12.2026 asti",
     "sampleCancelledMeta": "la 19.12.2026 · Rovaniemi · Muu",
     "formFields": "Lomakekentät",
-    "sampleTextField": "Paikkakunta"
+    "sampleTextField": "Paikkakunta",
+    "statusChips": "Tilasirut",
+    "tabs": "Välilehdet",
+    "notices": "Ilmoitukset",
+    "registrationPanels": "Ilmoittautumisen tila",
+    "sampleReason": "Kilpailupaikka ei ole käytettävissä."
   },
   "video": {
     "title": "Video – {name}",
@@ -155,6 +161,55 @@
     "noticeYoutube": "Video ladataan YouTubesta vasta, kun käynnistät sen.",
     "noticeVimeo": "Video ladataan Vimeosta vasta, kun käynnistät sen.",
     "selector": "Valitse tatami"
+  },
+  "competition": {
+    "pageTitle": "{name} – Judokisa",
+    "breadcrumbLabel": "Murupolku",
+    "breadcrumbCompetitions": "Kilpailut",
+    "tabsLabel": "Kilpailun sivut",
+    "tabs": {
+      "overview": "Yleiskatsaus",
+      "video": "Video"
+    },
+    "cancelledTitle": "Kilpailu on peruttu",
+    "finnishOnly": "vain suomeksi",
+    "venueHeading": "Kilpailupaikka",
+    "venueMissing": "Kilpailupaikka ilmoitetaan myöhemmin.",
+    "directions": "Avaa reittiohjeet",
+    "areas": {
+      "southwest": "Lounais-Suomi",
+      "west": "Länsi-Suomi",
+      "north": "Pohjois-Suomi",
+      "east": "Itä-Suomi",
+      "southeast": "Kaakkois-Suomi",
+      "south": "Etelä-Suomi"
+    },
+    "registration": {
+      "label": "Ilmoittautuminen",
+      "openHeading": "Ilmoittautuminen on auki",
+      "openUntil": "Sulkeutuu {date} klo {time}",
+      "countdown": "{days} pv {hours} h jäljellä",
+      "registered": "{count} / {max} paikkaa täynnä",
+      "registeredCount": "{count} ilmoittautunutta",
+      "changesUntil": "Muutokset ja peruutukset {date} klo {time} asti.",
+      "fullHeading": "Kilpailu on täynnä",
+      "closes": "Ilmoittautuminen sulkeutuu {date} klo {time}",
+      "fullText": "Uudet ilmoittautumiset menevät jonotuslistalle ilmoittautumisjärjestyksessä.",
+      "notOpenHeading": "Ilmoittautuminen ei ole vielä auki",
+      "opens": "Avautuu {date} klo {time}",
+      "closedHeading": "Ilmoittautuminen on päättynyt",
+      "completedHeading": "Kilpailu on päättynyt"
+    },
+    "facts": {
+      "heading": "Tärkeimmät tiedot",
+      "weighIn": "Punnitus",
+      "entryFee": "Osallistumismaksu",
+      "paymentInstructions": "Maksuohjeet",
+      "tatami": "Tatamit",
+      "referees": "Tuomarit",
+      "refereesValue": "{accepted} / {target}",
+      "previousEdition": "Edellinen kilpailu"
+    }
   },
   "clubs": {
     "title": "Seurat – Judokisa",

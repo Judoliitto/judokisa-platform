@@ -28,7 +28,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               variant="nav"
               href={home}
-              {...(pathname === home ? { "aria-current": "page" } : {})}
+              {...(pathname === home
+                ? { "aria-current": "page" }
+                : pathname.startsWith(pathInLocale("/kilpailut/", locale))
+                  ? { "aria-current": "true" }
+                  : {})}
             >
               {t("nav.competitions")}
             </Link>
