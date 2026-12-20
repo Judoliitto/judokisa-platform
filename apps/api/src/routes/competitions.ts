@@ -1,4 +1,4 @@
-// Module `competitions` (features/competitions.md §4): the public calendar list.
+// Module `competitions` (features/competitions.md §4): the public calendar list and the video page.
 import {
   calendarSql,
   encodeCursor,
@@ -7,7 +7,21 @@ import {
   registrationState,
   type PublicStatus,
 } from "../competitions/calendar.ts";
+import { logId } from "@judokisa/log";
+import { videoEmbed, type VideoLayout } from "../competitions/video.ts";
+import { problem } from "../problem.ts";
 import { defineRoute } from "../route.ts";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Public competitions only (BR-CMP-001): published or completed, or cancelled after publishing. */
+const PUBLIC_COMPETITION =
+  "(status IN ('published', 'completed') OR (status = 'cancelled' AND published_at IS NOT NULL))";
+
+interface VideoStreamRow {
+  id: string;
+  tatami_number: number;
+  url: string;
+}
 
 interface CompetitionRow {
   id: string;
@@ -76,6 +90,55 @@ export const competitionRoutes = [
         registrationClosesAt: row.registration_closes_at?.toISOString() ?? null,
       }));
       return { body: { items, nextCursor } };
+    },
+  }),
+  defineRoute({
+    operationId: "getCompetitionVideo",
+    method: "get",
+    path: "/competitions/{competitionKey}/video",
+    permission: "competition.view_public",
+    cache: "public-slow",
+    handler: async ({ params, services, log }) => {
+      const key = params.competitionKey ?? "";
+      // The key is the competition's ID or its slug (features/competitions.md §4).
+      const { rows: competitions } = await services.db.query<{
+        id: string;
+        name: string;
+        video_layout: string;
+      }>(
+        `SELECT id, name, video_layout FROM competitions
+          WHERE ${UUID.test(key) ? "id = $1::uuid" : "slug = $1"} AND ${PUBLIC_COMPETITION}`,
+        [key],
+      );
+      const competition = competitions[0];
+      if (!competition) throw problem(404, "not_found");
+
+      const { rows } = await services.db.query<VideoStreamRow>(
+        `SELECT id, tatami_number, url FROM competition_video_streams
+          WHERE competition_id = $1 ORDER BY tatami_number`,
+        [competition.id],
+      );
+      const streams = rows.flatMap((row) => {
+        const embed = videoEmbed(row.url);
+        if (!embed) {
+          // Stored before the rules changed, or written past the API: leave it out, not fail.
+          log.warn("video_stream_url_invalid", { streamId: logId(row.id) });
+          return [];
+        }
+        return [{ tatamiNumber: row.tatami_number, ...embed }];
+      });
+      const layout: VideoLayout =
+        competition.video_layout === "single_with_selector" ? "single_with_selector" : "grid";
+      // Info page blocks next to the streams (BR-CMP-027) come with the info pages.
+      return {
+        body: {
+          competitionId: competition.id,
+          competitionName: competition.name,
+          layout,
+          streams,
+          blocks: [],
+        },
+      };
     },
   }),
 ];

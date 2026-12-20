@@ -144,6 +144,18 @@
     "formFields": "Form fields",
     "sampleTextField": "Town"
   },
+  "video": {
+    "title": "Video – {name}",
+    "description": "Tatami video streams: {name}.",
+    "heading": "Video",
+    "empty": "This competition has no streams yet.",
+    "tatami": "Tatami {number}",
+    "start": "Start the tatami {number} stream",
+    "player": "Tatami {number} stream",
+    "noticeYoutube": "The video loads from YouTube only when you start it.",
+    "noticeVimeo": "The video loads from Vimeo only when you start it.",
+    "selector": "Choose a tatami"
+  },
   "clubs": {
     "title": "Clubs – Judokisa",
     "heading": "Clubs",

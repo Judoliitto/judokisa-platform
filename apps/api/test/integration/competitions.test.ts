@@ -149,3 +149,50 @@ describe("listCompetitions on the seeded database", () => {
     });
   });
 });
+
+describe("getCompetitionVideo on the seeded database", () => {
+  before(async () => {
+    const runner = createTransactionRunner(db.pool());
+    await migrate(runner, clock, join(dbPackage, "migrations"));
+    await seed(runner, join(dbPackage, "seed"), await readSeedSources(repositoryRoot));
+  });
+
+  it("AC-PRV-008: Lahden Marraskuun Judo 2026 has tatami 1's stream as a youtube-nocookie.com player", async () => {
+    const response = await app().request("/api/v1/competitions/lahden-marraskuun-judo-2026/video");
+    assert.equal(response.status, 200, await response.clone().text());
+    assert.deepEqual(await response.json(), {
+      competitionId: "0193a5c0-0000-7000-8000-000000000201",
+      competitionName: "Lahden Marraskuun Judo 2026",
+      layout: "grid",
+      streams: [
+        {
+          tatamiNumber: 1,
+          provider: "youtube",
+          embedUrl: "https://www.youtube-nocookie.com/embed/P2Rsiwl2RYE",
+        },
+      ],
+      blocks: [],
+    });
+  });
+
+  it("finds the competition by its ID too", async () => {
+    const response = await app().request(
+      "/api/v1/competitions/0193a5c0-0000-7000-8000-000000000201/video",
+    );
+    assert.equal(response.status, 200);
+  });
+
+  it("a public competition without streams has an empty list", async () => {
+    const response = await app().request("/api/v1/competitions/tampereen-talvijudo-2026/video");
+    assert.equal(response.status, 200);
+    const body = (await response.json()) as { streams: unknown[] };
+    assert.deepEqual(body.streams, []);
+  });
+
+  it("a draft or unknown competition is a 404 (BR-CMP-001)", async () => {
+    for (const key of ["espoon-kevatjudo-2027", "no-such-competition"]) {
+      const response = await app().request(`/api/v1/competitions/${key}/video`);
+      assert.equal(response.status, 404, key);
+    }
+  });
+});

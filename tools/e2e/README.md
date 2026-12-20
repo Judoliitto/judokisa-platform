@@ -21,7 +21,8 @@ checks look for.
 
 | Check | What fails it |
 |---|---|
-| `AC-UI-004`, every public page | A request or WebSocket to any origin but the local web address, or a `preconnect` / `dns-prefetch` hint to one. Nothing is clicked, so what loads only on a click (video) isn't covered |
+| `AC-UI-004`, every public page | A request or WebSocket to any origin but the local web address, or a `preconnect` / `dns-prefetch` hint to one. Nothing is clicked; what loads only on a click (video) is checked by `AC-PRV-008` |
+| `AC-PRV-008`, the video page of Lahden Marraskuun Judo 2026 | A request to another origin before tatami 1's stream is started; after the start, no request for its youtube-nocookie.com player, or one to any other origin. Foreign requests are aborted, so nothing reaches YouTube |
 | `AC-UI-006`, every Finnish page, at 390 px and at 320 px with 200 % text | Text that is cut off, reaches outside the page or its button, link, tab or heading, or lies on other text; a page or tab row that scrolls sideways |
 | `AC-CMP-002`, the calendar search form (`calendar.test.mjs`), with and without JavaScript | Filtering by month 2027-04 doesn't show only Judon SM-kilpailut 2027, or searching "pohjoisen" doesn't find Pohjoisen Judokisat 2027 |
 

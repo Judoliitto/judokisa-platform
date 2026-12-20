@@ -157,6 +157,37 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
+  /competitions/{competitionKey}/video:
+    get:
+      operationId: getCompetitionVideo
+      tags: [competitions]
+      summary: Get a competition's video page
+      description: |
+        The video page of a public competition (BR-CMP-001): its layout, one stream per tatami that
+        has one, in tatami order, and the blocks shown next to the streams (BR-CMP-026, BR-CMP-027).
+        Each stream carries the player address Judokisa derived from the stored URL; YouTube
+        players use youtube-nocookie.com and Vimeo players `dnt=1`. Clients load a player only
+        after the viewer starts it (BR-PRV-013). A competition that is not public, or does not
+        exist, gets 404. The same for every caller (BR-API-007).
+      parameters:
+        - $ref: '#/components/parameters/CompetitionKey'
+      x-permission: competition.view_public
+      x-public-api: public-read
+      x-cache: public-slow
+      security: [{}, { appKey: [] }, { accountToken: [] }]
+      responses:
+        '200':
+          description: The video page.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CompetitionVideo' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
   /clubs:
     get:
       operationId: listClubs
@@ -227,6 +258,12 @@ components:
         obtained is decided in ADR-0006 (Q36).
 
   parameters:
+    CompetitionKey:
+      name: competitionKey
+      in: path
+      required: true
+      description: The competition's ID or its slug (features/competitions.md §4).
+      schema: { type: string, maxLength: 200 }
     Limit:
       name: limit
       in: query
@@ -478,6 +515,43 @@ components:
             items:
               type: array
               items: { $ref: '#/components/schemas/CompetitionSummary' }
+    VideoLayout:
+      type: string
+      description: '`grid` shows every stream; `single_with_selector` one large stream and a tatami selector (BR-CMP-027).'
+      enum: [grid, single_with_selector]
+    VideoStream:
+      type: object
+      description: One tatami's stream (BR-CMP-026).
+      required: [tatamiNumber, provider, embedUrl]
+      properties:
+        tatamiNumber: { type: integer, minimum: 1, maximum: 4 }
+        provider: { type: string, enum: [youtube, vimeo] }
+        embedUrl:
+          type: string
+          format: uri
+          description: |
+            The player address, on www.youtube-nocookie.com or player.vimeo.com. Load it only after the
+            viewer starts the video (BR-PRV-013).
+    CompetitionVideo:
+      type: object
+      description: A competition's video page (features/competitions.md §4 getCompetitionVideo).
+      required: [competitionId, competitionName, layout, streams, blocks]
+      properties:
+        competitionId: { $ref: '#/components/schemas/Uuid' }
+        competitionName:
+          type: string
+          description: Not translated (domain-model.md §4).
+        layout: { $ref: '#/components/schemas/VideoLayout' }
+        streams:
+          type: array
+          description: In tatami order. Empty when no stream is set.
+          items: { $ref: '#/components/schemas/VideoStream' }
+        blocks:
+          type: array
+          description: |
+            Info page blocks shown next to the streams (BR-CMP-027; features/info-pages.md). Always
+            empty until info pages are built.
+          items: { type: object }
 
     # --- Clubs (features/clubs.md) -----------------------------------------
 

@@ -10,5 +10,6 @@ export { PageShell, type PageShellProps } from "./PageShell.tsx";
 export { Select, type SelectOption, type SelectProps } from "./Select.tsx";
 export { StatusBadge, type StatusBadgeProps, type StatusTone } from "./StatusBadge.tsx";
 export { TextField, type TextFieldProps } from "./TextField.tsx";
+export { VideoPlayer, type VideoPlayerProps } from "./VideoPlayer.tsx";
 export { RouterProvider } from "react-aria-components";
 export * from "./icons.ts";

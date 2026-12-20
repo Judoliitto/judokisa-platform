@@ -9,6 +9,16 @@ export const publicRoutes = [
   { path: "/en", locale: "en", shows: ["Tampereen Talvijudo 2026"] },
   { path: "/?menneet=1", locale: "fi", shows: ["Menneet kilpailut", "Savon Judo 2026"] },
   { path: "/?kuukausi=2027-04", locale: "fi", shows: ["Judon SM-kilpailut 2027"] },
+  {
+    path: "/kilpailut/lahden-marraskuun-judo-2026/video",
+    locale: "fi",
+    shows: ["Lahden Marraskuun Judo 2026", "Tatami 1"],
+  },
+  {
+    path: "/en/kilpailut/lahden-marraskuun-judo-2026/video",
+    locale: "en",
+    shows: ["Lahden Marraskuun Judo 2026", "Tatami 1"],
+  },
   { path: "/seurat", locale: "fi", shows: ["Tampereen Judo", "Suomi"] },
   { path: "/seurat?q=Tampere", locale: "fi", shows: ["1 seura", "Tampereen Judo"] },
   { path: "/en/seurat", locale: "en", shows: ["Tampereen Judo", "Finland"] },
