@@ -69,4 +69,6 @@ Copyright © 2026 the Judokisa contributors. Contributors keep the copyright to 
 - **Code** and machine-read specification files: licensed under the EUPL, version 1.2 — see [LICENSE](LICENSE).
 - **Documents** (Markdown and design files): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) — see [LICENSE-docs](LICENSE-docs).
 
+- **Names and logos:** the Suomen Judoliitto name and logo are the federation's marks, used with its permission, and are **not** covered by either licence — see [TRADEMARKS.md](TRADEMARKS.md).
+
 By contributing, you agree your contribution is licensed under the project's licences.
