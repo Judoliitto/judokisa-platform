@@ -2,6 +2,30 @@
 // run `pnpm --filter @judokisa/api-client generate` after changing the contract.
 
 export interface paths {
+  "/clubs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List and search clubs
+     * @description Approved clubs, in Finnish alphabetical order of the display name, then ID. With
+     *     `includePending`, also pending ones, told apart by `status`. Merged clubs are never
+     *     listed (BR-CLB-001). No representatives or members. The same for every caller
+     *     (BR-API-007). A malformed parameter, or a cursor older than 24 hours, gets 400
+     *     `malformed_request`.
+     */
+    get: operations["listClubs"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/competitions": {
     parameters: {
       query?: never;
@@ -50,6 +74,22 @@ export interface components {
       outcome: "succeeded" | "failed";
       problem?: components["schemas"]["Problem"];
       warnings?: components["schemas"]["Warning"][];
+    };
+    ClubList: components["schemas"]["PageInfo"] & {
+      items: components["schemas"]["ClubSummary"][];
+    };
+    /** @description A club in the public list. Never carries representatives or members (BR-CLB-001). */
+    ClubSummary: {
+      /** @description ISO 3166-1 alpha-2 country code. */
+      country: string;
+      id: components["schemas"]["Uuid"];
+      /** @description The display name (not translated). */
+      name: string;
+      /**
+       * @description `pending` clubs are not confirmed by the federation (listed only with `includePending`).
+       * @enum {string}
+       */
+      status: "approved" | "pending";
     };
     /**
      * @description Competition level (requirements §5 Competition Levels).
@@ -351,6 +391,42 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  listClubs: {
+    parameters: {
+      query?: {
+        /** @description ISO 3166-1 alpha-2 country code. */
+        country?: string;
+        /** @description Opaque cursor from a previous page's `nextCursor`. Expires after 24 hours. */
+        cursor?: components["parameters"]["Cursor"];
+        /** @description Also list clubs the federation has not approved yet. */
+        includePending?: boolean;
+        /** @description Maximum items per page (conventions §8). */
+        limit?: components["parameters"]["Limit"];
+        /** @description Text to find in the display name, ignoring case and accents (not personal data, conventions §8). */
+        q?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The clubs. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ClubList"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
   listCompetitions: {
     parameters: {
       query?: {

@@ -55,7 +55,7 @@ Paths are under `/api/v1`. Every `GET` is `private` unless the row says otherwis
 
 | operationId | Method and path | Permission action | Public API (§4.19)? | Notes |
 |---|---|---|---|---|
-| `listClubs` | `GET /clubs` | `club.view` | Public read | Query: `q` (name search), `country`, `includePending`. Approved clubs by default. `x-cache: public-slow` |
+| `listClubs` | `GET /clubs` | `club.view` | Public read | Query: `q` (name search), `country`, `includePending`. Approved clubs by default, in Finnish alphabetical order; cursor pagination. `x-cache: public-slow` |
 | `getClub` | `GET /clubs/{clubId}` | `club.view` | Public read | Display name, country, status. A merged club returns the club it was merged into. `x-cache: public-slow` |
 | `createClub` | `POST /clubs` | `club.manage` | No | Administrator. Creates an approved club |
 | `updateClub` | `PATCH /clubs/{clubId}` | `club.manage` | No | Rename, change the SuomiSport name, approve a pending club |

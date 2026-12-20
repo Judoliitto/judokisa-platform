@@ -1,0 +1,1266 @@
+{
+  "source": "specs/appendix-clubs.md",
+  "table": "clubs",
+  "rows": [
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001001",
+      "display_name": "Ahjo Training Center",
+      "country": "FI",
+      "suomisport_name": "Ahjo Training Center, Kerava",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001002",
+      "display_name": "Akagi",
+      "country": "FI",
+      "suomisport_name": "Akagi, Järvenpää",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001003",
+      "display_name": "Ålands Judoklubb",
+      "country": "FI",
+      "suomisport_name": "Ålands Judoklubb, Maarianhamina",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001004",
+      "display_name": "BS Ippon, Loimaa",
+      "country": "FI",
+      "suomisport_name": "Budoseura Ippon, Loimaa",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001005",
+      "display_name": "Budokan, Vaasa",
+      "country": "FI",
+      "suomisport_name": "Budokan Judo",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001006",
+      "display_name": "Budoviikingit, Vuosaaren Viikingit",
+      "country": "FI",
+      "suomisport_name": null,
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001007",
+      "display_name": "Chikara, H:ki",
+      "country": "FI",
+      "suomisport_name": "Chikara, Helsinki",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001008",
+      "display_name": "Combat Society of Helsinki",
+      "country": "FI",
+      "suomisport_name": "Combat Society of Helsinki ry",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001009",
+      "display_name": "Enbukan, Pietarsaari",
+      "country": "FI",
+      "suomisport_name": "Enbukan Pietarsaari",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001010",
+      "display_name": "Espoon JK",
+      "country": "FI",
+      "suomisport_name": "Espoon Judokerho",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001011",
+      "display_name": "Espoon Urheilijat",
+      "country": "FI",
+      "suomisport_name": "Espoon Urheilijat",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001012",
+      "display_name": "Finndai, H:ki",
+      "country": "FI",
+      "suomisport_name": "FinnDai, Helsinki",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001013",
+      "display_name": "Fudoshin Rauma",
+      "country": "FI",
+      "suomisport_name": "Fudoshin Rauma",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001014",
+      "display_name": "Gladiator Turku Judo-Samboseura",
+      "country": "FI",
+      "suomisport_name": "Gladiator Turku Judo-Samboseura",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001015",
+      "display_name": "Hämeenlinnan JS",
+      "country": "FI",
+      "suomisport_name": "Hämeenlinnan Judoseura",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001016",
+      "display_name": "Haminan JS",
+      "country": "FI",
+      "suomisport_name": null,
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001017",
+      "display_name": "Hangon Hyrskyt / Tsukuri",
+      "country": "FI",
+      "suomisport_name": "Hangon Hyrskyt / Tsukuri",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001018",
+      "display_name": "Hauve-Kan, Haukipudas",
+      "country": "FI",
+      "suomisport_name": "Hauve-Kan (Haukiputaan-Veikot)",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001019",
+      "display_name": "Heinolan Judo",
+      "country": "FI",
+      "suomisport_name": null,
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001020",
+      "display_name": "Helsingin Judosport",
+      "country": "FI",
+      "suomisport_name": "Helsingin Judosport ry",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001021",
+      "display_name": "Hervannan Hebereke",
+      "country": "FI",
+      "suomisport_name": "Hervannan Hebereke",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001022",
+      "display_name": "Himangan Judoseura",
+      "country": "FI",
+      "suomisport_name": null,
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001023",
+      "display_name": "Holjutai, Hollola",
+      "country": "FI",
+      "suomisport_name": "Holjutai, Hollola",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001024",
+      "display_name": "Hontai Judo, H:ki",
+      "country": "FI",
+      "suomisport_name": "Hontai Judo, Helsinki",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001025",
+      "display_name": "Hyvinkään Judoseura",
+      "country": "FI",
+      "suomisport_name": "Hyvinkään Judoseura",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001026",
+      "display_name": "Iisalmen JS",
+      "country": "FI",
+      "suomisport_name": "Iisalmen Judoseura",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001027",
+      "display_name": "Imatran Sukoshi",
+      "country": "FI",
+      "suomisport_name": "Imatran Sukoshi",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001028",
+      "display_name": "Jämsän Yoshi",
+      "country": "FI",
+      "suomisport_name": "Jämsän Yoshi",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001029",
+      "display_name": "Joen Yawara, Joensuu",
+      "country": "FI",
+      "suomisport_name": "Joen Yawara, Joensuu",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001030",
+      "display_name": "Joutsan Tarmo",
+      "country": "FI",
+      "suomisport_name": "Joutsan Tarmo",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001031",
+      "display_name": "JS Hashigatsu, Hämeenlinna",
+      "country": "FI",
+      "suomisport_name": "Judo-Kan, Espoo",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001032",
+      "display_name": "JS Koshado, Kaavi",
+      "country": "FI",
+      "suomisport_name": "Judoseura Koshado, Kaavi",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001033",
+      "display_name": "JS Sakura, Kuopio",
+      "country": "FI",
+      "suomisport_name": "Judoseura Sakura, Kuopio",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001034",
+      "display_name": "Judo-Kan, Espoo",
+      "country": "FI",
+      "suomisport_name": "Judo-Kan, Espoo",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001035",
+      "display_name": "Judokarhut, Pori",
+      "country": "FI",
+      "suomisport_name": "Judokarhut ry",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001036",
+      "display_name": "Judoseura Pikadon ry",
+      "country": "FI",
+      "suomisport_name": "Judoseura Pikadon, Pieksämäki",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001037",
+      "display_name": "Judoseura Targim, Helsinki",
+      "country": "FI",
+      "suomisport_name": "Judoseura Targim, Helsinki",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001038",
+      "display_name": "Jushinkan, Ähtäri",
+      "country": "FI",
+      "suomisport_name": "Jushinkan, Ähtäri",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001039",
+      "display_name": "Jyväskylä Jigotai",
+      "country": "FI",
+      "suomisport_name": "Jigotai judojaos Jyväskylä",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001040",
+      "display_name": "Kaarinan judoseura",
+      "country": "FI",
+      "suomisport_name": "Kaarinan Judoseura Ry",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001041",
+      "display_name": "Kaarinan Urheilijat",
+      "country": "FI",
+      "suomisport_name": "Kaarinan Urheilijat",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001042",
+      "display_name": "Kabudo, Karstula",
+      "country": "FI",
+      "suomisport_name": "Karstulan Judo",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001043",
+      "display_name": "Kaigan, Rauma",
+      "country": "FI",
+      "suomisport_name": "Kaigan, Rauma",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001044",
+      "display_name": "Kajaanin JK",
+      "country": "FI",
+      "suomisport_name": "Kajaanin Judokerho",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001045",
+      "display_name": "Kangasniemen Katana",
+      "country": "FI",
+      "suomisport_name": null,
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001046",
+      "display_name": "Kankaanpään Judokat",
+      "country": "FI",
+      "suomisport_name": "Kankaanpään Judokat",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001047",
+      "display_name": "Karijoen Tappara",
+      "country": "FI",
+      "suomisport_name": "Karijoen Tappara",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001048",
+      "display_name": "Karjaan Fuguda",
+      "country": "FI",
+      "suomisport_name": "Fuguda, Karjaa",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001049",
+      "display_name": "Kauhajoen Karhu",
+      "country": "FI",
+      "suomisport_name": "Kauhajoen Karhu",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001050",
+      "display_name": "Kaustisen Pohjan-Veikot",
+      "country": "FI",
+      "suomisport_name": "Kaustisen Pohjan-Veikot",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001051",
+      "display_name": "Kejubo, Keuruu",
+      "country": "FI",
+      "suomisport_name": "Kejubo, Keuruu",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001052",
+      "display_name": "Kerimäen Judonoko",
+      "country": "FI",
+      "suomisport_name": "Kerimäen Judonoko",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001053",
+      "display_name": "Kirkkonummen JS",
+      "country": "FI",
+      "suomisport_name": "Kirkkonummen Judoseura",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001054",
+      "display_name": "Kita-Kan, Kemi",
+      "country": "FI",
+      "suomisport_name": "Kita-Kan, Kemi",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001055",
+      "display_name": "Kiteen Kippon",
+      "country": "FI",
+      "suomisport_name": "Kippon ry",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001056",
+      "display_name": "Kokkai-Kan, Tornio",
+      "country": "FI",
+      "suomisport_name": "Kokkai-Kan, Tornio",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001057",
+      "display_name": "Kokkolan Budo",
+      "country": "FI",
+      "suomisport_name": "Kokkolan Budo / Judojaosto",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001058",
+      "display_name": "Konjo",
+      "country": "FI",
+      "suomisport_name": "Konjo ry",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001059",
+      "display_name": "Kotkan JS",
+      "country": "FI",
+      "suomisport_name": "Kotkan Judoseura ry",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001060",
+      "display_name": "Kouvolan JS",
+      "country": "FI",
+      "suomisport_name": "Kouvolan Judoseura",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001061",
+      "display_name": "Koyama, Rovaniemi",
+      "country": "FI",
+      "suomisport_name": "Koyama, Rovaniemi",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001062",
+      "display_name": "Kristiinan Seudun Judo",
+      "country": "FI",
+      "suomisport_name": "Kristiinan Seudun Judo",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001063",
+      "display_name": "Kuopion JS Tomodachi",
+      "country": "FI",
+      "suomisport_name": "Kuopion Judokerho Tomodachi",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001064",
+      "display_name": "Kurikan Seibukan",
+      "country": "FI",
+      "suomisport_name": "Kurikan Seibukan",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001065",
+      "display_name": "Kuttulan Judo",
+      "country": "FI",
+      "suomisport_name": null,
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001066",
+      "display_name": "Kuusankosken Judoseura",
+      "country": "FI",
+      "suomisport_name": null,
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001067",
+      "display_name": "Lahden JS",
+      "country": "FI",
+      "suomisport_name": "Lahden Judoseura",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001068",
+      "display_name": "Lapinlahden JS Shiranami",
+      "country": "FI",
+      "suomisport_name": "Lapinlahden Judoseura Shiranami",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001069",
+      "display_name": "Lappajärven Veikot",
+      "country": "FI",
+      "suomisport_name": "Lappajärven Veikot",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001070",
+      "display_name": "Lappeenrannan Kamiza",
+      "country": "FI",
+      "suomisport_name": "Budoseura Kamiza ry judojaos",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001071",
+      "display_name": "Laukaan Darma-Kai",
+      "country": "FI",
+      "suomisport_name": "Laukaan Darma-Kai",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001072",
+      "display_name": "Lempäälän Syokonkan Judo",
+      "country": "FI",
+      "suomisport_name": "Lempäälän Syokonkan Judo ry",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001073",
+      "display_name": "Lieksan Jigoku",
+      "country": "FI",
+      "suomisport_name": "Lieksan Jigoku",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001074",
+      "display_name": "Lohjan Urheilijat",
+      "country": "FI",
+      "suomisport_name": "Lohjan Urheilijat",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001075",
+      "display_name": "Loimaan Kamppailu-Urheilijat",
+      "country": "FI",
+      "suomisport_name": "Loimaan Kamppailu-Urheilijat (Ju",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001076",
+      "display_name": "Loviisan S JS Arashi",
+      "country": "FI",
+      "suomisport_name": "Loviisan Seudun Judoseura Arashi",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001077",
+      "display_name": "Magas",
+      "country": "FI",
+      "suomisport_name": "Magas",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001078",
+      "display_name": "Mäntsälän Jukata",
+      "country": "FI",
+      "suomisport_name": "Mäntsälän Jukata",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001079",
+      "display_name": "Mäntyharjun Judo",
+      "country": "FI",
+      "suomisport_name": "Mäntyharjun Judo",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001080",
+      "display_name": "Maskun Tempo",
+      "country": "FI",
+      "suomisport_name": "Maskun Tempo",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001081",
+      "display_name": "Meido-Kan, H:ki",
+      "country": "FI",
+      "suomisport_name": "Meido-Kan, Helsinki",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001082",
+      "display_name": "Mikkelin Judo",
+      "country": "FI",
+      "suomisport_name": "Mikkelin Judo",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001083",
+      "display_name": "Ninjudo",
+      "country": "FI",
+      "suomisport_name": "Ninjudo, Orimattila",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001084",
+      "display_name": "Nokian Judo",
+      "country": "FI",
+      "suomisport_name": "Nokian Judo",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001085",
+      "display_name": "Numa-No-Kai, Suolahti",
+      "country": "FI",
+      "suomisport_name": null,
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001086",
+      "display_name": "Nummelan Judo",
+      "country": "FI",
+      "suomisport_name": "Nummelan Judo",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001087",
+      "display_name": "Nurmeksen Tsunami",
+      "country": "FI",
+      "suomisport_name": null,
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001088",
+      "display_name": "Orimattilan JS",
+      "country": "FI",
+      "suomisport_name": "Orimattilan Judoseura",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001089",
+      "display_name": "Oulun JK",
+      "country": "FI",
+      "suomisport_name": "Oulun Judokerho",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001090",
+      "display_name": "Oulun Kamppailuklubi",
+      "country": "FI",
+      "suomisport_name": "Oulun Kamppailuklubi Ry",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001091",
+      "display_name": "Oyus Judojaos",
+      "country": "FI",
+      "suomisport_name": "OYUS Judo, Oulu",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001092",
+      "display_name": "Pellon JS",
+      "country": "FI",
+      "suomisport_name": "Pellon Judoseura",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001093",
+      "display_name": "Petäjäveden Kamppailijat",
+      "country": "FI",
+      "suomisport_name": "Petäjäveden Kamppailijat Ry",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001094",
+      "display_name": "Ping-Viinit, Nurmijärvi",
+      "country": "FI",
+      "suomisport_name": "Pingviinit, Nurmijärvi",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001095",
+      "display_name": "Pirkalan Judokerho Ry",
+      "country": "FI",
+      "suomisport_name": "Shinrai, Pirkkala",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001096",
+      "display_name": "Popinniemen Isku",
+      "country": "FI",
+      "suomisport_name": "Popinniemen Isku / Judojaos",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001097",
+      "display_name": "Porin JS Fudoshin",
+      "country": "FI",
+      "suomisport_name": "Porin Judoseura Fudoshin ry",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001098",
+      "display_name": "Pyhäsalmen Syke Judojaos",
+      "country": "FI",
+      "suomisport_name": null,
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001099",
+      "display_name": "Raahen Judo",
+      "country": "FI",
+      "suomisport_name": "Raahen Judo",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001100",
+      "display_name": "Raision Ryhti",
+      "country": "FI",
+      "suomisport_name": "Raision Ryhti / Judojaos",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001101",
+      "display_name": "Rauman JS Samurai",
+      "country": "FI",
+      "suomisport_name": "Rauman Judoseura Samurai",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001102",
+      "display_name": "Riihimäen JS",
+      "country": "FI",
+      "suomisport_name": "Riihimäen Judoseura",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001103",
+      "display_name": "Saimaan Judo",
+      "country": "FI",
+      "suomisport_name": "Saimaan Judo ry",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001104",
+      "display_name": "Salon Budoseura",
+      "country": "FI",
+      "suomisport_name": "Salon Budoseura",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001105",
+      "display_name": "Sangmukwan Finland ry",
+      "country": "FI",
+      "suomisport_name": "Sangmukwan Finland ry",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001106",
+      "display_name": "Sarko, Turku",
+      "country": "FI",
+      "suomisport_name": null,
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001107",
+      "display_name": "Savonlinnan Shikata",
+      "country": "FI",
+      "suomisport_name": "Savonlinnan Shikata",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001108",
+      "display_name": "Savukosken Kuohu/Judo",
+      "country": "FI",
+      "suomisport_name": null,
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001109",
+      "display_name": "Seinäjoen JS",
+      "country": "FI",
+      "suomisport_name": "Seinäjoen Judoseura",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001110",
+      "display_name": "Shinrai, Pirkkala",
+      "country": "FI",
+      "suomisport_name": "Shinrai, Pirkkala",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001111",
+      "display_name": "Shirokawa, Porvoo",
+      "country": "FI",
+      "suomisport_name": "Shirokawa ry",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001112",
+      "display_name": "Shisei, Turku",
+      "country": "FI",
+      "suomisport_name": "Shisei, Turku",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001113",
+      "display_name": "Shogun, Espoo",
+      "country": "FI",
+      "suomisport_name": null,
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001114",
+      "display_name": "Siuntion Keido-Kan",
+      "country": "FI",
+      "suomisport_name": "Siuntion Keido-Kan",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001115",
+      "display_name": "Sobudo",
+      "country": "FI",
+      "suomisport_name": "Sobudo, Somero",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001116",
+      "display_name": "Sodankylän Byakuya",
+      "country": "FI",
+      "suomisport_name": "Sodankylän Byakuya",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001117",
+      "display_name": "Soinin Sisu/Shinmeikan",
+      "country": "FI",
+      "suomisport_name": null,
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001118",
+      "display_name": "Sotkamon Tsuyoi",
+      "country": "FI",
+      "suomisport_name": null,
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001119",
+      "display_name": "Sport club Achilles",
+      "country": "FI",
+      "suomisport_name": null,
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001120",
+      "display_name": "Suomen Kamppailu-urheilijat",
+      "country": "FI",
+      "suomisport_name": null,
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001121",
+      "display_name": "Tammelan Jundokan",
+      "country": "FI",
+      "suomisport_name": "Tammelan Jundokan",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001122",
+      "display_name": "Tampereen Judo",
+      "country": "FI",
+      "suomisport_name": "Tampereen Judo ry",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001123",
+      "display_name": "Tapanilan Erä Judo",
+      "country": "FI",
+      "suomisport_name": "Tapanilan Erä / Judojaosto",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001124",
+      "display_name": "TARGIM",
+      "country": "FI",
+      "suomisport_name": "Judoseura Targim, Helsinki",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001125",
+      "display_name": "Tikkurilan Judokat",
+      "country": "FI",
+      "suomisport_name": "Tikkurilan Judokat",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001126",
+      "display_name": "Tns-Judo, Toijala",
+      "country": "FI",
+      "suomisport_name": "Toijalan Nuorisoseura / Judojaos",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001127",
+      "display_name": "Tohmajärven urheilijat",
+      "country": "FI",
+      "suomisport_name": "Tohmajärven Urheilijat ry judoja",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001128",
+      "display_name": "Toodokan, Joroinen",
+      "country": "FI",
+      "suomisport_name": "Toodokan, Joroinen",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001129",
+      "display_name": "Toroo-Kai Ry, Ilomantsi",
+      "country": "FI",
+      "suomisport_name": "Ilomantsin Toroo-Kai",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001130",
+      "display_name": "Tsukuri, Hanko",
+      "country": "FI",
+      "suomisport_name": "Hangon Hyrskyt / Tsukuri",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001131",
+      "display_name": "Turun Judoseura",
+      "country": "FI",
+      "suomisport_name": "Turun Judoseura",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001132",
+      "display_name": "Tyrvään Juro",
+      "country": "FI",
+      "suomisport_name": "Tyrvään Juro",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001133",
+      "display_name": "Valkeakosken JS Samurai",
+      "country": "FI",
+      "suomisport_name": "Valkeakosken Judoseura Samurai",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001134",
+      "display_name": "Vantaan Jukara",
+      "country": "FI",
+      "suomisport_name": "Vantaan Jukara Judo",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001135",
+      "display_name": "Vihannin Judo",
+      "country": "FI",
+      "suomisport_name": "Vihannin Judo",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001136",
+      "display_name": "Voimailuseura Bodonos",
+      "country": "FI",
+      "suomisport_name": "Voimailuseura Bodonos, Kerava",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001137",
+      "display_name": "Waseda Club, Uusikaupunki",
+      "country": "FI",
+      "suomisport_name": "Waseda-Club, Uusikaupunki",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001138",
+      "display_name": "Yama-Arashi, Varkaus",
+      "country": "FI",
+      "suomisport_name": "Yama-Arashi, Varkaus",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001139",
+      "display_name": "Yanagi, Heinävesi",
+      "country": "FI",
+      "suomisport_name": "Yanagi ry. Heinävesi",
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000001140",
+      "display_name": "Zenjudo, Naantali",
+      "country": "FI",
+      "suomisport_name": null,
+      "status": "approved",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  ]
+}
