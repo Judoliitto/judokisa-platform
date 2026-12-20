@@ -79,10 +79,6 @@ for (const javaScript of [true, false]) {
             true,
           );
           assert.equal(await page.getByRole("status").getAttribute("data-original"), "true");
-          // Submitting unchanged filters must not leave a pending focus restoration.
-          await page.getByRole("button", { name: "Hae" }).click();
-          await page.waitForLoadState("networkidle");
-          await page.getByRole("link", { name: "Tyhjennä suodattimet" }).focus();
           await page.goBack();
           await page.waitForURL(origin + "/");
           await page.getByText("Tampereen Talvijudo 2026").waitFor();
@@ -93,6 +89,10 @@ for (const javaScript of [true, false]) {
             await page.getByLabel("Hae kilpailua tai paikkakuntaa").inputValue(),
             "pohjoisen",
           );
+          // Submitting unchanged filters must not leave a pending focus restoration.
+          await page.getByRole("button", { name: "Hae" }).click();
+          await page.waitForLoadState("networkidle");
+          await page.getByRole("link", { name: "Tyhjennä suodattimet" }).focus();
         }
         await page.getByRole("link", { name: "Tyhjennä suodattimet" }).click();
         await page.getByText("Tampereen Talvijudo 2026").waitFor();
