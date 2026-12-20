@@ -1,11 +1,10 @@
 {
   "common": {
-    "siteName": "Judokisa",
     "languageSwitch": "Suomeksi",
     "languageNav": "Language",
     "languageSwitchShort": "FI",
     "skipToContent": "Skip to content",
-    "homeLink": "Judokisa, front page",
+    "homeLink": "Suomen Judoliitto – Judokisa, front page",
     "mainNav": "Main menu"
   },
   "home": {
