@@ -15,7 +15,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 - **A slice is defined by acceptance criteria IDs.** Its business rules are the ones those criteria verify. Nothing outside the list is built in that slice, even if the same spec describes it.
 - **An AC belongs to the first slice where its whole scenario can pass.** A slice may build part of a rule that a later AC completes, but an AC counts as done only when every line of it passes.
 - **Agreed for build:** Markus agrees a slice before work on it starts. That agreement stands in for the spec being Approved, but only for the listed ACs and the rules they verify (AGENTS.md "Read first"). Each slice's agreement is shown in section 3.
-- **Local phase first.** Slices 0a and 1 are built and run **locally only**, with no AWS accounts (developer-experience.md). Sign-in is mocked with persona shortcuts, and roles come from the seed data. Slice 0b sets up the cloud once slice 1 is done and the AWS accounts are ready, before slice 2 unless something blocks it (Markus, 20.12.2026). From then on every slice is also deployed; until then, slices stay local.
+- **Local phase first.** Slices 0a, 1 and 2 run locally. Slice 2 builds mock sign-in with persona shortcuts and roles from the seed data. Slice 0b follows slice 2 once the AWS account is available. From slice 0b onward, each slice also runs on AWS.
 - **A slice is done when:**
   - every listed AC has a passing test named after it, in CI. In the local phase CI runs the local stack in containers on the CI runner; after slice 0b it also runs against a preview stack;
   - the slice has been shown: on the local stack in the local phase, on staging afterwards;
@@ -30,8 +30,8 @@ This file says **what** is built and in which order: slices, the acceptance crit
 |---|---|---|---|
 | 0a | Local walking skeleton | The local stack and CI run one real page from the database through the API and the authorization layer; the design system foundation exists | Agreed 19.12.2026 |
 | 1 | F1 Public calendar | Anyone can browse competitions and see a competition's overview | Agreed 19.12.2026 |
-| 0b | Cloud foundation, after slice 1, when the AWS accounts are ready | Pulumi stacks, CI deploys, preview and staging; the AWS verifications; real email-code sign-in with Cognito replaces the shortcuts in deployed environments | Not yet; starts once slice 1 is done, before slice 2 unless something blocks it (Markus, 20.12.2026) |
-| 2 | F3 Mock sign-in | A developer signs in as any persona from the seed, as in the prototype; an adult signs up; sessions and sign-out work; authorization is real | Not yet |
+| 2 | F3 Mock sign-in | A developer signs in as any persona from the seed, as in the prototype; an adult signs up; sessions and sign-out work; authorization is real | Agreed 20.12.2026 (local) |
+| 0b | Cloud foundation, after slice 2, when the AWS accounts are ready | Pulumi stacks, CI deploys, preview and staging; the AWS verifications; real email-code sign-in with Cognito replaces the shortcuts in deployed environments | Deferred pending the AWS account |
 | 3 | F8 Competition setup | A manager creates, sets up, publishes and completes a competition | Not yet |
 | 4 | F4 Registration | An adult registers themselves, and a guardian registers their children, with capacity, withdrawal and My registrations | Not yet |
 | 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets her own login, and guardian rights end at 18 | Not yet |
@@ -101,7 +101,7 @@ Later, in an order decided when slice 5 ends:
 - Sessions, refresh and signing out on one device or everywhere work.
 - Every request is authorized from the seed's roles, staff places, memberships and delegations.
 
-**Agreed for build:** not yet.
+**Agreed for build:** 20.12.2026, on the local stack.
 
 **Acceptance criteria:**
 - `AC-ID-003`, `AC-ID-011`, `AC-ID-014`, `AC-ID-015`, `AC-ID-016`
@@ -161,7 +161,7 @@ Later, in an order decided when slice 5 ends:
 
 ### Slice 0b — Cloud foundation
 
-Starts once slice 1 is done and the AWS accounts are ready, and comes before slice 2 unless something blocks it (Markus, 20.12.2026).
+Deferred until after slice 2 and availability of the AWS account (Markus, 20.12.2026). Slice 0b adds Cognito email-code sign-in to the account flow built in slice 2 (AC-ID-001) and verifies that the preview API rejects a token from the slice 2 local issuer (AC-DEV-003).
 
 **Outcome:** pull requests get a preview stack, merges deploy to staging, and sign-in in deployed environments uses email codes through Cognito. The slices built so far run on AWS.
 
