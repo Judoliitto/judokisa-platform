@@ -1,10 +1,17 @@
 import { Button, Link, Search, TextField } from "@judokisa/ui";
+import { createLogger } from "@judokisa/log";
 import { Form, useLocation, useNavigate } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
-import type { components } from "@judokisa/api-client";
 import { pathInLocale } from "../i18n/locale";
 import { serverApi } from "../lib/api.server";
-import { MAX_SEARCH, SEARCH_PARAM, countryName, readSearch } from "../lib/clubs";
+import {
+  CLUB_PAGE_SIZE,
+  MAX_SEARCH,
+  SEARCH_PARAM,
+  countryName,
+  listAllClubs,
+  readSearch,
+} from "../lib/clubs";
 import type { Route } from "./+types/clubs";
 
 // The public club list (features/clubs.md §4 listClubs, BR-CLB-001): the approved clubs with
@@ -13,17 +20,19 @@ import type { Route } from "./+types/clubs";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const q = readSearch(new URL(request.url).searchParams);
-  const clubs: components["schemas"]["ClubSummary"][] = [];
-  let cursor: string | undefined;
-  for (let page = 0; page < 20; page += 1) {
+  const clubs = await listAllClubs(async (cursor) => {
     const { data, response } = await serverApi.GET("/clubs", {
-      params: { query: { limit: 200, ...(q ? { q } : {}), ...(cursor ? { cursor } : {}) } },
+      params: {
+        query: {
+          limit: CLUB_PAGE_SIZE,
+          ...(q ? { q } : {}),
+          ...(cursor ? { cursor } : {}),
+        },
+      },
     });
     if (!data) throw new Error(`listClubs answered ${String(response.status)}`);
-    clubs.push(...data.items);
-    if (data.nextCursor === null) break;
-    cursor = data.nextCursor;
-  }
+    return data;
+  }, createLogger());
   return { clubs, q };
 }
 
