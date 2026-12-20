@@ -15,7 +15,11 @@ import { MESSAGES, TIME_ZONE, localeFromPath, pathInLocale } from "./i18n/locale
 import type { Route } from "./+types/root";
 import styles from "./app.css?url";
 
-export const links: Route.LinksFunction = () => [{ rel: "stylesheet", href: styles }];
+export const links: Route.LinksFunction = () => [
+  { rel: "stylesheet", href: styles },
+  // A neutral icon until the federation logo is settled (Q92); also stops the /favicon.ico 404.
+  { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+];
 
 export function Layout({ children }: { children: ReactNode }) {
   // The language comes from the address, so the error page is translated too.

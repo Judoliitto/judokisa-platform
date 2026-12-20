@@ -48,6 +48,26 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
     kind: "non-text",
     use: "IconButton on navy hover",
   },
+  // Link variant card: the competition name
+  { foreground: "ink", background: "bg", kind: "large-text", use: "CompetitionCard name" },
+  {
+    foreground: "muted",
+    background: "bg",
+    kind: "large-text",
+    use: "CompetitionCard cancelled name",
+  },
+  // StatusBadge (text; the dot is decorative, BR-UI-009)
+  { foreground: "success-fg", background: "bg", kind: "text", use: "StatusBadge success" },
+  { foreground: "warning-fg", background: "bg", kind: "text", use: "StatusBadge warning" },
+  { foreground: "error-fg", background: "bg", kind: "text", use: "StatusBadge error" },
+  { foreground: "neutral-fg", background: "bg", kind: "text", use: "StatusBadge neutral" },
+  // DateBlock
+  { foreground: "on-navy", background: "navy-600", kind: "large-text", use: "DateBlock day" },
+  { foreground: "sky-200", background: "navy-600", kind: "text", use: "DateBlock month" },
+  { foreground: "on-navy", background: "muted", kind: "large-text", use: "DateBlock muted day" },
+  { foreground: "on-navy-muted", background: "muted", kind: "text", use: "DateBlock muted month" },
+  // CompetitionCard chevron
+  { foreground: "navy-600", background: "bg", kind: "non-text", use: "CompetitionCard chevron" },
   // Page shell
   { foreground: "on-navy", background: "navy-600", kind: "text", use: "header links" },
   { foreground: "sky-500", background: "navy-600", kind: "non-text", use: "current nav underline" },

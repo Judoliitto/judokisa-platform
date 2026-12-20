@@ -1,17 +1,24 @@
-import type { ReactNode } from "react";
-import { Link as AriaLink, type LinkProps as AriaLinkProps } from "react-aria-components";
+import { useRef, type ReactNode } from "react";
+import { mergeProps, useFocusRing, useHover, useLink, type AriaLinkOptions } from "react-aria";
 import { cx } from "./classes.ts";
 
-export type LinkVariant = "inline" | "standalone" | "header" | "nav" | "footer";
+export type LinkVariant = "inline" | "standalone" | "header" | "nav" | "footer" | "card" | "button";
 
-export interface LinkProps extends Omit<AriaLinkProps, "className" | "style" | "children"> {
+export interface LinkProps extends Omit<AriaLinkOptions, "elementType" | "isDisabled" | "href"> {
   href: string;
   /**
    * inline: underlined, inside text. standalone: a link of its own, underlined on hover.
    * header and nav: on the navy header; nav marks the current page (aria-current="page").
-   * footer: on the navy footer.
+   * footer: on the navy footer. card: the title of a card, whose whole area it makes clickable
+   * (the card is `relative`). button: looks like a secondary Button, for a link that is a
+   * page's main way on (e.g. "Show past competitions").
    */
   variant?: LinkVariant;
+  /** The language of the link text, e.g. on the language switch. */
+  lang?: string;
+  /** The language of the page the link goes to (`hreflang`). */
+  hrefLang?: string;
+  id?: string;
   children: ReactNode;
 }
 
@@ -23,16 +30,46 @@ const VARIANTS: Record<LinkVariant, string> = {
     "inline-flex min-h-11 min-w-11 items-center justify-center px-2 font-display text-tab font-bold text-on-navy uppercase data-hovered:underline",
   nav: "inline-flex h-full items-center border-b-4 border-transparent px-4 font-display text-tab font-bold tracking-wide text-on-navy uppercase data-current:border-sky-500 data-hovered:border-sky-300",
   footer: "text-on-navy underline underline-offset-2 data-hovered:text-sky-200",
+  button:
+    "inline-flex min-h-11 items-center justify-center rounded-sm border-outline border-navy-600 bg-bg px-5 py-2 font-body text-body font-semibold text-navy-600 no-underline data-hovered:bg-surface data-pressed:bg-surface",
+  card: "text-inherit no-underline after:absolute after:inset-0 data-hovered:underline",
 };
 
 /**
  * A link: goes to another page or place. In the app it navigates on the client
- * through RouterProvider (see apps/web root.tsx).
+ * through RouterProvider (see apps/web root.tsx). Built on React Aria's hooks rather than
+ * its Link component, which drops `hreflang`.
  */
-export function Link({ variant = "inline", children, ...props }: LinkProps) {
+export function Link({
+  variant = "inline",
+  children,
+  lang,
+  hrefLang,
+  id,
+  "aria-current": ariaCurrent,
+  ...props
+}: LinkProps) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  const { linkProps, isPressed } = useLink({ ...props, elementType: "a" }, ref);
+  const { hoverProps, isHovered } = useHover({});
+  const { focusProps, isFocusVisible } = useFocusRing();
+
   return (
-    <AriaLink {...props} className={cx("cursor-pointer", VARIANTS[variant])}>
+    <a
+      {...mergeProps(linkProps, hoverProps, focusProps)}
+      ref={ref}
+      href={props.href}
+      id={id}
+      lang={lang}
+      hrefLang={hrefLang}
+      aria-current={ariaCurrent}
+      className={cx("cursor-pointer", VARIANTS[variant])}
+      data-hovered={isHovered || undefined}
+      data-pressed={isPressed || undefined}
+      data-focus-visible={isFocusVisible || undefined}
+      data-current={ariaCurrent ? true : undefined}
+    >
       {children}
-    </AriaLink>
+    </a>
   );
 }

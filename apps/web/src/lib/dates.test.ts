@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { formatDateRange } from "./dates.ts";
+import { dateBlockParts, formatDateRange, formatFinnishDay } from "./dates.ts";
 
 describe("formatDateRange", () => {
   it("shows one day with its weekday", () => {
@@ -29,5 +29,33 @@ describe("formatDateRange", () => {
 
   it("refuses something that is not a date", () => {
     assert.throws(() => formatDateRange("22.11.2026", "22.11.2026", "fi"), RangeError);
+  });
+});
+
+describe("dateBlockParts", () => {
+  it("gives one day, or the first and last day", () => {
+    assert.deepEqual(dateBlockParts("2026-12-12", "2026-12-12"), {
+      day: "12",
+      startMonth: 12,
+      endMonth: 12,
+    });
+    assert.deepEqual(dateBlockParts("2027-04-17", "2027-04-18"), {
+      day: "17–18",
+      startMonth: 4,
+      endMonth: 4,
+    });
+    assert.deepEqual(dateBlockParts("2027-04-30", "2027-05-01"), {
+      day: "30–1",
+      startMonth: 4,
+      endMonth: 5,
+    });
+  });
+});
+
+describe("formatFinnishDay", () => {
+  it("gives the day in Finnish time, without leading zeros", () => {
+    assert.equal(formatFinnishDay("2026-12-01T21:59:00Z"), "1.12.2026");
+    assert.equal(formatFinnishDay("2027-01-31T22:00:00Z"), "1.2.2027");
+    assert.equal(formatFinnishDay("2027-07-31T21:00:00Z"), "1.8.2027");
   });
 });

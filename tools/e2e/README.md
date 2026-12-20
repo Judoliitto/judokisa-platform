@@ -8,14 +8,16 @@ pnpm exec playwright install chromium
 ```
 
 ```bash
-pnpm dev
+JUDOKISA_CLOCK=2026-11-22T10:00:00+02:00 pnpm dev
 ```
 
 ```bash
 pnpm test:e2e
 ```
 
-The first command is needed once; run the last one in a second terminal.
+The first command is needed once; run the last one in a second terminal. The clock starts at
+the sample data's "today" (sample-data.md §2), so the calendar shows the competitions the
+checks look for.
 
 | Check | What fails it |
 |---|---|

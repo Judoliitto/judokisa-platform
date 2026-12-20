@@ -11,12 +11,17 @@ export interface paths {
     };
     /**
      * List public competitions for the calendar
-     * @description Published competitions, sorted by start date, then name, then ID (features/competitions.md §4).
-     *     The same for every caller (BR-API-007).
+     * @description Public competitions only: published or completed, or cancelled after having been published
+     *     (BR-CMP-001). Drafts are never listed. The same for every caller (BR-API-007).
      *
-     *     Walking skeleton (issue #8): status `published` only, every one on one page, so `nextCursor`
-     *     is null. Slice 1 adds the rest of BR-CMP-001–BR-CMP-003: cancelled and completed
-     *     competitions, the `when`, `area`, `level`, `month` and `q` filters, and `limit` and `cursor`.
+     *     `when=upcoming` (the default): competitions that end today or later in Finnish time, sorted by
+     *     start date, then name, then ID. `when=past`: the others, newest first (start date descending,
+     *     then name, then ID). A cancelled competition stays in its list with status `cancelled`
+     *     (BR-CMP-002). The calendar asks for 10 and pages through the rest with `cursor` (BR-CMP-003).
+     *
+     *     Filters combine with AND. `month` keeps competitions whose dates overlap the month; `q`
+     *     matches the name or the city, ignoring case and accents. A malformed or unknown parameter
+     *     value, or a cursor from another `when` or older than 24 hours, gets 400 `malformed_request`.
      */
     get: operations["listCompetitions"];
     put?: never;
@@ -31,6 +36,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /**
+     * @description Geographic area (requirements §5 Geographic Areas).
+     * @enum {string}
+     */
+    Area: "southwest" | "west" | "north" | "east" | "southeast" | "south";
     /** @description One item's outcome in a batch operation; the batch never fails as a whole for one bad item (conventions §8). */
     BatchItemResult: {
       id?: components["schemas"]["Uuid"];
@@ -41,18 +51,34 @@ export interface components {
       problem?: components["schemas"]["Problem"];
       warnings?: components["schemas"]["Warning"][];
     };
+    /**
+     * @description Competition level (requirements §5 Competition Levels).
+     * @enum {string}
+     */
+    CompetitionLevel: "SM" | "NSM" | "SC" | "FJO" | "KV" | "StarttiCup" | "Kata" | "Team" | "Muu";
     CompetitionList: components["schemas"]["PageInfo"] & {
       items: components["schemas"]["CompetitionSummary"][];
     };
-    /** @description A competition in the calendar list. Slice 1 adds city, level, area and registration state. */
+    /** @description A competition in the calendar list (features/competitions.md §5 "Competition list"). */
     CompetitionSummary: {
+      area: components["schemas"]["Area"] | null;
+      city: string | null;
       endsOn: components["schemas"]["Date"];
       id: components["schemas"]["Uuid"];
+      level: components["schemas"]["CompetitionLevel"];
       /** @description Not translated (domain-model.md §4). */
       name: string;
+      registrationClosesAt: components["schemas"]["Timestamp"] | null;
+      registrationOpensAt: components["schemas"]["Timestamp"] | null;
+      registrationState: components["schemas"]["RegistrationState"];
       /** @description The competition's address, `/kilpailut/<slug>` (BR-CMP-015). */
       slug: string;
       startsOn: components["schemas"]["Date"];
+      /**
+       * @description Public statuses only (BR-CMP-001).
+       * @enum {string}
+       */
+      status: "published" | "cancelled" | "completed";
     };
     /**
      * Format: date
@@ -143,6 +169,14 @@ export interface components {
      * @example service_unavailable
      */
     ProblemCode: string;
+    /**
+     * @description Derived (features/competitions.md §3): `open` while registration is open and places are left,
+     *     `full` while open with `max_entries` reached (new entries go to the waiting list),
+     *     `not_open_yet` before `registrationOpensAt`, otherwise `closed`. Cancelled and completed
+     *     competitions are `closed`.
+     * @enum {string}
+     */
+    RegistrationState: "not_open_yet" | "open" | "full" | "closed";
     /**
      * Format: date-time
      * @description RFC 3339 in UTC. The API never sends local times; clients show Finnish time.
@@ -319,7 +353,19 @@ export type $defs = Record<string, never>;
 export interface operations {
   listCompetitions: {
     parameters: {
-      query?: never;
+      query?: {
+        area?: components["schemas"]["Area"];
+        /** @description Opaque cursor from a previous page's `nextCursor`. Expires after 24 hours. */
+        cursor?: components["parameters"]["Cursor"];
+        level?: components["schemas"]["CompetitionLevel"];
+        /** @description Maximum items per page (conventions §8). */
+        limit?: components["parameters"]["Limit"];
+        /** @description A month, YYYY-MM. */
+        month?: string;
+        /** @description Text to find in the name or the city (not personal data, conventions §8). */
+        q?: string;
+        when?: "upcoming" | "past";
+      };
       header?: never;
       path?: never;
       cookie?: never;

@@ -17,10 +17,13 @@ const web = `http://localhost:${String(port(env, "JUDOKISA_WEB_PORT"))}`;
 const api = `http://localhost:${String(port(env, "JUDOKISA_API_PORT"))}`;
 const startTimeout = 180_000;
 
-// The published competitions of sample-data.md §2, in calendar order; a draft that must not show.
+// "Today" of sample-data.md §2, so the upcoming list doesn't change with the real date.
+const today = "2026-11-22T10:00:00+02:00";
+// Its upcoming public competitions, in calendar order; a draft that must not show.
 const published = [
   "Lahden Marraskuun Judo 2026",
   "Tampereen Talvijudo 2026",
+  "Rovaniemen Joulujudo 2026",
   "Pohjoisen Judokisat 2027",
   "Judon SM-kilpailut 2027",
 ];
@@ -59,7 +62,7 @@ before(() => {
   // Its own process group, so stopping it stops the API and web processes it started too.
   dev = spawn("pnpm", ["dev"], {
     cwd: root,
-    env: withoutAws(process.env),
+    env: { ...withoutAws(process.env), JUDOKISA_CLOCK: today },
     detached: true,
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -91,7 +94,7 @@ after(async () => {
 });
 
 describe("AC-DEV-001: fresh clone runs", () => {
-  it("the API lists the published sample competitions", async () => {
+  it("the API lists the upcoming sample competitions", async () => {
     const { body } = await waitFor(`${api}/api/v1/competitions`, (r) => r.status === 200);
     const names = JSON.parse(body).items.map((item) => item.name);
     assert.deepEqual(names, published);

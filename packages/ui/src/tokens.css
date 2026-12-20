@@ -51,8 +51,8 @@
   --color-medal-bronze: #e2b48a;
 
   /* §4.2 Typefaces (self-hosted, BR-UI-006) */
-  --font-body: "Barlow", system-ui, sans-serif;
-  --font-display: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+  --font-body: "Barlow", "Barlow Fallback", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Barlow Condensed Fallback", "Barlow", system-ui, sans-serif;
 
   --font-weight-regular: 400;
   --font-weight-medium: 500;
@@ -95,7 +95,9 @@
   --spacing-12: 3rem;
   --spacing-11: 2.75rem; /* touch target, 44 px */
   --spacing-14: 3.5rem; /* phone header, row height */
-  --spacing-18: 4.5rem; /* web header */
+  --spacing-16: 4rem; /* date block on the phone */
+  --spacing-18: 4.5rem; /* web header, date block height on the web */
+  --spacing-20: 5rem; /* date block width on the web */
 
   --container-phone: 24.375rem; /* 390 px, the prototype's phone frame */
   --container-page: 77.5rem; /* 1240 px web max width */
@@ -160,4 +162,10 @@
 @utility border-outline {
   border-width: var(--border-outline);
   border-style: solid;
+}
+@utility skew-block {
+  transform: skewX(var(--skew-block));
+}
+@utility unskew-block {
+  transform: skewX(calc(-1 * var(--skew-block)));
 }

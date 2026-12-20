@@ -10,11 +10,49 @@
   "home": {
     "title": "Judokisa – Finnish Judo Federation competitions",
     "heading": "Judo competitions",
-    "intro": "Find a competition, follow matches and see results."
+    "intro": "Find a competition, follow matches and see results.",
+    "description": "The Finnish Judo Federation's competition calendar: upcoming and past judo competitions, registration and results."
   },
   "calendar": {
-    "heading": "Competitions",
-    "empty": "No published competitions."
+    "upcomingHeading": "Upcoming competitions",
+    "pastHeading": "Past competitions",
+    "emptyUpcoming": "No upcoming competitions.",
+    "emptyPast": "No past competitions.",
+    "showAll": "Show all upcoming competitions",
+    "showAllPast": "Show all past competitions",
+    "showPast": "Show past competitions",
+    "hidePast": "Hide past competitions",
+    "registrationOpen": "Registration open until {date}",
+    "registrationFull": "Full · waiting list in use",
+    "registrationNotOpenYet": "Registration opens {date}",
+    "registrationClosed": "Registration closed",
+    "cancelled": "Cancelled",
+    "completed": "Completed",
+    "months": {
+      "1": "Jan",
+      "2": "Feb",
+      "3": "Mar",
+      "4": "Apr",
+      "5": "May",
+      "6": "Jun",
+      "7": "Jul",
+      "8": "Aug",
+      "9": "Sep",
+      "10": "Oct",
+      "11": "Nov",
+      "12": "Dec"
+    },
+    "levels": {
+      "SM": "SM",
+      "NSM": "NSM",
+      "SC": "SC",
+      "FJO": "FJO",
+      "KV": "KV",
+      "StarttiCup": "StarttiCup",
+      "Kata": "Kata",
+      "Team": "Team",
+      "Muu": "Other"
+    }
   },
   "error": {
     "notFoundTitle": "Page not found",
@@ -59,6 +97,11 @@
     "sampleMeta": "Sat 12.12.2026 · Tampere · SC",
     "sampleLabel": "SC · Western Finland",
     "onNavy": "On navy",
-    "otherLanguage": "Kirjasto suomeksi"
+    "otherLanguage": "Kirjasto suomeksi",
+    "statusBadges": "Status badges",
+    "dateBlocks": "Date blocks",
+    "competitionCards": "Competition cards",
+    "sampleOpen": "Registration open until 1.12.2026",
+    "sampleCancelledMeta": "Sat 19.12.2026 · Rovaniemi · Other"
   }
 }

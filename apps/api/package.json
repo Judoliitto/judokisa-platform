@@ -8,7 +8,8 @@
     "dev": "node --watch --inspect=127.0.0.1:${JUDOKISA_INSPECT_PORT:-9230} src/main.ts",
     "start": "node src/main.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"test/**/*.test.ts\""
+    "test": "node --test \"test/*.test.ts\"",
+    "test:integration": "node --env-file-if-exists=../../.env.local --test --test-concurrency=1 \"test/integration/**/*.test.ts\""
   },
   "dependencies": {
     "@hono/node-server": "2.1.13",

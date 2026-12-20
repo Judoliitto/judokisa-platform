@@ -7,7 +7,7 @@
 | **Requirements** | [§7](requirements/7-non-functional.md) Accessibility, Performance, Maintainability; [§4.15](requirements/4.15-language-support.md) |
 | **UX flows** | F1–F10 |
 | **Depends on** | ux-brief.md §3, §3a, §6; the prototype in design/; ADR-0007 (React Router v8); developer-experience.md |
-| **Last updated** | 19.12.2026 |
+| **Last updated** | 20.12.2026 |
 
 ## 1. Goal
 
@@ -124,11 +124,11 @@ Where the prototype gives a range, slice 0a fixes one value per token and record
 | Token group | Value | Class |
 |---|---|---|
 | Breakpoints | `md` 768 px; `lg` 1024 px, where the web layout starts | `md:`, `lg:` |
-| Skew | −8°, −10°, −12° | `skew-control` and `unskew-control` (counter-skew) in packages/ui |
+| Skew | −8°, −10°, −12° | `skew-control` and `unskew-control` (counter-skew) in packages/ui; `skew-block` and `unskew-block` for date blocks (slice 1) |
 | Radius | 3 px buttons, panels, search; 12 px inputs and cards on phone; 999 px chips | `rounded-sm`, `rounded-lg`, `rounded-full` |
 | Borders | 1.5 px outline buttons | `border-outline` in packages/ui |
 | Elevation | Search `0 10px 24px rgba(14,45,85,.18)` | `shadow-search`, `shadow-menu`, `shadow-toast` |
-| Spacing | 4 … 48 px as the scale, plus 44 px (touch target), 56 px and 72 px (headers) | `p-1` … `p-12` (key = px ÷ 4), `size-11`, `h-14`, `h-18` |
+| Spacing | 4 … 48 px as the scale, plus 44 px (touch target), 56 px and 72 px (headers); 64 px and 80 px for the date block (slice 1) | `p-1` … `p-12` (key = px ÷ 4), `size-11`, `h-14`, `h-18`, `size-16`, `w-20` |
 | Layout | Max width 1240 px; phone frame 390 px | `max-w-page`, `max-w-phone` |
 | Live indicator | The pulse above | `animate-live-pulse` |
 | Focus ring | 2 px, offset 2 px | Global in packages/ui `styles.css` |
@@ -161,6 +161,18 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | Follow button and followed highlight | Domain | Follow button | Later |
 | Live indicator, match row, score badge, medal | Domain | Match row, record statistics | Later |
 | Info page blocks | Domain | Info page blocks | Later |
+
+**Built so far** (`packages/ui`; every one is in the catalogue, §5.1):
+
+| Component | Slice | Notes |
+|---|---|---|
+| `PageShell` | 0a | |
+| `Button` | 0a | `primary`, `secondary`, `accent` |
+| `IconButton` | 0a | `plain`, `on-navy` |
+| `Link` | 0a, 1 | `inline`, `standalone`, `header`, `nav`, `footer`; slice 1 adds `card` (the title link that makes a whole card clickable) and `button` (a link that looks like a secondary Button, e.g. "Show past competitions"). Keeps `lang` and `hreflang` |
+| `StatusBadge` | 1 | `success`, `warning`, `error`, `neutral`: a decorative 8 px dot and the status text in the set's foreground colour, on white (BR-UI-009) |
+| `DateBlock` | 1 | Skewed −10°, 64 × 64 px on the phone and 80 × 72 px on the web; day in `section` size, month in `label` capitals. `navy` (`sky-200` month) for upcoming, `muted` (`on-navy-muted` month) for cancelled and past. Hidden from screen readers: the card states the date in text |
+| `CompetitionCard` | 1 | Date block, name (struck through when cancelled), details line, `StatusBadge`, chevron. The name is the link and covers the card; heading level set by the page |
 
 **Icons:** Lucide (ISC), imported through `packages/ui` only.
 
