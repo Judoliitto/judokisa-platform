@@ -155,7 +155,10 @@ function respond(route: Route, result: ApiResult, log: Logger): Response {
     "cache-control",
     route.method === "get" ? CACHE_CONTROL[route.cache] : CACHE_CONTROL.private,
   );
-  if (isPublicRead(route)) for (const name of CALLER_HEADERS) headers.delete(name);
+  if (isPublicRead(route)) {
+    for (const name of CALLER_HEADERS) headers.delete(name);
+    headers.set("access-control-allow-origin", "*");
+  }
   headers.set("x-request-id", log.requestId);
   log.info("api.response", { status });
   if (status === 204 || result.body === undefined) return new Response(null, { status, headers });

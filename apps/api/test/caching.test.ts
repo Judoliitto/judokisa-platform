@@ -98,11 +98,14 @@ describe("AC-API-005: public responses are cacheable and the same for everyone",
     );
     assert.equal(asVisitor.headers["set-cookie"], undefined);
     assert.equal(asVisitor.headers["vary"], undefined);
+    assert.equal(asVisitor.headers["access-control-allow-origin"], "*");
+    assert.equal(asVisitor.headers["access-control-allow-credentials"], undefined);
   });
 
   it("AC-API-005: Sanna's own registrations are private, no-store", async () => {
     const own = await get([myRegistrations], "/me/registrations", sanna);
     assert.equal(own.status, 200);
+    assert.equal(own.headers["access-control-allow-origin"], undefined);
     assert.equal(own.headers["cache-control"], "private, no-store");
     assert.deepEqual(JSON.parse(own.body), { caller: "account" });
   });
@@ -110,6 +113,7 @@ describe("AC-API-005: public responses are cacheable and the same for everyone",
   it("AC-API-005: a refusal is private, no-store", async () => {
     const refused = await get([myRegistrations], "/me/registrations", visitor);
     assert.equal(refused.status, 401);
+    assert.equal(refused.headers["access-control-allow-origin"], undefined);
     assert.equal(refused.headers["cache-control"], "private, no-store");
   });
 
@@ -121,6 +125,7 @@ describe("AC-API-005: public responses are cacheable and the same for everyone",
       assert.equal(asSanna.headers["cache-control"], "public, max-age=5");
       assert.equal(asSanna.headers["set-cookie"], undefined);
       assert.equal(asSanna.headers["vary"], undefined);
+      assert.equal(asSanna.headers["access-control-allow-origin"], "*");
     }
     const listed = await get([careless], "/careless", sanna);
     assert.deepEqual(JSON.parse(listed.body), { caller: "visitor" });

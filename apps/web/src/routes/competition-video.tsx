@@ -1,6 +1,7 @@
 import { Link, VideoPlayer } from "@judokisa/ui";
 import { data } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
+import { LinkPreview } from "../components/LinkPreview";
 import { pathInLocale } from "../i18n/locale";
 import { serverApi } from "../lib/api.server";
 import type { Route } from "./+types/competition-video";
@@ -56,8 +57,7 @@ export default function CompetitionVideo({ loaderData, params }: Route.Component
 
   return (
     <div className="mx-auto flex max-w-page flex-col gap-6 px-4 py-6 lg:px-10 lg:py-8">
-      <title>{t("title", { name })}</title>
-      <meta name="description" content={t("description", { name })} />
+      <LinkPreview title={t("title", { name })} description={t("description", { name })} />
       {/* The competition's name is the h1 of the page layout (routes/competition.tsx). */}
       <h2 className="font-display text-section font-extrabold text-navy-600 uppercase italic">
         {t("heading")}

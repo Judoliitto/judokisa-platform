@@ -60,14 +60,40 @@ for (const javaScript of [true, false]) {
 
     it('AC-CMP-002: searching "pohjoisen" finds Pohjoisen Judokisat 2027', async () => {
       await calendar(async (page) => {
+        if (javaScript) {
+          assert.equal(await page.getByRole("status").textContent(), "");
+          await page.getByRole("status").evaluate((node) => {
+            node.dataset.original = "true";
+          });
+        }
         await page.getByLabel("Hae kilpailua tai paikkakuntaa").fill("pohjoisen");
         await page.getByRole("button", { name: "Hae" }).click();
         await page.waitForURL(/q=pohjoisen/);
         await page.getByText("1 tuleva kilpailu").waitFor();
         assert.deepEqual(await upcomingNames(page), ["Pohjoisen Judokisat 2027"]);
+        if (javaScript) {
+          assert.equal(
+            await page
+              .getByRole("button", { name: "Hae" })
+              .evaluate((node) => node === node.ownerDocument.activeElement),
+            true,
+          );
+          assert.equal(await page.getByRole("status").getAttribute("data-original"), "true");
+          await page.goBack();
+          await page.waitForURL(origin + "/");
+          await page.getByText("Tampereen Talvijudo 2026").waitFor();
+          assert.equal(await page.getByLabel("Hae kilpailua tai paikkakuntaa").inputValue(), "");
+          await page.goForward();
+          await page.getByText("1 tuleva kilpailu").waitFor();
+          assert.equal(
+            await page.getByLabel("Hae kilpailua tai paikkakuntaa").inputValue(),
+            "pohjoisen",
+          );
+        }
         await page.getByRole("link", { name: "Tyhjennä suodattimet" }).click();
         await page.getByText("Tampereen Talvijudo 2026").waitFor();
         assert.equal((await upcomingNames(page)).length, 5);
+        assert.equal(await page.getByLabel("Hae kilpailua tai paikkakuntaa").inputValue(), "");
       });
     });
   });
