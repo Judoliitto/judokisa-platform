@@ -3,9 +3,12 @@
 export { Button, type ButtonProps, type ButtonVariant } from "./Button.tsx";
 export { CompetitionCard, type CompetitionCardProps } from "./CompetitionCard.tsx";
 export { DateBlock, type DateBlockProps, type DateBlockTone } from "./DateBlock.tsx";
+export { HiddenField, type HiddenFieldProps } from "./HiddenField.tsx";
 export { IconButton, type IconButtonProps, type IconButtonVariant } from "./IconButton.tsx";
 export { Link, type LinkProps, type LinkVariant } from "./Link.tsx";
 export { PageShell, type PageShellProps } from "./PageShell.tsx";
+export { Select, type SelectOption, type SelectProps } from "./Select.tsx";
 export { StatusBadge, type StatusBadgeProps, type StatusTone } from "./StatusBadge.tsx";
+export { TextField, type TextFieldProps } from "./TextField.tsx";
 export { RouterProvider } from "react-aria-components";
 export * from "./icons.ts";

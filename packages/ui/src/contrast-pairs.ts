@@ -68,6 +68,22 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   { foreground: "on-navy-muted", background: "muted", kind: "text", use: "DateBlock muted month" },
   // CompetitionCard chevron
   { foreground: "navy-600", background: "bg", kind: "non-text", use: "CompetitionCard chevron" },
+  // TextField and Select (Q91)
+  {
+    foreground: "border-strong",
+    background: "bg",
+    kind: "non-text",
+    use: "TextField and Select border",
+  },
+  { foreground: "ink", background: "bg", kind: "text", use: "TextField text" },
+  { foreground: "navy-600", background: "bg", kind: "text", use: "Select value" },
+  { foreground: "muted", background: "bg", kind: "text", use: "TextField and Select label" },
+  {
+    foreground: "navy-600",
+    background: "bg",
+    kind: "non-text",
+    use: "Select chevron, search icon",
+  },
   // Page shell
   { foreground: "on-navy", background: "navy-600", kind: "text", use: "header links" },
   { foreground: "sky-500", background: "navy-600", kind: "non-text", use: "current nav underline" },

@@ -1,4 +1,13 @@
-import { CompetitionCard, Link } from "@judokisa/ui";
+import {
+  Button,
+  CompetitionCard,
+  HiddenField,
+  Link,
+  Search,
+  Select,
+  TextField,
+} from "@judokisa/ui";
+import { Form, useLocation, useNavigate } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
 import { serverApi } from "../lib/api.server";
 import {
@@ -9,53 +18,106 @@ import {
   type CalendarTexts,
   type CompetitionSummary,
 } from "../lib/calendar";
+import {
+  AREAS,
+  FILTER_PARAMS,
+  LEVELS,
+  filterParams,
+  filterQuery,
+  hasFilters,
+  monthOptions,
+  readFilters,
+  type Filters,
+} from "../lib/filters";
 import type { Route } from "./+types/home";
 
 // Front page: the competition calendar (ux-brief.md F1, features/competitions.md §5).
-// Upcoming competitions first, the first 10 and "show all"; the past list on request.
+// Search and filters (area, level, month) on top; upcoming competitions first, the first 10
+// and "show all"; the past list on request. The filters apply to both lists.
 // Server-rendered from the public API: the same page for every visitor of an address.
 
 type When = "upcoming" | "past";
+type FilterQuery = ReturnType<typeof filterQuery>;
 
-/** One list: the first page, or every page when `all` (BR-CMP-003). */
-async function listCompetitions(when: When, all: boolean) {
+/** Every competition of a list (BR-CMP-003 "show all"); upcoming lists stay short. */
+async function listAll(when: When, filters: FilterQuery) {
   const items: CompetitionSummary[] = [];
   let cursor: string | undefined;
   for (let page = 0; page < 20; page += 1) {
     const { data, response } = await serverApi.GET("/competitions", {
-      params: { query: { when, limit: all ? 200 : FIRST_PAGE, ...(cursor ? { cursor } : {}) } },
+      params: { query: { when, ...filters, limit: 200, ...(cursor ? { cursor } : {}) } },
     });
     if (!data) throw new Error(`listCompetitions answered ${String(response.status)}`);
     items.push(...data.items);
-    if (!all || data.nextCursor === null) return { items, more: data.nextCursor !== null };
+    if (data.nextCursor === null) return items;
     cursor = data.nextCursor;
   }
-  return { items, more: true };
+  return items;
+}
+
+/** The first page of the past list, which grows every year, or all of it. */
+async function listPast(filters: FilterQuery, all: boolean) {
+  if (all) return { items: await listAll("past", filters), more: false };
+  const { data, response } = await serverApi.GET("/competitions", {
+    params: { query: { when: "past", ...filters, limit: FIRST_PAGE } },
+  });
+  if (!data) throw new Error(`listCompetitions answered ${String(response.status)}`);
+  return { items: data.items, more: data.nextCursor !== null };
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
   const search = new URL(request.url).searchParams;
   const showPast = search.has(PAST_PARAM);
   const all = search.has(ALL_PARAM);
-  const [upcoming, past] = await Promise.all([
-    listCompetitions("upcoming", all),
-    showPast ? listCompetitions("past", all) : null,
+  const filters = readFilters(search);
+  const query = filterQuery(filters);
+  const filtered = hasFilters(filters);
+  // The unfiltered upcoming list also gives the months to offer in the month filter.
+  const [everyUpcoming, matches, past] = await Promise.all([
+    listAll("upcoming", {}),
+    filtered ? listAll("upcoming", query) : null,
+    showPast ? listPast(query, all) : null,
   ]);
-  return { upcoming, past, all };
+  const upcomingItems = matches ?? everyUpcoming;
+  return {
+    upcoming: {
+      items: all ? upcomingItems : upcomingItems.slice(0, FIRST_PAGE),
+      more: !all && upcomingItems.length > FIRST_PAGE,
+      total: upcomingItems.length,
+    },
+    past,
+    all,
+    filters,
+    months: monthOptions(everyUpcoming, filters.month),
+  };
 }
 
-/** The calendar page's own address with the given lists open. */
-function calendarHref(pathname: string, { past, all }: { past: boolean; all: boolean }) {
+/** The calendar page's own address with the given filters and lists open. */
+function calendarHref(
+  pathname: string,
+  { filters, past, all }: { filters: Filters | null; past: boolean; all: boolean },
+) {
+  const params = new URLSearchParams(filters ? filterParams(filters) : []);
   // With a value, so the address reads the same on the server and in the browser.
-  const params = [past && `${PAST_PARAM}=1`, all && `${ALL_PARAM}=1`].filter(Boolean).join("&");
-  return params ? `${pathname}?${params}` : pathname;
+  if (past) params.set(PAST_PARAM, "1");
+  if (all) params.set(ALL_PARAM, "1");
+  const query = params.toString();
+  return query ? `${pathname}?${query}` : pathname;
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
   const t = useTranslations();
   const locale = useLocale();
-  const { upcoming, past, all } = loaderData;
+  const { upcoming, past, all, filters, months } = loaderData;
   const pathname = locale === "fi" ? "/" : "/en";
+  const { search } = useLocation();
+  const navigate = useNavigate();
+  const filtered = hasFilters(filters);
+  const monthLabel = (month: string) =>
+    t("calendar.filters.monthOption", {
+      month: t(`calendar.monthNames.${String(Number(month.slice(5)))}` as "calendar.monthNames.1"),
+      year: month.slice(0, 4),
+    });
 
   const texts: CalendarTexts = {
     month: (number) => t(`calendar.months.${String(number)}` as "calendar.months.1"),
@@ -79,6 +141,73 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <p className="font-semibold text-navy-800">{t("home.intro")}</p>
       </div>
 
+      <Form
+        // Remounted on every address, so the fields show the filters of the page.
+        key={search}
+        method="get"
+        action={pathname}
+        preventScrollReset
+        // Leaves the empty fields out of the address. Without JavaScript the browser sends
+        // the form as it is, which shows the same page.
+        onSubmit={(event) => {
+          event.preventDefault();
+          const params = new URLSearchParams();
+          for (const [name, value] of new FormData(event.currentTarget)) {
+            if (typeof value === "string" && value.trim() !== "") params.append(name, value.trim());
+          }
+          const query = params.toString();
+          void navigate(query ? `${pathname}?${query}` : pathname, { preventScrollReset: true });
+        }}
+        role="search"
+        aria-label={t("calendar.filters.label")}
+        className="flex flex-col gap-4 rounded-sm border-2 border-navy-600 bg-bg p-4 shadow-search lg:flex-row lg:items-end"
+      >
+        <div className="lg:flex-1">
+          <TextField
+            label={t("calendar.filters.search")}
+            name={FILTER_PARAMS.q}
+            type="search"
+            icon={Search}
+            defaultValue={filters.q ?? ""}
+            maxLength={100}
+          />
+        </div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:flex lg:items-end">
+          <Select
+            label={t("calendar.filters.area")}
+            name={FILTER_PARAMS.area}
+            defaultValue={filters.area ?? ""}
+            options={[
+              { value: "", label: t("calendar.filters.allAreas") },
+              ...AREAS.map((area) => ({
+                value: area,
+                label: t(`calendar.areas.${area}` as "calendar.areas.south"),
+              })),
+            ]}
+          />
+          <Select
+            label={t("calendar.filters.level")}
+            name={FILTER_PARAMS.level}
+            defaultValue={filters.level ?? ""}
+            options={[
+              { value: "", label: t("calendar.filters.allLevels") },
+              ...LEVELS.map((level) => ({ value: level, label: texts.level(level) })),
+            ]}
+          />
+          <Select
+            label={t("calendar.filters.month")}
+            name={FILTER_PARAMS.month}
+            defaultValue={filters.month ?? ""}
+            options={[
+              { value: "", label: t("calendar.filters.allMonths") },
+              ...months.map((month) => ({ value: month, label: monthLabel(month) })),
+            ]}
+          />
+        </div>
+        {past && <HiddenField name={PAST_PARAM} value="1" />}
+        <Button type="submit">{t("calendar.filters.submit")}</Button>
+      </Form>
+
       <section aria-labelledby="upcoming-heading" className="flex flex-col gap-2">
         <h2
           id="upcoming-heading"
@@ -86,8 +215,20 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         >
           {t("calendar.upcomingHeading")}
         </h2>
+        {filtered && (
+          <p role="status" className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-meta">
+            <span className="font-semibold">
+              {t("calendar.filters.resultCount", { count: upcoming.total })}
+            </span>
+            <Link href={calendarHref(pathname, { filters: null, past: past !== null, all: false })}>
+              {t("calendar.filters.clear")}
+            </Link>
+          </p>
+        )}
         {upcoming.items.length === 0 ? (
-          <p className="py-5 text-muted">{t("calendar.emptyUpcoming")}</p>
+          <p className="py-5 text-muted">
+            {filtered ? t("calendar.filters.noMatches") : t("calendar.emptyUpcoming")}
+          </p>
         ) : (
           <ul className="divide-y divide-line border-b border-line">
             {upcoming.items.map((item) => (
@@ -101,7 +242,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <p className="pt-2">
             <Link
               variant="standalone"
-              href={calendarHref(pathname, { past: past !== null, all: true })}
+              href={calendarHref(pathname, { filters, past: past !== null, all: true })}
             >
               {t("calendar.showAll")}
             </Link>
@@ -117,7 +258,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <p>
           <Link
             variant="button"
-            href={`${calendarHref(pathname, { past: past === null, all })}#menneet`}
+            href={`${calendarHref(pathname, { filters, past: past === null, all })}#menneet`}
           >
             {past ? t("calendar.hidePast") : t("calendar.showPast")}
           </Link>
@@ -131,7 +272,9 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               {t("calendar.pastHeading")}
             </h2>
             {past.items.length === 0 ? (
-              <p className="text-muted">{t("calendar.emptyPast")}</p>
+              <p className="text-muted">
+                {filtered ? t("calendar.filters.noMatches") : t("calendar.emptyPast")}
+              </p>
             ) : (
               <ul className="divide-y divide-line border-b border-line">
                 {past.items.map((item) => (
@@ -145,7 +288,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               <p>
                 <Link
                   variant="standalone"
-                  href={`${calendarHref(pathname, { past: true, all: true })}#menneet`}
+                  href={`${calendarHref(pathname, { filters, past: true, all: true })}#menneet`}
                 >
                   {t("calendar.showAllPast")}
                 </Link>
