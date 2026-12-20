@@ -27,7 +27,7 @@ Build only from specs with status **Approved**, or a Draft that the product owne
 
 - **Recommend, don't decide.** Product and domain decisions belong to the product owner (Markus). Present options with a recommendation. Ask sharp questions when something is unclear.
 - **Never guess a domain rule silently.** If the specs and requirements don't answer it, add it to `open-questions.md` with a proposed working assumption and say so.
-- **Work in small steps.** One area at a time; show what changed; **ask before committing**. Don't push anywhere unless asked.
+- **Work in small steps.** One area at a time; show what changed. Agents may commit changes, push branches and create pull requests autonomously. They may merge after the required review approves the change and all required checks pass, provided the change has no major impact on specifications or requirements. Changes with a major impact on specifications or requirements require Markus's approval before merging.
 - **No AI attribution in git.** Commit messages and pull request descriptions contain no `Co-Authored-By` lines for AI tools, no session links (e.g. `Claude-Session:`) and no "Generated with" footers.
 - **Languages:** requirements, specs, code and commit messages in English. The UI is Finnish (default) and English only — no Swedish. Federation-facing material is in Finnish.
 
