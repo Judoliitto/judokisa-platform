@@ -79,6 +79,29 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/competitions/{competitionKey}/categories": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List a competition's categories and weight classes
+     * @description The categories of a public competition (BR-CMP-001) in display order, each with its weight
+     *     classes, registered count and capacity (BR-CMP-016). All of them on one page, so
+     *     `nextCursor` is null. A competition that is not public, or does not exist, gets 404. The
+     *     same for every caller (BR-API-007).
+     */
+    get: operations["listCompetitionCategories"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/competitions/{competitionKey}/video": {
     parameters: {
       query?: never;
@@ -122,6 +145,30 @@ export interface components {
       outcome: "succeeded" | "failed";
       problem?: components["schemas"]["Problem"];
       warnings?: components["schemas"]["Warning"][];
+    };
+    /**
+     * @description A category of a competition (domain-model.md §4). Ages are by birth year: the year of the
+     *     competition's `startsOn` minus the birth year (BR-CMP-019); null is no limit.
+     *     `weightClasses` are labels such as `-66`, `+100` or `open`, lightest first, and empty for
+     *     kata and team categories. `maxEntries` is null when the category has no capacity.
+     */
+    Category: {
+      /** @example P15 */
+      code: string;
+      /** @enum {string} */
+      entryType: "individual" | "kata" | "team";
+      /** @enum {string} */
+      gender: "men" | "women" | "both";
+      id: components["schemas"]["Uuid"];
+      maxAge: number | null;
+      maxEntries: number | null;
+      minAge: number | null;
+      name: components["schemas"]["LText"];
+      registeredCount: number;
+      weightClasses: string[];
+    };
+    CategoryList: components["schemas"]["PageInfo"] & {
+      items: components["schemas"]["Category"][];
     };
     ClubList: components["schemas"]["PageInfo"] & {
       items: components["schemas"]["ClubSummary"][];
@@ -616,6 +663,34 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["CompetitionOverview"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  listCompetitionCategories: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The competition's ID or its slug (features/competitions.md §4). */
+        competitionKey: components["parameters"]["CompetitionKey"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The categories. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CategoryList"];
         };
       };
       401: components["responses"]["Unauthorized"];

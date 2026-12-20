@@ -162,4 +162,72 @@ describe("getCompetition on the seeded database", () => {
       assert.equal(byId["slug"], "tampereen-talvijudo-2026");
     });
   });
+
+  describe("listCompetitionCategories (BR-CMP-001, BR-CMP-016)", () => {
+    type Category = Record<string, unknown> & { code: string; weightClasses: string[] };
+    async function categories(key: string): Promise<Category[]> {
+      const response = await get(`${key}/categories`);
+      assert.equal(response.status, 200, await response.clone().text());
+      return ((await response.json()) as { items: Category[] }).items;
+    }
+
+    it("BR-CMP-016: Tampereen Talvijudo 2026 has the default categories in order with their weight classes", async () => {
+      const items = await categories("tampereen-talvijudo-2026");
+      assert.deepEqual(
+        items.map((item) => item.code),
+        ["M", "M21", "P18", "P15", "P13", "P11", "N", "N21", "T18", "T15", "T13", "T11"],
+      );
+      const p15 = items.find((item) => item.code === "P15");
+      assert.deepEqual(p15, {
+        id: "0193a5c0-0000-7000-8000-000000040204",
+        entryType: "individual",
+        code: "P15",
+        name: { fi: "U15 pojat", en: "U15 boys" },
+        minAge: 13,
+        maxAge: 15,
+        gender: "men",
+        weightClasses: ["-34", "-38", "-42", "-46", "-50", "-55", "-60", "-66", "+66"],
+        registeredCount: 34,
+        maxEntries: null,
+      });
+      // The categories' counts add up to the competition's (sample-data.md §2.3).
+      const total = items.reduce((sum, item) => sum + Number(item["registeredCount"]), 0);
+      assert.equal(total, 231);
+    });
+
+    it("BR-CMP-016: a capacity, a kata category without weight classes and an open weight are answered", async () => {
+      await db.pool().query(
+        `INSERT INTO categories (id, competition_id, entry_type, code, name_fi, gender, max_entries,
+                                 position, registered_count, created_at, updated_at)
+         VALUES ('0193a5c0-0000-7000-8000-0000000499fe', '0193a5c0-0000-7000-8000-0000000002fe',
+                 'individual', 'OPEN', 'Avoin', 'both', 40, 1, 12, now(), now()),
+                ('0193a5c0-0000-7000-8000-0000000499ff', '0193a5c0-0000-7000-8000-0000000002fe',
+                 'kata', 'KATA', 'Kata', 'both', NULL, 2, 0, now(), now())`,
+      );
+      await db.pool().query(
+        `INSERT INTO category_weight_classes (id, category_id, position, label)
+         VALUES ('0193a5c0-0000-7000-8000-000005999901', '0193a5c0-0000-7000-8000-0000000499fe',
+                 1, 'open')`,
+      );
+      const [open, kata] = await categories("savon-judo-2027");
+      assert.ok(open && kata);
+      assert.deepEqual(open.weightClasses, ["open"]);
+      assert.equal(open["maxEntries"], 40);
+      assert.equal(open["registeredCount"], 12);
+      assert.deepEqual(kata.weightClasses, []);
+    });
+
+    it("AC-CMP-001: categories of a draft or unknown competition are 404", async () => {
+      for (const key of [
+        "espoon-kevatjudo-2027",
+        "0193a5c0-0000-7000-8000-000000000205",
+        "peruttu-luonnos-2027",
+        "ei-ole-olemassa",
+        "Not%20a%20key",
+      ]) {
+        const response = await get(`${key}/categories`);
+        assert.equal(response.status, 404, key);
+      }
+    });
+  });
 });

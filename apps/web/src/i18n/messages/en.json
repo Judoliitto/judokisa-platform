@@ -209,7 +209,29 @@
       "referees": "Referees",
       "refereesValue": "{accepted} / {target}",
       "previousEdition": "Previous edition"
-    }
+    },
+    "categoriesHeading": "Categories"
+  },
+  "categories": {
+    "ageNote": "Age in the categories is the competition year {year} minus the year of birth.",
+    "ages": {
+      "between": "ages {min}–{max}",
+      "from": "age {min} and over",
+      "to": "age {max} and under"
+    },
+    "gender": {
+      "men": "Men and boys",
+      "women": "Women and girls",
+      "both": "Mixed"
+    },
+    "entryType": {
+      "kata": "Kata",
+      "team": "Team"
+    },
+    "weightClasses": "Weight classes:",
+    "openWeight": "open weight",
+    "registered": "{count} / {max} places taken",
+    "registeredCount": "{count} registered"
   },
   "clubs": {
     "title": "Clubs – Judokisa",

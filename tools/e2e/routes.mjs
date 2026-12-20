@@ -23,12 +23,12 @@ export const publicRoutes = [
   {
     path: "/kilpailut/tampereen-talvijudo-2026",
     locale: "fi",
-    shows: ["Ilmoittautuminen on auki", "231 / 250 paikkaa täynnä"],
+    shows: ["Ilmoittautuminen on auki", "231 / 250 paikkaa täynnä", "P15 · U15 pojat"],
   },
   {
     path: "/en/kilpailut/tampereen-talvijudo-2026",
     locale: "en",
-    shows: ["Registration open until 1.12.2026 at 23:59", "231 / 250 registered"],
+    shows: ["Registration open until 1.12.2026 at 23:59", "231 / 250 registered", "U15 boys"],
   },
   { path: "/kilpailut/pohjoisen-judokisat-2027", locale: "fi", shows: ["Kilpailu on täynnä"] },
   {
