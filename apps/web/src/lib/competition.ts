@@ -8,6 +8,7 @@ import { pathInLocale } from "../i18n/locale.ts";
 import { formatFinnishDay, formatFinnishTime } from "./dates.ts";
 
 export type CompetitionOverview = components["schemas"]["CompetitionOverview"];
+export type Category = components["schemas"]["Category"];
 export type CompetitionTab = components["schemas"]["CompetitionTab"];
 
 /** The competition page's address: `/kilpailut/<slug>`, `/en/kilpailut/<slug>`. */

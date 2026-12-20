@@ -106,7 +106,7 @@ These operations go into `api/openapi.yaml` when this spec is approved. Public r
 | Overview | Closed | "Registration closed" | F1 |
 | Overview | Cancelled | Prominent banner: "Cancelled: venue unavailable". No register button | F1 |
 | Overview | Completed | "Completed"; Results tab first if there are results | F1 |
-| Overview | Normal content | Name, dates, venue with address and map, level, area, key facts (weigh-in, entry fee, payment instructions, invitation PDF), referees "7 / 12", link to the previous edition | F1 |
+| Overview | Normal content | Name, dates, venue with address and map, level, area, categories with ages, weight classes and registered entries (Q99), key facts (weigh-in, entry fee, payment instructions, invitation PDF), referees "7 / 12", link to the previous edition | F1 |
 | Any public competition page | Not public | The normal 404 page | F1 |
 | Manage: my competitions | Normal | Drafts and published competitions the user may manage, with status badges and the setup checklist count | F8 |
 | Create competition | Form | Name, level, dates; "Copy from a previous competition" with a search. KV appears only for users who may create KV | F8 |

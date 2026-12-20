@@ -1,5 +1,10 @@
 // Module `competitions` (features/competitions.md §4): the public calendar list, the
-// competition overview and the video page.
+// competition overview, its categories and the video page.
+import {
+  type CategoryRow,
+  type WeightClassRow,
+  categoryItems,
+} from "../competitions/categories.ts";
 import {
   calendarSql,
   encodeCursor,
@@ -130,6 +135,43 @@ export const competitionRoutes = [
         registrationClosesAt: row.registration_closes_at?.toISOString() ?? null,
       }));
       return { body: { items, nextCursor } };
+    },
+  }),
+  defineRoute({
+    operationId: "listCompetitionCategories",
+    method: "get",
+    path: "/competitions/{competitionKey}/categories",
+    permission: "competition.view_public",
+    cache: "public-slow",
+    handler: async ({ params, services }) => {
+      // Not public and unknown get the same 404 (BR-CMP-001).
+      const key = competitionKey(params["competitionKey"] ?? "");
+      if (key === null) throw problem(404, "not_found");
+      const { rows: competitions } = await services.db.query<{ id: string }>(
+        `SELECT c.id FROM competitions c WHERE c.${key.column} = $1 AND ${publicCondition("c")}`,
+        [key.value],
+      );
+      const competition = competitions[0];
+      if (!competition) throw problem(404, "not_found");
+
+      const { rows: categories } = await services.db.query<CategoryRow>(
+        `SELECT id, entry_type, code, name_fi, name_en, min_age, max_age, gender, max_entries,
+                registered_count
+           FROM categories
+          WHERE competition_id = $1
+          ORDER BY position, id`,
+        [competition.id],
+      );
+      const { rows: weightClasses } = await services.db.query<WeightClassRow>(
+        `SELECT w.category_id, w.label
+           FROM category_weight_classes w
+           JOIN categories c ON c.id = w.category_id
+          WHERE c.competition_id = $1
+          ORDER BY w.position`,
+        [competition.id],
+      );
+      // One page: a competition's categories are few and always shown together.
+      return { body: { items: categoryItems(categories, weightClasses), nextCursor: null } };
     },
   }),
   defineRoute({

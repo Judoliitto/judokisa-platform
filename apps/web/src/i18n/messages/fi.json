@@ -209,7 +209,29 @@
       "referees": "Tuomarit",
       "refereesValue": "{accepted} / {target}",
       "previousEdition": "Edellinen kilpailu"
-    }
+    },
+    "categoriesHeading": "Sarjat"
+  },
+  "categories": {
+    "ageNote": "Ikä sarjoissa on kilpailuvuosi {year} miinus syntymävuosi.",
+    "ages": {
+      "between": "{min}–{max}-vuotiaat",
+      "from": "{min} vuotta täyttäneet",
+      "to": "enintään {max}-vuotiaat"
+    },
+    "gender": {
+      "men": "Miehet ja pojat",
+      "women": "Naiset ja tytöt",
+      "both": "Sekasarja"
+    },
+    "entryType": {
+      "kata": "Kata",
+      "team": "Joukkue"
+    },
+    "weightClasses": "Painoluokat:",
+    "openWeight": "avoin paino",
+    "registered": "{count} / {max} paikkaa täynnä",
+    "registeredCount": "{count, plural, one {# ilmoittautunut} other {# ilmoittautunutta}}"
   },
   "clubs": {
     "title": "Seurat – Judokisa",

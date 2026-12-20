@@ -85,6 +85,26 @@ Shown on the F1 overview screens of the prototype (`design/reference/F1-overview
 | Savon Judo 2026 | Itä-Suomi (east) | 3 | la 17.10.2026 klo 7.30–8.30 / Sat 17.10.2026 7:30–8:30 | 30 € kilpailijalta / 30 € per competitor | Tilisiirto: JS Sakura, tili FI00 0000 0000 0000 00 (esimerkki), viite: kilpailijan nimi. Maksa viimeistään 10.10.2026. / Bank transfer to JS Sakura, account FI00 0000 0000 0000 00 (example), reference: competitor's name. Pay by 10.10.2026. | |
 | Rovaniemen Joulujudo 2026 | Pohjois-Suomi (north) | — | — | — | — | Cancellation reason: Kilpailupaikka ei ole käytettävissä. / The venue is not available. |
 
+### 2.3 Categories and entries per category
+
+Every competition in the table of section 2 has the twelve default individual categories of requirements §3, with the default weight classes and no capacity per category. The numbers of registered entries per category are made up; they add up to the competition's entrants.
+
+| Code | Name (FI) | Name (EN) | Lahden Marraskuun Judo 2026 | Tampereen Talvijudo 2026 | Rovaniemen Joulujudo 2026 | Pohjoisen Judokisat 2027 | Savon Judo 2026 |
+|---|---|---|---|---|---|---|---|
+| M | Miehet | Men | 12 | 22 | 5 | 14 | 10 |
+| M21 | U21 miehet | U21 men | 10 | 18 | 3 | 12 | 9 |
+| P18 | U18 pojat | U18 boys | 18 | 26 | 6 | 20 | 15 |
+| P15 | U15 pojat | U15 boys | 22 | 34 | 9 | 28 | 21 |
+| P13 | U13 pojat | U13 boys | 24 | 32 | 10 | 26 | 20 |
+| P11 | U11 pojat | U11 boys | 26 | 30 | 9 | 24 | 18 |
+| N | Naiset | Women | 6 | 9 | 2 | 8 | 6 |
+| N21 | U21 naiset | U21 women | 5 | 8 | 1 | 6 | 5 |
+| T18 | U18 tytöt | U18 girls | 9 | 12 | 3 | 10 | 8 |
+| T15 | U15 tytöt | U15 girls | 14 | 18 | 4 | 14 | 12 |
+| T13 | U13 tytöt | U13 girls | 10 | 12 | 3 | 10 | 10 |
+| T11 | U11 tytöt | U11 girls | 8 | 10 | 3 | 8 | 8 |
+
+Espoon Kevätjudo 2027 and Judon SM-kilpailut 2027 have no entries yet.
 
 ---
 

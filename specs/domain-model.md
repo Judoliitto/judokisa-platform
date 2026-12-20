@@ -284,6 +284,7 @@ Child tables:
 | gender | enum(men, women, both) | ✓ | |
 | max_entries | int | | Optional per-category capacity (§3) |
 | position | int | ✓ | Display order |
+| registered_count | int | ✓ | Cached count of registered entries (section 5) |
 
 **CategoryWeightClass:** category_id, position, label (e.g. `-66`, `+100`, or `open` for open weight, Q85). Individual categories only, at least one each (features/competitions.md BR-CMP-016). Defaults come from the §3 table when a competition is created.
 

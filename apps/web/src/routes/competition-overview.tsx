@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { CapacityBar, Link, Notice, RegistrationPanel } from "@judokisa/ui";
-import { useRouteLoaderData } from "react-router";
+import { data, useRouteLoaderData } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
 import {
   PANEL_TONE,
@@ -14,17 +14,30 @@ import {
   type RegistrationView,
 } from "../lib/competition";
 import { useRegistrationChip } from "../lib/competition-texts";
+import { serverApi } from "../lib/api.server";
 import { formatDateRange } from "../lib/dates";
+import { CategoryList } from "../components/CategoryList";
 import { LinkPreview } from "../components/LinkPreview";
 import type { loader as competitionLoader } from "./competition";
+import type { Route } from "./+types/competition-overview";
 
 // The competition's Overview tab (ux-brief.md F1 step 2; features/competitions.md §5
-// "Overview", BR-CMP-004): registration state, key facts and the venue. The competition comes
-// from the page's layout route (routes/competition.tsx).
+// "Overview", BR-CMP-004): registration state, the categories, key facts and the venue. The
+// competition comes from the page's layout route (routes/competition.tsx).
 
 export const handle = { tab: "overview" };
 
-export default function CompetitionOverviewPage() {
+export async function loader({ params }: Route.LoaderArgs) {
+  const { data: categories, response } = await serverApi.GET(
+    "/competitions/{competitionKey}/categories",
+    { params: { path: { competitionKey: params.slug } } },
+  );
+  if (response.status === 404) throw data(null, { status: 404 });
+  if (!categories) throw new Error(`listCompetitionCategories answered ${String(response.status)}`);
+  return { categories: categories.items };
+}
+
+export default function CompetitionOverviewPage({ loaderData }: Route.ComponentProps) {
   const loaded = useRouteLoaderData<typeof competitionLoader>("routes/competition");
   if (!loaded) throw new Error("The competition layout did not load");
   const { competition } = loaded;
@@ -47,7 +60,16 @@ export default function CompetitionOverviewPage() {
       />
       <div className="flex min-w-0 flex-1 flex-col gap-10">
         <Registration competition={competition} view={view} />
-        {/* #45 adds the categories section here (listCompetitionCategories). */}
+        {competition.status !== "cancelled" && loaderData.categories.length > 0 && (
+          <section aria-labelledby="categories-heading" className="flex flex-col gap-3">
+            <SectionHeading id="categories-heading">{t("categoriesHeading")}</SectionHeading>
+            <CategoryList
+              categories={loaderData.categories}
+              year={Number(competition.startsOn.slice(0, 4))}
+              showEmptyCounts={view.kind !== "not_open_yet"}
+            />
+          </section>
+        )}
         {competition.status !== "cancelled" && <KeyFacts competition={competition} />}
       </div>
       <aside aria-labelledby="venue-heading" className="flex flex-col gap-3 lg:w-side lg:shrink-0">

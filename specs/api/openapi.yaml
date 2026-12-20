@@ -185,6 +185,34 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
+  /competitions/{competitionKey}/categories:
+    get:
+      operationId: listCompetitionCategories
+      tags: [competitions]
+      summary: List a competition's categories and weight classes
+      description: |
+        The categories of a public competition (BR-CMP-001) in display order, each with its weight
+        classes, registered count and capacity (BR-CMP-016). All of them on one page, so
+        `nextCursor` is null. A competition that is not public, or does not exist, gets 404. The
+        same for every caller (BR-API-007).
+      parameters:
+        - $ref: '#/components/parameters/CompetitionKey'
+      x-permission: competition.view_public
+      x-public-api: public-read
+      x-cache: public-slow
+      security: [{}, { appKey: [] }, { accountToken: [] }]
+      responses:
+        '200':
+          description: The categories.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CategoryList' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
   /competitions/{competitionKey}/video:
     get:
       operationId: getCompetitionVideo
@@ -585,6 +613,38 @@ components:
       type: string
       description: A tab of the competition page (BR-CMP-005), in the order the page shows them.
       enum: [overview, info, competitors, registration, match_list, results, video]
+    Category:
+      type: object
+      description: |
+        A category of a competition (domain-model.md §4). Ages are by birth year: the year of the
+        competition's `startsOn` minus the birth year (BR-CMP-019); null is no limit.
+        `weightClasses` are labels such as `-66`, `+100` or `open`, lightest first, and empty for
+        kata and team categories. `maxEntries` is null when the category has no capacity.
+      required:
+        [id, entryType, code, name, minAge, maxAge, gender, weightClasses, registeredCount, maxEntries]
+      additionalProperties: false
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        entryType: { type: string, enum: [individual, kata, team] }
+        code: { type: string, examples: ['P15'] }
+        name: { $ref: '#/components/schemas/LText' }
+        minAge: { type: [integer, 'null'] }
+        maxAge: { type: [integer, 'null'] }
+        gender: { type: string, enum: [men, women, both] }
+        weightClasses:
+          type: array
+          items: { type: string }
+        registeredCount: { type: integer, minimum: 0 }
+        maxEntries: { type: [integer, 'null'] }
+    CategoryList:
+      allOf:
+        - $ref: '#/components/schemas/PageInfo'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/Category' }
     CompetitionOverview:
       type: object
       description: |
