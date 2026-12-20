@@ -15,6 +15,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { pathname, search } = useLocation();
   const other = locale === "fi" ? "en" : "fi";
   const home = pathInLocale("/", locale);
+  const clubs = pathInLocale("/seurat", locale);
 
   return (
     <RouterProvider navigate={(path) => void navigate(path)} useHref={useHref}>
@@ -23,17 +24,26 @@ export function AppShell({ children }: { children: ReactNode }) {
         home={{ href: home, label: t("common.homeLink") }}
         navLabel={t("common.mainNav")}
         nav={
-          <Link
-            variant="nav"
-            href={home}
-            {...(pathname === home
-              ? { "aria-current": "page" }
-              : pathname.startsWith(pathInLocale("/kilpailut/", locale))
-                ? { "aria-current": "true" }
-                : {})}
-          >
-            {t("nav.competitions")}
-          </Link>
+          <>
+            <Link
+              variant="nav"
+              href={home}
+              {...(pathname === home
+                ? { "aria-current": "page" }
+                : pathname.startsWith(pathInLocale("/kilpailut/", locale))
+                  ? { "aria-current": "true" }
+                  : {})}
+            >
+              {t("nav.competitions")}
+            </Link>
+            <Link
+              variant="nav"
+              href={clubs}
+              {...(pathname === clubs ? { "aria-current": "page" } : {})}
+            >
+              {t("nav.clubs")}
+            </Link>
+          </>
         }
         actions={
           <Link
@@ -46,7 +56,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="sr-only"> – {t("common.languageSwitch")}</span>
           </Link>
         }
-        footer={<p>{t("footer.organisation")}</p>}
+        footer={
+          <>
+            <p>{t("footer.organisation")}</p>
+            <Link variant="footer" href={clubs}>
+              {t("nav.clubs")}
+            </Link>
+          </>
+        }
         footerNote={<p>{t("footer.timeNote")}</p>}
       >
         {children}

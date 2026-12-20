@@ -81,6 +81,8 @@ security: []   # Set per operation; see the header comment.
 tags:
   - name: identity-accounts
     description: Accounts, sign-in, profile, guardians and delegations (features/identity-accounts.md)
+  - name: clubs
+    description: Club list, memberships and representatives (features/clubs.md)
   - name: competitions
     description: Calendar, competition settings, categories, staff, video (features/competitions.md)
   - name: registration
@@ -210,6 +212,48 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /clubs:
+    get:
+      operationId: listClubs
+      tags: [clubs]
+      summary: List and search clubs
+      description: |
+        Approved clubs, in Finnish alphabetical order of the display name, then ID. With
+        `includePending`, also pending ones, told apart by `status`. Merged clubs are never
+        listed (BR-CLB-001). No representatives or members. The same for every caller
+        (BR-API-007). A malformed parameter, or a cursor older than 24 hours, gets 400
+        `malformed_request`.
+      parameters:
+        - name: q
+          in: query
+          description: Text to find in the display name, ignoring case and accents (not personal data, conventions §8).
+          schema: { type: string, maxLength: 100 }
+        - name: country
+          in: query
+          description: ISO 3166-1 alpha-2 country code.
+          schema: { type: string, pattern: '^[A-Z]{2}$', examples: ['FI'] }
+        - name: includePending
+          in: query
+          description: Also list clubs the federation has not approved yet.
+          schema: { type: boolean, default: false }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      x-permission: club.view
+      x-public-api: public-read
+      x-cache: public-slow
+      security: [{}, { appKey: [] }, { accountToken: [] }]
+      responses:
+        '200':
+          description: The clubs.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClubList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
@@ -626,6 +670,35 @@ components:
         tabs:
           type: array
           items: { $ref: '#/components/schemas/CompetitionTab' }
+
+    # --- Clubs (features/clubs.md) -----------------------------------------
+
+    ClubSummary:
+      type: object
+      description: A club in the public list. Never carries representatives or members (BR-CLB-001).
+      required: [id, name, country, status]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        name:
+          type: string
+          description: The display name (not translated).
+        country:
+          type: string
+          description: ISO 3166-1 alpha-2 country code.
+          pattern: '^[A-Z]{2}$'
+        status:
+          type: string
+          description: '`pending` clubs are not confirmed by the federation (listed only with `includePending`).'
+          enum: [approved, pending]
+    ClubList:
+      allOf:
+        - $ref: '#/components/schemas/PageInfo'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/ClubSummary' }
 
     # --- Long-running work (conventions §2) --------------------------------
 

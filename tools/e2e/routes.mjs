@@ -43,6 +43,9 @@ export const publicRoutes = [
     locale: "fi",
     shows: ["Ilmoittautuminen on päättynyt"],
   },
+  { path: "/seurat", locale: "fi", shows: ["Tampereen Judo", "Suomi"] },
+  { path: "/seurat?q=Tampere", locale: "fi", shows: ["1 seura", "Tampereen Judo"] },
+  { path: "/en/seurat", locale: "en", shows: ["Tampereen Judo", "Finland"] },
 ];
 
 // Problems that have a bug issue of their own and are left out of AC-UI-006 until it is fixed.
