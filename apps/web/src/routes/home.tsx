@@ -160,12 +160,12 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         // the form as it is, which shows the same page.
         onSubmit={(event) => {
           event.preventDefault();
-          submitted.current = true;
           const params = new URLSearchParams();
           for (const [name, value] of new FormData(event.currentTarget)) {
             if (typeof value === "string" && value.trim() !== "") params.append(name, value.trim());
           }
           const query = params.toString();
+          submitted.current = (query ? `?${query}` : "") !== search;
           void navigate(query ? `${pathname}?${query}` : pathname, { preventScrollReset: true });
         }}
         role="search"

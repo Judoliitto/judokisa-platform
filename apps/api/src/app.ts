@@ -56,6 +56,7 @@ export function createApp(options: AppOptions): Hono {
   const resolve = options.resolvePrincipal ?? credentialPrincipal;
   const app = new Hono();
   const loggers = new WeakMap<Request, Logger>();
+  const matchedRoutes = new WeakMap<Request, Route>();
   const loggerFor = (c: Context): Logger => {
     let log = loggers.get(c.req.raw);
     if (!log) {
@@ -69,6 +70,7 @@ export function createApp(options: AppOptions): Hono {
 
   for (const route of routes) {
     app.on(route.method.toUpperCase(), honoPath(route.path), async (c) => {
+      matchedRoutes.set(c.req.raw, route);
       const log = loggerFor(c);
       const principal = await resolve(c.req.raw);
       const body = await readJsonBody(c.req.raw);
@@ -113,6 +115,8 @@ export function createApp(options: AppOptions): Hono {
     if (!known) log.error("api.unhandled_error", errorFields(error));
     const answer = known ?? problem(500, "internal_error");
     const headers = new Headers(answer.options.headers);
+    const route = matchedRoutes.get(c.req.raw);
+    if (route && isPublicRead(route)) headers.set("access-control-allow-origin", "*");
     headers.set("content-type", "application/problem+json");
     headers.set("cache-control", CACHE_CONTROL.private);
     headers.set("x-request-id", log.requestId);

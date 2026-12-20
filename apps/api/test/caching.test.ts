@@ -7,6 +7,7 @@ import type { Principal } from "@judokisa/authz";
 import { testServices } from "./services.ts";
 import { API_BASE, createApp } from "../src/app.ts";
 import { defineRoute, type Route, type Services } from "../src/route.ts";
+import { problem } from "../src/problem.ts";
 import { routes } from "../src/routes/index.ts";
 
 // Sanna Lehtinen and Savon Judo 2026 from specs/sample-data.md; IDs made up for the test.
@@ -129,6 +130,21 @@ describe("AC-API-005: public responses are cacheable and the same for everyone",
     }
     const listed = await get([careless], "/careless", sanna);
     assert.deepEqual(JSON.parse(listed.body), { caller: "visitor" });
+  });
+
+  it("conventions §12: public read errors remain readable across origins", async () => {
+    for (const status of [404, 422, 500] as const) {
+      const failing: Route = {
+        ...careless,
+        handler: () => {
+          throw problem(status, "not_found");
+        },
+      };
+      const response = await get([failing], "/careless", visitor);
+      assert.equal(response.status, status);
+      assert.equal(response.headers["access-control-allow-origin"], "*");
+      assert.equal(response.headers["cache-control"], "private, no-store");
+    }
   });
 
   it("BR-API-007: a public cache class on an action that visitors may not do stops start-up", () => {
