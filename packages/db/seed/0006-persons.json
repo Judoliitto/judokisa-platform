@@ -1,0 +1,104 @@
+{
+  "source": "specs/sample-data.md §1",
+  "table": "persons",
+  "rows": [
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004000",
+      "first_name": "Sanna",
+      "last_name": "Lehtinen",
+      "date_of_birth": "1985-06-14",
+      "referee_level": null
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004001",
+      "first_name": "Eetu",
+      "last_name": "Lehtinen",
+      "date_of_birth": "2017-03-14",
+      "referee_level": null
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004002",
+      "first_name": "Iida",
+      "last_name": "Lehtinen",
+      "date_of_birth": "2012-08-02",
+      "referee_level": null
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004003",
+      "first_name": "Mikko",
+      "last_name": "Rantanen",
+      "date_of_birth": "1979-11-03",
+      "referee_level": null
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004004",
+      "first_name": "Aino",
+      "last_name": "Koskinen",
+      "date_of_birth": "2011-05-21",
+      "referee_level": null
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004005",
+      "first_name": "Jari",
+      "last_name": "Mäkelä",
+      "date_of_birth": "1972-09-09",
+      "referee_level": "B"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004006",
+      "first_name": "Leena",
+      "last_name": "Virtanen",
+      "date_of_birth": "1981-01-27",
+      "referee_level": null
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004007",
+      "first_name": "Petri",
+      "last_name": "Honkanen",
+      "date_of_birth": "1968-04-12",
+      "referee_level": null
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004008",
+      "first_name": "Kaisa",
+      "last_name": "Nieminen",
+      "date_of_birth": "1976-08-08",
+      "referee_level": null
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004009",
+      "first_name": "Antti",
+      "last_name": "Salo",
+      "date_of_birth": "1970-01-30",
+      "referee_level": null
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004010",
+      "first_name": "Heidi",
+      "last_name": "Laine",
+      "date_of_birth": "1988-05-05",
+      "referee_level": null
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004011",
+      "first_name": "Ville",
+      "last_name": "Mattila",
+      "date_of_birth": "1990-10-19",
+      "referee_level": null
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004012",
+      "first_name": "Sami",
+      "last_name": "Vuorinen",
+      "date_of_birth": null,
+      "referee_level": "D"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004013",
+      "first_name": "Tiina",
+      "last_name": "Koskinen",
+      "date_of_birth": null,
+      "referee_level": null
+    }
+  ]
+}

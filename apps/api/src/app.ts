@@ -14,7 +14,7 @@
 import { authorize, isPublicAction, type Decision, type Principal } from "@judokisa/authz";
 import { code, createLogger, errorFields, type Logger } from "@judokisa/log";
 import { Hono, type Context } from "hono";
-import { resolvePrincipal as credentialPrincipal, type PrincipalResolver } from "./principal.ts";
+import { credentialResolver, type PrincipalResolver } from "./principal.ts";
 import { ApiProblem, problem, problemBody } from "./problem.ts";
 import type { ApiResult, CacheClass, RequestContext, Route, Services } from "./route.ts";
 
@@ -53,7 +53,7 @@ export function honoPath(path: string): string {
 
 export function createApp(options: AppOptions): Hono {
   const { routes, services, logSink, onDecision } = options;
-  const resolve = options.resolvePrincipal ?? credentialPrincipal;
+  const resolve = options.resolvePrincipal ?? credentialResolver(services);
   const app = new Hono();
   const loggers = new WeakMap<Request, Logger>();
   const matchedRoutes = new WeakMap<Request, Route>();

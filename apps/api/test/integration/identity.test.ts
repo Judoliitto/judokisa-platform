@@ -1,0 +1,129 @@
+import assert from "node:assert/strict";
+import { join } from "node:path";
+import { before, describe, it } from "node:test";
+import { decodeJwt, exportJWK, generateKeyPair, SignJWT } from "jose";
+import { createTransactionRunner, migrate, readSeedSources, seed, testClock } from "@judokisa/db";
+import { throwAwayDatabase } from "@judokisa/db/testing";
+import { createApp } from "../../src/app.ts";
+import { localIdentity, accessVerifier, type LocalIdentity } from "../../src/local-identity.ts";
+import { credentialResolver } from "../../src/principal.ts";
+import { authorize } from "@judokisa/authz";
+import { routes } from "../../src/routes/index.ts";
+import { defineRoute } from "../../src/route.ts";
+
+const db = throwAwayDatabase();
+const root = join(import.meta.dirname, "../../../..");
+const clock = testClock(new Date("2026-11-22T10:00:00+02:00"));
+let identity: LocalIdentity;
+describe("local sign-in", () => {
+  before(async () => {
+    const runner = createTransactionRunner(db.pool(), { forcedConflicts: ["session.create"] });
+    await migrate(runner, clock, join(root, "packages/db/migrations"));
+    await seed(runner, join(root, "packages/db/seed"), await readSeedSources(root));
+    identity = await localIdentity(clock, runner);
+  });
+
+  const audit = defineRoute({
+    operationId: "readAudit",
+    method: "get",
+    path: "/audit",
+    permission: "audit_log.view",
+    cache: "private",
+    deniedStatus: 403,
+    handler: () => Promise.resolve({ body: {} }),
+  });
+  function app(adapter = identity) {
+    return createApp({
+      routes: [...routes, audit],
+      services: { db: db.pool(), clock, identity: adapter },
+      logSink: () => undefined,
+    });
+  }
+  const sanna = "0193a5c0-0000-7000-8000-000000004100";
+  const bearer = (token: string) => ({ headers: { authorization: "Bearer " + token } });
+  function signIn(accountId: string) {
+    return app().request("/api/v1/auth/local", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ accountId }),
+    });
+  }
+
+  it("guardian access ends on the Finnish birthday and never grants account control", async () => {
+    const iida = "0193a5c0-0000-7000-8000-000000004002";
+    const time = testClock(new Date("2030-08-01T20:59:59Z"));
+    const adapter = await localIdentity(time, createTransactionRunner(db.pool()));
+    const resolve = credentialResolver({ clock: time, db: db.pool(), identity: adapter });
+    const { accessToken } = await adapter.signIn(sanna);
+    const request = new Request("http://localhost/api/v1/me", bearer(accessToken));
+    const facts = { personIds: [iida] };
+    const beforeBirthday = await resolve(request);
+    assert.ok(authorize(beforeBirthday, "person.view", facts).allowed);
+    assert.equal(authorize(beforeBirthday, "account.manage", facts).allowed, false);
+    time.advance(1000);
+    assert.equal(authorize(await resolve(request), "person.view", facts).allowed, false);
+  });
+
+  it("AC-ID-015: cookie alone cannot read /me, even if sent as a bearer token", async () => {
+    const response = await signIn(sanna);
+    assert.equal(response.status, 200);
+    const cookie = response.headers.get("set-cookie")?.split(";")[0];
+    assert.ok(cookie);
+    assert.equal((await app().request("/api/v1/me", { headers: { cookie } })).status, 401);
+    assert.equal(
+      (await app().request("/api/v1/me", bearer(cookie.slice(cookie.indexOf("=") + 1)))).status,
+      401,
+    );
+    const { accessToken } = (await response.json()) as { accessToken: string };
+    const me = await app().request("/api/v1/me", bearer(accessToken));
+    assert.equal(me.status, 200);
+    assert.equal(me.headers.get("cache-control"), "private, no-store");
+    assert.equal(((await me.json()) as { accountId: string }).accountId, sanna);
+  });
+
+  it("AC-AUTH-010: a verified group claim cannot give Sanna audit access", async () => {
+    const { accessToken } = await identity.signIn(sanna);
+    const { publicKey, privateKey } = await generateKeyPair("RS256");
+    const verify = accessVerifier(
+      { keys: [{ ...(await exportJWK(publicKey)), kid: "test" }] },
+      clock,
+    );
+    const token = await new SignJWT({
+      ...decodeJwt(accessToken),
+      "cognito:groups": ["administrator"],
+    })
+      .setProtectedHeader({ alg: "RS256", kid: "test" })
+      .sign(privateKey);
+    const api = app({ ...identity, verify });
+    assert.equal((await api.request("/api/v1/me", bearer(token))).status, 200);
+    assert.equal((await api.request("/api/v1/audit", bearer(token))).status, 403);
+    assert.equal((await app().request("/api/v1/audit", bearer(token))).status, 401);
+  });
+
+  it("only the twelve shortcuts can sign in and their roles come from the seed", async () => {
+    const response = await app().request("/api/v1/auth/local/personas");
+    const { items } = (await response.json()) as { items: { id: string; firstName: string }[] };
+    assert.equal(items.length, 12);
+    const expected: Record<string, string[]> = {
+      Mikko: ["club_representative"],
+      Leena: ["competition_manager"],
+      Heidi: ["competition_responsible"],
+      Jari: ["referee"],
+      Sami: ["referee"],
+      Petri: ["coordinator"],
+      Antti: ["commission"],
+      Kaisa: ["administrator"],
+      Ville: ["maintainer"],
+    };
+    for (const item of items) {
+      const { accessToken } = (await (await signIn(item.id)).json()) as { accessToken: string };
+      const me = await app().request("/api/v1/me", bearer(accessToken));
+      assert.equal(me.status, 200);
+      assert.deepEqual(
+        ((await me.json()) as { roles: string[] }).roles,
+        expected[item.firstName] ?? [],
+      );
+    }
+    assert.equal((await signIn("0193a5c0-0000-7000-8000-000000004113")).status, 401);
+  });
+});

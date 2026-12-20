@@ -1,20 +1,77 @@
-// Maps a request's credential to exactly one principal (authorization.md §3).
-//
-// Slice 0a has no token verification yet (identity arrives in slice 2), so the only principal
-// that can be resolved is the visitor. Any credential is refused with 401 rather than ignored:
-// a request is never served as someone it did not prove to be. More than one credential is
-// refused with 400 multiple_credentials.
-import type { Principal } from "@judokisa/authz";
+import type { Principal, FederationRoleId, CompetitionRoleId } from "@judokisa/authz";
+import type { Services } from "./route.ts";
 import { problem } from "./problem.ts";
 
 export type PrincipalResolver = (request: Request) => Promise<Principal>;
 
-/** Headers that carry a credential (conventions §9). */
-const CREDENTIAL_HEADERS = ["authorization", "judokisa-app-key"] as const;
+const finnishDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Helsinki" });
+/** ISO calendar dates in Finland. Q42 moves a leap birthday to the last day of February. */
+export function ageOn(birth: string | null, today: string) {
+  if (!birth) return null;
+  const year = Number(today.slice(0, 4));
+  const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const monthDay = birth.slice(5);
+  const birthday = monthDay === "02-29" && !leapYear ? "02-28" : monthDay;
+  const years = year - Number(birth.slice(0, 4));
+  return today.slice(5) < birthday ? years - 1 : years;
+}
 
-export const resolvePrincipal: PrincipalResolver = (request) => {
-  const present = CREDENTIAL_HEADERS.filter((name) => (request.headers.get(name) ?? "") !== "");
-  if (present.length > 1) return Promise.reject(problem(400, "multiple_credentials"));
-  if (present.length === 1) return Promise.reject(problem(401, "unauthenticated"));
-  return Promise.resolve({ kind: "visitor" });
-};
+export function credentialResolver({ identity, db, clock }: Services): PrincipalResolver {
+  return async (request) => {
+    const authorization = request.headers.get("authorization");
+    if (request.headers.get("judokisa-app-key")) {
+      if (authorization) throw problem(400, "multiple_credentials");
+      throw problem(401, "unauthenticated");
+    }
+    if (!authorization) return { kind: "visitor" };
+    const token = /^Bearer (\S+)$/i.exec(authorization)?.[1];
+    if (!token || !identity) throw problem(401, "unauthenticated");
+    const { subject, sessionId } = await identity.verify(token);
+    const {
+      rows: [account],
+    } = await db.query<{ id: string; person_id: string; birth: string | null; referee: boolean }>(
+      `
+    SELECT a.id, a.person_id, p.date_of_birth::text AS birth, p.referee_level IS NOT NULL AS referee
+    FROM accounts a JOIN persons p ON p.id=a.person_id JOIN sessions s ON s.account_id=a.id
+    WHERE a.local_subject=$1 AND a.status='active' AND s.id=$2 AND s.revoked_at IS NULL`,
+      [subject, sessionId],
+    );
+    if (!account) throw problem(401, "unauthenticated");
+    const today = finnishDate.format(clock.now());
+    const [roles, staff, clubs, children] = await Promise.all([
+      db.query<{ role: FederationRoleId }>(
+        "SELECT role FROM federation_roles WHERE account_id=$1",
+        [account.id],
+      ),
+      db.query<{ role: CompetitionRoleId; competitionId: string }>(
+        'SELECT role, competition_id AS "competitionId" FROM competition_staff WHERE account_id=$1',
+        [account.id],
+      ),
+      db.query<{ club_id: string; representative: boolean }>(
+        "SELECT club_id, representative FROM club_memberships WHERE person_id=$1 AND status='confirmed'",
+        [account.person_id],
+      ),
+      db.query<{ id: string; birth: string | null }>(
+        `SELECT p.id,p.date_of_birth::text AS birth
+      FROM guardian_delegations d JOIN persons p ON p.id=d.child_person_id
+      WHERE d.guardian_person_id=$1 AND d.status='active'`,
+        [account.person_id],
+      ),
+    ]);
+    return {
+      kind: "account",
+      accountId: account.id,
+      personId: account.person_id,
+      age: ageOn(account.birth, today),
+      referee: account.referee,
+      federationRoles: roles.rows.map((row) => row.role),
+      competitionRoles: staff.rows,
+      clubRoles: clubs.rows
+        .filter((row) => row.representative)
+        .map((row) => ({ role: "club_representative", clubId: row.club_id })),
+      guardianFor: children.rows
+        .filter((row) => (ageOn(row.birth, today) ?? 0) < 18)
+        .map((row) => row.id),
+    };
+  };
+}

@@ -1,0 +1,24 @@
+{
+  "source": "specs/sample-data.md §1",
+  "table": "guardian_delegations",
+  "rows": [
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004600",
+      "guardian_person_id": "0193a5c0-0000-7000-8000-000000004000",
+      "child_person_id": "0193a5c0-0000-7000-8000-000000004001",
+      "status": "active"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004601",
+      "guardian_person_id": "0193a5c0-0000-7000-8000-000000004000",
+      "child_person_id": "0193a5c0-0000-7000-8000-000000004002",
+      "status": "active"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004602",
+      "guardian_person_id": "0193a5c0-0000-7000-8000-000000004013",
+      "child_person_id": "0193a5c0-0000-7000-8000-000000004004",
+      "status": "pending"
+    }
+  ]
+}

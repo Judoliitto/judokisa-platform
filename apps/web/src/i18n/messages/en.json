@@ -246,5 +246,14 @@
     },
     "count": "{count, plural, one {# club} other {# clubs}}",
     "empty": "No clubs match your search."
+  },
+  "signIn": {
+    "link": "Sign in",
+    "heading": "Sign in to Judokisa",
+    "account": "My account",
+    "choose": "Choose a test user.",
+    "signedIn": "Signed in as {name}",
+    "calendar": "Competition calendar",
+    "failed": "Sign-in failed. Try again."
   }
 }

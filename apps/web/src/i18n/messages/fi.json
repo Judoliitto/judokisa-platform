@@ -246,5 +246,14 @@
     },
     "count": "{count, plural, one {# seura} other {# seuraa}}",
     "empty": "Haulla ei löytynyt seuroja."
+  },
+  "signIn": {
+    "link": "Kirjaudu",
+    "heading": "Kirjaudu Judokisaan",
+    "account": "Oma tili",
+    "choose": "Valitse testikäyttäjä.",
+    "signedIn": "Kirjautuneena {name}",
+    "calendar": "Kilpailukalenteriin",
+    "failed": "Kirjautuminen epäonnistui. Yritä uudelleen."
   }
 }

@@ -5,6 +5,8 @@
 // shows   texts that must be visible, so that an error or empty page doesn't pass
 // open    optional: steps after loading, for a view that has no address of its own
 export const publicRoutes = [
+  { path: "/kirjaudu", locale: "fi", shows: ["Kirjaudu Judokisaan", "Sanna Lehtinen"] },
+  { path: "/en/kirjaudu", locale: "en", shows: ["Sign in to Judokisa", "Sanna Lehtinen"] },
   { path: "/", locale: "fi", shows: ["Judokilpailut", "Tampereen Talvijudo 2026"] },
   { path: "/en", locale: "en", shows: ["Tampereen Talvijudo 2026"] },
   { path: "/?menneet=1", locale: "fi", shows: ["Menneet kilpailut", "Savon Judo 2026"] },

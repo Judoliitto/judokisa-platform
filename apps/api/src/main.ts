@@ -2,7 +2,8 @@
 // Lambda through Lambda Web Adapter. Settings are checked before the port is opened, so a
 // development feature configured in staging or production stops start-up (BR-DEV-005).
 import { serve } from "@hono/node-server";
-import { createPool, type Pool } from "@judokisa/db";
+import { localIdentity } from "./local-identity.ts";
+import { createTransactionRunner, createPool, type Pool } from "@judokisa/db";
 import { code, createLogger, errorFields } from "@judokisa/log";
 import { createApp } from "./app.ts";
 import { readApiConfig } from "./config.ts";
@@ -22,15 +23,28 @@ try {
   throw error;
 }
 
-const app = createApp({ routes, services: { clock: config.clock, db } });
-
-const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
-  log.info("api.started", {
-    port: info.port,
-    environment: code(config.environment),
-    operations: routes.length,
-  });
+const local = config.environment === "local";
+const identity = local
+  ? await localIdentity(
+      config.clock,
+      createTransactionRunner(db, { forcedConflicts: config.forcedConflicts }),
+    )
+  : undefined;
+const app = createApp({
+  routes,
+  services: { clock: config.clock, db, ...(identity ? { identity } : {}) },
 });
+
+const server = serve(
+  { fetch: app.fetch, port: config.port, ...(local ? { hostname: "localhost" } : {}) },
+  (info) => {
+    log.info("api.started", {
+      port: info.port,
+      environment: code(config.environment),
+      operations: routes.length,
+    });
+  },
+);
 
 const stop = (): void => {
   server.close();
