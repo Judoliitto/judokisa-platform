@@ -1,0 +1,47 @@
+# Browser tests
+
+Tests of the public pages in a real browser (Chromium, Playwright), against the running local
+stack. CI's `local-stack` job runs them.
+
+```bash
+pnpm exec playwright install chromium
+```
+
+```bash
+pnpm dev
+```
+
+```bash
+pnpm test:e2e
+```
+
+The first command is needed once; run the last one in a second terminal.
+
+| Check | What fails it |
+|---|---|
+| `AC-UI-004`, every public page | A request or WebSocket to any origin but the local web address, or a `preconnect` / `dns-prefetch` hint to one. Nothing is clicked, so what loads only on a click (video) isn't covered |
+| `AC-UI-006`, every Finnish page, at 390 px and at 320 px with 200 % text | Text that is cut off, reaches outside the page or its button, link, tab or heading, or lies on other text; a page or tab row that scrolls sideways |
+
+## Adding a page
+
+Add it to `publicRoutes` in [routes.mjs](routes.mjs), in the same pull request as the page:
+
+```js
+{ path: "/kilpailut/pohjoisen-judokisat-2027", locale: "fi", shows: ["Täynnä"] },
+```
+
+- `path`: a page with sample data (`specs/sample-data.md`), in Finnish, and again in English
+  under `/en`.
+- `shows`: texts that must be visible. Name the state the page is there to show, such as
+  "Täynnä": a status is never shown by colour alone (BR-UI-009).
+- `open`: for a view without an address of its own, the steps to reach it:
+  `open: (page) => page.getByRole("button", { name: "Näytä menneet kilpailut" }).click()`.
+
+## When a page fails
+
+Fix it in the pull request that adds or changes the page. A problem in code you are not
+changing gets a bug issue, and an entry in `knownProblems` in [routes.mjs](routes.mjs) that
+names the issue.
+
+[checks.test.mjs](checks.test.mjs) tries the checks against small broken pages, so that a
+check which has stopped finding anything fails too.

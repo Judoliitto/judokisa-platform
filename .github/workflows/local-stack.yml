@@ -1,6 +1,7 @@
 # Runs `pnpm bootstrap` and `pnpm dev` on a clean runner and times them (developer-experience.md
 # BR-DEV-001, AC-DEV-001): a fresh clone with only Node.js, pnpm and a container runtime must
 # reach a running local stack, whose calendar lists the sample competitions, within 15 minutes.
+# It then runs the tests that need the running stack or its database, browser tests included.
 # No AWS credentials or secrets are available here (BR-DEV-002).
 # Third-party actions are pinned to a full commit hash (operations.md §5.1).
 name: Local stack
@@ -52,3 +53,11 @@ jobs:
       # failures). Each test file uses its own throw-away database in the stack's PostgreSQL.
       - name: Integration tests
         run: pnpm test:integration
+      # Browser tests (tools/e2e/README.md): every public page makes requests to Judokisa's
+      # own origin only (AC-UI-004), and its Finnish labels fit (AC-UI-006).
+      - name: Install the browser
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Browser checks (AC-UI-004, AC-UI-006)
+        run: |
+          pnpm dev > "$RUNNER_TEMP/dev.log" 2>&1 &
+          pnpm test:e2e || { cat "$RUNNER_TEMP/dev.log"; exit 1; }

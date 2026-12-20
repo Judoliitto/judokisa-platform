@@ -1,0 +1,17 @@
+// The public pages that the browser tests visit (README.md). A new public page is added here.
+//
+// path    address under the local web address
+// locale  language of the page; AC-UI-006 checks the Finnish ones
+// shows   texts that must be visible, so that an error or empty page doesn't pass
+// open    optional: steps after loading, for a view that has no address of its own
+export const publicRoutes = [
+  { path: "/", locale: "fi", shows: ["Judokilpailut", "Tampereen Talvijudo 2026"] },
+  { path: "/en", locale: "en", shows: ["Tampereen Talvijudo 2026"] },
+];
+
+// Problems that have a bug issue of their own and are left out of AC-UI-006 until it is fixed.
+// Each entry is one line as the layout check prints it, with the text size it shows at.
+// Remove the entry in the pull request that fixes the bug.
+export const knownProblems = [
+  { issue: 49, text: 200, problem: '<span> "Judokisa" overflows its a' },
+];
