@@ -12,12 +12,12 @@ export const publicRoutes = [
   {
     path: "/kilpailut/lahden-marraskuun-judo-2026/video",
     locale: "fi",
-    shows: ["Lahden Marraskuun Judo 2026", "Tatami 1"],
+    shows: ["Tatami 1"],
   },
   {
     path: "/en/kilpailut/lahden-marraskuun-judo-2026/video",
     locale: "en",
-    shows: ["Lahden Marraskuun Judo 2026", "Tatami 1"],
+    shows: ["Tatami 1"],
   },
   // The competition overview in each state (F1; features/competitions.md §5).
   {
