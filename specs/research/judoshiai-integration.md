@@ -152,7 +152,7 @@ B can also use the file mirror as an extra source: it can watch the results fold
 
 ## 6. Decisions and open questions
 
-Recorded in [open-questions.md](../open-questions.md) as Q59–Q70; Q20 and Q36 are answered.
+See Q59–Q70 in the [open questions](../open-questions.md) and [decision log](../decision-log.md). The log also records the answers to Q20 and Q36.
 
 **Decided (19.12.2026)**
 - **Q61:** Judokisa accepts **HTTPS uploads only**; option A (JudoShiai's SFTP upload) is not used. Option B (venue uploader) or C (HTTPS upload added to JudoShiai) is chosen later. The results interface is designed so that both can use it.

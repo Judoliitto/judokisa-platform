@@ -97,7 +97,7 @@ These operations go into `api/openapi.yaml` when this spec is approved. Public r
 
 | Screen | State | What the user sees | Flow |
 |---|---|---|---|
-| Competition list | Normal | Upcoming competitions as cards: name, dates, city, level, registration state. Filters: area, level, month; search. "Show all" under the first 10. Link "Past competitions" | F1 |
+| Competition list | Normal | Running competitions first, then upcoming competitions. Cards show name, dates, city, level and registration state with its date (Q96). Filters: area, level, month; search. "Show all" under the first 10. Expand or collapse past competitions below the upcoming list | F1 |
 | Competition list | Empty / cancelled | "No upcoming competitions." / "No competitions match. Clear filters." A cancelled competition keeps its card, with a "Cancelled" badge | F1 |
 | Past competitions | Normal | Newest first; "Results" on competitions that have them | F1 |
 | Overview | Registration not open yet | "Registration opens 1.2.2027 at 00:00" | F1 |
@@ -516,4 +516,4 @@ Then the answer is 404 and nothing about the competition is shown
 | Q84 — What copying the previous edition copies (answered) | Settings, categories, extra fields, key facts, referee need; dates +364 days; not staff, streams, invitation file, entries | BR-CMP-012 |
 | Q85 — Open-weight categories (answered) | An individual category may have the single weight class `open` | BR-CMP-016 |
 | Q98 — Tabs and overview parts whose features come in later slices (open) | The API lists every tab BR-CMP-005 allows; the page shows only the tabs whose pages are built (Overview, Video). No Register button, map embed or invitation link yet | BR-CMP-004, BR-CMP-005 |
-| Q95 — Missing registration time (open); Q96 — calendar prototype vs this spec (open) | Q95: a missing opening time counts as open, a missing closing time as not open. Q96: a running competition stays in the upcoming list; cards show the state with its date, no countdown; past competitions open below the upcoming list | §3 registration state, §5 Competition list, BR-CMP-002 |
+| Q95 — Missing registration time (open) | A missing opening time counts as open, a missing closing time as not open | §3 registration state |

@@ -220,26 +220,34 @@ def check_ids():
 
 def questions():
     qs = {}
-    f = SPECS / "open-questions.md"
-    for n, line in prose_lines(f):
-        m = re.match(r"^\|\s*(Q\d+)\s*\|", line)
-        if m:
+    for name in ("open-questions.md", "decision-log.md"):
+        f = SPECS / name
+        for n, line in prose_lines(f):
+            if not re.match(r"^\|\s*Q\d+\s*\|", line):
+                continue
             c = cells(line)
-            if m.group(1) in qs:
-                err(f, n, f"{m.group(1)} is defined twice")
-            qs[m.group(1)] = c[4] if len(c) > 4 else ""
+            q = c[0]
+            if q in qs:
+                err(f, n, f"{q} is defined twice")
+            if name == "decision-log.md":
+                qs[q] = "Answered"
+            else:
+                status = c[4] if len(c) > 4 else ""
+                if status != "Open" and not status.startswith("On hold"):
+                    err(f, n, f"{q} needs an unresolved status in the open register")
+                qs[q] = status
     return qs
 
 
 def check_questions(qs):
     answered = {q for q, s in qs.items() if s.lower().startswith("answered")}
     for f, text in TEXT.items():
-        if f == TEMPLATE or f.name == "open-questions.md":
+        if f == TEMPLATE:
             continue
         for n, line in enumerate(text.split("\n"), 1):
             for q in re.findall(r"\b(Q\d+)\b", line):
                 if q not in qs:
-                    err(f, n, f"{q} is not in open-questions.md")
+                    err(f, n, f"{q} is missing from open-questions.md and decision-log.md")
     # a spec's own open-questions table must not show an answered question as open
     for f in SPEC_MD:
         in_section = False
@@ -250,7 +258,7 @@ def check_questions(qs):
                 c = cells(line)
                 for q in re.findall(r"\b(Q\d+)\b", c[0]):
                     if q in answered and "answered" not in line.lower():
-                        err(f, n, f"{q} is answered in open-questions.md; update this row (mark it answered)")
+                        err(f, n, f"{q} is answered in decision-log.md; update this row (mark it answered)")
     # permissions.yaml open cells
     f = SPECS / "permissions.yaml"
     for n, line in enumerate(TEXT[f].split("\n"), 1):
