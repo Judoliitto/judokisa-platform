@@ -68,6 +68,22 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   { foreground: "on-navy-muted", background: "muted", kind: "text", use: "DateBlock muted month" },
   // CompetitionCard chevron
   { foreground: "navy-600", background: "bg", kind: "non-text", use: "CompetitionCard chevron" },
+  // TextField and Select (Q91)
+  {
+    foreground: "border-strong",
+    background: "bg",
+    kind: "non-text",
+    use: "TextField and Select border",
+  },
+  { foreground: "ink", background: "bg", kind: "text", use: "TextField text" },
+  { foreground: "navy-600", background: "bg", kind: "text", use: "Select value" },
+  { foreground: "muted", background: "bg", kind: "text", use: "TextField and Select label" },
+  {
+    foreground: "navy-600",
+    background: "bg",
+    kind: "non-text",
+    use: "Select chevron, search icon",
+  },
   // VideoPlayer placeholder (the tatami label is large text on navy-800)
   { foreground: "on-navy", background: "navy-800", kind: "large-text", use: "VideoPlayer label" },
   {

@@ -58,7 +58,7 @@ Starting values come from the prototype's "Design tokens" sheet. Ratios are agai
 | `muted` | `#4A5868` | Secondary text: club, date, meta |
 | `disabled` | `#8794A3` | Disabled controls, unfollowed star. **Never informative text** |
 | `border` | `#C5CFDA` | Decorative edges (1.6:1 on white). Not for a border that identifies a control |
-| `border-strong` | `#7A8796` | Borders of inputs and other controls whose border identifies them (3.6:1, Q91). Added to `tokens.css` when slice 2 builds those controls |
+| `border-strong` | `#7A8796` | Borders of inputs and other controls whose border identifies them (3.6:1, Q91). In `tokens.css` since slice 1 (the calendar search form) |
 | `line` | `#DDE3EA` | Dividers, table lines |
 | `surface` | `#F3F6F9` | Panels, page sections |
 | `bg` | `#FFFFFF` | Page background |
@@ -150,8 +150,9 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | Empty state, loading skeleton | Base | Empty states | 1 |
 | Competition card, date block | Domain | — | 1 |
 | Deadline and countdown indicator | Domain | Deadline indicators | 1 |
+| Text field, select | Base | — | 1 (pulled forward from slice 2 for the calendar search, AC-CMP-002; orchestrator decision 20.12.2026, #54) |
 | Video player (click-to-load): a first-party placeholder with the tatami label, a play button and a notice naming the video service; the service's player loads only when the viewer starts it, then takes focus (privacy-and-data.md BR-PRV-013) | Domain | — | 1 |
-| Text field, code field, date field, select, checkbox, radio group, switch | Base | — | 2 |
+| Code field, date field, checkbox, radio group, switch | Base | — | 2 |
 | Dialog, menu, toast | Base | — | 2 |
 | Avatar (picture or initials, several sizes) | Base | Profile picture / initials avatar | 2 |
 | Persona shortcuts (development only) | Domain | — | 2 |
@@ -175,6 +176,9 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | `StatusBadge` | 1 | `success`, `warning`, `error`, `neutral`: a decorative 8 px dot and the status text in the set's foreground colour, on white (BR-UI-009) |
 | `DateBlock` | 1 | Skewed −10°, 64 × 64 px on the phone and 80 × 72 px on the web; day in `section` size, month in `label` capitals. `navy` (`sky-200` month) for upcoming, `muted` (`on-navy-muted` month) for cancelled and past. Hidden from screen readers: the card states the date in text |
 | `CompetitionCard` | 1 | Date block, name (struck through when cancelled), details line, `StatusBadge`, chevron. The name is the link and covers the card; heading level set by the page |
+| `TextField` | 1 | React Aria TextField with a visible label above; `type` `text` or `search`; optional leading icon; `border-strong` 1.5 px border, 3 px radius, at least 44 px high |
+| `Select` | 1 | A styled native `<select>` with a visible label and a chevron, same box as `TextField`. Native rather than React Aria's Select: it works in a plain GET form before JavaScript loads, the phone's own picker is the most usable one, and it adds no JavaScript |
+| `HiddenField` | 1 | A hidden form value, for keeping page state in a GET form |
 
 **Icons:** Lucide (ISC), imported through `packages/ui` only.
 
