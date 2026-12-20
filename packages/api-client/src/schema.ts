@@ -32,6 +32,29 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/competitions/{competitionKey}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The competition overview
+     * @description What the competition page's overview shows (BR-CMP-004) and which tabs the page has
+     *     (BR-CMP-005). `competitionKey` is the competition ID or its slug. A competition that is not
+     *     public (BR-CMP-001), and an unknown key, get the same 404. The same for every caller
+     *     (BR-API-007).
+     */
+    get: operations["getCompetition"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/competitions/{competitionKey}/video": {
     parameters: {
       query?: never;
@@ -84,6 +107,52 @@ export interface components {
     CompetitionList: components["schemas"]["PageInfo"] & {
       items: components["schemas"]["CompetitionSummary"][];
     };
+    /**
+     * @description The competition overview (features/competitions.md §5 "Overview", BR-CMP-004). Times are UTC;
+     *     the client shows them in Finnish time. `referees` is null when no referee target is set.
+     *     `cancellationReason` is set only for a cancelled competition. `previousEdition` is set only
+     *     when the previous edition is public. `tabs` lists the tabs to show (BR-CMP-005).
+     */
+    CompetitionOverview: {
+      area: components["schemas"]["Area"] | null;
+      cancellationReason: components["schemas"]["LText"] | null;
+      changesAllowedUntil: components["schemas"]["Timestamp"] | null;
+      city: string | null;
+      endsOn: components["schemas"]["Date"];
+      entryFee: components["schemas"]["LText"] | null;
+      id: components["schemas"]["Uuid"];
+      level: components["schemas"]["CompetitionLevel"];
+      maxEntries: number | null;
+      /** @description Not translated (domain-model.md §4). */
+      name: string;
+      paymentInstructions: components["schemas"]["LText"] | null;
+      previousEdition: {
+        name: string;
+        slug: string;
+      } | null;
+      referees: {
+        /** @description Accepted referee invitations. */
+        accepted: number;
+        target: number;
+      } | null;
+      /** @description Registered entries, not counting the waiting list. */
+      registeredCount: number;
+      registrationClosesAt: components["schemas"]["Timestamp"] | null;
+      registrationOpensAt: components["schemas"]["Timestamp"] | null;
+      registrationState: components["schemas"]["RegistrationState"];
+      slug: string;
+      startsOn: components["schemas"]["Date"];
+      /**
+       * @description Public statuses only (BR-CMP-001).
+       * @enum {string}
+       */
+      status: "published" | "cancelled" | "completed";
+      streetAddress: string | null;
+      tabs: components["schemas"]["CompetitionTab"][];
+      tatamiCount: number | null;
+      venueName: string | null;
+      weighIn: components["schemas"]["LText"] | null;
+    };
     /** @description A competition in the calendar list (features/competitions.md §5 "Competition list"). */
     CompetitionSummary: {
       area: components["schemas"]["Area"] | null;
@@ -105,6 +174,12 @@ export interface components {
        */
       status: "published" | "cancelled" | "completed";
     };
+    /**
+     * @description A tab of the competition page (BR-CMP-005), in the order the page shows them.
+     * @enum {string}
+     */
+    CompetitionTab:
+      "overview" | "info" | "competitors" | "registration" | "match_list" | "results" | "video";
     /** @description A competition's video page (features/competitions.md §4 getCompetitionVideo). */
     CompetitionVideo: {
       /**
@@ -441,6 +516,34 @@ export interface operations {
       };
       400: components["responses"]["BadRequest"];
       401: components["responses"]["Unauthorized"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  getCompetition: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The competition's ID or its slug (features/competitions.md §4). */
+        competitionKey: components["parameters"]["CompetitionKey"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The competition. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CompetitionOverview"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
       500: components["responses"]["InternalError"];
       503: components["responses"]["ServiceUnavailable"];

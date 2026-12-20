@@ -7,7 +7,7 @@
 | **Requirements** | [§4.1](../requirements/4.01-competition-lifecycle.md), [§3 Competition](../requirements/3-core-entities.md#competition-contest) (incl. categories), [§2.3](../requirements/2-roles-and-permissions.md#23-competition-roles), [§2.7](../requirements/2-roles-and-permissions.md#27-permission-matrix) competition rows, [§5 Competition Levels](../requirements/5-business-rules.md#competition-levels), [§5 Category Definition Rules](../requirements/5-business-rules.md#category-definition-rules), [§4.7](../requirements/4.07-results-and-video.md) video streaming, [§8](../requirements/8-screens.md) |
 | **UX flows** | F1, F8 steps 1, 3 and 8 |
 | **Depends on** | [domain-model.md](../domain-model.md) §4 and §10.1, [authorization.md](../authorization.md), [api/conventions.md](../api/conventions.md) |
-| **Last updated** | 19.12.2026 |
+| **Last updated** | 20.12.2026 |
 
 ## 1. Goal
 
@@ -135,6 +135,7 @@ These operations go into `api/openapi.yaml` when this spec is approved. Public r
 | `BR-CMP-003` | The upcoming list shows the first 10 competitions by default; "show all" pages through the rest. Filters: area, level, month (the competition's dates overlap the month) and text search on name and city, ignoring case and accents | §4.1, F1 |
 | `BR-CMP-004` | The overview shows the name, dates, venue and address, level, area, status, key facts, registration state with the relevant time, registered entries against `max_entries`, accepted referees against `referee_target`, the cancellation reason when cancelled, and a link to the previous edition when that is public | §4.1, §4.12, §8 |
 | `BR-CMP-005` | Tabs: Overview, Info (when at least one info page is published), Competitors, Registration (while the competition is published and not completed), Match list (while the results interface has a match order and the competition is not completed), Results (when results exist), Video (when at least one stream is set). Cancelled competitions show Overview and Info only | §4.1, §4.7, §8 |
+| `BR-CMP-028` | Link previews *(proposed; Markus may adjust)*. The calendar and every public competition page carry a page title, a description and Open Graph tags (`og:title`, `og:description`, `og:type`, `og:site_name`, `og:locale`) in the page's language. A competition's description gives its dates, place, level and registration state, or that it is cancelled. A page that is not public has no preview of the competition. `og:url` and `og:image` follow when the site has its public address and a preview image | §4.1, §4.12 |
 
 ### Creating
 
@@ -455,6 +456,21 @@ And its manager lowers the tatami count to 2
 Then the request is denied with 409 "tatami_has_stream"
 ```
 
+### `AC-CMP-019` — Link previews
+
+Verifies: `BR-CMP-028` *(proposed; Markus may adjust)*
+
+```gherkin
+When a link to Tampereen Talvijudo 2026 is shared
+Then its preview shows "Tampereen Talvijudo 2026" with "la 12.12.2026", Tampere and "Ilmoittautuminen auki 1.12.2026 asti", in Finnish
+When the English address is shared
+Then the preview is in English
+When a link to Rovaniemen Joulujudo 2026 is shared
+Then its preview says it is cancelled
+When a link to the draft Espoon Kevätjudo 2027 is shared
+Then the answer is 404 and nothing about the competition is shown
+```
+
 ## 8. Notifications
 
 | ID | Trigger | Recipients |
@@ -498,4 +514,5 @@ Then the request is denied with 409 "tatami_has_stream"
 | Q83 — What the primary contact is used for (answered) | Reply-To of the competition's emails; not shown publicly | BR-CMP-025 |
 | Q84 — What copying the previous edition copies (answered) | Settings, categories, extra fields, key facts, referee need; dates +364 days; not staff, streams, invitation file, entries | BR-CMP-012 |
 | Q85 — Open-weight categories (answered) | An individual category may have the single weight class `open` | BR-CMP-016 |
+| Q98 — Tabs and overview parts whose features come in later slices (open) | The API lists every tab BR-CMP-005 allows; the page shows only the tabs whose pages are built (Overview, Video). No Register button, map embed or invitation link yet | BR-CMP-004, BR-CMP-005 |
 | Q95 — Missing registration time (open); Q96 — calendar prototype vs this spec (open) | Q95: a missing opening time counts as open, a missing closing time as not open. Q96: a running competition stays in the upcoming list; cards show the state with its date, no countdown; past competitions open below the upcoming list | §3 registration state, §5 Competition list, BR-CMP-002 |

@@ -2,15 +2,19 @@ import type { ReactNode } from "react";
 import { data, useLocation } from "react-router";
 import {
   Button,
+  CapacityBar,
   CompetitionCard,
   DateBlock,
   IconButton,
   Link,
   Menu,
+  Notice,
+  RegistrationPanel,
   Search,
   Select,
   Star,
   StatusBadge,
+  TabNav,
   TextField,
 } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
@@ -221,6 +225,71 @@ export default function DevUi() {
           <StatusBadge tone="error">{t("calendar.cancelled")}</StatusBadge>
           <StatusBadge tone="neutral">{t("calendar.completed")}</StatusBadge>
         </Row>
+      </Section>
+
+      <Section title={t("devUi.statusChips")}>
+        <div data-surface="navy" className="flex flex-wrap gap-3 bg-navy-600 p-4">
+          <StatusBadge tone="success" variant="chip">
+            {t("devUi.sampleOpen")}
+          </StatusBadge>
+          <StatusBadge tone="warning" variant="chip">
+            {t("calendar.registrationFull")}
+          </StatusBadge>
+          <StatusBadge tone="error" variant="chip">
+            {t("calendar.cancelled")}
+          </StatusBadge>
+          <StatusBadge tone="neutral" variant="chip">
+            {t("calendar.completed")}
+          </StatusBadge>
+        </div>
+      </Section>
+
+      <Section title={t("devUi.tabs")}>
+        <TabNav
+          label={t("competition.tabsLabel")}
+          items={[
+            { href: pathname, label: t("competition.tabs.overview"), current: true },
+            { href: `${pathname}#video`, label: t("competition.tabs.video") },
+          ]}
+        />
+      </Section>
+
+      <Section title={t("devUi.notices")}>
+        <Notice tone="error" title={t("competition.cancelledTitle")}>
+          {t("devUi.sampleReason")}
+        </Notice>
+        <Notice tone="warning" title={t("competition.registration.fullHeading")}>
+          {t("competition.registration.fullText")}
+        </Notice>
+        <Notice tone="info" title={t("competition.registration.completedHeading")} />
+      </Section>
+
+      <Section title={t("devUi.registrationPanels")}>
+        <RegistrationPanel
+          tone="open"
+          label={t("competition.registration.label")}
+          heading={t("competition.registration.openHeading")}
+        >
+          <CapacityBar value={231} max={250} />
+          <p className="text-meta text-muted">
+            {t("competition.registration.registered", { count: 231, max: 250 })}
+          </p>
+        </RegistrationPanel>
+        <RegistrationPanel
+          tone="full"
+          label={t("competition.registration.label")}
+          heading={t("competition.registration.fullHeading")}
+        >
+          <CapacityBar value={180} max={180} tone="warning" />
+          <p className="text-meta text-muted">
+            {t("competition.registration.registered", { count: 180, max: 180 })}
+          </p>
+        </RegistrationPanel>
+        <RegistrationPanel
+          tone="neutral"
+          label={t("competition.registration.label")}
+          heading={t("competition.registration.notOpenHeading")}
+        />
       </Section>
 
       <Section title={t("devUi.dateBlocks")}>

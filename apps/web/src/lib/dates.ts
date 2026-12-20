@@ -67,3 +67,21 @@ export function formatFinnishDay(timestamp: string): string {
   const parts = Object.fromEntries(finnishDay.formatToParts(at).map((p) => [p.type, p.value]));
   return `${String(parts["day"])}.${String(parts["month"])}.${String(parts["year"])}`;
 }
+
+const finnishTime = new Intl.DateTimeFormat("fi-FI", {
+  timeZone: "Europe/Helsinki",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/**
+ * The time of a moment (RFC 3339) in Finnish time: "23.59" in Finnish, "23:59" in English
+ * ("2026-12-01T21:59:00Z"; features/competitions.md §5).
+ */
+export function formatFinnishTime(timestamp: string, locale: Locale): string {
+  const at = new Date(timestamp);
+  if (Number.isNaN(at.getTime())) throw new RangeError(`Not a time: ${timestamp}`);
+  const parts = Object.fromEntries(finnishTime.formatToParts(at).map((p) => [p.type, p.value]));
+  return `${String(parts["hour"])}${locale === "fi" ? "." : ":"}${String(parts["minute"])}`;
+}

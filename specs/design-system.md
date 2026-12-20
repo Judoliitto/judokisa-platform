@@ -134,7 +134,12 @@ Where the prototype gives a range, slice 0a fixes one value per token and record
 | Live indicator | The pulse above | `animate-live-pulse` |
 | Focus ring | 2 px, offset 2 px | Global in packages/ui `styles.css` |
 
-The tab underline (3–4 px) and the side column (300–420 px) are fixed when slice 1 builds them.
+**Fixed in slice 1** (#44):
+
+| Token group | Value | Class |
+|---|---|---|
+| Tab underline | 4 px; tabs 48 px high on the phone, 56 px on the web | `TabNav` (Link variant `tab`) |
+| Side column | 420 px on the web | `w-side` |
 
 ## 5. Components
 
@@ -144,12 +149,12 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 |---|---|---|---|
 | Page shell: header, account menu, language switch, footer, skip link | Base | — | 0a |
 | Button, Link, IconButton | Base | — | 0a |
-| Tabs (sticky) | Base | — | 1 |
-| Status badge | Base | Status badges | 1 |
-| Notice (info, warning, error) | Base | Warning and flag patterns | 1 |
+| Tabs (sticky): `TabNav`, a navigation of links, one per subpage | Base | — | 1 |
+| Status badge: `dot` in lists, `chip` on the competition header | Base | Status badges | 1 |
+| Notice (info, warning, error; `banner` or `block`) | Base | Warning and flag patterns | 1 |
 | Empty state, loading skeleton | Base | Empty states | 1 |
 | Competition card, date block | Domain | — | 1 |
-| Deadline and countdown indicator | Domain | Deadline indicators | 1 |
+| Deadline and countdown indicator: `RegistrationPanel`, `CapacityBar` | Domain | Deadline indicators | 1 |
 | Text field, select | Base | — | 1 (pulled forward from slice 2 for the calendar search, AC-CMP-002; orchestrator decision 20.12.2026, #54) |
 | Video player (click-to-load): a first-party placeholder with the tatami label, a play button and a notice naming the video service; the service's player loads only when the viewer starts it, then takes focus (privacy-and-data.md BR-PRV-013) | Domain | — | 1 |
 | Code field, date field, checkbox, radio group, switch | Base | — | 2 |

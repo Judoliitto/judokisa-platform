@@ -73,6 +73,19 @@ While sign-in is mocked (developer-experience.md §5.4), the sign-in screen offe
 
 **Standard info pages (Draft):** Yleistä / General info · Aikataulu / Schedule · Punnitus / Weigh-in · Osallistumismaksu / Entry fee & payment · Matkat ja majoitus / Travel & accommodation · Yhteystiedot / Contacts — English versions missing for "Travel & accommodation" and "Contacts".
 
+### 2.2 Overview details of the public competitions
+
+Shown on the F1 overview screens of the prototype (`design/reference/F1-overview-*.png`). Account numbers are examples. Times are Finnish time.
+
+| Competition | Area | Tatami | Weigh-in | Entry fee | Payment instructions | Other |
+|---|---|---|---|---|---|---|
+| Tampereen Talvijudo 2026 | Länsi-Suomi (west) | 4 | pe 11.12.2026 klo 18.00–20.00 ja la 12.12.2026 klo 7.30–8.30 / Fri 11.12.2026 18:00–20:00 and Sat 12.12.2026 7:30–8:30 | 35 € kilpailijalta / 35 € per competitor | Tilisiirto: Tampereen Judo, tili FI00 0000 0000 0000 00 (esimerkki), viite: kilpailijan nimi. Maksa viimeistään 1.12.2026. / Bank transfer to Tampereen Judo, account FI00 0000 0000 0000 00 (example), reference: competitor's name. Pay by 1.12.2026. | Changes and withdrawals until 5.12.2026 23:59 |
+| Pohjoisen Judokisat 2027 | Pohjois-Suomi (north) | 3 | pe 29.1.2027 klo 18.00–20.00 / Fri 29.1.2027 18:00–20:00 | 35 € kilpailijalta / 35 € per competitor | Tilisiirto: Oulun JK, tili FI00 0000 0000 0000 00 (esimerkki), viite: kilpailijan nimi. Maksa viimeistään 15.1.2027. / Bank transfer to Oulun JK, account FI00 0000 0000 0000 00 (example), reference: competitor's name. Pay by 15.1.2027. | |
+| Judon SM-kilpailut 2027 | Länsi-Suomi (west) | 4 | pe 16.4.2027 klo 18.00–20.00 / Fri 16.4.2027 18:00–20:00 | 45 € kilpailijalta / 45 € per competitor | Tilisiirto: Seinäjoen JS, tili FI00 0000 0000 0000 00 (esimerkki), viite: kilpailijan nimi. Maksa viimeistään 1.4.2027. / Bank transfer to Seinäjoen JS, account FI00 0000 0000 0000 00 (example), reference: competitor's name. Pay by 1.4.2027. | |
+| Savon Judo 2026 | Itä-Suomi (east) | 3 | la 17.10.2026 klo 7.30–8.30 / Sat 17.10.2026 7:30–8:30 | 30 € kilpailijalta / 30 € per competitor | Tilisiirto: JS Sakura, tili FI00 0000 0000 0000 00 (esimerkki), viite: kilpailijan nimi. Maksa viimeistään 10.10.2026. / Bank transfer to JS Sakura, account FI00 0000 0000 0000 00 (example), reference: competitor's name. Pay by 10.10.2026. | |
+| Rovaniemen Joulujudo 2026 | Pohjois-Suomi (north) | — | — | — | — | Cancellation reason: Kilpailupaikka ei ole käytettävissä. / The venue is not available. |
+
+
 ---
 
 ## 3. Mikko's club members — Tampereen Talvijudo 2026 (F5)

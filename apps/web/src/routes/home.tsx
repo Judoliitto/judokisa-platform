@@ -9,6 +9,7 @@ import {
 } from "@judokisa/ui";
 import { Form, useLocation, useNavigate } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
+import { LinkPreview } from "../components/LinkPreview";
 import { serverApi } from "../lib/api.server";
 import {
   ALL_PARAM,
@@ -132,8 +133,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="mx-auto flex max-w-page flex-col gap-8 px-4 py-10 lg:px-10">
-      <title>{t("home.title")}</title>
-      <meta name="description" content={t("home.description")} />
+      <LinkPreview title={t("home.title")} description={t("home.description")} />
       <div className="flex flex-col gap-3">
         <h1 className="font-display text-display font-extrabold text-navy-600 uppercase italic">
           {t("home.heading")}
