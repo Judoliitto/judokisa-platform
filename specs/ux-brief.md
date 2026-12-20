@@ -42,7 +42,7 @@ Judokisa is the Finnish Judo Federation's (Judoliitto) web service for judo comp
 
 A loose direction. The full palette, typography scale and components were developed in the prototype and are specified in [design-system.md](design-system.md), which is the source of truth for implementation.
 
-- **Logo:** Suomen Judoliitto logo, `images/judoliitto-logo-rgb.svg` (bold, italic, condensed letterforms with a dynamic swoosh mark)
+- **Logo:** Suomen Judoliitto logo, [`judoliitto-logo-rgb.svg`](../packages/ui/assets/brand/judoliitto-logo-rgb.svg) (bold, italic, condensed letterforms with a dynamic swoosh mark); use and variants: [design-system.md §4.4](design-system.md#44-logo)
 - **Main colors (from the logo):**
   - **Dark blue `#16447E`** — the primary brand color: headers, primary actions, key text
   - **White `#FFFFFF`** — the main background and the color used on dark blue
