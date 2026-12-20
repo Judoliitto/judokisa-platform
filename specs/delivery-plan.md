@@ -80,7 +80,7 @@ Later, in an order decided when slice 5 ends:
 
 ### Slice 1 — F1 Public calendar
 
-**Outcome:** a visitor browses upcoming and past competitions, opens one and sees its overview, categories and registration state. Pages are server-rendered, send the cache headers CloudFront will use from slice 0b, and have link previews.
+**Outcome:** a visitor browses upcoming and past competitions, opens one and sees its overview, categories and registration state. Pages are server-rendered, send the cache headers CloudFront will use from slice 0b, and have link previews. A competition with streams has a read-only video page, whose player loads only when the viewer starts it (Markus, 20.12.2026).
 
 **Agreed for build:** 19.12.2026.
 
@@ -91,7 +91,7 @@ Later, in an order decided when slice 5 ends:
 - `AC-PRV-008`
 - `AC-UI-004`, `AC-UI-006`
 
-**Not in this slice:** following competitions, results, the public competitor list (slice 4), info pages.
+**Not in this slice:** following competitions, results, the public competitor list (slice 4), info pages, editing video streams (`AC-CMP-018`).
 
 ### Slice 2 — F3 Mock sign-in
 

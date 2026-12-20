@@ -67,7 +67,7 @@ Interaction to Next Paint needs real user input, so the lab stand-ins above (Tot
 
 Findings:
 
-- **The English page jumps once on a phone** (#34). When the web fonts arrive, the intro paragraph re-wraps and moves the calendar down. Lighthouse measures 0.058; Chromium's layout-shift observer at 390 px measures 0.081. Both are under the Core Web Vitals "good" limit of 0.1, but §3 says "no layout jumps". How strict that is, is Q94.
+- **The English page jumps once on a phone** (#34). When the web fonts arrive, the intro paragraph re-wraps and moves the calendar down. Lighthouse measures 0.058; Chromium's layout-shift observer at 390 px measures 0.081. Both are under the Core Web Vitals "good" limit of 0.1, but §3 says "no layout jumps". Q94 has since set the gate at that limit.
 - **Best practices 96:** `/favicon.ico` answers 404 and logs a console error (#36).
 - **SEO 90:** no meta description (#36); slice 1 adds it with the link-preview tags.
 - **Unused JavaScript, about 61 KiB:** code React Router and React load for features the calendar doesn't use yet. Not a problem at a 0.75 s LCP; it is part of the budget above.
