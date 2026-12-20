@@ -1,4 +1,4 @@
-// Settings of development features in the web server, checked at start-up.
+// Settings of the web server, checked at start-up.
 // Development features are refused in staging and production: the server does not
 // start if one is enabled there (BR-DEV-005, BR-UI-010).
 
@@ -9,12 +9,17 @@ export interface WebConfig {
   environment: Environment;
   /** The component catalogue at /_dev/ui (design-system.md §5.1). */
   devUiCatalogue: boolean;
+  /** Where server-side code calls the API. */
+  apiOrigin: string;
 }
 
 /** Where Judokisa runs: local, preview, staging or production. */
 export const ENVIRONMENT_SETTING = "JUDOKISA_ENV";
 /** "on" or "off". Default: on locally and in preview stacks, off elsewhere. */
 export const CATALOGUE_SETTING = "JUDOKISA_DEV_UI_CATALOGUE";
+export const API_ORIGIN_SETTING = "API_ORIGIN";
+/** Where the local API listens; used only by the dev server (and in local stacks). */
+const LOCAL_API_ORIGIN = "http://localhost:3000";
 
 export class ConfigError extends Error {
   override name = "ConfigError";
@@ -28,10 +33,12 @@ function isEnvironment(value: string): value is Environment {
 
 /**
  * Reads and checks the settings. Throws a ConfigError naming the setting when one is
- * invalid or a development feature is enabled in staging or production.
+ * invalid or missing, or a development feature is enabled in staging or production.
  *
  * A built server with no JUDOKISA_ENV counts as production, so a missing setting
  * never turns a development feature on; the Vite dev server counts as local.
+ * A built server needs API_ORIGIN: the local default is the port that the server itself
+ * listens on by default, so it would call itself.
  */
 export function readWebConfig(
   env: Readonly<Record<string, string | undefined>>,
@@ -57,5 +64,12 @@ export function readWebConfig(
     );
   }
 
-  return { environment, devUiCatalogue: devAllowed && catalogue !== "off" };
+  const apiOrigin = env[API_ORIGIN_SETTING] || (devServer ? LOCAL_API_ORIGIN : undefined);
+  if (apiOrigin === undefined) {
+    throw new ConfigError(
+      `${API_ORIGIN_SETTING} must be set for a built server, e.g. ${LOCAL_API_ORIGIN}.`,
+    );
+  }
+
+  return { environment, devUiCatalogue: devAllowed && catalogue !== "off", apiOrigin };
 }

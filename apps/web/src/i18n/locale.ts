@@ -1,8 +1,8 @@
 // The UI language is part of the address: Finnish at "/", English under "/en".
 // Public HTML must be the same for every visitor of a URL so CloudFront can cache
 // it (ADR-0007), so the language is never read from a cookie or Accept-Language.
-import en from "./messages/en.json";
-import fi from "./messages/fi.json";
+import en from "./messages/en.json" with { type: "json" };
+import fi from "./messages/fi.json" with { type: "json" };
 
 export const LOCALES = ["fi", "en"] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -31,4 +31,12 @@ export function pathInLocale(pathname: string, locale: Locale): string {
   const rest = pathname.slice(PREFIX[current].length) || "/";
   const path = PREFIX[locale] + (rest === "/" && PREFIX[locale] ? "" : rest);
   return path || "/";
+}
+
+/** The language switch's address: the same page and query in another language. */
+export function languageSwitchHref(
+  { pathname, search }: { pathname: string; search: string },
+  locale: Locale,
+): string {
+  return pathInLocale(pathname, locale) + search;
 }

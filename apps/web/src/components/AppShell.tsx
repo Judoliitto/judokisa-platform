@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { useHref, useLocation, useNavigate } from "react-router";
 import { Link, PageShell, RouterProvider } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
-import { pathInLocale } from "../i18n/locale";
+import { languageSwitchHref, pathInLocale } from "../i18n/locale";
 
 /**
  * The site's page frame around every page, error pages included. Links in
@@ -12,7 +12,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const t = useTranslations();
   const locale = useLocale();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const other = locale === "fi" ? "en" : "fi";
   const home = pathInLocale("/", locale);
 
@@ -33,7 +33,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
         }
         actions={
-          <Link variant="header" href={pathInLocale(pathname, other)} lang={other} hrefLang={other}>
+          <Link
+            variant="header"
+            href={languageSwitchHref({ pathname, search }, other)}
+            lang={other}
+            hrefLang={other}
+          >
             {t("common.languageSwitchShort")}
             <span className="sr-only"> – {t("common.languageSwitch")}</span>
           </Link>

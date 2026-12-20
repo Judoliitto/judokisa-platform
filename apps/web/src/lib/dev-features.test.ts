@@ -7,9 +7,11 @@ import { CATALOGUE_SETTING, ConfigError, readWebConfig } from "./dev-features.ts
 
 const app = fileURLToPath(new URL("../../", import.meta.url));
 const serverBuild = `${app}build/server/index.js`;
+const apiOrigin = "http://localhost:3999";
 
 /** Starts the built web server; resolves with its exit code, or "started" once it listens. */
-function startServer(env: Record<string, string>) {
+function startServer(settings: Record<string, string>) {
+  const env = { API_ORIGIN: apiOrigin, ...settings };
   return new Promise<{ outcome: number | "started"; output: string }>((resolve, reject) => {
     const child = spawn(
       process.execPath,
@@ -71,7 +73,10 @@ describe("AC-UI-007: catalogue only in development", () => {
 
   it("turns the catalogue off in staging and production when it is not set", () => {
     for (const environment of ["staging", "production"]) {
-      const config = readWebConfig({ JUDOKISA_ENV: environment }, { devServer: false });
+      const config = readWebConfig(
+        { JUDOKISA_ENV: environment, API_ORIGIN: apiOrigin },
+        { devServer: false },
+      );
       assert.equal(config.devUiCatalogue, false);
     }
   });
@@ -79,7 +84,8 @@ describe("AC-UI-007: catalogue only in development", () => {
   it("turns the catalogue on locally and in preview stacks unless set off", () => {
     assert.equal(readWebConfig({}, { devServer: true }).devUiCatalogue, true);
     assert.equal(
-      readWebConfig({ JUDOKISA_ENV: "preview" }, { devServer: false }).devUiCatalogue,
+      readWebConfig({ JUDOKISA_ENV: "preview", API_ORIGIN: apiOrigin }, { devServer: false })
+        .devUiCatalogue,
       true,
     );
     assert.equal(
@@ -90,8 +96,8 @@ describe("AC-UI-007: catalogue only in development", () => {
   });
 
   it("treats a built server with no JUDOKISA_ENV as production", () => {
-    const config = readWebConfig({}, { devServer: false });
-    assert.deepEqual(config, { environment: "production", devUiCatalogue: false });
+    const config = readWebConfig({ API_ORIGIN: apiOrigin }, { devServer: false });
+    assert.deepEqual(config, { environment: "production", devUiCatalogue: false, apiOrigin });
     assert.throws(
       () => readWebConfig({ [CATALOGUE_SETTING]: "on" }, { devServer: false }),
       ConfigError,
@@ -107,5 +113,21 @@ describe("AC-UI-007: catalogue only in development", () => {
       () => readWebConfig({ [CATALOGUE_SETTING]: "yes" }, { devServer: true }),
       new RegExp(`^ConfigError: ${CATALOGUE_SETTING} `),
     );
+  });
+});
+
+describe("API_ORIGIN (#17)", () => {
+  it("is required by a built server, so that it never calls itself", async () => {
+    assert.throws(
+      () => readWebConfig({ JUDOKISA_ENV: "local" }, { devServer: false }),
+      /^ConfigError: API_ORIGIN /,
+    );
+    const { outcome, output } = await startServer({ API_ORIGIN: "" });
+    assert.notEqual(outcome, "started");
+    assert.match(output, /ConfigError: API_ORIGIN /);
+  });
+
+  it("defaults to the local API in the dev server", () => {
+    assert.equal(readWebConfig({}, { devServer: true }).apiOrigin, "http://localhost:3000");
   });
 });

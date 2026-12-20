@@ -8,14 +8,14 @@ server and taken over in the browser (ADR-0007).
 | `pnpm dev` | Dev server with hot reload at http://localhost:5173; proxies `/api` to the local API |
 | `pnpm dev:debug` | The same with the Node inspector on port 9229, for breakpoints in server code |
 | `pnpm build` | Production build into `build/` |
-| `pnpm start` | Serves the build as a plain Node server (`PORT`, default 3000) |
+| `pnpm start` | Serves the build as a plain Node server. `API_ORIGIN` is required. `PORT` defaults to 3000, the local API's port, so set another one: `PORT=4000 API_ORIGIN=http://localhost:3000 pnpm start` |
 | `pnpm test` | Builds, then runs the tests (Node's built-in runner) |
 
 Environment:
 
 | Variable | Default | Used for |
 |---|---|---|
-| `API_ORIGIN` | `http://localhost:3000` | Where the dev server proxies `/api`, and where server-side code calls the API |
+| `API_ORIGIN` | `http://localhost:3000` in the dev server; none in a built server, which refuses to start without it | Where the dev server proxies `/api`, and where server-side code calls the API |
 | `WEB_PORT` | `5173` | Dev server port |
 | `JUDOKISA_ENV` | `local` in the dev server; `production` in a built server | `local`, `preview`, `staging` or `production`. Decides which development features may run |
 | `JUDOKISA_DEV_UI_CATALOGUE` | `on` locally and in preview, else `off` | The component catalogue at `/_dev/ui`. Set to `on` in staging or production, the server refuses to start (BR-UI-010) |
