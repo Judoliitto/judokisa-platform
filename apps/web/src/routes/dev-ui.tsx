@@ -8,8 +8,10 @@ import {
   Link,
   Menu,
   Search,
+  Select,
   Star,
   StatusBadge,
+  TextField,
 } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
 import { pathInLocale } from "../i18n/locale";
@@ -189,6 +191,26 @@ export default function DevUi() {
           <Link variant="footer" href={pathname}>
             {t("devUi.sampleLink")}
           </Link>
+        </div>
+      </Section>
+
+      <Section title={t("devUi.formFields")}>
+        <div className="grid max-w-phone grid-cols-1 gap-4">
+          <TextField
+            label={t("calendar.filters.search")}
+            name="sample-search"
+            type="search"
+            icon={Search}
+          />
+          <TextField label={t("devUi.sampleTextField")} name="sample-text" defaultValue="Oulu" />
+          <Select
+            label={t("calendar.filters.area")}
+            name="sample-area"
+            options={[
+              { value: "", label: t("calendar.filters.allAreas") },
+              { value: "north", label: t("calendar.areas.north") },
+            ]}
+          />
         </div>
       </Section>
 

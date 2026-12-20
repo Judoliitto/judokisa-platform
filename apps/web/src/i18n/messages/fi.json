@@ -52,6 +52,43 @@
       "Kata": "Kata",
       "Team": "Joukkue",
       "Muu": "Muu"
+    },
+    "filters": {
+      "label": "Hae kilpailuja",
+      "search": "Hae kilpailua tai paikkakuntaa",
+      "area": "Alue",
+      "allAreas": "Kaikki alueet",
+      "level": "Taso",
+      "allLevels": "Kaikki tasot",
+      "month": "Kuukausi",
+      "allMonths": "Kaikki kuukaudet",
+      "monthOption": "{month} {year}",
+      "submit": "Hae",
+      "clear": "Tyhjennä suodattimet",
+      "resultCount": "{count, plural, =0 {Ei tulevia kilpailuja} one {# tuleva kilpailu} other {# tulevaa kilpailua}}",
+      "noMatches": "Ei hakua vastaavia kilpailuja."
+    },
+    "areas": {
+      "south": "Etelä-Suomi",
+      "southwest": "Lounais-Suomi",
+      "west": "Länsi-Suomi",
+      "southeast": "Kaakkois-Suomi",
+      "east": "Itä-Suomi",
+      "north": "Pohjois-Suomi"
+    },
+    "monthNames": {
+      "1": "tammikuu",
+      "2": "helmikuu",
+      "3": "maaliskuu",
+      "4": "huhtikuu",
+      "5": "toukokuu",
+      "6": "kesäkuu",
+      "7": "heinäkuu",
+      "8": "elokuu",
+      "9": "syyskuu",
+      "10": "lokakuu",
+      "11": "marraskuu",
+      "12": "joulukuu"
     }
   },
   "error": {
@@ -102,6 +139,8 @@
     "dateBlocks": "Päivämäärälaatat",
     "competitionCards": "Kilpailukortit",
     "sampleOpen": "Ilmoittautuminen auki 1.12.2026 asti",
-    "sampleCancelledMeta": "la 19.12.2026 · Rovaniemi · Muu"
+    "sampleCancelledMeta": "la 19.12.2026 · Rovaniemi · Muu",
+    "formFields": "Lomakekentät",
+    "sampleTextField": "Paikkakunta"
   }
 }

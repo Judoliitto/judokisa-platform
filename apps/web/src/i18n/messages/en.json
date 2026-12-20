@@ -52,6 +52,43 @@
       "Kata": "Kata",
       "Team": "Team",
       "Muu": "Other"
+    },
+    "filters": {
+      "label": "Search competitions",
+      "search": "Search by competition or town",
+      "area": "Area",
+      "allAreas": "All areas",
+      "level": "Level",
+      "allLevels": "All levels",
+      "month": "Month",
+      "allMonths": "All months",
+      "monthOption": "{month} {year}",
+      "submit": "Search",
+      "clear": "Clear filters",
+      "resultCount": "{count, plural, =0 {No upcoming competitions} one {# upcoming competition} other {# upcoming competitions}}",
+      "noMatches": "No competitions match."
+    },
+    "areas": {
+      "south": "South",
+      "southwest": "Southwest",
+      "west": "West",
+      "southeast": "Southeast",
+      "east": "East",
+      "north": "North"
+    },
+    "monthNames": {
+      "1": "January",
+      "2": "February",
+      "3": "March",
+      "4": "April",
+      "5": "May",
+      "6": "June",
+      "7": "July",
+      "8": "August",
+      "9": "September",
+      "10": "October",
+      "11": "November",
+      "12": "December"
     }
   },
   "error": {
@@ -102,6 +139,8 @@
     "dateBlocks": "Date blocks",
     "competitionCards": "Competition cards",
     "sampleOpen": "Registration open until 1.12.2026",
-    "sampleCancelledMeta": "Sat 19.12.2026 · Rovaniemi · Other"
+    "sampleCancelledMeta": "Sat 19.12.2026 · Rovaniemi · Other",
+    "formFields": "Form fields",
+    "sampleTextField": "Town"
   }
 }
