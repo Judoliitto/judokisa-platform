@@ -1,6 +1,6 @@
 # Judokisa — Sample Data for Prototypes
 
-> **Purpose:** Realistic content for UX prototypes (Claude Design). **Clubs are real** (from [appendix-clubs.md](appendix-clubs.md)); **all people, competitions, addresses, results and payment details are made up.** Any resemblance to real persons is coincidental. Do not use in production.
+> **Purpose:** Realistic content for UX prototypes (Claude Design). **Clubs are real** (from [appendix-clubs.md](appendix-clubs.md)); **all people, competitions, addresses, results and payment details are made up**, except the video stream address in section 5. Any resemblance to real persons is coincidental. Do not use in production.
 >
 > **"Today"** in the prototypes is **Sunday 22.11.2026**. Category ages use birth year vs. competition year (§5 Category Definition Rules).
 
@@ -81,20 +81,25 @@ Competition year 2026. Proposed category = saved default if eligible, otherwise 
 
 | Member | Born | Age (2026) | Grade | Proposed category | Weight | State |
 |---|---|---|---|---|---|---|
-| Onni Heikkinen | 2016 | 10 | 5th kyu | P11 U11 boys | -34 | ✓ |
-| Veeti Laine | 2015 | 11 | 5th kyu | P11 U11 boys *(P13 also eligible)* | -38 | ✓ |
-| Leevi Järvinen | 2013 | 13 | 4th kyu | P13 U13 boys | -46 | License not checked |
-| Elias Salonen | 2012 | 14 | 3rd kyu | P15 U15 boys | -50 | ✓ |
-| Niilo Hakala | 2010 | 16 | 2nd kyu | P18 U18 boys | -66 | ✓ |
-| Aatu Mattila | 2008 | 18 | 1st kyu | P18 U18 boys *(M21, M also eligible)* | -73 | ✓ |
-| Kasper Ojala | 2009 | 17 | 1st kyu | **M21 U21 men** (chosen by coach) | -73 | ⚠ Too young for U21 men (min. 18) |
-| Lauri Peltonen | 2000 | 26 | 1st dan | M Men | -81 | ✓ |
-| Venla Tuominen | 2016 | 10 | 6th kyu | T11 U11 girls | -28 | ✓ |
-| Emma Nieminen | 2014 | 12 | 5th kyu | T13 U13 girls | -36 | ✓ |
-| Sofia Lindqvist | 2011 | 15 | 3rd kyu | T15 U15 girls *(T18, N21 also eligible)* | -48 | Already registered |
-| Ella Koivisto | 2009 | 17 | 2nd kyu | T18 U18 girls | -57 | ✓ |
-| Topias Räsänen | 2014 | 12 | 6th kyu | — | — | Membership **pending** — confirm first |
-| Saga Berg | 2013 | 13 | 4th kyu | — | — | Not selectable — guardian has blocked club representatives |
+| Onni Heikkinen | 18.2.2016 | 10 | 5th kyu | P11 U11 boys | -34 | ✓ |
+| Veeti Laine | 7.6.2015 | 11 | 5th kyu | P11 U11 boys *(P13 also eligible)* | -38 | ✓ |
+| Leevi Järvinen | 13.12.2013 | 13 | 4th kyu | P13 U13 boys | -46 | License not checked |
+| Elias Salonen | 23.4.2012 | 14 | 3rd kyu | P15 U15 boys | -50 | ✓ |
+| Niilo Hakala | 30.8.2010 | 16 | 2nd kyu | P18 U18 boys | -66 | ✓ |
+| Aatu Mattila | 12.12.2008 | 18 | 1st kyu | P18 U18 boys *(M21, M also eligible)* | -73 | ✓ |
+| Kasper Ojala | 9.3.2009 | 17 | 1st kyu | **M21 U21 men** (chosen by coach) | -73 | ⚠ Too young for U21 men (min. 18) |
+| Lauri Peltonen | 15.1.2000 | 26 | 1st dan | M Men | -81 | ✓ |
+| Venla Tuominen | 4.9.2016 | 10 | 6th kyu | T11 U11 girls | -28 | ✓ |
+| Emma Nieminen | 26.5.2014 | 12 | 5th kyu | T13 U13 girls | -36 | ✓ |
+| Sofia Lindqvist | 11.10.2011 | 15 | 3rd kyu | T15 U15 girls *(T18, N21 also eligible)* | -48 | Already registered |
+| Ella Koivisto | 3.7.2009 | 17 | 2nd kyu | T18 U18 girls | -57 | ✓ |
+| Topias Räsänen | 19.1.2014 | 12 | 6th kyu | — | — | Membership **pending** — confirm first |
+| Saga Berg | 8.4.2013 | 13 | 4th kyu | — | — | Not selectable — guardian has blocked club representatives |
+
+**Age boundaries** (hard rule 4). "Age (2026)" is the competition year minus the birth year and decides category eligibility only. Guardian rules use the exact date of birth, on the day in question:
+
+- **Aatu Mattila** is 17 today (22.11.2026) and turns 18 on 12.12.2026, the day of Tampereen Talvijudo 2026: guardian rights apply up to 11.12 and have ended on 12.12.
+- **Leevi Järvinen** is 12 today and on the competition day, although 13 by birth year, and turns 13 the next day, 13.12.2026: until then the guardian acts for him.
 
 ---
 
@@ -127,6 +132,14 @@ After submitting: "2 registrations confirmed" · email to Sanna · registrations
 | 3 | 2 | M -73 | Juho Lampinen (Helsingin Judosport) | Ville Kärkkäinen (Hämeenlinnan JS) | |
 
 Streams: Tatami 1 ● live · Tatami 2 ● live · Tatami 3 — offline (shows "stream not available").
+
+**Video page seed** (BR-CMP-026, BR-CMP-027): layout `grid`, one stream. Tatami 2's live state above is for prototypes only; it has no sample address.
+
+| Tatami | Stream URL |
+|---|---|
+| 1 | `https://www.youtube.com/live/P2Rsiwl2RYE` |
+
+This is a real public YouTube video, chosen by the product owner. Don't put screenshots of it playing in issues or pull requests (hard rule 3).
 
 ### 5.2 Results so far
 

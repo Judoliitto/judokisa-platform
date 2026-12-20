@@ -38,7 +38,7 @@ Keep the service reliable on competition days and registration deadlines with li
 | Availability | 99.5 % per month (§7) | Route 53 health checks every minute from several locations on (a) the public competition list and (b) the API health endpoint; a minute counts as down when both of two consecutive checks fail |
 | Recovery point (data loss) | 1 hour | Database point-in-time recovery; S3 versioning |
 | Recovery time (back online) | 4 hours | Quarterly restore test (section 9) |
-| Public page speed | Main content within 2.5 s on 4G, response to a tap within 200 ms, no layout jumps (§7) | Lighthouse CI on every change; real-user Core Web Vitals at analytics level 1 |
+| Public page speed | Main content within 2.5 s on 4G, response to a tap within 200 ms, no layout jumps: Cumulative Layout Shift ≤ 0.1, the Core Web Vitals "good" limit (§7, Q94) | Lighthouse CI on every change; real-user Core Web Vitals at analytics level 1, with the same limit at the 75th percentile. Known shifts below the limit are still fixed as bugs |
 
 The health endpoint checks that the API runs and can reach the database; it returns no data and needs no credential.
 

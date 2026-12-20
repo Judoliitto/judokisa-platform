@@ -57,7 +57,8 @@ Starting values come from the prototype's "Design tokens" sheet. Ratios are agai
 | `ink` | `#14202E` | Body text |
 | `muted` | `#4A5868` | Secondary text: club, date, meta |
 | `disabled` | `#8794A3` | Disabled controls, unfollowed star. **Never informative text** |
-| `border` | `#C5CFDA` | Input and control borders |
+| `border` | `#C5CFDA` | Decorative edges (1.6:1 on white). Not for a border that identifies a control |
+| `border-strong` | `#7A8796` | Borders of inputs and other controls whose border identifies them (3.6:1, Q91). Added to `tokens.css` when slice 2 builds those controls |
 | `line` | `#DDE3EA` | Dividers, table lines |
 | `surface` | `#F3F6F9` | Panels, page sections |
 | `bg` | `#FFFFFF` | Page background |
