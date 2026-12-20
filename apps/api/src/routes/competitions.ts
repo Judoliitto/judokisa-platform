@@ -26,10 +26,6 @@ import { problem } from "../problem.ts";
 import { defineRoute } from "../route.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-/** Public competitions only (BR-CMP-001): published or completed, or cancelled after publishing. */
-const PUBLIC_COMPETITION =
-  "(status IN ('published', 'completed') OR (status = 'cancelled' AND published_at IS NOT NULL))";
-
 interface VideoStreamRow {
   id: string;
   tatami_number: number;
@@ -182,14 +178,15 @@ export const competitionRoutes = [
     cache: "public-slow",
     handler: async ({ params, services, log }) => {
       const key = params.competitionKey ?? "";
-      // The key is the competition's ID or its slug (features/competitions.md §4).
+      // The key is the competition's ID or its slug (features/competitions.md §4). A cancelled
+      // competition has no video page and gets the same 404 as an unknown one (BR-CMP-005).
       const { rows: competitions } = await services.db.query<{
         id: string;
         name: string;
         video_layout: string;
       }>(
         `SELECT id, name, video_layout FROM competitions
-          WHERE ${UUID.test(key) ? "id = $1::uuid" : "slug = $1"} AND ${PUBLIC_COMPETITION}`,
+          WHERE ${UUID.test(key) ? "id = $1::uuid" : "slug = $1"} AND status IN ('published', 'completed')`,
         [key],
       );
       const competition = competitions[0];

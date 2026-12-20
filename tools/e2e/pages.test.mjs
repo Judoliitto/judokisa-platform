@@ -145,3 +145,20 @@ describe("AC-PRV-008 — Video loads on click", () => {
     });
   });
 });
+
+describe("AC-CMP-004 — Tabs follow the content", () => {
+  for (const { path, shows } of [
+    { path: "/kilpailut/rovaniemen-joulujudo-2026/video", shows: "Sivua ei löytynyt" },
+    { path: "/en/kilpailut/rovaniemen-joulujudo-2026/video", shows: "Page not found" },
+  ]) {
+    it(`AC-CMP-004: ${path} of a cancelled competition with a stream is not found`, async () => {
+      await withContext({}, async (context) => {
+        const page = await context.newPage();
+        const response = await page.goto(origin + path, { waitUntil: "networkidle" });
+        assert.equal(response?.status(), 404);
+        await page.getByRole("heading", { name: shows }).waitFor();
+        assert.equal(await page.getByRole("button", { name: /tatami/i }).count(), 0, "no player");
+      });
+    });
+  }
+});

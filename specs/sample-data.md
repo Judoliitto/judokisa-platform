@@ -188,6 +188,8 @@ Streams: Tatami 1 ● live · Tatami 2 ● live · Tatami 3 — offline (shows "
 |---|---|
 | 1 | `https://www.youtube.com/live/P2Rsiwl2RYE` |
 
+The cancelled Rovaniemen Joulujudo 2026 also has this address set for tatami 1; its video page is not shown (BR-CMP-005).
+
 This is a real public YouTube video, chosen by the product owner. Don't put screenshots of it playing in issues or pull requests (hard rule 3).
 
 ### 5.2 Results so far

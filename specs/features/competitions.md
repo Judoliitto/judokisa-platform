@@ -69,7 +69,7 @@ Paths are under `/api/v1`. Every `POST` that creates something takes an `Idempot
 | `listCompetitions` | `GET /competitions` | `competition.view_public` | Public read | Query: `when` (upcoming, past), `area`, `level`, `month` (YYYY-MM), `q`, `limit`, `cursor`. Public competitions only (BR-CMP-002, BR-CMP-003). `x-cache: public-slow` |
 | `getCompetition` | `GET /competitions/{competitionKey}` | `competition.view_public` | Public read | Overview data, registration state, counts, tabs to show (BR-CMP-004, BR-CMP-005). 404 when not public. `x-cache: public-slow` |
 | `listCompetitionCategories` | `GET /competitions/{competitionKey}/categories` | `competition.view_public` | Public read | Categories with weight classes, registered count and capacity. `x-cache: public-slow` |
-| `getCompetitionVideo` | `GET /competitions/{competitionKey}/video` | `competition.view_public` | Public read | Competition name, layout, streams with embed addresses (YouTube on youtube-nocookie.com, Vimeo with `dnt=1`), blocks. 404 when not public. `x-cache: public-slow` |
+| `getCompetitionVideo` | `GET /competitions/{competitionKey}/video` | `competition.view_public` | Public read | Competition name, layout, streams with embed addresses (YouTube on youtube-nocookie.com, Vimeo with `dnt=1`), blocks. 404 when not public or cancelled (BR-CMP-005). `x-cache: public-slow` |
 | `listManagedCompetitions` | `GET /manage/competitions` | `competition.view_manage` | No | Competitions the caller may manage, drafts included. Query as in `listCompetitions`, plus `status` |
 | `getManagedCompetition` | `GET /manage/competitions/{competitionId}` | `competition.view_manage` | No | Every field, setup checklist, extra field definitions, referee need |
 | `createCompetition` | `POST /competitions` | `competition.create` | No | Any level but KV (422 `kv_needs_kv_operation`). Optional `copyFromCompetitionId` (BR-CMP-012) |
@@ -134,7 +134,7 @@ These operations go into `api/openapi.yaml` when this spec is approved. Public r
 | `BR-CMP-002` | The upcoming list holds public competitions whose `ends_on` is today or later (Europe/Helsinki), sorted by `starts_on`, then name. The past list holds the others, newest first. A cancelled competition stays in its list, marked cancelled | §4.1 |
 | `BR-CMP-003` | The upcoming list shows the first 10 competitions by default; "show all" pages through the rest. Filters: area, level, month (the competition's dates overlap the month) and text search on name and city, ignoring case and accents | §4.1, F1 |
 | `BR-CMP-004` | The overview shows the name, dates, venue and address, level, area, status, key facts, registration state with the relevant time, registered entries against `max_entries`, accepted referees against `referee_target`, the cancellation reason when cancelled, and a link to the previous edition when that is public | §4.1, §4.12, §8 |
-| `BR-CMP-005` | Tabs: Overview, Info (when at least one info page is published), Competitors, Registration (while the competition is published and not completed), Match list (while the results interface has a match order and the competition is not completed), Results (when results exist), Video (when at least one stream is set). Cancelled competitions show Overview and Info only | §4.1, §4.7, §8 |
+| `BR-CMP-005` | Tabs: Overview, Info (when at least one info page is published), Competitors, Registration (while the competition is published and not completed), Match list (while the results interface has a match order and the competition is not completed), Results (when results exist), Video (when at least one stream is set). Cancelled competitions show Overview and Info only, and their video page answers 404 like an unknown competition, even when streams are set (Markus, 20.12.2026) | §4.1, §4.7, §8 |
 | `BR-CMP-028` | Link previews *(proposed; Markus may adjust)*. The calendar and every public competition page carry a page title, a description and Open Graph tags (`og:title`, `og:description`, `og:type`, `og:site_name`, `og:locale`) in the page's language. A competition's description gives its dates, place, level and registration state, or that it is cancelled. A page that is not public has no preview of the competition. `og:url` and `og:image` follow when the site has its public address and a preview image | §4.1, §4.12 |
 
 ### Creating
@@ -238,6 +238,7 @@ When a visitor opens it
 Then they see the Results tab and no Registration, Match list or Video tab
 Given Rovaniemen Joulujudo 2026 is cancelled
 Then it shows only Overview and Info
+And its video page is not found, although a stream is set
 ```
 
 ### `AC-CMP-005` — Who creates and changes which level

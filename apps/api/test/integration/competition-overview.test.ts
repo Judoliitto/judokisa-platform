@@ -130,6 +130,25 @@ describe("getCompetition on the seeded database", () => {
       assert.deepEqual(rovaniemi.tabs, ["overview"]);
     });
 
+    it("AC-CMP-004: Rovaniemen Joulujudo 2026 has a stream, yet its video page is 404 like an unknown competition", async () => {
+      const id = "0193a5c0-0000-7000-8000-000000000203";
+      const { rows } = await db
+        .pool()
+        .query("SELECT id FROM competition_video_streams WHERE competition_id = $1", [id]);
+      assert.equal(rows.length, 1);
+
+      const unknown = await get("ei-ole-olemassa/video");
+      const expected = (await unknown.json()) as Record<string, unknown>;
+      for (const key of ["rovaniemen-joulujudo-2026", id]) {
+        const response = await get(`${key}/video`);
+        assert.equal(response.status, 404, key);
+        const body = (await response.json()) as Record<string, unknown>;
+        // Each request has its own IDs; everything else is the same.
+        const perRequest = { requestId: null, traceId: null };
+        assert.deepEqual({ ...body, ...perRequest }, { ...expected, ...perRequest }, key);
+      }
+    });
+
     it("AC-CMP-004: Lahden Marraskuun Judo 2026 has a stream, so it shows the Video tab", async () => {
       const lahti = await overview("lahden-marraskuun-judo-2026");
       assert.ok(lahti.tabs.includes("video"));
