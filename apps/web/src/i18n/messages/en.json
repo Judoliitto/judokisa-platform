@@ -99,7 +99,8 @@
     "backHome": "To the front page"
   },
   "nav": {
-    "competitions": "Competitions"
+    "competitions": "Competitions",
+    "clubs": "Clubs"
   },
   "footer": {
     "organisation": "Judokisa · Finnish Judo Federation",
@@ -154,5 +155,19 @@
     "noticeYoutube": "The video loads from YouTube only when you start it.",
     "noticeVimeo": "The video loads from Vimeo only when you start it.",
     "selector": "Choose a tatami"
+  },
+  "clubs": {
+    "title": "Clubs – Judokisa",
+    "heading": "Clubs",
+    "intro": "The judo clubs of the Finnish Judo Federation.",
+    "description": "Finnish judo clubs: search for a club by name.",
+    "search": {
+      "label": "Search clubs",
+      "field": "Club name",
+      "submit": "Search",
+      "clear": "Show all clubs"
+    },
+    "count": "{count, plural, one {# club} other {# clubs}}",
+    "empty": "No clubs match your search."
   }
 }

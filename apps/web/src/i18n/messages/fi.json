@@ -99,7 +99,8 @@
     "backHome": "Etusivulle"
   },
   "nav": {
-    "competitions": "Kilpailut"
+    "competitions": "Kilpailut",
+    "clubs": "Seurat"
   },
   "footer": {
     "organisation": "Judokisa · Suomen Judoliitto",
@@ -154,5 +155,19 @@
     "noticeYoutube": "Video ladataan YouTubesta vasta, kun käynnistät sen.",
     "noticeVimeo": "Video ladataan Vimeosta vasta, kun käynnistät sen.",
     "selector": "Valitse tatami"
+  },
+  "clubs": {
+    "title": "Seurat – Judokisa",
+    "heading": "Seurat",
+    "intro": "Suomen Judoliiton judoseurat.",
+    "description": "Suomen judoseurat: hae seuraa nimellä.",
+    "search": {
+      "label": "Hae seuroista",
+      "field": "Seuran nimi",
+      "submit": "Hae",
+      "clear": "Näytä kaikki seurat"
+    },
+    "count": "{count, plural, one {# seura} other {# seuraa}}",
+    "empty": "Haulla ei löytynyt seuroja."
   }
 }
