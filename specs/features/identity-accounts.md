@@ -156,7 +156,7 @@ Paths are under `/api/v1`. Visitor operations (`session.manage`, `account.create
 | `BR-ID-024` | An account holder's contact email is their account's verified email; changing it needs a code sent to the new address, and the old address is told. `Person.email` is used only for persons without an account | §4.14 |
 | `BR-ID-025` | Once set, a date of birth change that would move the person across the 13 or 18 threshold today can be made only by an Administrator (Q58). Other identity-field changes follow BR-ID-022 | Hard rule 4 |
 | `BR-ID-026` | A profile picture is set by the person if 13 or older, or by a guardian or trusted helper; for a child under 13 only by a guardian. Uploads (JPEG, PNG or HEIC, up to 10 MB) are cropped square, resized, stripped of all metadata, and the original is deleted after processing | §3 Person |
-| `BR-ID-027` | The language preference is saved on the account (default Finnish) and used for emails and push messages | §4.15 |
+| `BR-ID-027` | The language preference is saved on the account (default Finnish) and used for signed-in screens, emails and push messages. On public pages the address decides the language, with no automatic switch; switching the language with the link saves the preference (Q90) | §4.15 |
 
 ### Blacklist and deactivation
 

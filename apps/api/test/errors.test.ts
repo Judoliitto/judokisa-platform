@@ -215,7 +215,7 @@ describe("shared error responses (conventions §5, §13; authorization.md §3, �
     const response = await api.request(`http://localhost${API_BASE}/nothing-here`);
     assert.equal(response.status, 404);
     assert.equal(await code(response), "not_found");
-    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal(response.headers.get("cache-control"), "private, no-store");
   });
 
   it("a body that is not JSON is 415", async () => {

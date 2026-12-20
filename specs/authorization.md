@@ -410,6 +410,6 @@ Answered while writing this spec: Q46 (section 5.1, BR-AUTH-021), Q47 (permissio
 | Question | Working assumption built | Affects |
 |---|---|---|
 | Q6, Q7, Q8 | Denied (open cells) | permissions.yaml |
-| Q93 — Missing ID on a 403 operation | Answered like an existing record the caller is not covered for | Section 10 |
+| Q93 — Missing ID on a 403 operation (answered) | Answered like an existing record the caller is not covered for | Section 10 |
 | Q25 | Every kata/team participant must be covered, otherwise the other side confirms | BR-AUTH-013 |
 | Q40 — Second factor for federation roles | Not required in the first version | Section 3 |

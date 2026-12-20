@@ -180,7 +180,7 @@ These operations go into `api/openapi.yaml` when this spec is approved. Public r
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-CMP-026` | A competition has at most one stream per tatami, for tatami 1 to 4 and not above `tatami_count`. A stream URL must be `https` on YouTube (`youtube.com`, `www.youtube.com`, `youtu.be`) or Vimeo (`vimeo.com`, `player.vimeo.com`); Judokisa stores it and derives the embed address. Lowering `tatami_count` below a tatami with a stream is refused (409 `tatami_has_stream`) | §4.7, §6 Video Platforms |
+| `BR-CMP-026` | A competition has at most one stream per tatami, for tatami 1 to 4 and not above `tatami_count`. A stream URL must be `https` on YouTube (`youtube.com`, `www.youtube.com`, `youtu.be`) or Vimeo (`vimeo.com`, `player.vimeo.com`); any address form on these hosts that names one video is accepted, including YouTube `/watch?v=…` and `/live/…`. Judokisa stores it and derives the embed address. Lowering `tatami_count` below a tatami with a stream is refused (409 `tatami_has_stream`) | §4.7, §6 Video Platforms |
 | `BR-CMP-027` | The video page uses the layout `grid` or `single_with_selector`. Blocks next to the streams use the info page block types (features/info-pages.md); no custom HTML | §4.7 |
 
 ## 7. Acceptance criteria
