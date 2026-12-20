@@ -149,6 +149,7 @@ Needs Node.js 24 or newer (`.node-version`) and pnpm (`npm install -g pnpm`; the
 | `pnpm sql-lint` | SQL subset lint for migrations (ADR-0003); part of `pnpm check` |
 | `pnpm test` | Unit tests; no database needed |
 | `pnpm test:integration` | Tests against the local stack's PostgreSQL, each in a throw-away database (run `pnpm bootstrap` first) |
+| `pnpm test:e2e` | Browser tests of the public pages against the running local stack (run `pnpm dev` first); add a new public page to `tools/e2e/routes.mjs` ([README](tools/e2e/README.md)) |
 
 More are added as the code grows (local stack, tests, generated authorization tests, OpenAPI contract tests, accessibility tests); see developer-experience.md §5.1.
 

@@ -5,8 +5,8 @@ server and taken over in the browser (ADR-0007).
 
 | Command (in this folder, or `pnpm --filter @judokisa/web <command>`) | What it does |
 |---|---|
-| `pnpm dev` | Dev server with hot reload at http://localhost:5173; proxies `/api` to the local API |
-| `pnpm dev:debug` | The same with the Node inspector on port 9229, for breakpoints in server code |
+| `pnpm dev` | Dev server with hot reload at http://localhost:5173; proxies `/api` to the local API. The Node inspector, for breakpoints in server code, listens on port 9229 (`JUDOKISA_INSPECT_PORT`) |
+| `pnpm dev:debug` | The same, with the inspector always on port 9229 |
 | `pnpm build` | Production build into `build/` |
 | `pnpm start` | Serves the build as a plain Node server. `API_ORIGIN` is required. `PORT` defaults to 3000, the local API's port, so set another one: `PORT=4000 API_ORIGIN=http://localhost:3000 pnpm start` |
 | `pnpm test` | Builds, then runs the tests (Node's built-in runner) |

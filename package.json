@@ -13,6 +13,7 @@
     "test": "pnpm -r --if-present test && node --test \"tools/dev/lib.test.mjs\"",
     "test:integration": "pnpm -r --if-present test:integration",
     "test:stack": "node --test tools/dev/local-stack.test.mjs",
+    "test:e2e": "node --test \"tools/e2e/*.test.mjs\"",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
