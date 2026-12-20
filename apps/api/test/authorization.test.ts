@@ -40,6 +40,14 @@ describe("generated authorization tests: the harness on sample routes", () => {
       handler: ok,
     }),
     defineRoute({
+      operationId: "sampleGetRegistration",
+      method: "get",
+      path: "/sample/registrations/{registrationId}",
+      permission: "registration.view",
+      cache: "private",
+      handler: ok,
+    }),
+    defineRoute({
       operationId: "sampleUploadResults",
       method: "post",
       path: "/sample/competitions/{competitionId}/results",

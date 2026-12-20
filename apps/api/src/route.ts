@@ -52,8 +52,10 @@ interface RouteBase {
   readonly deniedStatus?: 403 | 404;
   /**
    * Loads the scope facts of the resource (authorization.md §5.1) before the check. Return
-   * null when the resource does not exist: the answer is 404. Leave out for actions granted
-   * `all` that are not about one resource. Must not change anything.
+   * null when the resource does not exist: the answer is then the same as for a resource the
+   * caller is not covered for, and 404 for a caller who is covered for every resource. Not
+   * called for an anonymous caller of an action that needs sign-in (401). Leave out for actions
+   * granted `all` that are not about one resource. Must not change anything.
    */
   readonly scope?: (context: RequestContext) => Promise<ResourceFacts | null>;
   /** Runs only after the authorization layer allowed the request. */

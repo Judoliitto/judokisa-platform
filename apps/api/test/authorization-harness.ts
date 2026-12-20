@@ -2,6 +2,9 @@
 // operations.md §6). For every route, every principal kind and every role in
 // permissions.yaml, on a resource inside the role's scope, just outside it and missing:
 //   - the router asks the authorization layer exactly once, for the route's x-permission;
+//   - an anonymous caller of an action that needs sign-in never makes it look a record up;
+//   - a missing record is answered exactly like one outside the caller's scope, so IDs cannot
+//     be probed (BR-AUTH-015);
 //   - the handler runs only when the layer allows;
 //   - a denial answers 401 (signing in could help), 403 or 404, never anything else.
 // The layer's decisions themselves are checked against permissions.yaml in packages/authz.
@@ -125,51 +128,69 @@ function requestFor(route: Route): Request {
   return new Request(`http://localhost${API_BASE}${path}`, init);
 }
 
+/** Sends one request to the route as the principal, on a resource with these facts. */
+async function callRoute(route: Route, principal: Principal, facts: ResourceFacts | null) {
+  const seen = { handlerRuns: 0, lookups: 0, decisions: [] as string[] };
+  const probe: Route = {
+    ...route,
+    scope: () => {
+      seen.lookups++;
+      return Promise.resolve(facts);
+    },
+    handler: () => {
+      seen.handlerRuns++;
+      return Promise.resolve({ status: 200, body: {} });
+    },
+  };
+  const app = createApp({
+    routes: [probe],
+    services: testServices("2026-12-01T10:00:00Z"),
+    resolvePrincipal: () => Promise.resolve(principal),
+    logSink: () => undefined,
+    onDecision: (decided) => seen.decisions.push(decided.permission),
+  });
+  const response = await app.request(requestFor(route));
+  const body = (await response.json()) as Record<string, unknown>;
+  delete body["traceId"];
+  return { ...seen, status: response.status, type: response.headers.get("content-type"), body };
+}
+
 /** Registers the generated cases for each route with node:test. */
 export function describeRouteAuthorization(routes: readonly Route[]): void {
   for (const route of routes) {
     for (const [principalName, principal] of Object.entries(principals())) {
+      const anonymous = ["visitor", "public_read_app", "new_identity"].includes(principal.kind);
+      const signInNeeded = anonymous && !isPublicAction(route.permission);
+      const deniedWith = signInNeeded ? 401 : (route.deniedStatus ?? 404);
+
       for (const [resourceName, facts] of Object.entries(resources)) {
         void it(`${route.operationId} (${route.permission}): ${principalName}, ${resourceName} resource`, async () => {
-          let handlerRuns = 0;
-          const decisions: string[] = [];
-          const probe: Route = {
-            ...route,
-            scope: () => Promise.resolve(facts),
-            handler: () => {
-              handlerRuns++;
-              return Promise.resolve({ status: 200, body: {} });
-            },
-          };
-          const app = createApp({
-            routes: [probe],
-            services: testServices("2026-12-01T10:00:00Z"),
-            resolvePrincipal: () => Promise.resolve(principal),
-            logSink: () => undefined,
-            onDecision: (decided) => decisions.push(decided.permission),
-          });
-          const response = await app.request(requestFor(route));
-
-          if (facts === null) {
-            assert.equal(response.status, 404);
-            assert.equal(handlerRuns, 0);
-            assert.deepEqual(decisions, []);
-            return;
-          }
-          assert.deepEqual(decisions, [route.permission], "asked the layer once, for x-permission");
-          const expected = authorize(principal, route.permission, facts);
-          assert.equal(handlerRuns, expected.allowed ? 1 : 0, "handler runs only when allowed");
-          if (expected.allowed) {
-            assert.equal(response.status, 200);
-            return;
-          }
-          const anonymous = ["visitor", "public_read_app", "new_identity"].includes(principal.kind);
-          const wanted =
-            anonymous && !isPublicAction(route.permission) ? 401 : (route.deniedStatus ?? 404);
-          assert.equal(response.status, wanted);
-          assert.equal(response.headers.get("content-type"), "application/problem+json");
+          const got = await callRoute(route, principal, facts);
+          assert.deepEqual(
+            got.decisions,
+            [route.permission],
+            "asked the layer once, for x-permission",
+          );
+          assert.equal(got.lookups, signInNeeded ? 0 : 1, "no lookup before sign-in");
+          const expected = authorize(principal, route.permission, facts ?? {});
+          const wanted = !expected.allowed
+            ? deniedWith
+            : facts === null && !signInNeeded
+              ? 404
+              : 200;
+          assert.equal(got.status, wanted);
+          assert.equal(got.handlerRuns, wanted === 200 ? 1 : 0, "handler runs only when allowed");
+          if (wanted !== 200) assert.equal(got.type, "application/problem+json");
         });
       }
+
+      if (authorize(principal, route.permission, resources["outside"] ?? {}).allowed) continue;
+      void it(`BR-AUTH-015: ${route.operationId}: ${principalName} cannot tell a missing record from one outside their scope`, async () => {
+        const missing = await callRoute(route, principal, null);
+        const outside = await callRoute(route, principal, resources["outside"] ?? {});
+        assert.equal(missing.status, outside.status);
+        assert.deepEqual(missing.body, outside.body);
+      });
     }
   }
 }

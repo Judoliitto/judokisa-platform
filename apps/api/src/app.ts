@@ -2,9 +2,12 @@
 // specs/authorization.md §11). For each request, in this order:
 //   1. resolve the principal from the credential;
 //   2. read the JSON body, if any (conventions §13);
-//   3. load the resource's scope facts (the route's `scope`);
+//   3. load the resource's scope facts (the route's `scope`), unless the caller is anonymous and
+//      the action needs sign-in: no record can change that answer, so none is looked up;
 //   4. authorize the route's `x-permission` action through @judokisa/authz;
 //   5. only then run the handler.
+// A record that does not exist is answered exactly like one the caller is not covered for, so
+// IDs cannot be probed (BR-AUTH-015, authorization.md §10).
 // Routes are registered only here, from the route table; there is no other way to add one.
 import { authorize, isPublicAction, type Decision, type Principal } from "@judokisa/authz";
 import { code, createLogger, errorFields, type Logger } from "@judokisa/log";
@@ -70,10 +73,11 @@ export function createApp(options: AppOptions): Hono {
         services,
       };
 
-      const facts = route.scope ? await route.scope(context) : {};
-      if (facts === null) throw problem(404, "not_found");
+      const signInNeeded = isAnonymous(principal) && !isPublicAction(route.permission);
+      const facts = route.scope && !signInNeeded ? await route.scope(context) : {};
 
-      const decision = authorize(principal, route.permission, facts);
+      // A missing record (null) has no facts, so no scoped grant covers it.
+      const decision = authorize(principal, route.permission, facts ?? {});
       onDecision?.(route, principal, decision);
       if (!decision.allowed) {
         log.info("authz.denied", {
@@ -83,6 +87,8 @@ export function createApp(options: AppOptions): Hono {
         });
         throw deniedProblem(route, principal);
       }
+      // Only a caller allowed without any facts (scope `all`) learns that the record is missing.
+      if (facts === null) throw problem(404, "not_found");
 
       const result = await route.handler(context);
       return respond(route, result, log);
@@ -112,13 +118,20 @@ export function createApp(options: AppOptions): Hono {
   return app;
 }
 
-/** 401 when signing in could help; otherwise 404 or the route's 403 (authorization.md §10). */
-function deniedProblem(route: Route, principal: Principal): ApiProblem {
-  const anonymous =
+/** No account behind the request: signing in could still change the answer. */
+function isAnonymous(principal: Principal): boolean {
+  return (
     principal.kind === "visitor" ||
     principal.kind === "public_read_app" ||
-    principal.kind === "new_identity";
-  if (anonymous && !isPublicAction(route.permission)) return problem(401, "unauthenticated");
+    principal.kind === "new_identity"
+  );
+}
+
+/** 401 when signing in could help; otherwise 404 or the route's 403 (authorization.md §10). */
+function deniedProblem(route: Route, principal: Principal): ApiProblem {
+  if (isAnonymous(principal) && !isPublicAction(route.permission)) {
+    return problem(401, "unauthenticated");
+  }
   return route.deniedStatus === 403 ? problem(403, "forbidden") : problem(404, "not_found");
 }
 
@@ -140,15 +153,36 @@ async function readJsonBody(request: Request): Promise<unknown> {
   if (request.method === "GET" || request.method === "HEAD") return undefined;
   const length = Number(request.headers.get("content-length") ?? "0");
   if (length > MAX_BODY_BYTES) throw problem(413, "payload_too_large");
-  const bytes = new Uint8Array(await request.arrayBuffer());
+  const bytes = await readLimited(request);
   if (bytes.byteLength === 0) return undefined;
-  if (bytes.byteLength > MAX_BODY_BYTES) throw problem(413, "payload_too_large");
   const type = (request.headers.get("content-type") ?? "").split(";")[0]?.trim().toLowerCase();
   if (type !== "application/json") throw problem(415, "unsupported_media_type");
   try {
     return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)) as unknown;
   } catch {
     throw problem(400, "malformed_request");
+  }
+}
+
+/**
+ * The body, read chunk by chunk and given up as soon as it passes the limit: a body sent without
+ * Content-Length (chunked) is never held in memory beyond it.
+ */
+async function readLimited(request: Request): Promise<Uint8Array> {
+  if (!request.body) return new Uint8Array();
+  const reader = (request.body as ReadableStream<Uint8Array>).getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return Buffer.concat(chunks);
+    size += value.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      // Not awaited: the answer must not wait for the rest of the upload.
+      reader.cancel().catch(() => undefined);
+      throw problem(413, "payload_too_large");
+    }
+    chunks.push(value);
   }
 }
 

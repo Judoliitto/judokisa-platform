@@ -8,7 +8,8 @@ The Judokisa API at `/api/v1` (ADR-0005), a plain Node HTTP server on [Hono](htt
 ## How a request is handled
 
 `src/app.ts` is the only place routes are registered. For every request it resolves the
-principal, reads the JSON body, loads the route's scope facts, asks `@judokisa/authz` about
+principal, reads the JSON body, loads the route's scope facts (not for an anonymous caller of
+an action that needs sign-in), asks `@judokisa/authz` about
 the route's `x-permission`, and only then runs the handler (hard rule 1). Errors are Problem
 Details built in `src/problem.ts`, which accepts only codes, IDs and literal values
 (BR-API-002).
@@ -33,7 +34,8 @@ Details built in `src/problem.ts`, which accepts only codes, IDs and literal val
    ```
 
    For an operation about one resource, add `scope` to load its facts (competition, clubs,
-   persons) before the check, and return `null` when it does not exist.
+   persons) before the check, and return `null` when it does not exist: the router answers that
+   exactly like a record the caller is not covered for, so IDs cannot be probed.
 3. List the module in `src/routes/index.ts`.
 4. `pnpm test` runs the contract test (the route must match openapi.yaml) and the generated
    authorization tests for the new route.
