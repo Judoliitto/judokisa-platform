@@ -51,8 +51,9 @@ Scope lives in the repo, the work itself in GitHub, and "done" in the tests:
    - what is out of scope.
 4. **Stay inside the listed ACs.** Something missing or unclear gets a comment on the issue, or a new issue. Domain questions go to `open-questions.md` with a working assumption, which you then build.
 5. **Parallel work:** run in parallel only on issues that touch different files, each in its own branch or worktree. If two issues need the same file, the second is `blocked by` the first.
-6. **What you learn goes into the repo in the same PR:** a spec fix, an open question, or an ADR result (slice-0 verifications). Don't keep it in a side note or a progress file.
-7. **Done:** the issue's ACs pass in CI and the Definition of done below holds. The PR says `Closes #n`. Changes to scope or order go to `delivery-plan.md` through a PR that Markus reviews.
+6. **Batch small fixes:** P3 findings, and P2s that are one-line fixes, are fixed together in one branch and one PR, not one PR each.
+7. **What you learn goes into the repo in the same PR:** a spec fix, an open question, or an ADR result (slice-0 verifications). Don't keep it in a side note or a progress file.
+8. **Done:** the issue's ACs pass in CI and the Definition of done below holds. The PR says `Closes #n`. Changes to scope or order go to `delivery-plan.md` through a PR that Markus reviews.
 
 Labels: `slice-0a`, `slice-0b`, `slice-1` … `slice-5`, `in progress`, `blocked`, `needs-decision` (waiting for Markus), and for bugs `bug`, `P0`–`P3`, `found-in-review`.
 
