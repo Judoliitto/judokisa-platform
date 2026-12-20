@@ -58,6 +58,10 @@ jobs:
       - name: Install the browser
         run: pnpm exec playwright install --with-deps chromium
       - name: Browser checks (AC-UI-004, AC-UI-006)
+        # "Today" of sample-data.md §2, so the calendar shows the sample competitions the
+        # checks look for whatever the real date is (BR-DEV-005 allows the clock locally).
+        env:
+          JUDOKISA_CLOCK: "2026-11-22T10:00:00+02:00"
         run: |
           pnpm dev > "$RUNNER_TEMP/dev.log" 2>&1 &
           pnpm test:e2e || { cat "$RUNNER_TEMP/dev.log"; exit 1; }

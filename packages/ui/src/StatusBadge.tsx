@@ -22,9 +22,12 @@ const TONES: Record<StatusTone, { text: string; dot: string }> = {
 export function StatusBadge({ tone, children }: StatusBadgeProps) {
   const { text, dot } = TONES[tone];
   return (
-    <span className={cx("inline-flex items-baseline gap-2 text-meta font-semibold", text)}>
+    <span
+      className={cx("inline-flex max-w-full items-baseline gap-2 text-meta font-semibold", text)}
+    >
       <span aria-hidden="true" className={cx("size-2 shrink-0 self-center rounded-full", dot)} />
-      <span>{children}</span>
+      {/* Long Finnish words hyphenate, or break, rather than overflow (design-system.md §11). */}
+      <span className="min-w-0 hyphens-auto wrap-anywhere">{children}</span>
     </span>
   );
 }

@@ -7,6 +7,7 @@
 export const publicRoutes = [
   { path: "/", locale: "fi", shows: ["Judokilpailut", "Tampereen Talvijudo 2026"] },
   { path: "/en", locale: "en", shows: ["Tampereen Talvijudo 2026"] },
+  { path: "/?menneet=1", locale: "fi", shows: ["Menneet kilpailut", "Savon Judo 2026"] },
 ];
 
 // Problems that have a bug issue of their own and are left out of AC-UI-006 until it is fixed.

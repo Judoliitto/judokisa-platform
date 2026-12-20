@@ -37,7 +37,7 @@ export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
     /**
-     * @description Geographic area (domain-model.md §3, requirements §5 Geographic Areas).
+     * @description Geographic area (requirements §5 Geographic Areas).
      * @enum {string}
      */
     Area: "southwest" | "west" | "north" | "east" | "southeast" | "south";
