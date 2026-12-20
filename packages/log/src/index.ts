@@ -12,6 +12,13 @@
 // error. The runtime checks below are a second line of defence for values that
 // get past the types through `any` or a cast: they drop the value and count it
 // in `rejectedFields`, and never write it out.
+//
+// Field keys are deliberately conservative: any occurrence of name, email,
+// phone, birth, address, password or contact is rejected, regardless of value.
+// This also rejects benign keys such as hostname, filename, rename, routeName,
+// macAddress, contactCount and contactId. Use keys without those fragments
+// (for example hostCode, fileCode, routeCode or relatedCount). Record references
+// must still use logId(); keys do not make personal values safe to log.
 
 import { randomUUID } from "node:crypto";
 

@@ -73,6 +73,20 @@ describe("seed data", () => {
     assert.deepEqual(columns({ email: "sanna" }), ["email"]);
   });
 
+  it("allows boolean email metadata while validating address fields (BR-DEV-007)", async () => {
+    const sources = await readSeedSources(repositoryRoot);
+    const check = (row: Record<string, unknown>) =>
+      checkSeedData([parseSeedFile("0001-persons.json", file([row]))], sources).map(
+        (problem) => problem.column,
+      );
+    assert.deepEqual(check({ email_verified: true, email_opt_in: false }), []);
+    assert.deepEqual(check({ email: "sanna.lehtinen@example.com" }), []);
+    assert.deepEqual(check({ guardian_email: "sanna.lehtinen@example.com" }), []);
+    assert.deepEqual(check({ email: true, guardian_email: false }), ["email", "guardian_email"]);
+    assert.deepEqual(check({ email_address: "sanna" }), ["email_address"]);
+    assert.deepEqual(check({ other: "sanna@invalid.test" }), ["other"]);
+  });
+
   it("refuses a file without a spec source, a bad table name or mixed columns", () => {
     assert.throws(
       () => parseSeedFile("0001-a.json", JSON.stringify({ source: "x", table: "a", rows: [] })),
