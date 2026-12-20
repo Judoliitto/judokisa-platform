@@ -30,7 +30,7 @@ Judokisa is the Finnish Judo Federation's (Judoliitto) web service for judo comp
 
 - **Mobile first.** Every public and personal flow must work fully on a phone. Staff tools must work on a phone for quick tasks (check, approve, mark) but may assume a laptop for heavy editing.
 - **Accessible:** WCAG 2.2 AA — keyboard and screen reader support, sufficient contrast, usable at 200 % text size, touch targets at least 24×24 px (aim for 44×44).
-- **Bilingual:** Finnish and English. Finnish words are long ("Ilmoittautuminen", "Kilpailunjohtaja") — layouts must allow ~30–40 % longer labels than English. Dates DD.MM.YYYY, times in Finnish time.
+- **Bilingual:** Finnish and English. Finnish words are long ("Ilmoittautuminen", "Kilpailunjohtaja") — layouts must allow ~30–40 % longer labels than English. Dates D.M.YYYY, no leading zeros (e.g. 1.5.2027), times in Finnish time.
 - **Warn, don't block.** Validation issues (age/gender eligibility, unchecked license) never stop a registration; they are shown clearly to the registrant and as flags to organizers.
 - **Act for others, visibly.** Many users act on behalf of someone else (parent → child, coach → athlete). The UI must always make clear *whose* data or registration is being handled.
 - **Few steps for frequent tasks.** Replying to a referee invitation, registering a child, and checking a schedule should each take seconds.

@@ -13,7 +13,7 @@ Conventions, ID formats and area codes: specs/README.md.
 | **Requirements** | <§ links, e.g. [§4.3](../requirements/4.03-competitor-registration.md)> |
 | **UX flows** | <F4, F5 — or "None"> |
 | **Depends on** | <other specs, e.g. domain-model.md, authorization.md> |
-| **Last updated** | <DD.MM.YYYY> |
+| **Last updated** | <D.M.YYYY> |
 
 ## 1. Goal
 

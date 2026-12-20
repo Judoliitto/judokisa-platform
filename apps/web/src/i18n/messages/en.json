@@ -29,7 +29,7 @@
   },
   "footer": {
     "organisation": "Judokisa · Finnish Judo Federation",
-    "timeNote": "Times in Finnish time · dates dd.mm.yyyy"
+    "timeNote": "Times in Finnish time · dates d.m.yyyy"
   },
   "devUi": {
     "title": "Component catalogue – Judokisa",

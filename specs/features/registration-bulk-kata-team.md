@@ -228,7 +228,7 @@ Team and bulk entries send NTF-REG-001 (one summary per batch) and NTF-REG-003 l
 
 ## 10. Edge cases
 
-- **Excel with Finnish letters or dates as text:** dates are read as DD.MM.YYYY text or as Excel dates; names are compared after normalization.
+- **Excel with Finnish letters or dates as text:** dates are read as D.M.YYYY text (leading zeros accepted) or as Excel dates; names are compared after normalization.
 - **A member blocks the club between preview and confirm:** that row fails at confirm with 404.
 - **Representative of several clubs:** the club is chosen first; one batch is for one club.
 - **Kata partner turns out to be the same person:** 422.
