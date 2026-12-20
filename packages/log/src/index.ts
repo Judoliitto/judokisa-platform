@@ -70,7 +70,15 @@ const PERSONAL_KEY_WORDS = new Set([
   "query",
   "ip",
   "hetu",
+  "ssn",
+  "contact",
 ]);
+
+/**
+ * Personal words long enough to find inside a key written as one word
+ * (`firstname`, `emailaddress`). Short ones (`ip`, `dob`) would hit ordinary words.
+ */
+const PERSONAL_KEY_PARTS = ["name", "email", "phone", "birth", "address", "password", "contact"];
 
 const RESERVED_KEYS = new Set(["time", "level", "event", "requestId", "rejectedFields"]);
 
@@ -201,8 +209,11 @@ function isCode(value: string): boolean {
 
 function isSafeKey(key: string): boolean {
   if (!KEY.test(key)) return false;
-  const words = key.split(/(?=[A-Z])/).map((word) => word.toLowerCase());
-  return !words.some((word) => PERSONAL_KEY_WORDS.has(word));
+  const lower = key.toLowerCase();
+  if (PERSONAL_KEY_PARTS.some((part) => lower.includes(part))) return false;
+  // A run of capitals is one word: `clientIP` is `client` + `ip`, `IPv4` counts as `ip`.
+  const words = key.replace(/IPv[46]/g, "Ip").split(/(?<![A-Z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/);
+  return !words.some((word) => PERSONAL_KEY_WORDS.has(word.toLowerCase()));
 }
 
 function isSafeValue(key: string, value: unknown): value is LogValue {

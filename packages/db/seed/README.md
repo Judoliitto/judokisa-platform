@@ -15,5 +15,8 @@ One file per table, loaded in name order, e.g. `0001-clubs.json`:
 ```
 
 - Give every row a fixed UUIDv7 `id`: seeding again keeps existing rows (`ON CONFLICT DO NOTHING`).
-- Every value under a column whose name contains `name` must appear in those specs, and email
-  addresses are `firstname.lastname@example.com`; the loader and a unit test check both.
+- The loader and a unit test check personal data against those specs. Name, birth date, phone,
+  address and postal columns (by column name) must hold whole values found there; a
+  `first_name`/`last_name` pair must be one person there; a date of birth (`YYYY-MM-DD`) must be
+  on the same line as that person; email addresses are `firstname.lastname@example.com`.
+  A value that the specs don't give is added to sample-data.md first.

@@ -1,5 +1,5 @@
-// Competition dates as the UI shows them, in both languages: weekday and d.m.yyyy
-// ("la 12.12.2026", "la–su 17.–18.4.2027"; ux-brief.md §3, footer "dates dd.mm.yyyy").
+// Competition dates as the UI shows them, in both languages: weekday and D.M.YYYY with no
+// leading zeros ("la 1.5.2027", "la–su 17.–18.4.2027"; ux-brief.md §3).
 // Dates are calendar days without a time zone (domain-model.md §1), so they are read and
 // formatted in UTC and never shift a day.
 import type { Locale } from "../i18n/locale.ts";

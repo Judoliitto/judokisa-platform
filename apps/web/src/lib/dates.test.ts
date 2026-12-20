@@ -8,6 +8,11 @@ describe("formatDateRange", () => {
     assert.equal(formatDateRange("2026-12-12", "2026-12-12", "en"), "Sat 12.12.2026");
   });
 
+  it("writes days and months without leading zeros (ux-brief.md §3)", () => {
+    assert.equal(formatDateRange("2027-05-01", "2027-05-01", "fi"), "la 1.5.2027");
+    assert.equal(formatDateRange("2027-03-06", "2027-03-07", "fi"), "la–su 6.–7.3.2027");
+  });
+
   it("writes the shared month and year once", () => {
     assert.equal(formatDateRange("2027-04-17", "2027-04-18", "fi"), "la–su 17.–18.4.2027");
     assert.equal(formatDateRange("2027-04-17", "2027-04-18", "en"), "Sat–Sun 17.–18.4.2027");
