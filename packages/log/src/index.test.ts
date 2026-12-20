@@ -61,7 +61,7 @@ function assertNoPersonalData(raw: string[]): void {
   }
 }
 
-/** A stand-in for the registration handler until it is built (slice 1). */
+/** A stand-in for the registration handler until it is built (slice 1, #32). */
 function processRegistration(log: Logger, person: typeof eetu): void {
   const started = 0;
   const entryId = logId("0194a3c2-7b1e-7c3a-9f00-000000000301");
@@ -227,5 +227,38 @@ describe("logging helper", () => {
     assert.doesNotThrow(() => {
       log.error("request.failed");
     });
+  });
+});
+
+describe("personal field names (BR-PRV-010)", () => {
+  const rejected = (key: string): boolean => {
+    const { log, lines } = capture();
+    const bypass = log as unknown as { info: (event: string, fields: unknown) => void };
+    bypass.info("registration.created", { [key]: 1 });
+    return lines()[0]?.["rejectedFields"] === 1;
+  };
+
+  it("drops lower-case compounds and upper-case acronyms", () => {
+    for (const key of [
+      "firstname",
+      "lastname",
+      "emailaddress",
+      "phonenumber",
+      "dateofbirth",
+      "clientIP",
+      "clientIPv4",
+      "ipAddress",
+      "memberDOB",
+      "userSSN",
+      "contactInfo",
+    ]) {
+      assert.ok(rejected(key), key);
+    }
+  });
+
+  it("keeps ordinary field names", () => {
+    for (const key of ["personId", "durationMs", "recipientCount", "skipped", "lastAttempt"]) {
+      assert.ok(!rejected(key), key);
+    }
   });
 });
