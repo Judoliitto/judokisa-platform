@@ -12,6 +12,5 @@ export const publicRoutes = [
 // Problems that have a bug issue of their own and are left out of AC-UI-006 until it is fixed.
 // Each entry is one line as the layout check prints it, with the text size it shows at.
 // Remove the entry in the pull request that fixes the bug.
-export const knownProblems = [
-  { issue: 49, text: 200, problem: '<span> "Judokisa" overflows its a' },
-];
+// For example: { issue: 123, text: 200, problem: '<span> "Judokisa" overflows its a' }
+export const knownProblems = [];
