@@ -45,6 +45,7 @@ Status: **Planned** (not started) · **Draft** (being written) · **Review** (re
 | [api/openapi.yaml](api/openapi.yaml) | The API contract. Skeleton: shared components only; each feature spec adds its operations | Draft |
 | [research/judoshiai-integration.md](research/judoshiai-integration.md) | JudoShiai's interfaces and data formats as verified from its docs and source; input for ADR-0006 and the results interface (§4.7, §6) | Draft |
 | [research/judoshiai-change-requests.md](research/judoshiai-change-requests.md) | Bugs and change requests to discuss with the JudoShiai contributors (§4.7, Q69) | Draft |
+| [research/react-router-check.md](research/react-router-check.md) | Slice-0a check of ADR-0007 on the calendar page: JavaScript budget, Lighthouse on mobile 4G, accessibility, local dev loop (§7) | Draft |
 | [tools/judoshiai-mock.md](tools/judoshiai-mock.md) | Development tool that simulates JudoShiai at a venue for testing the results interface (§4.7) | Draft |
 
 ### Features (in writing order)
