@@ -2,11 +2,13 @@
 // specs/authorization.md §11). For each request, in this order:
 //   1. resolve the principal from the credential;
 //   2. read the JSON body, if any (conventions §13);
-//   3. load the resource's scope facts (the route's `scope`), unless the caller is anonymous and
+//   3. refuse with 409 `date_of_birth_required` a signed-in caller whose Person has no date of
+//      birth, except on the routes marked `beforeDateOfBirth` (BR-ID-023, AC-ID-011);
+//   4. load the resource's scope facts (the route's `scope`), unless the caller is anonymous and
 //      the action needs sign-in: no record can change that answer, so none is looked up;
-//   4. authorize the route's `x-permission` action through @judokisa/authz; a list route
+//   5. authorize the route's `x-permission` action through @judokisa/authz; a list route
 //      (`list`) instead learns which records the caller covers, and filters its query by them;
-//   5. only then run the handler.
+//   6. only then run the handler.
 // A record that does not exist is answered exactly like one the caller is not covered for, so
 // IDs cannot be probed (BR-AUTH-015, authorization.md §10).
 // A public read (a GET whose `x-cache` is public) is cached and shared, so its scope loader and
@@ -95,12 +97,18 @@ export function createApp(options: AppOptions): Hono {
         ...(sessionCookie ? { sessionCookie } : {}),
         principal: isPublicRead(route) ? EVERY_CALLER : principal,
         params: c.req.param(),
+        ifMatch: c.req.header("if-match"),
         query: new URL(c.req.url).searchParams,
         body,
         log,
         services,
       };
 
+      // An unknown age is a missing date of birth: asked before anything else (BR-ID-023). The
+      // same answer on every route, before any record is looked up, so it reveals nothing.
+      if (principal.kind === "account" && principal.age === null && !route.beforeDateOfBirth) {
+        throw problem(409, "date_of_birth_required");
+      }
       const signInNeeded = isAnonymous(principal) && !isPublicAction(route.permission);
       const facts = route.scope && !signInNeeded ? await route.scope(context) : {};
 

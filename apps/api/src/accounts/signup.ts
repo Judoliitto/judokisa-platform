@@ -70,13 +70,8 @@ export function parseFirstTimeProfile(body: unknown, today: string): ProfilePars
   const firstName = name("firstName");
   const lastName = name("lastName");
   const dateOfBirth = record["dateOfBirth"];
-  if (typeof dateOfBirth !== "string" || dateOfBirth === "") {
-    errors.push({ pointer: "/dateOfBirth", code: problemCode("required") });
-  } else if (!isCalendarDate(dateOfBirth)) {
-    errors.push({ pointer: "/dateOfBirth", code: problemCode("invalid_date") });
-  } else if (dateOfBirth > today || dateOfBirth < "1900-01-01") {
-    errors.push({ pointer: "/dateOfBirth", code: problemCode("out_of_range") });
-  }
+  const dateIssue = dateOfBirthIssue(dateOfBirth, today);
+  if (dateIssue) errors.push(dateIssue);
   const gender = record["gender"];
   if (typeof gender !== "string" || !(genders as readonly string[]).includes(gender)) {
     errors.push({
@@ -89,6 +84,18 @@ export function parseFirstTimeProfile(body: unknown, today: string): ProfilePars
     ok: true,
     profile: { firstName, lastName, dateOfBirth: dateOfBirth as string, gender: gender as Gender },
   };
+}
+
+/** A date of birth: an ISO calendar date from 1.1.1900 to today. Null when it is valid. */
+export function dateOfBirthIssue(value: unknown, today: string): FieldIssue | null {
+  if (typeof value !== "string" || value === "") {
+    return { pointer: "/dateOfBirth", code: problemCode("required") };
+  }
+  if (!isCalendarDate(value)) return { pointer: "/dateOfBirth", code: problemCode("invalid_date") };
+  if (value > today || value < "1900-01-01") {
+    return { pointer: "/dateOfBirth", code: problemCode("out_of_range") };
+  }
+  return null;
 }
 
 function isCalendarDate(value: string) {

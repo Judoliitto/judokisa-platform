@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { dateBlockParts, formatDateRange, formatFinnishDay } from "./dates.ts";
+import { dateBlockParts, finnishToday, formatDateRange, formatFinnishDay } from "./dates.ts";
 
 describe("formatDateRange", () => {
   it("shows one day with its weekday", () => {
@@ -57,5 +57,13 @@ describe("formatFinnishDay", () => {
     assert.equal(formatFinnishDay("2026-12-01T21:59:00Z"), "1.12.2026");
     assert.equal(formatFinnishDay("2027-01-31T22:00:00Z"), "1.2.2027");
     assert.equal(formatFinnishDay("2027-07-31T21:00:00Z"), "1.8.2027");
+  });
+});
+
+describe("finnishToday", () => {
+  it("is the calendar date in Finland, not UTC", () => {
+    // 22:30 UTC on 21.11. is already 22.11. in Helsinki.
+    assert.equal(finnishToday(new Date("2026-11-21T22:30:00Z")), "2026-11-22");
+    assert.equal(finnishToday(new Date("2026-11-21T21:59:59Z")), "2026-11-21");
   });
 });

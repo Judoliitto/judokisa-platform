@@ -9,9 +9,11 @@ import { entryRoutes } from "./entries.ts";
 
 import { identityRoutes } from "./identity.ts";
 import { accountRoutes } from "./accounts.ts";
+import { personRoutes } from "./persons.ts";
 export const routes: readonly Route[] = [
   ...identityRoutes,
   ...accountRoutes,
+  ...personRoutes,
   ...competitionRoutes,
   ...clubRoutes,
   ...entryRoutes,

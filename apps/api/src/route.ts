@@ -28,6 +28,8 @@ export interface RequestContext {
   /** Path parameters by their OpenAPI names. */
   readonly params: Readonly<Record<string, string>>;
   readonly query: URLSearchParams;
+  /** The `If-Match` header (conventions §7); the handler answers 400 when it needs one. */
+  readonly ifMatch?: string | undefined;
   /** The parsed JSON body; undefined when the request has none. Validate before use. */
   readonly body: unknown;
   readonly sessionCookie?: string;
@@ -71,6 +73,12 @@ interface RouteBase {
    * publicly cached: the answer depends on the caller.
    */
   readonly list?: true;
+  /**
+   * Served to a signed-in caller whose Person has no date of birth yet. Every other route
+   * answers them 409 `date_of_birth_required` until it is entered (BR-ID-023, AC-ID-011).
+   * Only for signing out, reading one's own account and entering the date.
+   */
+  readonly beforeDateOfBirth?: true;
   /** Runs only after the authorization layer allowed the request. */
   readonly handler: (context: RequestContext) => Promise<ApiResult>;
 }

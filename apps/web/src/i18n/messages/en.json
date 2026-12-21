@@ -314,5 +314,15 @@
       "how": "Your guardian signs in to Judokisa, adds you under My people and sends you an invitation to your own login.",
       "nothingSaved": "Nothing you entered was saved."
     }
+  },
+  "dateOfBirth": {
+    "heading": "Date of birth missing",
+    "intro": "Your details are missing a date of birth. We need it because your age decides what you may do yourself and when a guardian is involved. Until you enter it, you are treated as a minor and cannot use the service otherwise.",
+    "label": "Date of birth (d.m.yyyy)",
+    "hint": "Your date of birth is never shown publicly.",
+    "save": "Save",
+    "failed": "Saving failed. Try again.",
+    "signInFirst": "Sign in first.",
+    "toSignIn": "Sign in"
   }
 }

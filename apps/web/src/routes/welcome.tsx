@@ -7,12 +7,15 @@ import { data, useNavigate } from "react-router";
 import { pathInLocale } from "../i18n/locale";
 import { browserApi } from "../lib/api";
 import { webConfig } from "../lib/config.server";
+import { finnishToday } from "../lib/dates";
 import { SessionContext, readAccount } from "../lib/session";
 import { newIdentityToken, rememberNewIdentity } from "../lib/signup";
+import type { Route } from "./+types/welcome";
 
 export function loader() {
   if (webConfig.environment !== "local") throw data(null, { status: 404 });
-  return null;
+  // The calendar's last date comes from the injectable clock, as the server's check does.
+  return { today: finnishToday(webConfig.clock.now()) };
 }
 
 type Field = "firstName" | "lastName" | "dateOfBirth" | "gender";
@@ -28,7 +31,7 @@ const FIELD_ERROR: Record<string, FieldErrors[Field]> = {
   too_long: "tooLong",
 };
 
-export default function Welcome() {
+export default function Welcome({ loaderData }: Route.ComponentProps) {
   const t = useTranslations("welcome");
   const dateField = useTranslations("dateField");
   const locale = useLocale();
@@ -194,6 +197,7 @@ export default function Welcome() {
               autoComplete="bday"
               locale={locale}
               minValue="1900-01-01"
+              maxValue={loaderData.today}
               calendarLabels={{
                 open: dateField("open"),
                 month: dateField("month"),

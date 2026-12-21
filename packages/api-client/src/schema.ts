@@ -337,6 +337,29 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/persons/{personId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * @description Enters a missing date of birth (BR-ID-023, AC-ID-011), by the person themselves or a
+     *     guardian. The only field accepted yet is `dateOfBirth`, and only while it is empty:
+     *     changing a set date of birth answers 403. The other profile fields come with profile
+     *     editing (F6, BR-ID-022). This operation is served to a caller whose own date of birth
+     *     is missing; every other operation answers them 409 `date_of_birth_required`.
+     */
+    patch: operations["updatePerson"];
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -556,10 +579,12 @@ export interface components {
     LocalEmailSignIn: {
       accessToken: string;
       /**
-       * @description `needs_profile`: call `createAccount` with this token.
+       * @description `needs_profile`: call `createAccount` with this token. `needs_date_of_birth`: signed
+       *     in, but the Person has no date of birth; other operations answer 409
+       *     `date_of_birth_required` until `updatePerson` enters it (BR-ID-023).
        * @enum {string}
        */
-      accountState: "active" | "needs_profile";
+      accountState: "active" | "needs_profile" | "needs_date_of_birth";
     };
     LocalKeys: {
       keys: {
@@ -614,7 +639,16 @@ export interface components {
     MyAccount: {
       /** Format: uuid */
       accountId: string;
+      /**
+       * @description `needs_date_of_birth`: the Person has no date of birth (migrated). Ask for it before
+       *     anything else; other operations answer 409 `date_of_birth_required` until it is
+       *     entered with `updatePerson`, and the person is treated as a minor (BR-ID-023).
+       * @enum {string}
+       */
+      accountState: "active" | "needs_date_of_birth";
       person: components["schemas"]["PersonSummary"];
+      /** @description The own Person's `ETag`, for `If-Match` on `updatePerson`. */
+      personVersion: string;
       roles: string[];
     };
     /**
@@ -1328,6 +1362,42 @@ export interface operations {
       };
       400: components["responses"]["BadRequest"];
       401: components["responses"]["Unauthorized"];
+    };
+  };
+  updatePerson: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description The `ETag` of the version being changed. A stale value gets 412 (conventions §7, BR-API-004). */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path: {
+        personId: components["schemas"]["Uuid"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          dateOfBirth: components["schemas"]["Date"];
+        };
+      };
+    };
+    responses: {
+      /** @description Saved. */
+      204: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      412: components["responses"]["PreconditionFailed"];
+      422: components["responses"]["UnprocessableContent"];
     };
   };
 }

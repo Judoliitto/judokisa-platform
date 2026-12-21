@@ -7,6 +7,8 @@ export default [
     route("kirjaudu", "routes/sign-in.tsx"),
     // First-time profile after "Sign in with another email" (F3, features/identity-accounts.md §5).
     route("tervetuloa", "routes/welcome.tsx"),
+    // A missing date of birth, asked right after sign-in (BR-ID-023, AC-ID-011).
+    route("syntymaaika", "routes/date-of-birth.tsx"),
     // The competition page and its tabs (features/competitions.md §5, BR-CMP-005): the
     // overview, and the video page (#43).
     route("kilpailut/:slug", "routes/competition.tsx", [
