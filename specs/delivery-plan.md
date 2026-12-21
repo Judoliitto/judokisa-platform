@@ -85,7 +85,7 @@ Later, in an order decided when slice 5 ends:
 **Agreed for build:** 19.12.2026.
 
 **Acceptance criteria:**
-- `AC-CMP-001`, `AC-CMP-002`, `AC-CMP-003`, `AC-CMP-004`
+- `AC-CMP-001`, `AC-CMP-002`, `AC-CMP-003`, `AC-CMP-004`, `AC-CMP-019`
 - `AC-CLB-001`
 - `AC-API-005`
 - `AC-PRV-008`
