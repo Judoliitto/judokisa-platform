@@ -933,7 +933,8 @@
       "done": {
         "published": "Kilpailu on julkaistu",
         "cancelled": "Kilpailu on peruttu",
-        "completed": "Kilpailu on merkitty päättyneeksi"
+        "completed": "Kilpailu on merkitty päättyneeksi",
+        "refreshed": "Kilpailun tiedot on päivitetty: {status}"
       },
       "failures": {
         "incomplete": "Kilpailussa on vielä puuttuvia kohtia. Tiedot on päivitetty.",

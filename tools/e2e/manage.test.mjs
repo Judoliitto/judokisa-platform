@@ -833,6 +833,22 @@ describe("competition status", () => {
       await dialog.getByRole("button", { name: "Lataa tallennetut tiedot" }).click();
       await page.getByRole("region", { name: "Julkaistu", exact: true }).waitFor();
       assert.equal(await page.getByRole("alertdialog").count(), 0);
+      // Why the question closed is said, and the focus is on the panel.
+      await page
+        .getByRole("status")
+        .getByText("Kilpailun tiedot on päivitetty: Julkaistu")
+        .waitFor();
+      await page.waitForFunction(
+        () =>
+          document.activeElement?.id === "status-panel" ||
+          document.activeElement?.getAttribute("aria-labelledby") === "status-heading",
+      );
+      // The next question starts without the old notice.
+      await page.getByRole("button", { name: "Peru kilpailu" }).press("Enter");
+      const next = page.getByRole("alertdialog");
+      await next.getByRole("heading").waitFor();
+      assert.equal(await next.getByText("Joku muu tallensi ensin").count(), 0);
+      assert.equal(await next.getByText(/Tiedot on päivitetty/).count(), 0);
     });
   });
 

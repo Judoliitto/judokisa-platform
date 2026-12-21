@@ -20,7 +20,9 @@ export function StatusPanel({ competition, today, mayChange }: StatusPanelProps)
   const t = useTranslations("manage.status");
   const locale = useLocale();
   const [action, setAction] = useState<StatusAction | null>(null);
-  const [done, setDone] = useState<StatusAction | null>(null);
+  // What the screen reader hears: a change made here, or the competition read again (changed
+  // elsewhere, so the open question closed).
+  const [done, setDone] = useState<StatusAction | "refreshed" | null>(null);
   const panel = useRef<HTMLElement>(null);
   const { status } = competition;
   const can = statusActions(competition, today);
@@ -29,7 +31,10 @@ export function StatusPanel({ competition, today, mayChange }: StatusPanelProps)
   // The competition was read again and no longer allows what the open question asks
   // (someone else published or cancelled it): the question goes, the panel shows the truth.
   useEffect(() => {
-    if (action && !can[action]) setAction(null);
+    if (action && !can[action]) {
+      setAction(null);
+      setDone("refreshed");
+    }
   }, [action, can]);
 
   // After a change the button that opened the dialog is gone: the focus goes to the panel.
@@ -116,11 +121,13 @@ export function StatusPanel({ competition, today, mayChange }: StatusPanelProps)
         </Link>
       )}
       <div role="status" className="sr-only">
-        {done
-          ? t(
-              `done.${done === "publish" ? "published" : done === "cancel" ? "cancelled" : "completed"}`,
-            )
-          : ""}
+        {done === "refreshed"
+          ? t("done.refreshed", { status: t(`heading.${status}`) })
+          : done
+            ? t(
+                `done.${done === "publish" ? "published" : done === "cancel" ? "cancelled" : "completed"}`,
+              )
+            : ""}
       </div>
       {mayChange && can.publish && (
         <Button
