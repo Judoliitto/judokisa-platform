@@ -136,6 +136,8 @@ Paths are under `/api/v1`. Visitor operations (`session.manage`, `account.create
 
 ### Sign-up and claims
 
+**Local slice 2 (Q102):** Until the approved notice and identity claims are available, first-time sign-up shows a development placeholder without a notice link, records `draft` to mean no finalized notice was shown, omits club and creates a new Person without matching. The marker is not consent. The local sign-in email stays on the mock identity. Before real-user sign-up, replace the placeholder and address identity claims and duplicates ([#141](https://github.com/Judoliitto/judokisa-platform/issues/141)); Q11 remains open.
+
 | ID | Rule | Source |
 |---|---|---|
 | `BR-ID-010` | A verified identity becomes an account only through `createAccount`, with either a first-time profile or a valid claim invitation token. Until then it can call nothing else | ADR-0004 |
