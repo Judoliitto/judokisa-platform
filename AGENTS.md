@@ -31,6 +31,16 @@ Build only from specs with status **Approved**, or a Draft that the product owne
 - **No AI attribution in git.** Commit messages and pull request descriptions contain no `Co-Authored-By` lines for AI tools, no session links (e.g. `Claude-Session:`) and no "Generated with" footers.
 - **Languages:** requirements, specs, code and commit messages in English. The UI is Finnish (default) and English only — no Swedish. Federation-facing material is in Finnish.
 
+## Model selection and context use
+
+When model choice is available, use the least costly model that reliably handles the hardest part of the task. Reassess as complexity changes. Apply the same criteria across providers.
+
+- **Lightweight** for agreed tickets, screenshots, CI monitoring and mechanical edits.
+- **General-purpose** for bounded implementation and tests of clear rules.
+- **Stronger reasoning** for authorization, age rules, session expiry, concurrency and cross-layer fixes.
+
+Follow existing delegation and review restrictions. With any model, read required material, search for relevant sections and reuse findings. Run all checks, capture verbose output locally and report failures and status changes concisely. Prefer CI watchers. Hand off through the issue or PR with revision, results, open decisions and next step. Verify live state when resuming.
+
 ## Boundaries
 
 Some changes are never merged by an agent, however small, and whatever the review says. The agent opens the PR, adds the `needs-decision` label, and tells Markus. **Markus approves and merges it himself.**
