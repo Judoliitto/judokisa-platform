@@ -163,3 +163,22 @@ describe("ReorderableList", () => {
     assert.deepEqual(orders, []);
   });
 });
+
+describe("ReorderableList with an expanded row", () => {
+  it("shows what the row expands to in its place", async () => {
+    render(
+      h(ui.ReorderableList, {
+        label: "Sarjat",
+        labels,
+        onReorder: () => undefined,
+        items: [
+          { id: "m", name: "M", content: "M" },
+          { id: "p15", name: "P15", content: "P15", expanded: "Lomake" },
+        ],
+      }),
+    );
+    assert.deepEqual(shown().at(-1), "Lomake");
+    assert.equal(screen.queryByRole("button", { name: "Siirrä P15 ylös" }), null);
+    await assertAccessible();
+  });
+});

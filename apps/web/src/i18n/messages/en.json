@@ -624,6 +624,103 @@
           "categories": "At least one category"
         }
       }
+    },
+    "categories": {
+      "title": "Categories",
+      "loading": "Loading categories",
+      "summaryDraft": "{categories, plural, one {# category} other {# categories}} · listed in competition order",
+      "summaryEntries": "{categories, plural, one {# category} other {# categories}} · {entries, plural, one {# entry} other {# entries}}",
+      "help": "Move a category by dragging or with the arrow buttons. Age is counted from the birth year in the competition year {year}.",
+      "ageHelp": "Age is counted from the birth year in the competition year {year}.",
+      "locked": "A category with entries can't be deleted.",
+      "none": "The competition has no categories yet.",
+      "list": "Categories in competition order",
+      "add": "Add category",
+      "edit": "Edit category {code}",
+      "delete": "Delete category {code}",
+      "moveUp": "Move {code} up",
+      "moveDown": "Move {code} down",
+      "moved": "{code} moved to position {position}/{count}",
+      "age": "{min}–{max} y",
+      "ageFrom": "{min}– y",
+      "ageTo": "–{max} y",
+      "entries": "{count, plural, one {# entry} other {# entries}}",
+      "gender": {
+        "men": "Men",
+        "women": "Women",
+        "both": "Both"
+      },
+      "type": {
+        "label": "Category type",
+        "individual": "Individual",
+        "kata": "Kata",
+        "team": "Team"
+      },
+      "editTitle": "Edit category {code}",
+      "addTitle": "New category",
+      "registered": "{count, plural, one {# registered} other {# registered}}",
+      "keepTitle": "Entries stay in the category",
+      "keepText": "If you change the ages or gender, the eligibility of entries is checked again and conflicts are flagged. Nobody is moved or removed.",
+      "code": "Code",
+      "codeHint": "Letters, digits and hyphen.",
+      "names": "Category name",
+      "nameFi": "Name in Finnish",
+      "nameEn": "Name in English",
+      "optional": "optional",
+      "missingName": "Shown in Finnish",
+      "minAge": "Minimum age",
+      "maxAge": "Maximum age",
+      "years": "years",
+      "capacity": "Capacity",
+      "noLimit": "No limit",
+      "capacityHint": "Lowering the limit moves nobody to the waiting list.",
+      "genderLabel": "Gender",
+      "save": "Save category",
+      "create": "Add category",
+      "cancel": "Cancel",
+      "remove": "Delete category",
+      "hasEntries": "{count, plural, =0 {The category has entries. Move or withdraw them first.} one {# entry. Move or withdraw it first.} other {# entries. Move or withdraw them first.}}",
+      "saved": "Saved",
+      "added": "Category added",
+      "deleted": "Category deleted",
+      "weights": {
+        "title": "Weight classes",
+        "list": "The category's weight classes",
+        "remove": "Remove weight class {label}",
+        "locked": "A weight class can't be removed while the category has entries. Move or withdraw the entries first.",
+        "new": "Add weight class",
+        "placeholder": "e.g. -70",
+        "add": "Add",
+        "help": "Weight classes are sorted from light to heavy. The last may be a + class with the same limit as the one before it. Open category: type open.",
+        "added": "{label} added",
+        "removed": "{label} removed"
+      },
+      "errors": {
+        "required": "Fill in this field.",
+        "number": "Give a whole number.",
+        "invalid_value": "Check the value.",
+        "code_format": "Use at most 20 characters: letters, digits and hyphens.",
+        "duplicate_code": "The code is already used in this competition.",
+        "age_order": "The maximum must be at least the minimum.",
+        "format": "Type for example -70, +70 or open.",
+        "duplicate": "The weight class is already listed.",
+        "open": "An open category has no other weight classes.",
+        "plus": "A category can have only one + class.",
+        "weights_required": "Add at least one weight class.",
+        "plus_limit": "The + class must have the same limit as the class before it, and be last.",
+        "weights_invalid": "Check the weight classes: the limits must rise."
+      },
+      "confirm": {
+        "title": "Delete category {code}?",
+        "text": "The category and its weight classes are deleted. This can't be undone.",
+        "confirm": "Delete category",
+        "close": "Close"
+      },
+      "failures": {
+        "denied": "You aren't allowed to make this change.",
+        "failed": "Saving failed. Try again.",
+        "entries": "The category has entries. Move or withdraw them first."
+      }
     }
   }
 }
