@@ -390,6 +390,45 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
+    post:
+      operationId: createCompetition
+      tags: [competitions]
+      summary: Create a competition
+      description: |
+        Creates a draft (BR-CMP-006) of any level but KV; KV gets 422 `kv_needs_kv_operation` and is
+        created with `createKvCompetition`. Needs name, level, `startsOn` and `endsOn`; everything else
+        can be filled in later (BR-CMP-008). Gets the default categories unless copied or its level is
+        Kata or Team (BR-CMP-010), and the standard draft info pages (BR-CMP-011, Q103). The slug is
+        made from the name (BR-CMP-015). `copyFromCompetitionId` copies the previous edition
+        (BR-CMP-012; `AC-CMP-007`, not built in slice 3). Idempotency-Key is required.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      x-permission: competition.create
+      x-public-api: first-party
+      x-audit: competition_created
+      security: [{ accountToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewCompetition' }
+      responses:
+        '201':
+          description: Created.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+            Location: { $ref: '#/components/headers/Location' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedCompetition' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /competitions/{competitionKey}:
     get:
       operationId: getCompetition
@@ -446,6 +485,44 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
+    post:
+      operationId: createCategory
+      tags: [competitions]
+      summary: Add a category to a competition
+      description: |
+        Adds a category with its ordered weight classes at the end of the list (BR-CMP-016). For this
+        operation `competitionKey` must be the competition's ID. Changes the competition's version, so
+        it takes the competition's `If-Match`.
+      parameters:
+        - $ref: '#/components/parameters/CompetitionKey'
+        - $ref: '#/components/parameters/IfMatch'
+      x-permission: competition.edit_settings
+      x-public-api: first-party
+      x-audit: category_created
+      security: [{ accountToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CategoryInput' }
+      responses:
+        '201':
+          description: Created; the ETag is the competition's new version.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+            Location: { $ref: '#/components/headers/Location' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedCategory' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /competitions/{competitionKey}/video:
     get:
       operationId: getCompetitionVideo
@@ -477,6 +554,45 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
+    put:
+      operationId: updateCompetitionVideo
+      tags: [competitions]
+      summary: Set a competition's video page
+      description: |
+        Layout and one stream per tatami (BR-CMP-026, BR-CMP-027). Streams are the whole list: a tatami
+        left out has no stream. A tatami above 4 or above `tatamiCount`, or a URL that is not https on
+        YouTube or Vimeo, gets 422. Blocks next to the streams wait for info page blocks and must be
+        empty until then. For this operation `competitionKey` must be the competition's ID. Allowed
+        after completion and cancellation, so recordings can replace live streams (BR-CMP-023).
+      parameters:
+        - $ref: '#/components/parameters/CompetitionKey'
+        - $ref: '#/components/parameters/IfMatch'
+      x-permission: video.manage
+      x-public-api: first-party
+      x-audit: competition_video_changed
+      security: [{ accountToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VideoSettings' }
+      responses:
+        '200':
+          description: Saved.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedCompetition' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /manage/competitions:
     get:
       operationId: listManagedCompetitions
@@ -526,6 +642,573 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /manage/competitions/{competitionId}:
+    parameters:
+      - $ref: '#/components/parameters/CompetitionId'
+    get:
+      operationId: getManagedCompetition
+      tags: [competitions]
+      summary: Get a competition for its managers
+      description: |
+        Every field of a competition of any status, its categories (with each category's version),
+        extra field definitions, referee need, video settings and the setup checklist: the publish
+        requirements of BR-CMP-020 that are not met. The ETag is the competition's version, which every
+        setup edit except a category's own changes (conventions §7). A competition the caller may not
+        manage gets 404 (BR-CMP-001).
+      x-permission: competition.view_manage
+      x-public-api: first-party
+      x-cache: private
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: The competition.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedCompetition' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /competitions/kv:
+    post:
+      operationId: createKvCompetition
+      tags: [competitions]
+      summary: Create a KV competition
+      description: |
+        As `createCompetition`, with the level KV (BR-CMP-006). Copying a KV competition also uses this
+        operation (BR-CMP-012). The body's `level` must be KV or left out.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      x-permission: competition.create_kv
+      x-public-api: first-party
+      x-audit: competition_created
+      security: [{ accountToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewCompetition' }
+      responses:
+        '201':
+          description: Created.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+            Location: { $ref: '#/components/headers/Location' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedCompetition' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /competitions/{competitionId}/settings:
+    parameters:
+      - $ref: '#/components/parameters/CompetitionId'
+    patch:
+      operationId: updateCompetitionSettings
+      tags: [competitions]
+      summary: Change a competition's settings
+      description: |
+        Changes only the fields of `competition.edit_settings` (features/competitions.md §3,
+        BR-CMP-014); a field of another action gets 422 `unknown_field`. Dates and times must be in order
+        (BR-CMP-009; 422 naming the fields). Changing the level to or from KV also needs
+        `competition.create_kv` (BR-CMP-007; 403). In a draft the slug follows the name; after publishing
+        it changes only when `slug` is sent, and the old address redirects (BR-CMP-015). A slug that is
+        taken, or the reserved `kv`, gets 422. Allowed after completion and cancellation, audit-logged
+        (BR-CMP-023).
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      x-permission: competition.edit_settings
+      x-public-api: first-party
+      x-audit: competition_settings_changed
+      security: [{ accountToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CompetitionSettingsPatch' }
+      responses:
+        '200':
+          description: Saved.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedCompetition' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /competitions/{competitionId}/logistics:
+    parameters:
+      - $ref: '#/components/parameters/CompetitionId'
+    patch:
+      operationId: updateCompetitionLogistics
+      tags: [competitions]
+      summary: Change a competition's logistics
+      description: |
+        Changes only the fields of `competition.edit_logistics` (features/competitions.md §3,
+        BR-CMP-014); a field of another action gets 422 `unknown_field`. Lowering `tatamiCount` below a
+        tatami with a stream gets 409 `tatami_has_stream` (BR-CMP-026). Allowed after completion and
+        cancellation, audit-logged (BR-CMP-023).
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      x-permission: competition.edit_logistics
+      x-public-api: first-party
+      x-audit: competition_logistics_changed
+      security: [{ accountToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CompetitionLogisticsPatch' }
+      responses:
+        '200':
+          description: Saved.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedCompetition' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /competitions/{competitionId}/publish:
+    parameters:
+      - $ref: '#/components/parameters/CompetitionId'
+    post:
+      operationId: publishCompetition
+      tags: [competitions]
+      summary: Publish a draft competition
+      description: |
+        Makes the draft public and sets `publishedAt` (BR-CMP-020). A setup that is not complete gets
+        422 `publish_incomplete` with the missing items in `errors`. A competition that is not a draft
+        gets 409 `invalid_status_change`; a published competition never returns to draft.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      x-permission: competition.change_status
+      x-public-api: first-party
+      x-audit: competition_published
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: Saved.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedCompetition' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /competitions/{competitionId}/cancel:
+    parameters:
+      - $ref: '#/components/parameters/CompetitionId'
+    post:
+      operationId: cancelCompetition
+      tags: [competitions]
+      summary: Cancel a competition
+      description: |
+        Cancels a draft or published competition with a reason, Finnish required (BR-CMP-021). Final:
+        registration closes, nobody is promoted from the waiting list, entries keep their statuses. A
+        competition that had been published sends NTF-CMP-001 and stays public with the reason
+        (BR-CMP-001). A completed or cancelled competition gets 409 `invalid_status_change`.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      x-permission: competition.change_status
+      x-public-api: first-party
+      x-audit: competition_cancelled
+      security: [{ accountToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CancelCompetition' }
+      responses:
+        '200':
+          description: Saved.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedCompetition' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /competitions/{competitionId}/complete:
+    parameters:
+      - $ref: '#/components/parameters/CompetitionId'
+    post:
+      operationId: completeCompetition
+      tags: [competitions]
+      summary: Complete a competition
+      description: |
+        Completes a published competition on or after its `endsOn` in Finnish time (BR-CMP-022); before
+        that, 409 `competition_not_ended`. Final; closes registration. A competition that is not
+        published gets 409 `invalid_status_change`. The daily job completes the others 7 days after
+        `endsOn` through the same handler, with no completing account.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      x-permission: competition.change_status
+      x-public-api: first-party
+      x-audit: competition_completed
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: Saved.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedCompetition' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /competitions/{competitionId}/category-order:
+    parameters:
+      - $ref: '#/components/parameters/CompetitionId'
+    put:
+      operationId: reorderCategories
+      tags: [competitions]
+      summary: Reorder a competition's categories
+      description: |
+        The body lists every category ID of the competition once, in the new order; anything else gets
+        422.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      x-permission: competition.edit_settings
+      x-public-api: first-party
+      x-audit: categories_reordered
+      security: [{ accountToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CategoryOrder' }
+      responses:
+        '200':
+          description: Saved.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedCompetition' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /competitions/{competitionId}/extra-fields:
+    parameters:
+      - $ref: '#/components/parameters/CompetitionId'
+    put:
+      operationId: replaceExtraFields
+      tags: [competitions]
+      summary: Replace a competition's extra field definitions
+      description: |
+        The whole ordered list (BR-CMP-018). Keys are unique; `select` needs options. Once the
+        competition has entries, removing a field or a select option that has values gets 409
+        `extra_field_has_values`; a new required field leaves existing entries valid.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      x-permission: competition.edit_settings
+      x-public-api: first-party
+      x-audit: extra_fields_replaced
+      security: [{ accountToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExtraFieldList' }
+      responses:
+        '200':
+          description: Saved.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedCompetition' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /competitions/{competitionId}/staff:
+    parameters:
+      - $ref: '#/components/parameters/CompetitionId'
+    get:
+      operationId: listCompetitionStaff
+      tags: [competitions]
+      summary: List a competition's staff
+      description: |
+        Current staff rows by role: name, role and primary contact (BR-CMP-025). No contact details.
+        Not public.
+      x-permission: competition.view_manage
+      x-public-api: first-party
+      x-cache: private
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: The staff.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaffList' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+    post:
+      operationId: addCompetitionStaff
+      tags: [competitions]
+      summary: Give an account a role in a competition
+      description: |
+        Holders with scope `all` give any role; a Competition Manager gives only Competition
+        Responsible, JudoShiai Operator and Video Operator in their own competition, others get 403
+        (BR-CMP-024). One account holds each role once (409 `staff_role_exists`). Takes effect at the
+        account's next request. Idempotency-Key is required.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      x-permission: competition_staff.assign
+      x-public-api: first-party
+      x-audit: competition_staff_added
+      security: [{ accountToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewStaffMember' }
+      responses:
+        '201':
+          description: Created.
+          headers:
+            Location: { $ref: '#/components/headers/Location' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaffMember' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /competitions/{competitionId}/staff-candidates:
+    parameters:
+      - $ref: '#/components/parameters/CompetitionId'
+    get:
+      operationId: searchStaffCandidates
+      tags: [competitions]
+      summary: Find accounts to add as staff
+      description: |
+        `q` is an exact notification email or a name. Returns name, club and birth year only, never
+        contact details (BR-CMP-024). The search text is personal data: it is never logged
+        (features/competitions.md §9) and must not be put in a URL that is logged.
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: An exact notification email, or a name.
+          schema: { type: string, minLength: 2, maxLength: 200 }
+      x-permission: competition_staff.assign
+      x-public-api: first-party
+      x-cache: private
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: Matching accounts.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaffCandidateList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /competition-staff/{staffId}/remove:
+    parameters:
+      - $ref: '#/components/parameters/StaffId'
+    post:
+      operationId: removeCompetitionStaff
+      tags: [competitions]
+      summary: Remove a staff role
+      description: |
+        Ends the role at the account's next request; the row keeps `removedAt` as history. Removing the
+        primary contact clears it (BR-CMP-024). A Competition Manager removes only the roles they may
+        give.
+      x-permission: competition_staff.assign
+      x-public-api: first-party
+      x-audit: competition_staff_removed
+      security: [{ accountToken: [] }]
+      responses:
+        '204':
+          description: Removed.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /competition-staff/{staffId}/primary-contact:
+    parameters:
+      - $ref: '#/components/parameters/StaffId'
+    post:
+      operationId: setPrimaryContact
+      tags: [competitions]
+      summary: Make a Competition Manager the primary contact
+      description: |
+        Competition Manager rows only (422 otherwise); the previous primary contact is cleared
+        (BR-CMP-024, BR-CMP-025). Competition Managers may not set it (403).
+      x-permission: competition_staff.assign
+      x-public-api: first-party
+      x-audit: competition_primary_contact_set
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: Set.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaffList' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /categories/{categoryId}:
+    parameters:
+      - $ref: '#/components/parameters/CategoryId'
+    patch:
+      operationId: updateCategory
+      tags: [competitions]
+      summary: Change a category
+      description: |
+        Weight classes are sent as the whole ordered list (BR-CMP-016). Removing a weight class that has
+        entries gets 409 `category_has_entries`; other changes are allowed and re-evaluate eligibility
+        flags (BR-CMP-017). Takes the category's version from `ManagedCategory.version`.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      x-permission: competition.edit_settings
+      x-public-api: first-party
+      x-audit: category_changed
+      security: [{ accountToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CategoryPatch' }
+      responses:
+        '200':
+          description: Saved.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedCategory' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+    delete:
+      operationId: deleteCategory
+      tags: [competitions]
+      summary: Delete a category
+      description: |
+        A category that has entries in any status gets 409 `category_has_entries` (BR-CMP-017).
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      x-permission: competition.edit_settings
+      x-public-api: first-party
+      x-audit: category_deleted
+      security: [{ accountToken: [] }]
+      responses:
+        '204':
+          description: Deleted.
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
@@ -643,6 +1326,23 @@ components:
       required: true
       description: The competition's ID or its slug (features/competitions.md §4).
       schema: { type: string, maxLength: 200 }
+    CompetitionId:
+      name: competitionId
+      in: path
+      required: true
+      description: The competition's ID. Management operations take the ID only, never the slug.
+      schema: { $ref: '#/components/schemas/Uuid' }
+    CategoryId:
+      name: categoryId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Uuid' }
+    StaffId:
+      name: staffId
+      in: path
+      required: true
+      description: A staff row's ID.
+      schema: { $ref: '#/components/schemas/Uuid' }
     Limit:
       name: limit
       in: query
@@ -1199,6 +1899,319 @@ components:
 
     # --- Clubs (features/clubs.md) -----------------------------------------
 
+    # --- Competition management (features/competitions.md §3, §4) -----------
+
+    NullableLText:
+      oneOf:
+        - $ref: '#/components/schemas/LText'
+        - type: 'null'
+    NewCompetition:
+      type: object
+      description: A new competition (BR-CMP-008). The rest is set up later.
+      required: [name, startsOn, endsOn]
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        level:
+          $ref: '#/components/schemas/CompetitionLevel'
+          description: Required for createCompetition; KV or left out for createKvCompetition.
+        startsOn: { $ref: '#/components/schemas/Date' }
+        endsOn: { $ref: '#/components/schemas/Date' }
+        copyFromCompetitionId:
+          $ref: '#/components/schemas/Uuid'
+          description: Copy this earlier competition (BR-CMP-012).
+    CompetitionSettingsPatch:
+      type: object
+      description: |
+        The fields of `competition.edit_settings`; send only those that change, `null` clears an
+        optional one. Categories and extra fields have their own operations.
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        slug: { type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', maxLength: 200 }
+        level: { $ref: '#/components/schemas/CompetitionLevel' }
+        area:
+          oneOf:
+            - $ref: '#/components/schemas/Area'
+            - type: 'null'
+        startsOn: { $ref: '#/components/schemas/Date' }
+        endsOn: { $ref: '#/components/schemas/Date' }
+        registrationOpensAt: { oneOf: [{ $ref: '#/components/schemas/Timestamp' }, { type: 'null' }] }
+        registrationClosesAt: { oneOf: [{ $ref: '#/components/schemas/Timestamp' }, { type: 'null' }] }
+        changesAllowedUntil: { oneOf: [{ $ref: '#/components/schemas/Timestamp' }, { type: 'null' }] }
+        maxEntries: { type: [integer, 'null'], minimum: 1 }
+        waitlistPromotion: { type: string, enum: [automatic, manual] }
+        weighIn: { $ref: '#/components/schemas/NullableLText' }
+        entryFee: { $ref: '#/components/schemas/NullableLText' }
+        paymentInstructions: { $ref: '#/components/schemas/NullableLText' }
+        refereeReplyDays: { type: [integer, 'null'], minimum: 1 }
+        openCall: { type: boolean }
+        previousEditionId: { oneOf: [{ $ref: '#/components/schemas/Uuid' }, { type: 'null' }] }
+    CompetitionLogisticsPatch:
+      type: object
+      description: The fields of `competition.edit_logistics`; send only those that change.
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        venueName: { type: [string, 'null'], maxLength: 200 }
+        streetAddress: { type: [string, 'null'], maxLength: 200 }
+        city: { type: [string, 'null'], maxLength: 100 }
+        tatamiCount: { type: [integer, 'null'], minimum: 1, maximum: 20 }
+        matchDurationMinutes: { type: [integer, 'null'], minimum: 1, maximum: 10 }
+        refereeTarget: { type: [integer, 'null'], minimum: 0 }
+        refereeNeed:
+          type: array
+          description: The whole list of per-level needs (domain-model.md §4 CompetitionRefereeNeed).
+          items: { $ref: '#/components/schemas/RefereeNeed' }
+    RefereeNeed:
+      type: object
+      required: [minLicenseLevel, minCount]
+      additionalProperties: false
+      properties:
+        minLicenseLevel: { type: string }
+        minCount: { type: integer, minimum: 1 }
+    SetupChecklistItem:
+      type: string
+      description: A publish requirement that is not met (BR-CMP-020).
+      enum:
+        [venue_name, street_address, city, area, registration_opens_at, registration_closes_at,
+         changes_allowed_until, tatami_count, categories, dates_in_order, categories_valid]
+    ManagedCategory:
+      type: object
+      description: A category as its managers see it; `Category` plus its version and whether it has entries.
+      required:
+        [id, entryType, code, name, minAge, maxAge, gender, weightClasses, registeredCount, maxEntries, version, hasEntries]
+      additionalProperties: false
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        entryType: { type: string, enum: [individual, kata, team] }
+        code: { type: string }
+        name: { $ref: '#/components/schemas/LText' }
+        minAge: { type: [integer, 'null'] }
+        maxAge: { type: [integer, 'null'] }
+        gender: { type: string, enum: [men, women, both] }
+        weightClasses:
+          type: array
+          items: { type: string }
+        registeredCount: { type: integer, minimum: 0 }
+        maxEntries: { type: [integer, 'null'] }
+        version:
+          type: string
+          description: The category's version, for `If-Match` on updateCategory and deleteCategory.
+        hasEntries:
+          type: boolean
+          description: True when the category has entries in any status; it cannot be deleted (BR-CMP-017).
+    CategoryInput:
+      type: object
+      description: A category (BR-CMP-016). `weightClasses` lightest first; empty for kata and team.
+      required: [entryType, code, name, gender, weightClasses]
+      additionalProperties: false
+      properties:
+        entryType: { type: string, enum: [individual, kata, team] }
+        code: { type: string, pattern: '^[A-Za-z0-9-]+$', maxLength: 20 }
+        name: { $ref: '#/components/schemas/LText' }
+        minAge: { type: [integer, 'null'], minimum: 0 }
+        maxAge: { type: [integer, 'null'], minimum: 0 }
+        gender: { type: string, enum: [men, women, both] }
+        maxEntries: { type: [integer, 'null'], minimum: 1 }
+        weightClasses:
+          type: array
+          items: { type: string, pattern: '^(open|[-+]\d{1,3}(\.\d)?)$' }
+    CategoryPatch:
+      type: object
+      description: Fields of `CategoryInput` that change, except `entryType`.
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        code: { type: string, pattern: '^[A-Za-z0-9-]+$', maxLength: 20 }
+        name: { $ref: '#/components/schemas/LText' }
+        minAge: { type: [integer, 'null'], minimum: 0 }
+        maxAge: { type: [integer, 'null'], minimum: 0 }
+        gender: { type: string, enum: [men, women, both] }
+        maxEntries: { type: [integer, 'null'], minimum: 1 }
+        weightClasses:
+          type: array
+          items: { type: string, pattern: '^(open|[-+]\d{1,3}(\.\d)?)$' }
+    CategoryOrder:
+      type: object
+      required: [categoryIds]
+      additionalProperties: false
+      properties:
+        categoryIds:
+          type: array
+          items: { $ref: '#/components/schemas/Uuid' }
+    ExtraFieldDefinition:
+      type: object
+      description: An extra question on the registration form (BR-CMP-018).
+      required: [key, label, type, required]
+      additionalProperties: false
+      properties:
+        key: { type: string, pattern: '^[a-z][a-z0-9_]*$', maxLength: 50 }
+        label: { $ref: '#/components/schemas/LText' }
+        type: { type: string, enum: [text, number, select, checkbox] }
+        options:
+          type: array
+          description: Required for `select`, absent otherwise.
+          items: { $ref: '#/components/schemas/LText' }
+        required: { type: boolean }
+        hasValues:
+          type: boolean
+          readOnly: true
+          description: True when entries have a value for it (BR-CMP-018).
+    ExtraFieldList:
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/ExtraFieldDefinition' }
+    CancelCompetition:
+      type: object
+      required: [reason]
+      additionalProperties: false
+      properties:
+        reason:
+          $ref: '#/components/schemas/LText'
+          description: Public text, Finnish required (BR-CMP-021). No personal data.
+    VideoSettings:
+      type: object
+      required: [layout, streams]
+      additionalProperties: false
+      properties:
+        layout: { $ref: '#/components/schemas/VideoLayout' }
+        streams:
+          type: array
+          items:
+            type: object
+            required: [tatamiNumber, url]
+            additionalProperties: false
+            properties:
+              tatamiNumber: { type: integer, minimum: 1, maximum: 4 }
+              url: { type: string, format: uri, maxLength: 500 }
+        blocks:
+          type: array
+          maxItems: 0
+          description: Empty until info page blocks exist (BR-CMP-027).
+          items: { type: object }
+    ManagedCompetition:
+      type: object
+      description: |
+        A competition as its managers see it (getManagedCompetition). Times are UTC; the UI shows
+        Finnish time. The ETag header carries `version`.
+      required:
+        [id, version, slug, name, status, level, area, startsOn, endsOn, registrationOpensAt,
+         registrationClosesAt, changesAllowedUntil, registrationState, maxEntries, waitlistPromotion,
+         venueName, streetAddress, city, tatamiCount, matchDurationMinutes, refereeTarget,
+         refereeReplyDays, openCall, refereeNeed, weighIn, entryFee, paymentInstructions,
+         previousEditionId, publishedAt, cancelledAt, cancellationReason, completedAt,
+         categories, extraFields, video, setupChecklist]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        version: { type: string }
+        slug: { type: string }
+        name: { type: string }
+        status: { $ref: '#/components/schemas/CompetitionStatus' }
+        level: { $ref: '#/components/schemas/CompetitionLevel' }
+        area: { oneOf: [{ $ref: '#/components/schemas/Area' }, { type: 'null' }] }
+        startsOn: { $ref: '#/components/schemas/Date' }
+        endsOn: { $ref: '#/components/schemas/Date' }
+        registrationOpensAt: { oneOf: [{ $ref: '#/components/schemas/Timestamp' }, { type: 'null' }] }
+        registrationClosesAt: { oneOf: [{ $ref: '#/components/schemas/Timestamp' }, { type: 'null' }] }
+        changesAllowedUntil: { oneOf: [{ $ref: '#/components/schemas/Timestamp' }, { type: 'null' }] }
+        registrationState: { $ref: '#/components/schemas/RegistrationState' }
+        maxEntries: { type: [integer, 'null'] }
+        waitlistPromotion: { type: string, enum: [automatic, manual] }
+        venueName: { type: [string, 'null'] }
+        streetAddress: { type: [string, 'null'] }
+        city: { type: [string, 'null'] }
+        tatamiCount: { type: [integer, 'null'] }
+        matchDurationMinutes: { type: [integer, 'null'] }
+        refereeTarget: { type: [integer, 'null'] }
+        refereeReplyDays: { type: [integer, 'null'] }
+        openCall: { type: boolean }
+        refereeNeed:
+          type: array
+          items: { $ref: '#/components/schemas/RefereeNeed' }
+        weighIn: { $ref: '#/components/schemas/NullableLText' }
+        entryFee: { $ref: '#/components/schemas/NullableLText' }
+        paymentInstructions: { $ref: '#/components/schemas/NullableLText' }
+        previousEditionId: { oneOf: [{ $ref: '#/components/schemas/Uuid' }, { type: 'null' }] }
+        publishedAt: { oneOf: [{ $ref: '#/components/schemas/Timestamp' }, { type: 'null' }] }
+        cancelledAt: { oneOf: [{ $ref: '#/components/schemas/Timestamp' }, { type: 'null' }] }
+        cancellationReason: { $ref: '#/components/schemas/NullableLText' }
+        completedAt: { oneOf: [{ $ref: '#/components/schemas/Timestamp' }, { type: 'null' }] }
+        categories:
+          type: array
+          description: In display order.
+          items: { $ref: '#/components/schemas/ManagedCategory' }
+        extraFields:
+          type: array
+          items: { $ref: '#/components/schemas/ExtraFieldDefinition' }
+        video:
+          type: object
+          required: [layout, streams]
+          properties:
+            layout: { $ref: '#/components/schemas/VideoLayout' }
+            streams:
+              type: array
+              items:
+                type: object
+                required: [tatamiNumber, url]
+                properties:
+                  tatamiNumber: { type: integer, minimum: 1, maximum: 4 }
+                  url: { type: string, format: uri }
+        setupChecklist:
+          type: array
+          description: Empty when the competition can be published.
+          items: { $ref: '#/components/schemas/SetupChecklistItem' }
+    StaffRole:
+      type: string
+      enum: [competition_manager, competition_responsible, judoshiai_operator, video_operator]
+    StaffMember:
+      type: object
+      description: One role of one account (BR-CMP-025). No contact details.
+      required: [id, accountId, name, role, isPrimaryContact]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        accountId: { $ref: '#/components/schemas/Uuid' }
+        name: { type: string }
+        role: { $ref: '#/components/schemas/StaffRole' }
+        isPrimaryContact: { type: boolean }
+    StaffList:
+      allOf:
+        - $ref: '#/components/schemas/PageInfo'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/StaffMember' }
+    NewStaffMember:
+      type: object
+      required: [accountId, role]
+      additionalProperties: false
+      properties:
+        accountId: { $ref: '#/components/schemas/Uuid' }
+        role: { $ref: '#/components/schemas/StaffRole' }
+    StaffCandidate:
+      type: object
+      required: [accountId, name, clubName, birthYear]
+      properties:
+        accountId: { $ref: '#/components/schemas/Uuid' }
+        name: { type: string }
+        clubName: { type: [string, 'null'] }
+        birthYear: { type: [integer, 'null'] }
+    StaffCandidateList:
+      allOf:
+        - $ref: '#/components/schemas/PageInfo'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/StaffCandidate' }
     ClubSummary:
       type: object
       description: A club in the public list. Never carries representatives or members (BR-CLB-001).
