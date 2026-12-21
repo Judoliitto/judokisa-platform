@@ -174,3 +174,34 @@ export function createIssues(issues: readonly FieldIssue[]): CreateErrors {
   if (errors.startsOn === "date_order") delete errors.startsOn;
   return errors;
 }
+
+/** A date plus days, "yyyy-mm-dd" (calendar days, no time zone). */
+export function addDays(isoDate: string, days: number): string {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const at = new Date(Date.UTC(year ?? 0, (month ?? 1) - 1, (day ?? 1) + days));
+  return at.toISOString().slice(0, 10);
+}
+
+/** "2026-11-22" → "22.11.2026". */
+export function dayText(isoDate: string): string {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return `${String(day)}.${String(month)}.${String(year)}`;
+}
+
+/** What the status panel offers a competition on `today`, in Finnish time (BR-CMP-020 to 022). */
+export function statusActions(
+  competition: { status: CompetitionStatus; endsOn: string; setupChecklist: readonly string[] },
+  today: string,
+) {
+  const { status, endsOn, setupChecklist } = competition;
+  return {
+    publish: status === "draft",
+    canPublish: status === "draft" && setupChecklist.length === 0,
+    cancel: status === "draft" || status === "published",
+    complete: status === "published" && today >= endsOn,
+    /** Shown instead of the Complete button before the competition ends. */
+    completeFrom: status === "published" && today < endsOn ? endsOn : null,
+    /** The day the daily job completes a published competition (BR-CMP-022). */
+    autoCompletes: addDays(endsOn, 7),
+  };
+}

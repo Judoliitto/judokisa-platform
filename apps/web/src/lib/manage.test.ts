@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  addDays,
   createErrors,
+  dayText,
   createIssues,
   manageCompetitionPath,
   managedCard,
   mayCreate,
   saveResult,
   slugPreview,
+  statusActions,
   type ManagedSummary,
 } from "./manage.ts";
 
@@ -94,5 +97,29 @@ describe("manage", () => {
     });
     assert.deepEqual(saveResult({ ok: true, status: 200 }), { outcome: "saved" });
     assert.deepEqual(saveResult({ ok: false, status: 404 }), { outcome: "denied" });
+  });
+});
+
+describe("the status panel's actions (BR-CMP-020 to BR-CMP-022)", () => {
+  const draft = { status: "draft", endsOn: "2027-03-13", setupChecklist: ["area"] } as const;
+
+  it("a draft is published only when nothing is missing", () => {
+    assert.equal(statusActions(draft, "2026-11-22").canPublish, false);
+    assert.equal(statusActions({ ...draft, setupChecklist: [] }, "2026-11-22").canPublish, true);
+    assert.equal(statusActions(draft, "2026-11-22").complete, false);
+  });
+
+  it("a published competition is completed from its last day", () => {
+    const published = { ...draft, status: "published", setupChecklist: [] } as const;
+    assert.equal(statusActions(published, "2027-03-12").complete, false);
+    assert.equal(statusActions(published, "2027-03-12").completeFrom, "2027-03-13");
+    assert.equal(statusActions(published, "2027-03-13").complete, true);
+    assert.equal(statusActions(published, "2027-03-13").autoCompletes, "2027-03-20");
+    assert.equal(statusActions({ ...published, status: "cancelled" }, "2027-03-13").cancel, false);
+  });
+
+  it("dates are plain calendar days", () => {
+    assert.equal(addDays("2026-12-28", 7), "2027-01-04");
+    assert.equal(dayText("2026-11-02"), "2.11.2026");
   });
 });
