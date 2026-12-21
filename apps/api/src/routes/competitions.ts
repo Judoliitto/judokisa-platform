@@ -38,6 +38,7 @@ import { publicCondition } from "../competitions/visibility-sql.ts";
 import { problem } from "../problem.ts";
 import { patchCompetition } from "../competitions/patch-http.ts";
 import { redirectTarget } from "../competitions/slug-repository.ts";
+import { changeCompetitionStatus } from "../competitions/status-http.ts";
 import { API_BASE } from "../app.ts";
 import { defineRoute, type Database } from "../route.ts";
 
@@ -152,6 +153,24 @@ export const competitionRoutes = [
     deniedStatus: 403,
     scope: managedScope,
     handler: (context) => patchCompetition(context, "logistics"),
+  }),
+  defineRoute({
+    operationId: "publishCompetition",
+    method: "post",
+    path: "/competitions/{competitionId}/publish",
+    permission: "competition.change_status",
+    deniedStatus: 403,
+    scope: managedScope,
+    handler: (context) => changeCompetitionStatus(context, "publish"),
+  }),
+  defineRoute({
+    operationId: "cancelCompetition",
+    method: "post",
+    path: "/competitions/{competitionId}/cancel",
+    permission: "competition.change_status",
+    deniedStatus: 403,
+    scope: managedScope,
+    handler: (context) => changeCompetitionStatus(context, "cancel"),
   }),
   defineRoute({
     operationId: "createCompetition",

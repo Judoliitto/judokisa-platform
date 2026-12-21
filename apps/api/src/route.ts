@@ -21,6 +21,11 @@ export interface Services {
   readonly db: Database;
   /** Write transactions with retry (ADR-0003). */
   readonly transactions?: TransactionRunner;
+  /** NTF-CMP-001 stub (#212). Only record the event in this transaction, never send here. */
+  readonly recordPublishedCancellation?: (
+    tx: import("@judokisa/db").Tx,
+    competitionId: string,
+  ) => Promise<void>;
   /** BR-CMP-019. Registration supplies the entry flag writer in slice 4. */
   readonly recheckEligibility?: (
     tx: import("@judokisa/db").Tx,
