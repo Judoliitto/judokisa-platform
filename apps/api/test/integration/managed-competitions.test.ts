@@ -25,7 +25,8 @@ const clock = testClock(new Date("2026-11-22T10:00:00+02:00"));
 const LEENA = "0193a5c0-0000-7000-8000-000000004106"; // Competition Manager of Espoon Kevätjudo 2027
 const HEIDI = "0193a5c0-0000-7000-8000-000000004110"; // Competition Responsible of Espoon Kevätjudo 2027
 const ADMIN = "0193a5c0-0000-7000-8000-000000004108"; // Administrator
-const SANNA = "0193a5c0-0000-7000-8000-000000004100"; // no competition role
+const SANNA = "0193a5c0-0000-7000-8000-000000004100"; // Video Operator of Lahden Marraskuun Judo 2026
+const JARI = "0193a5c0-0000-7000-8000-000000004105"; // referee, no competition role
 const ESPOO = "0193a5c0-0000-7000-8000-000000000205";
 
 interface Item {
@@ -75,8 +76,15 @@ describe("management reads on the seeded database", () => {
   describe("AC-CMP-001 — Drafts are not public", () => {
     it("AC-CMP-001: Leena Virtanen sees the draft Espoon Kevätjudo 2027 among her managed competitions", async () => {
       const page = await managed(await tokenFor(LEENA));
-      assert.deepEqual(names(page), ["Espoon Kevätjudo 2027"]);
-      const [espoo] = page.items;
+      assert.deepEqual(names(page).sort(), [
+        "Espoon Kevätjudo 2027",
+        "Lahden Marraskuun Judo 2026",
+        "Rovaniemen Joulujudo 2026",
+      ]);
+      assert.deepEqual(names(await managed(await tokenFor(LEENA), "?when=past")), [
+        "Savon Judo 2026",
+      ]);
+      const espoo = page.items.find((item) => item.id === ESPOO);
       assert.ok(espoo);
       assert.equal(espoo.id, ESPOO);
       assert.equal(espoo.status, "draft");
@@ -101,12 +109,15 @@ describe("management reads on the seeded database", () => {
   });
 
   it("the list holds only competitions on whose staff the caller holds a role", async () => {
-    // Heidi is Competition Responsible of the same draft only.
-    assert.deepEqual(names(await managed(await tokenFor(HEIDI))), ["Espoon Kevätjudo 2027"]);
+    // Heidi is Competition Responsible of the draft and of Lahden Marraskuun Judo 2026, and of nothing else.
+    assert.deepEqual(names(await managed(await tokenFor(HEIDI))).sort(), [
+      "Espoon Kevätjudo 2027",
+      "Lahden Marraskuun Judo 2026",
+    ]);
   });
 
   it("a signed-in caller who manages no competition gets 404", async () => {
-    const response = await get("/manage/competitions", await tokenFor(SANNA));
+    const response = await get("/manage/competitions", await tokenFor(JARI));
     assert.equal(response.status, 404);
   });
 
@@ -124,7 +135,9 @@ describe("management reads on the seeded database", () => {
   it("filters by status and refuses an unknown one", async () => {
     const token = await tokenFor(LEENA);
     assert.deepEqual(names(await managed(token, "?status=draft")), ["Espoon Kevätjudo 2027"]);
-    assert.deepEqual(names(await managed(token, "?status=published")), []);
+    assert.deepEqual(names(await managed(token, "?status=published")), [
+      "Lahden Marraskuun Judo 2026",
+    ]);
     assert.equal((await get("/manage/competitions?status=open", token)).status, 400);
   });
 
@@ -135,9 +148,15 @@ describe("management reads on the seeded database", () => {
     assert.equal((await get(path + ESPOO, await tokenFor(HEIDI))).status, 200);
     const leena = await tokenFor(LEENA);
     const admin = await tokenFor(ADMIN);
-    const all = await managed(admin);
-    for (const { id } of all.items) {
-      assert.equal((await get(path + id, leena)).status, id === ESPOO ? 200 : 404);
+    const all = [...(await managed(admin)).items, ...(await managed(admin, "?when=past")).items];
+    const own = new Set(
+      [...(await managed(leena)).items, ...(await managed(leena, "?when=past")).items].map(
+        ({ id }) => id,
+      ),
+    );
+    assert.equal(own.size, 4);
+    for (const { id } of all) {
+      assert.equal((await get(path + id, leena)).status, own.has(id) ? 200 : 404);
       assert.equal((await get(path + id, admin)).status, 200);
     }
     for (const key of ["espoon-kevatjudo-2027", LEENA]) {

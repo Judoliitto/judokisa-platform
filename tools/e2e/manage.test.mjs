@@ -75,7 +75,7 @@ describe("manager shell", () => {
   });
 
   it("someone who manages nothing has no link and sees an empty page", async () => {
-    await signedIn("Sanna Lehtinen", {}, async (page) => {
+    await signedIn("Jari Mäkelä", {}, async (page) => {
       await page.goto(origin + "/hallinta/kilpailut", { waitUntil: "networkidle" });
       await page.getByText("Sinulla ei ole hallittavia kilpailuja.").waitFor();
       assert.equal(await page.getByRole("link", { name: "Omat kilpailut" }).count(), 0);

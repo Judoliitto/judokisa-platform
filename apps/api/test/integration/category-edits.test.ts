@@ -14,6 +14,7 @@ const root = join(import.meta.dirname, "../../../..");
 const clock = testClock(new Date("2026-11-22T10:00:00+02:00"));
 const ESPOO = "0193a5c0-0000-7000-8000-000000000205";
 const LAHTI = "0193a5c0-0000-7000-8000-000000000201";
+const POHJOISEN = "0193a5c0-0000-7000-8000-000000000204";
 const TAMPERE = "0193a5c0-0000-7000-8000-000000000202";
 const TAMPERE_ENTRY = "0193a5c0-0000-7000-8000-000000004700";
 const LEENA = "0193a5c0-0000-7000-8000-000000004106";
@@ -266,7 +267,7 @@ describe("competition category and extra field edits", () => {
   it("denies category and extra field edits outside the manager's competition", async () => {
     const admin = await client(ADMIN);
     const manager = await client();
-    const other = await admin.read(LAHTI);
+    const other = await admin.read(POHJOISEN);
     const category = other.categories.at(0);
     assert.ok(category);
     const path = "/categories/" + category.id;
@@ -278,7 +279,7 @@ describe("competition category and extra field edits", () => {
     assert.equal(
       (
         await manager.request(
-          `/competitions/${LAHTI}/extra-fields`,
+          `/competitions/${POHJOISEN}/extra-fields`,
           "PUT",
           { items: [] },
           other.version,
@@ -286,6 +287,6 @@ describe("competition category and extra field edits", () => {
       ).status,
       403,
     );
-    assert.deepEqual(await admin.read(LAHTI), other);
+    assert.deepEqual(await admin.read(POHJOISEN), other);
   });
 });

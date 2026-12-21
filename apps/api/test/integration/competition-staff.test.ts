@@ -218,7 +218,11 @@ describe("competition staff", () => {
     const again = await leena.remove(mikko.id);
     assert.equal(again.status, 409);
     assert.equal(((await again.json()) as { code: string }).code, "staff_already_removed");
-    assert.equal((await principalOf(MIKKO)).competitionRoles.length, 0);
+    assert.equal(
+      (await principalOf(MIKKO)).competitionRoles.filter((row) => row.competitionId === ESPOO)
+        .length,
+      0,
+    );
     const reopened = await created(await leena.add(MIKKO, "judoshiai_operator"));
     assert.equal(reopened.id, mikko.id);
 
