@@ -20,7 +20,15 @@ for (const key of Object.getOwnPropertyNames(dom.window)) {
     });
   }
 }
-for (const key of ["window", "document", "navigator", "Event", "EventTarget"] as const) {
+// Node has its own of these; React Aria must get the document's.
+for (const key of [
+  "window",
+  "document",
+  "navigator",
+  "Event",
+  "EventTarget",
+  "CustomEvent",
+] as const) {
   Object.defineProperty(globalThis, key, {
     configurable: true,
     value: key === "window" ? dom.window : dom.window[key],
@@ -39,7 +47,8 @@ const server = await createServer({
 });
 
 export const { createElement, createElement: h } = await import("react");
-export const { render, screen, within, cleanup } = testing;
+export const { render, screen, within, cleanup, waitFor } = testing;
+export const { useState } = await import("react");
 export const user = () => userEvent.setup({ document: dom.window.document });
 
 /** The components of packages/ui, as an app imports them. */

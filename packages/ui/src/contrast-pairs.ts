@@ -167,6 +167,26 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
     kind: "non-text",
     use: "Checkbox and RadioGroup outlines",
   },
+  // Overlays and layout (#188)
+  { foreground: "on-navy", background: "error-fg", kind: "text", use: "Button danger" },
+  { foreground: "error-fg", background: "bg", kind: "text", use: "Button danger-outline" },
+  {
+    foreground: "error-fg",
+    background: "error-bg",
+    kind: "text",
+    use: "Button danger-outline hover, compact error Notice",
+  },
+  { foreground: "navy-600", background: "sky-50", kind: "text", use: "Avatar initials" },
+  { foreground: "navy-600", background: "bg", kind: "text", use: "Avatar on navy, Dialog title" },
+  { foreground: "warning-fg", background: "bg", kind: "text", use: "SectionNav marker" },
+  {
+    foreground: "warning-fg",
+    background: "surface",
+    kind: "text",
+    use: "SectionNav marker on hover",
+  },
+  { foreground: "navy-600", background: "surface", kind: "text", use: "SectionNav hover" },
+  { foreground: "muted", background: "surface", kind: "text", use: "ReadOnlyField empty text" },
   // VideoPlayer placeholder (the tatami label is large text on navy-800)
   { foreground: "on-navy", background: "navy-800", kind: "large-text", use: "VideoPlayer label" },
   {
