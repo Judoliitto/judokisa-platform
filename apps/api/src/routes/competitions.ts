@@ -25,9 +25,11 @@ import {
 import { createCompetition, deniedCreation } from "../competitions/creation-http.ts";
 import { managedResponse, managedScope } from "../competitions/managed-http.ts";
 import { readCompetition } from "../competitions/management.ts";
+import { competitionScope } from "../competitions/managed-repository.ts";
 import { loadCalendar } from "../competitions/calendar-repository.ts";
 import { logId } from "@judokisa/log";
 import { videoEmbed, type VideoLayout } from "../competitions/video.ts";
+import { updateCompetitionVideo } from "../competitions/video-settings.ts";
 import {
   type ContentFacts,
   competitionKey,
@@ -327,6 +329,16 @@ export const competitionRoutes = [
         },
       };
     },
+  }),
+  defineRoute({
+    operationId: "updateCompetitionVideo",
+    method: "put",
+    // The path is shared with the public read; this operation takes the competition's ID only.
+    path: "/competitions/{competitionKey}/video",
+    permission: "video.manage",
+    deniedStatus: 403,
+    scope: ({ params, services }) => competitionScope(services.db, params.competitionKey ?? ""),
+    handler: updateCompetitionVideo,
   }),
   defineRoute({
     operationId: "getCompetition",
