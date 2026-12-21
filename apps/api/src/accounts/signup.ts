@@ -110,12 +110,6 @@ export function signupAllowed(dateOfBirth: string, today: string): boolean {
   return (ageOn(dateOfBirth, today) ?? 0) >= 13;
 }
 
-const finnishDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Helsinki" });
-/** Today's calendar date in Finland, as an ISO date. */
-export function finnishToday(now: Date): string {
-  return finnishDate.format(now);
-}
-
 export interface NewAccountIds {
   readonly accountId: string;
   readonly personId: string;

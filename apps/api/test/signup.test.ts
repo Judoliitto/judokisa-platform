@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { finnishToday, parseFirstTimeProfile, signupAllowed } from "../src/accounts/signup.ts";
+import { parseFirstTimeProfile, signupAllowed } from "../src/accounts/signup.ts";
+import { finnishToday } from "../src/principal.ts";
 
 const today = "2026-11-22";
 const valid = {

@@ -1,13 +1,9 @@
+import { finnishToday } from "../principal.ts";
 import { uuidv7Generator } from "@judokisa/db";
 import { code, logId } from "@judokisa/log";
 import { problem } from "../problem.ts";
 import { defineRoute } from "../route.ts";
-import {
-  finnishToday,
-  insertAccount,
-  parseFirstTimeProfile,
-  signupAllowed,
-} from "../accounts/signup.ts";
+import { insertAccount, parseFirstTimeProfile, signupAllowed } from "../accounts/signup.ts";
 import { sessionCookieHeaders } from "./identity.ts";
 
 export const accountRoutes = [
