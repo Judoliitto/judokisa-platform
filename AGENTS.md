@@ -1,35 +1,27 @@
 # AGENTS.md
 
-Instructions for every coding agent (and human) working in this repository. Tool-neutral: `CLAUDE.md` only points here.
-
-## What this is
-
-Judokisa is the Finnish Judo Federation's competition site (judokisa.fi): competition calendar, registrations (self, guardian for a child, coach for a club), referee recruitment, real-time results from JudoShiai, video, info pages and competitor records. Open source, built by volunteers with AI-assisted development, on serverless AWS in the EU with low fixed costs.
-
-Everything that says what to build lives in `specs/`; code is added in its own folders next to it as it is built.
+Shared instructions for all agents and contributors to Judokisa, the Finnish Judo Federation’s competition site. `CLAUDE.md` points here.
 
 ## Read first
 
-| File | Use it for |
-|---|---|
-| [specs/requirements/](specs/requirements/README.md) | What and why. Source of truth for intent |
-| [specs/README.md](specs/README.md) | Index of specs, conventions, IDs, glossary |
-| [specs/permissions.yaml](specs/permissions.yaml) | Who may do what. Authorization tests are generated from it |
-| [specs/open-questions.md](specs/open-questions.md) | Unconfirmed domain rules. Build the *working assumption* until answered |
-| [specs/ux-brief.md](specs/ux-brief.md) | Personas, design principles, flows F1–F10 |
-| [specs/sample-data.md](specs/sample-data.md) | The only allowed source of test and seed data |
-| [specs/design-system.md](specs/design-system.md) | Tokens, components and styling rules. Read before building any screen |
-| [specs/delivery-plan.md](specs/delivery-plan.md) | Slices in build order, each defined by acceptance criteria IDs |
+For implementation, read the issue, its [delivery slice](specs/delivery-plan.md), listed ACs, business rules and relevant [requirements](specs/requirements/README.md). Build only **Approved** specs or Drafts agreed by Markus. An *agreed for build* slice authorizes only its listed ACs. Read the relevant sections for each task that applies. Use the [spec index](specs/README.md) for IDs, conventions and terminology.
 
-Build only from specs with status **Approved**, or a Draft that the product owner has agreed to. A slice marked *agreed for build* in `delivery-plan.md` counts as that agreement, for its listed acceptance criteria only.
+| Task | Required sources |
+|---|---|
+| API and authorization | [Permissions](specs/permissions.yaml), [authorization](specs/authorization.md), [API conventions](specs/api/conventions.md) and affected [operations](specs/api/openapi.yaml) |
+| Database | [Domain model](specs/domain-model.md) and [ADR-0003](specs/adr/0003-database.md) |
+| Identity | [ADR-0004](specs/adr/0004-identity-service.md) and [account rules](specs/features/identity-accounts.md) |
+| Screens | [Building UI](#building-ui) below |
+| Test and seed data | [Sample data](specs/sample-data.md) |
+| Documentation | Source requirements and affected specs |
+| Review | [Review instructions](REVIEW.md) and the sources they require |
 
 ## Working agreement
 
-- **Recommend, don't decide.** Product and domain decisions belong to the product owner (Markus). Present options with a recommendation. Ask sharp questions when something is unclear.
-- **Never guess a domain rule silently.** If the specs and requirements don't answer it, add it to `open-questions.md` with a proposed working assumption and say so.
-- **Work in small steps.** One area at a time; show what changed. Agents may commit changes, push branches and create pull requests autonomously. They may merge after the required review approves the change and all required checks pass, provided the change has no major impact on specifications or requirements and is not one of the changes listed under "Boundaries". Changes with a major impact on specifications or requirements require Markus's approval before merging.
-- **No AI attribution in git.** Commit messages and pull request descriptions contain no `Co-Authored-By` lines for AI tools, no session links (e.g. `Claude-Session:`) and no "Generated with" footers.
-- **Languages:** requirements, specs, code and commit messages in English. The UI is Finnish (default) and English only — no Swedish. Federation-facing material is in Finnish.
+- Markus owns product and domain decisions. Ask focused questions and recommend an option. If requirements and specs leave a rule unclear, record and disclose a working assumption in [open questions](specs/open-questions.md). Build on that assumption until answered.
+- Work in small steps and show changes. Agents may commit, push branches and open PRs autonomously. Merge only with required review approval and all required checks passing. Major changes to specs or requirements also need Markus’s approval. The boundaries below always apply.
+- No AI attribution, session links or generated footers in commits or PR descriptions.
+- English for requirements, specs, code and commits. Finnish (default) and English only for UI. Finnish for federation-facing material.
 
 ## Model selection and context use
 
@@ -56,70 +48,32 @@ A PR that mixes one of these with other work is split, and only the other part m
 
 ## Picking up work
 
-Scope lives in the repo, the work itself in GitHub, and "done" in the tests:
-
-| Question | Where the answer is |
-|---|---|
-| What is built, in what order, and what is left out? | `specs/delivery-plan.md`: slices defined by AC IDs |
-| Who is doing what, and what is next? | GitHub issues and the project board |
-| What is done? | Tests named after AC IDs, passing in CI; the per-slice progress report |
-
-1. **Take an issue from the current slice** that is open, unassigned and not blocked. Assign it to yourself (or add the `in progress` label) before starting, and work on a branch named after it, e.g. `12-calendar-list`.
-2. **One issue = one pull request = one thin vertical piece** (API, authorization, screen and tests for a few ACs), small enough for one session. Split it if it isn't.
-3. **Each issue names:**
-   - its slice;
-   - the AC IDs it makes pass;
-   - the files or areas it touches;
-   - what blocks it (`blocked by #n`);
-   - what is out of scope.
-4. **Stay inside the listed ACs.** Something missing or unclear gets a comment on the issue, or a new issue. Domain questions go to `open-questions.md` with a working assumption, which you then build.
-5. **Parallel work:** run in parallel only on issues that change different files, each in its own branch or worktree. If two issues need to change the same file, the second is `blocked by` the first. Shared files that both only add to (such as `specs/api/openapi.yaml`, the seed, or a route list) don't block: each issue keeps its edits there additive, and merges the latest main into its branch and re-runs the checks before merging.
-6. **Batch small fixes:** P3 findings, and P2s that are one-line fixes, are fixed together in one branch and one PR, not one PR each: the one exception to item 2. The PR lists every issue it closes.
-7. **What you learn goes into the repo in the same PR:** a spec fix, an open question, or an ADR result (slice-0 verifications). Don't keep it in a side note or a progress file.
-8. **Done:** the issue's ACs pass in CI and the Definition of done below holds. The PR says `Closes #n`. Changes to scope or order go to `delivery-plan.md` through a PR that Markus reviews.
-
-Labels: `slice-0a`, `slice-0b`, `slice-1` … `slice-5`, `in progress`, `blocked`, `needs-decision` (waiting for Markus), and for bugs `bug`, `P0`–`P3`, `found-in-review`.
+1. Claim an open, unassigned, unblocked GitHub issue from the current slice before starting. Assign yourself or label it `in progress`. Name the branch after the issue.
+2. One issue per PR. Deliver one vertical piece including authorization and tests. Split work larger than one session.
+3. Each issue names its slice, AC IDs, affected areas, dependencies (`blocked by #n`) and exclusions.
+4. Stay within those ACs. Comment or file an issue for gaps. Record lessons in the same PR as spec fixes, open questions or ADR results.
+5. Run parallel issues in separate branches or worktrees only for disjoint files. Otherwise block the second on the first. For additive-only shared edits, each branch must merge latest main and rerun checks before merging.
+6. Batch P3 and one-line P2 fixes in one branch and PR, the sole exception to item 2. Include `Closes #n` for every issue.
+7. Update local `main` after merging. Use GitHub for assignments and the per-slice CI report for progress.
 
 ## Review
 
-Every pull request is reviewed by an agent; no human review is required. The workflow `.github/workflows/agent-review.yml` runs it, following `REVIEW.md`.
+Every PR requires independent agent review via [the workflow](.github/workflows/agent-review.yml) following [REVIEW.md](REVIEW.md). Routine PRs need no human review.
 
-- **The reviewer is a different agent from the author:** a separate session that did not write the change. It gets the diff, the linked issue and the specs it cites, not the author's reasoning.
-- **The reviewer's model is of the same grade as the author's, or higher.** It is never a smaller or cheaper model.
-- **The reviewer looks for P0 and P1 bugs** (table below), checking the change against the issue's ACs, the business rules they verify and the hard rules. It does not spend effort on style.
-- **A PR that changes the review workflow** can't be reviewed by it: the review action refuses to run a changed copy of itself. The check stays red with "Agent review skipped (expected)", and Markus decides on merging after checking it against `REVIEW.md`.
-- **P0 or P1 found:** the PR does not merge. The author fixes it, and the reviewer checks the fix.
-- **P2 or P3 found:** the PR may merge. Each P2 gets its own GitHub issue, labelled `bug`, its priority, `found-in-review` and the slice. A PR's P3 findings may share one issue. Each issue links the PR and names the file and the spec ID involved.
-
-| Priority | Meaning | Examples | Merge |
-|---|---|---|---|
-| **P0** | Breaks a hard rule, loses or corrupts data, opens a security hole, or stops a core flow | An endpoint without the authorization check; a name or email in a log; an age or guardian rule bypassed; a secret committed; a migration that drops data; sign-in or registration broken | Blocked |
-| **P1** | A listed AC or business rule is wrong, users see or store wrong data, a flow can't be completed with a keyboard or screen reader, or a screen breaks a UX brief §3 principle | Wrong capacity count; wrong contact details on an entry; a wrong deadline because of the time zone; a missing Finnish text on a required screen | Blocked |
-| **P2** | Wrong behaviour that has a workaround or appears only in an edge case not covered by an AC; a minor accessibility or performance problem; a screen that differs from the prototype without a reason given in the PR | A confusing error message; a slow but working list; a focus order that is awkward but usable | Allowed; issue |
-| **P3** | Cosmetic issues, code quality, naming, small refactors | Duplicated helper, unclear name, spacing | Allowed; issue |
-
-When unsure between two priorities, the reviewer picks the higher one. Product decisions still go to Markus: changes to `delivery-plan.md`, `permissions.yaml` grants and the answers in `open-questions.md`.
+- A separate session that did not author the change reviews the diff, issue and cited specs without the author’s reasoning. Use the same model grade or higher, never a smaller or cheaper model.
+- Check ACs, business rules and hard rules. Apply [priorities and follow-up rules](REVIEW.md#priorities). Fix P0/P1 and obtain re-review before merge. Track P2/P3 in issues.
+- A changed review workflow cannot review itself. The check stays red with “Agent review skipped (expected)”. Markus checks against `REVIEW.md` and decides.
 
 ## Building UI
 
-- **Before building a screen,** read:
-  - `specs/design-system.md`;
-  - the screen's flow in `specs/ux-brief.md`;
-  - the matching prototype screen in `specs/design/`, and its reference screenshot.
-- **Use only `packages/ui`:**
-  - its tokens and components;
-  - no colour literals, fonts, arbitrary sizes or raw `button`/`input` elements in feature code (CI lint enforces this).
-- **A missing token or component** is added to `packages/ui` and to design-system.md in the same PR, never built inline in a screen.
-- **The PR attaches screenshots** of changed screens at 390 px and 1440 px, in Finnish. If the screen differs from the prototype, the PR says why.
-- **When the prototype and a spec disagree,** follow the spec, and add the difference to `open-questions.md`.
+- Before building, read the [design system](specs/design-system.md), the [UX flow](specs/ux-brief.md), matching [prototype](specs/design/) and [reference screenshot](specs/design/reference/).
+- Use only `packages/ui` components and tokens. No raw buttons, inputs, colour literals, fonts or arbitrary sizes in feature code. Add missing components or tokens there and document them in the design system in the same PR.
+- Attach Finnish screenshots at 390 and 1440 px. Explain prototype differences. Follow the spec on conflicts and record them in open questions.
+- Add public pages to [browser routes](tools/e2e/routes.mjs).
 
 ## Licences and contributions
 
-Code is EUPL-1.2 ([LICENSE](LICENSE)); documents are CC BY 4.0 ([LICENSE-docs](LICENSE-docs)).
-
-- **Contributions are made under the project's licences** (inbound = outbound). No sign-off or contributor agreement is required.
-- **Dependencies must pass `pnpm licence-check`.** The policy, by licence category and by whether the code ships, is in [specs/developer-experience.md §5.7](specs/developer-experience.md#57-dependency-licences).
-- **Never copy code from elsewhere** unless its licence allows it; record where it came from in the commit message.
+Contributions use [EUPL-1.2](LICENSE) for code and [CC BY 4.0](LICENSE-docs) for documents. No sign-off or contributor agreement required. Copy code only when licensed to do so and credit the source in the commit. Dependencies must pass `pnpm licence-check` under [§5.7](specs/developer-experience.md#57-dependency-licences).
 
 ## Hard rules
 
@@ -133,11 +87,9 @@ These are never traded off for speed. A change that breaks one is not done.
 
 ## Technical conventions
 
-From the accepted ADRs in `specs/adr/`; see `specs/architecture.md` for the full picture.
-
-- **Cloud:** AWS, region eu-north-1. Use only the services listed in architecture.md §4; adding one needs a reason there. No VPC for Lambda (avoids NAT Gateway cost).
-- **Database SQL subset (ADR-0003):** schema and queries use only features that both Aurora DSQL and ordinary PostgreSQL support — no triggers, extensions, stored procedures or sequences. IDs are time-ordered UUIDs. Every write transaction runs in a retry wrapper and is idempotent. Batch large jobs under 10,000 changed rows per transaction. One DDL statement per migration step.
-- **Identity (ADR-0004):** Cognito proves who signed in; it never decides what they may do. Everything refers to Judokisa's own account ID, never the Cognito user ID or the email address. Link sign-in methods only on a verified email.
+- AWS eu-north-1. Justify new services in [architecture §4](specs/architecture.md). No Lambda VPC.
+- ADR-0003 requires shared Aurora DSQL/PostgreSQL SQL. No triggers, extensions, stored procedures or sequences. Use time-ordered UUIDs, idempotent retry-wrapped writes, fewer than 10,000 changed rows per transaction and one DDL statement per migration step.
+- ADR-0004 assigns authentication to Cognito and authorization to Judokisa. Use Judokisa account IDs throughout. Link methods only by verified email.
 
 ## Compatibility
 
@@ -154,28 +106,7 @@ From the accepted ADRs in `specs/adr/`; see `specs/architecture.md` for the full
 
 ## Commands
 
-Needs Node.js 24 or newer (`.node-version`) and pnpm (`npm install -g pnpm`; the `packageManager` field pins the version). Use `pnpm bootstrap`, not `pnpm setup`: `setup` is pnpm's own command.
-
-| Command | What it does |
-|---|---|
-| `pnpm install` | Installs dependencies |
-| `pnpm check` | Everything CI's first job runs: type check, lint, format check, spec check, SQL subset lint, secret scanning, licence check and translations check. A change that fails it is not done |
-| `pnpm format` | Formats the code with Prettier |
-| `pnpm specs` | Spec check only (`python3 scripts/check-specs.py`): links, IDs, questions, permissions, API tables, index. Run it after every change under `specs/` |
-| `pnpm licence-check` | Lists any dependency whose licence the policy in developer-experience.md §5.7 doesn't allow; agreed exceptions live in `tools/licence-exceptions.json` |
-| `pnpm translations` | Translations check: every UI text key has Finnish and English, with the same placeholders, and every key the code uses exists |
-| `pnpm bootstrap` | Takes a fresh clone to a running local stack: checks versions, installs, generates `.env.local`, starts PostgreSQL and Mailpit. Needs a container runtime (Docker, OrbStack or Podman). Safe to run again |
-| `pnpm dev` | Starts every workspace package that has a `dev` script and prints the local addresses and debugger ports |
-| `pnpm stack:down` | Stops the local containers (`--volumes` also deletes the local data) |
-| `pnpm db:migrate` | Applies new migrations from `packages/db/migrations` (one DDL statement per file) |
-| `pnpm db:seed` | Loads `packages/db/seed` (data copied from sample-data.md); refused in staging and production |
-| `pnpm db:reset` | Drops the local tables, migrates and seeds again: the fix for schema drift between branches. Local only |
-| `pnpm sql-lint` | SQL subset lint for migrations (ADR-0003); part of `pnpm check` |
-| `pnpm test` | Unit tests; no database needed |
-| `pnpm test:integration` | Tests against the local stack's PostgreSQL, each in a throw-away database (run `pnpm bootstrap` first) |
-| `pnpm test:e2e` | Browser tests of the public pages against the running local stack (run `pnpm dev` first); add a new public page to `tools/e2e/routes.mjs` ([README](tools/e2e/README.md)) |
-
-More are added as the code grows (local stack, tests, generated authorization tests, OpenAPI contract tests, accessibility tests); see developer-experience.md §5.1.
+Use Node.js 24+ and the pinned pnpm. Start with `pnpm bootstrap`, then `pnpm dev`. Run `pnpm specs` after every specs change. Run `pnpm check` before opening a PR. Use `pnpm test`, `pnpm test:integration` and `pnpm test:e2e` as applicable. See the [command reference](README.md#commands).
 
 ## Definition of done
 
