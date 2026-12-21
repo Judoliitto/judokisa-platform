@@ -96,7 +96,7 @@ Later, in an order decided when slice 5 ends:
 ### Slice 2 — F3 Mock sign-in
 
 **Outcome:**
-- The sign-in screen offers the development personas as shortcuts, as in the design prototype, and the account menu can switch persona (developer-experience.md §5.4).
+- The sign-in screen offers the development personas as shortcuts, as in the design prototype, and the account page (later the account menu) can switch persona (developer-experience.md §5.4).
 - "Sign in with another email" lets an adult sign up, getting an Account and a Person. A child under 13 can't sign up alone.
 - Sessions, refresh and signing out on one device or everywhere work.
 - Every request is authorized from the seed's roles, staff places, memberships and delegations.
