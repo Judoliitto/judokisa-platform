@@ -3,6 +3,7 @@ import { problem } from "../problem.ts";
 import { fold } from "../search.ts";
 import {
   COMPETITION_STATUSES,
+  LEVELS,
   type CalendarQuery,
   type CompetitionStatus,
   type CursorKey,
@@ -10,7 +11,6 @@ import {
 } from "./calendar.ts";
 
 const AREAS = ["southwest", "west", "north", "east", "southeast", "south"] as const;
-const LEVELS = ["SM", "NSM", "SC", "FJO", "KV", "StarttiCup", "Kata", "Team", "Muu"] as const;
 
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 200;

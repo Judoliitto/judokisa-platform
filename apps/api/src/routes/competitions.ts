@@ -17,6 +17,7 @@ import {
   parseCalendarQuery,
   parseStatusFilter,
 } from "../competitions/calendar-http.ts";
+import { createCompetition, deniedCreation } from "../competitions/creation-http.ts";
 import { managedResponse, managedScope } from "../competitions/managed-http.ts";
 import { readCompetition } from "../competitions/management.ts";
 import { loadCalendar } from "../competitions/calendar-repository.ts";
@@ -72,6 +73,23 @@ interface OverviewRow {
 }
 
 export const competitionRoutes = [
+  defineRoute({
+    operationId: "createCompetition",
+    method: "post",
+    path: "/competitions",
+    permission: "competition.create",
+    deniedStatus: 403,
+    deniedValidation: deniedCreation,
+    handler: (context) => createCompetition(context, "competition.create"),
+  }),
+  defineRoute({
+    operationId: "createKvCompetition",
+    method: "post",
+    path: "/competitions/kv",
+    permission: "competition.create_kv",
+    deniedStatus: 403,
+    handler: (context) => createCompetition(context, "competition.create_kv"),
+  }),
   defineRoute({
     operationId: "listCompetitions",
     method: "get",

@@ -14,6 +14,8 @@ export function requireIfMatch(ifMatch: string | undefined): string {
 
 export function managedResponse(result: ManagementResult) {
   switch (result.outcome) {
+    case "forbidden":
+      throw problem(403, "forbidden");
     case "not_found":
       throw problem(404, "not_found");
     case "version_mismatch":

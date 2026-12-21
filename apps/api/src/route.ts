@@ -4,6 +4,7 @@
 import type { ActionId, ListFilter, Principal, ResourceFacts } from "@judokisa/authz";
 import type { Clock, Pool, TransactionRunner } from "@judokisa/db";
 import type { Logger } from "@judokisa/log";
+import type { ApiProblem } from "./problem.ts";
 
 export type HttpMethod = "get" | "post" | "put" | "patch" | "delete";
 
@@ -30,6 +31,7 @@ export interface RequestContext {
   readonly query: URLSearchParams;
   /** The `If-Match` header (conventions §7); the handler answers 400 when it needs one. */
   readonly ifMatch?: string | undefined;
+  readonly idempotencyKey?: string | undefined;
   /** The parsed JSON body; undefined when the request has none. Validate before use. */
   readonly body: unknown;
   readonly sessionCookie?: string;
@@ -58,6 +60,8 @@ interface RouteBase {
    * resource, 403 when they can see it but not do this (authorization.md §10).
    */
   readonly deniedStatus?: 403 | 404;
+  /** A more specific problem for a denied signed-in caller. Never invokes the handler. */
+  readonly deniedValidation?: (principal: Principal, body: unknown) => ApiProblem | undefined;
   /**
    * Loads the scope facts of the resource (authorization.md §5.1) before the check. Return
    * null when the resource does not exist: the answer is then the same as for a resource the

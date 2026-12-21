@@ -126,6 +126,8 @@ The test also adds two categories to Savon Judo 2027 (`OPEN`, with one weight cl
 
 The management integration tests use Espoon Kevätjudo 2027 with the referee need from section 2.1 and an optional select field `tatami` ("Tatami" in both languages, options "1" and "2"). To exercise concurrent edits, Heidi Laine is also given the Competition Manager role for this draft. The tests change its venue from Tapiolan judosali to Korson judosali or Hervannan liikuntahalli. These changes apply only in the test database.
 
+The creation tests use **Espoon Syysjudo 2027** (Muu, 2.10.2027, AC-CMP-005). They reuse the name and date for the KV, Kata and Team variants and for simultaneous requests. These drafts exist only in the test database.
+
 ### 2.5 Entries of Vantaan Kesäjudo 2027
 
 All four are adults who registered themselves, so Sanna's children and Mikko's club members stay free to register. The entry counts of the competition and its categories are these four.
