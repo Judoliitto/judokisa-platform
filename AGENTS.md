@@ -45,7 +45,7 @@ Some changes are never merged by an agent, however small, and whatever the revie
    - `REVIEW.md` and `.github/workflows/agent-review.yml`;
    - checked-in agent settings and skills (`.claude/`);
    - CI checks or branch rules that gate merging.
-2. **Product decisions:** changes to the requirements (`specs/requirements/`), marking a slice *agreed for build* in `delivery-plan.md` or adding ACs to an agreed slice, `permissions.yaml` grants, and answers in `open-questions.md`. Agents may otherwise shape the delivery plan: slices, their scope and their order.
+2. **Product decisions:** changes to the requirements (`specs/requirements/`), setting a spec's status to **Approved** (in the spec or the [spec index](specs/README.md)), marking a slice *agreed for build* in `delivery-plan.md` or adding, removing or replacing ACs in an agreed slice, `permissions.yaml` grants, and answers in `open-questions.md`. Agents may otherwise shape the delivery plan: slices, their scope and their order.
 
 A PR that mixes one of these with other work is split, and only the other part may merge on its own. Splitting a change out doesn't move it out of these boundaries.
 
