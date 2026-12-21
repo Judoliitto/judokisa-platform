@@ -18,7 +18,7 @@ For implementation, read the issue, its [delivery slice](specs/delivery-plan.md)
 ## Working agreement
 
 - Markus owns product and domain decisions. Ask focused questions and recommend an option. If requirements and specs leave a rule unclear, record and disclose a working assumption in [open questions](specs/open-questions.md). Build on that assumption until answered.
-- Work in small steps and show changes. Agents may commit, push branches and open PRs autonomously. Merge only with required review approval and all required checks passing. Major changes to specs or requirements also need Markus’s approval. The boundaries below always apply.
+- Work in small steps and show changes. Agents may commit, push branches and open PRs autonomously. Merge only with required review approval and all required checks passing. Changes that need Markus’s approval are exactly those listed under [Boundaries](#boundaries); other spec and requirement changes follow the normal review.
 - No AI attribution, session links or generated footers in commits or PR descriptions.
 - English for requirements, specs, code and commits. Finnish (default) and English only for UI. Finnish for federation-facing material.
 
