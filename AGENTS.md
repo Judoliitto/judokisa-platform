@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Shared instructions for all agents and contributors to Judokisa, the Finnish Judo Federation’s competition site. `CLAUDE.md` points here.
+Shared instructions for agents and contributors to Judokisa, the Finnish Judo Federation’s competition site. `CLAUDE.md` points here.
 
 ## Read first
 
@@ -90,7 +90,7 @@ These are never traded off for speed. A change that breaks one is not done.
 
 - AWS eu-north-1. Justify new services in [architecture §4](specs/architecture.md). No Lambda VPC.
 - ADR-0003 requires shared Aurora DSQL/PostgreSQL SQL. No triggers, extensions, stored procedures or sequences. Use time-ordered UUIDs, idempotent retry-wrapped writes, fewer than 10,000 changed rows per transaction and one DDL statement per migration step.
-- ADR-0004 assigns authentication to Cognito and authorization to Judokisa. Use Judokisa account IDs throughout. Link methods only by verified email.
+- ADR-0004: Cognito authenticates, Judokisa authorizes. Use Judokisa account IDs, never Cognito user IDs or emails. Link methods only by verified email.
 
 ## Compatibility
 
