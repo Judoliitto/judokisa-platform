@@ -25,6 +25,7 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
   const [error, setError] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const person = context?.session?.account.person;
+  const signedInId = context?.session?.account.accountId;
   const navigate = useNavigate();
   const [emailError, setEmailError] = useState(false);
 
@@ -57,11 +58,20 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
     }
   }
 
-  async function signIn(accountId: string) {
+  /**
+   * Signs in as the persona. Switching persona first ends the current session, so nothing
+   * carries across (developer-experience.md §5.4).
+   */
+  async function signIn(accountId: string, switching = false) {
     if (pending || !context) return;
     setPending(true);
     setError(false);
     try {
+      if (switching) {
+        const { response } = await browserApi.POST("/auth/sign-out");
+        if (!response.ok && response.status !== 401) throw new Error();
+        context.signedIn(null);
+      }
       const { data: tokens } = await browserApi.POST("/auth/local", { body: { accountId } });
       if (!tokens) throw new Error();
       context.signedIn(await readAccount(tokens.accessToken));
@@ -124,6 +134,29 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
               {t("everywhere")}
             </Button>
           </div>
+          <section aria-labelledby="switch-persona" className="flex flex-col gap-3">
+            <h2
+              id="switch-persona"
+              className="font-display text-card-title font-bold text-navy-600"
+            >
+              {t("switchPersona")}
+            </h2>
+            <p>{t("switchHint")}</p>
+            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3" aria-busy={pending}>
+              {loaderData
+                .filter(({ id }) => id !== signedInId)
+                .map(({ id, firstName, lastName }) => (
+                  <Button
+                    key={id}
+                    variant="secondary"
+                    isDisabled={pending}
+                    onPress={() => void signIn(id, true)}
+                  >
+                    {firstName} {lastName}
+                  </Button>
+                ))}
+            </div>
+          </section>
           <p>
             <Link href={pathInLocale("/", locale)}>{t("calendar")}</Link>
           </p>

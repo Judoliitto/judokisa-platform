@@ -531,6 +531,39 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
+  /entries/{entryId}:
+    get:
+      operationId: getEntry
+      tags: [registration]
+      summary: One entry (registration)
+      description: |
+        An entry the caller covers for `registration.view`: through a participant (themselves or a
+        person they act for, or a confirmed member of their club), through the entry's competition
+        (staff), or as an Administrator (authorization.md §5.1). Every other caller, and an ID that
+        does not exist or is not a UUID, gets the same 404 (BR-AUTH-015). Fields follow
+        authorization.md §8: this version returns public fields only, without the entry's contact
+        details.
+      parameters:
+        - name: entryId
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Uuid' }
+      x-permission: registration.view
+      x-public-api: first-party
+      x-cache: private
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: The entry.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Entry' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
 components:
 
   securitySchemes:
@@ -683,6 +716,32 @@ components:
         accountId: { type: string, format: uuid }
         person: { $ref: '#/components/schemas/PersonSummary' }
         roles: { type: array, items: { type: string } }
+    Entry:
+      type: object
+      description: An entry (domain-model.md §5), public fields only (authorization.md §8).
+      required: [id, competitionId, categoryId, weightClass, status, clubId, participants]
+      additionalProperties: false
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        competitionId: { $ref: '#/components/schemas/Uuid' }
+        categoryId: { $ref: '#/components/schemas/Uuid' }
+        weightClass: { type: [string, 'null'], examples: ['-44'] }
+        status:
+          type: string
+          enum: [pending_confirmation, registered, waitlisted, withdrawn, removed]
+        clubId: { type: [string, 'null'], format: uuid }
+        participants:
+          type: array
+          items:
+            type: object
+            required: [personId, position, clubId, firstName, lastName]
+            additionalProperties: false
+            properties:
+              personId: { $ref: '#/components/schemas/Uuid' }
+              position: { type: integer, minimum: 1 }
+              clubId: { type: [string, 'null'], format: uuid, description: The club at registration }
+              firstName: { type: string }
+              lastName: { type: string }
 
     # --- Primitive types (conventions §1, §3) ------------------------------
 

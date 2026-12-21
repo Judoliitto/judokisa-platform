@@ -258,6 +258,8 @@
     "failed": "Sign-in failed. Try again.",
     "signOut": "Sign out",
     "everywhere": "Sign out everywhere",
+    "switchPersona": "Switch persona",
+    "switchHint": "You sign out and back in as the test user you choose. No rights carry across.",
     "signOutFailed": "Sign-out failed. Try again.",
     "anotherEmail": "Sign in with another email",
     "email": "Email address",

@@ -258,6 +258,8 @@
     "failed": "Kirjautuminen epäonnistui. Yritä uudelleen.",
     "signOut": "Kirjaudu ulos",
     "everywhere": "Kirjaudu ulos kaikilta laitteilta",
+    "switchPersona": "Vaihda testikäyttäjää",
+    "switchHint": "Kirjaudut ulos ja sisään valitsemanasi testikäyttäjänä. Oikeudet eivät siirry käyttäjältä toiselle.",
     "signOutFailed": "Uloskirjautuminen epäonnistui. Yritä uudelleen.",
     "anotherEmail": "Kirjaudu toisella sähköpostilla",
     "email": "Sähköpostiosoite",

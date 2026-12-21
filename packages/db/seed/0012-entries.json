@@ -1,0 +1,19 @@
+{
+  "source": "specs/sample-data.md §4",
+  "table": "entries",
+  "rows": [
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004700",
+      "competition_id": "0193a5c0-0000-7000-8000-000000000202",
+      "category_id": "0193a5c0-0000-7000-8000-000000040210",
+      "weight_class": "-44",
+      "status": "registered",
+      "club_id": "0193a5c0-0000-7000-8000-000000001134",
+      "contact_email": "iida.lehtinen@example.com",
+      "registered_by_account_id": "0193a5c0-0000-7000-8000-000000004100",
+      "registered_via": "guardian",
+      "created_at": "2026-11-20T18:00:00Z",
+      "updated_at": "2026-11-20T18:00:00Z"
+    }
+  ]
+}
