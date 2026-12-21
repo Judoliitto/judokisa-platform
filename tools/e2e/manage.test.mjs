@@ -201,6 +201,37 @@ describe("manager shell", () => {
     });
   });
 
+  it("a failed Show more keeps the cards and says so next to the button; the count says there is more", async () => {
+    await signedIn("Kaisa Nieminen", {}, async (page) => {
+      await page.route("**/api/v1/manage/competitions?*", async (route) => {
+        const url = new URL(route.request().url());
+        if (url.searchParams.get("cursor") === "next") {
+          await route.fulfill({ status: 500, json: { status: 500 } });
+          return;
+        }
+        const response = await route.fetch();
+        const body = await response.json();
+        const more = url.searchParams.get("when") === "upcoming";
+        await route.fulfill({
+          status: response.status(),
+          headers: response.headers(),
+          json: { ...body, nextCursor: more ? "next" : body.nextCursor },
+        });
+      });
+      await page.goto(origin + "/hallinta/kilpailut", { waitUntil: "networkidle" });
+      const upcoming = page.getByRole("region", { name: "Tulevat" });
+      await upcoming.getByText(/^\d+\+ kilpailua$/).waitFor();
+      const before = await upcoming.getByRole("article").count();
+      await upcoming.getByRole("button", { name: "Näytä lisää" }).click();
+      await upcoming
+        .getByRole("alert")
+        .getByText("Lisää ei saatu ladattua. Yritä uudelleen.")
+        .waitFor();
+      assert.equal(await upcoming.getByRole("article").count(), before);
+      await upcoming.getByRole("button", { name: "Näytä lisää" }).waitFor();
+    });
+  });
+
   it("someone who manages nothing has no link and sees an empty page", async () => {
     await signedIn("Jari Mäkelä", {}, async (page) => {
       await page.goto(origin + "/hallinta/kilpailut", { waitUntil: "networkidle" });

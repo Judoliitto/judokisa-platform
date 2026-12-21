@@ -425,7 +425,10 @@
         "text": "Muutoksiasi ei tallennettu. Lataa tallennetut tiedot ja tee muutoksesi uudelleen. Kirjoittamasi tekstit pysyvät kentissä, kunnes lataat tiedot.",
         "reload": "Lataa tallennetut tiedot"
       },
-      "more": "Näytä lisää"
+      "more": "Näytä lisää",
+      "countMore": "{count}+ kilpailua",
+      "resultCountMore": "{count}+ kilpailua",
+      "moreFailed": "Lisää ei saatu ladattua. Yritä uudelleen."
     },
     "extraFields": {
       "heading": "Lisäkentät",

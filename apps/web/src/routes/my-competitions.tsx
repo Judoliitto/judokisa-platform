@@ -88,6 +88,10 @@ function CompetitionLists({ accountId }: { accountId: string }) {
   const [extras, setExtras] = useState<Record<string, Extras>>({});
   const [attempt, setAttempt] = useState(0);
   const [more, setMore] = useState<Kind | null>(null);
+  // The list being read from its first page: "show more" waits for it (the old list is still
+  // on screen meanwhile).
+  const [refreshing, setRefreshing] = useState(false);
+  const [moreFailed, setMoreFailed] = useState<Kind | null>(null);
   const asked = useRef(new Set<string>());
   // Counts the loads from the first page: a "show more" that finishes after the filters changed
   // belongs to an older one and is dropped.
@@ -121,14 +125,20 @@ function CompetitionLists({ accountId }: { accountId: string }) {
     generation.current += 1;
     asked.current = new Set();
     setMore(null);
+    setMoreFailed(null);
+    setRefreshing(true);
     Promise.all([list("upcoming"), list("past")]).then(
       ([upcoming, past]) => {
         if (!active) return;
+        setRefreshing(false);
         setExtras({});
         setLists(upcoming === "none" || past === "none" ? "none" : { upcoming, past });
       },
       () => {
-        if (active) setLists("failed");
+        if (active) {
+          setRefreshing(false);
+          setLists("failed");
+        }
       },
     );
     return () => {
@@ -177,9 +187,10 @@ function CompetitionLists({ accountId }: { accountId: string }) {
   }, [lists, accountId, call]);
 
   async function loadMore(kind: Kind) {
-    if (!lists || typeof lists === "string" || !lists[kind].next || more) return;
+    if (!lists || typeof lists === "string" || !lists[kind].next || more || refreshing) return;
     const mine = generation.current;
     setMore(kind);
+    setMoreFailed(null);
     try {
       const page = await list(kind, lists[kind].next);
       if (mine !== generation.current || page === "none") return;
@@ -192,7 +203,8 @@ function CompetitionLists({ accountId }: { accountId: string }) {
           : current,
       );
     } catch {
-      if (mine === generation.current) setLists("failed");
+      // The cards already shown stay; the failure is said next to the button.
+      if (mine === generation.current) setMoreFailed(kind);
     } finally {
       if (mine === generation.current) setMore(null);
     }
@@ -254,7 +266,9 @@ function CompetitionLists({ accountId }: { accountId: string }) {
         />
       </form>
       <p role="status" className="sr-only">
-        {t("resultCount", { count: lists.upcoming.items.length + lists.past.items.length })}
+        {t(lists.upcoming.next || lists.past.next ? "resultCountMore" : "resultCount", {
+          count: lists.upcoming.items.length + lists.past.items.length,
+        })}
       </p>
       <CardList
         id="upcoming"
@@ -263,7 +277,8 @@ function CompetitionLists({ accountId }: { accountId: string }) {
         extras={extras}
         empty={filtered ? t("noMatches") : t("noUpcoming")}
         past={false}
-        isLoadingMore={more === "upcoming"}
+        isLoadingMore={more === "upcoming" || refreshing}
+        moreFailed={moreFailed === "upcoming"}
         onMore={() => {
           void loadMore("upcoming");
         }}
@@ -275,7 +290,8 @@ function CompetitionLists({ accountId }: { accountId: string }) {
         extras={extras}
         empty={filtered ? t("noMatches") : t("noPast")}
         past
-        isLoadingMore={more === "past"}
+        isLoadingMore={more === "past" || refreshing}
+        moreFailed={moreFailed === "past"}
         onMore={() => {
           void loadMore("past");
         }}
@@ -292,6 +308,7 @@ function CardList({
   empty,
   past,
   isLoadingMore,
+  moreFailed,
   onMore,
 }: {
   id: string;
@@ -301,6 +318,7 @@ function CardList({
   empty: string;
   past: boolean;
   isLoadingMore: boolean;
+  moreFailed: boolean;
   onMore: () => void;
 }) {
   const cards = page.items;
@@ -324,8 +342,7 @@ function CardList({
           {heading}
         </h2>
         <p className="text-meta text-muted">
-          {t("count", { count: cards.length })}
-          {page.next ? "+" : ""}
+          {t(page.next ? "countMore" : "count", { count: cards.length })}
         </p>
       </div>
       {cards.length === 0 ? (
@@ -340,10 +357,15 @@ function CardList({
         </ul>
       )}
       {page.next && (
-        <div>
+        <div className="flex flex-wrap items-center gap-4">
           <Button variant="secondary" isDisabled={isLoadingMore} onPress={onMore}>
             {t("more")}
           </Button>
+          {moreFailed && (
+            <p role="alert" className="text-error-fg">
+              {t("moreFailed")}
+            </p>
+          )}
         </div>
       )}
     </section>
