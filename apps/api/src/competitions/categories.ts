@@ -3,7 +3,7 @@
 // route runs the queries.
 import { ltext } from "./overview.ts";
 
-export interface CategoryRow {
+export type CategoryRow = {
   id: string;
   entry_type: string;
   code: string;
@@ -14,12 +14,12 @@ export interface CategoryRow {
   gender: string;
   max_entries: number | null;
   registered_count: number;
-}
+};
 
-export interface WeightClassRow {
+export type WeightClassRow = {
   category_id: string;
   label: string;
-}
+};
 
 /**
  * The response items: `categories` in display order, each with its weight classes in the order
@@ -30,7 +30,11 @@ export function categoryItems(
   weightClasses: readonly WeightClassRow[],
 ) {
   const labels = Map.groupBy(weightClasses, (row) => row.category_id);
-  return categories.map((row) => ({
+  return categories.map((row) => categoryItem(row, labels.get(row.id) ?? []));
+}
+
+export function categoryItem(row: CategoryRow, weights: readonly WeightClassRow[]) {
+  return {
     id: row.id,
     entryType: row.entry_type,
     code: row.code,
@@ -38,8 +42,8 @@ export function categoryItems(
     minAge: row.min_age,
     maxAge: row.max_age,
     gender: row.gender,
-    weightClasses: (labels.get(row.id) ?? []).map((weight) => weight.label),
+    weightClasses: weights.map((weight) => weight.label),
     registeredCount: row.registered_count,
     maxEntries: row.max_entries,
-  }));
+  };
 }

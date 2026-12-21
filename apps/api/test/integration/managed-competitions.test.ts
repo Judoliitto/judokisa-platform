@@ -4,8 +4,16 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { before, describe, it } from "node:test";
-import { createTransactionRunner, migrate, readSeedSources, seed, testClock } from "@judokisa/db";
+import {
+  type TransactionRunner,
+  createTransactionRunner,
+  migrate,
+  readSeedSources,
+  seed,
+  testClock,
+} from "@judokisa/db";
 import { throwAwayDatabase } from "@judokisa/db/testing";
+import type { ManagedCompetition } from "../../src/competitions/management.ts";
 import { createApp } from "../../src/app.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
 import { routes } from "../../src/routes/index.ts";
@@ -33,10 +41,11 @@ interface Page {
 }
 
 let identity: LocalIdentity;
+let transactions: TransactionRunner;
 function app() {
   return createApp({
     routes,
-    services: { clock, db: db.pool(), identity },
+    services: { clock, db: db.pool(), identity, transactions },
     logSink: () => undefined,
   });
 }
@@ -55,12 +64,12 @@ async function managed(token: string, query = ""): Promise<Page> {
 }
 const names = (page: Page) => page.items.map((item) => item.name);
 
-describe("listManagedCompetitions on the seeded database", () => {
+describe("management reads on the seeded database", () => {
   before(async () => {
-    const runner = createTransactionRunner(db.pool());
-    await migrate(runner, clock, join(root, "packages/db/migrations"));
-    await seed(runner, join(root, "packages/db/seed"), await readSeedSources(root));
-    identity = await localIdentity(clock, runner);
+    transactions = createTransactionRunner(db.pool());
+    await migrate(transactions, clock, join(root, "packages/db/migrations"));
+    await seed(transactions, join(root, "packages/db/seed"), await readSeedSources(root));
+    identity = await localIdentity(clock, transactions);
   });
 
   describe("AC-CMP-001 — Drafts are not public", () => {
@@ -117,5 +126,92 @@ describe("listManagedCompetitions on the seeded database", () => {
     assert.deepEqual(names(await managed(token, "?status=draft")), ["Espoon Kevätjudo 2027"]);
     assert.deepEqual(names(await managed(token, "?status=published")), []);
     assert.equal((await get("/manage/competitions?status=open", token)).status, 400);
+  });
+
+  it("getManagedCompetition applies the same scope as the list and accepts only IDs", async () => {
+    const path = "/manage/competitions/";
+    assert.equal((await get(path + ESPOO)).status, 401);
+    assert.equal((await get(path + ESPOO, await tokenFor(SANNA))).status, 404);
+    assert.equal((await get(path + ESPOO, await tokenFor(HEIDI))).status, 200);
+    const leena = await tokenFor(LEENA);
+    const admin = await tokenFor(ADMIN);
+    const all = await managed(admin);
+    for (const { id } of all.items) {
+      assert.equal((await get(path + id, leena)).status, id === ESPOO ? 200 : 404);
+      assert.equal((await get(path + id, admin)).status, 200);
+    }
+    for (const key of ["espoon-kevatjudo-2027", LEENA]) {
+      assert.equal((await get(path + key, admin)).status, 404);
+    }
+  });
+
+  it("returns a private, versioned draft with its ordered setup and missing requirements", async () => {
+    const options = [
+      { fi: "1", en: "1" },
+      { fi: "2", en: "2" },
+    ];
+    await transactions.write("test.setup", async (tx) => {
+      await tx.query(
+        `INSERT INTO competition_referee_needs
+        (id, competition_id, min_license_level, min_count, created_at, updated_at)
+       VALUES ($1, $2, 'A', 2, $3, $3)`,
+        ["0193a5c0-0000-7000-8000-000000000501", ESPOO, clock.now()],
+      );
+      await tx.query(
+        `INSERT INTO extra_field_definitions
+         (id, competition_id, key, label_fi, label_en, type, options, required, position, created_at, updated_at)
+       VALUES ($1, $2, 'tatami', 'Tatami', 'Tatami', 'select', $3, false, 1, $4, $4)`,
+        ["0193a5c0-0000-7000-8000-000000000502", ESPOO, JSON.stringify(options), clock.now()],
+      );
+    });
+    const response = await get("/manage/competitions/" + ESPOO, await tokenFor(LEENA));
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "private, no-store");
+    const draft = (await response.json()) as ManagedCompetition;
+    assert.equal(draft.status, "draft");
+    assert.equal(draft.id, ESPOO);
+    assert.match(draft.version, /^"\d+"$/);
+    assert.equal(response.headers.get("etag"), draft.version);
+    assert.equal(draft.registrationOpensAt, "2026-12-31T22:00:00.000Z");
+    assert.equal(draft.registrationState, "closed");
+    assert.deepEqual(draft.setupChecklist, ["street_address", "area", "changes_allowed_until"]);
+    assert.deepEqual(draft.refereeNeed, [{ minLicenseLevel: "A", minCount: 2 }]);
+    assert.deepEqual(draft.extraFields, [
+      {
+        key: "tatami",
+        label: { fi: "Tatami", en: "Tatami" },
+        type: "select",
+        required: false,
+        options,
+      },
+    ]);
+    assert.deepEqual(draft.video, { layout: "grid", streams: [] });
+    assert.equal(draft.categories.length, 12);
+    const first = draft.categories[0];
+    assert.ok(first);
+    assert.equal(first.code, "M");
+    assert.deepEqual(first.weightClasses, ["-60", "-66", "-73", "-81", "-90", "-100", "+100"]);
+    assert.match(first.version, /^"\d+"$/);
+    assert.notEqual(first.version, draft.version);
+    assert.ok(draft.categories.every((category) => !category.hasEntries));
+  });
+
+  it("includes the original video URLs and checks entries independently of their status", async () => {
+    const token = await tokenFor(ADMIN);
+    const detail = async (id: string) =>
+      (await (await get("/manage/competitions/" + id, token)).json()) as ManagedCompetition;
+    const lahti = await detail("0193a5c0-0000-7000-8000-000000000201");
+    assert.deepEqual(lahti.video.streams, [
+      { tatamiNumber: 1, url: "https://www.youtube.com/live/P2Rsiwl2RYE" },
+    ]);
+    const vantaa = "0193a5c0-0000-7000-8000-000000000208";
+    await transactions.write("test.withdraw", (tx) =>
+      tx.query("UPDATE entries SET status = 'withdrawn' WHERE competition_id = $1", [vantaa]),
+    );
+    const competition = await detail(vantaa);
+    assert.deepEqual(
+      competition.categories.filter((c) => c.hasEntries).map((c) => c.code),
+      ["M", "N"],
+    );
   });
 });

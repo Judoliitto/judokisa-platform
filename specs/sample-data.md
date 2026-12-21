@@ -124,6 +124,8 @@ Two competitions are inserted by `apps/api/test/integration/competition-overview
 
 The test also adds two categories to Savon Judo 2027 (`OPEN`, with one weight class `open`, `max_entries` 40 and `registered_count` 12, and `KATA`, with no capacity (`max_entries` null) and `registered_count` 0) to check the category answers (BR-CMP-016).
 
+The management integration tests use Espoon Kevätjudo 2027 with the referee need from section 2.1 and an optional select field `tatami` ("Tatami" in both languages, options "1" and "2"). To exercise concurrent edits, Heidi Laine is also given the Competition Manager role for this draft. The tests change its venue from Tapiolan judosali to Korson judosali or Hervannan liikuntahalli. These changes apply only in the test database.
+
 ### 2.5 Entries of Vantaan Kesäjudo 2027
 
 All four are adults who registered themselves, so Sanna's children and Mikko's club members stay free to register. The entry counts of the competition and its categories are these four.
