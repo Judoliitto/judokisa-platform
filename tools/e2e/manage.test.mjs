@@ -446,7 +446,20 @@ describe("competition settings", () => {
       await basics.getByText("Vain kilpailunjohtaja voi muuttaa tätä.").waitFor();
       assert.equal(await basics.getByRole("button").count(), 0);
       assert.equal(await basics.getByRole("textbox").count(), 0);
-      await section(page, "Logistiikka").getByRole("button", { name: "Tallenna" }).waitFor();
+      // The Responsible saves the logistics.
+      const logistics = section(page, "Logistiikka");
+      const before = await logistics.getByLabel("Tatamien määrä").inputValue();
+      const changed = before === "3" ? "4" : "3";
+      await logistics.getByLabel("Tatamien määrä").fill(changed);
+      await save(logistics);
+      await logistics.getByRole("status").getByText("Tallennettu").waitFor();
+      await page.reload({ waitUntil: "networkidle" });
+      const again = section(page, "Logistiikka");
+      assert.equal(await again.getByLabel("Tatamien määrä").inputValue(), changed);
+      // Put it back for the other tests.
+      await again.getByLabel("Tatamien määrä").fill(before);
+      await save(again);
+      await again.getByRole("status").getByText("Tallennettu").waitFor();
     });
   });
 
@@ -570,13 +583,17 @@ describe("competition staff", () => {
       const managers = role(page, "Kilpailunjohtajat");
       await managers.getByText("Leena Virtanen").waitFor();
       await page.getByText("Kilpailulla ei ole kilpailunjohtajaa").waitFor({ state: "hidden" });
+      await page
+        .getByRole("status")
+        .getByText("Leena Virtanen lisätty: kilpailunjohtaja")
+        .waitFor();
       // The warning's button is gone: the focus is on the managers' section.
       await page.waitForFunction(
         () => document.activeElement?.getAttribute("data-role") === "competition_manager",
       );
 
       await managers.getByRole("button", { name: /ensisijaiseksi yhteyshenkilöksi/ }).click();
-      await managers.getByText("Ensisijainen yhteyshenkilö").waitFor();
+      await managers.getByText("Ensisijainen yhteyshenkilö", { exact: true }).waitFor();
 
       await managers.getByRole("button", { name: /^Poista Leena Virtanen/ }).click();
       await page
@@ -755,6 +772,45 @@ describe("competition status", () => {
       await dialog.getByRole("button", { name: "Lataa tallennetut tiedot" }).click();
       await page.getByRole("region", { name: "Julkaistu", exact: true }).waitFor();
       assert.equal(await page.getByRole("alertdialog").count(), 0);
+    });
+  });
+
+  it("AC-CMP-009: a draft's address follows its name; a published one's is edited and the old one redirects", async () => {
+    await signedIn("Kaisa Nieminen", {}, async (page) => {
+      await newDraft(page, "Espoon Lokakuun Judo 2026", "1.10.2026");
+      const basics = section(page, "Perustiedot");
+      await basics.getByLabel("Nimi").fill("Espoon Marraskuun Judo 2026");
+      await save(basics);
+      await basics.getByRole("status").getByText("Tallennettu").waitFor();
+      await basics.getByText(/judokisa.fi\/kilpailut\/espoon-marraskuun-judo-2026/).waitFor();
+      assert.equal(await basics.getByLabel("Osoite").count(), 0);
+      const oldSlug = (
+        await basics.getByText(/judokisa.fi\/kilpailut\/espoon-marraskuun-judo-2026/).innerText()
+      )
+        .trim()
+        .split("/")
+        .pop();
+
+      await completeSetup(page, past);
+      await page.getByRole("button", { name: "Julkaise kilpailu" }).press("Enter");
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: "Julkaise", exact: true })
+        .click();
+      await section(page, "Julkaistu").waitFor();
+
+      // Published: the address is a field of its own.
+      const fresh = section(page, "Perustiedot");
+      const newSlug = `${oldSlug}-uusi`;
+      await fresh.getByLabel("Osoite").fill(newSlug);
+      await save(fresh);
+      await fresh.getByRole("status").getByText("Tallennettu").waitFor();
+
+      const response = await page.request.get(`${origin}/kilpailut/${oldSlug}`, {
+        maxRedirects: 0,
+      });
+      assert.equal(response.status(), 308);
+      assert.ok((response.headers()["location"] ?? "").endsWith(`/kilpailut/${newSlug}`));
     });
   });
 

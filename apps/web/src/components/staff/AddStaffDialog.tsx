@@ -97,7 +97,9 @@ export function AddStaffDialog({
             setFailure(null);
           }}
           options={roles.map((value) => ({ value, label: t(`roleName.${value}`) }))}
-          description={t("dialog.roleHelp")}
+          description={t(
+            roles.includes("competition_manager") ? "dialog.roleHelp" : "dialog.roleHelpLimited",
+          )}
         />
         <StaffCandidateSearch
           competitionId={competitionId}
