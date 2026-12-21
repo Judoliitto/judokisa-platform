@@ -96,7 +96,7 @@ for (const javaScript of [true, false]) {
         }
         await page.getByRole("link", { name: "Tyhjennä suodattimet" }).click();
         await page.getByText("Tampereen Talvijudo 2026").waitFor();
-        assert.equal((await upcomingNames(page)).length, 5);
+        assert.equal((await upcomingNames(page)).length, 6);
         if (javaScript) {
           assert.equal(
             await page

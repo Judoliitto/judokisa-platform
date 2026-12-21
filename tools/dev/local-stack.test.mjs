@@ -26,6 +26,7 @@ const published = [
   "Rovaniemen Joulujudo 2026",
   "Pohjoisen Judokisat 2027",
   "Judon SM-kilpailut 2027",
+  "Vantaan Kesäjudo 2027",
 ];
 const notPublic = ["Espoon Kevätjudo 2027"];
 
