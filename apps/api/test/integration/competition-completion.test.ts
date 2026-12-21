@@ -22,6 +22,7 @@ const clock = testClock(new Date("2026-11-22T10:00:00+02:00"));
 const LAHTI = "0193a5c0-0000-7000-8000-000000000201";
 const TAMPERE = "0193a5c0-0000-7000-8000-000000000202";
 const ROVANIEMI = "0193a5c0-0000-7000-8000-000000000203";
+const POHJOISEN = "0193a5c0-0000-7000-8000-000000000204";
 const ESPOO = "0193a5c0-0000-7000-8000-000000000205";
 const KUOPIO = "0193a5c0-0000-7000-8000-000000000207";
 const LEENA = "0193a5c0-0000-7000-8000-000000004106";
@@ -38,11 +39,10 @@ function fixture() {
     await migrate(transactions, clock, join(root, "packages/db/migrations"));
     await seed(transactions, join(root, "packages/db/seed"), await readSeedSources(root));
     identity = await localIdentity(clock, transactions);
-    // Test-only roles: Leena manages Lahti, Tampere and Savon; Heidi is Savon's Competition Responsible.
+    // Test-only roles: Leena manages Tampere; Heidi is Savon's Competition Responsible.
+    // Leena's roles on Lahti, Savon and Rovaniemi come from the seed.
     const staff: [string, string, string][] = [
-      [LEENA, LAHTI, "competition_manager"],
       [LEENA, TAMPERE, "competition_manager"],
-      [LEENA, KUOPIO, "competition_manager"],
       [HEIDI, KUOPIO, "competition_responsible"],
     ];
     for (const [account, competition, role] of staff)
@@ -123,7 +123,12 @@ describe("completing competitions", () => {
     const missing = "0193a5c0-0000-7000-8000-000000000299";
     assert.equal((await anonymous.complete(LAHTI)).status, 401);
     assert.equal((await responsible.complete(KUOPIO)).status, 403);
-    assert.equal((await manager.complete(ROVANIEMI)).status, 403);
+    assert.equal((await manager.complete(POHJOISEN)).status, 403);
+    await problem(
+      await manager.complete(ROVANIEMI, (await manager.read(ROVANIEMI)).version),
+      409,
+      "invalid_status_change",
+    );
     assert.equal((await manager.complete(missing)).status, 403);
     assert.equal((await admin.complete(missing)).status, 404);
     await problem(await manager.complete(LAHTI), 400, "if_match_required");

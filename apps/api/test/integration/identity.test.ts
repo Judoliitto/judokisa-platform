@@ -253,9 +253,15 @@ describe("local sign-in", () => {
       en: "Competition Manager of Espoon Kevätjudo 2027",
     });
     const expected: Record<string, string[]> = {
-      Mikko: ["club_representative"],
-      Leena: ["competition_manager"],
-      Heidi: ["competition_responsible"],
+      Mikko: ["club_representative", "judoshiai_operator"],
+      Leena: [
+        "competition_manager",
+        "competition_manager",
+        "competition_manager",
+        "competition_manager",
+      ],
+      Heidi: ["competition_responsible", "competition_responsible"],
+      Sanna: ["video_operator"],
       Jari: ["referee"],
       Sami: ["referee"],
       Petri: ["coordinator"],
@@ -268,8 +274,8 @@ describe("local sign-in", () => {
       const me = await app().request("/api/v1/me", bearer(accessToken));
       assert.equal(me.status, 200);
       assert.deepEqual(
-        ((await me.json()) as { roles: string[] }).roles,
-        expected[item.firstName] ?? [],
+        ((await me.json()) as { roles: string[] }).roles.sort(),
+        (expected[item.firstName] ?? []).sort(),
       );
     }
     assert.equal((await signIn("0193a5c0-0000-7000-8000-000000004113")).status, 401);

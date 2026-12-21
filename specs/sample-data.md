@@ -10,17 +10,17 @@
 
 | Persona | Person | Born | Club | Notes |
 |---|---|---|---|---|
-| Sanna, parent | **Sanna Lehtinen** | 14.6.1985 | — (not a competitor) | Guardian of Eetu and Iida; signs in with Google |
+| Sanna, parent | **Sanna Lehtinen** | 14.6.1985 | — (not a competitor) | Guardian of Eetu and Iida; signs in with Google; Video Operator of *Lahden Marraskuun Judo 2026* |
 | Sanna's child | **Eetu Lehtinen** | 14.3.2017 | Vantaan Jukara | 6th kyu (yellow belt), usually -30 kg; no own login |
 | Sanna's child | **Iida Lehtinen** | 2.8.2012 | Vantaan Jukara | 3rd kyu (green belt), usually -44 kg; has own login (14) |
-| Mikko, coach | **Mikko Rantanen** | 3.11.1979 | Tampereen Judo | Club Representative for Tampereen Judo; 2nd dan |
+| Mikko, coach | **Mikko Rantanen** | 3.11.1979 | Tampereen Judo | Club Representative for Tampereen Judo; 2nd dan; JudoShiai Operator of *Lahden Marraskuun Judo 2026* |
 | Aino, teen athlete | **Aino Koskinen** | 21.5.2011 | Seinäjoen JS | 1st kyu (brown belt), -57 kg; own login; guardian: Tiina Koskinen |
 | Jari, referee | **Jari Mäkelä** | 9.9.1972 | Turun Judoseura | Referee license **B**, area **Southwest**, 7 competitions this season |
-| Leena, manager | **Leena Virtanen** | 27.1.1981 | Espoon JK | Competition Manager (primary contact) of *Espoon Kevätjudo 2027* |
+| Leena, manager | **Leena Virtanen** | 27.1.1981 | Espoon JK | Competition Manager and primary contact of *Espoon Kevätjudo 2027* (draft), *Lahden Marraskuun Judo 2026* (published), *Savon Judo 2026* (completed) and *Rovaniemen Joulujudo 2026* (cancelled) |
 | Coordinator | **Petri Honkanen** | 12.4.1968 | Helsingin Judosport | Coordinator (federation role) |
 | Administrator | **Kaisa Nieminen** | 8.8.1976 | — | Administrator (federation role); added for development sign-in |
 | Commission member | **Antti Salo** | 30.1.1970 | Oulun JK | Competition Commission member; creates KV competitions; added for development sign-in |
-| Competition Responsible | **Heidi Laine** | 5.5.1988 | Espoon JK | Competition Responsible of *Espoon Kevätjudo 2027*; added for development sign-in |
+| Competition Responsible | **Heidi Laine** | 5.5.1988 | Espoon JK | Competition Responsible of *Espoon Kevätjudo 2027* and *Lahden Marraskuun Judo 2026*; added for development sign-in |
 | Maintainer | **Ville Mattila** | 19.10.1990 | — | Maintainer only: no access to personal data; added for development sign-in |
 
 Email addresses, where a flow needs one, are `firstname.lastname@example.com` without Finnish letters (e.g. `jari.makela@example.com`). `example.com` is reserved and never delivers mail.
@@ -31,18 +31,33 @@ While sign-in is mocked (developer-experience.md §5.4), the sign-in screen offe
 
 | Shortcut | What they can do (from the seed) |
 |---|---|
-| Sanna Lehtinen | Guardian of Eetu (no login) and Iida (own login) |
+| Sanna Lehtinen | Guardian of Eetu (no login) and Iida (own login); Video Operator of *Lahden Marraskuun Judo 2026* |
 | Iida Lehtinen | 14-year-old with her own login; guardian Sanna |
 | Aino Koskinen | 15-year-old with her own login; Tiina Koskinen's guardian request is pending |
-| Mikko Rantanen | Club Representative of Tampereen Judo |
+| Mikko Rantanen | Club Representative of Tampereen Judo; JudoShiai Operator of *Lahden Marraskuun Judo 2026* |
 | Jari Mäkelä | Referee, licence B |
-| Leena Virtanen | Competition Manager of Espoon Kevätjudo 2027 |
-| Heidi Laine | Competition Responsible of Espoon Kevätjudo 2027 |
+| Leena Virtanen | Competition Manager of Espoon Kevätjudo 2027, Lahden Marraskuun Judo 2026, Savon Judo 2026 and Rovaniemen Joulujudo 2026 |
+| Heidi Laine | Competition Responsible of Espoon Kevätjudo 2027 and Lahden Marraskuun Judo 2026 |
 | Petri Honkanen | Coordinator |
 | Antti Salo | Competition Commission member |
 | Kaisa Nieminen | Administrator |
 | Ville Mattila | Maintainer |
 | Sami Vuorinen | Referee migrated without a date of birth |
+
+### 1.2 Competition staff (seed)
+
+Every staff assignment in the seed (`packages/db/seed/0010-competition-staff.json`). No other competition has staff in the seed. Tampereen Talvijudo 2026 is published with no staff.
+
+| Competition | Status | Person | Role | Primary contact |
+|---|---|---|---|---|
+| Espoon Kevätjudo 2027 | Draft | Leena Virtanen | Competition Manager | yes |
+| Espoon Kevätjudo 2027 | Draft | Heidi Laine | Competition Responsible | no |
+| Lahden Marraskuun Judo 2026 | Published | Leena Virtanen | Competition Manager | yes |
+| Lahden Marraskuun Judo 2026 | Published | Heidi Laine | Competition Responsible | no |
+| Lahden Marraskuun Judo 2026 | Published | Sanna Lehtinen | Video Operator | no |
+| Lahden Marraskuun Judo 2026 | Published | Mikko Rantanen | JudoShiai Operator | no |
+| Savon Judo 2026 | Completed | Leena Virtanen | Competition Manager | yes |
+| Rovaniemen Joulujudo 2026 | Cancelled | Leena Virtanen | Competition Manager | yes |
 
 ---
 

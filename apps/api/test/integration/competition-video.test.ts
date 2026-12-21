@@ -108,19 +108,11 @@ describe("updateCompetitionVideo", () => {
     await migrate(transactions, clock, join(root, "packages/db/migrations"));
     await seed(transactions, join(root, "packages/db/seed"), await readSeedSources(root));
     identity = await localIdentity(clock, transactions);
+    // Savon's Video Operator. Lahti's manager and Video Operator come from the seed.
     await db.pool().query(
       `INSERT INTO competition_staff (id, account_id, competition_id, role)
-     VALUES ($1, $4, $6, 'competition_manager'), ($2, $5, $6, 'video_operator'),
-            ($3, $5, $7, 'video_operator')`,
-      [
-        "0193a5c0-0000-7000-8000-000000004901",
-        "0193a5c0-0000-7000-8000-000000004902",
-        "0193a5c0-0000-7000-8000-000000004903",
-        LEENA,
-        OPERATOR,
-        LAHTI,
-        SAVO,
-      ],
+     VALUES ($1, $2, $3, 'video_operator')`,
+      ["0193a5c0-0000-7000-8000-000000004903", OPERATOR, SAVO],
     );
   });
 

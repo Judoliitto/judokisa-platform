@@ -15,6 +15,48 @@
       "competition_id": "0193a5c0-0000-7000-8000-000000000205",
       "role": "competition_responsible",
       "is_primary_contact": false
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004513",
+      "account_id": "0193a5c0-0000-7000-8000-000000004106",
+      "competition_id": "0193a5c0-0000-7000-8000-000000000201",
+      "role": "competition_manager",
+      "is_primary_contact": true
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004514",
+      "account_id": "0193a5c0-0000-7000-8000-000000004110",
+      "competition_id": "0193a5c0-0000-7000-8000-000000000201",
+      "role": "competition_responsible",
+      "is_primary_contact": false
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004515",
+      "account_id": "0193a5c0-0000-7000-8000-000000004100",
+      "competition_id": "0193a5c0-0000-7000-8000-000000000201",
+      "role": "video_operator",
+      "is_primary_contact": false
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004516",
+      "account_id": "0193a5c0-0000-7000-8000-000000004103",
+      "competition_id": "0193a5c0-0000-7000-8000-000000000201",
+      "role": "judoshiai_operator",
+      "is_primary_contact": false
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004517",
+      "account_id": "0193a5c0-0000-7000-8000-000000004106",
+      "competition_id": "0193a5c0-0000-7000-8000-000000000207",
+      "role": "competition_manager",
+      "is_primary_contact": true
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004518",
+      "account_id": "0193a5c0-0000-7000-8000-000000004106",
+      "competition_id": "0193a5c0-0000-7000-8000-000000000203",
+      "role": "competition_manager",
+      "is_primary_contact": true
     }
   ]
 }
