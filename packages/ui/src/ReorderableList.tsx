@@ -28,7 +28,10 @@ export interface ReorderableListProps {
   /** The ids in their new order. The screen passes the items back in that order. */
   onReorder: (ids: string[]) => void;
   labels: ReorderableListLabels;
-  /** Stops reordering, e.g. while the order is being saved. */
+  /**
+   * Stops reordering, e.g. while the order is being saved. The buttons stay focusable
+   * (`aria-disabled`), so that a keyboard user keeps their place.
+   */
   isDisabled?: boolean;
 }
 
@@ -76,7 +79,7 @@ export function ReorderableList({
 
   function move(from: number, to: number) {
     const item = items[from];
-    if (!item || to === from || to < 0 || to >= items.length) return;
+    if (isDisabled || !item || to === from || to < 0 || to >= items.length) return;
     const ids = items.map((each) => each.id);
     ids.splice(from, 1);
     ids.splice(to, 0, item.id);
@@ -166,7 +169,8 @@ export function ReorderableList({
                     <IconButton
                       label={(step === -1 ? labels.moveUp : labels.moveDown)(item.name)}
                       icon={step === -1 ? ChevronUp : ChevronDown}
-                      isDisabled={isDisabled || !items[index + step]}
+                      isDisabled={!items[index + step]}
+                      {...(isDisabled && { "aria-disabled": true })}
                       onPress={() => {
                         refocus.current = { id: item.id, step };
                         move(index, index + step);

@@ -11,8 +11,9 @@ const labels = {
 
 const orders: string[][] = [];
 
-function Page({ isDisabled = false }: { isDisabled?: boolean }) {
+function Page(props: { isDisabled?: boolean; savesAfterMove?: boolean }) {
   const [ids, setIds] = useState(["M", "T15", "P15"]);
+  const [isDisabled, setDisabled] = useState(props.isDisabled === true);
   return h(ui.ReorderableList, {
     label: "Sarjat",
     labels,
@@ -21,6 +22,7 @@ function Page({ isDisabled = false }: { isDisabled?: boolean }) {
     onReorder: (next) => {
       orders.push(next);
       setIds(next);
+      if (props.savesAfterMove) setDisabled(true);
     },
   });
 }
@@ -71,10 +73,25 @@ describe("ReorderableList", () => {
     assert.equal(screen.getByRole("status").textContent, "M siirretty sijalle 3/3");
   });
 
+  it("keeps the focus when the screen disables the list while saving", async () => {
+    orders.length = 0;
+    render(h(Page, { savesAfterMove: true }));
+    const keyboard = user();
+    button("Siirrä M alas").focus();
+    await keyboard.keyboard("{Enter}");
+    assert.deepEqual(shown(), ["T15", "M", "P15"]);
+    focused("Siirrä M alas");
+    assert.equal(button("Siirrä M alas").getAttribute("aria-disabled"), "true");
+    await keyboard.keyboard("{Enter}");
+    assert.equal(orders.length, 1);
+    await assertAccessible();
+  });
+
   it("stands still when disabled", () => {
     orders.length = 0;
     render(h(Page, { isDisabled: true }));
-    assert.equal(button("Siirrä T15 ylös").disabled, true);
+    assert.equal(button("Siirrä T15 ylös").getAttribute("aria-disabled"), "true");
+    fireEvent.click(button("Siirrä T15 ylös"));
     const handle = screen.getAllByRole("listitem")[1]?.querySelector("[data-drag-handle]");
     assert.ok(handle);
     fireEvent.pointerDown(handle, { button: 0, pointerId: 1 });

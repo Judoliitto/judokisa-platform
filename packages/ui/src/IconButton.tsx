@@ -29,6 +29,8 @@ export function IconButton({ label, icon: Icon, variant = "plain", ...props }: I
         "inline-flex size-11 cursor-pointer items-center justify-center rounded-sm",
         VARIANTS[variant],
         "data-disabled:cursor-not-allowed data-disabled:text-disabled",
+        // A button that does nothing for now but keeps the focus (ReorderableList).
+        "aria-disabled:cursor-not-allowed aria-disabled:text-disabled",
       )}
     >
       <Icon aria-hidden="true" className="size-6" />
