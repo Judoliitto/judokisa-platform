@@ -1,18 +1,24 @@
 import { strict as assert } from "node:assert";
 import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createServer, type ViteDevServer } from "vite";
 
+const uiRoot = fileURLToPath(new URL("..", import.meta.url));
+
 let server: ViteDevServer;
-let Button: typeof import("@judokisa/ui").Button;
+let Button: typeof import("./Button.tsx").Button;
 before(async () => {
   server = await createServer({
+    root: uiRoot,
     configFile: false,
     server: { middlewareMode: true, watch: null, hmr: false, ws: false },
     appType: "custom",
   });
-  ({ Button } = await server.ssrLoadModule("../../packages/ui/src/Button.tsx"));
+  ({ Button } = await server.ssrLoadModule(
+    fileURLToPath(new URL("./Button.tsx", import.meta.url)),
+  ));
 });
 after(async () => server.close());
 
