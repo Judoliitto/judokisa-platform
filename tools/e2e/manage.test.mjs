@@ -733,6 +733,31 @@ describe("competition status", () => {
     });
   });
 
+  it("AC-CMP-013: when someone else has published first, loading what is saved shows what is true", async () => {
+    await signedIn("Kaisa Nieminen", {}, async (page) => {
+      await newDraft(page, "Espoon Syyskuun Judo 2026", "1.10.2026");
+      await completeSetup(page, past);
+      const other = await page.context().newPage();
+      await other.goto(page.url(), { waitUntil: "networkidle" });
+      await other.getByRole("button", { name: "Julkaise kilpailu" }).press("Enter");
+      await other
+        .getByRole("alertdialog")
+        .getByRole("button", { name: "Julkaise", exact: true })
+        .click();
+      await section(other, "Julkaistu").waitFor();
+
+      // This page still shows the draft: publishing is refused as out of date, and loading what
+      // is saved shows that the competition is published.
+      await page.getByRole("button", { name: "Julkaise kilpailu" }).press("Enter");
+      const dialog = page.getByRole("alertdialog");
+      await dialog.getByRole("button", { name: "Julkaise", exact: true }).click();
+      await dialog.getByText("Joku muu tallensi ensin").waitFor();
+      await dialog.getByRole("button", { name: "Lataa tallennetut tiedot" }).click();
+      await page.getByRole("region", { name: "Julkaistu", exact: true }).waitFor();
+      assert.equal(await page.getByRole("alertdialog").count(), 0);
+    });
+  });
+
   it("only a Competition Manager or an Administrator is offered the actions", async () => {
     await signedIn("Heidi Laine", {}, async (page) => {
       await page.goto(origin + "/hallinta/kilpailut/0193a5c0-0000-7000-8000-000000000205", {
