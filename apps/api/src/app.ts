@@ -20,7 +20,7 @@ import {
   type ListDecision,
   type Principal,
 } from "@judokisa/authz";
-import { code, createLogger, errorFields, type Logger } from "@judokisa/log";
+import { code, createLogger, errorFields, logId, type Logger } from "@judokisa/log";
 import { getCookie } from "hono/cookie";
 import { Hono, type Context } from "hono";
 import { credentialResolver, type PrincipalResolver } from "./principal.ts";
@@ -80,8 +80,13 @@ export function createApp(options: AppOptions): Hono {
   for (const route of routes) {
     app.on(route.method.toUpperCase(), honoPath(route.path), async (c) => {
       matchedRoutes.set(c.req.raw, route);
-      const log = loggerFor(c);
       const principal = await resolve(c.req.raw);
+      // Every later line of a signed-in request names the account by its ID only (BR-DEV-006).
+      const log =
+        principal.kind === "account"
+          ? loggerFor(c).child({ accountId: logId(principal.accountId) })
+          : loggerFor(c);
+      loggers.set(c.req.raw, log);
       const body = await readJsonBody(c.req.raw);
       const usesCookie = route.operationId === "refreshSession" || route.operationId === "signOut";
       const sessionCookie = usesCookie ? getCookie(c, "__Secure-judokisa") : undefined;
