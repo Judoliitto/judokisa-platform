@@ -11,6 +11,7 @@ export {
   Play,
   Search,
   Star,
+  Trash2 as Trash,
   User,
   X,
 } from "lucide-react";

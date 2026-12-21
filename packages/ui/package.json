@@ -6,6 +6,7 @@
   "license": "EUPL-1.2",
   "exports": {
     ".": "./src/index.ts",
+    "./values": "./src/values.ts",
     "./styles.css": "./src/styles.css"
   },
   "scripts": {
