@@ -38,7 +38,8 @@ export async function localIdentity(clock: Clock, transactions: TransactionRunne
       .sign(privateKey);
   }
 
-  // Commit an idle revocation before returning a refusal to the caller.
+  // Records last use and commits an idle revocation before refusing. Only refresh calls this:
+  // bearer requests check revocation with a plain read (BR-ID-007, #100).
   async function useSession(subject: string, sessionId: string) {
     const expires = await transactions.write("session.use", async (tx) => {
       const now = clock.now();
@@ -108,7 +109,6 @@ export async function localIdentity(clock: Clock, transactions: TransactionRunne
   return {
     jwks,
     verify,
-    useSession,
     async refresh(cookie: string) {
       const { subject, sessionId } = await verifyRefresh(cookie);
       const end = await useSession(subject, sessionId);

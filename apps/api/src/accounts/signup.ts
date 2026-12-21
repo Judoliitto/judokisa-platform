@@ -18,7 +18,7 @@ export interface FirstTimeProfile {
 
 /**
  * The privacy notice version recorded on the account (privacy-and-data.md §6). The notice
- * itself waits for the federation's DPO (Q11, Q101).
+ * itself waits for the federation's DPO (Q11, Q102).
  */
 export const privacyNoticeVersion = "draft";
 

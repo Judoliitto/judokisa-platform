@@ -29,7 +29,9 @@ export function credentialResolver({ identity, db, clock }: Services): Principal
     if (!token || !identity) throw problem(401, "unauthenticated");
     const { subject, sessionId } = await identity.verify(token);
     if (await isNewIdentity(db, subject)) return { kind: "new_identity", subject };
-    await identity.useSession(subject, sessionId);
+    // A plain read (#100): last use is recorded at refresh. An access token comes from sign-in
+    // or a refresh at most 60 minutes ago and never outlives the session's outer limit, so it
+    // cannot outlive the 30-day idle limit either (BR-ID-007). Revocation is still checked here.
     const {
       rows: [account],
     } = await db.query<{ id: string; person_id: string; birth: string | null; referee: boolean }>(
