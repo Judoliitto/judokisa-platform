@@ -506,6 +506,10 @@ describe("competition staff", () => {
       const managers = role(page, "Kilpailunjohtajat");
       await managers.getByText("Leena Virtanen").waitFor();
       await page.getByText("Kilpailulla ei ole kilpailunjohtajaa").waitFor({ state: "hidden" });
+      // The warning's button is gone: the focus is on the managers' section.
+      await page.waitForFunction(
+        () => document.activeElement?.getAttribute("data-role") === "competition_manager",
+      );
 
       await managers.getByRole("button", { name: /ensisijaiseksi yhteyshenkilöksi/ }).click();
       await managers.getByText("Ensisijainen yhteyshenkilö").waitFor();

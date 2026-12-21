@@ -257,6 +257,11 @@ export default function ManageStaff() {
             setMessage("");
             void load().then(() => {
               setMessage(t("added", { role: t(`roleOne.${role}`) }));
+              // The button that opened the dialog may be gone (the no-manager warning): the
+              // focus goes to the role's section, after the dialog has given it back.
+              requestAnimationFrame(() => {
+                focusSection(role);
+              });
             });
           }}
         />
