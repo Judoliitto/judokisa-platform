@@ -89,6 +89,9 @@ function CompetitionLists({ accountId }: { accountId: string }) {
   const [attempt, setAttempt] = useState(0);
   const [more, setMore] = useState<Kind | null>(null);
   const asked = useRef(new Set<string>());
+  // Counts the loads from the first page: a "show more" that finishes after the filters changed
+  // belongs to an older one and is dropped.
+  const generation = useRef(0);
 
   const list = useCallback(
     async (when: Kind, cursor?: string): Promise<Page | "none"> => {
@@ -115,7 +118,9 @@ function CompetitionLists({ accountId }: { accountId: string }) {
 
   useEffect(() => {
     let active = true;
+    generation.current += 1;
     asked.current = new Set();
+    setMore(null);
     Promise.all([list("upcoming"), list("past")]).then(
       ([upcoming, past]) => {
         if (!active) return;
@@ -173,19 +178,23 @@ function CompetitionLists({ accountId }: { accountId: string }) {
 
   async function loadMore(kind: Kind) {
     if (!lists || typeof lists === "string" || !lists[kind].next || more) return;
+    const mine = generation.current;
     setMore(kind);
     try {
       const page = await list(kind, lists[kind].next);
-      if (page !== "none") {
-        setLists({
-          ...lists,
-          [kind]: { items: [...lists[kind].items, ...page.items], next: page.next },
-        });
-      }
+      if (mine !== generation.current || page === "none") return;
+      setLists((current) =>
+        current && typeof current !== "string"
+          ? {
+              ...current,
+              [kind]: { items: [...current[kind].items, ...page.items], next: page.next },
+            }
+          : current,
+      );
     } catch {
-      setLists("failed");
+      if (mine === generation.current) setLists("failed");
     } finally {
-      setMore(null);
+      if (mine === generation.current) setMore(null);
     }
   }
 

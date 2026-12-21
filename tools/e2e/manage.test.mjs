@@ -99,6 +99,22 @@ async function completeSetup(page, { opens, closes, changes }) {
 const section = (page, name) => page.getByRole("region", { name, exact: true });
 const save = (region) => region.getByRole("button", { name: "Tallenna" }).press("Enter");
 
+// A list entry for tests that answer the list requests themselves.
+const fakeItem = {
+  id: "",
+  slug: "vanhentunut-tulos",
+  name: "",
+  status: "published",
+  level: "Muu",
+  area: null,
+  city: "Espoo",
+  startsOn: "2027-03-01",
+  endsOn: "2027-03-01",
+  registrationState: "not_open",
+  registrationOpensAt: null,
+  registrationClosesAt: null,
+};
+
 describe("manager shell", () => {
   it("Leena opens her draft from My competitions and moves between the tabs", async () => {
     await signedIn("Leena Virtanen", {}, async (page) => {
@@ -144,6 +160,44 @@ describe("manager shell", () => {
       // At most a page of 20 cards in each list (40 requests; twice in development).
       const staff = requests.filter((path) => path.includes("/staff"));
       assert.ok(staff.length <= 80, `${String(staff.length)} staff requests`);
+    });
+  });
+
+  it("a Show more that answers after the filters changed does not replace the new list", async () => {
+    await signedIn("Kaisa Nieminen", {}, async (page) => {
+      const stale = {
+        ...fakeItem,
+        id: "0193a5c0-0000-7000-8000-0000000009ff",
+        name: "Vanhentunut Tulos",
+      };
+      let release = () => {};
+      const held = new Promise((resolve) => (release = resolve));
+      await page.route("**/api/v1/manage/competitions?*", async (route) => {
+        const url = new URL(route.request().url());
+        if (url.searchParams.get("cursor") === "next") {
+          await held;
+          await route.fulfill({ json: { items: [stale], nextCursor: null } });
+          return;
+        }
+        const response = await route.fetch();
+        const body = await response.json();
+        // The first page of the unfiltered upcoming list claims there is more.
+        const more = url.searchParams.get("when") === "upcoming" && !url.searchParams.has("q");
+        await route.fulfill({
+          response,
+          json: { ...body, nextCursor: more ? "next" : body.nextCursor },
+        });
+      });
+      await page.goto(origin + "/hallinta/kilpailut", { waitUntil: "networkidle" });
+      const upcoming = page.getByRole("region", { name: "Tulevat" });
+      await upcoming.getByRole("button", { name: "Näytä lisää" }).click();
+      // The filter changes while the next page is on its way.
+      await page.getByRole("searchbox").fill("pohjoisen");
+      await page.getByRole("searchbox").press("Enter");
+      await upcoming.getByRole("button", { name: "Näytä lisää" }).waitFor({ state: "hidden" });
+      release();
+      await page.waitForTimeout(500);
+      assert.equal(await page.getByText("Vanhentunut Tulos").count(), 0);
     });
   });
 
@@ -779,6 +833,22 @@ describe("competition status", () => {
       await dialog.getByRole("button", { name: "Lataa tallennetut tiedot" }).click();
       await page.getByRole("region", { name: "Julkaistu", exact: true }).waitFor();
       assert.equal(await page.getByRole("alertdialog").count(), 0);
+      // Why the question closed is said, and the focus is on the panel.
+      await page
+        .getByRole("status")
+        .getByText("Kilpailun tiedot on päivitetty: Julkaistu")
+        .waitFor();
+      await page.waitForFunction(
+        () =>
+          document.activeElement?.id === "status-panel" ||
+          document.activeElement?.getAttribute("aria-labelledby") === "status-heading",
+      );
+      // The next question starts without the old notice.
+      await page.getByRole("button", { name: "Peru kilpailu" }).press("Enter");
+      const next = page.getByRole("alertdialog");
+      await next.getByRole("heading").waitFor();
+      assert.equal(await next.getByText("Joku muu tallensi ensin").count(), 0);
+      assert.equal(await next.getByText(/Tiedot on päivitetty/).count(), 0);
     });
   });
 

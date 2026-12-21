@@ -933,7 +933,8 @@
       "done": {
         "published": "The competition is published",
         "cancelled": "The competition is cancelled",
-        "completed": "The competition is marked as completed"
+        "completed": "The competition is marked as completed",
+        "refreshed": "The competition was updated: {status}"
       },
       "failures": {
         "incomplete": "The competition still has missing items. The details were refreshed.",

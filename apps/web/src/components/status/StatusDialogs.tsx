@@ -1,6 +1,6 @@
 // The three questions of the status panel: publish, cancel, complete (F8-publish-dialog,
 // F8-cancel-dialog, F8-complete-dialog). Each is final (BR-CMP-020 to BR-CMP-022).
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { BilingualField, ConfirmDialog, Notice } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
 import { pathInLocale } from "../../i18n/locale";
@@ -31,6 +31,15 @@ export function StatusDialogs({ competition, today, action, onClose, onDone }: P
   const [reason, setReason] = useState({ fi: "", en: "" });
   const [reasonError, setReasonError] = useState(false);
 
+  // Whatever closes a question, the next one starts clean.
+  useEffect(() => {
+    if (action === null) {
+      setFailure(null);
+      setReasonError(false);
+      setReason({ fi: "", en: "" });
+    }
+  }, [action]);
+
   async function run(which: StatusAction) {
     if (pending) return;
     setFailure(null);
@@ -52,11 +61,11 @@ export function StatusDialogs({ competition, today, action, onClose, onDone }: P
     else if (result.outcome === "conflict") return;
     else if (result.outcome === "denied") setFailure("denied");
     else if (result.outcome === "invalid") {
-      // The notice says the details were refreshed: read them again.
+      // The notice says the details were refreshed: read them again. If that closes the
+      // question, the notice goes with it.
       setFailure("incomplete");
       await reload();
     } else {
-      if (result.code === "invalid_status_change") await reload();
       setFailure(
         result.code === "competition_not_ended"
           ? "notEnded"
@@ -64,6 +73,7 @@ export function StatusDialogs({ competition, today, action, onClose, onDone }: P
             ? "status"
             : "failed",
       );
+      if (result.code === "invalid_status_change") await reload();
     }
   }
 
