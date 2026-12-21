@@ -426,6 +426,65 @@
         "reload": "Load saved values"
       }
     },
+    "extraFields": {
+      "heading": "Extra fields",
+      "count": "{count, plural, one {# field} other {# fields}}",
+      "intro": "Extra questions on the registration form, asked of every competitor.",
+      "empty": "No extra fields.",
+      "listLabel": "Extra fields in order",
+      "moveUp": "Move {name} up",
+      "moveDown": "Move {name} down",
+      "moved": "{name} moved to position {position} of {count}",
+      "edit": "Edit",
+      "editNamed": "Edit {name}",
+      "remove": "Remove",
+      "removeNamed": "Remove {name}",
+      "required": "Required",
+      "optional": "Optional",
+      "add": "Add extra field",
+      "newField": "New extra field",
+      "editField": "Edit extra field",
+      "question": "Question",
+      "finnish": "In Finnish",
+      "english": "In English",
+      "missingHint": "Shown in Finnish when there is no English text.",
+      "type": "Answer type",
+      "types": {
+        "text": "Text",
+        "number": "Number",
+        "select": "Choice from a list",
+        "checkbox": "Checkbox"
+      },
+      "options": "Options",
+      "optionLabel": "Option {number}",
+      "removeOption": "Remove option",
+      "removeOptionNamed": "Remove option {number}",
+      "addOption": "Add option",
+      "done": "Done",
+      "cancel": "Cancel",
+      "finishEditingFirst": "Save or cancel the field being edited first.",
+      "problemsTitle": "The field cannot be kept yet",
+      "problems": {
+        "questionRequired": "Write the question in Finnish.",
+        "optionRequired": "Write the option in Finnish.",
+        "optionsRequired": "Add at least one option.",
+        "optionsDuplicate": "Two options have the same Finnish text."
+      },
+      "save": "Save extra fields",
+      "saveHint": "Saves the whole list in its order.",
+      "saved": "Extra fields saved.",
+      "notice": {
+        "title": "Once registrations have come in",
+        "text": "A field or option that already has answers cannot be removed. A new required field shows as missing on earlier registrations; they stay valid."
+      },
+      "errors": {
+        "title": "Extra fields not saved",
+        "invalid": "Check the fields: a value is not accepted.",
+        "denied": "You may not change the extra fields.",
+        "hasValues": "A field or option that already has answers cannot be removed.",
+        "failed": "Saving failed. Try again."
+      }
+    },
     "create": {
       "heading": "New competition",
       "intro": "The competition is created as a draft. Only its staff see it until you publish it. You can fill in the rest later.",

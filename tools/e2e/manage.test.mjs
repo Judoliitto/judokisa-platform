@@ -102,6 +102,62 @@ describe("manager shell", () => {
     });
   });
 
+  // AC-CMP-012 is verified by the API; this is the screen's part: define, reorder and save fields.
+  it("Leena defines two extra fields, moves one up and saves the list; both are then removed again", async () => {
+    await signedIn("Leena Virtanen", {}, async (page) => {
+      await page.goto(
+        origin + "/hallinta/kilpailut/0193a5c0-0000-7000-8000-000000000205/lisakentat",
+        {
+          waitUntil: "networkidle",
+        },
+      );
+      await page.getByRole("heading", { level: 2, name: "Lisäkentät" }).waitFor();
+      const list = page.getByRole("list", { name: "Lisäkentät järjestyksessä" });
+      const position = async (name) =>
+        (await list.getByRole("listitem").allTextContents()).findIndex((text) =>
+          text.trim().startsWith(name),
+        );
+      const save = async () => {
+        await page.getByRole("button", { name: "Tallenna lisäkentät" }).click();
+        await page.getByText("Lisäkentät tallennettu.").waitFor();
+      };
+      const define = async (name, type) => {
+        await page.getByRole("button", { name: "Lisää lisäkenttä" }).click();
+        const editor = page.getByRole("region", { name: "Uusi lisäkenttä" });
+        await editor.getByRole("textbox", { name: "Suomeksi" }).first().fill(name);
+        await editor.getByText(type, { exact: true }).click();
+        await editor.getByRole("button", { name: "Valmis" }).click();
+      };
+
+      try {
+        await define("Leiri", "Valintaruutu");
+        await define("Majoitus", "Teksti");
+        await save();
+
+        // Majoitus comes after Leiri; Move up on Majoitus puts it in front of Leiri.
+        const before = await position("Majoitus");
+        assert.ok(before > 0, "Majoitus is after another field");
+        await page.getByRole("button", { name: "Siirrä Majoitus ylös" }).click();
+        assert.equal(await position("Majoitus"), before - 1);
+
+        await save();
+        await page.reload({ waitUntil: "networkidle" });
+        assert.equal(await position("Majoitus"), before - 1);
+      } finally {
+        // Back to the list as it was, even when a step above failed.
+        for (const name of ["Leiri", "Majoitus"]) {
+          while ((await position(name)) >= 0) {
+            await page
+              .getByRole("button", { name: `Poista ${name}` })
+              .first()
+              .click();
+          }
+        }
+        await save();
+      }
+    });
+  });
+
   for (const { width, text } of [
     { width: 390, text: 100 },
     { width: 320, text: 200 },
