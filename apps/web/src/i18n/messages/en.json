@@ -640,8 +640,14 @@
       "noTatami": "The competition has no number of tatami. Add it in Settings.",
       "tatami": "Tatami {number}",
       "placeholder": "https://www.youtube.com/…",
-      "invalidAddress": "Use a YouTube or Vimeo address.",
-      "tatamiInvalid": "Tatami {number}: the address is not accepted.",
+      "invalidAddress": {
+        "host": "Use a YouTube or Vimeo address.",
+        "video": "The address must name one video."
+      },
+      "tatamiInvalid": {
+        "host": "Tatami {number}: the address is not accepted.",
+        "video": "Tatami {number}: the address must name one video."
+      },
       "tatamiCount": "{count, plural, one {The competition has # tatami. The number is changed in Settings.} other {The competition has # tatami. The number is changed in Settings.}}",
       "playNote": "Videos load for the viewer only when they start them. Links can be replaced with recordings after the competition too.",
       "checkFields": "{count, plural, one {Check # field} other {Check # fields}}",

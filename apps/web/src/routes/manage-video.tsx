@@ -9,8 +9,8 @@ import { ConflictNotice } from "../components/ConflictNotice";
 import { browserApi } from "../lib/api";
 import {
   draftTatami,
+  checkAddress,
   invalidTatami,
-  providerOf,
   streamsOf,
   tatamiCountShown,
   type TatamiDraft,
@@ -135,7 +135,9 @@ function VideoEditor({
         >
           <ul className="flex flex-col gap-1">
             {invalid.map((tatami) => (
-              <li key={tatami}>{t("tatamiInvalid", { number: tatami })}</li>
+              <li key={tatami.tatami}>
+                {t(`tatamiInvalid.${tatami.problem}`, { number: tatami.tatami })}
+              </li>
             ))}
           </ul>
         </Notice>
@@ -172,8 +174,10 @@ function VideoEditor({
           <p>{t("noTatami")}</p>
         ) : (
           drafts.map((draft) => {
-            const provider = draft.url.trim() === "" ? null : providerOf(draft.url.trim());
-            const error = invalid.includes(draft.tatami) ? t("invalidAddress") : undefined;
+            const refused = invalid.find((each) => each.tatami === draft.tatami);
+            const check = draft.url.trim() === "" ? null : checkAddress(draft.url);
+            const error = refused ? t(`invalidAddress.${refused.problem}`) : undefined;
+            const provider = check && "provider" in check ? check.provider : null;
             return (
               <TextField
                 key={draft.tatami}

@@ -228,6 +228,9 @@ describe("manager shell", () => {
       await page.goto(origin + video, { waitUntil: "networkidle" });
       const tatami1 = page.getByRole("textbox", { name: "Tatami 1" });
       const original = await tatami1.inputValue();
+      const originalLayout = (await page.getByRole("radio", { name: /Ruudukko/ }).isChecked())
+        ? "Ruudukko"
+        : "Yksi kerrallaan";
       const save = () => page.getByRole("button", { name: "Tallenna video" }).click();
       try {
         await tatami1.fill("http://example.com/live");
@@ -238,6 +241,8 @@ describe("manager shell", () => {
 
         await tatami1.fill("https://www.youtube.com/live/P2Rsiwl2RYE");
         await page.getByText("YouTube", { exact: true }).waitFor();
+        // The layout is chosen with the stream (AC-CMP-018: single_with_selector).
+        await page.getByText("Yksi kerrallaan", { exact: true }).click();
         await save();
         await page.getByText("Video tallennettu.").waitFor();
         await page.reload({ waitUntil: "networkidle" });
@@ -245,9 +250,11 @@ describe("manager shell", () => {
           await page.getByRole("textbox", { name: "Tatami 1" }).inputValue(),
           "https://www.youtube.com/live/P2Rsiwl2RYE",
         );
+        assert.equal(await page.getByRole("radio", { name: /Yksi kerrallaan/ }).isChecked(), true);
       } finally {
         await page.goto(origin + video, { waitUntil: "networkidle" });
         await page.getByRole("textbox", { name: "Tatami 1" }).fill(original);
+        await page.getByText(originalLayout, { exact: true }).click();
         await save();
         await page.getByText("Video tallennettu.").waitFor();
       }
