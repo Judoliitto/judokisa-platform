@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Judokisa F8 competition setup mockup</title>
+<!--
+  Static mockup of the F8 manager screens (issue #164), for approval before slice 3 UI work.
+  Open this file from a checkout after `pnpm install` (fonts come from packages/ui's node_modules,
+  the logo from packages/ui/assets). Without a hash it shows an index of screens; each screen is
+  #<screen>, e.g. #F8-setup-draft, and lays itself out for the window's width like the real app
+  (phone below 1024 px, web from 1024 px).
+
+  Styling rule for this file: every colour, font, size, radius, shadow and spacing value is a
+  design token copied from packages/ui/src/tokens.css (same names). Values that no token covers
+  are marked NEW-TOKEN below and listed in the index under "New tokens".
+-->
+<style>
+  /* Self-hosted Barlow and Barlow Condensed (BR-UI-006), the weights design-system.md §4.2 names. */
+  @font-face { font-family: "Barlow"; font-weight: 400; src: url("../../packages/ui/node_modules/@fontsource/barlow/files/barlow-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-weight: 500; src: url("../../packages/ui/node_modules/@fontsource/barlow/files/barlow-latin-500-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-weight: 600; src: url("../../packages/ui/node_modules/@fontsource/barlow/files/barlow-latin-600-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-weight: 700; src: url("../../packages/ui/node_modules/@fontsource/barlow/files/barlow-latin-700-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url("../../packages/ui/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-weight: 800; src: url("../../packages/ui/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-style: italic; font-weight: 700; src: url("../../packages/ui/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-italic.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-style: italic; font-weight: 800; src: url("../../packages/ui/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-italic.woff2") format("woff2"); }
+
+  :root {
+    /* Copied from packages/ui/src/tokens.css (design-system.md §4.1) */
+    --color-navy-600: #16447e; --color-navy-800: #0e2d55;
+    --color-sky-500: #17ace4; --color-sky-300: #7fd3f2; --color-sky-200: #bfe9f9; --color-sky-50: #e3f5fc;
+    --color-on-navy: #ffffff; --color-on-navy-muted: #c9d6e6;
+    --color-ink: #14202e; --color-muted: #4a5868; --color-disabled: #8794a3;
+    --color-border: #c5cfda; --color-border-strong: #7a8796; --color-line: #dde3ea;
+    --color-surface: #f3f6f9; --color-bg: #ffffff; --color-video-offline: #1b2836;
+    --color-success-fg: #17643f; --color-success-bg: #e6f4ec; --color-success-dot: #22b15e;
+    --color-warning-fg: #8a4b00; --color-warning-bg: #fff1d6; --color-warning-bar: #e09200; --color-warning-notice: #6b3a00;
+    --color-error-fg: #b3261e; --color-error-bg: #fde8e8; --color-error-banner: #b3261e;
+    --color-neutral-fg: #44515f; --color-neutral-bg: #eef1f5;
+    --font-body: "Barlow", system-ui, sans-serif;
+    --font-display: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+    --tracking-wide: 0.04em;
+    /* §4.2 type scale, phone values; web values below */
+    --text-title: 1.875rem; --text-section: 1.625rem; --text-card-title: 1.3125rem; --text-tab: 1.0625rem;
+    --text-body: 1rem; --text-meta: 0.875rem; --text-label: 0.75rem;
+    /* §4.3 spacing, layout, shape */
+    --spacing-1: .25rem; --spacing-2: .5rem; --spacing-3: .75rem; --spacing-4: 1rem; --spacing-5: 1.25rem;
+    --spacing-6: 1.5rem; --spacing-8: 2rem; --spacing-10: 2.5rem; --spacing-12: 3rem; --spacing-11: 2.75rem;
+    --spacing-14: 3.5rem; --spacing-16: 4rem; --spacing-18: 4.5rem; --spacing-20: 5rem;
+    --container-page: 77.5rem; --container-side: 26.25rem;
+    --radius-sm: 3px; --radius-lg: 12px; --radius-full: 9999px;
+    --shadow-menu: 0 12px 32px rgba(14, 45, 85, 0.18);
+    --skew-control: -8deg; --skew-block: -10deg; --skew-band: -12deg; --border-outline: 1.5px; --focus-ring: 2px;
+    /* NEW-TOKEN proposals (listed in the index) */
+    --color-overlay: rgba(14, 45, 85, 0.6);   /* dialog backdrop: navy-800 at 60 % */
+    --container-dialog: 35rem;                 /* 560 px dialog width on the web */
+  }
+  @media (min-width: 64rem) {
+    :root { --text-title: 3.375rem; --text-section: 2rem; --text-card-title: 1.6875rem; --text-tab: 1.1875rem;
+            --text-body: 1.0625rem; --text-meta: 0.9375rem; --text-label: 0.8125rem; }
+  }
+
+  * { box-sizing: border-box; }
+  html { font-family: var(--font-body); color: var(--color-ink); background: var(--color-bg); }
+  body { margin: 0; font-size: var(--text-body); line-height: 1.5; }
+  h1, h2, h3, h4 { font-family: var(--font-display); hyphens: auto; overflow-wrap: break-word; margin: 0; }
+  p { margin: 0; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: var(--focus-ring) solid var(--color-navy-600); outline-offset: 2px; }
+  .icon { width: 1.25rem; height: 1.25rem; flex: 0 0 auto; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .meta { font-size: var(--text-meta); color: var(--color-muted); }
+  .label-caps { font-size: var(--text-label); font-weight: 700; letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--color-muted); }
+  .web-only { display: none; }
+  @media (min-width: 64rem) { .web-only { display: revert; } .phone-only { display: none; } }
+
+  /* ---------- PageShell ---------- */
+  .hdr { background: var(--color-navy-600); color: var(--color-on-navy); }
+  .hdr-in { max-width: var(--container-page); margin: 0 auto; display: flex; align-items: center; gap: var(--spacing-6); min-height: var(--spacing-14); padding: 0 var(--spacing-4); }
+  .hdr .logo { height: var(--spacing-6); display: block; }
+  .hdr nav { display: none; }
+  .hdr .acts { margin-left: auto; display: flex; align-items: center; gap: var(--spacing-4); font-weight: 700; }
+  .avatar { display: inline-flex; align-items: center; justify-content: center; width: var(--spacing-10); height: var(--spacing-10); border-radius: 50%; background: var(--color-bg); color: var(--color-navy-600); font-size: var(--text-meta); font-weight: 700; }
+  .hdr .who { display: none; }
+  .back { display: inline-flex; width: var(--spacing-11); height: var(--spacing-11); align-items: center; justify-content: center; margin-left: calc(-1 * var(--spacing-3)); }
+  @media (min-width: 64rem) {
+    .hdr-in { height: var(--spacing-18); padding: 0 var(--spacing-10); }
+    .hdr .logo { height: var(--spacing-8); }
+    .back { display: none; }
+    .hdr nav { display: flex; align-self: stretch; }
+    .hdr nav a { display: flex; align-items: center; padding: 0 var(--spacing-4); font-family: var(--font-display); font-weight: 700; font-size: var(--text-tab); text-transform: uppercase; letter-spacing: .02em; color: var(--color-on-navy); text-decoration: none; border-bottom: 4px solid transparent; border-top: 4px solid transparent; }
+    .hdr nav a[aria-current] { border-bottom-color: var(--color-sky-500); }
+    .hdr .who { display: inline; }
+  }
+  .ftr { background: var(--color-navy-800); color: var(--color-on-navy-muted); font-size: var(--text-meta); }
+  .ftr-in { max-width: var(--container-page); margin: 0 auto; padding: var(--spacing-8) var(--spacing-4); display: flex; flex-direction: column; gap: var(--spacing-4); }
+  .ftr .logo { height: var(--spacing-6); }
+  .ftr-l { display: flex; gap: var(--spacing-6); align-items: center; flex-wrap: wrap; }
+  @media (min-width: 64rem) { .ftr-in { flex-direction: row; justify-content: space-between; align-items: center; padding: var(--spacing-8) var(--spacing-10); } }
+
+  /* ---------- Title band (competition header) ---------- */
+  .band { background: var(--color-navy-600); color: var(--color-on-navy); }
+  .band-in { max-width: var(--container-page); margin: 0 auto; padding: var(--spacing-2) var(--spacing-4) var(--spacing-5); display: flex; flex-direction: column; gap: var(--spacing-2); }
+  .crumbs { display: none; font-size: var(--text-meta); color: var(--color-on-navy-muted); }
+  .crumbs a { color: var(--color-on-navy); font-weight: 600; }
+  .band .kicker { font-size: var(--text-label); font-weight: 700; letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--color-sky-300); }
+  .band h1 { font-size: var(--text-title); font-style: italic; font-weight: 800; line-height: 1.05; }
+  .band .sub { display: flex; flex-wrap: wrap; gap: var(--spacing-2) var(--spacing-4); align-items: center; }
+  .band .sub a { color: var(--color-on-navy); font-weight: 600; }
+  @media (min-width: 64rem) {
+    .band-in { padding: var(--spacing-6) var(--spacing-10) var(--spacing-8); gap: var(--spacing-3); }
+    .crumbs { display: block; }
+    .band h1 { text-transform: uppercase; }
+  }
+
+  /* ---------- TabNav ---------- */
+  .tabs { border-bottom: 1px solid var(--color-line); background: var(--color-bg); }
+  .tabs ul { max-width: var(--container-page); margin: 0 auto; padding: 0 var(--spacing-2); list-style: none; display: flex; overflow-x: auto; scrollbar-width: none; }
+  .tabs a { display: flex; align-items: center; height: var(--spacing-12); padding: 0 var(--spacing-3); white-space: nowrap; font-family: var(--font-display); font-weight: 700; font-size: var(--text-tab); text-transform: uppercase; color: var(--color-muted); text-decoration: none; border-bottom: 4px solid transparent; }
+  .tabs a[aria-current] { color: var(--color-navy-600); border-bottom-color: var(--color-navy-600); }
+  @media (min-width: 64rem) { .tabs ul { padding: 0 var(--spacing-8); } .tabs a { height: var(--spacing-14); padding: 0 var(--spacing-4); } }
+
+  /* ---------- Page layout ---------- */
+  .page { max-width: var(--container-page); margin: 0 auto; padding: var(--spacing-6) var(--spacing-4) var(--spacing-12); }
+  .cols { display: flex; flex-direction: column; gap: var(--spacing-8); }
+  .cols > .side { order: -1; }
+  @media (min-width: 64rem) {
+    .page { padding: var(--spacing-10) var(--spacing-10) var(--spacing-12); }
+    .cols { display: grid; grid-template-columns: minmax(0, 1fr) var(--container-side); gap: var(--spacing-12); align-items: start; }
+    .cols > .side { order: 0; position: sticky; top: var(--spacing-4); }
+    .narrow > * { max-width: calc(var(--container-page) - var(--container-side) - var(--spacing-12) - var(--spacing-20)); }
+  }
+  .stack { display: flex; flex-direction: column; gap: var(--spacing-4); }
+  .stack-lg { display: flex; flex-direction: column; gap: var(--spacing-8); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--spacing-3); align-items: center; }
+  .page-title { font-size: var(--text-section); font-style: italic; font-weight: 800; color: var(--color-navy-600); text-transform: uppercase; }
+
+  /* Section heading with the skewed sky accent bar (prototype "TÄRKEIMMÄT TIEDOT") */
+  .sh { display: flex; align-items: center; gap: var(--spacing-3); font-size: var(--text-card-title); font-style: italic; font-weight: 800; color: var(--color-navy-600); text-transform: uppercase; }
+  .sh::before { content: ""; width: 6px; align-self: stretch; min-height: 1.1em; background: var(--color-sky-500); transform: skewX(var(--skew-band)); flex: 0 0 auto; }
+  .sh .count { font-family: var(--font-body); font-style: normal; font-weight: 600; font-size: var(--text-meta); color: var(--color-muted); text-transform: none; }
+
+  /* Setup sections */
+  .sec { border-top: 2px solid var(--color-line); padding-top: var(--spacing-6); display: flex; flex-direction: column; gap: var(--spacing-5); scroll-margin-top: var(--spacing-4); }
+  .sec:first-child { border-top: 0; padding-top: 0; }
+  .sec-head { display: flex; flex-wrap: wrap; gap: var(--spacing-2) var(--spacing-4); align-items: center; justify-content: space-between; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: var(--spacing-5) var(--spacing-6); }
+  @media (min-width: 48rem) { .grid.two { grid-template-columns: 1fr 1fr; } .grid.three { grid-template-columns: 1fr 1fr 1fr; } .span2 { grid-column: span 2; } .grid.three .span2 { grid-column: span 2; } }
+  .sec-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-3) var(--spacing-4); }
+
+  /* ---------- Button, Link, IconButton ---------- */
+  .btn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-height: var(--spacing-11); padding: var(--spacing-2) var(--spacing-5); font-weight: 600; font-size: var(--text-body); border: 0; cursor: pointer; text-decoration: none; text-align: center; }
+  .btn > span { display: inline-flex; align-items: center; gap: var(--spacing-2); }
+  .btn-primary { background: var(--color-navy-600); color: var(--color-on-navy); transform: skewX(var(--skew-control)); }
+  .btn-primary > span { transform: skewX(calc(-1 * var(--skew-control))); }
+  .btn-secondary { background: var(--color-bg); color: var(--color-navy-600); border: var(--border-outline) solid var(--color-navy-600); border-radius: var(--radius-sm); }
+  /* NEW: Button variant "danger" (cancel competition) */
+  .btn-danger { background: var(--color-error-fg); color: var(--color-on-navy); transform: skewX(var(--skew-control)); }
+  .btn-danger > span { transform: skewX(calc(-1 * var(--skew-control))); }
+  .btn-danger-outline { background: var(--color-bg); color: var(--color-error-fg); border: var(--border-outline) solid var(--color-error-fg); border-radius: var(--radius-sm); }
+  .btn[disabled] { background: var(--color-neutral-bg); color: var(--color-disabled); border: var(--border-outline) solid var(--color-line); cursor: not-allowed; }
+  .btn.full { width: 100%; }
+  .link { color: var(--color-navy-600); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+  .link-standalone { display: inline-flex; align-items: center; gap: var(--spacing-1); min-height: var(--spacing-11); color: var(--color-navy-600); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+  .ibtn { display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-1); min-width: var(--spacing-11); min-height: var(--spacing-11); padding: 0 var(--spacing-2); border: 0; background: transparent; color: var(--color-navy-600); border-radius: var(--radius-sm); cursor: pointer; font-weight: 600; }
+  .ibtn[disabled] { color: var(--color-disabled); cursor: not-allowed; }
+  .ibtn.boxed { border: var(--border-outline) solid var(--color-border-strong); }
+
+  /* ---------- StatusBadge ---------- */
+  .chip { display: inline-block; padding: var(--spacing-1) var(--spacing-2); border-radius: var(--radius-sm); font-size: var(--text-meta); font-weight: 700; line-height: 1.3; }
+  .chip.success { background: var(--color-success-bg); color: var(--color-success-fg); }
+  .chip.warning { background: var(--color-warning-bg); color: var(--color-warning-fg); }
+  .chip.error { background: var(--color-error-bg); color: var(--color-error-fg); }
+  .chip.neutral { background: var(--color-neutral-bg); color: var(--color-neutral-fg); }
+  .chip.small { font-size: var(--text-label); padding: 0 var(--spacing-2); }
+  .dot { display: inline-flex; align-items: baseline; gap: var(--spacing-2); font-size: var(--text-meta); font-weight: 600; }
+  .dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; align-self: center; }
+  .dot.success { color: var(--color-success-fg); } .dot.success::before { background: var(--color-success-dot); }
+  .dot.warning { color: var(--color-warning-fg); } .dot.warning::before { background: var(--color-warning-bar); }
+  .dot.error { color: var(--color-error-fg); } .dot.error::before { background: var(--color-error-fg); }
+  .dot.neutral { color: var(--color-neutral-fg); } .dot.neutral::before { background: var(--color-disabled); }
+
+  /* ---------- Notice ---------- */
+  .notice { border-radius: var(--radius-sm); padding: var(--spacing-4) var(--spacing-5); display: flex; gap: var(--spacing-3); }
+  .notice .t { font-family: var(--font-display); font-size: var(--text-card-title); font-style: italic; font-weight: 800; text-transform: uppercase; line-height: 1.15; }
+  .notice .b { display: flex; flex-direction: column; gap: var(--spacing-2); }
+  .notice.info { background: var(--color-surface); color: var(--color-ink); }
+  .notice.warning { background: var(--color-warning-bg); color: var(--color-warning-notice); }
+  .notice.error { background: var(--color-error-banner); color: var(--color-on-navy); }
+  .notice.error .link { color: var(--color-on-navy); }
+  /* NEW: Notice size "compact": body-size bold title, icon, for notices inside a form or dialog */
+  .notice.compact.error .link { color: var(--color-error-fg); }
+  .notice.compact .t { font-family: var(--font-body); font-size: var(--text-body); font-style: normal; font-weight: 700; text-transform: none; }
+  .notice.compact.error { background: var(--color-error-bg); color: var(--color-error-fg); border-left: 4px solid var(--color-error-fg); }
+  .notice.compact.warning { border-left: 4px solid var(--color-warning-bar); }
+  .notice.compact.info { border-left: 4px solid var(--color-sky-500); }
+  .notice .icon { margin-top: 2px; }
+
+  /* ---------- TextField, Select, DateField ---------- */
+  .f { display: flex; flex-direction: column; gap: var(--spacing-1); min-width: 0; }
+  .f > .lbl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-2); }
+  .f .lbl > span:first-child { font-size: var(--text-label); font-weight: 600; letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--color-muted); }
+  .box { display: flex; align-items: center; min-height: var(--spacing-11); border: var(--border-outline) solid var(--color-border-strong); border-radius: var(--radius-sm); background: var(--color-bg); padding: 0 var(--spacing-3); gap: var(--spacing-2); }
+  .box .v { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .box .ph { color: var(--color-muted); }
+  .box .pre, .box .suf { color: var(--color-muted); font-size: var(--text-meta); white-space: nowrap; }
+  .box.ta { align-items: flex-start; padding: var(--spacing-2) var(--spacing-3); min-height: var(--spacing-20); }
+  .box.focus { outline: var(--focus-ring) solid var(--color-navy-600); outline-offset: 2px; }
+  .f.err .box { border-color: var(--color-error-fg); }
+  .f .opt-tag { font-size: var(--text-label); color: var(--color-muted); }
+  .f .hint { font-size: var(--text-meta); color: var(--color-muted); }
+  .f .emsg { font-size: var(--text-meta); font-weight: 600; color: var(--color-error-fg); display: flex; gap: var(--spacing-1); align-items: flex-start; }
+  .f .emsg .icon { width: 1rem; height: 1rem; margin-top: 3px; }
+  .box .tail { color: var(--color-navy-600); display: inline-flex; }
+  .box .ok { color: var(--color-success-fg); display: inline-flex; align-items: center; gap: var(--spacing-1); font-size: var(--text-meta); font-weight: 600; white-space: nowrap; }
+  .dt { display: grid; grid-template-columns: minmax(0, 1fr) 6.5rem; gap: var(--spacing-2); }
+
+  /* NEW: BilingualField: one ltext value, Finnish and English side by side */
+  .bi { display: grid; grid-template-columns: 1fr; gap: var(--spacing-3); }
+  .bi .langtag { font-size: var(--text-label); font-weight: 700; color: var(--color-navy-600); letter-spacing: var(--tracking-wide); }
+  @media (min-width: 48rem) { .bi { grid-template-columns: 1fr 1fr; } }
+  .bi .f .lbl > span:first-child { color: var(--color-navy-600); }
+
+  /* NEW: ReadOnlyField indicator (design-system.md §5 "Read-only field indicator", slice 3) */
+  .ro { display: flex; flex-direction: column; gap: var(--spacing-1); }
+  .ro .rl { font-size: var(--text-label); font-weight: 600; letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--color-muted); }
+  .ro .rv { min-height: var(--spacing-11); display: flex; align-items: center; padding: 0 var(--spacing-3); background: var(--color-surface); border-radius: var(--radius-sm); }
+  .ro-note { display: flex; gap: var(--spacing-2); align-items: center; font-size: var(--text-meta); color: var(--color-muted); font-weight: 600; }
+  .ro-note .icon { width: 1rem; height: 1rem; }
+
+  /* NEW: RadioGroup and Checkbox (design-system.md §5 lists them for slice 2; not built yet) */
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .rg { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-2); min-width: 0; }
+  .rg legend { padding: 0; margin-bottom: var(--spacing-1); font-size: var(--text-label); font-weight: 600; letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--color-muted); }
+  .rg .opts { display: flex; flex-direction: column; gap: var(--spacing-2); }
+  .rg.pills .opts { flex-direction: row; flex-wrap: wrap; }
+  .opt { display: flex; gap: var(--spacing-3); align-items: flex-start; min-height: var(--spacing-11); padding: var(--spacing-2) var(--spacing-3); border: var(--border-outline) solid var(--color-border-strong); border-radius: var(--radius-sm); background: var(--color-bg); cursor: pointer; }
+  .opt.on { border-color: var(--color-navy-600); background: var(--color-sky-50); box-shadow: inset 0 0 0 1px var(--color-navy-600); }
+  .opt .mark { width: 1.25rem; height: 1.25rem; border-radius: 50%; border: 2px solid var(--color-border-strong); flex: 0 0 auto; margin-top: 2px; display: inline-flex; align-items: center; justify-content: center; background: var(--color-bg); }
+  .opt.on .mark { border-color: var(--color-navy-600); }
+  .opt.on .mark::after { content: ""; width: .625rem; height: .625rem; border-radius: 50%; background: var(--color-navy-600); }
+  .opt .ol { font-weight: 600; }
+  .opt .od { font-size: var(--text-meta); color: var(--color-muted); }
+  .rg.pills .opt { align-items: center; }
+  .rg.tiles .opts { display: grid; grid-template-columns: 1fr; }
+  @media (min-width: 48rem) { .rg.tiles .opts { grid-template-columns: 1fr 1fr; } }
+  .cb { display: inline-flex; gap: var(--spacing-3); align-items: center; min-height: var(--spacing-11); cursor: pointer; }
+  .cb .mark { width: 1.25rem; height: 1.25rem; border-radius: var(--radius-sm); border: 2px solid var(--color-border-strong); display: inline-flex; align-items: center; justify-content: center; color: var(--color-on-navy); flex: 0 0 auto; }
+  .cb.on .mark { background: var(--color-navy-600); border-color: var(--color-navy-600); }
+  .cb .mark .icon { width: .875rem; height: .875rem; stroke-width: 3; }
+
+  /* ---------- CompetitionCard + DateBlock (built in slice 1) ---------- */
+  .cards { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-line); }
+  .ccard { display: flex; gap: var(--spacing-4); align-items: center; padding: var(--spacing-4) 0; border-bottom: 1px solid var(--color-line); }
+  .dblock { width: var(--spacing-16); height: var(--spacing-16); flex: 0 0 auto; background: var(--color-navy-600); color: var(--color-on-navy); transform: skewX(var(--skew-block)); display: flex; align-items: center; justify-content: center; }
+  .dblock > span { transform: skewX(10deg); display: flex; flex-direction: column; align-items: center; line-height: 1; }
+  .dblock b { font-family: var(--font-display); font-size: var(--text-section); font-weight: 800; }
+  .dblock small { font-size: var(--text-label); font-weight: 700; color: var(--color-sky-200); letter-spacing: var(--tracking-wide); }
+  .dblock.past { background: var(--color-muted); } .dblock.past small { color: var(--color-on-navy-muted); }
+  .ccard .main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-1); }
+  .ccard .name { font-family: var(--font-display); font-size: var(--text-card-title); font-weight: 700; color: var(--color-navy-600); text-decoration: none; line-height: 1.15; }
+  .ccard .sidebits { display: flex; flex-wrap: wrap; gap: var(--spacing-1) var(--spacing-4); align-items: center; }
+  .ccard .todo { display: inline-flex; gap: var(--spacing-1); align-items: center; font-size: var(--text-meta); font-weight: 600; color: var(--color-warning-fg); }
+  .ccard .todo .icon { width: 1rem; height: 1rem; }
+  .ccard .chev { color: var(--color-navy-600); }
+  @media (min-width: 64rem) { .dblock { width: var(--spacing-20); height: var(--spacing-18); } .ccard { padding: var(--spacing-5) 0; } }
+
+  /* ---------- NEW: SetupChecklist (domain) ---------- */
+  .panel { border: 2px solid var(--color-navy-600); border-radius: var(--radius-lg); padding: var(--spacing-5); display: flex; flex-direction: column; gap: var(--spacing-4); background: var(--color-bg); }
+  @media (min-width: 64rem) { .panel { border-radius: var(--radius-sm); padding: var(--spacing-6); } }
+  .panel .pt { font-family: var(--font-display); font-size: var(--text-card-title); font-style: italic; font-weight: 800; color: var(--color-navy-600); line-height: 1.1; }
+  .panel .pt.warn { color: var(--color-warning-fg); }
+  .panel .pt.ok { color: var(--color-success-fg); }
+  .check { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .check li { display: flex; gap: var(--spacing-3); align-items: flex-start; padding: var(--spacing-2) 0; border-top: 1px solid var(--color-line); }
+  .check li:first-child { border-top: 0; }
+  .check .icon { margin-top: 2px; }
+  .check .miss .icon { color: var(--color-warning-bar); }
+  .check .miss a { color: var(--color-navy-600); font-weight: 600; }
+  .check .done { color: var(--color-muted); }
+  .check .done .icon { color: var(--color-success-fg); }
+  .secnav { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .secnav a { display: flex; justify-content: space-between; align-items: center; min-height: var(--spacing-11); padding: 0 var(--spacing-2); color: var(--color-navy-600); font-weight: 600; text-decoration: none; border-bottom: 1px solid var(--color-line); }
+  .secnav a .icon { width: 1rem; height: 1rem; }
+  .secnav .warnmark { color: var(--color-warning-fg); font-size: var(--text-meta); display: inline-flex; gap: var(--spacing-1); align-items: center; }
+
+  /* Summary rows for list-type sections on the setup page */
+  .summary { display: flex; flex-wrap: wrap; gap: var(--spacing-2) var(--spacing-4); align-items: center; justify-content: space-between; padding: var(--spacing-4) var(--spacing-5); background: var(--color-surface); border-radius: var(--radius-sm); }
+
+  /* ---------- NEW: Table (sortable, responsive; design-system.md §5, slice 3) ---------- */
+  table.t { width: 100%; border-collapse: collapse; font-size: var(--text-meta); }
+  table.t th { text-align: left; font-size: var(--text-label); font-weight: 700; letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--color-muted); padding: var(--spacing-2) var(--spacing-3); border-bottom: 2px solid var(--color-line); white-space: nowrap; }
+  table.t td { padding: var(--spacing-2) var(--spacing-3); border-bottom: 1px solid var(--color-line); vertical-align: middle; }
+  table.t td.code { font-family: var(--font-display); font-weight: 700; font-size: var(--text-card-title); color: var(--color-navy-600); }
+  table.t td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table.t tr.moved td { background: var(--color-sky-50); }
+  .wcs { color: var(--color-ink); }
+
+  /* NEW: ReorderableList: drag handle plus "move up / move down" buttons */
+  .reorder { display: inline-flex; align-items: center; gap: 0; }
+  .grip { color: var(--color-muted); display: inline-flex; width: var(--spacing-6); justify-content: center; cursor: grab; }
+
+  /* Phone list rows for tables */
+  .plist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-line); }
+  .plist > li { padding: var(--spacing-3) 0; border-bottom: 1px solid var(--color-line); display: flex; flex-direction: column; gap: var(--spacing-1); }
+  .plist .top { display: flex; gap: var(--spacing-3); align-items: baseline; }
+  .plist .code { font-family: var(--font-display); font-weight: 800; font-size: var(--text-card-title); color: var(--color-navy-600); min-width: 3rem; }
+  .plist .acts { display: flex; flex-wrap: wrap; gap: var(--spacing-1); margin-left: calc(-1 * var(--spacing-2)); }
+
+  /* ---------- NEW: WeightClassEditor (domain) ---------- */
+  .wce { display: flex; flex-direction: column; gap: var(--spacing-3); }
+  .wcl { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--spacing-2); }
+  .wc { display: inline-flex; align-items: center; gap: var(--spacing-1); border: var(--border-outline) solid var(--color-border-strong); border-radius: var(--radius-full); padding-left: var(--spacing-3); min-height: var(--spacing-11); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .wc .n { font-weight: 500; font-size: var(--text-meta); color: var(--color-muted); }
+  .wc .ibtn { min-width: var(--spacing-11); border-radius: var(--radius-full); }
+  .wc.locked { background: var(--color-surface); padding-right: var(--spacing-3); }
+  .wc.locked .icon { width: 1rem; height: 1rem; color: var(--color-muted); }
+
+  /* Editing panel inside a list (category being edited) */
+  .editing { border: 2px solid var(--color-navy-600); border-radius: var(--radius-sm); padding: var(--spacing-5); display: flex; flex-direction: column; gap: var(--spacing-5); background: var(--color-bg); }
+  @media (min-width: 64rem) { .editing { padding: var(--spacing-6); } }
+  .editing .eh { display: flex; justify-content: space-between; gap: var(--spacing-3); align-items: center; flex-wrap: wrap; }
+  .editing .eh h3 { font-size: var(--text-card-title); font-style: italic; font-weight: 800; color: var(--color-navy-600); }
+  .reason { display: flex; gap: var(--spacing-2); align-items: flex-start; font-size: var(--text-meta); color: var(--color-muted); }
+  .reason .icon { width: 1rem; height: 1rem; margin-top: 3px; }
+
+  /* Extra fields list */
+  .xf { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-3); }
+  .xf > li.item { border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--spacing-3) var(--spacing-4); display: flex; flex-direction: column; gap: var(--spacing-2); }
+  @media (min-width: 64rem) { .xf > li.item { flex-direction: row; align-items: center; gap: var(--spacing-4); } }
+  .xf .name { font-weight: 700; }
+  .xf .what { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--spacing-1); min-width: 0; }
+  .xf .tags { display: flex; flex-wrap: wrap; gap: var(--spacing-2); }
+
+  /* ---------- Staff ---------- */
+  .roles { display: flex; flex-direction: column; gap: var(--spacing-8); }
+  .role h3 { font-size: var(--text-card-title); font-style: italic; font-weight: 800; color: var(--color-navy-600); display: flex; justify-content: space-between; align-items: center; gap: var(--spacing-3); flex-wrap: wrap; }
+  .role h3 .btn { font-family: var(--font-body); font-style: normal; font-size: var(--text-body); font-weight: 600; }
+  .role .desc { font-size: var(--text-meta); color: var(--color-muted); margin: var(--spacing-1) 0 var(--spacing-3); }
+  .people { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-line); }
+  .person { display: flex; gap: var(--spacing-3); align-items: center; padding: var(--spacing-3) 0; border-bottom: 1px solid var(--color-line); flex-wrap: wrap; }
+  /* NEW: Avatar (initials), design-system.md §5 lists it for slice 2; not built yet */
+  .av { width: var(--spacing-11); height: var(--spacing-11); border-radius: 50%; background: var(--color-sky-50); color: var(--color-navy-600); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: var(--text-meta); flex: 0 0 auto; }
+  .person .pn { flex: 1 1 12rem; min-width: 0; display: flex; flex-direction: column; }
+  .person .pn b { font-weight: 700; }
+  .primary { display: inline-flex; gap: var(--spacing-1); align-items: center; font-size: var(--text-meta); font-weight: 600; color: var(--color-navy-800); }
+  .primary .icon { color: var(--color-sky-500); fill: var(--color-sky-500); width: 1.125rem; height: 1.125rem; }
+  .empty { padding: var(--spacing-4); background: var(--color-surface); border-radius: var(--radius-sm); color: var(--color-muted); font-size: var(--text-meta); }
+
+  /* NEW: StaffCandidateSearch result list (listbox) */
+  .lb { list-style: none; margin: 0; padding: 0; border: var(--border-outline) solid var(--color-border-strong); border-radius: var(--radius-sm); }
+  .lb li { display: flex; gap: var(--spacing-3); align-items: center; padding: var(--spacing-2) var(--spacing-3); min-height: var(--spacing-14); border-top: 1px solid var(--color-line); }
+  .lb li:first-child { border-top: 0; }
+  .lb li.sel { background: var(--color-sky-50); box-shadow: inset 4px 0 0 var(--color-navy-600); }
+  .lb li .pn { flex: 1; display: flex; flex-direction: column; }
+  .lb li .tick { color: var(--color-navy-600); }
+
+  /* ---------- NEW: Dialog ---------- */
+  .scrim { position: fixed; inset: 0; background: var(--color-overlay); display: flex; align-items: flex-end; justify-content: center; z-index: 10; }
+  .dlg { background: var(--color-bg); width: 100%; max-height: 92vh; overflow: hidden; border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: var(--shadow-menu); display: flex; flex-direction: column; }
+  .dlg-h { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--spacing-3); padding: var(--spacing-5) var(--spacing-5) 0; }
+  .dlg-h h2 { font-size: var(--text-card-title); font-style: italic; font-weight: 800; color: var(--color-navy-600); line-height: 1.15; padding-top: var(--spacing-2); }
+  .dlg-b { overflow: auto; flex: 1 1 auto; padding: var(--spacing-4) var(--spacing-5); display: flex; flex-direction: column; gap: var(--spacing-4); }
+  .dlg-f { padding: var(--spacing-4) var(--spacing-5) var(--spacing-6); display: flex; flex-direction: column-reverse; gap: var(--spacing-3); border-top: 1px solid var(--color-line); }
+  .dlg-f .btn { width: 100%; }
+  @media (min-width: 64rem) {
+    .scrim { align-items: center; }
+    .dlg { width: var(--container-dialog); border-radius: var(--radius-sm); border-top: 4px solid var(--color-navy-600); }
+    .dlg.danger { border-top-color: var(--color-error-fg); }
+    .dlg-h { padding: var(--spacing-6) var(--spacing-6) 0; }
+    .dlg-b { padding: var(--spacing-4) var(--spacing-6); }
+    .dlg-f { flex-direction: row; justify-content: flex-end; padding: var(--spacing-4) var(--spacing-6) var(--spacing-6); }
+    .dlg-f .btn { width: auto; }
+  }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: var(--spacing-1) var(--spacing-4); font-size: var(--text-meta); }
+  .facts dt { color: var(--color-muted); }
+  .facts dd { margin: 0; font-weight: 600; }
+
+  /* ---------- Video ---------- */
+  .layout-pic { display: grid; gap: 3px; width: var(--spacing-16); height: var(--spacing-10); flex: 0 0 auto; margin-top: 2px; }
+  .layout-pic.grid4 { grid-template-columns: 1fr 1fr; }
+  .layout-pic.single { grid-template-columns: 3fr 1fr; grid-template-rows: 1fr 1fr 1fr; }
+  .layout-pic.single span:first-child { grid-row: span 3; }
+  .layout-pic span { background: var(--color-navy-600); border-radius: 1px; }
+  .tat { display: grid; grid-template-columns: 1fr; gap: var(--spacing-4); }
+  .vp { background: var(--color-video-offline); color: var(--color-on-navy); aspect-ratio: 16 / 9; border-radius: var(--radius-sm); display: flex; flex-direction: column; justify-content: space-between; padding: var(--spacing-2) var(--spacing-3); font-size: var(--text-label); }
+  .vp .tl { font-family: var(--font-display); font-weight: 800; font-style: italic; text-transform: uppercase; font-size: var(--text-meta); }
+  .vp .play { align-self: center; width: var(--spacing-10); height: var(--spacing-10); border-radius: 50%; background: var(--color-sky-500); color: var(--color-navy-800); display: inline-flex; align-items: center; justify-content: center; }
+  .vp.none { background: var(--color-surface); color: var(--color-muted); border: 1px dashed var(--color-border-strong); align-items: center; justify-content: center; }
+  .vgrid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-2); }
+  .blocks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-2); }
+  .blocks li { display: flex; align-items: center; gap: var(--spacing-3); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--spacing-1) var(--spacing-2) var(--spacing-1) var(--spacing-3); }
+  .blocks li .what { flex: 1; display: flex; flex-direction: column; }
+
+  /* ---------- Index page (not a screen) ---------- */
+  .ix { max-width: 60rem; margin: 0 auto; padding: var(--spacing-8) var(--spacing-4) var(--spacing-12); }
+  .ix h1 { font-size: var(--text-title); font-style: italic; font-weight: 800; color: var(--color-navy-600); text-transform: uppercase; }
+  .ix h2 { font-size: var(--text-card-title); font-style: italic; font-weight: 800; color: var(--color-navy-600); margin-top: var(--spacing-8); text-transform: uppercase; }
+  .ix p, .ix li { max-width: 72ch; }
+  .ix table { border-collapse: collapse; width: 100%; font-size: var(--text-meta); margin-top: var(--spacing-3); }
+  .ix th, .ix td { text-align: left; padding: var(--spacing-2); border-bottom: 1px solid var(--color-line); vertical-align: top; }
+  .ix code { font-size: var(--text-meta); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* Lucide icons (ISC), the same set packages/ui re-exports from lucide-react. */
+const ICON_PATHS = {"ChevronUp":"<path d=\"m18 15-6-6-6 6\"/>",
+  "ChevronDown":"<path d=\"m6 9 6 6 6-6\"/>",
+  "ChevronRight":"<path d=\"m9 18 6-6-6-6\"/>",
+  "GripVertical":"<circle cx=\"9\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"5\" r=\"1\"/><circle cx=\"9\" cy=\"19\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><circle cx=\"15\" cy=\"19\" r=\"1\"/>",
+  "Star":"<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/>",
+  "X":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>",
+  "Plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>",
+  "Search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>",
+  "Check":"<path d=\"M20 6 9 17l-5-5\"/>",
+  "CircleAlert":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"/><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"/>",
+  "TriangleAlert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>",
+  "Lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>",
+  "Trash2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>",
+  "Pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>",
+  "ExternalLink":"<path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>",
+  "Info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>",
+  "RefreshCw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>",
+  "Play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>",
+  "Circle":"<circle cx=\"12\" cy=\"12\" r=\"10\"/>",
+  "CircleCheck":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>",
+  "CalendarDays":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/>",
+  "ChevronLeft":"<path d=\"m15 18-6-6 6-6\"/>",
+  "FileText":"<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>"};
+
+const I = (n, extra = "") => `<svg class="icon" ${extra} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[n]}</svg>`;
+const LOGO = "../../packages/ui/assets/brand/judoliitto-logo-white.svg";
+
+/* ================= Components (names as in packages/ui; NEW ones are proposals) ================= */
+
+const btn = (label, o = {}) => `<button type="button" class="btn btn-${o.v || "primary"}${o.full ? " full" : ""}"${o.disabled ? ' disabled aria-describedby="' + (o.reasonId || "") + '"' : ""}><span>${o.icon ? I(o.icon) : ""}${label}</span></button>`;
+const ibtn = (label, icon, o = {}) => `<button type="button" class="ibtn${o.boxed ? " boxed" : ""}"${o.disabled ? " disabled" : ""} ${o.text ? "" : `aria-label="${label}"`}>${I(icon)}${o.text ? `<span>${label}</span>` : ""}</button>`;
+const chip = (tone, text, small) => `<span class="chip ${tone}${small ? " small" : ""}">${text}</span>`;
+const dot = (tone, text) => `<span class="dot ${tone}">${text}</span>`;
+const notice = (tone, title, body = "", o = {}) => `<div class="notice ${tone}${o.compact ? " compact" : ""}" role="${tone === "error" ? "alert" : "status"}">${o.compact ? I(tone === "info" ? "Info" : tone === "error" ? "CircleAlert" : "TriangleAlert") : ""}<div class="b"><p class="t">${title}</p>${body ? `<div>${body}</div>` : ""}${o.actions ? `<div class="row">${o.actions}</div>` : ""}</div></div>`;
+const missing = `<span class="chip warning small">Tarvitaan julkaisuun</span>`;
+
+/** TextField / Select / DateField look: one box. */
+function field(label, value, o = {}) {
+  const val = value ? `<span class="v">${value}</span>` : `<span class="v ph">${o.ph || ""}</span>`;
+  const tail = o.select ? `<span class="tail">${I("ChevronDown")}</span>` : o.date ? `<span class="tail">${I("CalendarDays")}</span>` : o.search ? "" : "";
+  const lead = o.search ? `<span class="tail">${I("Search")}</span>` : "";
+  return `<div class="f${o.error ? " err" : ""}${o.cls ? " " + o.cls : ""}">
+    <div class="lbl"><span>${label}</span>${o.req ? missing : ""}${o.optional ? `<span class="opt-tag">valinnainen</span>` : ""}</div>
+    <div class="box${o.ta ? " ta" : ""}${o.focus ? " focus" : ""}">${lead}${o.pre ? `<span class="pre">${o.pre}</span>` : ""}${val}${o.suf ? `<span class="suf">${o.suf}</span>` : ""}${o.okText ? `<span class="ok">${I("CircleCheck")}${o.okText}</span>` : ""}${tail}</div>
+    ${o.hint ? `<p class="hint">${o.hint}</p>` : ""}
+    ${o.error ? `<p class="emsg">${I("CircleAlert")}<span>${o.error}</span></p>` : ""}
+  </div>`;
+}
+/** Date and time together, e.g. registration closes. */
+function dateTime(label, d, t, o = {}) {
+  return `<div class="f${o.error ? " err" : ""}${o.cls ? " " + o.cls : ""}">
+    <div class="lbl"><span>${label}</span>${o.req ? missing : ""}</div>
+    <div class="dt"><div class="box">${d ? `<span class="v">${d}</span>` : `<span class="v ph">p.k.vvvv</span>`}<span class="tail">${I("CalendarDays")}</span></div>
+    <div class="box"><span class="pre">klo</span>${t ? `<span class="v">${t}</span>` : `<span class="v ph">hh.mm</span>`}</div></div>
+    ${o.hint ? `<p class="hint">${o.hint}</p>` : ""}${o.error ? `<p class="emsg">${I("CircleAlert")}<span>${o.error}</span></p>` : ""}
+  </div>`;
+}
+/** NEW BilingualField: a Finnish value and an optional English one. */
+function bilingual(label, fi, en, o = {}) {
+  return `<fieldset class="rg"><legend>${label}${o.req ? " " + missing : ""}</legend><div class="bi">
+    ${field("Suomeksi", fi, { ta: o.ta, ph: o.ph })}
+    ${field("Englanniksi", en, { ta: o.ta, optional: true, ph: o.phEn || "Jos tyhjä, näytetään suomeksi" })}
+  </div>${o.hint ? `<p class="meta">${o.hint}</p>` : ""}</fieldset>`;
+}
+const ro = (label, value) => `<div class="ro"><span class="rl">${label}</span><span class="rv">${value || '<span class="meta">Ei asetettu</span>'}</span></div>`;
+const roNote = (t = "Vain kilpailunjohtaja voi muuttaa tätä.") => `<p class="ro-note">${I("Lock")}${t}</p>`;
+function radios(legend, opts, o = {}) {
+  return `<fieldset class="rg ${o.kind || ""}"><legend>${legend}</legend><div class="opts">${opts.map((x) =>
+    `<label class="opt${x.on ? " on" : ""}">${x.pic || `<span class="mark"></span>`}<span>${x.pic ? `<span class="mark sr-only"></span>` : ""}<span class="ol">${x.l}</span>${x.d ? `<br><span class="od">${x.d}</span>` : ""}</span></label>`).join("")}</div>${o.hint ? `<p class="meta">${o.hint}</p>` : ""}</fieldset>`;
+}
+const checkbox = (label, on) => `<label class="cb${on ? " on" : ""}"><span class="mark">${on ? I("Check") : ""}</span><span>${label}</span></label>`;
+
+/* ================= People and competitions (specs/sample-data.md) ================= */
+
+const PEOPLE = {
+  leena: { name: "Leena Virtanen", ini: "LV" },
+  heidi: { name: "Heidi Laine", ini: "HL" },
+  kaisa: { name: "Kaisa Nieminen", ini: "KN" },
+  antti: { name: "Antti Salo", ini: "AS" },
+};
+
+/* ================= Page shell ================= */
+
+function shell(user, content, o = {}) {
+  const u = PEOPLE[user];
+  return `
+  <a class="sr-only" href="#main">Siirry sisältöön</a>
+  <header class="hdr" data-surface="navy"><div class="hdr-in">
+    <a class="back" aria-label="Takaisin" style="color:inherit">${I("ChevronLeft")}</a>
+    <a href="#" aria-label="Judokisa – Suomen Judoliitto, etusivu"><img class="logo" src="${LOGO}" alt=""></a>
+    <nav aria-label="Päävalikko">
+      <a>Kilpailut</a><a>Kilpailijahaku</a><a>Materiaalit</a><a aria-current="page">Omat kilpailut</a>
+    </nav>
+    <div class="acts"><span>EN</span><span class="avatar">${u.ini}</span><span class="who">${u.name}</span></div>
+  </div></header>
+  ${o.band || ""}
+  ${o.tabs || ""}
+  <main id="main">${content}</main>
+  <footer class="ftr" data-surface="navy"><div class="ftr-in">
+    <div class="ftr-l"><img class="logo" src="${LOGO}" alt=""><span>Judokisa · Suomen Judoliitto</span></div>
+    <span>Ajat Suomen aikaa · päivämäärät p.k.vvvv</span>
+  </div></footer>
+  ${o.dialog || ""}`;
+}
+
+function band({ crumbs, kicker, title, sub }) {
+  return `<div class="band" data-surface="navy"><div class="band-in">
+    <nav class="crumbs" aria-label="Murupolku">${crumbs}</nav>
+    ${kicker ? `<p class="kicker">${kicker}</p>` : ""}
+    <h1>${title}</h1>
+    ${sub ? `<div class="sub">${sub}</div>` : ""}
+  </div></div>`;
+}
+
+const MANAGE_TABS = ["Asetukset", "Sarjat", "Lisäkentät", "Henkilöstö", "Video"];
+const tabs = (active) => `<nav class="tabs" aria-label="Kilpailun hallinta"><ul>${MANAGE_TABS.map((t) => `<li><a ${t === active ? 'aria-current="page"' : ""}>${t}</a></li>`).join("")}</ul></nav>`;
+
+const COMP = {
+  espoo: { name: "Espoon Kevätjudo 2027", kicker: "Muu · Espoo", date: "la 13.3.2027", venue: "Tapiolan judosali, Espoo" },
+  tampere: { name: "Tampereen Talvijudo 2026", kicker: "SC · Länsi-Suomi", date: "la 12.12.2026", venue: "Hervannan liikuntahalli, Tampere" },
+  lahti: { name: "Lahden Marraskuun Judo 2026", kicker: "Muu · Etelä-Suomi", date: "su 22.11.2026", venue: "Kisapuiston urheiluhalli, Lahti" },
+  rovaniemi: { name: "Rovaniemen Joulujudo 2026", kicker: "Muu · Pohjois-Suomi", date: "la 19.12.2026", venue: "Rovaniemi" },
+};
+const STATUS = { draft: ["neutral", "Luonnos"], published: ["success", "Julkaistu"], cancelled: ["error", "Peruttu"], completed: ["neutral", "Päättynyt"] };
+
+function compBand(key, status, o = {}) {
+  const c = COMP[key];
+  const [tone, text] = STATUS[status];
+  return band({
+    crumbs: `<a>Omat kilpailut</a> / ${c.name}`,
+    kicker: o.kicker ?? c.kicker,
+    title: c.name,
+    sub: `<span>${c.date} · ${c.venue}</span>${chip(tone, text)}${status !== "draft" ? `<a class="link-standalone" style="min-height:0">Näytä julkinen sivu ${I("ExternalLink")}</a>` : ""}`,
+  });
+}
+
+/* ================= F8 screens ================= */
+
+/* --- My competitions --- */
+function myCompetitions() {
+  const card = (d, m, past, name, details, status, extra) => `<li class="ccard">
+    <span class="dblock${past ? " past" : ""}" aria-hidden="true"><span><b>${d}</b><small>${m}</small></span></span>
+    <div class="main"><a class="name" href="#">${name}</a><span class="meta">${details}</span>
+      <div class="sidebits">${status}${extra || ""}</div></div>
+    <span class="chev">${I("ChevronRight")}</span></li>`;
+  const content = `<div class="page narrow stack-lg">
+    <div class="stack">
+      <h1 class="page-title">Omat kilpailut</h1>
+      <p class="meta">Kilpailut, joiden valmisteluun tai järjestämiseen sinulla on rooli. Luonnokset näkyvät vain kilpailun henkilöstölle.</p>
+      <div class="grid two">${field("Tila", "Kaikki", { select: true })}${field("Hae", "", { search: true, ph: "Kilpailun nimi tai paikkakunta" })}</div>
+    </div>
+    <section class="stack"><h2 class="sh">Tulevat <span class="count">1 kilpailu</span></h2>
+    <ul class="cards">${card("13", "MAALIS", false, "Espoon Kevätjudo 2027", "la 13.3.2027 · Espoo · Muu · Kilpailunjohtaja", dot("neutral", "Luonnos"), `<span class="todo">${I("TriangleAlert")}3 kohtaa puuttuu julkaisusta</span>`)}</ul></section>
+    <section class="stack"><h2 class="sh">Menneet <span class="count">1 kilpailu</span></h2>
+    <ul class="cards">${card("14", "MAALIS", true, "Espoon Kevätjudo 2026", "la 14.3.2026 · Espoo · Muu · Kilpailunjohtaja", dot("neutral", "Päättynyt"))}</ul></section>
+  </div>`;
+  return shell("leena", content);
+}
+
+/* --- Create competition --- */
+const LEVELS = ["SM", "NSM", "SC", "FJO", "KV", "StarttiCup", "Kata", "Joukkue", "Muu"];
+function create(mode) {
+  const copy = mode === "copy";
+  const commission = mode === "commission";
+  const user = commission ? "antti" : "kaisa";
+  const levelField = commission
+    ? `<div class="stack">${ro("Taso", "KV – kansainvälinen kilpailu")}<p class="meta">Voit luoda KV-kilpailuja. Muun tason kilpailut luo ylläpitäjä.</p></div>`
+    : radios("Taso", LEVELS.map((l) => ({ l, on: copy ? l === "Muu" : l === "SC" })), { kind: "pills", hint: copy ? "Kopioitu kilpailusta Espoon Kevätjudo 2026." : "Kata- ja Joukkue-tasolle ei lisätä oletussarjoja." });
+  const content = `<div class="page narrow stack-lg">
+    <div class="stack"><h1 class="page-title">Uusi kilpailu</h1>
+    <p class="meta">Kilpailu luodaan luonnokseksi. Se näkyy vain henkilöstölle, kunnes julkaiset sen. Muut tiedot voit täydentää myöhemmin.</p></div>
+    ${radios("Mistä aloitetaan", [
+      { l: "Tyhjästä", d: "Kilpailuun lisätään oletussarjat ja tavalliset infosivut.", on: !copy },
+      { l: "Kopioi aiempi kilpailu", d: "Esimerkiksi viime vuoden kilpailu samalla nimellä.", on: copy },
+    ], { kind: "tiles" })}
+    ${copy ? `<div class="stack">
+      ${field("Kopioitava kilpailu", "Espoon Kevätjudo 2026 · la 14.3.2026 · Päättynyt", { search: true, okText: "Valittu" })}
+      ${notice("info", "Mitä kopioidaan", `<p>Asetukset, logistiikka, tärkeimmät tiedot, sarjat ja painoluokat, lisäkentät, tuomaritarve, videon asettelu ja infosivut.</p>
+        <p><b>Ei kopioida:</b> kutsua (PDF), henkilöstöä, videolinkkejä, ilmoittautumisia, tuomarikutsuja eikä tuloksia.</p>
+        <p>Päivät siirretään 364 päivää eteenpäin, samalle viikonpäivälle.</p>`, { compact: true })}
+    </div>` : ""}
+    <div class="grid two">
+      ${field("Nimi", copy ? "Espoon Kevätjudo 2027" : commission ? "" : "Espoon Syysjudo 2027", { cls: "span2", ph: "Esim. Helsinki Open 2027", hint: "Kilpailun osoite tehdään nimestä: judokisa.fi/kilpailut/" + (copy ? "espoon-kevatjudo-2027" : commission ? "…" : "espoon-syysjudo-2027") })}
+      <div class="span2">${levelField}</div>
+      ${field("Alkaa", copy ? "13.3.2027" : commission ? "" : "2.10.2027", { date: true, ph: "p.k.vvvv", hint: copy ? "la · siirretty päivästä 14.3.2026" : "" })}
+      ${field("Päättyy", copy ? "13.3.2027" : commission ? "" : "2.10.2027", { date: true, ph: "p.k.vvvv" })}
+    </div>
+    <div class="row">${btn("Luo luonnos")}${btn("Peruuta", { v: "secondary" })}</div>
+  </div>`;
+  return shell(user, content, { band: "" });
+}
+
+/* --- Setup page --- */
+function checklistPanel(o) {
+  const items = [
+    ["Nimi, taso ja päivät", true, "perustiedot"],
+    ["Alue", !o.missing, "perustiedot"],
+    ["Kilpailupaikka ja kaupunki", true, "logistiikka"],
+    ["Katuosoite", !o.missing, "logistiikka"],
+    ["Ilmoittautuminen alkaa ja päättyy", true, "paivat"],
+    ["Muutokset sallittu asti", !o.missing, "paivat"],
+    ["Tatamien määrä", true, "logistiikka"],
+    ["Vähintään yksi sarja", true, "sarjat"],
+  ];
+  const miss = items.filter((i) => !i[1]);
+  const list = `<ul class="check">${miss.map((i) => `<li class="miss">${I("CircleAlert")}<span><a href="#${i[2]}">${i[0]}</a><span class="sr-only"> – puuttuu</span></span></li>`).join("")}
+    ${items.filter((i) => i[1]).map((i) => `<li class="done">${I("CircleCheck")}<span>${i[0]}<span class="sr-only"> – valmis</span></span></li>`).join("")}</ul>`;
+  const canPublish = o.user === "leena";
+  return `<section class="panel" aria-labelledby="cl-h">
+    <p class="label-caps">Julkaisu</p>
+    <h2 id="cl-h" class="pt ${miss.length ? "warn" : "ok"}">${miss.length ? `${miss.length} kohtaa puuttuu` : "Valmis julkaistavaksi"}</h2>
+    ${list}
+    ${canPublish
+      ? `${btn("Julkaise kilpailu", { full: true, disabled: miss.length > 0, reasonId: "pub-why" })}
+         ${miss.length ? `<p id="pub-why" class="meta">Täydennä puuttuvat kohdat, niin voit julkaista kilpailun. Julkaistu kilpailu näkyy heti kaikille.</p>` : `<p class="meta">Julkaistu kilpailu näkyy heti kaikille. Ilmoittautuminen aukeaa 1.1.2027 klo 0.00.</p>`}
+         ${btn("Peru kilpailu", { v: "danger-outline", full: true })}`
+      : `<p class="meta">Kilpailunjohtaja julkaisee kilpailun, kun kohdat ovat valmiina.</p>`}
+  </section>`;
+}
+function statusPanel(o = {}) {
+  return `<section class="panel" aria-labelledby="st-h">
+    <p class="label-caps">Tila</p>
+    <h2 id="st-h" class="pt ok">Julkaistu</h2>
+    <dl class="facts"><dt>Julkaistu</dt><dd>${o.pubAt || "22.11.2026 klo 14.05"}</dd><dt>Ilmoittautuminen</dt><dd>${o.reg || "aukeaa 1.1.2027 klo 0.00"}</dd><dt>Ilmoittautuneita</dt><dd>${o.count || "0 / 300"}</dd></dl>
+    <a class="link-standalone">judokisa.fi/kilpailut/${o.slug || "espoon-kevatjudo-2027"} ${I("ExternalLink")}</a>
+    ${notice("info", "Päättäminen", `<p>Voit merkitä kilpailun päättyneeksi ${o.end || "13.3.2027"} alkaen.</p>`, { compact: true })}
+    ${btn("Peru kilpailu", { v: "danger-outline", full: true })}
+  </section>`;
+}
+function sectionNav(o) {
+  const s = [["Perustiedot", "perustiedot", o.missing], ["Päivät ja ilmoittautuminen", "paivat", o.missing], ["Kapasiteetti", "kapasiteetti"], ["Tärkeimmät tiedot", "tiedot"], ["Logistiikka", "logistiikka", o.missing], ["Tuomaritarve", "tuomarit"], ["Sarjat", "sarjat"], ["Lisäkentät", "lisakentat"], ["Video", "video"]];
+  return `<nav aria-label="Osiot" class="web-only"><p class="label-caps" style="margin-bottom:var(--spacing-2)">Osiot</p><ul class="secnav">${s.map(([t, id, w]) => `<li><a href="#${id}"><span>${t}</span>${w ? `<span class="warnmark">${I("CircleAlert")}puuttuu</span>` : ""}</a></li>`).join("")}</ul></nav>`;
+}
+function sec(id, title, body, o = {}) {
+  return `<section class="sec" id="${id}" aria-labelledby="${id}-h">
+    <div class="sec-head"><h2 class="sh" id="${id}-h">${title}</h2>${o.readOnly ? roNote() : o.headExtra || ""}</div>
+    ${o.top || ""}${body}
+    ${o.readOnly || o.noSave ? "" : `<div class="sec-foot">${btn(o.save || "Tallenna")}${o.saved ? `<span class="meta">${o.saved}</span>` : ""}</div>`}
+  </section>`;
+}
+
+function setup(o) {
+  /* o: { user: leena|heidi, state: draft|copied|conflict|ready|published, dialog } */
+  const RO = o.user === "heidi";
+  const missing = o.state === "draft" || o.state === "copied" || o.state === "conflict";
+  const pub = o.state === "published";
+
+  const basics = RO
+    ? `<div class="grid two">${ro("Nimi", "Espoon Kevätjudo 2027")}${ro("Osoite", "judokisa.fi/kilpailut/espoon-kevatjudo-2027")}${ro("Taso", "Muu")}${ro("Alue", "")}${ro("Edellinen kilpailu", "Espoon Kevätjudo 2026")}</div>`
+    : `<div class="grid two">
+      ${field("Nimi", "Espoon Kevätjudo 2027", { cls: "span2" })}
+      ${field("Osoite", "espoon-kevatjudo-2027", { pre: "judokisa.fi/kilpailut/", cls: "span2", hint: pub ? "Jos muutat osoitetta, vanha osoite ohjaa uuteen." : "Seuraa nimeä, kunnes kilpailu julkaistaan." })}
+      ${field("Taso", "Muu", { select: true })}
+      ${field("Alue", missing ? "" : "Etelä-Suomi", { select: true, ph: "Valitse alue", req: missing })}
+      ${field("Edellinen kilpailu", "Espoon Kevätjudo 2026", { search: true, cls: "span2", hint: "Julkisella sivulla näkyy linkki edelliseen kilpailuun." })}
+    </div>`;
+
+  const copiedNote = o.state === "copied" ? notice("warning", "Tarkista päivät", "<p>Päivät siirrettiin vuoden eteenpäin kilpailusta Espoon Kevätjudo 2026. Tarkista ne ja tallenna.</p>", { compact: true }) : "";
+  const dates = RO
+    ? `<div class="grid two">${ro("Alkaa", "la 13.3.2027")}${ro("Päättyy", "la 13.3.2027")}${ro("Ilmoittautuminen alkaa", "1.1.2027 klo 0.00")}${ro("Ilmoittautuminen päättyy", "1.3.2027 klo 23.59")}${ro("Muutokset ja peruutukset sallittu asti", "")}</div>`
+    : `<div class="grid two">
+      ${field("Alkaa", "13.3.2027", { date: true, hint: "lauantai" })}
+      ${field("Päättyy", "13.3.2027", { date: true, hint: "lauantai" })}
+      ${dateTime("Ilmoittautuminen alkaa", "1.1.2027", "0.00")}
+      ${dateTime("Ilmoittautuminen päättyy", "1.3.2027", "23.59")}
+      ${dateTime("Muutokset ja peruutukset sallittu asti", missing ? "" : "6.3.2027", missing ? "" : "23.59", { req: missing, hint: "Ilmoittautumisen päättymisen jälkeen, viimeistään kilpailupäivänä." })}
+    </div>`;
+
+  const capacity = RO
+    ? `<div class="grid two">${ro("Kilpailijoita enintään", "300")}${ro("Paikan vapautuessa", "Seuraava jonosta siirtyy automaattisesti")}</div>`
+    : `<div class="grid two">${field("Kilpailijoita enintään", "300", { suf: "kilpailijaa", hint: "Tyhjä = ei rajaa. Sarjakohtaiset rajat asetetaan sarjoissa." })}
+      ${radios("Kun paikka vapautuu", [{ l: "Seuraava jonosta siirtyy automaattisesti", on: true }, { l: "Kilpailunjohtaja siirtää jonosta käsin" }])}</div>`;
+
+  const facts = RO
+    ? `<div class="stack">${ro("Punnitus", "pe 12.3.2027 klo 18.00–20.00 ja la 13.3.2027 klo 7.30–8.30")}${ro("Osallistumismaksu", "35 € kilpailijalta · 40 € kata-parilta")}${ro("Maksuohjeet", "Tilisiirto: Espoon JK, tili FI00 0000 0000 0000 00 (esimerkki), viite: kilpailijan nimi. Maksa viimeistään 1.3.2027.")}${ro("Kutsu", o.state === "copied" ? "" : "Espoon-Kevatjudo-2027-kutsu.pdf")}</div>`
+    : `<div class="stack-lg">
+      ${bilingual("Punnitus", "pe 12.3.2027 klo 18.00–20.00 ja la 13.3.2027 klo 7.30–8.30", "Fri 12.3.2027 18:00–20:00 and Sat 13.3.2027 7:30–8:30")}
+      ${bilingual("Osallistumismaksu", "35 € kilpailijalta · 40 € kata-parilta", "35 € per competitor · 40 € per kata pair")}
+      ${bilingual("Maksuohjeet", "Tilisiirto: Espoon JK, tili FI00 0000 0000 0000 00 (esimerkki), viite: kilpailijan nimi. Maksa viimeistään 1.3.2027.", "", { ta: true })}
+      <div class="f"><div class="lbl"><span>Kutsu (PDF)</span><span class="meta">valinnainen</span></div>
+        ${o.state === "copied"
+          ? `<div class="row">${btn("Lisää kutsu", { v: "secondary", icon: "Plus" })}<span class="meta">Kutsua ei kopioida edellisestä kilpailusta.</span></div>`
+          : `<div class="row"><span class="row" style="gap:var(--spacing-2)">${I("FileText")}<a class="link">Espoon-Kevatjudo-2027-kutsu.pdf</a><span class="meta">212 kt</span></span>${btn("Vaihda", { v: "secondary" })}${ibtn("Poista kutsu", "Trash2")}</div>`}
+      </div>
+      <p class="meta">Tiedot näkyvät julkisesti. Älä kirjoita niihin henkilötietoja.</p>
+    </div>`;
+
+  const conflict = o.state === "conflict";
+  const logistics = `<div class="grid two">
+      ${field("Kilpailupaikka", "Tapiolan judosali", { cls: "span2" })}
+      ${field("Katuosoite", conflict ? "Esimerkkikatu 1" : missing ? "" : "Esimerkkikatu 1", { req: missing && !conflict, ph: "Katu ja numero", focus: conflict })}
+      ${field("Kaupunki", "Espoo")}
+      ${field("Tatamien määrä", "4", { hint: "Videoita voi olla tatameille 1–4." })}
+      ${field("Ottelun kesto", "4", { suf: "min" })}
+    </div>`;
+  const conflictNotice = conflict
+    ? notice("error", "Joku muu tallensi tämän osion samaan aikaan", "<p>Muutoksiasi ei tallennettu. Lataa osion tallennetut tiedot ja tee muutoksesi uudelleen. Kirjoittamasi katuosoite pysyy kentässä, kunnes lataat tiedot.</p>", { compact: true, actions: btn("Lataa tallennetut tiedot", { v: "secondary", icon: "RefreshCw" }) })
+    : "";
+
+  const referees = `<div class="grid two">${field("Tuomareita tarvitaan", "12")}<div></div></div>
+    <fieldset class="rg"><legend>Vähimmäistasot</legend>
+      <div class="row" style="align-items:flex-end">${field("Taso vähintään", "A", { select: true })}${field("Tuomareita", "2")}${ibtn("Poista vähimmäistaso", "Trash2", { boxed: true })}</div>
+      <div>${btn("Lisää vähimmäistaso", { v: "secondary", icon: "Plus" })}</div>
+    </fieldset>`;
+
+  const summaries = `
+    <section class="sec" id="sarjat" aria-labelledby="sarjat-h"><div class="sec-head"><h2 class="sh" id="sarjat-h">Sarjat</h2></div>
+      <div class="summary"><span><b>12 sarjaa</b> · 92 painoluokkaa · 0 ilmoittautunutta</span><a class="link-standalone">${RO ? "Näytä sarjat" : "Muokkaa sarjoja"} ${I("ChevronRight")}</a></div></section>
+    <section class="sec" id="lisakentat" aria-labelledby="lk-h"><div class="sec-head"><h2 class="sh" id="lk-h">Lisäkentät</h2></div>
+      <div class="summary"><span><b>3 lisäkenttää</b> ilmoittautumislomakkeella</span><a class="link-standalone">${RO ? "Näytä lisäkentät" : "Muokkaa lisäkenttiä"} ${I("ChevronRight")}</a></div></section>
+    <section class="sec" id="video" aria-labelledby="v-h"><div class="sec-head"><h2 class="sh" id="v-h">Video</h2></div>
+      <div class="summary"><span>Asettelu: ruudukko · ei videolinkkejä</span><a class="link-standalone">${RO ? "Näytä video" : "Muokkaa videota"} ${I("ChevronRight")}</a></div></section>`;
+
+  const main = `<div class="stack-lg" style="gap:var(--spacing-10)">
+    ${sec("perustiedot", "Perustiedot", basics, { readOnly: RO })}
+    ${sec("paivat", "Päivät ja ilmoittautuminen", dates, { readOnly: RO, top: copiedNote })}
+    ${sec("kapasiteetti", "Kapasiteetti", capacity, { readOnly: RO })}
+    ${sec("tiedot", "Tärkeimmät tiedot", facts, { readOnly: RO })}
+    ${sec("logistiikka", "Logistiikka", logistics, { top: conflictNotice })}
+    ${sec("tuomarit", "Tuomaritarve", referees, { saved: "Kutsut lähetetään Tuomarit-sivulta." })}
+    ${summaries}
+  </div>`;
+
+  const side = `<aside class="side stack-lg">${pub ? statusPanel() : checklistPanel({ missing, user: o.user })}${sectionNav({ missing })}</aside>`;
+  const content = `<div class="page"><div class="cols">${main}${side}</div></div>`;
+  return shell(o.user, content, { band: compBand("espoo", pub ? "published" : "draft"), tabs: tabs("Asetukset"), dialog: o.dialog });
+}
+
+/* --- Categories --- */
+const DEFAULT_CATS = [
+  ["M", "Miehet", "Men", "18–", "Miehet", "-60, -66, -73, -81, -90, -100, +100"],
+  ["M21", "U21 miehet", "U21 men", "18–21", "Miehet", "-55, -60, -66, -73, -81, -90, +90"],
+  ["P18", "U18 pojat", "U18 boys", "15–18", "Miehet", "-45, -50, -60, -66, -73, -81, +81"],
+  ["P15", "U15 pojat", "U15 boys", "13–15", "Miehet", "-34, -38, -42, -46, -50, -55, -60, -66, +66"],
+  ["P13", "U13 pojat", "U13 boys", "11–13", "Miehet", "-30, -34, -38, -42, -46, -50, -55, +55"],
+  ["P11", "U11 pojat", "U11 boys", "9–11", "Miehet", "-27, -30, -34, -38, -42, -46, -50, -55, +55"],
+  ["N", "Naiset", "Women", "18–", "Naiset", "-48, -52, -57, -63, -70, -78, +78"],
+  ["N21", "U21 naiset", "U21 women", "15–21", "Naiset", "-48, -52, -57, -63, -70, +70"],
+  ["T18", "U18 tytöt", "U18 girls", "15–18", "Naiset", "-44, -48, -52, -57, -63, +63"],
+  ["T15", "U15 tytöt", "U15 girls", "13–15", "Naiset", "-32, -36, -40, -44, -48, -52, -57, -63, +63"],
+  ["T13", "U13 tytöt", "U13 girls", "11–13", "Naiset", "-28, -32, -36, -40, -44, -48, -52, +52"],
+  ["T11", "U11 tytöt", "U11 girls", "9–11", "Naiset", "-25, -28, -32, -36, -40, -44, -48, -52, +52"],
+];
+const reorderBtns = (code, i, n) => `<span class="reorder"><span class="grip" title="Vedä siirtääksesi">${I("GripVertical")}</span>${ibtn(`Siirrä ${code} ylös`, "ChevronUp", { disabled: i === 0 })}${ibtn(`Siirrä ${code} alas`, "ChevronDown", { disabled: i === n - 1 })}</span>`;
+
+function catTable(cats, entries, o = {}) {
+  const n = cats.length;
+  const web = `<table class="t web-only"><caption class="sr-only">Sarjat kilpailujärjestyksessä</caption>
+    <thead><tr><th><span class="sr-only">Järjestys</span></th><th>Koodi</th><th>Nimi</th><th>Ikä</th><th>Sukupuoli</th><th>Painoluokat</th><th class="num">Ilm.</th><th><span class="sr-only">Toiminnot</span></th></tr></thead>
+    <tbody>${cats.map((c, i) => o.editIndex === i ? `<tr><td colspan="8" style="padding:var(--spacing-3) 0">${o.editor}</td></tr>` :
+      `<tr${o.moved === i ? ' class="moved"' : ""}><td>${reorderBtns(c[0], i, n)}</td><td class="code">${c[0]}</td><td><b>${c[1]}</b><br><span class="meta">${c[2]}</span></td><td>${c[3]}</td><td>${c[4]}</td><td class="wcs">${c[5]}</td><td class="num">${entries[i]}</td>
+      <td style="white-space:nowrap">${ibtn(`Muokkaa ${c[0]}`, "Pencil")}${ibtn(`Poista ${c[0]}`, "Trash2", { disabled: entries[i] > 0 })}</td></tr>`).join("")}</tbody></table>`;
+  const phone = `<ul class="plist phone-only">${cats.map((c, i) => o.editIndex === i ? `<li>${o.editor}</li>` : `<li${o.moved === i ? ' style="background:var(--color-sky-50)"' : ""}>
+      <div class="top"><span class="code">${c[0]}</span><b>${c[1]}</b><span class="meta">${entries[i]} ilm.</span></div>
+      <span class="meta">${c[3]} v · ${c[4].toLowerCase()} · ${c[5]}</span>
+      <div class="acts">${ibtn(`Siirrä ${c[0]} ylös`, "ChevronUp", { disabled: i === 0 })}${ibtn(`Siirrä ${c[0]} alas`, "ChevronDown", { disabled: i === n - 1 })}${ibtn(`Muokkaa ${c[0]}`, "Pencil")}${ibtn(`Poista ${c[0]}`, "Trash2", { disabled: entries[i] > 0 })}</div>
+    </li>`).join("")}</ul>`;
+  return web + phone;
+}
+
+function categories() {
+  const entries = DEFAULT_CATS.map(() => 0);
+  const content = `<div class="page stack-lg">
+    <div class="sec-head"><div class="stack" style="gap:var(--spacing-2)"><h2 class="sh">Sarjat <span class="count">12 sarjaa · järjestys on kilpailujärjestys</span></h2>
+      <p class="meta">Siirrä sarjaa vetämällä tai nuolipainikkeilla. Ikä lasketaan syntymävuodesta kilpailuvuonna 2027.</p></div>
+      ${btn("Lisää sarja", { icon: "Plus" })}</div>
+    <p class="sr-only" role="status">P15 siirretty paikalle 4 / 12.</p>
+    ${catTable(DEFAULT_CATS, entries, { moved: 3 })}
+  </div>`;
+  return shell("leena", content, { band: compBand("espoo", "draft"), tabs: tabs("Sarjat") });
+}
+
+function categoryEditHasEntries() {
+  const cats = DEFAULT_CATS;
+  const entries = [22, 18, 26, 34, 32, 30, 9, 8, 12, 18, 12, 10];
+  const wcs = [["-32", 1], ["-36", 2], ["-40", 3], ["-44", 4], ["-48", 3], ["-52", 2], ["-57", 2], ["-63", 1], ["+63", 0]];
+  const editor = `<div class="editing" role="group" aria-labelledby="ed-h">
+    <div class="eh"><h3 id="ed-h">Muokkaa sarjaa T15</h3><span class="meta">18 ilmoittautunutta</span></div>
+    ${notice("info", "Ilmoittautuneet pysyvät sarjassa", "<p>Jos muutat ikää tai sukupuolta, ilmoittautuneiden kelpoisuus tarkistetaan uudelleen ja ristiriidat merkitään. Ketään ei siirretä eikä poisteta.</p>", { compact: true })}
+    <div class="grid three">
+      ${field("Koodi", "T15")}${field("Nimi suomeksi", "U15 tytöt")}${field("Nimi englanniksi", "U15 girls", { optional: true })}
+      ${field("Ikä vähintään", "13", { suf: "vuotta" })}${field("Ikä enintään", "15", { suf: "vuotta" })}${field("Kapasiteetti", "", { ph: "Ei rajaa", optional: true, hint: "Rajan alittaminen ei siirrä ketään jonoon." })}
+    </div>
+    ${radios("Sukupuoli", [{ l: "Naiset", on: true }, { l: "Miehet" }, { l: "Molemmat" }], { kind: "pills" })}
+    <fieldset class="rg wce"><legend>Painoluokat</legend>
+      <ul class="wcl">${wcs.map(([w, n]) => n > 0
+        ? `<li class="wc locked" aria-describedby="wc-why">${w} <span class="n">${n} ilm.</span>${I("Lock")}</li>`
+        : `<li class="wc">${w} <span class="n">0 ilm.</span>${ibtn(`Poista painoluokka ${w}`, "X")}</li>`).join("")}</ul>
+      <p id="wc-why" class="reason">${I("Lock")}<span>Painoluokkaa, jossa on ilmoittautumisia, ei voi poistaa. Siirrä tai peru ilmoittautumiset ensin.</span></p>
+      <div class="row" style="align-items:flex-end">${field("Lisää painoluokka", "", { ph: "esim. -70" })}${btn("Lisää", { v: "secondary", icon: "Plus" })}</div>
+      <p class="meta">Painoluokat järjestetään nousevaan järjestykseen. Viimeinen voi olla +-luokka, jonka raja on sama kuin edellisen. Avoin sarja: kirjoita <b>open</b>.</p>
+    </fieldset>
+    <div class="sec-foot">${btn("Tallenna sarja")}${btn("Peruuta", { v: "secondary" })}
+      <span style="flex:1"></span>
+      <span class="stack" style="gap:var(--spacing-1)">${btn("Poista sarja", { v: "danger-outline", disabled: true, reasonId: "del-why" })}</span>
+    </div>
+    <p id="del-why" class="reason">${I("Lock")}<span>18 ilmoittautumista. Siirrä tai peru ne ensin, niin voit poistaa sarjan.</span></p>
+  </div>`;
+  const content = `<div class="page stack-lg">
+    <div class="sec-head"><h2 class="sh">Sarjat <span class="count">12 sarjaa · 231 ilmoittautunutta</span></h2>${btn("Lisää sarja", { icon: "Plus" })}</div>
+    ${catTable(cats, entries, { editIndex: 9, editor })}
+  </div>`;
+  return shell("leena", content, { band: compBand("tampere", "published"), tabs: tabs("Sarjat") });
+}
+
+/* --- Extra fields --- */
+function extraFields() {
+  const item = (fi, en, type, req, extra, i, n) => `<li class="item">
+    <span class="reorder">${ibtn(`Siirrä ${fi} ylös`, "ChevronUp", { disabled: i === 0 })}${ibtn(`Siirrä ${fi} alas`, "ChevronDown", { disabled: i === n - 1 })}</span>
+    <div class="what"><span class="name">${fi}</span><span class="meta">${en} · ${type}${extra ? " · " + extra : ""}</span></div>
+    <div class="tags">${req ? chip("neutral", "Pakollinen", true) : chip("neutral", "Valinnainen", true)}</div>
+    <div class="row" style="gap:0">${ibtn(`Muokkaa ${fi}`, "Pencil")}${ibtn(`Poista ${fi}`, "Trash2")}</div></li>`;
+  const editor = `<li><div class="editing" role="group" aria-labelledby="xf-h">
+    <div class="eh"><h3 id="xf-h">Uusi lisäkenttä</h3></div>
+    <div class="grid two">${field("Kysymys suomeksi", "Ruokailu")}${field("Kysymys englanniksi", "Lunch", { optional: true })}</div>
+    ${radios("Vastaustyyppi", [{ l: "Teksti" }, { l: "Numero" }, { l: "Valinta listasta", on: true }, { l: "Valintaruutu" }], { kind: "pills" })}
+    <fieldset class="rg"><legend>Vaihtoehdot</legend>
+      <div class="stack" style="gap:var(--spacing-2)">
+        <div class="row" style="align-items:flex-end">${field("Vaihtoehto 1", "Ei lounasta")}${field("Englanniksi", "No lunch", { optional: true })}${ibtn("Poista vaihtoehto 1", "Trash2", { boxed: true })}</div>
+        <div class="row" style="align-items:flex-end">${field("Vaihtoehto 2", "Lounas 12 €")}${field("Englanniksi", "Lunch 12 €", { optional: true })}${ibtn("Poista vaihtoehto 2", "Trash2", { boxed: true })}</div>
+        <div>${btn("Lisää vaihtoehto", { v: "secondary", icon: "Plus" })}</div>
+      </div></fieldset>
+    ${checkbox("Pakollinen", true)}
+    <div class="sec-foot">${btn("Valmis")}${btn("Peruuta", { v: "secondary" })}</div>
+  </div></li>`;
+  const content = `<div class="page narrow stack-lg">
+    <div class="sec-head"><div class="stack" style="gap:var(--spacing-2)"><h2 class="sh">Lisäkentät <span class="count">3 kenttää</span></h2>
+      <p class="meta">Lisäkysymykset ilmoittautumislomakkeella, kysytään jokaiselta kilpailijalta.</p></div></div>
+    <ul class="xf">
+      ${item("Valmentaja tatamilla", "Coach on the mat", "Teksti", true, "", 0, 3)}
+      ${item("Leiri", "Training camp", "Valintaruutu", false, "", 1, 3)}
+      ${editor}
+    </ul>
+    <div>${btn("Lisää lisäkenttä", { v: "secondary", icon: "Plus" })}</div>
+    ${notice("info", "Kun ilmoittautumisia on tullut", "<p>Kenttää tai vaihtoehtoa, jolla on jo vastauksia, ei voi poistaa. Uusi pakollinen kenttä näkyy aiemmissa ilmoittautumisissa puuttuvana; ne pysyvät voimassa.</p>", { compact: true })}
+    <div class="sec-foot">${btn("Tallenna lisäkentät")}<span class="meta">Tallentaa koko listan järjestyksineen.</span></div>
+  </div>`;
+  return shell("leena", content, { band: compBand("espoo", "draft"), tabs: tabs("Lisäkentät") });
+}
+
+/* --- Staff --- */
+function staff(o) {
+  const admin = o.user === "kaisa";
+  const noManager = o.state === "no-manager";
+  const person = (p, club, extra, actions) => `<li class="person"><span class="av" aria-hidden="true">${PEOPLE[p].ini}</span>
+    <span class="pn"><b>${PEOPLE[p].name}</b><span class="meta">${club}</span></span>${extra || ""}<span class="row" style="gap:0">${actions || ""}</span></li>`;
+  const primary = `<span class="primary">${I("Star")}Ensisijainen yhteyshenkilö</span>`;
+  const remove = (who) => btn("Poista", { v: "secondary" }).replace('type="button"', `type="button" aria-label="Poista ${who}"`);
+  const role = (title, desc, rows, add) => `<section class="role"><h3>${title}${add ? btn(add, { v: "secondary", icon: "Plus" }) : ""}</h3><p class="desc">${desc}</p>${rows}</section>`;
+  const managers = noManager
+    ? `<p class="empty">Ei kilpailunjohtajaa.</p>`
+    : `<ul class="people">${person("leena", "Espoon JK", primary, admin ? remove("Leena Virtanen") : "")}</ul>`;
+  const content = `<div class="page narrow stack-lg">
+    <div class="sec-head"><div class="stack" style="gap:var(--spacing-2)"><h2 class="sh">Henkilöstö</h2>
+      <p class="meta">Lista näkyy vain kilpailun henkilöstölle ja ylläpitäjille. Julkiset yhteystiedot kuuluvat Yhteystiedot-infosivulle.</p></div>
+</div>
+    ${noManager ? notice("warning", "Kilpailulla ei ole kilpailunjohtajaa", "<p>Kukaan ei vastaa kilpailun asetuksista eikä saa sen sähköpostien vastauksia. Ylläpitäjät voivat toimia sillä välin. Lisää kilpailunjohtaja ja valitse ensisijainen yhteyshenkilö.</p>", { compact: true, actions: btn("Lisää kilpailunjohtaja", { icon: "Plus" }) }) : ""}
+    <div class="roles">
+      ${role("Kilpailunjohtajat", "Muokkaavat kaikkia asetuksia, julkaisevat, peruvat ja päättävät kilpailun. Ensisijainen yhteyshenkilö saa vastaukset kilpailun sähköposteihin." + (admin ? "" : " Kilpailunjohtajat ja yhteyshenkilön valitsee ylläpitäjä."), managers, admin ? "Lisää" : "")}
+      ${role("Kilpailuvastaavat", "Muokkaavat logistiikkaa ja tuomaritarvetta.", `<ul class="people">${person("heidi", "Espoon JK", "", remove("Heidi Laine"))}</ul>`, "Lisää")}
+      ${role("JudoShiai-operaattorit", "Lähettävät tulokset JudoShiaista kilpailupäivänä.", `<p class="empty">Ei ketään.</p>`, "Lisää")}
+      ${role("Videovastaavat", "Asettavat videolinkit ja videosivun.", `<ul class="people">${person("leena", "Espoon JK", "", remove("Leena Virtanen"))}</ul>`, "Lisää")}
+    </div>
+  </div>`;
+  return shell(o.user, content, { band: compBand("espoo", "draft"), tabs: tabs("Henkilöstö"), dialog: o.dialog });
+}
+
+/* --- Dialogs --- */
+function dialog(title, body, footer, o = {}) {
+  return `<div class="scrim"><div class="dlg${o.danger ? " danger" : ""}" role="dialog" aria-modal="true" aria-labelledby="dlg-h">
+    <div class="dlg-h"><h2 id="dlg-h">${title}</h2>${ibtn("Sulje", "X")}</div>
+    <div class="dlg-b">${body}</div>
+    <div class="dlg-f">${footer}</div></div></div>`;
+}
+const publishDialog = () => dialog("Julkaistaanko Espoon Kevätjudo 2027?",
+  `<p>Se tulee heti julkiseksi: kilpailukalenteriin, hakuun ja osoitteeseen judokisa.fi/kilpailut/espoon-kevatjudo-2027.</p>
+   <dl class="facts"><dt>Kilpailu</dt><dd>la 13.3.2027 · Tapiolan judosali, Espoo</dd><dt>Ilmoittautuminen</dt><dd>1.1.2027 klo 0.00 – 1.3.2027 klo 23.59</dd><dt>Sarjoja</dt><dd>12</dd></dl>
+   ${notice("info", "Julkaistua kilpailua ei voi palauttaa luonnokseksi.", "<p>Voit muokata tietoja edelleen. Infosivut julkaistaan erikseen.</p>", { compact: true })}`,
+  btn("Takaisin", { v: "secondary" }) + btn("Julkaise"));
+
+function cancelDialog(published) {
+  const name = published ? "Rovaniemen Joulujudo 2026" : "Espoon Kevätjudo 2027";
+  return dialog(`Perutaanko ${name}?`,
+    `${published
+      ? notice("warning", "58 ilmoittautunutta kilpailijaa ja 9 tuomaria saavat ilmoituksen.", "<p>Ilmoitus menee myös kilpailun henkilöstölle. Alaikäisten puolesta sen saavat huoltajat tai ilmoittanut seura.</p>", { compact: true })
+      : notice("info", "Kukaan ei saa ilmoitusta.", "<p>Kilpailua ei ole julkaistu, joten se ei näy julkisesti nytkään.</p>", { compact: true })}
+     ${field("Syy suomeksi", published ? "Kilpailupaikka ei ole käytettävissä." : "Kilpailu siirtyy syksyyn.", { ta: true, hint: published ? "Näkyy kilpailun sivulla ja ilmoituksessa. Älä kirjoita henkilötietoja." : "Näkyy henkilöstölle. Älä kirjoita henkilötietoja." })}
+     ${field("Syy englanniksi", published ? "The venue is not available." : "", { ta: true, optional: true, ph: "Jos tyhjä, näytetään suomeksi" })}
+     <p><b>Peruminen on lopullista.</b> Ilmoittautuminen suljetaan, jonosta ei siirretä ketään ja JudoShiai-tunnukset lakkaavat toimimasta.</p>
+     ${field("Vahvista kirjoittamalla kilpailun nimi", name, { hint: `Kirjoita täsmälleen: ${name}`, okText: "Täsmää" })}`,
+    btn("Takaisin", { v: "secondary" }) + btn("Peru kilpailu", { v: "danger" }), { danger: true });
+}
+
+const completeDialog = () => dialog("Merkitäänkö Lahden Marraskuun Judo 2026 päättyneeksi?",
+  `<p>Kilpailu päättyi tänään, su 22.11.2026.</p>
+   <ul style="margin:0;padding-left:var(--spacing-5)"><li>Ilmoittautuminen suljetaan.</li><li>Kilpailun JudoShiai-tunnukset lakkaavat toimimasta, eikä tuloksia voi enää lähettää JudoShiaista.</li><li>Kilpailu siirtyy menneisiin kilpailuihin.</li></ul>
+   ${notice("info", "Päättämistä ei voi perua.", "<p>Voit silti korjata tietoja ja vaihtaa videolinkit tallenteisiin. Jos et merkitse kilpailua päättyneeksi, se päätetään automaattisesti 29.11.2026.</p>", { compact: true })}`,
+  btn("Takaisin", { v: "secondary" }) + btn("Merkitse päättyneeksi"));
+
+function completeBackdrop() {
+  const content = `<div class="page"><div class="cols"><div class="stack-lg">
+      ${sec("logistiikka", "Logistiikka", `<div class="grid two">${field("Kilpailupaikka", "Kisapuiston urheiluhalli", { cls: "span2" })}${field("Kaupunki", "Lahti")}${field("Tatamien määrä", "3")}</div>`)}
+    </div>
+    <aside class="side"><section class="panel"><p class="label-caps">Tila</p><h2 class="pt ok">Julkaistu · käynnissä tänään</h2>
+      <p class="meta">Kilpailu päättyy tänään. Merkitse se päättyneeksi, kun tulokset ovat valmiit.</p>
+      ${btn("Merkitse päättyneeksi", { full: true })}</section></aside></div></div>`;
+  return shell("leena", content, { band: compBand("lahti", "published"), tabs: tabs("Asetukset"), dialog: completeDialog() });
+}
+function cancelBackdrop() {
+  const content = `<div class="page"><div class="cols"><div class="stack-lg">
+      ${sec("perustiedot", "Perustiedot", `<div class="grid two">${field("Nimi", "Rovaniemen Joulujudo 2026", { cls: "span2" })}</div>`)}
+    </div><aside class="side">${statusPanel({ pubAt: "1.10.2026 klo 12.00", reg: "suljettu", count: "58", slug: "rovaniemen-joulujudo-2026", end: "19.12.2026" })}</aside></div></div>`;
+  return shell("leena", content, { band: compBand("rovaniemi", "published"), tabs: tabs("Asetukset"), dialog: cancelDialog(true) });
+}
+
+function staffAddDialog() {
+  return dialog("Lisää henkilö henkilöstöön",
+    `${field("Rooli", "JudoShiai-operaattori", { select: true, hint: "Voit lisätä kilpailuvastaavia, JudoShiai-operaattoreita ja videovastaavia." })}
+     ${field("Hae nimellä tai sähköpostiosoitteella", "Mikko", { search: true, focus: true, hint: "Henkilöllä on oltava Judokisa-tili. Sähköpostilla haku löytää vain täsmälleen saman osoitteen." })}
+     <div class="stack" style="gap:var(--spacing-2)"><p class="meta" role="status">1 tulos</p>
+     <ul class="lb" role="listbox" aria-label="Hakutulokset">
+       <li class="sel" role="option" aria-selected="true"><span class="av" aria-hidden="true">MR</span><span class="pn"><b>Mikko Rantanen</b><span class="meta">Tampereen Judo · s. 1979</span></span><span class="tick">${I("Check")}</span></li>
+     </ul></div>
+     <p class="meta">Henkilö saa ilmoituksen roolista ja oikeudet seuraavalla käynnillään.</p>`,
+    btn("Peruuta", { v: "secondary" }) + btn("Lisää JudoShiai-operaattoriksi"));
+}
+
+/* --- Video settings --- */
+function video(o) {
+  const invalid = o.state === "invalid";
+  const yt = "https://www.youtube.com/live/P2Rsiwl2RYE";
+  const content = `<div class="page"><div class="cols"><div class="stack-lg">
+    ${invalid ? notice("error", "Tarkista 1 kenttä", '<p><a class="link" href="#t2">Tatami 2: osoite ei kelpaa</a></p>', { compact: true }) : ""}
+    <section class="sec" aria-labelledby="vl-h"><div class="sec-head"><h2 class="sh" id="vl-h">Asettelu</h2></div>
+      ${radios("Miten videot näytetään", [
+        { l: "Ruudukko", d: "Kaikki tatamit näkyvät yhtä aikaa.", pic: `<span class="layout-pic grid4" aria-hidden="true"><span></span><span></span><span></span><span></span></span>` },
+        { l: "Yksi kerrallaan", d: "Iso video ja tatamivalitsin. Sopii puhelimelle.", on: true, pic: `<span class="layout-pic single" aria-hidden="true"><span></span><span></span><span></span><span></span></span>` },
+      ], { kind: "tiles" })}
+    </section>
+    <section class="sec" aria-labelledby="vt-h"><div class="sec-head"><h2 class="sh" id="vt-h">Videolinkit</h2></div>
+      <p class="meta">YouTube- tai Vimeo-osoite, yksi tatamia kohden. Kilpailussa on 3 tatamia; tatamien määrää muutetaan Asetuksissa.</p>
+      <div class="tat">
+        ${field("Tatami 1", yt, { okText: "YouTube" })}
+        ${field("Tatami 2", invalid ? "http://example.com/live" : "", { ph: "https://www.youtube.com/…", error: invalid ? "Käytä YouTube- tai Vimeo-osoitetta." : "", cls: "", hint: "" }).replace('class="f', 'id="t2" class="f')}
+        ${field("Tatami 3", "", { ph: "https://vimeo.com/…" })}
+      </div>
+      <p class="meta">Videot latautuvat katsojalle vasta, kun hän käynnistää ne. Linkkejä voi vaihtaa tallenteisiin myös kilpailun jälkeen.</p>
+    </section>
+    <section class="sec" aria-labelledby="vb-h"><div class="sec-head"><h2 class="sh" id="vb-h">Lohkot videoiden vieressä</h2></div>
+      <ul class="blocks">
+        <li><span class="grip">${I("GripVertical")}</span><span class="what"><b>Teksti</b><span class="meta">Tervetuloa seuraamaan Lahden Marraskuun Judoa…</span></span>${ibtn("Muokkaa lohkoa Teksti", "Pencil")}${ibtn("Poista lohko Teksti", "Trash2")}</li>
+        <li><span class="grip">${I("GripVertical")}</span><span class="what"><b>Painike</b><span class="meta">Otteluvuorot → Otteluvuorot-sivu</span></span>${ibtn("Muokkaa lohkoa Painike", "Pencil")}${ibtn("Poista lohko Painike", "Trash2")}</li>
+      </ul>
+      <div>${btn("Lisää lohko", { v: "secondary", icon: "Plus" })}</div>
+      <p class="meta">Lohkot ovat samoja kuin infosivuilla. Ne näkyvät julkisesti; älä kirjoita niihin henkilötietoja.</p>
+    </section>
+    <div class="sec-foot">${btn("Tallenna video")}</div>
+  </div>
+  <aside class="side stack"><h2 class="sh">Esikatselu</h2>
+    <p class="meta">Näin videosivu näkyy puhelimessa.</p>
+    <div class="vp"><span class="tl">Tatami 1</span><span class="play">${I("Play")}</span><span>Video ladataan YouTubesta, kun käynnistät sen.</span></div>
+    <div class="row" style="gap:var(--spacing-2)">${chip("neutral", "Tatami 1")}<span class="meta">Tatami 2 ja 3: ei videota</span></div>
+    <a class="link-standalone">Avaa videosivu ${I("ExternalLink")}</a>
+  </aside></div></div>`;
+  return shell("leena", content, { band: compBand("lahti", "published"), tabs: tabs("Video") });
+}
+
+/* ================= Screen list ================= */
+
+const SCREENS = [
+  ["F8-my-competitions", "My competitions: Leena's draft with its missing-items count, and her past competition", () => myCompetitions()],
+  ["F8-create", "Create competition from scratch (Administrator Kaisa: every level, KV included)", () => create("blank")],
+  ["F8-create-copy", "Create by copying Espoon Kevätjudo 2026: what is copied, dates moved +364 days", () => create("copy")],
+  ["F8-create-commission", "Create as Commission member Antti: KV is the only level he may create", () => create("commission")],
+  ["F8-setup-draft", "Setup page, draft: sections, checklist with links to 3 missing items, Publish disabled", () => setup({ user: "leena", state: "draft" })],
+  ["F8-setup-copied", "Setup page after copying: 'check the dates' notice; invitation not copied", () => setup({ user: "leena", state: "copied" })],
+  ["F8-setup-read-only", "Setup page as Competition Responsible Heidi: settings read-only, logistics and referee need editable", () => setup({ user: "heidi", state: "draft" })],
+  ["F8-setup-conflict", "Logistics save answered 412: someone else saved first; reload", () => setup({ user: "leena", state: "conflict" })],
+  ["F8-setup-published", "Setup page, published: status panel, 'You can complete from 13.3.2027', cancel", () => setup({ user: "leena", state: "published" })],
+  ["F8-publish-dialog", "Publish confirmation over the complete setup page", () => setup({ user: "leena", state: "ready", dialog: publishDialog() })],
+  ["F8-cancel-dialog", "Cancel a published competition: reason fi/en, recipient count, typed name", () => cancelBackdrop()],
+  ["F8-cancel-dialog-draft", "Cancel a draft that was never published: nobody is notified", () => setup({ user: "leena", state: "draft", dialog: cancelDialog(false) })],
+  ["F8-complete-dialog", "Complete on the end date (Lahden Marraskuun Judo 2026 ends today)", () => completeBackdrop()],
+  ["F8-categories", "Category editor: ordered list, reorder buttons and drag handle, P15 just moved", () => categories()],
+  ["F8-category-edit-has-entries", "Editing T15 with entries (Tampereen Talvijudo 2026): delete and used weight classes locked", () => categoryEditHasEntries()],
+  ["F8-extra-fields", "Extra field editor: list and a new select field being added", () => extraFields()],
+  ["F8-staff", "Staff as manager Leena: rows by role, primary contact, add and remove", () => staff({ user: "leena" })],
+  ["F8-staff-add", "Add staff: role and search by name or email; name, club and birth year only", () => staff({ user: "leena", dialog: staffAddDialog() })],
+  ["F8-staff-no-manager", "Staff as Administrator Kaisa after the manager was removed: warning", () => staff({ user: "kaisa", state: "no-manager" })],
+  ["F8-video", "Video settings: layout, one URL per tatami (3 tatami), blocks, preview", () => video({})],
+  ["F8-video-invalid-url", "Video settings with an invalid address on tatami 2", () => video({ state: "invalid" })],
+];
+
+const NEW_COMPONENTS = [
+  ["Dialog (base)", "Modal dialog: React Aria Modal/Dialog. Centred 560 px on the web with a 4 px navy top edge (error red for destructive), bottom sheet on the phone; title, close button, body, footer with actions (primary right on the web, on top on the phone). Focus trapped, Escape closes, focus returns. Listed for slice 2 in design-system.md §5 but not built."],
+  ["RadioGroup (base)", "Three looks: list, pills (level, gender, field type) and cards with an optional picture (start from scratch/copy, video layout). Listed for slice 2, not built."],
+  ["Checkbox (base)", "Required flag of an extra field. Listed for slice 2, not built."],
+  ["TextArea (base)", "Multi-line TextField (payment instructions, cancellation reason). Same box, label, description and error as TextField."],
+  ["TimeField or DateTimeField (base)", "Registration opens/closes and changes-allowed: DateField plus a 'klo hh.mm' time box, Finnish time."],
+  ["TextField additions", "prefix and suffix text inside the box ('judokisa.fi/kilpailut/', 'kilpailijaa', 'min', 'v'); a success adornment ('YouTube', 'Täsmää')."],
+  ["BilingualField (base)", "One ltext value as Finnish and optional English fields side by side (key facts, cancellation reason, category name)."],
+  ["ReadOnlyField + read-only section note (base)", "Value on a surface box with its label, and a lock note 'Vain kilpailunjohtaja voi muuttaa tätä.' Listed for slice 3 in design-system.md §5."],
+  ["Notice: size 'compact'", "Body-size bold title with an icon and a 4 px left edge, for notices inside a form, panel or dialog; the existing card-title size stays for page notices. Optional actions."],
+  ["Button: variant 'danger' and 'danger-outline'", "Cancel competition. error-fg background with white text (4.5:1+), or error-fg outline."],
+  ["Button: disabled with a reason", "A disabled button points to a visible reason with aria-describedby (Publish, Delete category)."],
+  ["Table (base)", "Listed for slice 3. Web table; on the phone the same rows as a list. Categories here; registrations later."],
+  ["ReorderableList (base)", "Drag handle plus 'Siirrä ylös / alas' buttons, and a live-region message after a move (React Aria useDragAndDrop with keyboard)."],
+  ["Avatar (base)", "Initials in a circle, 44 px here. Listed for slice 2, not built."],
+  ["StaffCandidateSearch (domain)", "Search field plus a listbox of accounts: name, club, birth year, no contact details (React Aria ComboBox or SearchField + ListBox)."],
+  ["SetupChecklist (domain)", "Panel listing publish requirements: missing ones first as links to their fields, done ones with a check; the Publish button and its reason."],
+  ["Competition status panel (domain)", "Published/completed state: when published, registration window, public link, completion hint, cancel."],
+  ["WeightClassEditor (domain)", "Weight classes as removable chips with their entry counts; classes with entries are locked; add field; rules hint."],
+  ["SectionNav (base)", "In-page navigation list of the setup sections, with a 'puuttuu' marker; web side column only."],
+  ["FileField (base)", "Invitation PDF: add, show file name and size, replace, remove."],
+  ["CompetitionCard: extra line", "A slot for the staff role and the 'n kohtaa puuttuu julkaisusta' warning on My competitions."],
+  ["TabNav: scroll on the phone", "Five management tabs don't fit at 390 px; the tab row scrolls sideways instead of wrapping."],
+  ["PageShell: 'Omat kilpailut' nav item", "Shown to accounts that manage at least one competition."],
+];
+const NEW_TOKENS = [
+  ["color-overlay", "rgba(14, 45, 85, 0.6)", "Dialog backdrop (navy-800 at 60 %)"],
+  ["container-dialog", "35rem (560 px)", "Dialog width on the web"],
+];
+
+function index() {
+  return `<div class="ix stack">
+    <h1>F8 · Kilpailun valmistelu</h1>
+    <p>Static mockups of the F8 manager screens for issue #164, in Finnish, in the visual language of the prototype (<code>Judokisa F1-F10 standalone.html</code>). States come from <a class="link" href="../features/competitions.md">competitions.md §5</a>. Each link opens one screen; resize the window to see the phone (below 1024 px) and web layouts. Reference PNGs at 390 and 1440 px are in <code>reference/F8-*.png</code>.</p>
+    <p>People and competitions come from <a class="link" href="../sample-data.md">sample-data.md</a>: Leena Virtanen (Competition Manager), Heidi Laine (Competition Responsible), Kaisa Nieminen (Administrator), Antti Salo (Commission), Mikko Rantanen (found by the staff search). "Today" is 22.11.2026.</p>
+    <h2>Screens</h2>
+    <table><thead><tr><th>Screen</th><th>Shows</th></tr></thead><tbody>${SCREENS.map(([id, d]) => `<tr><td><a class="link" href="#${id}">${id}</a></td><td>${d}</td></tr>`).join("")}</tbody></table>
+    <h2>New components and changes (input for S3-U1)</h2>
+    <table><thead><tr><th>Component</th><th>What it needs</th></tr></thead><tbody>${NEW_COMPONENTS.map(([a, b]) => `<tr><td><b>${a}</b></td><td>${b}</td></tr>`).join("")}</tbody></table>
+    <h2>New tokens</h2>
+    <table><thead><tr><th>Token</th><th>Value</th><th>Use</th></tr></thead><tbody>${NEW_TOKENS.map(([a, b, c]) => `<tr><td><code>${a}</code></td><td>${b}</td><td>${c}</td></tr>`).join("")}</tbody></table>
+    <p class="meta">Everything else uses existing tokens: status colours for the checklist and badges, <code>w-side</code> for the side column, the spacing scale, radius-sm/lg and shadow-menu.</p>
+  </div>`;
+}
+
+function render() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const s = SCREENS.find((x) => x[0] === id);
+  document.getElementById("app").innerHTML = s ? s[2]() : index();
+  document.title = s ? `${s[0]} · Judokisa F8 mockup` : "Judokisa F8 competition setup mockup";
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>
