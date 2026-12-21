@@ -425,6 +425,65 @@
         "text": "Muutoksiasi ei tallennettu. Lataa tallennetut tiedot ja tee muutoksesi uudelleen. Kirjoittamasi tekstit pysyvät kentissä, kunnes lataat tiedot.",
         "reload": "Lataa tallennetut tiedot"
       }
+    },
+    "extraFields": {
+      "heading": "Lisäkentät",
+      "count": "{count, plural, one {# kenttä} other {# kenttää}}",
+      "intro": "Lisäkysymykset ilmoittautumislomakkeella, kysytään jokaiselta kilpailijalta.",
+      "empty": "Ei lisäkenttiä.",
+      "listLabel": "Lisäkentät järjestyksessä",
+      "moveUp": "Siirrä {name} ylös",
+      "moveDown": "Siirrä {name} alas",
+      "moved": "{name} siirretty sijalle {position}/{count}",
+      "edit": "Muokkaa",
+      "editNamed": "Muokkaa {name}",
+      "remove": "Poista",
+      "removeNamed": "Poista {name}",
+      "required": "Pakollinen",
+      "optional": "Valinnainen",
+      "add": "Lisää lisäkenttä",
+      "newField": "Uusi lisäkenttä",
+      "editField": "Muokkaa lisäkenttää",
+      "question": "Kysymys",
+      "finnish": "Suomeksi",
+      "english": "Englanniksi",
+      "missingHint": "Näytetään suomeksi, jos englanninkielistä tekstiä ei ole.",
+      "type": "Vastaustyyppi",
+      "types": {
+        "text": "Teksti",
+        "number": "Numero",
+        "select": "Valinta listasta",
+        "checkbox": "Valintaruutu"
+      },
+      "options": "Vaihtoehdot",
+      "optionLabel": "Vaihtoehto {number}",
+      "removeOption": "Poista vaihtoehto",
+      "removeOptionNamed": "Poista vaihtoehto {number}",
+      "addOption": "Lisää vaihtoehto",
+      "done": "Valmis",
+      "cancel": "Peruuta",
+      "finishEditingFirst": "Tallenna tai peruuta muokattava kenttä ensin.",
+      "problemsTitle": "Kenttää ei voi vielä tallentaa",
+      "problems": {
+        "questionRequired": "Kirjoita kysymys suomeksi.",
+        "optionRequired": "Kirjoita vaihtoehdon teksti suomeksi.",
+        "optionsRequired": "Lisää vähintään yksi vaihtoehto.",
+        "optionsDuplicate": "Kaksi vaihtoehtoa on samannimisiä suomeksi."
+      },
+      "save": "Tallenna lisäkentät",
+      "saveHint": "Tallentaa koko listan järjestyksineen.",
+      "saved": "Lisäkentät tallennettu.",
+      "notice": {
+        "title": "Kun ilmoittautumisia on tullut",
+        "text": "Kenttää tai vaihtoehtoa, jolla on jo vastauksia, ei voi poistaa. Uusi pakollinen kenttä näkyy aiemmissa ilmoittautumisissa puuttuvana; ne pysyvät voimassa."
+      },
+      "errors": {
+        "title": "Lisäkenttiä ei tallennettu",
+        "invalid": "Tarkista kentät: jokin arvo ei kelpaa.",
+        "denied": "Sinulla ei ole oikeutta muokata lisäkenttiä.",
+        "hasValues": "Kenttää tai vaihtoehtoa, jolla on jo vastauksia, ei voi poistaa.",
+        "failed": "Tallennus ei onnistunut. Yritä uudelleen."
+      }
     }
   }
 }

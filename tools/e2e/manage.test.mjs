@@ -91,6 +91,54 @@ describe("manager shell", () => {
     });
   });
 
+  // AC-CMP-012 is verified by the API; this is the screen's part: define, reorder and save a field.
+  it("Leena defines an extra field, moves it up and saves the list; the field is then removed again", async () => {
+    await signedIn("Leena Virtanen", {}, async (page) => {
+      await page.goto(
+        origin + "/hallinta/kilpailut/0193a5c0-0000-7000-8000-000000000205/lisakentat",
+        {
+          waitUntil: "networkidle",
+        },
+      );
+      await page.getByRole("heading", { level: 2, name: "Lisäkentät" }).waitFor();
+      const list = page.getByRole("list", { name: "Lisäkentät järjestyksessä" });
+      const names = async () =>
+        (await list.getByRole("listitem").allTextContents()).map((text) => text.trim());
+
+      await page.getByRole("button", { name: "Lisää lisäkenttä" }).click();
+      const editor = page.getByRole("region", { name: "Uusi lisäkenttä" });
+      await editor.getByRole("textbox", { name: "Suomeksi" }).first().fill("Leiri");
+      await editor.getByText("Valintaruutu", { exact: true }).click();
+      await editor.getByRole("button", { name: "Valmis" }).click();
+      await page.getByRole("button", { name: "Tallenna lisäkentät" }).click();
+      await page.getByText("Lisäkentät tallennettu.").waitFor();
+
+      // The new field comes last; Move up puts it one place higher.
+      const before = (await names()).findIndex((name) => name.startsWith("Leiri"));
+      assert.ok(before > 0, "the new field is in the list");
+      await page.getByRole("button", { name: "Siirrä Leiri ylös" }).click();
+      const after = (await names()).findIndex((name) => name.startsWith("Leiri"));
+      assert.equal(after, before - 1);
+
+      await page.getByRole("button", { name: "Tallenna lisäkentät" }).click();
+      await page.getByText("Lisäkentät tallennettu.").waitFor();
+      await page.reload({ waitUntil: "networkidle" });
+      assert.equal(
+        (await names()).findIndex((name) => name.startsWith("Leiri")),
+        after,
+      );
+
+      // Back to the list as it was.
+      await page.getByRole("button", { name: "Poista Leiri" }).click();
+      await page.getByRole("button", { name: "Tallenna lisäkentät" }).click();
+      await page.getByText("Lisäkentät tallennettu.").waitFor();
+      assert.equal(
+        (await names()).some((name) => name.startsWith("Leiri")),
+        false,
+      );
+    });
+  });
+
   for (const { width, text } of [
     { width: 390, text: 100 },
     { width: 320, text: 200 },
