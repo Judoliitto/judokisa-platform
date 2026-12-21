@@ -29,6 +29,15 @@ after(async () => {
   await browser?.close();
 });
 
+/**
+ * The layout problems of a management page. The tabs are one row that scrolls sideways
+ * (design-system.md §5), so a tab scrolled out of view is not one.
+ */
+async function manageProblems(page) {
+  const tab = /^<a> "(Asetukset|Sarjat|Lisäkentät|Henkilöstö|Video)" reaches outside the page$/;
+  return (await layoutProblems(page)).filter((problem) => !tab.test(problem));
+}
+
 /** A page signed in as the persona, in a context closed after `run`. */
 async function signedIn(persona, options, run) {
   const context = await browser.newContext(options.context);
@@ -102,8 +111,9 @@ describe("manager shell", () => {
         await page.getByText(/puuttuu julkaisusta/).waitFor();
         assert.deepEqual(await layoutProblems(page), []);
         await page.locator("article a", { hasText: "Espoon Kevätjudo 2027" }).click();
-        await page.getByRole("heading", { level: 2 }).first().waitFor();
-        assert.deepEqual(await layoutProblems(page), []);
+        await page.getByRole("heading", { level: 1, name: "Espoon Kevätjudo 2027" }).waitFor();
+        await page.getByRole("region", { name: "Video", exact: true }).waitFor();
+        assert.deepEqual(await manageProblems(page), []);
       });
     });
   }
@@ -169,6 +179,92 @@ describe("create competition", () => {
       await page.goto(origin + "/hallinta/kilpailut/uusi", { waitUntil: "networkidle" });
       await page.getByRole("button", { name: "Luo luonnos" }).waitFor();
       assert.deepEqual(await layoutProblems(page), []);
+    });
+  });
+});
+
+describe("competition settings", () => {
+  const espoo = "/hallinta/kilpailut/0193a5c0-0000-7000-8000-000000000205";
+  const section = (page, name) => page.getByRole("region", { name, exact: true });
+  const save = (region) => region.getByRole("button", { name: "Tallenna" }).press("Enter");
+
+  /** A new draft of the Administrator's own, so the seeded ones stay as they are. */
+  async function newDraft(page, name) {
+    await page.goto(origin + "/hallinta/kilpailut/uusi", { waitUntil: "networkidle" });
+    await page.getByLabel("Nimi").fill(name);
+    await page.getByRole("radio", { name: "Muu" }).check({ force: true });
+    await page.getByLabel("Alkaa (p.k.vvvv)").fill("9.10.2027");
+    await page.getByLabel("Päättyy (p.k.vvvv)").fill("9.10.2027");
+    await page.getByRole("button", { name: "Luo luonnos" }).click();
+    await page.getByRole("heading", { level: 1, name }).waitFor();
+    await section(page, "Logistiikka").waitFor();
+  }
+
+  it("AC-CMP-013: saving shows what is wrong, and the checklist follows what is saved", async () => {
+    await signedIn("Kaisa Nieminen", {}, async (page) => {
+      await newDraft(page, "Espoon Lokakuun Judo 2027");
+      const checklist = page.getByRole("region", { name: /kohtaa puuttuu/ });
+      await checklist.getByRole("link", { name: "Katuosoite" }).click();
+      await page.waitForFunction(() => document.activeElement?.id === "logistiikka");
+
+      const dates = section(page, "Päivät ja ilmoittautuminen");
+      const opens = dates.getByRole("group", { name: "Ilmoittautuminen alkaa" });
+      await opens.getByLabel("Päivä (p.k.vvvv)").fill("1.11.2027");
+      await opens.getByLabel("Kellonaika").fill("0.00");
+      await save(dates);
+      await dates.getByText("Päivät ja ajat ovat väärässä järjestyksessä.").first().waitFor();
+
+      const logistics = section(page, "Logistiikka");
+      await logistics.getByLabel("Katuosoite").fill("Esimerkkikatu 1");
+      await logistics.getByLabel("Tatamien määrä").fill("0");
+      await save(logistics);
+      await logistics.getByText("Anna kokonaisluku sallituissa rajoissa.").waitFor();
+      await logistics.getByLabel("Tatamien määrä").fill("2");
+      await save(logistics);
+      await logistics.getByRole("status").getByText("Tallennettu").waitFor();
+      await checklist.getByRole("link", { name: "Katuosoite" }).waitFor({ state: "hidden" });
+    });
+  });
+
+  it("AC-API-002: a save after someone else's is refused and the saved values can be loaded", async () => {
+    await signedIn("Kaisa Nieminen", {}, async (page) => {
+      await newDraft(page, "Espoon Marraskuun Judo 2027");
+      const other = await page.context().newPage();
+      await other.goto(page.url(), { waitUntil: "networkidle" });
+      const theirs = section(other, "Logistiikka");
+      await theirs.getByLabel("Kilpailupaikka").fill("Korson judosali");
+      await save(theirs);
+      await theirs.getByRole("status").getByText("Tallennettu").waitFor();
+
+      const mine = section(page, "Logistiikka");
+      await mine.getByLabel("Kilpailupaikka").fill("Tapiolan judosali");
+      await save(mine);
+      await mine.getByText("Joku muu tallensi ensin").waitFor();
+      assert.equal(await mine.getByLabel("Kilpailupaikka").inputValue(), "Tapiolan judosali");
+      await mine.getByRole("button", { name: "Lataa tallennetut tiedot" }).click();
+      await page.waitForFunction(
+        () => document.querySelector("input[name=venueName]")?.value === "Korson judosali",
+      );
+    });
+  });
+
+  it("AC-CMP-008: the Competition Responsible edits logistics only", async () => {
+    await signedIn("Heidi Laine", {}, async (page) => {
+      await page.goto(origin + espoo, { waitUntil: "networkidle" });
+      const basics = section(page, "Perustiedot");
+      await basics.getByText("Vain kilpailunjohtaja voi muuttaa tätä.").waitFor();
+      assert.equal(await basics.getByRole("button").count(), 0);
+      assert.equal(await basics.getByRole("textbox").count(), 0);
+      await section(page, "Logistiikka").getByRole("button", { name: "Tallenna" }).waitFor();
+    });
+  });
+
+  it("AC-UI-006: the settings fit at 320 px, text at 200 %", async () => {
+    const context = { viewport: { width: 320, height: 844 } };
+    await signedIn("Leena Virtanen", { context, text: 200 }, async (page) => {
+      await page.goto(origin + espoo, { waitUntil: "networkidle" });
+      await section(page, "Video").waitFor();
+      assert.deepEqual(await manageProblems(page), []);
     });
   });
 });

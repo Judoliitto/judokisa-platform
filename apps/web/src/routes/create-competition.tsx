@@ -198,7 +198,7 @@ function CreateForm({ allowed, today }: { allowed: { other: boolean }; today: st
             <p className="text-meta text-muted">{t("kvOnly")}</p>
           </div>
         )}
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {(["startsOn", "endsOn"] as const).map((field) => {
             const error = errors[field];
             return (
