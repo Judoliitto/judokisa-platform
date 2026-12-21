@@ -4,7 +4,6 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { before, describe, it } from "node:test";
-import { authorize } from "@judokisa/authz";
 import {
   createTransactionRunner,
   migrate,
@@ -73,16 +72,20 @@ async function as(accountId: string) {
         method: "POST",
         headers: { authorization },
       }),
-    async editSettings() {
+    async edit(section: "settings" | "video") {
       const read = await api.request(`/api/v1/manage/competitions/${ESPOO}`, {
         headers: { authorization },
       });
       if (read.status !== 200) return read.status;
       const etag = read.headers.get("etag") ?? "";
-      const response = await api.request(`/api/v1/competitions/${ESPOO}/settings`, {
-        method: "PATCH",
+      const response = await api.request(`/api/v1/competitions/${ESPOO}/${section}`, {
+        method: section === "video" ? "PUT" : "PATCH",
         headers: { ...json, "if-match": etag },
-        body: JSON.stringify({ entryFee: { fi: "35 € kilpailijalta", en: null } }),
+        body: JSON.stringify(
+          section === "video"
+            ? { layout: "grid", streams: [] }
+            : { entryFee: { fi: "35 € kilpailijalta", en: null } },
+        ),
       });
       return response.status;
     },
@@ -139,10 +142,8 @@ describe("competition staff", () => {
 
     // At her next request she can edit its settings and its video.
     const leena = await as(LEENA);
-    assert.equal(await leena.editSettings(), 200);
-    assert.ok(
-      authorize(await principalOf(LEENA), "video.manage", { competitionId: ESPOO }).allowed,
-    );
+    assert.equal(await leena.edit("settings"), 200);
+    assert.equal(await leena.edit("video"), 200);
 
     const operator = await created(await leena.add(MIKKO, "judoshiai_operator"));
     assert.ok((await staff()).some((row) => row.id === operator.id));
@@ -160,13 +161,10 @@ describe("competition staff", () => {
       [[leenaVideo.id, "video_operator"]],
     );
     // The removal ends the manager role at her next request; the video role stays.
-    assert.equal(await (await as(LEENA)).editSettings(), 403);
-    const leenaNow = await principalOf(LEENA);
-    assert.ok(authorize(leenaNow, "video.manage", { competitionId: ESPOO }).allowed);
-    assert.equal(
-      authorize(leenaNow, "competition_staff.assign", { competitionId: ESPOO }).allowed,
-      false,
-    );
+    const leenaNow = await as(LEENA);
+    assert.equal(await leenaNow.edit("settings"), 403);
+    assert.equal(await leenaNow.edit("video"), 200);
+    assert.equal((await leenaNow.add(MIKKO, "video_operator")).status, 403);
 
     // A visitor never sees who is on the staff, of a draft or of a published competition.
     await created(await kaisa.add(LEENA, "video_operator", VANTAA));
