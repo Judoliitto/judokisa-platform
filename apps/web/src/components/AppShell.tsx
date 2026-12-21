@@ -1,5 +1,5 @@
-import { SessionContext, type Session } from "../lib/session";
-import { useState, type ReactNode } from "react";
+import { SessionContext, useSession } from "../lib/session";
+import { type ReactNode } from "react";
 import { useHref, useLocation, useNavigate } from "react-router";
 import { Link, PageShell, RouterProvider } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
@@ -10,7 +10,7 @@ import { languageSwitchHref, pathInLocale } from "../i18n/locale";
  * packages/ui navigate on the client through React Router (RouterProvider).
  */
 export function AppShell({ children, local }: { children: ReactNode; local: boolean }) {
-  const [session, signedIn] = useState<Session | null>(null);
+  const account = useSession(local);
   const t = useTranslations();
   const locale = useLocale();
   const navigate = useNavigate();
@@ -60,7 +60,7 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
             </Link>
             {local && (
               <Link variant="header" href={pathInLocale("/kirjaudu", locale)}>
-                {session ? t("signIn.account") : t("signIn.link")}
+                {account.session ? t("signIn.account") : t("signIn.link")}
               </Link>
             )}
           </>
@@ -75,7 +75,7 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
         }
         footerNote={<p>{t("footer.timeNote")}</p>}
       >
-        <SessionContext.Provider value={{ session, signedIn }}>{children}</SessionContext.Provider>
+        <SessionContext.Provider value={account}>{children}</SessionContext.Provider>
       </PageShell>
     </RouterProvider>
   );

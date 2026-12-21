@@ -254,6 +254,9 @@
     "choose": "Choose a test user.",
     "signedIn": "Signed in as {name}",
     "calendar": "Competition calendar",
-    "failed": "Sign-in failed. Try again."
+    "failed": "Sign-in failed. Try again.",
+    "signOut": "Sign out",
+    "everywhere": "Sign out everywhere",
+    "signOutFailed": "Sign-out failed. Try again."
   }
 }

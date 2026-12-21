@@ -28,6 +28,7 @@ export interface RequestContext {
   readonly query: URLSearchParams;
   /** The parsed JSON body; undefined when the request has none. Validate before use. */
   readonly body: unknown;
+  readonly sessionCookie?: string;
   /** Logs IDs and codes only (@judokisa/log). */
   readonly log: Logger;
   readonly services: Services;

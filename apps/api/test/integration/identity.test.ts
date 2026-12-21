@@ -64,6 +64,54 @@ describe("local sign-in", () => {
     assert.equal(authorize(await resolve(request), "person.view", facts).allowed, false);
   });
 
+  it("AC-ID-016: revocation covers existing access tokens and refresh cookies on both devices", async () => {
+    const mikko = "0193a5c0-0000-7000-8000-000000004103";
+    const phone = await identity.signIn(mikko);
+    const laptop = await identity.signIn(mikko);
+    const unrelated = await identity.signIn(sanna);
+    const api = app();
+    const refresh = (token: string) =>
+      api.request("/api/v1/auth/refresh", {
+        method: "POST",
+        headers: { cookie: "__Secure-judokisa=" + token },
+      });
+    assert.equal((await refresh(phone.accessToken)).status, 401);
+    const result = await api.request("/api/v1/me/sign-out-everywhere", {
+      method: "POST",
+      ...bearer(laptop.accessToken),
+    });
+    assert.equal(result.status, 204);
+    for (const device of [phone, laptop]) {
+      assert.equal((await refresh(device.refreshToken)).status, 401);
+      assert.equal((await api.request("/api/v1/me", bearer(device.accessToken))).status, 401);
+    }
+    assert.equal((await refresh(unrelated.refreshToken)).status, 200);
+  });
+
+  it("BR-ID-007: idle expiry, fixed outer limit and access expiry", async () => {
+    const time = testClock(clock.now());
+    const adapter = await localIdentity(time, createTransactionRunner(db.pool()));
+    const day = 86400000;
+    const idle = await adapter.signIn(sanna);
+    const active = await adapter.signIn(sanna);
+    time.advance(3600000);
+    await assert.rejects(adapter.verify(active.accessToken), { status: 401 });
+    await adapter.refresh(active.refreshToken);
+    time.advance(30 * day - 3600000);
+    await assert.rejects(adapter.refresh(idle.refreshToken), { status: 401 });
+    await adapter.refresh(active.refreshToken);
+    for (let i = 0; i < 5; i++) {
+      time.advance(29 * day);
+      await adapter.refresh(active.refreshToken);
+    }
+    time.advance(5 * day - 1000);
+    const last = await adapter.refresh(active.refreshToken);
+    await adapter.verify(last);
+    time.advance(1000);
+    await assert.rejects(adapter.verify(last), { status: 401 });
+    await assert.rejects(adapter.refresh(active.refreshToken), { status: 401 });
+  });
+
   it("AC-ID-015: cookie alone cannot read /me, even if sent as a bearer token", async () => {
     const response = await signIn(sanna);
     assert.equal(response.status, 200);

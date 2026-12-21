@@ -50,6 +50,38 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/auth/refresh": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["refreshSession"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/auth/sign-out": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["signOut"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/clubs": {
     parameters: {
       query?: never;
@@ -185,6 +217,22 @@ export interface paths {
     get: operations["getMyAccount"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/me/sign-out-everywhere": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["signOutEverywhere"];
     delete?: never;
     options?: never;
     head?: never;
@@ -388,9 +436,6 @@ export interface components {
         lastName: string;
       }[];
     };
-    LocalSignIn: {
-      accessToken: string;
-    };
     /**
      * @description Text in both UI languages. `en` may be null; the client then shows Finnish with a notice (§4.12).
      *     Responses always carry both, so one cached copy serves everyone (conventions §3).
@@ -473,6 +518,9 @@ export interface components {
      * @enum {string}
      */
     RegistrationState: "not_open_yet" | "open" | "full" | "closed";
+    SessionAccess: {
+      accessToken: string;
+    };
     /**
      * Format: date-time
      * @description RFC 3339 in UTC. The API never sends local times; clients show Finnish time.
@@ -688,7 +736,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["LocalSignIn"];
+          "application/json": components["schemas"]["SessionAccess"];
         };
       };
       400: components["responses"]["BadRequest"];
@@ -740,6 +788,48 @@ export interface operations {
       400: components["responses"]["BadRequest"];
       401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];
+    };
+  };
+  refreshSession: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Renewed access token */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SessionAccess"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+    };
+  };
+  signOut: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Signed out. Clears the session cookie. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
     };
   };
   listClubs: {
@@ -921,6 +1011,26 @@ export interface operations {
       400: components["responses"]["BadRequest"];
       401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];
+    };
+  };
+  signOutEverywhere: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Signed out. Clears the session cookie. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
     };
   };
 }

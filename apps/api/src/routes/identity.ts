@@ -1,4 +1,5 @@
 import { isUuidV7 } from "@judokisa/db";
+import { sessionSeconds } from "../local-identity.ts";
 import { problem } from "../problem.ts";
 import { defineRoute, type Services } from "../route.ts";
 
@@ -7,7 +8,45 @@ function local(services: Services) {
   return services.identity;
 }
 
+function cookieHeaders(value: string) {
+  return {
+    "set-cookie": `__Secure-judokisa=${value}; HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth; Max-Age=${String(value ? sessionSeconds : 0)}`,
+  };
+}
 export const identityRoutes = [
+  defineRoute({
+    operationId: "refreshSession",
+    method: "post",
+    path: "/auth/refresh",
+    permission: "session.manage",
+    handler: async ({ services, sessionCookie }) => {
+      if (!sessionCookie) throw problem(401, "unauthenticated");
+      return { body: { accessToken: await local(services).refresh(sessionCookie) } };
+    },
+  }),
+  defineRoute({
+    operationId: "signOut",
+    method: "post",
+    path: "/auth/sign-out",
+    permission: "session.manage",
+    handler: async ({ services, sessionCookie }) => {
+      if (sessionCookie) await local(services).signOut(sessionCookie);
+      return { status: 204, headers: cookieHeaders("") };
+    },
+  }),
+  defineRoute({
+    operationId: "signOutEverywhere",
+    method: "post",
+    path: "/me/sign-out-everywhere",
+    permission: "account.manage",
+    scope: ({ principal }) =>
+      Promise.resolve(principal.kind === "account" ? { personIds: [principal.personId] } : null),
+    handler: async ({ services, principal }) => {
+      if (principal.kind !== "account") throw problem(401, "unauthenticated");
+      await local(services).signOutEverywhere(principal.accountId);
+      return { status: 204, headers: cookieHeaders("") };
+    },
+  }),
   defineRoute({
     operationId: "getLocalKeys",
     method: "get",
@@ -49,9 +88,7 @@ export const identityRoutes = [
       const { accessToken, refreshToken } = await identity.signIn(body.accountId);
       return {
         body: { accessToken },
-        headers: {
-          "set-cookie": `__Secure-judokisa=${refreshToken}; HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth; Max-Age=15552000`,
-        },
+        headers: cookieHeaders(refreshToken),
       };
     },
   }),

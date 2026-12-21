@@ -27,6 +27,7 @@ export function credentialResolver({ identity, db, clock }: Services): Principal
     const token = /^Bearer (\S+)$/i.exec(authorization)?.[1];
     if (!token || !identity) throw problem(401, "unauthenticated");
     const { subject, sessionId } = await identity.verify(token);
+    await identity.useSession(subject, sessionId);
     const {
       rows: [account],
     } = await db.query<{ id: string; person_id: string; birth: string | null; referee: boolean }>(
