@@ -18,7 +18,8 @@ export interface FirstTimeProfile {
 
 /**
  * The privacy notice version recorded on the account (privacy-and-data.md §6). The notice
- * itself waits for the federation's DPO (Q11, Q102).
+ * itself waits for the federation's DPO (Q11). `draft` means no finalized notice was
+ * shown; replace this local placeholder before real-user sign-up (Q102, #141).
  */
 export const privacyNoticeVersion = "draft";
 
