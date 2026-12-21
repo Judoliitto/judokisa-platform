@@ -391,7 +391,7 @@ When Leena cancels it
 Then no notification is sent and it never appears in the public lists
 ```
 
-### `AC-CMP-015` — Completing, by hand or by the job
+### `AC-CMP-015` — Completing by hand
 
 Verifies: `BR-CMP-022`
 
@@ -402,9 +402,6 @@ Then it is completed and its registration is closed
 Given Tampereen Talvijudo 2026 ends on 12.12.2026
 When its manager tries to complete it on 11.12.2026
 Then the request is denied with 409 "competition_not_ended"
-When nobody completes it and the daily job runs on 19.12.2026
-Then it is completed with no completing account
-And its managers receive NTF-CMP-004
 ```
 
 ### `AC-CMP-016` — Corrections after completion
@@ -498,6 +495,19 @@ Then the next upload with that credential is denied with 401
 Given Tampereen Talvijudo 2026 has a JudoShiai credential
 When its manager cancels it
 Then the next upload with that credential is denied with 401
+```
+
+### `AC-CMP-022` — Completed by the job
+
+Verifies: `BR-CMP-022`
+
+Split from `AC-CMP-015` (Markus, 21.12.2026): the scheduled job is parked until the infrastructure architecture is planned, with the email outbox (#212, #214).
+
+```gherkin
+Given Tampereen Talvijudo 2026 ends on 12.12.2026 and nobody completes it
+When the daily job runs on 19.12.2026
+Then it is completed with no completing account
+And its managers receive NTF-CMP-004
 ```
 
 ## 8. Notifications
