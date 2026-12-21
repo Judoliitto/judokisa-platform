@@ -1,0 +1,110 @@
+// The management pages in a real browser, against the running local stack started with the
+// sample data's "today" (README.md): signed in as a persona, so they are not in routes.mjs.
+/* global fetch, AbortSignal -- Node.js 24 globals */
+import assert from "node:assert/strict";
+import { after, before, describe, it } from "node:test";
+import { setTimeout as sleep } from "node:timers/promises";
+import { chromium } from "playwright";
+import { localEnv, port } from "../dev/lib.mjs";
+import { layoutProblems, setTextSize } from "./checks.mjs";
+
+const origin = `http://localhost:${String(port(localEnv(), "JUDOKISA_WEB_PORT"))}`;
+let browser;
+
+before(async () => {
+  const deadline = Date.now() + 180_000;
+  for (;;) {
+    const status = await fetch(origin, { signal: AbortSignal.timeout(30_000) }).then(
+      (response) => response.status,
+      () => 0,
+    );
+    if (status === 200) break;
+    if (Date.now() > deadline) assert.fail(`${origin} does not answer. Start "pnpm dev".`);
+    await sleep(1000);
+  }
+  browser = await chromium.launch();
+});
+
+after(async () => {
+  await browser?.close();
+});
+
+/** A page signed in as the persona, in a context closed after `run`. */
+async function signedIn(persona, options, run) {
+  const context = await browser.newContext(options.context);
+  context.setDefaultTimeout(30_000);
+  try {
+    const page = await context.newPage();
+    if (options.text) await setTextSize(page, options.text);
+    await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: persona }).click();
+    await page.getByText("Kirjautuneena " + persona).waitFor();
+    await run(page);
+  } finally {
+    await context.close();
+  }
+}
+
+describe("manager shell", () => {
+  it("Leena opens her draft from My competitions and moves between the tabs", async () => {
+    await signedIn("Leena Virtanen", {}, async (page) => {
+      await page.getByRole("link", { name: "Omat kilpailut" }).first().click();
+      await page.getByRole("heading", { level: 1, name: "Omat kilpailut" }).waitFor();
+      const draft = page.locator("article", { hasText: "Espoon Kevätjudo 2027" });
+      await draft.getByText("Luonnos").waitFor();
+      await draft.getByText("Kilpailunjohtaja").waitFor();
+      await draft.getByText(/puuttuu julkaisusta/).waitFor();
+
+      // The keyboard opens the card and the tabs.
+      await draft.getByRole("link").focus();
+      await page.keyboard.press("Enter");
+      await page.getByRole("heading", { level: 1, name: "Espoon Kevätjudo 2027" }).waitFor();
+      const tabs = page.getByRole("navigation", { name: "Kilpailun hallinta" });
+      assert.deepEqual(await tabs.getByRole("link").allTextContents(), [
+        "Asetukset",
+        "Sarjat",
+        "Lisäkentät",
+        "Henkilöstö",
+        "Video",
+      ]);
+      await tabs.getByRole("link", { name: "Henkilöstö" }).focus();
+      await page.keyboard.press("Enter");
+      await page.getByRole("heading", { level: 2, name: "Henkilöstö" }).waitFor();
+      assert.equal(await tabs.locator("[aria-current=page]").textContent(), "Henkilöstö");
+    });
+  });
+
+  it("someone who manages nothing has no link and sees an empty page", async () => {
+    await signedIn("Sanna Lehtinen", {}, async (page) => {
+      await page.goto(origin + "/hallinta/kilpailut", { waitUntil: "networkidle" });
+      await page.getByText("Sinulla ei ole hallittavia kilpailuja.").waitFor();
+      assert.equal(await page.getByRole("link", { name: "Omat kilpailut" }).count(), 0);
+    });
+  });
+
+  it("another competition is refused in words", async () => {
+    await signedIn("Sanna Lehtinen", {}, async (page) => {
+      await page.goto(origin + "/hallinta/kilpailut/0193a5c0-0000-7000-8000-000000000207", {
+        waitUntil: "networkidle",
+      });
+      await page.getByRole("heading", { name: "Et hallinnoi tätä kilpailua." }).waitFor();
+    });
+  });
+
+  for (const { width, text } of [
+    { width: 390, text: 100 },
+    { width: 320, text: 200 },
+  ]) {
+    it(`AC-UI-006: the management pages fit at ${String(width)} px, text at ${String(text)} %`, async () => {
+      const context = { viewport: { width, height: 844 } };
+      await signedIn("Leena Virtanen", { context, text }, async (page) => {
+        await page.goto(origin + "/hallinta/kilpailut", { waitUntil: "networkidle" });
+        await page.getByText(/puuttuu julkaisusta/).waitFor();
+        assert.deepEqual(await layoutProblems(page), []);
+        await page.locator("article a", { hasText: "Espoon Kevätjudo 2027" }).click();
+        await page.getByRole("heading", { level: 2 }).first().waitFor();
+        assert.deepEqual(await layoutProblems(page), []);
+      });
+    });
+  }
+});
