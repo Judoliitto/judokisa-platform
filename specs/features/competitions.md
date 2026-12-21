@@ -118,11 +118,9 @@ These operations go into `api/openapi.yaml` when this spec is approved. Public r
 | Publish | Confirm | "Publish Espoon Kevätjudo 2027? It becomes public at once." | F8 |
 | Cancel | Confirm | Reason in Finnish (and English), "58 registered competitors and 9 referees will be notified." Typed confirmation of the competition name | F8 |
 | Complete | Before the end date | Not offered. "You can complete the competition from 13.3.2027." | F8 |
-| Staff | Normal | Rows by role: name, role, primary contact star. "Add", "Remove" for those who may assign | F8 |
-| Staff | No manager | Warning: "This competition has no competition manager." | F8 |
-| Video settings | Normal | Layout choice, one URL field per tatami (up to 4), block editor, preview | F8 |
-| Video settings | Invalid URL | "Use a YouTube or Vimeo address." | F8 |
 | Any manage screen | Permission denied / loading / error | "You don't manage this competition." / skeleton / "Couldn't load the competition. Try again." | — |
+
+Staff and video screens are in [competition-staff-video.md](competition-staff-video.md).
 
 ## 6. Business rules
 
@@ -170,19 +168,7 @@ These operations go into `api/openapi.yaml` when this spec is approved. Public r
 | `BR-CMP-022` | A published competition can be completed on or after `ends_on` (Finnish time) by its Competition Manager or an Administrator. If nobody has completed it 7 days after `ends_on`, the daily job completes it (`completed_by_account_id` null) and sends NTF-CMP-004. Completing ends the competition's JudoShiai credentials and closes registration. Completing is final | §4.1, §4.7, BR-AUTH-017, Q81 |
 | `BR-CMP-023` | After a competition is completed or cancelled, Administrators and its staff keep their edit rights (BR-CMP-014), for corrections; every change is audit-logged. Video links stay editable, so recordings can replace live streams. Status never changes back | Q81 |
 
-### Staff
-
-| ID | Rule | Source |
-|---|---|---|
-| `BR-CMP-024` | Competition roles are given to accounts by holders of `competition_staff.assign` (Administrators and Commission, any role; Coordinators Q7). A Competition Manager assigns and removes the Competition Responsible, JudoShiai Operator and Video Operator roles of their own competition, but not Competition Manager roles or the primary contact. One account may hold several roles in the same competition, each role once. A role takes effect, and a removal ends it, at the account's next request. At most one Competition Manager is the primary contact; removing that manager clears it | §2.3, Q7 (working assumption), Q82 |
-| `BR-CMP-025` | The staff list (names and roles) is shown to holders of `competition.view_manage` for the competition. It is not public, and no staff contact details are shown. The primary contact's notification email is the Reply-To of the competition's emails; public contact information belongs on the Contacts info page | §2.3, Q83 |
-
-### Video
-
-| ID | Rule | Source |
-|---|---|---|
-| `BR-CMP-026` | A competition has at most one stream per tatami, for tatami 1 to 4 and not above `tatami_count`. A stream URL must be `https` on YouTube (`youtube.com`, `www.youtube.com`, `youtu.be`) or Vimeo (`vimeo.com`, `player.vimeo.com`); any address form on these hosts that names one video is accepted, including YouTube `/watch?v=…` and `/live/…`. Judokisa stores it and derives the embed address. Lowering `tatami_count` below a tatami with a stream is refused (409 `tatami_has_stream`) | §4.7, §6 Video Platforms |
-| `BR-CMP-027` | The video page uses the layout `grid` or `single_with_selector`. Blocks next to the streams use the info page block types (features/info-pages.md); no custom HTML | §4.7 |
+Staff (`BR-CMP-024`, `BR-CMP-025`) and video (`BR-CMP-026`, `BR-CMP-027`) rules, and their criteria `AC-CMP-017` and `AC-CMP-018`, are in [competition-staff-video.md](competition-staff-video.md).
 
 ## 7. Acceptance criteria
 
@@ -419,42 +405,6 @@ When its Competition Manager corrects a category name
 Then the change is saved
 When its Video Operator replaces the tatami 1 stream with a recording
 Then the change is saved
-```
-
-### `AC-CMP-017` — Staff assignment
-
-Verifies: `BR-CMP-024`, `BR-CMP-025`
-
-```gherkin
-Given an Administrator adds Leena Virtanen as Competition Manager and Video Operator of Espoon Kevätjudo 2027
-And marks her as primary contact
-Then she can edit its settings and its video at her next request
-When Leena adds a JudoShiai Operator
-Then the role is saved
-When Leena tries to add another Competition Manager
-Then the request is denied with 403
-When the Administrator removes Leena's manager role
-Then the competition has no primary contact
-And she keeps the Video Operator role
-When a visitor reads the competition
-Then no staff member is named
-```
-
-### `AC-CMP-018` — Stream addresses
-
-Verifies: `BR-CMP-026`, `BR-CMP-027`
-
-```gherkin
-Given Lahden Marraskuun Judo 2026 has 3 tatami
-When its Video Operator sets a YouTube URL for tatami 1 and layout single_with_selector
-Then the video page shows one large stream with a tatami selector
-When they set a stream for tatami 4
-Then the request is denied with 422
-When they set "http://example.com/live" for tatami 2
-Then the request is denied with 422
-When they set a Vimeo URL for tatami 3
-And its manager lowers the tatami count to 2
-Then the request is denied with 409 "tatami_has_stream"
 ```
 
 ### `AC-CMP-019` — Link previews
