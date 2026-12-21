@@ -5,7 +5,12 @@ import { decodeJwt, exportJWK, generateKeyPair, SignJWT } from "jose";
 import { createTransactionRunner, migrate, readSeedSources, seed, testClock } from "@judokisa/db";
 import { throwAwayDatabase } from "@judokisa/db/testing";
 import { createApp } from "../../src/app.ts";
-import { localIdentity, accessVerifier, type LocalIdentity } from "../../src/local-identity.ts";
+import {
+  localIdentity,
+  accessVerifier,
+  sessionSeconds,
+  type LocalIdentity,
+} from "../../src/local-identity.ts";
 import { credentialResolver } from "../../src/principal.ts";
 import { authorize } from "@judokisa/authz";
 import { routes } from "../../src/routes/index.ts";
@@ -97,6 +102,28 @@ describe("local sign-in", () => {
       assert.equal(result.status, 204);
       assert.match(result.headers.get("set-cookie") ?? "", /__Secure-judokisa=;.*Max-Age=0/);
     }
+  });
+
+  it("BR-ID-008: sign-out with an expired refresh token still clears the cookie", async () => {
+    const time = testClock(clock.now());
+    const adapter = await localIdentity(time, createTransactionRunner(db.pool()));
+    const { refreshToken } = await adapter.signIn(sanna);
+    time.advance(sessionSeconds * 1000 + 1000);
+    await assert.rejects(adapter.refresh(refreshToken), { status: 401 });
+    const result = await app(adapter).request("/api/v1/auth/sign-out", {
+      method: "POST",
+      headers: { cookie: "__Secure-judokisa=" + refreshToken },
+    });
+    assert.equal(result.status, 204);
+    assert.match(result.headers.get("set-cookie") ?? "", /__Secure-judokisa=;.*Max-Age=0/);
+  });
+
+  it("sign-out refuses invalid bearer credentials", async () => {
+    const result = await app().request("/api/v1/auth/sign-out", {
+      method: "POST",
+      ...bearer("not-a-token"),
+    });
+    assert.equal(result.status, 401);
   });
 
   it("BR-ID-007: idle expiry, fixed outer limit and access expiry", async () => {
