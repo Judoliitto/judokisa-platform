@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { LabelText, type FieldLabelProps } from "./field-parts.tsx";
 import { cx } from "./classes.ts";
 import { TextArea } from "./TextArea.tsx";
@@ -50,6 +51,8 @@ export function BilingualField({
   description,
 }: BilingualFieldProps) {
   const Field = multiline ? TextArea : TextField;
+  const descriptionId = useId();
+  const described = description ? { "aria-describedby": descriptionId } : {};
   const field = ({ value, defaultValue, onChange, errorMessage, ...rest }: BilingualValue) => ({
     ...rest,
     labelTone: "navy" as const,
@@ -65,10 +68,26 @@ export function BilingualField({
         <LabelText label={label} note={note} flag={flag} />
       </legend>
       <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2">
-        <Field {...field(finnish)} lang="fi" isRequired={isRequired} validationBehavior="aria" />
-        <Field {...field(english)} lang="en" note={optionalText} placeholder={missingHint} />
+        <Field
+          {...field(finnish)}
+          {...described}
+          lang="fi"
+          isRequired={isRequired}
+          validationBehavior="aria"
+        />
+        <Field
+          {...field(english)}
+          {...described}
+          lang="en"
+          note={optionalText}
+          placeholder={missingHint}
+        />
       </div>
-      {description && <p className="text-meta text-muted">{description}</p>}
+      {description && (
+        <p id={descriptionId} className="text-meta text-muted">
+          {description}
+        </p>
+      )}
     </fieldset>
   );
 }
