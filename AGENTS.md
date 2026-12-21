@@ -12,8 +12,9 @@ Read only the relevant sections of the sources listed for tasks that apply. Runn
 |---|---|
 | API changes, end-to-end feature development or E2E test development | [Backend conventions](specs/backend-conventions.md) |
 | API and authorization | [Permissions](specs/permissions.yaml), [authorization](specs/authorization.md), [API conventions](specs/api/conventions.md) and affected [operations](specs/api/openapi.yaml) |
-| Database | [Domain model](specs/domain-model.md) and [ADR-0003](specs/adr/0003-database.md) |
-| Identity | [ADR-0004](specs/adr/0004-identity-service.md) and [account rules](specs/features/identity-accounts.md) |
+| Database | [Domain model](specs/domain-model.md), [ADR-0003](specs/adr/0003-database.md) and [SQL and write conventions](specs/backend-conventions.md#5-sql) |
+| Identity | [ADR-0004](specs/adr/0004-identity-service.md), [account rules](specs/features/identity-accounts.md) and [identity conventions](specs/backend-conventions.md#identity) |
+| Infrastructure and AWS services | [Architecture §4](specs/architecture.md#4-service-mapping) |
 | Test and seed data | [Sample data](specs/sample-data.md) |
 | Documentation | Source requirements and affected specs |
 | Review | [Review instructions](REVIEW.md) and the sources they require |
@@ -88,12 +89,6 @@ These are never traded off for speed. A change that breaks one is not done.
 3. **Test data only from `sample-data.md`.** Real clubs, made-up people. Never use or copy real people's data into code, tests, fixtures, seeds, screenshots or issues.
 4. **Age and guardian rules can't be bypassed.** Under 13 the guardian acts; 13–17 the guardian stays involved; at 18 guardian rights end automatically. Thresholds use the exact date of birth (category eligibility uses birth year). Pending or rejected delegations give no access. No flag, role or shortcut skips these checks.
 5. **No secrets in code.** Not in source, config, tests, Docker layers, CI files or logs. Use the secret store; mask secrets in CI output.
-
-## Technical conventions
-
-- AWS eu-north-1. Justify new services in [architecture §4](specs/architecture.md). No Lambda VPC.
-- ADR-0003 requires shared Aurora DSQL/PostgreSQL SQL. No triggers, extensions, stored procedures or sequences. Use time-ordered UUIDs, idempotent retry-wrapped writes, fewer than 10,000 changed rows per transaction and one DDL statement per migration step.
-- ADR-0004: Cognito authenticates, Judokisa authorizes. Use Judokisa account IDs, never Cognito user IDs or emails. Link methods only by verified email.
 
 ## Compatibility
 

@@ -114,13 +114,13 @@ flowchart TB
 
 ## 4. Service mapping
 
-> Cloud: **AWS, region eu-north-1 (Stockholm)**, backups copied to a second EU region (ADR-0002, accepted). Rows marked with an ADR stay open until that ADR is decided. Adding an AWS service not listed here needs a reason in this table (keeps maintenance easy).
+Use **AWS eu-north-1 (Stockholm)** and copy backups to a second EU region ([ADR-0002](adr/0002-cloud-provider.md)). Keep all Lambda functions outside a VPC to avoid NAT Gateway costs. When adding an AWS service, explain why it is needed in the table below. Rows marked with an ADR stay open until that ADR is decided.
 
 | Building block | AWS service | Notes |
 |---|---|---|
 | CDN + WAF | CloudFront, AWS WAF | WAF has a fixed base cost — keep the rule set small |
 | Web frontend | Static assets on S3 via CloudFront; public pages server-rendered in Lambda (Lambda Web Adapter) and cached by CloudFront; signed-in screens rendered in the browser | ADR-0007 (React Router v8) |
-| API, authorization, domain modules | API Gateway HTTP API + Lambda | One backend codebase; **no VPC** (avoids NAT Gateway cost) |
+| API, authorization, domain modules | API Gateway HTTP API + Lambda | One backend codebase |
 | Identity service | Cognito Essentials, behind our own sign-in screens; email one-time code, passkeys, Google, Apple, Microsoft (OpenID Connect federation) | ADR-0004 |
 | Results ingest | Same API (separate route group and credentials); raw uploads to S3 with versioning | ADR-0006 |
 | Live updates | Polling CloudFront-cached JSON; API Gateway WebSocket or AppSync Events only if needed | ADR-0006 |

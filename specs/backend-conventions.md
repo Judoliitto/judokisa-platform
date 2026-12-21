@@ -26,6 +26,10 @@ A simple authorized GET can call a query function directly. Add a service when i
 
 Wire real dependencies in [main.ts](../apps/api/src/main.ts). Pass each use case only the functions, clock and transaction runner it uses. Keep environment reads, connection pools and provider setup at startup. Plain functions and TypeScript types suffice.
 
+### Identity
+
+[ADR-0004](adr/0004-identity-service.md) assigns authentication to Cognito and authorization to Judokisa. Use Judokisa account IDs throughout the application. Never use a Cognito user ID or email address as an account ID. Link sign-in methods only when their verified email addresses match.
+
 Keep token verification behind a provider interface. Share session expiry and revocation logic across providers. Load account and relationship facts separately from the authorization decision.
 
 ## 3. HTTP and authorization
@@ -42,7 +46,15 @@ Pass facts and the relevant instant explicitly. Read time from the injected cloc
 
 Use named functions for meaningful queries. Bind values as parameters and select dynamic column names or sort directions from fixed choices. Select explicit columns. Let SQL filter, join, aggregate and paginate. Avoid a query per item.
 
-Follow [ADR-0003](adr/0003-database.md) for queries and migrations. Use the shared PostgreSQL and Aurora DSQL subset. No stored procedures, triggers, extensions or sequences. Migration lint covers migration files only. Exercise runtime SQL against PostgreSQL and include representative queries in the DSQL spike.
+Apply [ADR-0003](adr/0003-database.md) to queries, writes and migrations.
+
+- Use the shared PostgreSQL and Aurora DSQL subset. No stored procedures, triggers, extensions or sequences.
+- Use time-ordered UUIDs for record IDs.
+- Make writes idempotent and run them through the [transaction retry wrapper](#6-transactions-and-idempotency).
+- Keep each transaction below 10,000 changed rows, including index entries. Batch larger jobs.
+- Use one DDL statement per migration step, separate from data changes.
+
+Migration lint covers migration files only. Exercise runtime SQL against PostgreSQL and include representative queries in the DSQL spike.
 
 ## 6. Transactions and idempotency
 
