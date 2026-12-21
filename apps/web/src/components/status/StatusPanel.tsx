@@ -26,6 +26,12 @@ export function StatusPanel({ competition, today, mayChange }: StatusPanelProps)
   const can = statusActions(competition, today);
   const missing = competition.setupChecklist.length;
 
+  // The competition was read again and no longer allows what the open question asks
+  // (someone else published or cancelled it): the question goes, the panel shows the truth.
+  useEffect(() => {
+    if (action && !can[action]) setAction(null);
+  }, [action, can]);
+
   // After a change the button that opened the dialog is gone: the focus goes to the panel.
   useEffect(() => {
     if (!done) return;

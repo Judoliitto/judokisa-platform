@@ -7,7 +7,7 @@ import { pathInLocale } from "../../i18n/locale";
 import { browserApi } from "../../lib/api";
 import { formatDateRange, formatFinnishDay, formatFinnishTime } from "../../lib/dates";
 import { dayText, statusActions, type ManagedCompetition } from "../../lib/manage";
-import { useVersionedSave } from "../../lib/managed-competition";
+import { useManagedCompetition, useVersionedSave } from "../../lib/managed-competition";
 import { ConflictNotice } from "../ConflictNotice";
 
 export type StatusAction = "publish" | "cancel" | "complete";
@@ -25,6 +25,7 @@ interface Props {
 export function StatusDialogs({ competition, today, action, onClose, onDone }: Props) {
   const t = useTranslations("manage.status");
   const locale = useLocale();
+  const { reload } = useManagedCompetition();
   const { save, pending, conflict, reloadAfterConflict } = useVersionedSave();
   const [failure, setFailure] = useState<Failure | null>(null);
   const [reason, setReason] = useState({ fi: "", en: "" });
@@ -50,8 +51,12 @@ export function StatusDialogs({ competition, today, action, onClose, onDone }: P
     if (result.outcome === "saved") onDone(which);
     else if (result.outcome === "conflict") return;
     else if (result.outcome === "denied") setFailure("denied");
-    else if (result.outcome === "invalid") setFailure("incomplete");
-    else {
+    else if (result.outcome === "invalid") {
+      // The notice says the details were refreshed: read them again.
+      setFailure("incomplete");
+      await reload();
+    } else {
+      if (result.code === "invalid_status_change") await reload();
       setFailure(
         result.code === "competition_not_ended"
           ? "notEnded"
