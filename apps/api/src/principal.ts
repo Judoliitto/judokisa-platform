@@ -6,6 +6,10 @@ import { isNewIdentity } from "./local-identity.ts";
 export type PrincipalResolver = (request: Request) => Promise<Principal>;
 
 const finnishDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Helsinki" });
+/** Today's calendar date in Finland, as an ISO date. */
+export function finnishToday(now: Date): string {
+  return finnishDate.format(now);
+}
 /** ISO calendar dates in Finland. Q42 moves a leap birthday to the last day of February. */
 export function ageOn(birth: string | null, today: string) {
   if (!birth) return null;
@@ -42,7 +46,7 @@ export function credentialResolver({ identity, db, clock }: Services): Principal
       [subject, sessionId],
     );
     if (!account) throw problem(401, "unauthenticated");
-    const today = finnishDate.format(clock.now());
+    const today = finnishToday(clock.now());
     const [roles, staff, clubs, children] = await Promise.all([
       db.query<{ role: FederationRoleId }>(
         "SELECT role FROM federation_roles WHERE account_id=$1",
