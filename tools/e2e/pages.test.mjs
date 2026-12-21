@@ -212,3 +212,35 @@ it("AC-ID-016: Mikko signs out on one device, then everywhere", async () => {
     });
   });
 });
+
+it("AC-DEV-002: switching persona from Jari to Sanna signs out and opens Iida's entry", async () => {
+  const iidaEntry = "0193a5c0-0000-7000-8000-000000004700";
+  await withContext({}, async (context) => {
+    const page = await context.newPage();
+    // The access token the page holds, read from its next /me call.
+    async function signedInAs(name, step) {
+      const me = page.waitForRequest((request) => request.url().endsWith("/api/v1/me"));
+      await step();
+      const token = (await me).headers()["authorization"];
+      await page.getByText("Kirjautuneena " + name).waitFor();
+      return token;
+    }
+    await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
+    const jari = await signedInAs("Jari Mäkelä", () =>
+      page.getByRole("button", { name: "Jari Mäkelä" }).click(),
+    );
+    const entry = (token) =>
+      context.request.get(`${origin}/api/v1/entries/${iidaEntry}`, {
+        headers: { authorization: token },
+      });
+    assert.equal((await entry(jari)).status(), 404);
+
+    await page.getByRole("heading", { name: "Vaihda testikäyttäjää" }).waitFor();
+    const sanna = await signedInAs("Sanna Lehtinen", () =>
+      page.getByRole("button", { name: "Sanna Lehtinen" }).click(),
+    );
+    assert.equal((await entry(sanna)).status(), 200);
+    // Jari's session ended with the switch.
+    assert.equal((await entry(jari)).status(), 401);
+  });
+});

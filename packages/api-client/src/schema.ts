@@ -207,6 +207,31 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/entries/{entryId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * One entry (registration)
+     * @description An entry the caller covers for `registration.view`: through a participant (themselves or a
+     *     person they act for, or a confirmed member of their club), through the entry's competition
+     *     (staff), or as an Administrator (authorization.md §5.1). Every other caller, and an ID that
+     *     does not exist or is not a UUID, gets the same 404 (BR-AUTH-015). Fields follow
+     *     authorization.md §8: this version returns public fields only, without the entry's contact
+     *     details.
+     */
+    get: operations["getEntry"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/manage/competitions": {
     parameters: {
       query?: never;
@@ -429,6 +454,29 @@ export interface components {
      * @example 2026-12-12
      */
     Date: string;
+    /** @description An entry (domain-model.md §5), public fields only (authorization.md §8). */
+    Entry: {
+      categoryId: components["schemas"]["Uuid"];
+      /** Format: uuid */
+      clubId: string | null;
+      competitionId: components["schemas"]["Uuid"];
+      id: components["schemas"]["Uuid"];
+      participants: {
+        /**
+         * Format: uuid
+         * @description The club at registration
+         */
+        clubId: string | null;
+        firstName: string;
+        lastName: string;
+        personId: components["schemas"]["Uuid"];
+        position: number;
+      }[];
+      /** @enum {string} */
+      status: "pending_confirmation" | "registered" | "waitlisted" | "withdrawn" | "removed";
+      /** @example -44 */
+      weightClass: string | null;
+    };
     FieldIssue: {
       code: string;
       params?: components["schemas"]["MessageParams"];
@@ -1042,6 +1090,33 @@ export interface operations {
         };
       };
       400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  getEntry: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        entryId: components["schemas"]["Uuid"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The entry. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Entry"];
+        };
+      };
       401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];

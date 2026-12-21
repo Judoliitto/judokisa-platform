@@ -1,4 +1,5 @@
 import { isUuidV7 } from "@judokisa/db";
+import { logId } from "@judokisa/log";
 import { sessionSeconds } from "../local-identity.ts";
 import { problem } from "../problem.ts";
 import { defineRoute, type Services } from "../route.ts";
@@ -74,7 +75,7 @@ export const identityRoutes = [
     method: "post",
     path: "/auth/local",
     permission: "session.manage",
-    handler: async ({ body, services }) => {
+    handler: async ({ body, log, services }) => {
       const identity = local(services);
       if (
         !body ||
@@ -86,6 +87,7 @@ export const identityRoutes = [
       )
         throw problem(400, "malformed_request");
       const { accessToken, refreshToken } = await identity.signIn(body.accountId);
+      log.info("session.created", { accountId: logId(body.accountId) });
       return {
         body: { accessToken },
         headers: cookieHeaders(refreshToken),
