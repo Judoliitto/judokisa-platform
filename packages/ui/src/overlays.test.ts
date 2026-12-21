@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { renderToString } from "react-dom/server";
 import {
   assertAccessible,
   description,
@@ -113,11 +114,24 @@ describe("Notice", () => {
   for (const tone of ["info", "warning", "error"] as const) {
     it(`compact ${tone} is announced when live`, async () => {
       render(h(ui.Notice, { tone, size: "compact", isLive: true, title: "Otsikko" }));
-      const notice = screen.getByRole(tone === "error" ? "alert" : "status");
-      assert.equal(notice.textContent, "Otsikko");
+      const region = screen.getByRole(tone === "error" ? "alert" : "status");
+      // The region is in the page before its text, so that the text is announced.
+      assert.equal(region.textContent, "");
+      await waitFor(() => {
+        assert.equal(region.textContent, "Otsikko");
+      });
       await assertAccessible();
     });
   }
+});
+
+describe("Notice in a server-rendered page", () => {
+  it("has its text from the start", () => {
+    const html = renderToString(
+      h(ui.Notice, { tone: "error", isLive: true, title: "Tallennus ei onnistunut" }),
+    );
+    assert.match(html, /role="alert".*Tallennus ei onnistunut/);
+  });
 });
 
 describe("Table", () => {
