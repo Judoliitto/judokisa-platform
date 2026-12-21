@@ -1911,7 +1911,10 @@ components:
       required: [name, startsOn, endsOn]
       additionalProperties: false
       properties:
-        name: { type: string, minLength: 1, maxLength: 200 }
+        name:
+          type: string
+          minLength: 1
+          description: The name must contain 1 to 200 Unicode code points after trimming surrounding whitespace.
         level:
           $ref: '#/components/schemas/CompetitionLevel'
           description: Required for createCompetition; KV or left out for createKvCompetition.

@@ -125,6 +125,18 @@ describe("competition creation", () => {
     assert.deepEqual(await counts(), initial);
   });
 
+  it("AC-CMP-005: applies the name length limit after trimming", async () => {
+    const { post } = await client(admin);
+    const key = randomUUID();
+    const name = draft.name.padEnd(200, "a");
+    const competition = await created(await post({ ...draft, name: " " + name + " " }, key));
+    assert.equal(competition.name, name);
+
+    const trimmed = await post({ ...draft, name }, key);
+    assert.equal(trimmed.status, 409);
+    assert.equal(((await trimmed.json()) as { code: string }).code, "idempotency_key_reused");
+  });
+
   it("AC-CMP-005: Administrator creates the draft, with its management URL and one audit event", async () => {
     const { post, get } = await client(admin);
     const competition = await created(await post(draft));

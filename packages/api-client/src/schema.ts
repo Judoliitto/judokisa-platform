@@ -1195,6 +1195,7 @@ export interface components {
       endsOn: components["schemas"]["Date"];
       /** @description Required for createCompetition; KV or left out for createKvCompetition. */
       level?: components["schemas"]["CompetitionLevel"];
+      /** @description The name must contain 1 to 200 Unicode code points after trimming surrounding whitespace. */
       name: string;
       startsOn: components["schemas"]["Date"];
     };

@@ -63,6 +63,7 @@ async function manager(accountId: string, runner = transactions) {
         ifMatch: requireIfMatch(ifMatch),
         actor: principal,
         action,
+        auditAction: "competition_logistics_changed",
         change: (tx) => changeVenue(tx, competitionId, (body as { venueName: string }).venueName),
       });
       return managedResponse(result);
@@ -180,7 +181,7 @@ describe("versioned and audited competition edits", () => {
     assert.deepEqual(entries[0], {
       id: entries[0]?.id,
       actor_account_id: HEIDI,
-      action,
+      action: "competition_logistics_changed",
       entity_type: "competition",
       entity_id: ESPOO,
       before: JSON.stringify({ venueName: first.venueName }),
@@ -208,6 +209,7 @@ describe("versioned and audited competition edits", () => {
           competitionId: ESPOO,
           actor,
           action,
+          auditAction: "competition_logistics_changed",
           ifMatch: original.version,
           change: async (tx) => {
             if (++writers === 2) both.resolve(undefined);
@@ -255,7 +257,8 @@ describe("versioned and audited competition edits", () => {
             competitionId,
             ifMatch: requireIfMatch(ifMatch),
             actor: principal,
-            action: "competition_settings_changed",
+            action: "competition.edit_settings",
+            auditAction: "competition_settings_changed",
             change: async (tx) => {
               await tx.query("UPDATE competitions SET level = $2 WHERE id = $1", [
                 competitionId,
