@@ -821,7 +821,7 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description Signed out. Clears the session cookie. */
+      /** @description Signed out. Clears the session cookie, also when the cookie is missing, expired or invalid. */
       204: {
         headers: {
           [name: string]: unknown;
@@ -829,7 +829,6 @@ export interface operations {
         content?: never;
       };
       400: components["responses"]["BadRequest"];
-      401: components["responses"]["Unauthorized"];
     };
   };
   listClubs: {

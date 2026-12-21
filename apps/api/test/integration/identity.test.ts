@@ -88,6 +88,17 @@ describe("local sign-in", () => {
     assert.equal((await refresh(unrelated.refreshToken)).status, 200);
   });
 
+  it("BR-ID-008: sign-out with an expired or invalid cookie still clears it", async () => {
+    for (const cookie of ["not-a-token", (await identity.signIn(sanna)).accessToken]) {
+      const result = await app().request("/api/v1/auth/sign-out", {
+        method: "POST",
+        headers: { cookie: "__Secure-judokisa=" + cookie },
+      });
+      assert.equal(result.status, 204);
+      assert.match(result.headers.get("set-cookie") ?? "", /__Secure-judokisa=;.*Max-Age=0/);
+    }
+  });
+
   it("BR-ID-007: idle expiry, fixed outer limit and access expiry", async () => {
     const time = testClock(clock.now());
     const adapter = await localIdentity(time, createTransactionRunner(db.pool()));

@@ -129,9 +129,8 @@ paths:
       security: [{ sessionCookie: [] }]
       responses:
         '204':
-          description: Signed out. Clears the session cookie.
+          description: Signed out. Clears the session cookie, also when the cookie is missing, expired or invalid.
         '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
 
   /me/sign-out-everywhere:
     post:
