@@ -1,5 +1,11 @@
 // Design system: tokens and components (specs/design-system.md).
 // Styles: import "@judokisa/ui/styles.css" once in the app.
+export {
+  ReorderableList,
+  type ReorderableItem,
+  type ReorderableListLabels,
+  type ReorderableListProps,
+} from "./ReorderableList.tsx";
 export { Avatar, type AvatarProps } from "./Avatar.tsx";
 export {
   ConfirmDialog,

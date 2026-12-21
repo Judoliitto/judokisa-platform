@@ -187,6 +187,20 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   },
   { foreground: "navy-600", background: "surface", kind: "text", use: "SectionNav hover" },
   { foreground: "muted", background: "surface", kind: "text", use: "ReadOnlyField empty text" },
+  // ReorderableList (#189)
+  {
+    foreground: "navy-600",
+    background: "sky-50",
+    kind: "non-text",
+    use: "ReorderableList buttons on a moved row, drop line",
+  },
+  { foreground: "muted", background: "bg", kind: "non-text", use: "ReorderableList drag handle" },
+  {
+    foreground: "muted",
+    background: "sky-50",
+    kind: "text",
+    use: "ReorderableList meta text on a moved row",
+  },
   // VideoPlayer placeholder (the tatami label is large text on navy-800)
   { foreground: "on-navy", background: "navy-800", kind: "large-text", use: "VideoPlayer label" },
   {
