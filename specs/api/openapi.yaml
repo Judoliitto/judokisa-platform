@@ -366,6 +366,59 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
+  /manage/competitions:
+    get:
+      operationId: listManagedCompetitions
+      tags: [competitions]
+      summary: List the competitions the caller manages
+      description: |
+        The competitions the caller may manage, drafts included (BR-CMP-001): every competition for a
+        caller granted `competition.view_manage` with scope `all`, otherwise those on whose staff
+        the caller holds a role granted it. Filtered in the query (BR-AUTH-016), so the list holds
+        only competitions the caller could open on their management pages. A signed-in caller who
+        manages none gets 404.
+
+        Order, `when`, filters, paging and errors as in `listCompetitions`, plus `status`.
+      parameters:
+        - name: when
+          in: query
+          schema: { type: string, enum: [upcoming, past], default: upcoming }
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/CompetitionStatus' }
+        - name: area
+          in: query
+          schema: { $ref: '#/components/schemas/Area' }
+        - name: level
+          in: query
+          schema: { $ref: '#/components/schemas/CompetitionLevel' }
+        - name: month
+          in: query
+          description: A month, YYYY-MM.
+          schema: { type: string, pattern: '^\d{4}-(0[1-9]|1[0-2])$', examples: ['2027-04'] }
+        - name: q
+          in: query
+          description: Text to find in the name or the city (not personal data, conventions §8).
+          schema: { type: string, maxLength: 100 }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      x-permission: competition.view_manage
+      x-public-api: first-party
+      x-cache: private
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: The competitions the caller manages.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedCompetitionList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
   /clubs:
     get:
       operationId: listClubs
@@ -734,6 +787,50 @@ components:
             items:
               type: array
               items: { $ref: '#/components/schemas/CompetitionSummary' }
+    CompetitionStatus:
+      type: string
+      description: The competition's life cycle (domain-model.md §4). Only managers see `draft`.
+      enum: [draft, published, cancelled, completed]
+    ManagedCompetitionSummary:
+      type: object
+      description: A competition in the caller's managed list; as in the calendar list, but any status.
+      required:
+        [id, slug, name, status, level, area, city, startsOn, endsOn, registrationState, registrationOpensAt, registrationClosesAt]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        slug:
+          type: string
+          description: The competition's address, `/kilpailut/<slug>` (BR-CMP-015).
+        name:
+          type: string
+          description: Not translated (domain-model.md §4).
+        status: { $ref: '#/components/schemas/CompetitionStatus' }
+        level: { $ref: '#/components/schemas/CompetitionLevel' }
+        area:
+          oneOf:
+            - $ref: '#/components/schemas/Area'
+            - type: 'null'
+        city: { type: [string, 'null'] }
+        startsOn: { $ref: '#/components/schemas/Date' }
+        endsOn: { $ref: '#/components/schemas/Date' }
+        registrationState: { $ref: '#/components/schemas/RegistrationState' }
+        registrationOpensAt:
+          oneOf:
+            - $ref: '#/components/schemas/Timestamp'
+            - type: 'null'
+        registrationClosesAt:
+          oneOf:
+            - $ref: '#/components/schemas/Timestamp'
+            - type: 'null'
+    ManagedCompetitionList:
+      allOf:
+        - $ref: '#/components/schemas/PageInfo'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/ManagedCompetitionSummary' }
     VideoLayout:
       type: string
       description: '`grid` shows every stream; `single_with_selector` one large stream and a tatami selector (BR-CMP-027).'

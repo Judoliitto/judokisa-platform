@@ -7,12 +7,16 @@
 //     be probed (BR-AUTH-015);
 //   - the handler runs only when the layer allows;
 //   - a denial answers 401 (signing in could help), 403 or 404, never anything else.
+// A list route (`list`) has no resource: for every principal, the handler runs exactly when the
+// layer's list decision allows, and gets that decision's filter (authorization.md §10).
 // The layer's decisions themselves are checked against permissions.yaml in packages/authz.
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
   authorize,
+  authorizeList,
   isPublicAction,
+  type ListFilter,
   roleKind,
   roles,
   type AccountPrincipal,
@@ -130,15 +134,25 @@ function requestFor(route: Route): Request {
 
 /** Sends one request to the route as the principal, on a resource with these facts. */
 async function callRoute(route: Route, principal: Principal, facts: ResourceFacts | null) {
-  const seen = { handlerRuns: 0, lookups: 0, decisions: [] as string[] };
+  const seen = {
+    handlerRuns: 0,
+    lookups: 0,
+    decisions: [] as string[],
+    filter: undefined as ListFilter | undefined,
+  };
   const probe: Route = {
     ...route,
-    scope: () => {
-      seen.lookups++;
-      return Promise.resolve(facts);
-    },
-    handler: () => {
+    ...(route.list
+      ? {}
+      : {
+          scope: () => {
+            seen.lookups++;
+            return Promise.resolve(facts);
+          },
+        }),
+    handler: ({ listFilter }) => {
       seen.handlerRuns++;
+      seen.filter = listFilter;
       return Promise.resolve({ status: 200, body: {} });
     },
   };
@@ -162,6 +176,19 @@ export function describeRouteAuthorization(routes: readonly Route[]): void {
       const anonymous = ["visitor", "public_read_app", "new_identity"].includes(principal.kind);
       const signInNeeded = anonymous && !isPublicAction(route.permission);
       const deniedWith = signInNeeded ? 401 : (route.deniedStatus ?? 404);
+
+      if (route.list) {
+        void it(`${route.operationId} (${route.permission}): ${principalName}, list`, async () => {
+          const got = await callRoute(route, principal, null);
+          assert.deepEqual(got.decisions, [route.permission], "asked the layer once");
+          const expected = authorizeList(principal, route.permission);
+          assert.equal(got.status, expected.allowed ? 200 : deniedWith);
+          assert.equal(got.handlerRuns, expected.allowed ? 1 : 0, "handler runs only when allowed");
+          if (expected.allowed) assert.deepEqual(got.filter, expected.filter);
+          else assert.equal(got.type, "application/problem+json");
+        });
+        continue;
+      }
 
       for (const [resourceName, facts] of Object.entries(resources)) {
         void it(`${route.operationId} (${route.permission}): ${principalName}, ${resourceName} resource`, async () => {

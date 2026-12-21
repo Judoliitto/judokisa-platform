@@ -196,6 +196,7 @@ Lists are filtered **in the query** by the caller's scope, not by loading everyt
 
 - Every operation in `api/openapi.yaml` declares `x-permission: <action id>`. CI fails if an operation lacks it, names an unknown action, or names an `on_hold`/`legacy` action.
 - The router calls `authorize` before the handler; handlers cannot skip it. Operations whose rule depends on the loaded record (most of them) load the scope facts first, then call `authorize`, then do the work — in that order.
+- A list operation has no one record to check. The router asks the layer which records the caller's grants cover (`authorizeList`): every record for scope `all`, or those of the competitions where the caller holds a granted role. The handler filters its query by that answer (section 10). Grants with other scopes cover nothing in a list until a list needs them. A caller whose grants cover nothing is denied like any other request: 401 when anonymous, otherwise 404.
 - Roles, scopes and capabilities are evaluated from the database only. Nothing in a token, header, query parameter or request body can add a role or widen a scope.
 - Deny is the default. A new role, scope or capability is added to `permissions.yaml` and this spec in the same change.
 - Denials are counted as metrics with action ID, principal kind and reason — never with person data (hard rule 2). They are not audit entries.

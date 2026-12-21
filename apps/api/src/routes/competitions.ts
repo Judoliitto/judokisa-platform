@@ -1,5 +1,6 @@
 // Module `competitions` (features/competitions.md §4): the public calendar list, the
-// competition overview, its categories and the video page.
+// competition overview, its categories and the video page, and the list of competitions the
+// caller manages.
 import {
   type CategoryRow,
   type WeightClassRow,
@@ -11,7 +12,11 @@ import {
   registrationState,
   type PublicStatus,
 } from "../competitions/calendar.ts";
-import { encodeCursor, parseCalendarQuery } from "../competitions/calendar-http.ts";
+import {
+  encodeCursor,
+  parseCalendarQuery,
+  parseStatusFilter,
+} from "../competitions/calendar-http.ts";
 import { loadCalendar } from "../competitions/calendar-repository.ts";
 import { logId } from "@judokisa/log";
 import { videoEmbed, type VideoLayout } from "../competitions/video.ts";
@@ -75,6 +80,26 @@ export const competitionRoutes = [
       const now = services.clock.now();
       const calendar = parseCalendarQuery(query, now);
       const entries = await loadCalendar(services.db, calendar, finnishDate(now));
+      const { items, nextKey } = calendarPage(entries, calendar.limit, now);
+      const nextCursor = nextKey ? encodeCursor(calendar.when, nextKey, now) : null;
+      return { body: { items, nextCursor } };
+    },
+  }),
+  defineRoute({
+    operationId: "listManagedCompetitions",
+    method: "get",
+    path: "/manage/competitions",
+    permission: "competition.view_manage",
+    cache: "private",
+    list: true,
+    handler: async ({ query, services, listFilter }) => {
+      // The router gives every allowed list request its filter.
+      if (!listFilter) throw problem(404, "not_found");
+      const now = services.clock.now();
+      const calendar = parseCalendarQuery(query, now);
+      const status = parseStatusFilter(query);
+      const visibility = { kind: "managed", filter: listFilter, status } as const;
+      const entries = await loadCalendar(services.db, calendar, finnishDate(now), visibility);
       const { items, nextKey } = calendarPage(entries, calendar.limit, now);
       const nextCursor = nextKey ? encodeCursor(calendar.when, nextKey, now) : null;
       return { body: { items, nextCursor } };

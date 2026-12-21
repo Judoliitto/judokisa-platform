@@ -1,7 +1,13 @@
-// HTTP filters and opaque cursors for GET /competitions.
+// HTTP filters and opaque cursors for GET /competitions and GET /manage/competitions.
 import { problem } from "../problem.ts";
 import { fold } from "../search.ts";
-import type { CalendarQuery, CursorKey, When } from "./calendar.ts";
+import {
+  COMPETITION_STATUSES,
+  type CalendarQuery,
+  type CompetitionStatus,
+  type CursorKey,
+  type When,
+} from "./calendar.ts";
 
 const AREAS = ["southwest", "west", "north", "east", "southeast", "south"] as const;
 const LEVELS = ["SM", "NSM", "SC", "FJO", "KV", "StarttiCup", "Kata", "Team", "Muu"] as const;
@@ -58,13 +64,21 @@ function decodeCursor(cursor: string, when: When, now: Date): CursorKey {
   return { startsOn, name, id };
 }
 
+/** One query parameter at most once; a repeated one is a 400. */
+function singleParam(query: URLSearchParams, name: string): string | null {
+  const values = query.getAll(name);
+  if (values.length > 1) throw badRequest();
+  return values[0] ?? null;
+}
+
+/** The `status` filter of the managed list, if given. */
+export function parseStatusFilter(query: URLSearchParams): CompetitionStatus | null {
+  return oneOf(singleParam(query, "status"), COMPETITION_STATUSES);
+}
+
 /** Reads and checks the query string; anything malformed is a 400. */
 export function parseCalendarQuery(query: URLSearchParams, now: Date): CalendarQuery {
-  const single = (name: string): string | null => {
-    const values = query.getAll(name);
-    if (values.length > 1) throw badRequest();
-    return values[0] ?? null;
-  };
+  const single = (name: string) => singleParam(query, name);
   const when = oneOf(single("when"), ["upcoming", "past"] as const) ?? "upcoming";
 
   const limitText = single("limit");
