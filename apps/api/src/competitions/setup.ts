@@ -98,18 +98,20 @@ export function validCategories(categories: readonly Category[]): boolean {
 }
 
 /** The missing publish requirements for the management page and publishing (BR-CMP-020). */
-export function setupChecklist(setup: Setup): string[] {
-  const missing: string[] = [];
-  if (!setup.venueName?.trim()) missing.push("venue_name");
-  if (!setup.streetAddress?.trim()) missing.push("street_address");
-  if (!setup.city?.trim()) missing.push("city");
-  if (!setup.area?.trim()) missing.push("area");
-  if (!setup.opensAt) missing.push("registration_opens_at");
-  if (!setup.closesAt) missing.push("registration_closes_at");
-  if (!setup.changesAllowedUntil) missing.push("changes_allowed_until");
-  if (setup.tatamiCount === null || setup.tatamiCount < 1) missing.push("tatami_count");
-  if (setup.categories.length === 0) missing.push("categories");
-  if (!datesInOrder(setup)) missing.push("dates_in_order");
-  if (!validCategories(setup.categories)) missing.push("categories_valid");
-  return missing;
+export function setupChecklist(setup: Setup) {
+  // Keep the literal codes for the publish_incomplete field issues.
+  const checks = [
+    ["venue_name", setup.venueName?.trim()],
+    ["street_address", setup.streetAddress?.trim()],
+    ["city", setup.city?.trim()],
+    ["area", setup.area?.trim()],
+    ["registration_opens_at", setup.opensAt],
+    ["registration_closes_at", setup.closesAt],
+    ["changes_allowed_until", setup.changesAllowedUntil],
+    ["tatami_count", setup.tatamiCount !== null && setup.tatamiCount >= 1],
+    ["categories", setup.categories.length > 0],
+    ["dates_in_order", datesInOrder(setup)],
+    ["categories_valid", validCategories(setup.categories)],
+  ] as const;
+  return checks.filter(([, met]) => !met).map(([code]) => code);
 }
