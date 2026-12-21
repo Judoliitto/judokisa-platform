@@ -1,5 +1,5 @@
 import { Link, Notice, StatusBadge, TabNav } from "@judokisa/ui";
-import { Outlet, data, useMatches } from "react-router";
+import { Outlet, data, redirect, useMatches } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
 import { webConfig } from "../lib/config.server";
 import { serverApi } from "../lib/api.server";
@@ -21,13 +21,19 @@ import type { Route } from "./+types/competition";
 // is a child route: the overview, and the video page (#43). Server-rendered from the public
 // API, the same for every visitor of an address.
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function loader({ params, request }: Route.LoaderArgs) {
   const { data: competition, response } = await serverApi.GET("/competitions/{competitionKey}", {
     params: { path: { competitionKey: params.slug } },
   });
   // Not public, or unknown: the normal 404 page (BR-CMP-001).
   if (response.status === 404) throw data(null, { status: 404 });
   if (!competition) throw new Error(`getCompetition answered ${String(response.status)}`);
+  // The server client follows API redirects. Keep the language, tab and query
+  // when sending a visitor with an old bookmark to the current address.
+  if (response.redirected && competition.slug !== params.slug) {
+    const { pathname, search } = new URL(request.url);
+    throw redirect(pathname.replace(/(\/kilpailut\/)[^/]+/, "$1" + competition.slug) + search, 308);
+  }
   return { competition, now: webConfig.clock.now().toISOString() };
 }
 

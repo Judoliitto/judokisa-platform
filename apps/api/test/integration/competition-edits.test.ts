@@ -1,5 +1,3 @@
-// Exercise the shared edit service through the real router. The PATCH here is a test
-// fixture only. #168 owns validation and the production settings/logistics operations.
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { before, describe, it } from "node:test";
@@ -15,14 +13,9 @@ import {
 import { throwAwayDatabase } from "@judokisa/db/testing";
 import { createApp } from "../../src/app.ts";
 import { editCompetition, type ManagedCompetition } from "../../src/competitions/management.ts";
-import {
-  managedResponse,
-  managedScope,
-  requireIfMatch,
-} from "../../src/competitions/managed-http.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
 import { credentialResolver } from "../../src/principal.ts";
-import { defineRoute } from "../../src/route.ts";
+import type { Services } from "../../src/route.ts";
 import { routes } from "../../src/routes/index.ts";
 
 const db = throwAwayDatabase();
@@ -31,6 +24,10 @@ const clock = testClock(new Date("2026-11-22T10:00:00+02:00"));
 const ESPOO = "0193a5c0-0000-7000-8000-000000000205";
 const LEENA = "0193a5c0-0000-7000-8000-000000004106";
 const HEIDI = "0193a5c0-0000-7000-8000-000000004110";
+const ADMIN = "0193a5c0-0000-7000-8000-000000004108";
+const SANNA = "0193a5c0-0000-7000-8000-000000004100";
+const LAHTI = "0193a5c0-0000-7000-8000-000000000201";
+const VANTAA = "0193a5c0-0000-7000-8000-000000000208";
 const action = "competition.edit_logistics";
 let identity: LocalIdentity;
 let transactions: TransactionRunner;
@@ -46,37 +43,39 @@ async function changeVenue(tx: Tx, id: string, venueName: string) {
   return { before: { venueName: old.venue_name }, after: { venueName } };
 }
 
-async function manager(accountId: string, runner = transactions) {
+async function manager(
+  accountId: string,
+  runner = transactions,
+  recheckEligibility?: Services["recheckEligibility"],
+) {
   const { accessToken } = await identity.signIn(accountId);
   const authorization = "Bearer " + accessToken;
-  const fixture = defineRoute({
-    operationId: "updateCompetitionLogistics",
-    method: "patch",
-    path: "/competitions/{competitionId}/logistics",
-    permission: action,
-    scope: managedScope,
-    handler: async ({ principal, params, body, ifMatch }) => {
-      assert.ok(principal.kind === "account");
-      const competitionId = params.competitionId ?? "";
-      const result = await editCompetition(runner, clock, {
-        competitionId,
-        ifMatch: requireIfMatch(ifMatch),
-        actor: principal,
-        action,
-        auditAction: "competition_logistics_changed",
-        change: (tx) => changeVenue(tx, competitionId, (body as { venueName: string }).venueName),
-      });
-      return managedResponse(result);
-    },
-  });
   const app = createApp({
-    routes: [...routes.filter((route) => route.operationId === "getManagedCompetition"), fixture],
-    services: { clock, identity, db: db.pool(), transactions: runner },
+    routes,
+    services: {
+      clock,
+      identity,
+      db: db.pool(),
+      transactions: runner,
+      ...(recheckEligibility ? { recheckEligibility } : {}),
+    },
     logSink: () => undefined,
   });
+  const patch = (section: string, fields: unknown, etag?: string, id = ESPOO) =>
+    app.request(`/api/v1/competitions/${id}/${section}`, {
+      method: "PATCH",
+      headers: {
+        authorization,
+        "content-type": "application/json",
+        ...(etag ? { "if-match": etag } : {}),
+      },
+      body: JSON.stringify(fields),
+    });
   return {
-    async read() {
-      const response = await app.request("/api/v1/manage/competitions/" + ESPOO, {
+    patch,
+    app,
+    async read(id = ESPOO) {
+      const response = await app.request("/api/v1/manage/competitions/" + id, {
         headers: { authorization },
       });
       assert.equal(response.status, 200);
@@ -85,15 +84,7 @@ async function manager(accountId: string, runner = transactions) {
       return competition;
     },
     save(venueName: string, etag?: string) {
-      return app.request(`/api/v1/competitions/${ESPOO}/logistics`, {
-        method: "PATCH",
-        headers: {
-          authorization,
-          "content-type": "application/json",
-          ...(etag ? { "if-match": etag } : {}),
-        },
-        body: JSON.stringify({ venueName }),
-      });
+      return patch("logistics", { venueName }, etag);
     },
   };
 }
@@ -117,27 +108,76 @@ describe("versioned and audited competition edits", () => {
     await migrate(transactions, clock, join(root, "packages/db/migrations"));
     await seed(transactions, join(root, "packages/db/seed"), await readSeedSources(root));
     identity = await localIdentity(clock, transactions);
+  });
+
+  it("AC-CMP-008: Responsible edits only logistics and Video Operator cannot edit them", async () => {
+    const heidi = await manager(HEIDI);
+    const original = await heidi.read();
+    const fee = { entryFee: { fi: "35 € kilpailijalta", en: null } };
+    assert.equal((await heidi.patch("settings", fee, original.version)).status, 403);
+    const smuggled = await heidi.patch("logistics", { ...fee, tatamiCount: 3 }, original.version);
+    assert.equal(smuggled.status, 422);
+    assert.equal(((await smuggled.json()) as { code: string }).code, "unknown_field");
+    assert.deepEqual(await heidi.read(), original);
+    const saved = await heidi.patch(
+      "logistics",
+      { venueName: "Hervannan liikuntahalli", tatamiCount: 3 },
+      original.version,
+    );
+    assert.equal(saved.status, 200);
+    const edited = await heidi.read();
+    assert.equal(edited.venueName, "Hervannan liikuntahalli");
+    assert.equal(edited.tatamiCount, 3);
+    await transactions.write("test.video", (tx) =>
+      tx.query(
+        "INSERT INTO competition_staff (id, account_id, competition_id, role) VALUES ($1, $2, $3, 'video_operator')",
+        ["0193a5c0-0000-7000-8000-000000004512", SANNA, ESPOO],
+      ),
+    );
+    const operator = await manager(SANNA);
+    assert.equal(
+      (await operator.patch("logistics", { tatamiCount: 4 }, edited.version)).status,
+      403,
+    );
+    assert.deepEqual(await operator.read(), edited);
+  });
+
+  it("AC-API-002: two managers open settings and the stale PATCH returns the new version", async () => {
     await transactions.write("test.staff", (tx) =>
       tx.query(
         "INSERT INTO competition_staff (id, account_id, competition_id, role) VALUES ($1, $2, $3, 'competition_manager')",
         ["0193a5c0-0000-7000-8000-000000004511", HEIDI, ESPOO],
       ),
     );
+    const leena = await manager(LEENA);
+    const heidi = await manager(HEIDI);
+    const first = await leena.read();
+    const second = await heidi.read();
+    const saved = await heidi.patch("settings", { maxEntries: 250 }, second.version);
+    assert.equal(saved.status, 200);
+    const stale = await leena.patch("settings", { maxEntries: 200 }, first.version);
+    assert.equal(stale.status, 412);
+    const final = await leena.read();
+    assert.equal(final.maxEntries, 250);
+    assert.equal(stale.headers.get("etag"), final.version);
+    assert.equal(saved.headers.get("etag"), final.version);
   });
 
   it("requires If-Match before changing anything", async () => {
     const leena = await manager(LEENA);
     const original = await leena.read();
+    const history = await audits();
     const response = await leena.save("Korson judosali");
     assert.equal(response.status, 400);
     assert.equal(((await response.json()) as { code: string }).code, "if_match_required");
     assert.deepEqual(await leena.read(), original);
-    assert.deepEqual(await audits(), []);
+    assert.deepEqual(await audits(), history);
   });
 
   it("AC-PRV-006: a failed audit insert rolls back Leena's venue and version", async () => {
     const leena = await manager(LEENA);
     const original = await leena.read();
+    const history = await audits();
     await db.pool().query("ALTER TABLE audit_entries RENAME TO unavailable_audit_entries");
     try {
       const failure = await leena.save("Korson judosali", original.version);
@@ -147,7 +187,7 @@ describe("versioned and audited competition edits", () => {
       await db.pool().query("ALTER TABLE unavailable_audit_entries RENAME TO audit_entries");
     }
     assert.deepEqual(await leena.read(), original);
-    assert.deepEqual(await audits(), []);
+    assert.deepEqual(await audits(), history);
   });
 
   it("AC-API-002: Leena gets 412 and the current ETag after the other manager saves", async () => {
@@ -163,6 +203,7 @@ describe("versioned and audited competition edits", () => {
     const first = await leena.read();
     const second = await heidi.read();
     assert.equal(first.version, second.version);
+    const history = await audits();
     const saved = await heidi.save("Korson judosali", second.version);
     assert.equal(saved.status, 200);
     const current = saved.headers.get("etag");
@@ -176,7 +217,7 @@ describe("versioned and audited competition edits", () => {
     assert.equal(final.version, current);
     assert.equal(final.venueName, "Korson judosali");
     assert.deepEqual(retries, [action]);
-    const entries = await audits();
+    const entries = (await audits()).filter((entry) => !history.some((old) => old.id === entry.id));
     assert.equal(entries.length, 1);
     assert.deepEqual(entries[0], {
       id: entries[0]?.id,
@@ -239,56 +280,14 @@ describe("versioned and audited competition edits", () => {
     },
   );
 
-  // #168 owns the production settings PATCH. This fixture exercises BR-CMP-007
-  // through the same router and edit transaction without implementing its other fields.
   it("AC-CMP-005: Leena can change Muu to SC but only an authorized editor can move to or from KV", async () => {
-    const fixture = defineRoute({
-      operationId: "updateCompetitionSettings",
-      method: "patch",
-      path: "/competitions/{competitionId}/settings",
-      permission: "competition.edit_settings",
-      scope: managedScope,
-      handler: async ({ principal, params, body, ifMatch }) => {
-        assert.ok(principal.kind === "account");
-        const competitionId = params.competitionId ?? "";
-        const { level } = body as { level: string };
-        return managedResponse(
-          await editCompetition(transactions, clock, {
-            competitionId,
-            ifMatch: requireIfMatch(ifMatch),
-            actor: principal,
-            action: "competition.edit_settings",
-            auditAction: "competition_settings_changed",
-            change: async (tx) => {
-              await tx.query("UPDATE competitions SET level = $2 WHERE id = $1", [
-                competitionId,
-                level,
-              ]);
-              return { before: null, after: { level } };
-            },
-          }),
-        );
-      },
-    });
-    const app = createApp({
-      routes: [fixture],
-      services: { clock, identity, transactions, db: db.pool() },
-      logSink: () => undefined,
-    });
     const leena = await manager(LEENA);
-    const admin = "0193a5c0-0000-7000-8000-000000004108";
-    const save = async (accountId: string, level: string) => {
-      const { accessToken } = await identity.signIn(accountId);
-      return app.request(`/api/v1/competitions/${ESPOO}/settings`, {
-        method: "PATCH",
-        headers: {
-          authorization: "Bearer " + accessToken,
-          "if-match": (await leena.read()).version,
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({ level }),
-      });
-    };
+    const save = async (accountId: string, level: string) =>
+      (await manager(accountId)).patch(
+        "settings",
+        { level, openCall: level === "KV" },
+        (await leena.read()).version,
+      );
     assert.equal((await leena.read()).level, "Muu");
     assert.equal((await save(LEENA, "SC")).status, 200);
     const sc = await leena.read();
@@ -297,11 +296,228 @@ describe("versioned and audited competition edits", () => {
     assert.equal((await save(LEENA, "KV")).status, 403);
     assert.deepEqual(await leena.read(), sc);
     assert.deepEqual(await audits(), history);
-    assert.equal((await save(admin, "KV")).status, 200);
+    assert.equal((await save(ADMIN, "KV")).status, 200);
     const kv = await leena.read();
     assert.equal(kv.level, "KV");
     assert.equal((await save(LEENA, "SC")).status, 403);
     assert.deepEqual(await leena.read(), kv);
-    assert.equal((await save(admin, "Muu")).status, 200);
+    assert.equal((await save(ADMIN, "Muu")).status, 200);
   });
+
+  it("AC-CMP-008: PATCH rejects foreign fields even for an administrator", async () => {
+    const admin = await manager(ADMIN);
+    const original = await admin.read();
+    for (const [section, body] of [
+      ["settings", { openCall: true, city: "Espoo" }],
+      ["settings", { registrationOverride: "open" }],
+      ["settings", { entryFee: { fi: "35 €", en: null, level: "KV" } }],
+      ["logistics", { refereeNeed: [{ minLicenseLevel: "A", minCount: 2, openCall: true }] }],
+      ["logistics", { videoLayout: "grid" }],
+    ] as const) {
+      const bad = await admin.patch(section, body, original.version);
+      assert.equal(bad.status, 422);
+      assert.equal(((await bad.json()) as { code: string }).code, "unknown_field");
+    }
+    assert.deepEqual(await admin.read(), original);
+  });
+
+  it("writes bilingual settings, clears nullable fields and replaces referee needs atomically", async () => {
+    const leena = await manager(LEENA);
+    const original = await leena.read();
+    const settings = {
+      entryFee: { fi: "35 € kilpailijalta", en: null },
+      waitlistPromotion: "manual",
+      openCall: true,
+      area: "south",
+    };
+    const saved = await leena.patch("settings", settings, original.version);
+    assert.equal(saved.status, 200);
+    const changed = await leena.read();
+    assert.deepEqual(await saved.json(), changed);
+    assert.deepEqual(changed.entryFee, settings.entryFee);
+    assert.equal(changed.openCall, true);
+    assert.equal(changed.waitlistPromotion, "manual");
+    assert.equal(changed.area, "south");
+    const needs = [{ minLicenseLevel: "A", minCount: 2 }];
+    const response = await leena.patch(
+      "logistics",
+      { refereeNeed: needs, refereeTarget: 12, matchDurationMinutes: 4 },
+      changed.version,
+    );
+    assert.equal(response.status, 200);
+    const updated = await leena.read();
+    assert.deepEqual(updated.refereeNeed, needs);
+    assert.equal(updated.refereeTarget, 12);
+    assert.equal(updated.matchDurationMinutes, 4);
+    assert.equal(
+      (await leena.patch("logistics", { refereeNeed: [] }, updated.version)).status,
+      200,
+    );
+    const clear = await leena.patch("settings", { entryFee: null }, (await leena.read()).version);
+    assert.equal(clear.status, 200);
+    const final = await leena.read();
+    assert.equal(final.entryFee, null);
+    assert.deepEqual(final.refereeNeed, []);
+  });
+
+  it("BR-CMP-009: validates merged dates and Helsinki end of day, naming offending fields", async () => {
+    const leena = await manager(LEENA);
+    const original = await leena.read();
+    for (const [field, value] of [
+      ["endsOn", "2027-03-12"],
+      ["registrationOpensAt", original.registrationClosesAt],
+      ["changesAllowedUntil", "2027-02-28T21:59:00Z"],
+      ["changesAllowedUntil", "2027-03-13T22:00:00Z"],
+    ] as const) {
+      const response = await leena.patch("settings", { [field]: value }, original.version);
+      assert.equal(response.status, 422);
+      const { errors } = (await response.json()) as { errors: { pointer: string }[] };
+      assert.ok(errors.some((e) => e.pointer === "/" + field));
+    }
+    const last = "2027-03-13T21:59:59.999Z";
+    const saved = await leena.patch("settings", { changesAllowedUntil: last }, original.version);
+    assert.equal(saved.status, 200);
+    assert.equal((await leena.read()).changesAllowedUntil, last);
+  });
+
+  it("BR-CMP-013: an edition must be earlier, including when either date changes", async () => {
+    const admin = await manager(ADMIN);
+    const original = await admin.read();
+    for (const previousEditionId of [ESPOO, VANTAA, LEENA]) {
+      assert.equal(
+        (await admin.patch("settings", { previousEditionId }, original.version)).status,
+        422,
+      );
+    }
+    const saved = await admin.patch("settings", { previousEditionId: LAHTI }, original.version);
+    assert.equal(saved.status, 200);
+    const linked = await admin.read();
+    assert.equal(linked.previousEditionId, LAHTI);
+    const move = await admin.patch("settings", { startsOn: "2026-11-22" }, linked.version);
+    assert.equal(move.status, 422);
+    const earlier = await admin.read(LAHTI);
+    const late = await admin.patch(
+      "settings",
+      { startsOn: linked.startsOn, endsOn: linked.endsOn },
+      earlier.version,
+      LAHTI,
+    );
+    assert.equal(late.status, 422);
+    assert.equal(
+      (await admin.patch("settings", { previousEditionId: null }, linked.version)).status,
+      200,
+    );
+  });
+
+  it("BR-CMP-019: sends only a start year change to the transactional eligibility hook", async () => {
+    const years: number[] = [];
+    const admin = await manager(ADMIN, transactions, async (tx, id, year) => {
+      assert.equal(id, VANTAA);
+      const { rows } = await tx.query(
+        "SELECT id FROM competitions WHERE id = $1 AND starts_on = $2",
+        [id, "2028-06-05"],
+      );
+      assert.equal(rows.length, 1);
+      years.push(year);
+    });
+    for (const startsOn of ["2027-06-04", "2028-06-05"]) {
+      const current = await admin.read(VANTAA);
+      const saved = await admin.patch(
+        "settings",
+        { startsOn, endsOn: startsOn },
+        current.version,
+        VANTAA,
+      );
+      assert.equal(saved.status, 200);
+    }
+    assert.deepEqual(years, [2028]);
+  });
+
+  it("a tatami with a stream cannot be removed", async () => {
+    const admin = await manager(ADMIN);
+    const current = await admin.read(LAHTI);
+    const response = await admin.patch("logistics", { tatamiCount: null }, current.version, LAHTI);
+    assert.equal(response.status, 409);
+    assert.equal(((await response.json()) as { code: string }).code, "tatami_has_stream");
+  });
+
+  it("AC-CMP-009: draft name controls the slug, then explicit edits redirect every old public address", async () => {
+    const leena = await manager(LEENA);
+    const draft = await leena.read();
+    const name = "Espoon Kevät-Judo 2027";
+    const slug = "kevatjudo-2027";
+    assert.equal((await leena.patch("settings", { slug }, draft.version)).status, 422);
+    assert.equal((await leena.patch("settings", { name }, draft.version)).status, 200);
+    const renamed = await leena.read();
+    assert.equal(renamed.slug, "espoon-kevat-judo-2027");
+    const get = (key: string) => leena.app.request("/api/v1/competitions/" + key);
+    assert.equal((await get(renamed.slug)).status, 404);
+    await transactions.write("test.publish", (tx) =>
+      tx.query("UPDATE competitions SET status = 'published', published_at = $2 WHERE id = $1", [
+        ESPOO,
+        clock.now(),
+      ]),
+    );
+    const published = await leena.read();
+    const renameAgain = await leena.patch("settings", { name: draft.name }, published.version);
+    assert.equal(renameAgain.status, 200);
+    const kept = await leena.read();
+    assert.equal(kept.slug, renamed.slug);
+    for (const taken of ["kv", ESPOO, "lahden-marraskuun-judo-2026"]) {
+      assert.equal((await leena.patch("settings", { slug: taken }, kept.version)).status, 422);
+    }
+    const saved = await leena.patch("settings", { slug }, kept.version);
+    assert.equal(saved.status, 200);
+    for (const suffix of ["", "/video", "/categories"]) {
+      const redirect = await get(kept.slug + suffix);
+      assert.equal(redirect.status, 308);
+      assert.equal(redirect.headers.get("location"), "/api/v1/competitions/" + slug + suffix);
+      assert.equal((await get(slug + suffix)).status, 200);
+    }
+    assert.equal((await get(draft.slug)).status, 404);
+    const latest = await leena.read();
+    assert.equal((await leena.patch("settings", { slug: kept.slug }, latest.version)).status, 422);
+    assert.equal((await leena.patch("settings", { slug: draft.slug }, latest.version)).status, 200);
+    assert.equal(
+      (await get(kept.slug)).headers.get("location"),
+      "/api/v1/competitions/" + draft.slug,
+    );
+  });
+
+  it(
+    "BR-CMP-015: two simultaneous claims to one address save exactly one redirect",
+    { timeout: 10000 },
+    async () => {
+      const both = Promise.withResolvers<undefined>();
+      let writers = 0;
+      const racing: TransactionRunner = {
+        write: (name, fn) =>
+          transactions.write(name, async (tx) => {
+            if (name === "competition.edit_settings") {
+              await tx.query("SELECT id FROM competitions LIMIT 1");
+              if (++writers === 2) both.resolve(undefined);
+              await both.promise;
+            }
+            return fn(tx);
+          }),
+      };
+      const admin = await manager(ADMIN, racing);
+      const slug = "espoon-syysjudo-2027";
+      const original = await Promise.all([admin.read(VANTAA), admin.read(LAHTI)]);
+      const results = await Promise.all(
+        original.map(async (c) => admin.patch("settings", { slug }, c.version, c.id)),
+      );
+      assert.deepEqual(results.map((r) => r.status).sort(), [200, 422]);
+      for (const [index, competition] of original.entries()) {
+        const old = await admin.app.request("/api/v1/competitions/" + competition.slug);
+        if (results[index]?.status === 200) {
+          assert.equal(old.status, 308);
+          assert.equal(old.headers.get("location"), "/api/v1/competitions/" + slug);
+        } else {
+          assert.equal(old.status, 200);
+          assert.deepEqual(await admin.read(competition.id), competition);
+        }
+      }
+    },
+  );
 });

@@ -1,6 +1,7 @@
 import type { Tx } from "@judokisa/db";
 import type { NewCompetition } from "./creation.ts";
-import { availableSlug, slugBase } from "./slug.ts";
+import { slugBase } from "./slug.ts";
+import { draftSlug } from "./slug-repository.ts";
 
 // Requirements §3, in display order. Q4 keeps the different M21 and N21 minima.
 const categories = [
@@ -28,14 +29,7 @@ const pages = [
 ] as const;
 
 export async function insertDraft(tx: Tx, id: string, draft: NewCompetition, now: Date) {
-  const base = slugBase(draft.name);
-  // A numeric suffix may truncate a long base. Fetch all candidates in one
-  // query, allowing room for the hyphen and a safe integer's digits.
-  const { rows } = await tx.query<{ slug: string }>(
-    "SELECT slug FROM competitions WHERE slug LIKE $1",
-    [base.slice(0, 180) + "%"],
-  );
-  const slug = availableSlug(base, new Set(rows.map((row) => row.slug)));
+  const slug = await draftSlug(tx, id, draft.name);
   // A concurrent insert after our snapshot raises a serialization conflict
   // at repeatable read and the runner retries with the new set of slugs.
   const result = await tx.query(

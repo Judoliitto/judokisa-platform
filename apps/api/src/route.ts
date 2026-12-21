@@ -21,6 +21,12 @@ export interface Services {
   readonly db: Database;
   /** Write transactions with retry (ADR-0003). */
   readonly transactions?: TransactionRunner;
+  /** BR-CMP-019. Registration supplies the entry flag writer in slice 4. */
+  readonly recheckEligibility?: (
+    tx: import("@judokisa/db").Tx,
+    competitionId: string,
+    year: number,
+  ) => Promise<void>;
 }
 
 export interface RequestContext {
@@ -43,7 +49,7 @@ export interface RequestContext {
 }
 
 export interface ApiResult {
-  readonly status?: 200 | 201 | 202 | 204;
+  readonly status?: 200 | 201 | 202 | 204 | 308;
   readonly body?: unknown;
   readonly headers?: Readonly<Record<string, string>>;
 }

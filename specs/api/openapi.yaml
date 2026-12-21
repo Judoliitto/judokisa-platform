@@ -451,6 +451,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CompetitionOverview' }
+        '308': { $ref: '#/components/responses/CompetitionRedirect' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
@@ -479,6 +480,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CategoryList' }
+        '308': { $ref: '#/components/responses/CompetitionRedirect' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
@@ -547,6 +549,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CompetitionVideo' }
+        '308': { $ref: '#/components/responses/CompetitionRedirect' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -725,8 +728,8 @@ paths:
         Changes only the fields of `competition.edit_settings` (features/competitions.md §3,
         BR-CMP-014); a field of another action gets 422 `unknown_field`. Dates and times must be in order
         (BR-CMP-009; 422 naming the fields). Changing the level to or from KV also needs
-        `competition.create_kv` (BR-CMP-007; 403). In a draft the slug follows the name; after publishing
-        it changes only when `slug` is sent, and the old address redirects (BR-CMP-015). A slug that is
+        `competition.create_kv` (BR-CMP-007; 403). In a draft the slug follows the name (422 on a manual
+        change, Q105). After publishing it changes only when `slug` is sent, and the old address redirects (BR-CMP-015). A slug that is
         taken, or the reserved `kv`, gets 422. Allowed after completion and cancellation, audit-logged
         (BR-CMP-023).
       parameters:
@@ -1965,6 +1968,7 @@ components:
         refereeTarget: { type: [integer, 'null'], minimum: 0 }
         refereeNeed:
           type: array
+          maxItems: 1600
           description: The whole list of per-level needs (domain-model.md §4 CompetitionRefereeNeed).
           items: { $ref: '#/components/schemas/RefereeNeed' }
     RefereeNeed:
@@ -1972,7 +1976,7 @@ components:
       required: [minLicenseLevel, minCount]
       additionalProperties: false
       properties:
-        minLicenseLevel: { type: string }
+        minLicenseLevel: { type: string, minLength: 1, maxLength: 200 }
         minCount: { type: integer, minimum: 1 }
     SetupChecklistItem:
       type: string
@@ -2275,6 +2279,12 @@ components:
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
+    CompetitionRedirect:
+      description: This former public slug redirects to the competition's current address (BR-CMP-015).
+      headers:
+        Location:
+          required: true
+          schema: { type: string, format: uri-reference }
     NotFound:
       description: The resource does not exist or the caller may not see it; the two are indistinguishable.
       content:

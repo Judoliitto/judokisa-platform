@@ -29,14 +29,38 @@ interface Setup extends Dates {
 }
 
 /** BR-CMP-009. A draft can have gaps. Check the order of the times already set. */
-export function datesInOrder(dates: Dates): boolean {
+export function dateOrderErrors(dates: Dates): string[] {
   const { startsOn, endsOn, opensAt, closesAt, changesAllowedUntil } = dates;
-  if (startsOn > endsOn) return false;
+  const fields = new Set<string>();
+  if (startsOn > endsOn) {
+    fields.add("startsOn");
+    fields.add("endsOn");
+  }
   const firstDeadline = closesAt ?? changesAllowedUntil;
-  if (opensAt && firstDeadline && opensAt >= firstDeadline) return false;
-  if (closesAt && changesAllowedUntil && closesAt > changesAllowedUntil) return false;
+  if (opensAt && firstDeadline && opensAt >= firstDeadline) {
+    fields.add("registrationOpensAt");
+    fields.add(closesAt ? "registrationClosesAt" : "changesAllowedUntil");
+  }
+  if (closesAt && changesAllowedUntil && closesAt > changesAllowedUntil) {
+    fields.add("registrationClosesAt");
+    fields.add("changesAllowedUntil");
+  }
   const last = changesAllowedUntil ?? closesAt ?? opensAt;
-  return !last || finnishDate(last) <= endsOn;
+  if (last && finnishDate(last) > endsOn) {
+    fields.add(
+      changesAllowedUntil
+        ? "changesAllowedUntil"
+        : closesAt
+          ? "registrationClosesAt"
+          : "registrationOpensAt",
+    );
+    fields.add("endsOn");
+  }
+  return [...fields];
+}
+
+export function datesInOrder(dates: Dates): boolean {
+  return dateOrderErrors(dates).length === 0;
 }
 
 /** BR-CMP-016. The optional upper class must repeat the final limit. */
