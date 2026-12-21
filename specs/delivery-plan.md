@@ -32,7 +32,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 1 | F1 Public calendar | Anyone can browse competitions and see a competition's overview | Agreed 19.12.2026 |
 | 2 | F3 Mock sign-in | A developer signs in as any persona from the seed, as in the prototype; an adult signs up; sessions and sign-out work; authorization is real | Agreed 20.12.2026 (local) |
 | 0b | Cloud foundation, after slice 2, when the AWS accounts are ready | Pulumi stacks, CI deploys, preview and staging; the AWS verifications; real email-code sign-in with Cognito replaces the shortcuts in deployed environments | Deferred pending the AWS account |
-| 3 | F8 Competition setup | A manager creates, sets up, staffs, publishes and completes a competition | Not yet |
+| 3 | F8 Competition setup | A manager creates, sets up, staffs, publishes and completes a competition | Agreed 21.12.2026 |
 | 4 | F4 Registration | An adult registers themselves, and a guardian registers their children, with capacity, withdrawal and My registrations | Not yet |
 | 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets her own login, and guardian rights end at 18 | Not yet |
 
@@ -116,7 +116,7 @@ Later, in an order decided when slice 5 ends:
 
 **Outcome:** an Administrator creates a competition. Its manager sets it up with categories, weight classes and extra fields, assigns its staff and video, publishes it, and completes it after the event, or the job does. The public pages built in slice 1 show what the manager set up; extra fields first appear on the registration form in slice 4.
 
-**Agreed for build:** not yet.
+**Agreed for build:** 21.12.2026.
 
 **Acceptance criteria:**
 - `AC-CMP-005`, `AC-CMP-006`, `AC-CMP-008`, `AC-CMP-009`, `AC-CMP-010`, `AC-CMP-013`, `AC-CMP-014`, `AC-CMP-015`, `AC-CMP-016`, `AC-CMP-017`, `AC-CMP-018`
