@@ -40,9 +40,12 @@ const tampere: CompetitionOverview = {
   tabs: ["overview", "competitors", "registration"],
 };
 
+// "Today" of sample-data.md §2.
+const NOW = new Date("2026-11-22T10:00:00+02:00");
+
 describe("AC-CMP-003 — Registration state on the overview", () => {
   it("AC-CMP-003: Tampereen Talvijudo 2026 is open until 1.12.2026 at 23:59", () => {
-    assert.deepEqual(registrationView(tampere), {
+    assert.deepEqual(registrationView(tampere, NOW), {
       kind: "open",
       closesAt: "2026-12-01T21:59:00.000Z",
     });
@@ -51,24 +54,40 @@ describe("AC-CMP-003 — Registration state on the overview", () => {
   });
 
   it("AC-CMP-003: full, not open yet, closed, cancelled and completed", () => {
-    assert.equal(registrationView({ ...tampere, registrationState: "full" }).kind, "full");
+    assert.equal(registrationView({ ...tampere, registrationState: "full" }, NOW).kind, "full");
     assert.deepEqual(
-      registrationView({
-        ...tampere,
-        registrationState: "not_open_yet",
-        registrationOpensAt: "2027-01-31T22:00:00.000Z",
-      }),
+      registrationView(
+        {
+          ...tampere,
+          registrationState: "not_open_yet",
+          registrationOpensAt: "2027-01-31T22:00:00.000Z",
+        },
+        NOW,
+      ),
       { kind: "not_open_yet", opensAt: "2027-01-31T22:00:00.000Z" },
     );
-    assert.equal(registrationView({ ...tampere, registrationState: "closed" }).kind, "closed");
+    assert.equal(registrationView({ ...tampere, registrationState: "closed" }, NOW).kind, "closed");
     assert.equal(
-      registrationView({ ...tampere, status: "cancelled", registrationState: "closed" }).kind,
+      registrationView({ ...tampere, status: "cancelled", registrationState: "closed" }, NOW).kind,
       "cancelled",
     );
     assert.equal(
-      registrationView({ ...tampere, status: "completed", registrationState: "closed" }).kind,
+      registrationView({ ...tampere, status: "completed", registrationState: "closed" }, NOW).kind,
       "completed",
     );
+  });
+
+  it("BR-CMP-004: shows no closing time that has passed, when reopened by hand", () => {
+    const after = new Date("2026-12-02T10:00:00+02:00");
+    for (const registrationState of ["open", "full"] as const) {
+      const competition = { ...tampere, registrationState };
+      const undated = { kind: registrationState, closesAt: null };
+      assert.deepEqual(registrationView(competition, after), undated);
+      assert.deepEqual(
+        registrationView({ ...competition, registrationClosesAt: null }, NOW),
+        undated,
+      );
+    }
   });
 
   it("AC-CMP-003: counts down only in the last 7 days before closing", () => {
