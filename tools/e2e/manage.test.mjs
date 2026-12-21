@@ -454,3 +454,92 @@ describe("competition categories", () => {
     });
   });
 });
+
+describe("competition staff", () => {
+  const espoo = "/hallinta/kilpailut/0193a5c0-0000-7000-8000-000000000205/henkilosto";
+  const role = (page, name) => page.getByRole("region", { name, exact: true });
+
+  /** Searches for a person in the open dialog and chooses the one result. */
+  async function pick(page, text, name) {
+    const dialog = page.getByRole("dialog", { name: "Lisää henkilö henkilöstöön" });
+    await dialog.getByLabel("Hae nimellä tai sähköpostiosoitteella").fill(text);
+    await dialog.getByRole("radio", { name }).check({ force: true });
+    return dialog;
+  }
+
+  it("AC-CMP-017: an Administrator gives a draft a manager and the primary contact", async () => {
+    await signedIn("Kaisa Nieminen", {}, async (page) => {
+      await newDraft(page, "Espoon Toukokuun Judo 2027");
+      await page.goto(page.url().replace(/#.*$/, "") + "/henkilosto", { waitUntil: "networkidle" });
+      await page.getByText("Kilpailulla ei ole kilpailunjohtajaa").waitFor();
+
+      await page.getByRole("button", { name: "Lisää kilpailunjohtaja" }).first().press("Enter");
+      const dialog = await pick(page, "Virtanen", "Leena Virtanen");
+      await dialog.getByRole("button", { name: /^Lisää kilpailunjohtajaksi$/ }).click();
+      const managers = role(page, "Kilpailunjohtajat");
+      await managers.getByText("Leena Virtanen").waitFor();
+      await page.getByText("Kilpailulla ei ole kilpailunjohtajaa").waitFor({ state: "hidden" });
+
+      await managers.getByRole("button", { name: /ensisijaiseksi yhteyshenkilöksi/ }).click();
+      await managers.getByText("Ensisijainen yhteyshenkilö").waitFor();
+
+      await managers.getByRole("button", { name: /^Poista Leena Virtanen/ }).click();
+      await page
+        .getByRole("alertdialog")
+        .getByText(/ei ole sen jälkeen ensisijaista/)
+        .waitFor();
+      await page.getByRole("alertdialog").getByRole("button", { name: "Poista" }).click();
+      await page.getByText("Kilpailulla ei ole kilpailunjohtajaa").waitFor();
+    });
+  });
+
+  it("AC-CMP-017: a Competition Manager gives the other roles, not a manager's", async () => {
+    await signedIn("Leena Virtanen", {}, async (page) => {
+      await page.goto(origin + espoo, { waitUntil: "networkidle" });
+      await role(page, "Kilpailuvastaavat").getByText("Heidi Laine").waitFor();
+      assert.equal(await role(page, "Kilpailunjohtajat").getByRole("button").count(), 0);
+
+      await page.getByRole("button", { name: "Lisää JudoShiai-operaattori" }).press("Enter");
+      const dialog = page.getByRole("dialog", { name: "Lisää henkilö henkilöstöön" });
+      assert.deepEqual(await dialog.getByLabel("Rooli").locator("option").allTextContents(), [
+        "Kilpailuvastaava",
+        "JudoShiai-operaattori",
+        "Videovastaava",
+      ]);
+      await pick(page, "Honkanen", "Petri Honkanen");
+      await dialog.getByRole("button", { name: /^Lisää JudoShiai-operaattoriksi$/ }).click();
+      const operators = role(page, "JudoShiai-operaattorit");
+      await operators.getByText("Petri Honkanen").waitFor();
+      await operators.getByRole("button", { name: /^Poista Petri Honkanen/ }).click();
+      await page.getByRole("alertdialog").getByRole("button", { name: "Poista" }).click();
+      await operators.getByText("Ei ketään.").waitFor();
+      await page.waitForFunction(
+        () => document.activeElement?.getAttribute("data-role") === "judoshiai_operator",
+      );
+    });
+  });
+
+  it("someone who may not assign sees the list without buttons", async () => {
+    await signedIn("Heidi Laine", {}, async (page) => {
+      await page.goto(origin + espoo, { waitUntil: "networkidle" });
+      await role(page, "Kilpailunjohtajat").getByText("Leena Virtanen").waitFor();
+      assert.equal(await page.getByRole("main").getByRole("button").count(), 0);
+    });
+  });
+
+  it("AC-UI-006: the staff fit at 320 px, text at 200 %", async () => {
+    const context = { viewport: { width: 320, height: 844 } };
+    await signedIn("Kaisa Nieminen", { context, text: 200 }, async (page) => {
+      await page.goto(origin + espoo, { waitUntil: "networkidle" });
+      await role(page, "Kilpailuvastaavat").getByText("Heidi Laine").waitFor();
+      assert.deepEqual(await manageProblems(page), []);
+      await page.getByRole("button", { name: "Lisää videovastaava" }).click();
+      await page.getByRole("dialog").waitFor();
+      // The page behind the dialog is covered, so only what leaves the screen counts.
+      const outside = (await manageProblems(page)).filter((problem) =>
+        /reaches outside|scrolls sideways/.test(problem),
+      );
+      assert.deepEqual(outside, []);
+    });
+  });
+});
