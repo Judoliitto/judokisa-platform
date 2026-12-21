@@ -56,6 +56,7 @@ While sign-in is mocked (developer-experience.md §5.4), the sign-in screen offe
 | **Pohjoisen Judokisat 2027** | Sat 30.1.2027 | Oulu | Muu | Published | Open until 15.1.2027 — **full** | 180 / 180 + **6 on waiting list** | Waiting list states |
 | **Espoon Kevätjudo 2027** | Sat 13.3.2027 | Espoo, Tapiolan judosali (made up) | Muu | **Draft** → being set up | Opens 1.1.2027, closes 1.3.2027 | 0 / 300 | F8 manager setup, staffing |
 | **Judon SM-kilpailut 2027** | Sat–Sun 17.–18.4.2027 | Seinäjoki | SM | Published | Opens 1.2.2027 (**not yet open**) | 0 | "Not yet open" state |
+| **Vantaan Kesäjudo 2027** | Sat 5.6.2027 | Vantaa, Korson judosali (made up) | Muu | Published | **Open** 1.11.2026 00:00 – 23.5.2027 23:59 | 4 / 200 | Open and not full on any date of the demos; F4/F5 registration |
 | **Savon Judo 2026** | Sat 17.10.2026 | Kuopio | SC | **Completed** | — | 142 | Past competition, results, records |
 
 ### 2.1 Key facts example — Espoon Kevätjudo 2027
@@ -82,6 +83,7 @@ Shown on the F1 overview screens of the prototype (`design/reference/F1-overview
 | Tampereen Talvijudo 2026 | Länsi-Suomi (west) | 4 | pe 11.12.2026 klo 18.00–20.00 ja la 12.12.2026 klo 7.30–8.30 / Fri 11.12.2026 18:00–20:00 and Sat 12.12.2026 7:30–8:30 | 35 € kilpailijalta / 35 € per competitor | Tilisiirto: Tampereen Judo, tili FI00 0000 0000 0000 00 (esimerkki), viite: kilpailijan nimi. Maksa viimeistään 1.12.2026. / Bank transfer to Tampereen Judo, account FI00 0000 0000 0000 00 (example), reference: competitor's name. Pay by 1.12.2026. | Changes and withdrawals until 5.12.2026 23:59 |
 | Pohjoisen Judokisat 2027 | Pohjois-Suomi (north) | 3 | pe 29.1.2027 klo 18.00–20.00 / Fri 29.1.2027 18:00–20:00 | 35 € kilpailijalta / 35 € per competitor | Tilisiirto: Oulun JK, tili FI00 0000 0000 0000 00 (esimerkki), viite: kilpailijan nimi. Maksa viimeistään 15.1.2027. / Bank transfer to Oulun JK, account FI00 0000 0000 0000 00 (example), reference: competitor's name. Pay by 15.1.2027. | |
 | Judon SM-kilpailut 2027 | Länsi-Suomi (west) | 4 | pe 16.4.2027 klo 18.00–20.00 / Fri 16.4.2027 18:00–20:00 | 45 € kilpailijalta / 45 € per competitor | Tilisiirto: Seinäjoen JS, tili FI00 0000 0000 0000 00 (esimerkki), viite: kilpailijan nimi. Maksa viimeistään 1.4.2027. / Bank transfer to Seinäjoen JS, account FI00 0000 0000 0000 00 (example), reference: competitor's name. Pay by 1.4.2027. | |
+| Vantaan Kesäjudo 2027 | Etelä-Suomi (south) | 3 | la 5.6.2027 klo 7.30–8.30 / Sat 5.6.2027 7:30–8:30 | 30 € kilpailijalta / 30 € per competitor | Tilisiirto: Vantaan Jukara, tili FI00 0000 0000 0000 00 (esimerkki), viite: kilpailijan nimi. Maksa viimeistään 23.5.2027. / Bank transfer to Vantaan Jukara, account FI00 0000 0000 0000 00 (example), reference: competitor's name. Pay by 23.5.2027. | |
 | Savon Judo 2026 | Itä-Suomi (east) | 3 | la 17.10.2026 klo 7.30–8.30 / Sat 17.10.2026 7:30–8:30 | 30 € kilpailijalta / 30 € per competitor | Tilisiirto: JS Sakura, tili FI00 0000 0000 0000 00 (esimerkki), viite: kilpailijan nimi. Maksa viimeistään 10.10.2026. / Bank transfer to JS Sakura, account FI00 0000 0000 0000 00 (example), reference: competitor's name. Pay by 10.10.2026. | |
 | Rovaniemen Joulujudo 2026 | Pohjois-Suomi (north) | — | — | — | — | Cancellation reason: Kilpailupaikka ei ole käytettävissä. / The venue is not available. |
 
@@ -104,7 +106,7 @@ Every competition in the table of section 2 has the twelve default individual ca
 | T13 | U13 tytöt | U13 girls | 10 | 12 | 3 | 10 | 10 |
 | T11 | U11 tytöt | U11 girls | 8 | 10 | 3 | 8 | 8 |
 
-Espoon Kevätjudo 2027 and Judon SM-kilpailut 2027 have no entries yet.
+Espoon Kevätjudo 2027 and Judon SM-kilpailut 2027 have no entries yet. Vantaan Kesäjudo 2027 has only the entries of section 2.5.
 
 ### 2.4 Competitions used by integration tests
 
@@ -121,6 +123,17 @@ Two competitions are inserted by `apps/api/test/integration/competition-overview
 | Purpose | A cancelled draft. Its slug and ID must give 404 (AC-CMP-001). | The next edition of Savon Judo 2026. The overview links to Savon Judo 2026 as its previous edition (BR-CMP-004). |
 
 The test also adds two categories to Savon Judo 2027 (`OPEN`, with one weight class `open`, `max_entries` 40 and `registered_count` 12, and `KATA`, with no capacity (`max_entries` null) and `registered_count` 0) to check the category answers (BR-CMP-016).
+
+### 2.5 Entries of Vantaan Kesäjudo 2027
+
+All four are adults who registered themselves, so Sanna's children and Mikko's club members stay free to register. The entry counts of the competition and its categories are these four.
+
+| Competitor | Category | Weight | Club | Registered (UTC) |
+|---|---|---|---|---|
+| Mikko Rantanen | M Men | -81 | Tampereen Judo | 3.11.2026 |
+| Jari Mäkelä | M Men | -90 | Turun Judoseura | 8.11.2026 |
+| Leena Virtanen | N Women | -63 | Espoon JK | 12.11.2026 |
+| Heidi Laine | N Women | -57 | Espoon JK | 15.11.2026 |
 
 ---
 

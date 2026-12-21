@@ -83,6 +83,7 @@ describe("listCompetitions on the seeded database", () => {
         "Rovaniemen Joulujudo 2026",
         "Pohjoisen Judokisat 2027",
         "Judon SM-kilpailut 2027",
+        "Vantaan Kesäjudo 2027",
       ]);
       assert.equal(upcoming.items[2]?.status, "cancelled");
       assert.equal(upcoming.nextCursor, null);
@@ -160,6 +161,7 @@ describe("listCompetitions on the seeded database", () => {
       assert.equal(byName.get("Rovaniemen Joulujudo 2026")?.registrationState, "closed");
       assert.equal(byName.get("Pohjoisen Judokisat 2027")?.registrationState, "full");
       assert.equal(byName.get("Judon SM-kilpailut 2027")?.registrationState, "not_open_yet");
+      assert.equal(byName.get("Vantaan Kesäjudo 2027")?.registrationState, "open");
       assert.equal(byName.get("Tampereen Talvijudo 2026")?.city, "Tampere");
       assert.equal(byName.get("Tampereen Talvijudo 2026")?.level, "SC");
     });

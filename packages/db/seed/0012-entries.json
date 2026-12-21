@@ -1,5 +1,5 @@
 {
-  "source": "specs/sample-data.md §4",
+  "source": "specs/sample-data.md §2.5, §4",
   "table": "entries",
   "rows": [
     {
@@ -14,6 +14,58 @@
       "registered_via": "guardian",
       "created_at": "2026-11-20T18:00:00Z",
       "updated_at": "2026-11-20T18:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004701",
+      "competition_id": "0193a5c0-0000-7000-8000-000000000208",
+      "category_id": "0193a5c0-0000-7000-8000-000000040801",
+      "weight_class": "-81",
+      "status": "registered",
+      "club_id": "0193a5c0-0000-7000-8000-000000001122",
+      "contact_email": "mikko.rantanen@example.com",
+      "registered_by_account_id": "0193a5c0-0000-7000-8000-000000004103",
+      "registered_via": "self",
+      "created_at": "2026-11-03T16:00:00Z",
+      "updated_at": "2026-11-03T16:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004702",
+      "competition_id": "0193a5c0-0000-7000-8000-000000000208",
+      "category_id": "0193a5c0-0000-7000-8000-000000040801",
+      "weight_class": "-90",
+      "status": "registered",
+      "club_id": "0193a5c0-0000-7000-8000-000000001131",
+      "contact_email": "jari.makela@example.com",
+      "registered_by_account_id": "0193a5c0-0000-7000-8000-000000004105",
+      "registered_via": "self",
+      "created_at": "2026-11-08T17:00:00Z",
+      "updated_at": "2026-11-08T17:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004703",
+      "competition_id": "0193a5c0-0000-7000-8000-000000000208",
+      "category_id": "0193a5c0-0000-7000-8000-000000040807",
+      "weight_class": "-63",
+      "status": "registered",
+      "club_id": "0193a5c0-0000-7000-8000-000000001010",
+      "contact_email": "leena.virtanen@example.com",
+      "registered_by_account_id": "0193a5c0-0000-7000-8000-000000004106",
+      "registered_via": "self",
+      "created_at": "2026-11-12T18:00:00Z",
+      "updated_at": "2026-11-12T18:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004704",
+      "competition_id": "0193a5c0-0000-7000-8000-000000000208",
+      "category_id": "0193a5c0-0000-7000-8000-000000040807",
+      "weight_class": "-57",
+      "status": "registered",
+      "club_id": "0193a5c0-0000-7000-8000-000000001010",
+      "contact_email": "heidi.laine@example.com",
+      "registered_by_account_id": "0193a5c0-0000-7000-8000-000000004110",
+      "registered_via": "self",
+      "created_at": "2026-11-15T10:00:00Z",
+      "updated_at": "2026-11-15T10:00:00Z"
     }
   ]
 }
