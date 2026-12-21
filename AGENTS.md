@@ -33,19 +33,13 @@ Build only from specs with status **Approved**, or a Draft that the product owne
 
 ## Model selection and context use
 
-These guidelines apply to every agent and provider. When choosing a model for a session or an already authorized task, use the least costly model that can reliably handle the hardest part of the work. Judge capability by the task, available tools and reasoning needed. Model names and prices vary across providers.
+When model choice is available, use the least costly model that reliably handles the hardest part of the task. Reassess as complexity changes. Apply the same criteria across providers.
 
-- **Routine work** such as filing agreed tickets, capturing screenshots, monitoring checks and making mechanical edits usually fits a lightweight model. Use scripts for repeatable steps.
-- **Bounded implementation** such as wiring an existing UI component or adding tests for a clear rule usually fits a general-purpose model.
-- **Complex or high-impact work** such as authorization, session expiry, age and guardian rules, concurrent writes and fixes spanning several layers calls for stronger reasoning. Reassess when a routine task reveals a harder problem.
-- **Review** follows the independent reviewer and model-grade requirements in "Review" below. These guidelines grant no additional authority to delegate, change models or merge. If the tool fixes the current model, apply the context guidance regardless.
+- **Lightweight** for agreed tickets, screenshots, CI monitoring and mechanical edits.
+- **General-purpose** for bounded implementation and tests of clear rules.
+- **Stronger reasoning** for authorization, age rules, session expiry, concurrency and cross-layer fixes.
 
-Keep the context focused throughout the task:
-
-- Read the required instructions and specs. Locate relevant sections with targeted searches, then read the surrounding code and rules needed for correctness. Reuse earlier findings and re-read when the source changes or context is missing.
-- Run all required checks. Capture verbose output locally and surface a short summary, failed assertions and relevant diagnostic lines. Expand only as needed. Keep secrets and personal data out of logs and handoffs.
-- Monitor CI with a watcher or completion event when available. Report changes in status and actionable failures. Avoid repeating full logs, diffs and unchanged status tables.
-- At a handoff, point to the issue and PR, current branch and commit, verified results, open decisions and next step. A fresh session checks live repository and issue state before resuming. Use the existing issue or tracker for durable progress.
+Follow existing delegation and review restrictions. With any model, read required material, search for relevant sections and reuse findings. Run all checks, capture verbose output locally and report failures and status changes concisely. Prefer CI watchers. Hand off through the issue or PR with revision, results, open decisions and next step. Verify live state when resuming.
 
 ## Boundaries
 
