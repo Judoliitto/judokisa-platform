@@ -11,6 +11,8 @@ export interface ReorderableItem {
   content: ReactNode;
   /** The row's own buttons, e.g. edit and delete. */
   actions?: ReactNode;
+  /** Shown instead of the whole row, e.g. the item's edit form. */
+  expanded?: ReactNode;
 }
 
 export interface ReorderableListLabels {
@@ -142,6 +144,13 @@ export function ReorderableList({
       <ul ref={list} aria-label={label} className="flex flex-col gap-3">
         {items.map((item, index) => {
           const isTarget = drag !== null && drag.to === index && dragged !== index;
+          if (item.expanded !== undefined) {
+            return (
+              <li key={item.id} data-id={item.id} className="min-w-0">
+                {item.expanded}
+              </li>
+            );
+          }
           return (
             <li
               key={item.id}

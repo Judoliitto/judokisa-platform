@@ -652,6 +652,103 @@
         "denied": "Sinulla ei ole oikeutta muokata videota.",
         "failed": "Tallennus ei onnistunut. Yritä uudelleen."
       }
+    },
+    "categories": {
+      "title": "Sarjat",
+      "loading": "Ladataan sarjoja",
+      "summaryDraft": "{categories, plural, one {# sarja} other {# sarjaa}} · järjestys on kilpailujärjestyksessä",
+      "summaryEntries": "{categories, plural, one {# sarja} other {# sarjaa}} · {entries, plural, one {# ilmoittautunut} other {# ilmoittautunutta}}",
+      "help": "Siirrä sarjaa vetämällä tai nuolipainikkeilla. Ikä lasketaan syntymävuodesta kilpailuvuonna {year}.",
+      "ageHelp": "Ikä lasketaan syntymävuodesta kilpailuvuonna {year}.",
+      "locked": "Sarjaa, jossa on ilmoittautumisia, ei voi poistaa.",
+      "none": "Kilpailulla ei ole vielä sarjoja.",
+      "list": "Sarjat kilpailujärjestyksessä",
+      "add": "Lisää sarja",
+      "edit": "Muokkaa sarjaa {code}",
+      "delete": "Poista sarja {code}",
+      "moveUp": "Siirrä {code} ylös",
+      "moveDown": "Siirrä {code} alas",
+      "moved": "{code} siirretty sijalle {position}/{count}",
+      "age": "{min}–{max} v",
+      "ageFrom": "{min}– v",
+      "ageTo": "–{max} v",
+      "entries": "{count} ilm.",
+      "gender": {
+        "men": "Miehet",
+        "women": "Naiset",
+        "both": "Molemmat"
+      },
+      "type": {
+        "label": "Sarjan tyyppi",
+        "individual": "Henkilökohtainen",
+        "kata": "Kata",
+        "team": "Joukkue"
+      },
+      "editTitle": "Muokkaa sarjaa {code}",
+      "addTitle": "Uusi sarja",
+      "registered": "{count, plural, one {# ilmoittautunut} other {# ilmoittautunutta}}",
+      "keepTitle": "Ilmoittautuneet pysyvät sarjassa",
+      "keepText": "Jos muutat ikää tai sukupuolta, ilmoittautuneiden kelpoisuus tarkistetaan uudelleen ja ristiriidat merkitään. Ketään ei siirretä eikä poisteta.",
+      "code": "Koodi",
+      "codeHint": "Kirjaimet, numerot ja yhdysmerkki.",
+      "names": "Sarjan nimi",
+      "nameFi": "Nimi suomeksi",
+      "nameEn": "Nimi englanniksi",
+      "optional": "valinnainen",
+      "missingName": "Näytetään suomeksi",
+      "minAge": "Ikä vähintään",
+      "maxAge": "Ikä enintään",
+      "years": "vuotta",
+      "capacity": "Kapasiteetti",
+      "noLimit": "Ei rajaa",
+      "capacityHint": "Rajan alittaminen ei siirrä ketään jonoon.",
+      "genderLabel": "Sukupuoli",
+      "save": "Tallenna sarja",
+      "create": "Lisää sarja",
+      "cancel": "Peruuta",
+      "remove": "Poista sarja",
+      "hasEntries": "{count, plural, =0 {Sarjassa on ilmoittautumisia. Siirrä tai peru ne ensin, niin voit poistaa sarjan.} one {# ilmoittautuminen. Siirrä tai peru se ensin, niin voit poistaa sarjan.} other {# ilmoittautumista. Siirrä tai peru ne ensin, niin voit poistaa sarjan.}}",
+      "saved": "Tallennettu",
+      "added": "Sarja lisätty",
+      "deleted": "Sarja poistettu",
+      "weights": {
+        "title": "Painoluokat",
+        "list": "Sarjan painoluokat",
+        "remove": "Poista painoluokka {label}",
+        "locked": "Painoluokkaa ei voi poistaa, kun sarjassa on ilmoittautumisia. Siirrä tai peru ilmoittautumiset ensin.",
+        "new": "Lisää painoluokka",
+        "placeholder": "esim. -70",
+        "add": "Lisää",
+        "help": "Painoluokat järjestetään nousevaan järjestykseen. Viimeinen voi olla +-luokka, jonka raja on sama kuin edellisen. Avoin sarja: kirjoita open.",
+        "added": "{label} lisätty",
+        "removed": "{label} poistettu"
+      },
+      "errors": {
+        "required": "Täytä tämä kenttä.",
+        "number": "Anna kokonaisluku.",
+        "invalid_value": "Tarkista arvo.",
+        "code_format": "Käytä enintään 20 merkkiä: kirjaimia, numeroita ja yhdysmerkkiä.",
+        "duplicate_code": "Koodi on jo käytössä tässä kilpailussa.",
+        "age_order": "Ylärajan pitää olla vähintään alaraja.",
+        "format": "Kirjoita esimerkiksi -70, +70 tai open.",
+        "duplicate": "Painoluokka on jo listalla.",
+        "open": "Avoimessa sarjassa ei ole muita painoluokkia.",
+        "plus": "Sarjassa voi olla vain yksi +-luokka.",
+        "weights_required": "Lisää vähintään yksi painoluokka.",
+        "plus_limit": "+-luokan rajan pitää olla sama kuin edellisen luokan, ja sen pitää olla viimeinen.",
+        "weights_invalid": "Tarkista painoluokat: rajojen pitää nousta."
+      },
+      "confirm": {
+        "title": "Poista sarja {code}?",
+        "text": "Sarja ja sen painoluokat poistetaan. Tätä ei voi perua.",
+        "confirm": "Poista sarja",
+        "close": "Sulje"
+      },
+      "failures": {
+        "denied": "Sinulla ei ole oikeutta tähän muutokseen.",
+        "failed": "Tallennus ei onnistunut. Yritä uudelleen.",
+        "entries": "Sarjassa on ilmoittautumisia. Siirrä tai peru ne ensin."
+      }
     }
   }
 }
