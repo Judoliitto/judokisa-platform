@@ -6,7 +6,7 @@
 | **Area code** | `PRV` |
 | **Requirements** | [§2.8](requirements/2-roles-and-permissions.md#28-audit-log), [§4.14 Privacy & GDPR](requirements/4.14-accounts-and-sign-in.md), [§4.17](requirements/4.17-competitor-record.md), [§7 Privacy by Design, Monitoring, Data Integrity](requirements/7-non-functional.md) |
 | **Depends on** | [domain-model.md](domain-model.md), [authorization.md](authorization.md), [architecture.md](architecture.md) |
-| **Last updated** | 12.12.2026 |
+| **Last updated** | 21.12.2026 |
 
 What personal data Judokisa holds, how long it is kept, how people get it out or erased, what the audit log records, and what may appear in logs. Feature specs refer here for retention, erasure and logging instead of defining their own.
 
@@ -287,8 +287,8 @@ Then the request's log lines contain only IDs, the action ID and the outcome
 Verifies: `BR-PRV-008`
 ```gherkin
 Given writing the audit entry fails
-When Mikko Rantanen approves a club membership
-Then the membership stays requested
+When Leena Virtanen changes the venue of Espoon Kevätjudo 2027
+Then the request fails and the venue is unchanged
 ```
 
 ### `AC-PRV-007` — Log retention is checked

@@ -7,7 +7,7 @@
 | **Requirements** | [§4.1](../requirements/4.01-competition-lifecycle.md), [§3 Competition](../requirements/3-core-entities.md#competition-contest) (incl. categories), [§2.3](../requirements/2-roles-and-permissions.md#23-competition-roles), [§2.7](../requirements/2-roles-and-permissions.md#27-permission-matrix) competition rows, [§5 Competition Levels](../requirements/5-business-rules.md#competition-levels), [§5 Category Definition Rules](../requirements/5-business-rules.md#category-definition-rules), [§4.7](../requirements/4.07-results-and-video.md) video streaming, [§8](../requirements/8-screens.md) |
 | **UX flows** | F1, F8 steps 1, 3 and 8 |
 | **Depends on** | [domain-model.md](../domain-model.md) §4 and §10.1, [authorization.md](../authorization.md), [api/conventions.md](../api/conventions.md) |
-| **Last updated** | 20.12.2026 |
+| **Last updated** | 21.12.2026 |
 
 ## 1. Goal
 
@@ -71,14 +71,14 @@ Paths are under `/api/v1`. Every `POST` that creates something takes an `Idempot
 | `listCompetitionCategories` | `GET /competitions/{competitionKey}/categories` | `competition.view_public` | Public read | Categories with weight classes, registered count and capacity. `x-cache: public-slow` |
 | `getCompetitionVideo` | `GET /competitions/{competitionKey}/video` | `competition.view_public` | Public read | Competition name, layout, streams with embed addresses (YouTube on youtube-nocookie.com, Vimeo with `dnt=1`), blocks. 404 when not public or cancelled (BR-CMP-005). `x-cache: public-slow` |
 | `listManagedCompetitions` | `GET /manage/competitions` | `competition.view_manage` | No | Competitions the caller may manage, drafts included. Query as in `listCompetitions`, plus `status` |
-| `getManagedCompetition` | `GET /manage/competitions/{competitionId}` | `competition.view_manage` | No | Every field, setup checklist, extra field definitions, referee need |
+| `getManagedCompetition` | `GET /manage/competitions/{competitionId}` | `competition.view_manage` | No | Every field, categories with their versions, setup checklist, extra field definitions, referee need, video settings |
 | `createCompetition` | `POST /competitions` | `competition.create` | No | Any level but KV (422 `kv_needs_kv_operation`). Optional `copyFromCompetitionId` (BR-CMP-012) |
 | `createKvCompetition` | `POST /competitions/kv` | `competition.create_kv` | No | Level is KV. Optional `copyFromCompetitionId` |
 | `updateCompetitionSettings` | `PATCH /competitions/{competitionId}/settings` | `competition.edit_settings` | No | Fields per section 3. Level to or from KV: BR-CMP-007 |
 | `updateCompetitionLogistics` | `PATCH /competitions/{competitionId}/logistics` | `competition.edit_logistics` | No | Fields per section 3 |
-| `publishCompetition` | `POST /competitions/{competitionId}/publish` | `competition.change_status` | No | 422 `publish_incomplete` with the missing items (BR-CMP-020) |
-| `cancelCompetition` | `POST /competitions/{competitionId}/cancel` | `competition.change_status` | No | Body: reason (fi required, en optional) |
-| `completeCompetition` | `POST /competitions/{competitionId}/complete` | `competition.change_status` | No | 409 `competition_not_ended` before `ends_on` |
+| `publishCompetition` | `POST /competitions/{competitionId}/publish` | `competition.change_status` | No | 422 `publish_incomplete` with the missing items (BR-CMP-020); 409 `invalid_status_change` when not a draft |
+| `cancelCompetition` | `POST /competitions/{competitionId}/cancel` | `competition.change_status` | No | Body: reason (fi required, en optional). 409 `invalid_status_change` when completed or cancelled |
+| `completeCompetition` | `POST /competitions/{competitionId}/complete` | `competition.change_status` | No | 409 `competition_not_ended` before `ends_on`; 409 `invalid_status_change` when not published |
 | `createCategory` | `POST /competitions/{competitionId}/categories` | `competition.edit_settings` | No | With its ordered weight classes |
 | `updateCategory` | `PATCH /categories/{categoryId}` | `competition.edit_settings` | No | Weight classes are sent as the whole ordered list (BR-CMP-017) |
 | `deleteCategory` | `DELETE /categories/{categoryId}` | `competition.edit_settings` | No | 409 `category_has_entries` (BR-CMP-017) |
@@ -86,7 +86,7 @@ Paths are under `/api/v1`. Every `POST` that creates something takes an `Idempot
 | `replaceExtraFields` | `PUT /competitions/{competitionId}/extra-fields` | `competition.edit_settings` | No | The whole ordered list (BR-CMP-018) |
 | `listCompetitionStaff` | `GET /competitions/{competitionId}/staff` | `competition.view_manage` | No | Names and roles (BR-CMP-025) |
 | `searchStaffCandidates` | `GET /competitions/{competitionId}/staff-candidates` | `competition_staff.assign` | No | Query `q`: an exact notification email, or a name. Returns name, club and birth year, no contact details |
-| `addCompetitionStaff` | `POST /competitions/{competitionId}/staff` | `competition_staff.assign` | No | Body: `accountId`, `role` |
+| `addCompetitionStaff` | `POST /competitions/{competitionId}/staff` | `competition_staff.assign` | No | Body: `accountId`, `role`. 409 `staff_role_exists` when the account already holds the role |
 | `removeCompetitionStaff` | `POST /competition-staff/{staffId}/remove` | `competition_staff.assign` | No | |
 | `setPrimaryContact` | `POST /competition-staff/{staffId}/primary-contact` | `competition_staff.assign` | No | Competition Manager rows only (BR-CMP-024) |
 | `updateCompetitionVideo` | `PUT /competitions/{competitionId}/video` | `video.manage` | No | Layout, streams, blocks (BR-CMP-026, BR-CMP-027) |
@@ -155,7 +155,7 @@ These operations go into `api/openapi.yaml` when this spec is approved. Public r
 | ID | Rule | Source |
 |---|---|---|
 | `BR-CMP-014` | Each field is edited only through the action that section 3 gives it. Administrators may edit every field; a Competition Responsible only logistics; a Video Operator only video | §2.3, §2.7 |
-| `BR-CMP-015` | The slug is made from the name (lowercase, ä→a, ö→o, å→a, other characters → `-`, a number added on collision) and follows the name while the competition is a draft. After publishing it changes only when edited; the old address then redirects to the new one | §4.12 |
+| `BR-CMP-015` | The slug is made from the name (lowercase, ä→a, ö→o, å→a, other characters → `-`, a number added on collision; `kv` is reserved because `/competitions/kv` is an operation) and follows the name while the competition is a draft. After publishing it changes only when edited; the old address then redirects to the new one | §4.12 |
 | `BR-CMP-016` | A category has a code (letters, digits, `-`; unique within the competition and entry type), a Finnish name, optional English name, optional minimum and maximum age (minimum ≤ maximum), gender (`men`, `women`, `both`), optional capacity. An individual category has at least one weight class: either `open` alone, or labels `-N` with N rising, optionally followed by one `+N` whose N equals the last `-N` (N may have one decimal). Kata and team categories have none | §5 Category Definition Rules, Q85 |
 | `BR-CMP-017` | A category or weight class that has entries in any status cannot be deleted (409 `category_has_entries`). Renaming, changing the code, ages, gender or capacity is allowed; existing entries stay where they are and their eligibility flags are evaluated again (warn, don't block). Lowering a capacity below the registered count moves nobody to the waiting list; new entries are waitlisted until places free up | §5 Category Definition Rules, Q80 |
 | `BR-CMP-018` | Extra fields have a key (unique in the competition), a label in Finnish and optionally English, a type (`text`, `number`, `select`, `checkbox`), options for `select`, and a required flag. Once the competition has an entry, a field or a select option that has values cannot be removed (409 `extra_field_has_values`); a new required field does not make existing entries invalid, they show the value as missing | §3 Competition |
@@ -380,7 +380,7 @@ Verifies: `BR-CMP-021`, `BR-CMP-001`
 ```gherkin
 Given Rovaniemen Joulujudo 2026 is published with 58 registered competitors and invited referees
 When its manager cancels it with the reason "Venue unavailable"
-Then NTF-CMP-001 goes to the 58 entries' contacts and to the referees
+Then NTF-CMP-001 goes to the 58 entries' contacts and to the competition's staff
 And the overview shows "Cancelled: venue unavailable"
 And registration is closed and no waitlisted entry is promoted
 And the entries keep their statuses
@@ -398,7 +398,7 @@ Verifies: `BR-CMP-022`
 ```gherkin
 Given Lahden Marraskuun Judo 2026 ends today
 When its manager completes it
-Then it is completed and its JudoShiai credentials no longer work
+Then it is completed and its registration is closed
 Given Tampereen Talvijudo 2026 ends on 12.12.2026
 When its manager tries to complete it on 11.12.2026
 Then the request is denied with 409 "competition_not_ended"
@@ -472,6 +472,34 @@ When a link to the draft Espoon Kevätjudo 2027 is shared
 Then the answer is 404 and nothing about the competition is shown
 ```
 
+### `AC-CMP-020` — Cancelling notifies the referees
+
+Verifies: `BR-CMP-021`
+
+Split from `AC-CMP-014` (Markus, 21.12.2026): it needs referee invitations.
+
+```gherkin
+Given Rovaniemen Joulujudo 2026 is published with referees whose invitations are invited, offered, maybe, accepted and declined
+When its manager cancels it
+Then NTF-CMP-001 goes to the referees whose invitation is invited, offered, maybe or accepted
+And not to the referee who declined
+```
+
+### `AC-CMP-021` — JudoShiai credentials end with the competition
+
+Verifies: `BR-CMP-021`, `BR-CMP-022`
+
+Split from `AC-CMP-015` (Markus, 21.12.2026): it needs results credentials. The authorization layer refuses a results credential whose competition is completed or cancelled on every request (authorization.md §3), so completing or cancelling needs no separate step.
+
+```gherkin
+Given Lahden Marraskuun Judo 2026 has a JudoShiai credential that uploads successfully
+When its manager completes it
+Then the next upload with that credential is denied with 401
+Given Tampereen Talvijudo 2026 has a JudoShiai credential
+When its manager cancels it
+Then the next upload with that credential is denied with 401
+```
+
 ## 8. Notifications
 
 | ID | Trigger | Recipients |
@@ -516,4 +544,5 @@ Then the answer is 404 and nothing about the competition is shown
 | Q84 — What copying the previous edition copies (answered) | Settings, categories, extra fields, key facts, referee need; dates +364 days; not staff, streams, invitation file, entries | BR-CMP-012 |
 | Q85 — Open-weight categories (answered) | An individual category may have the single weight class `open` | BR-CMP-016 |
 | Q98 — Tabs and overview parts whose features come in later slices (open) | The API lists every tab BR-CMP-005 allows; the page shows only the tabs whose pages are built (Overview, Video). No Register button, map embed or invitation link yet | BR-CMP-004, BR-CMP-005 |
+| Q103 — Standard info pages before the info pages feature (open) | A new competition gets the six standard pages as draft Page rows with titles only, no content and no editor | BR-CMP-011, AC-CMP-006 |
 | Q95 — Missing registration time (open) | A missing opening time counts as open, a missing closing time as not open | §3 registration state |

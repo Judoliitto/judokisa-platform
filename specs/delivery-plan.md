@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **Requirements** | [§1](requirements/1-overview.md), [§7](requirements/7-non-functional.md) |
 | **Depends on** | Every feature spec it lists; developer-experience.md; ADR-0003, ADR-0004, ADR-0007, ADR-0008 |
-| **Last updated** | 20.12.2026 |
+| **Last updated** | 21.12.2026 |
 
 This file says **what** is built and in which order: slices, the acceptance criteria that define each one, and what is left out. GitHub says **who and when**: issues, assignments and the project board. Tests say **what is done**. See AGENTS.md "Picking up work".
 
@@ -32,7 +32,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 1 | F1 Public calendar | Anyone can browse competitions and see a competition's overview | Agreed 19.12.2026 |
 | 2 | F3 Mock sign-in | A developer signs in as any persona from the seed, as in the prototype; an adult signs up; sessions and sign-out work; authorization is real | Agreed 20.12.2026 (local) |
 | 0b | Cloud foundation, after slice 2, when the AWS accounts are ready | Pulumi stacks, CI deploys, preview and staging; the AWS verifications; real email-code sign-in with Cognito replaces the shortcuts in deployed environments | Deferred pending the AWS account |
-| 3 | F8 Competition setup | A manager creates, sets up, publishes and completes a competition | Not yet |
+| 3 | F8 Competition setup | A manager creates, sets up, staffs, publishes and completes a competition | Not yet |
 | 4 | F4 Registration | An adult registers themselves, and a guardian registers their children, with capacity, withdrawal and My registrations | Not yet |
 | 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets her own login, and guardian rights end at 18 | Not yet |
 
@@ -41,10 +41,10 @@ Later, in an order decided when slice 5 ends:
 - the waiting list and changes after registration;
 - bulk and club registration (F5);
 - organizer tools and exports, including JudoShiai;
-- results interface (F2, needs ADR-0006);
+- results interface (F2, needs ADR-0006), including `AC-CMP-021`;
 - Google, Apple and Microsoft sign-in;
 - clubs and memberships management;
-- referees (F7);
+- referees (F7), including `AC-CMP-020`;
 - info pages;
 - administration (F10).
 
@@ -114,18 +114,25 @@ Later, in an order decided when slice 5 ends:
 
 ### Slice 3 — F8 Competition setup
 
-**Outcome:** an Administrator creates a competition. Its manager sets it up with categories, weight classes and extra fields, publishes it, and completes it after the event, or the job does.
+**Outcome:** an Administrator creates a competition. Its manager sets it up with categories, weight classes and extra fields, assigns its staff and video, publishes it, and completes it after the event, or the job does. The public pages built in slice 1 show what the manager set up; extra fields first appear on the registration form in slice 4.
 
 **Agreed for build:** not yet.
 
 **Acceptance criteria:**
-- `AC-CMP-005`, `AC-CMP-006`, `AC-CMP-008`, `AC-CMP-009`, `AC-CMP-010`, `AC-CMP-013`, `AC-CMP-014`, `AC-CMP-015`, `AC-CMP-016`, `AC-CMP-017`
-- `AC-AUTH-006`, `AC-AUTH-007`
+- `AC-CMP-005`, `AC-CMP-006`, `AC-CMP-008`, `AC-CMP-009`, `AC-CMP-010`, `AC-CMP-013`, `AC-CMP-014`, `AC-CMP-015`, `AC-CMP-016`, `AC-CMP-017`, `AC-CMP-018`
+- `AC-AUTH-007`
 - `AC-API-002`
 - `AC-PRV-006`
 - `AC-DEV-006`
 
-**Not in this slice:** copying the previous edition (`AC-CMP-007`), rules that need entries (`AC-CMP-011`, `AC-CMP-012`, slice 4), video streams (`AC-CMP-018`), referee setup.
+**Builds** (shared foundations first used here): the audit log written in the same transaction as the change, the notification outbox with a local email adapter, and the job runner with `pnpm job`. The six standard info pages are created as drafts with titles only (Q103).
+
+**How the work is split** (Markus, 21.12.2026): each capability has an API issue and a UI issue that the API issue blocks, an exception to AGENTS.md "Picking up work" item 2 for this slice, so the UI can run on a lighter agent tier. The prototype has no F8 screens, so the UI issues wait until Markus approves F8 mockups.
+
+**Not in this slice:**
+- Copying the previous edition (`AC-CMP-007`); rules that need entries (`AC-CMP-011`, `AC-CMP-012`, slice 4); the full-registration-list check `AC-AUTH-006` (slice 4).
+- Cancellation notices to referees (`AC-CMP-020`, referee slice) and ending JudoShiai credentials when a competition is completed or cancelled (`AC-CMP-021`, results interface).
+- Video page blocks (they need info page blocks), referee setup, the info page editor, NTF-CMP-002 and NTF-CMP-003.
 
 ### Slice 4 — F4 Registration
 
@@ -141,7 +148,7 @@ Later, in an order decided when slice 5 ends:
 **Acceptance criteria:**
 - `AC-REG-001`, `AC-REG-002`, `AC-REG-003`, `AC-REG-004`, `AC-REG-005`, `AC-REG-006`, `AC-REG-007`, `AC-REG-008`, `AC-REG-009`, `AC-REG-010`, `AC-REG-011`, `AC-REG-012`, `AC-REG-014`, `AC-REG-016`, `AC-REG-017`, `AC-REG-018`, `AC-REG-019`, `AC-REG-020`
 - `AC-CMP-011`, `AC-CMP-012`
-- `AC-AUTH-001`, `AC-AUTH-002`, `AC-AUTH-003`, `AC-AUTH-008`, `AC-AUTH-009`, `AC-AUTH-014`, `AC-AUTH-016`
+- `AC-AUTH-001`, `AC-AUTH-002`, `AC-AUTH-003`, `AC-AUTH-006`, `AC-AUTH-008`, `AC-AUTH-009`, `AC-AUTH-014`, `AC-AUTH-016`
 - `AC-API-001`, `AC-API-003`
 - `AC-DEV-005`
 
