@@ -4,11 +4,13 @@ Shared instructions for agents and contributors to Judokisa, the Finnish Judo Fe
 
 ## Read first
 
-For implementation, read the issue, its [delivery slice](specs/delivery-plan.md), listed ACs, business rules and relevant [requirements](specs/requirements/README.md). Build only **Approved** specs or Drafts agreed by Markus. An *agreed for build* slice authorizes only its listed ACs. For screens, see [Building UI](#building-ui). Read the relevant sections for each task that applies. Use the [spec index](specs/README.md) for IDs, conventions and terminology.
+For implementation, read the issue, its [delivery slice](specs/delivery-plan.md), listed ACs, business rules and relevant [requirements](specs/requirements/README.md). Build only **Approved** specs or Drafts agreed by Markus. An *agreed for build* slice authorizes only its listed ACs. For screens, see [Building UI](#building-ui). Use the [spec index](specs/README.md) for IDs, conventions and terminology.
+
+Read only the relevant sections of the sources listed for tasks that apply. Running a check or test alone does not require reading the documentation for that area. Consult additional sources as the work requires.
 
 | Task | Required sources |
 |---|---|
-| Changing the API contract or implementation, developing a feature end to end, or writing or changing E2E tests | [Backend conventions](specs/backend-conventions.md). Skip for other tasks, including fixes that only run E2E checks. |
+| API changes, end-to-end feature development or E2E test development | [Backend conventions](specs/backend-conventions.md) |
 | API and authorization | [Permissions](specs/permissions.yaml), [authorization](specs/authorization.md), [API conventions](specs/api/conventions.md) and affected [operations](specs/api/openapi.yaml) |
 | Database | [Domain model](specs/domain-model.md) and [ADR-0003](specs/adr/0003-database.md) |
 | Identity | [ADR-0004](specs/adr/0004-identity-service.md) and [account rules](specs/features/identity-accounts.md) |
