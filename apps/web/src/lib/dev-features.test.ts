@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import { systemClock } from "@judokisa/db/clock";
 import { CATALOGUE_SETTING, ConfigError, readWebConfig } from "./dev-features.ts";
 
 const app = fileURLToPath(new URL("../../", import.meta.url));
@@ -97,7 +98,12 @@ describe("AC-UI-007: catalogue only in development", () => {
 
   it("treats a built server with no JUDOKISA_ENV as production", () => {
     const config = readWebConfig({ API_ORIGIN: apiOrigin }, { devServer: false });
-    assert.deepEqual(config, { environment: "production", devUiCatalogue: false, apiOrigin });
+    assert.deepEqual(config, {
+      environment: "production",
+      devUiCatalogue: false,
+      apiOrigin,
+      clock: systemClock,
+    });
     assert.throws(
       () => readWebConfig({ [CATALOGUE_SETTING]: "on" }, { devServer: false }),
       ConfigError,
@@ -113,6 +119,28 @@ describe("AC-UI-007: catalogue only in development", () => {
       () => readWebConfig({ [CATALOGUE_SETTING]: "yes" }, { devServer: true }),
       new RegExp(`^ConfigError: ${CATALOGUE_SETTING} `),
     );
+  });
+});
+
+describe("BR-DEV-005: the settable clock", () => {
+  const JUDOKISA_CLOCK = "2026-11-22T10:00:00+02:00";
+
+  it("starts at JUDOKISA_CLOCK locally, so the web tells the same time as the API", () => {
+    const { clock } = readWebConfig({ JUDOKISA_CLOCK }, { devServer: true });
+    assert.equal(clock.now().toISOString().slice(0, 10), "2026-11-22");
+  });
+
+  it("is refused by a server in staging or production", () => {
+    for (const environment of ["staging", "production"]) {
+      assert.throws(
+        () =>
+          readWebConfig(
+            { JUDOKISA_ENV: environment, API_ORIGIN: apiOrigin, JUDOKISA_CLOCK },
+            { devServer: false },
+          ),
+        /JUDOKISA_CLOCK .*BR-DEV-005/,
+      );
+    }
   });
 });
 

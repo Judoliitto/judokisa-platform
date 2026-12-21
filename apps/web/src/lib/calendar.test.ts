@@ -9,12 +9,16 @@ const texts: CalendarTexts = {
   month: (number) => fi.calendar.months[String(number) as keyof typeof fi.calendar.months],
   level: (code) => fi.calendar.levels[code as keyof typeof fi.calendar.levels],
   registrationOpen: (date) => fi.calendar.registrationOpen.replace("{date}", date),
+  registrationOpenUndated: () => fi.calendar.registrationOpenUndated,
   registrationFull: () => fi.calendar.registrationFull,
   registrationNotOpenYet: (date) => fi.calendar.registrationNotOpenYet.replace("{date}", date),
   registrationClosed: () => fi.calendar.registrationClosed,
   cancelled: () => fi.calendar.cancelled,
   completed: () => fi.calendar.completed,
 };
+
+// A moment when the sample registration is still open.
+const NOW = new Date("2026-11-15T12:00:00Z");
 
 const item = (overrides: Partial<CompetitionSummary>): CompetitionSummary => ({
   id: "0193a5c0-0000-7000-8000-000000000202",
@@ -34,7 +38,7 @@ const item = (overrides: Partial<CompetitionSummary>): CompetitionSummary => ({
 
 describe("calendar card", () => {
   it("shows date, city and level, and the registration deadline in Finnish time", () => {
-    const card = competitionCard(item({}), "fi", texts);
+    const card = competitionCard(item({}), "fi", texts, NOW);
     assert.equal(card.href, "/kilpailut/tampereen-talvijudo-2026");
     assert.equal(card.details, "la 12.12.2026 · Tampere · SC");
     assert.deepEqual(card.dateBlock, { day: "12", month: "joulu", tone: "navy" });
@@ -45,9 +49,18 @@ describe("calendar card", () => {
     assert.equal(card.cancelled, false);
   });
 
+  it("BR-CMP-004: shows plain open when reopened after the closing time or without one", () => {
+    const open = { tone: "success", label: "Ilmoittautuminen auki" };
+    const status = (registrationClosesAt: string | null, now: string) =>
+      competitionCard(item({ registrationClosesAt }), "fi", texts, new Date(now)).status;
+    assert.deepEqual(status("2026-12-01T21:59:00Z", "2026-12-02T08:00:00Z"), open);
+    assert.deepEqual(status("2026-12-01T21:59:00Z", "2026-12-01T21:59:00Z"), open);
+    assert.deepEqual(status(null, "2026-11-15T12:00:00Z"), open);
+  });
+
   it("links to the English competition page in English", () => {
     assert.equal(
-      competitionCard(item({}), "en", texts).href,
+      competitionCard(item({}), "en", texts, NOW).href,
       "/en/kilpailut/tampereen-talvijudo-2026",
     );
   });
@@ -57,6 +70,7 @@ describe("calendar card", () => {
       item({ name: "Rovaniemen Joulujudo 2026", status: "cancelled", registrationState: "closed" }),
       "fi",
       texts,
+      NOW,
     );
     assert.deepEqual(card.status, { tone: "error", label: "Peruttu" });
     assert.equal(card.cancelled, true);
@@ -64,26 +78,30 @@ describe("calendar card", () => {
   });
 
   it("shows full, not open yet, closed and completed", () => {
-    assert.deepEqual(competitionCard(item({ registrationState: "full" }), "fi", texts).status, {
-      tone: "warning",
-      label: "Täynnä · jonotuslista käytössä",
-    });
+    assert.deepEqual(
+      competitionCard(item({ registrationState: "full" }), "fi", texts, NOW).status,
+      {
+        tone: "warning",
+        label: "Täynnä · jonotuslista käytössä",
+      },
+    );
     const notYet = item({
       registrationState: "not_open_yet",
       registrationOpensAt: "2027-01-31T22:00:00Z",
     });
-    assert.deepEqual(competitionCard(notYet, "fi", texts).status, {
+    assert.deepEqual(competitionCard(notYet, "fi", texts, NOW).status, {
       tone: "neutral",
       label: "Ilmoittautuminen avautuu 1.2.2027",
     });
     assert.equal(
-      competitionCard(item({ registrationState: "closed" }), "fi", texts).status.label,
+      competitionCard(item({ registrationState: "closed" }), "fi", texts, NOW).status.label,
       "Ilmoittautuminen päättynyt",
     );
     const past = competitionCard(
       item({ status: "completed", registrationState: "closed" }),
       "fi",
       texts,
+      NOW,
       true,
     );
     assert.deepEqual(past.status, { tone: "neutral", label: "Päättynyt" });
@@ -95,11 +113,15 @@ describe("calendar card", () => {
       item({ startsOn: "2027-04-30", endsOn: "2027-05-01" }),
       "fi",
       texts,
+      NOW,
     );
     assert.deepEqual(card.dateBlock, { day: "30–1", month: "huhti–touko", tone: "navy" });
   });
 
   it("leaves out a missing city", () => {
-    assert.equal(competitionCard(item({ city: null }), "fi", texts).details, "la 12.12.2026 · SC");
+    assert.equal(
+      competitionCard(item({ city: null }), "fi", texts, NOW).details,
+      "la 12.12.2026 · SC",
+    );
   });
 });

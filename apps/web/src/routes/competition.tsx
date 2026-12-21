@@ -1,6 +1,7 @@
 import { Link, Notice, StatusBadge, TabNav } from "@judokisa/ui";
 import { Outlet, data, useMatches } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
+import { webConfig } from "../lib/config.server";
 import { serverApi } from "../lib/api.server";
 import {
   CHIP_TONE,
@@ -27,7 +28,7 @@ export async function loader({ params }: Route.LoaderArgs) {
   // Not public, or unknown: the normal 404 page (BR-CMP-001).
   if (response.status === 404) throw data(null, { status: 404 });
   if (!competition) throw new Error(`getCompetition answered ${String(response.status)}`);
-  return { competition };
+  return { competition, now: webConfig.clock.now().toISOString() };
 }
 
 /** The tab a child route shows, from its `handle` (`{ tab: "video" }`); the overview otherwise. */
@@ -47,7 +48,7 @@ export default function CompetitionLayout({ loaderData }: Route.ComponentProps) 
   const { competition } = loaderData;
   const current = useCurrentTab();
   const view = registrationView(competition);
-  const chip = useRegistrationChip(view);
+  const chip = useRegistrationChip(view, new Date(loaderData.now));
   const cancelled = competition.status === "cancelled";
   const place = [competition.venueName, competition.city].filter(Boolean).join(", ");
   const label = [

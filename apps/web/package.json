@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@judokisa/api-client": "workspace:*",
+    "@judokisa/db": "workspace:*",
     "@judokisa/log": "workspace:*",
     "@judokisa/ui": "workspace:*",
     "@react-router/node": "8.5.5",

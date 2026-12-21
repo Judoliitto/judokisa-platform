@@ -255,6 +255,9 @@ importers:
       '@judokisa/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
+      '@judokisa/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       '@judokisa/log':
         specifier: workspace:*
         version: link:../../packages/log

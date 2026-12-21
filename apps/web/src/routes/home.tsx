@@ -11,6 +11,7 @@ import { useEffect, useRef } from "react";
 import { Form, useLocation, useNavigate } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
 import { LinkPreview } from "../components/LinkPreview";
+import { webConfig } from "../lib/config.server";
 import { serverApi } from "../lib/api.server";
 import {
   ALL_PARAM,
@@ -82,6 +83,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   ]);
   const upcomingItems = matches ?? everyUpcoming;
   return {
+    now: webConfig.clock.now().toISOString(),
     upcoming: {
       items: all ? upcomingItems : upcomingItems.slice(0, FIRST_PAGE),
       more: !all && upcomingItems.length > FIRST_PAGE,
@@ -111,6 +113,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const t = useTranslations();
   const locale = useLocale();
   const { upcoming, past, all, filters, months } = loaderData;
+  const now = new Date(loaderData.now);
   const pathname = locale === "fi" ? "/" : "/en";
   const { search } = useLocation();
   const formRef = useRef<HTMLFormElement>(null);
@@ -133,6 +136,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     month: (number) => t(`calendar.months.${String(number)}` as "calendar.months.1"),
     level: (code) => t(`calendar.levels.${code}` as "calendar.levels.Muu"),
     registrationOpen: (date) => t("calendar.registrationOpen", { date }),
+    registrationOpenUndated: () => t("calendar.registrationOpenUndated"),
     registrationFull: () => t("calendar.registrationFull"),
     registrationNotOpenYet: (date) => t("calendar.registrationNotOpenYet", { date }),
     registrationClosed: () => t("calendar.registrationClosed"),
@@ -247,7 +251,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <ul className="divide-y divide-line border-b border-line">
             {upcoming.items.map((item) => (
               <li key={item.id}>
-                <CompetitionCard {...competitionCard(item, locale, texts)} />
+                <CompetitionCard {...competitionCard(item, locale, texts, now)} />
               </li>
             ))}
           </ul>
@@ -293,7 +297,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               <ul className="divide-y divide-line border-b border-line">
                 {past.items.map((item) => (
                   <li key={item.id}>
-                    <CompetitionCard {...competitionCard(item, locale, texts, true)} />
+                    <CompetitionCard {...competitionCard(item, locale, texts, now, true)} />
                   </li>
                 ))}
               </ul>
