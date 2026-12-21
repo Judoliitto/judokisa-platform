@@ -314,5 +314,15 @@
       "how": "Huoltaja kirjautuu Judokisaan, lisää sinut kohdassa Omat henkilöt ja lähettää sinulle kutsun omiin tunnuksiin.",
       "nothingSaved": "Antamiasi tietoja ei tallennettu."
     }
+  },
+  "dateOfBirth": {
+    "heading": "Syntymäaika puuttuu",
+    "intro": "Tiedoistasi puuttuu syntymäaika. Tarvitsemme sen, koska ikä ratkaisee, mitä voit tehdä itse ja milloin huoltaja on mukana. Siihen asti sinua kohdellaan alaikäisenä, eikä palvelua voi käyttää muuten.",
+    "label": "Syntymäaika (p.k.vvvv)",
+    "hint": "Syntymäaikaa ei näytetä julkisesti.",
+    "save": "Tallenna",
+    "failed": "Tallentaminen epäonnistui. Yritä uudelleen.",
+    "signInFirst": "Kirjaudu ensin sisään.",
+    "toSignIn": "Kirjaudu sisään"
   }
 }

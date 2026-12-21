@@ -21,13 +21,15 @@ import {
 import { useLocale, useTranslations } from "use-intl";
 import { pathInLocale } from "../i18n/locale";
 import { webConfig } from "../lib/config.server";
+import { finnishToday } from "../lib/dates";
+import type { Route } from "./+types/dev-ui";
 
 // Component catalogue (design-system.md §5.1): every component in every state.
 // Only locally and in preview stacks (BR-UI-010); elsewhere the route is a 404 and
 // enabling it stops the server at start-up (lib/dev-features.ts).
 export function loader() {
   if (!webConfig.devUiCatalogue) throw data(null, { status: 404 });
-  return null;
+  return { today: finnishToday(webConfig.clock.now()) };
 }
 
 // Each swatch's class is written out so Tailwind generates it.
@@ -88,7 +90,7 @@ function OnNavy({ children }: { children: ReactNode }) {
   );
 }
 
-export default function DevUi() {
+export default function DevUi({ loaderData }: Route.ComponentProps) {
   const t = useTranslations();
   const locale = useLocale();
   const { pathname } = useLocation();
@@ -219,6 +221,7 @@ export default function DevUi() {
             name="sample-date"
             locale={locale}
             minValue="1900-01-01"
+            maxValue={loaderData.today}
             defaultValue="14.3.2012"
             calendarLabels={{
               open: t("dateField.open"),
@@ -233,6 +236,7 @@ export default function DevUi() {
             name="sample-date-error"
             locale={locale}
             minValue="1900-01-01"
+            maxValue={loaderData.today}
             errorMessage={t("welcome.errors.invalid")}
             calendarLabels={{
               open: t("dateField.open"),

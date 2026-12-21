@@ -161,10 +161,11 @@ export async function localIdentity(clock: Clock, transactions: TransactionRunne
         );
         const {
           rows: [row],
-        } = await tx.query<{ subject: string; account_id: string | null }>(
+        } = await tx.query<{ subject: string; account_id: string | null; no_birth: boolean }>(
           `
-          SELECT i.id AS subject, a.id AS account_id
+          SELECT i.id AS subject, a.id AS account_id, p.date_of_birth IS NULL AS no_birth
           FROM local_identities i LEFT JOIN accounts a ON a.local_subject=i.id
+          LEFT JOIN persons p ON p.id=a.person_id
           WHERE i.email=$1`,
           [email],
         );
@@ -175,7 +176,8 @@ export async function localIdentity(clock: Clock, transactions: TransactionRunne
         // A blacklisted or deactivated account can't sign in (BR-ID-009).
         const tokens = await startSession(found.account_id, false);
         if (!tokens) throw problem(401, "unauthenticated");
-        return { state: "active", ...tokens };
+        // A migrated Person without a date of birth is asked for it first (BR-ID-023).
+        return { state: found.no_birth ? "needs_date_of_birth" : "active", ...tokens };
       }
       const issued = Math.floor(clock.now().getTime() / 1000);
       return {
@@ -209,7 +211,7 @@ export async function isNewIdentity(db: Pick<Pool, "query">, subject: string) {
 }
 
 export type EmailSignIn =
-  | { state: "active"; accessToken: string; refreshToken: string }
+  | { state: "active" | "needs_date_of_birth"; accessToken: string; refreshToken: string }
   | { state: "needs_profile"; accessToken: string };
 
 export type LocalIdentity = Awaited<ReturnType<typeof localIdentity>>;

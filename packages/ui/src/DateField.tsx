@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CalendarDate, parseDate, today } from "@internationalized/date";
+import { CalendarDate, parseDate } from "@internationalized/date";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   Calendar,
@@ -41,8 +41,12 @@ export interface DateFieldProps {
   locale: "fi" | "en";
   /** The first date the calendar offers, "yyyy-mm-dd". */
   minValue: string;
-  /** The last date the calendar offers, "yyyy-mm-dd"; today in Finland when left out. */
-  maxValue?: string;
+  /**
+   * The last date the calendar offers, "yyyy-mm-dd". For a date of birth, today in Finland from
+   * the app's injectable clock, passed down by the loader: never the browser's own date, which
+   * tests and the settable clock cannot move (developer-experience.md §5.5).
+   */
+  maxValue: string;
   defaultValue?: string;
   autoComplete?: string;
   isRequired?: boolean;
@@ -102,7 +106,7 @@ export function DateField({
                 <DateCalendar
                   text={text}
                   minValue={parseDate(minValue)}
-                  maxValue={maxValue ? parseDate(maxValue) : today("Europe/Helsinki")}
+                  maxValue={parseDate(maxValue)}
                   labels={calendarLabels}
                   onPick={(date) => {
                     setText(`${String(date.day)}.${String(date.month)}.${String(date.year)}`);

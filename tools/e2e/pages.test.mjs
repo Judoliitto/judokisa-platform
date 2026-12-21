@@ -276,6 +276,44 @@ it("BR-ID-011: the calendar is in English and reaches a birth year decades back"
   });
 });
 
+it("AC-ID-011: Sami is asked for his missing date of birth before anything else", async () => {
+  await withContext({}, async (context) => {
+    const page = await context.newPage();
+    await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Sami Vuorinen" }).click();
+    await page.getByRole("heading", { name: "Syntymäaika puuttuu" }).waitFor();
+    assert.equal(new URL(page.url()).pathname, "/syntymaaika");
+    // Another page brings him back: nothing else is open to him until it is entered.
+    await page.getByRole("link", { name: "Seurat" }).first().click();
+    await page.getByRole("heading", { name: "Syntymäaika puuttuu" }).waitFor();
+    assert.equal(new URL(page.url()).pathname, "/syntymaaika");
+    await page.getByRole("button", { name: "Tallenna" }).click();
+    await page.getByText("Tämä tieto tarvitaan.").waitFor();
+    // Signing out stays open to him.
+    await page.getByRole("button", { name: "Kirjaudu ulos" }).click();
+    await page.getByRole("button", { name: "Sami Vuorinen" }).waitFor();
+  });
+});
+
+it("#159: the calendar's last date follows the app's clock, not the browser's", async () => {
+  await withContext({}, async (context) => {
+    const page = await context.newPage();
+    await page.goto(origin + "/en/kirjaudu", { waitUntil: "networkidle" });
+    await page.getByLabel("Email address").fill("sanna.korhonen@example.com");
+    await page.keyboard.press("Enter");
+    await page.getByRole("button", { name: "Choose the date in a calendar" }).click();
+    const calendar = page.getByRole("dialog");
+    // The stack's clock is 22.11.2026 (README); the browser's own date may be any other day.
+    const years = calendar.getByLabel("Year", { exact: true });
+    assert.equal(await years.locator("option").last().textContent(), "2026");
+    await years.selectOption({ label: "2026" });
+    await calendar.getByLabel("Month", { exact: true }).selectOption({ label: "November" });
+    const day = (n) => calendar.getByRole("button", { name: new RegExp(`${n} November 2026`) });
+    assert.equal(await day(22).isDisabled(), false);
+    assert.equal(await day(23).isDisabled(), true);
+  });
+});
+
 it("AC-ID-016: Mikko signs out on one device, then everywhere", async () => {
   await withContext({}, async (phone) => {
     await withContext({}, async (laptop) => {

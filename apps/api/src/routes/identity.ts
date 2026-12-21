@@ -2,6 +2,7 @@ import { isUuidV7 } from "@judokisa/db";
 import { logId } from "@judokisa/log";
 import { ltext } from "../competitions/overview.ts";
 import { sessionSeconds } from "../local-identity.ts";
+import { personEtag } from "../persons/date-of-birth.ts";
 import { problem, problemCode } from "../problem.ts";
 import { defineRoute, type Services } from "../route.ts";
 
@@ -24,6 +25,7 @@ export const identityRoutes = [
     method: "post",
     path: "/auth/refresh",
     permission: "session.manage",
+    beforeDateOfBirth: true,
     handler: async ({ services, sessionCookie }) => {
       if (!sessionCookie) throw problem(401, "unauthenticated");
       return { body: { accessToken: await local(services).refresh(sessionCookie) } };
@@ -34,6 +36,7 @@ export const identityRoutes = [
     method: "post",
     path: "/auth/sign-out",
     permission: "session.manage",
+    beforeDateOfBirth: true,
     handler: async ({ services, sessionCookie }) => {
       if (sessionCookie) await local(services).signOut(sessionCookie);
       return { status: 204, headers: sessionCookieHeaders("") };
@@ -44,6 +47,7 @@ export const identityRoutes = [
     method: "post",
     path: "/me/sign-out-everywhere",
     permission: "account.manage",
+    beforeDateOfBirth: true,
     scope: ({ principal }) =>
       Promise.resolve(principal.kind === "account" ? { personIds: [principal.personId] } : null),
     handler: async ({ services, principal }) => {
@@ -132,9 +136,9 @@ export const identityRoutes = [
       const signedIn = await identity.signInEmail(email);
       const answer = { accessToken: signedIn.accessToken, accountState: signedIn.state };
       // A new identity gets no session cookie until its account exists (BR-ID-010).
-      return signedIn.state === "active"
-        ? { body: answer, headers: sessionCookieHeaders(signedIn.refreshToken) }
-        : { body: answer };
+      return signedIn.state === "needs_profile"
+        ? { body: answer }
+        : { body: answer, headers: sessionCookieHeaders(signedIn.refreshToken) };
     },
   }),
   defineRoute({
@@ -142,22 +146,33 @@ export const identityRoutes = [
     method: "get",
     path: "/me",
     permission: "account.manage",
+    beforeDateOfBirth: true,
     cache: "private",
     scope: ({ principal }) =>
       Promise.resolve(principal.kind === "account" ? { personIds: [principal.personId] } : null),
     handler: async ({ principal, services }) => {
       if (principal.kind !== "account") throw problem(401, "unauthenticated");
       const {
-        rows: [person],
-      } = await services.db.query<{ id: string; firstName: string; lastName: string }>(
-        'SELECT id,first_name AS "firstName",last_name AS "lastName" FROM persons WHERE id=$1',
+        rows: [row],
+      } = await services.db.query<{
+        id: string;
+        firstName: string;
+        lastName: string;
+        updatedAt: Date | null;
+      }>(
+        `SELECT id,first_name AS "firstName",last_name AS "lastName",updated_at AS "updatedAt"
+        FROM persons WHERE id=$1`,
         [principal.personId],
       );
-      if (!person) throw problem(404, "not_found");
+      if (!row) throw problem(404, "not_found");
+      const { updatedAt, ...person } = row;
       return {
         body: {
           accountId: principal.accountId,
+          // An unknown age is a missing date of birth (BR-ID-023): asked before anything else.
+          accountState: principal.age === null ? "needs_date_of_birth" : "active",
           person,
+          personVersion: personEtag(updatedAt),
           roles: [
             ...principal.federationRoles,
             ...principal.competitionRoles.map((row) => row.role),

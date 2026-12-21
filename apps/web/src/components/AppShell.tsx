@@ -1,5 +1,5 @@
 import { SessionContext, useSession } from "../lib/session";
-import { type ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import { useHref, useLocation, useNavigate } from "react-router";
 import { Link, PageShell, RouterProvider } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
@@ -18,6 +18,13 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
   const other = locale === "fi" ? "en" : "fi";
   const home = pathInLocale("/", locale);
   const clubs = pathInLocale("/seurat", locale);
+  const dateOfBirth = pathInLocale("/syntymaaika", locale);
+  const askBirth = account.session?.account.accountState === "needs_date_of_birth";
+
+  // A missing date of birth is asked before anything else (BR-ID-023, AC-ID-011).
+  useEffect(() => {
+    if (askBirth && pathname !== dateOfBirth) void navigate(dateOfBirth, { replace: true });
+  }, [askBirth, pathname, dateOfBirth, navigate]);
 
   return (
     <RouterProvider navigate={(path) => void navigate(path)} useHref={useHref}>

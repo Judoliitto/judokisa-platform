@@ -85,3 +85,13 @@ export function formatFinnishTime(timestamp: string, locale: Locale): string {
   const parts = Object.fromEntries(finnishTime.formatToParts(at).map((p) => [p.type, p.value]));
   return `${String(parts["hour"])}${locale === "fi" ? "." : ":"}${String(parts["minute"])}`;
 }
+
+const isoDay = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Helsinki" });
+
+/**
+ * Today's date in Finland, "yyyy-mm-dd", from the injectable clock's time (developer-experience.md
+ * §5.5). Loaders pass it to the page, so no screen reads the browser's own date.
+ */
+export function finnishToday(now: Date): string {
+  return isoDay.format(now);
+}

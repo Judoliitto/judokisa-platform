@@ -296,6 +296,47 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /persons/{personId}:
+    patch:
+      operationId: updatePerson
+      tags: [identity-accounts]
+      x-permission: profile.edit
+      x-public-api: first-party
+      security: [{ accountToken: [] }]
+      description: |
+        Enters a missing date of birth (BR-ID-023, AC-ID-011), by the person themselves or a
+        guardian. The only field accepted yet is `dateOfBirth`, and only while it is empty:
+        changing a set date of birth answers 403. The other profile fields come with profile
+        editing (F6, BR-ID-022). This operation is served to a caller whose own date of birth
+        is missing; every other operation answers them 409 `date_of_birth_required`.
+      parameters:
+        - name: personId
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Uuid' }
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [dateOfBirth]
+              properties:
+                dateOfBirth: { $ref: '#/components/schemas/Date' }
+      responses:
+        '204':
+          description: Saved.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+
   /competitions:
     get:
       operationId: listCompetitions
@@ -698,8 +739,11 @@ components:
         accessToken: { type: string }
         accountState:
           type: string
-          enum: [active, needs_profile]
-          description: '`needs_profile`: call `createAccount` with this token.'
+          enum: [active, needs_profile, needs_date_of_birth]
+          description: |
+            `needs_profile`: call `createAccount` with this token. `needs_date_of_birth`: signed
+            in, but the Person has no date of birth; other operations answer 409
+            `date_of_birth_required` until `updatePerson` enters it (BR-ID-023).
     FirstTimeProfile:
       type: object
       additionalProperties: false
@@ -716,10 +760,20 @@ components:
         accessToken: { type: string }
     MyAccount:
       type: object
-      required: [accountId, person, roles]
+      required: [accountId, accountState, person, personVersion, roles]
       properties:
         accountId: { type: string, format: uuid }
+        accountState:
+          type: string
+          enum: [active, needs_date_of_birth]
+          description: |
+            `needs_date_of_birth`: the Person has no date of birth (migrated). Ask for it before
+            anything else; other operations answer 409 `date_of_birth_required` until it is
+            entered with `updatePerson`, and the person is treated as a minor (BR-ID-023).
         person: { $ref: '#/components/schemas/PersonSummary' }
+        personVersion:
+          type: string
+          description: The own Person's `ETag`, for `If-Match` on `updatePerson`.
         roles: { type: array, items: { type: string } }
     Entry:
       type: object
