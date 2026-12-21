@@ -1,5 +1,20 @@
 // Design system: tokens and components (specs/design-system.md).
 // Styles: import "@judokisa/ui/styles.css" once in the app.
+export {
+  BilingualField,
+  type BilingualFieldProps,
+  type BilingualValue,
+} from "./BilingualField.tsx";
+export { Checkbox, type CheckboxProps } from "./Checkbox.tsx";
+export { DateTimeField, type DateTimeFieldProps } from "./DateTimeField.tsx";
+export { finnishFromInstant, instantFromFinnish } from "./finnish-time.ts";
+export {
+  RadioGroup,
+  type RadioGroupProps,
+  type RadioGroupVariant,
+  type RadioOption,
+} from "./RadioGroup.tsx";
+export { TextArea, type TextAreaProps } from "./TextArea.tsx";
 export { CapacityBar, type CapacityBarProps } from "./CapacityBar.tsx";
 export { Button, type ButtonProps, type ButtonVariant } from "./Button.tsx";
 export { CompetitionCard, type CompetitionCardProps } from "./CompetitionCard.tsx";

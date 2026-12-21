@@ -17,6 +17,15 @@ import {
   Text,
   TextField as AriaTextField,
 } from "react-aria-components";
+import { cx } from "./classes.ts";
+import {
+  BOX,
+  BOX_INPUT,
+  DESCRIPTION,
+  ERROR,
+  LabelText,
+  type FieldLabelProps,
+} from "./field-parts.tsx";
 import { isoFromFinnishDate } from "./finnish-date.ts";
 import { IconButton } from "./IconButton.tsx";
 import { Select } from "./Select.tsx";
@@ -31,7 +40,13 @@ export interface CalendarLabels {
   nextMonth: string;
 }
 
-export interface DateFieldProps {
+export interface DateFieldProps extends FieldLabelProps {
+  /** Keeps the label for screen readers only, when a group around the field names it. */
+  labelHidden?: boolean;
+  placeholder?: string;
+  /** Marks the field invalid when the message is shown elsewhere (DateTimeField). */
+  isInvalid?: boolean;
+  "aria-describedby"?: string;
   /** The visible label, from the message catalogue. It also says the format, d.m.yyyy. */
   label: string;
   /** The form field name. The form value is the text as typed, d.m.yyyy. */
@@ -64,6 +79,12 @@ export interface DateFieldProps {
  */
 export function DateField({
   label,
+  labelHidden,
+  note,
+  flag,
+  placeholder,
+  isInvalid = false,
+  "aria-describedby": describedBy,
   name,
   calendarLabels,
   locale,
@@ -84,17 +105,25 @@ export function DateField({
       value={text}
       onChange={setText}
       isRequired={isRequired}
-      isInvalid={errorMessage !== undefined}
+      isInvalid={isInvalid || errorMessage !== undefined}
+      {...(describedBy && { "aria-describedby": describedBy })}
       className="flex min-w-0 flex-col gap-1"
     >
-      <Label className="text-label font-semibold tracking-wide text-muted uppercase">{label}</Label>
+      <Label className={cx(labelHidden && "sr-only")}>
+        <LabelText label={label} note={note} flag={flag} />
+      </Label>
       <span className="flex gap-2">
-        <Input
-          {...(autoComplete && { autoComplete })}
-          // "decimal" offers digits and a separator on a phone; "numeric" has no full stop.
-          inputMode="decimal"
-          className="min-h-11 w-full min-w-0 rounded-sm border-outline border-border-strong bg-bg px-3 py-2 font-body text-body text-ink data-hovered:border-navy-600 data-invalid:border-error-fg"
-        />
+        <span
+          className={cx(BOX, "has-data-hovered:border-navy-600 has-data-invalid:border-error-fg")}
+        >
+          <Input
+            {...(autoComplete && { autoComplete })}
+            {...(placeholder && { placeholder })}
+            // "decimal" offers digits and a separator on a phone; "numeric" has no full stop.
+            inputMode="decimal"
+            className={BOX_INPUT}
+          />
+        </span>
         <DialogTrigger isOpen={isOpen} onOpenChange={setOpen}>
           <IconButton label={calendarLabels.open} icon={CalendarDays} />
           <Popover
@@ -119,11 +148,11 @@ export function DateField({
         </DialogTrigger>
       </span>
       {description && (
-        <Text slot="description" className="text-meta text-muted">
+        <Text slot="description" className={DESCRIPTION}>
           {description}
         </Text>
       )}
-      <FieldError className="text-meta font-semibold text-error-fg">{errorMessage}</FieldError>
+      <FieldError className={ERROR}>{errorMessage}</FieldError>
     </AriaTextField>
   );
 }

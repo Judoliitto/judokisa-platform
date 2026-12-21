@@ -147,6 +147,14 @@ Where the prototype gives a range, slice 0a fixes one value per token and record
 |---|---|---|
 | Date field calendar | 352 px wide, or the window less 24 px when that is narrower | `w-calendar` in packages/ui |
 
+**Fixed in slice 3** (F8 mockup):
+
+| Token group | Value | Class |
+|---|---|---|
+| Time box of a date and time | 104 px (6.5 rem) | `w-time` |
+| Chosen option | 1 px inner ring in `navy-600`, with a `sky-50` background | `shadow-selected` |
+| Focus ring inside a control | As the global ring, for a control whose input is hidden or borderless | `focus-ring`, `field-focus` in packages/ui |
+
 ### 4.4 Logo
 
 The Suomen Judoliitto logo is used with the federation's permission. It is **excluded from EUPL-1.2 and CC BY 4.0**: see [TRADEMARKS.md](../TRADEMARKS.md). The files are in [packages/ui/assets/brand/](../packages/ui/assets/brand/README.md):
@@ -195,7 +203,7 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | Live indicator, match row, score badge, medal | Domain | Match row, record statistics | Later |
 | Info page blocks | Domain | Info page blocks | Later |
 
-**Built so far** (`packages/ui`; every one is in the catalogue, §5.1):
+**Built so far** (`packages/ui`; every one up to slice 2 is in the catalogue, §5.1, and the slice 3 components join it with the screens that use them):
 
 | Component | Slice | Notes |
 |---|---|---|
@@ -206,9 +214,14 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | `StatusBadge` | 1 | `success`, `warning`, `error`, `neutral`: a decorative 8 px dot and the status text in the set's foreground colour, on white (BR-UI-009) |
 | `DateBlock` | 1 | Skewed −10°, 64 × 64 px on the phone and 80 × 72 px on the web; day in `section` size, month in `label` capitals. `navy` (`sky-200` month) for upcoming, `muted` (`on-navy-muted` month) for cancelled and past. Hidden from screen readers: the card states the date in text |
 | `CompetitionCard` | 1 | Date block, name (struck through when cancelled), details line, `StatusBadge`, chevron. The name is the link and covers the card; heading level set by the page |
-| `TextField` | 1 | React Aria TextField with a visible label above; `type` `text`, `search` or `email`; optional leading icon; optional `description` (a hint below, read with the field) and `errorMessage` (shown below in `error-fg`, marks the field invalid and turns the border `error-fg`); `border-strong` 1.5 px border, 3 px radius, at least 44 px high |
-| `Select` | 1 | A styled native `<select>` with a visible label and a chevron, same box as `TextField`. Native rather than React Aria's Select: it works in a plain GET form before JavaScript loads, the phone's own picker is the most usable one, and it adds no JavaScript. Optional `errorMessage`, as in `TextField`, linked with `aria-describedby`; `value` and `onChange` when the screen keeps the choice |
+| `TextField` | 1 | React Aria TextField with a visible label above; `type` `text`, `search` or `email`; optional leading icon; optional `description` (a hint below, read with the field) and `errorMessage` (shown below in `error-fg`, marks the field invalid and turns the border `error-fg`); `border-strong` 1.5 px border, 3 px radius, at least 44 px high Slice 3 adds `textBefore` and `textAfter` (fixed text or a unit inside the box, read with the field), `successText` (a check mark and a word, e.g. "YouTube"; hidden when there is an error, announced when it appears), `placeholder`, `labelHidden`, and `note` and `flag` after the label ("valinnainen"; the warning chip "Tarvitaan julkaisuun"), both part of the field's name. `Select`, `TextArea`, `RadioGroup`, `DateField`, `DateTimeField` and `BilingualField` take `note` and `flag` too |
+| `Select` | 1 | A styled native `<select>` with a visible label and a chevron, same box as `TextField`. Native rather than React Aria's Select: it works in a plain GET form before JavaScript loads, the phone's own picker is the most usable one, and it adds no JavaScript. Optional `errorMessage`, as in `TextField`, linked with `aria-describedby`; `value` and `onChange` when the screen keeps the choice. Slice 3 adds an optional `description` |
 | `DateField` | 2 | A date typed as d.m.yyyy (both languages) in a text field with a visible label, `description` and `errorMessage` as `TextField`, and a button that opens React Aria's `Calendar` in a popover: month and year selects, previous and next month, weeks from Monday, the typed date selected. Typing is the fast way to a date decades back, so it is never replaced by picking; the calendar lists the years from `minValue` to `maxValue`, both required. For a date of birth `maxValue` is today in Finland from the app's injectable clock, passed down by the page's loader, never the browser's own date (developer-experience.md §5.5). Picking writes the date in the field and returns focus to the button. It validates nothing: the screen reads it with `isoFromFinnishDate` and the server decides. The screen passes the calendar's names from the message catalogue; month and weekday names follow `locale`. React Aria's segmented date input is not used: it changes an impossible date (29.2.2015) to another one and accepts a two-digit year |
+| `TextArea` | 3 | As `TextField`, several lines (`rows`, default 3); the user can drag it taller |
+| `Checkbox` | 3 | React Aria's checkbox with a 20 px box; label, box and row are the 44 px target; optional `description` and `errorMessage` |
+| `RadioGroup` | 3 | `list` (one under another), `pills` (side by side, wrapping) and `tiles` (cards, two across from `md`), each option with an optional `description` (read as its description) and a decorative `picture`. Arrow keys move and choose. The radio mark stays beside a picture, so the choice is never shown by colour alone |
+| `DateTimeField` | 3 | A `DateField` and a time box ("klo" 23.59) under one group label, with one error for both. Finnish time: `instantFromFinnish` turns the typed pair into the API's UTC instant (null for an impossible or skipped time; the earlier of a repeated hour) and `finnishFromInstant` turns it back |
+| `BilingualField` | 3 | A Finnish and an optional English value of one text, side by side from `md`, as `TextField` or `TextArea`. Each input has its `lang`; the English one says it is optional and, while empty, what readers see instead. Only the Finnish one can be required |
 | `HiddenField` | 1 | A hidden form value, for keeping page state in a GET form |
 
 **Icons:** Lucide (ISC), imported through `packages/ui` only.

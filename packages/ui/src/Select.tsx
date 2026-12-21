@@ -1,12 +1,15 @@
 import { useId } from "react";
 import { ChevronDown } from "lucide-react";
+import { DESCRIPTION, ERROR, LabelText, type FieldLabelProps } from "./field-parts.tsx";
 
 export interface SelectOption {
   value: string;
   label: string;
 }
 
-export interface SelectProps {
+export interface SelectProps extends FieldLabelProps {
+  /** A hint below the select. Read with it. */
+  description?: string;
   /** The visible label, from the message catalogue. */
   label: string;
   /** The form field name. */
@@ -29,6 +32,9 @@ export interface SelectProps {
  */
 export function Select({
   label,
+  note,
+  flag,
+  description,
   name,
   options,
   defaultValue,
@@ -39,13 +45,16 @@ export function Select({
 }: SelectProps) {
   const generated = useId();
   const selectId = id ?? generated;
+  const describedBy = [
+    description && `${selectId}-description`,
+    errorMessage && `${selectId}-error`,
+  ]
+    .filter(Boolean)
+    .join(" ");
   return (
     <span className="flex min-w-0 flex-col gap-1">
-      <label
-        htmlFor={selectId}
-        className="text-label font-semibold tracking-wide text-muted uppercase"
-      >
-        {label}
+      <label htmlFor={selectId}>
+        <LabelText label={label} note={note} flag={flag} />
       </label>
       <span className="relative flex">
         <select
@@ -59,9 +68,8 @@ export function Select({
               onChange(event.target.value);
             })
           }
-          {...(errorMessage
-            ? { "aria-invalid": true, "aria-describedby": `${selectId}-error` }
-            : {})}
+          {...(errorMessage && { "aria-invalid": true })}
+          {...(describedBy && { "aria-describedby": describedBy })}
           className="min-h-11 w-full min-w-0 cursor-pointer appearance-none rounded-sm border-outline border-border-strong bg-bg py-2 pr-10 pl-3 font-body text-body font-semibold text-navy-600 hover:border-navy-600 aria-invalid:border-error-fg"
         >
           {options.map((option) => (
@@ -75,8 +83,13 @@ export function Select({
           className="pointer-events-none absolute top-1/2 right-3 size-5 -translate-y-1/2 text-navy-600"
         />
       </span>
+      {description && (
+        <span id={`${selectId}-description`} className={DESCRIPTION}>
+          {description}
+        </span>
+      )}
       {errorMessage && (
-        <span id={`${selectId}-error`} className="text-meta font-semibold text-error-fg">
+        <span id={`${selectId}-error`} className={ERROR}>
           {errorMessage}
         </span>
       )}
