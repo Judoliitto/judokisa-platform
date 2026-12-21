@@ -109,9 +109,12 @@ export function mayCreate(roles: readonly string[]): { other: boolean; kv: boole
   return { other, kv: other || roles.includes("commission") };
 }
 
-/** The address a competition of this name gets, before any number for a taken one (BR-CMP-015). */
+/**
+ * The address a competition of this name gets, before any number for a taken one (BR-CMP-015).
+ * Empty when there is none to promise: no letters, or the reserved `kv`.
+ */
 export function slugPreview(name: string): string {
-  return name
+  const slug = name
     .trim()
     .normalize("NFC")
     .toLowerCase()
@@ -119,6 +122,7 @@ export function slugPreview(name: string): string {
     .replace(/ö/g, "o")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
+  return slug === "kv" ? "" : slug;
 }
 
 export interface CreateDraft {

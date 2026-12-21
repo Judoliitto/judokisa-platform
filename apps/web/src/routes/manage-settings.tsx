@@ -31,7 +31,7 @@ export function loader() {
 
 /** The done rows of the checklist: each stands for the requirements it names. */
 const DONE_GROUPS: readonly (readonly [key: string, codes: readonly CheckCode[]])[] = [
-  ["basics", []],
+  ["basics", ["area"]],
   ["place", ["venue_name", "city"]],
   ["registration", ["registration_opens_at", "registration_closes_at"]],
   ["tatami", ["tatami_count"]],
