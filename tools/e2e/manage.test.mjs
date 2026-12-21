@@ -127,6 +127,25 @@ describe("manager shell", () => {
     });
   });
 
+  it("an Administrator's list asks for one page and its cards' details, not for every competition", async () => {
+    await signedIn("Kaisa Nieminen", {}, async (page) => {
+      const requests = [];
+      page.on("request", (request) =>
+        requests.push(new URL(request.url()).pathname + new URL(request.url()).search),
+      );
+      await page.goto(origin + "/hallinta/kilpailut", { waitUntil: "networkidle" });
+      await page.getByRole("heading", { level: 2, name: "Tulevat" }).waitFor();
+      await page.waitForLoadState("networkidle");
+      const lists = requests.filter((path) => path.includes("/manage/competitions?when="));
+      // Twice each in development, where React runs effects twice; never every page.
+      assert.ok(lists.length <= 4, lists.join(" "));
+      assert.ok(lists.every((path) => path.includes("limit=20")));
+      // At most a page of 20 cards in each list (40 requests; twice in development).
+      const staff = requests.filter((path) => path.includes("/staff"));
+      assert.ok(staff.length <= 80, `${String(staff.length)} staff requests`);
+    });
+  });
+
   it("someone who manages nothing has no link and sees an empty page", async () => {
     await signedIn("Jari Mäkelä", {}, async (page) => {
       await page.goto(origin + "/hallinta/kilpailut", { waitUntil: "networkidle" });

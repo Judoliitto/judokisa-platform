@@ -424,7 +424,8 @@
         "title": "Joku muu tallensi ensin",
         "text": "Muutoksiasi ei tallennettu. Lataa tallennetut tiedot ja tee muutoksesi uudelleen. Kirjoittamasi tekstit pysyvät kentissä, kunnes lataat tiedot.",
         "reload": "Lataa tallennetut tiedot"
-      }
+      },
+      "more": "Näytä lisää"
     },
     "extraFields": {
       "heading": "Lisäkentät",
