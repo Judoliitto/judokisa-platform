@@ -1,3 +1,4 @@
+import { authorize, type AccountPrincipal } from "@judokisa/authz";
 import type { Clock, TransactionRunner, Tx } from "@judokisa/db";
 import { appendAudit, type AuditEntry } from "../audit.ts";
 import { loadManagedCompetition } from "./managed-repository.ts";
@@ -6,6 +7,7 @@ import { nextUpdatedAt, version } from "./version.ts";
 export type ManagedCompetition = NonNullable<Awaited<ReturnType<typeof loadManagedCompetition>>>;
 export type ManagementResult =
   | { outcome: "not_found" }
+  | { outcome: "forbidden" }
   | { outcome: "version_mismatch"; etag: string }
   | { outcome: "ok"; competition: ManagedCompetition };
 
@@ -22,10 +24,12 @@ export function readCompetition(transactions: TransactionRunner, clock: Clock, i
 interface CompetitionEdit {
   competitionId: string;
   ifMatch: string;
-  actorAccountId: string;
+  actor: AccountPrincipal;
   action: string;
   change: (tx: Tx, now: Date) => Promise<Pick<AuditEntry, "before" | "after">>;
 }
+
+class ForbiddenLevelChange extends Error {}
 
 /**
  * For edits using the competition's version (BR-API-004, BR-PRV-008). The operation
@@ -38,32 +42,49 @@ export function editCompetition(
   clock: Clock,
   edit: CompetitionEdit,
 ): Promise<ManagementResult> {
-  const { action, competitionId, ifMatch, actorAccountId } = edit;
-  return transactions.write(action, async (tx) => {
-    const {
-      rows: [current],
-    } = await tx.query<{ updated_at: Date }>("SELECT updated_at FROM competitions WHERE id = $1", [
-      competitionId,
-    ]);
-    if (!current) return { outcome: "not_found" };
-    const etag = version(current.updated_at);
-    if (ifMatch !== etag) return { outcome: "version_mismatch", etag };
+  const { action, competitionId, ifMatch, actor } = edit;
+  return transactions
+    .write<ManagementResult>(action, async (tx) => {
+      const {
+        rows: [current],
+      } = await tx.query<{ updated_at: Date; level: string }>(
+        "SELECT updated_at, level FROM competitions WHERE id = $1",
+        [competitionId],
+      );
+      if (!current) return { outcome: "not_found" };
+      const etag = version(current.updated_at);
+      if (ifMatch !== etag) return { outcome: "version_mismatch", etag };
 
-    const now = clock.now();
-    const { before, after } = await edit.change(tx, now);
-    await tx.query("UPDATE competitions SET updated_at = $2 WHERE id = $1", [
-      competitionId,
-      nextUpdatedAt(current.updated_at, now),
-    ]);
-    await appendAudit(tx, {
-      occurredAt: now,
-      actorAccountId,
-      action,
-      entityType: "competition",
-      entityId: competitionId,
-      before,
-      after,
+      const now = clock.now();
+      const { before, after } = await edit.change(tx, now);
+      const {
+        rows: [saved],
+      } = await tx.query<{ level: string }>(
+        "UPDATE competitions SET updated_at = $2 WHERE id = $1 RETURNING level",
+        [competitionId, nextUpdatedAt(current.updated_at, now)],
+      );
+      // BR-CMP-007. Check the actual transition on every attempt. Throw to roll
+      // back the whole patch, including any other fields changed alongside level.
+      if (!saved) throw new Error("Competition missing during edit");
+      if (
+        (current.level === "KV") !== (saved.level === "KV") &&
+        !authorize(actor, "competition.create_kv", { competitionId }).allowed
+      ) {
+        throw new ForbiddenLevelChange();
+      }
+      await appendAudit(tx, {
+        occurredAt: now,
+        actorAccountId: actor.accountId,
+        action,
+        entityType: "competition",
+        entityId: competitionId,
+        before,
+        after,
+      });
+      return snapshot(tx, competitionId, now);
+    })
+    .catch((error: unknown) => {
+      if (error instanceof ForbiddenLevelChange) return { outcome: "forbidden" as const };
+      throw error;
     });
-    return snapshot(tx, competitionId, now);
-  });
 }

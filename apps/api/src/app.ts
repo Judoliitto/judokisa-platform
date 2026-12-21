@@ -98,6 +98,7 @@ export function createApp(options: AppOptions): Hono {
         principal: isPublicRead(route) ? EVERY_CALLER : principal,
         params: c.req.param(),
         ifMatch: c.req.header("if-match"),
+        idempotencyKey: c.req.header("idempotency-key"),
         query: new URL(c.req.url).searchParams,
         body,
         log,
@@ -124,7 +125,7 @@ export function createApp(options: AppOptions): Hono {
           principalKind: code(principal.kind),
           reason: code(decision.reason),
         });
-        throw deniedProblem(route, principal);
+        throw deniedProblem(route, principal, body);
       }
       // Only a caller allowed without any facts (scope `all`) learns that the record is missing.
       if (facts === null) throw problem(404, "not_found");
@@ -181,11 +182,13 @@ function isPublicRead(route: Route): boolean {
   return route.method === "get" && route.cache !== "private";
 }
 
-/** 401 when signing in could help; otherwise 404 or the route's 403 (authorization.md §10). */
-function deniedProblem(route: Route, principal: Principal): ApiProblem {
+/** 401 before any operation-specific denial, otherwise default to 404 (authorization.md §10). */
+function deniedProblem(route: Route, principal: Principal, body: unknown): ApiProblem {
   if (isAnonymous(principal) && !isPublicAction(route.permission)) {
     return problem(401, "unauthenticated");
   }
+  const validation = route.deniedValidation?.(principal, body);
+  if (validation) return validation;
   return route.deniedStatus === 403 ? problem(403, "forbidden") : problem(404, "not_found");
 }
 

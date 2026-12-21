@@ -21,6 +21,7 @@ import {
   requireIfMatch,
 } from "../../src/competitions/managed-http.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
+import { credentialResolver } from "../../src/principal.ts";
 import { defineRoute } from "../../src/route.ts";
 import { routes } from "../../src/routes/index.ts";
 
@@ -60,7 +61,7 @@ async function manager(accountId: string, runner = transactions) {
       const result = await editCompetition(runner, clock, {
         competitionId,
         ifMatch: requireIfMatch(ifMatch),
-        actorAccountId: principal.accountId,
+        actor: principal,
         action,
         change: (tx) => changeVenue(tx, competitionId, (body as { venueName: string }).venueName),
       });
@@ -196,10 +197,16 @@ describe("versioned and audited competition edits", () => {
       const previousAudits = await audits();
       const both = Promise.withResolvers<undefined>();
       let writers = 0;
-      const save = (actorAccountId: string, venue: string) =>
-        editCompetition(transactions, clock, {
+      const resolve = credentialResolver({ identity, clock, db: db.pool() });
+      const save = async (accountId: string, venue: string) => {
+        const { accessToken } = await identity.signIn(accountId);
+        const actor = await resolve(
+          new Request("http://localhost", { headers: { authorization: "Bearer " + accessToken } }),
+        );
+        assert.ok(actor.kind === "account");
+        return editCompetition(transactions, clock, {
           competitionId: ESPOO,
-          actorAccountId,
+          actor,
           action,
           ifMatch: original.version,
           change: async (tx) => {
@@ -208,6 +215,7 @@ describe("versioned and audited competition edits", () => {
             return changeVenue(tx, ESPOO, venue);
           },
         });
+      };
       const results = await Promise.all([
         save(LEENA, "Tapiolan judosali"),
         save(HEIDI, "Hervannan liikuntahalli"),
@@ -228,4 +236,69 @@ describe("versioned and audited competition edits", () => {
         );
     },
   );
+
+  // #168 owns the production settings PATCH. This fixture exercises BR-CMP-007
+  // through the same router and edit transaction without implementing its other fields.
+  it("AC-CMP-005: Leena can change Muu to SC but only an authorized editor can move to or from KV", async () => {
+    const fixture = defineRoute({
+      operationId: "updateCompetitionSettings",
+      method: "patch",
+      path: "/competitions/{competitionId}/settings",
+      permission: "competition.edit_settings",
+      scope: managedScope,
+      handler: async ({ principal, params, body, ifMatch }) => {
+        assert.ok(principal.kind === "account");
+        const competitionId = params.competitionId ?? "";
+        const { level } = body as { level: string };
+        return managedResponse(
+          await editCompetition(transactions, clock, {
+            competitionId,
+            ifMatch: requireIfMatch(ifMatch),
+            actor: principal,
+            action: "competition_settings_changed",
+            change: async (tx) => {
+              await tx.query("UPDATE competitions SET level = $2 WHERE id = $1", [
+                competitionId,
+                level,
+              ]);
+              return { before: null, after: { level } };
+            },
+          }),
+        );
+      },
+    });
+    const app = createApp({
+      routes: [fixture],
+      services: { clock, identity, transactions, db: db.pool() },
+      logSink: () => undefined,
+    });
+    const leena = await manager(LEENA);
+    const admin = "0193a5c0-0000-7000-8000-000000004108";
+    const save = async (accountId: string, level: string) => {
+      const { accessToken } = await identity.signIn(accountId);
+      return app.request(`/api/v1/competitions/${ESPOO}/settings`, {
+        method: "PATCH",
+        headers: {
+          authorization: "Bearer " + accessToken,
+          "if-match": (await leena.read()).version,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ level }),
+      });
+    };
+    assert.equal((await leena.read()).level, "Muu");
+    assert.equal((await save(LEENA, "SC")).status, 200);
+    const sc = await leena.read();
+    assert.equal(sc.level, "SC");
+    const history = await audits();
+    assert.equal((await save(LEENA, "KV")).status, 403);
+    assert.deepEqual(await leena.read(), sc);
+    assert.deepEqual(await audits(), history);
+    assert.equal((await save(admin, "KV")).status, 200);
+    const kv = await leena.read();
+    assert.equal(kv.level, "KV");
+    assert.equal((await save(LEENA, "SC")).status, 403);
+    assert.deepEqual(await leena.read(), kv);
+    assert.equal((await save(admin, "Muu")).status, 200);
+  });
 });

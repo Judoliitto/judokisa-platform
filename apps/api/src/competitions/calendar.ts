@@ -1,4 +1,15 @@
 // Calendar filters, pagination and registration rules (BR-CMP-001–003).
+export const LEVELS = [
+  "SM",
+  "NSM",
+  "SC",
+  "FJO",
+  "KV",
+  "StarttiCup",
+  "Kata",
+  "Team",
+  "Muu",
+] as const;
 export type When = "upcoming" | "past";
 export type PublicStatus = "published" | "cancelled" | "completed";
 /** Every competition status (domain-model.md §4). */
