@@ -721,6 +721,93 @@
         "failed": "Saving failed. Try again.",
         "entries": "The category has entries. Move or withdraw them first."
       }
+    },
+    "staff": {
+      "title": "Staff",
+      "intro": "The list is visible only to the competition's staff and to administrators. Public contact details belong on the Contacts info page.",
+      "loading": "Loading staff",
+      "loadFailed": "Loading the staff failed. Try again.",
+      "retry": "Try again",
+      "roles": {
+        "competition_manager": "Competition Managers",
+        "competition_responsible": "Competition Responsibles",
+        "judoshiai_operator": "JudoShiai Operators",
+        "video_operator": "Video Operators"
+      },
+      "roleOne": {
+        "competition_manager": "Competition Manager",
+        "competition_responsible": "Competition Responsible",
+        "judoshiai_operator": "JudoShiai Operator",
+        "video_operator": "Video Operator"
+      },
+      "roleInto": {
+        "competition_manager": "Competition Manager",
+        "competition_responsible": "Competition Responsible",
+        "judoshiai_operator": "JudoShiai Operator",
+        "video_operator": "Video Operator"
+      },
+      "roleHelp": {
+        "competition_manager": "Edit all settings, publish, cancel and complete the competition. The primary contact receives replies to the competition's emails. An administrator chooses the managers and the primary contact.",
+        "competition_responsible": "Edit logistics and the referee need.",
+        "judoshiai_operator": "Send results from JudoShiai on the competition day.",
+        "video_operator": "Set the video links and the video page."
+      },
+      "none": "Nobody.",
+      "noneManager": "No competition manager.",
+      "add": "Add",
+      "addTo": "Add {role}",
+      "remove": "Remove",
+      "removeOne": "Remove {name}, {role}",
+      "primary": "Primary contact",
+      "makePrimary": "Make primary",
+      "makePrimaryOne": "Make {name} the primary contact",
+      "list": "{role}",
+      "noManager": {
+        "title": "This competition has no competition manager",
+        "text": "Nobody is responsible for the competition's settings or receives replies to its emails. Administrators can act meanwhile. Add a competition manager and choose the primary contact.",
+        "add": "Add a competition manager"
+      },
+      "dialog": {
+        "title": "Add a person to the staff",
+        "close": "Close",
+        "role": "Role",
+        "roleHelp": "You can add competition responsibles, JudoShiai operators and video operators.",
+        "search": "Search by name or email address",
+        "searchHelp": "The person must have a Judokisa account. A search by email finds only the exact same address.",
+        "searching": "Searching",
+        "results": "{count, plural, =0 {No results} one {# result} other {# results}}",
+        "candidates": "Search results",
+        "candidate": "{club} · b. {year}",
+        "candidateYear": "b. {year}",
+        "notice": "The person is notified of the role and gets the rights on their next visit.",
+        "cancel": "Cancel",
+        "confirm": "Add as {role}",
+        "searchFailed": "The search failed. Try again.",
+        "pick": "Choose a person from the results."
+      },
+      "failures": {
+        "exists": "The person already has this role.",
+        "unknown": "The account wasn't found or isn't active.",
+        "denied": "You aren't allowed to make this change.",
+        "failed": "Saving failed. Try again.",
+        "gone": "The role was already removed."
+      },
+      "added": "{name} added as {role}",
+      "removed": "{name} removed as {role}",
+      "primarySet": "{name} is now the primary contact",
+      "confirm": {
+        "title": "Remove {name} as {role}?",
+        "text": "The role ends at the person's next visit.",
+        "textPrimary": "The role ends at the person's next visit. The competition then has no primary contact.",
+        "confirm": "Remove",
+        "close": "Close"
+      },
+      "roleName": {
+        "competition_manager": "Competition Manager",
+        "competition_responsible": "Competition Responsible",
+        "judoshiai_operator": "JudoShiai Operator",
+        "video_operator": "Video Operator"
+      }
     }
   }
 }

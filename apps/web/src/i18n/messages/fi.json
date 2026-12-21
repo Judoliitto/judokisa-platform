@@ -721,6 +721,93 @@
         "failed": "Tallennus ei onnistunut. Yritä uudelleen.",
         "entries": "Sarjassa on ilmoittautumisia. Siirrä tai peru ne ensin."
       }
+    },
+    "staff": {
+      "title": "Henkilöstö",
+      "intro": "Lista näkyy vain kilpailun henkilöstölle ja ylläpitäjille. Julkiset yhteystiedot kuuluvat Yhteystiedot-infosivulle.",
+      "loading": "Ladataan henkilöstöä",
+      "loadFailed": "Henkilöstön lataaminen ei onnistunut. Yritä uudelleen.",
+      "retry": "Yritä uudelleen",
+      "roles": {
+        "competition_manager": "Kilpailunjohtajat",
+        "competition_responsible": "Kilpailuvastaavat",
+        "judoshiai_operator": "JudoShiai-operaattorit",
+        "video_operator": "Videovastaavat"
+      },
+      "roleOne": {
+        "competition_manager": "kilpailunjohtaja",
+        "competition_responsible": "kilpailuvastaava",
+        "judoshiai_operator": "JudoShiai-operaattori",
+        "video_operator": "videovastaava"
+      },
+      "roleInto": {
+        "competition_manager": "kilpailunjohtajaksi",
+        "competition_responsible": "kilpailuvastaavaksi",
+        "judoshiai_operator": "JudoShiai-operaattoriksi",
+        "video_operator": "videovastaavaksi"
+      },
+      "roleHelp": {
+        "competition_manager": "Muokkaavat kaikkia asetuksia, julkaisevat, peruvat ja päättävät kilpailun. Ensisijainen yhteyshenkilö saa vastaukset kilpailun sähköposteihin. Kilpailunjohtajat ja yhteyshenkilön valitsee ylläpitäjä.",
+        "competition_responsible": "Muokkaavat logistiikkaa ja tuomaritarvetta.",
+        "judoshiai_operator": "Lähettävät tulokset JudoShiaista kilpailupäivänä.",
+        "video_operator": "Asettavat videolinkit ja videosivun."
+      },
+      "none": "Ei ketään.",
+      "noneManager": "Ei kilpailunjohtajaa.",
+      "add": "Lisää",
+      "addTo": "Lisää {role}",
+      "remove": "Poista",
+      "removeOne": "Poista {name}, {role}",
+      "primary": "Ensisijainen yhteyshenkilö",
+      "makePrimary": "Tee ensisijaiseksi",
+      "makePrimaryOne": "Tee {name} ensisijaiseksi yhteyshenkilöksi",
+      "list": "{role}",
+      "noManager": {
+        "title": "Kilpailulla ei ole kilpailunjohtajaa",
+        "text": "Kukaan ei vastaa kilpailun asetuksista eikä saa sen sähköpostien vastauksia. Ylläpitäjät voivat toimia sillä välin. Lisää kilpailunjohtaja ja valitse ensisijainen yhteyshenkilö.",
+        "add": "Lisää kilpailunjohtaja"
+      },
+      "dialog": {
+        "title": "Lisää henkilö henkilöstöön",
+        "close": "Sulje",
+        "role": "Rooli",
+        "roleHelp": "Voit lisätä kilpailuvastaavia, JudoShiai-operaattoreita ja videovastaavia.",
+        "search": "Hae nimellä tai sähköpostiosoitteella",
+        "searchHelp": "Henkilöllä on oltava Judokisa-tili. Sähköpostilla haku löytää vain täsmälleen saman osoitteen.",
+        "searching": "Haetaan",
+        "results": "{count, plural, =0 {Ei tuloksia} one {# tulos} other {# tulosta}}",
+        "candidates": "Hakutulokset",
+        "candidate": "{club} · s. {year}",
+        "candidateYear": "s. {year}",
+        "notice": "Henkilö saa ilmoituksen roolista ja oikeudet seuraavalla käynnillään.",
+        "cancel": "Peruuta",
+        "confirm": "Lisää {role}",
+        "searchFailed": "Haku ei onnistunut. Yritä uudelleen.",
+        "pick": "Valitse henkilö hakutuloksista."
+      },
+      "failures": {
+        "exists": "Henkilöllä on jo tämä rooli.",
+        "unknown": "Tiliä ei löytynyt tai se ei ole käytössä.",
+        "denied": "Sinulla ei ole oikeutta tähän muutokseen.",
+        "failed": "Tallennus ei onnistunut. Yritä uudelleen.",
+        "gone": "Rooli oli jo poistettu."
+      },
+      "added": "{name} lisätty: {role}",
+      "removed": "{name} poistettu: {role}",
+      "primarySet": "{name} on nyt ensisijainen yhteyshenkilö",
+      "confirm": {
+        "title": "Poistetaanko {name} rooleista: {role}?",
+        "text": "Rooli päättyy henkilön seuraavalla käynnillä.",
+        "textPrimary": "Rooli päättyy henkilön seuraavalla käynnillä. Kilpailulla ei ole sen jälkeen ensisijaista yhteyshenkilöä.",
+        "confirm": "Poista",
+        "close": "Sulje"
+      },
+      "roleName": {
+        "competition_manager": "Kilpailunjohtaja",
+        "competition_responsible": "Kilpailuvastaava",
+        "judoshiai_operator": "JudoShiai-operaattori",
+        "video_operator": "Videovastaava"
+      }
     }
   }
 }
