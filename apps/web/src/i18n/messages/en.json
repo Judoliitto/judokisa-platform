@@ -424,7 +424,8 @@
         "title": "Someone else saved first",
         "text": "Your changes were not saved. Load the saved values and make your changes again. What you typed stays in the fields until you load them.",
         "reload": "Load saved values"
-      }
+      },
+      "more": "Show more"
     },
     "extraFields": {
       "heading": "Extra fields",

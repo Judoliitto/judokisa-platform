@@ -1,7 +1,7 @@
 // My competitions (F8-my-competitions; features/competitions.md §5 "Manage: my competitions"):
 // the competitions the user may manage, drafts included, with their state and, on a draft, how
 // many publish requirements are missing.
-import { useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Button, CompetitionCard, Link, Search, Select, Skeleton, TextField } from "@judokisa/ui";
 import { data } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
@@ -28,13 +28,21 @@ export function loader() {
 
 const STATUSES: CompetitionStatus[] = ["draft", "published", "cancelled", "completed"];
 
-interface Card {
-  item: ManagedSummary;
+interface Extras {
   roles: StaffRole[];
   missing: number;
 }
-type Lists = { upcoming: Card[]; past: Card[] };
+type Kind = "upcoming" | "past";
+interface Page {
+  items: ManagedSummary[];
+  next: string | null;
+}
+type Lists = Record<Kind, Page>;
 type Filters = { status: CompetitionStatus | ""; q: string };
+
+/** A page of the list at a time, and a few requests at a time for the cards' details. */
+const PAGE_SIZE = 20;
+const DETAIL_REQUESTS = 4;
 
 export default function MyCompetitions() {
   const t = useTranslations("manage.shell");
@@ -77,71 +85,42 @@ function CompetitionLists({ accountId }: { accountId: string }) {
   const [query, setQuery] = useState("");
   // null while loading; "none" when the user manages nothing (Q101: the API answers 404).
   const [lists, setLists] = useState<Lists | "none" | "failed" | null>(null);
+  const [extras, setExtras] = useState<Record<string, Extras>>({});
   const [attempt, setAttempt] = useState(0);
+  const [more, setMore] = useState<Kind | null>(null);
+  const asked = useRef(new Set<string>());
+
+  const list = useCallback(
+    async (when: Kind, cursor?: string): Promise<Page | "none"> => {
+      const { data: page, response } = await call((headers) =>
+        browserApi.GET("/manage/competitions", {
+          headers,
+          params: {
+            query: {
+              when,
+              limit: PAGE_SIZE,
+              ...(filters.status ? { status: filters.status } : {}),
+              ...(filters.q ? { q: filters.q } : {}),
+              ...(cursor ? { cursor } : {}),
+            },
+          },
+        }),
+      );
+      if (response.status === 404) return "none";
+      if (!page) throw new Error("Cannot list competitions");
+      return { items: page.items, next: page.nextCursor ?? null };
+    },
+    [call, filters],
+  );
 
   useEffect(() => {
     let active = true;
-
-    async function list(when: "upcoming" | "past"): Promise<ManagedSummary[] | "none"> {
-      const items: ManagedSummary[] = [];
-      let cursor: string | undefined;
-      do {
-        const { data: page, response } = await call((headers) =>
-          browserApi.GET("/manage/competitions", {
-            headers,
-            params: {
-              query: {
-                when,
-                ...(filters.status ? { status: filters.status } : {}),
-                ...(filters.q ? { q: filters.q } : {}),
-                ...(cursor ? { cursor } : {}),
-              },
-            },
-          }),
-        );
-        if (response.status === 404) return "none";
-        if (!page) throw new Error("Cannot list competitions");
-        items.push(...page.items);
-        cursor = page.nextCursor ?? undefined;
-      } while (cursor);
-      return items;
-    }
-
-    // The list has neither the user's roles nor the checklist, so each card asks for them.
-    // A card without them is still shown.
-    async function card(item: ManagedSummary): Promise<Card> {
-      const params = { path: { competitionId: item.id } };
-      const [staff, detail] = await Promise.all([
-        call((headers) =>
-          browserApi.GET("/competitions/{competitionId}/staff", { headers, params }),
-        ),
-        item.status === "draft"
-          ? call((headers) =>
-              browserApi.GET("/manage/competitions/{competitionId}", { headers, params }),
-            )
-          : null,
-      ]);
-      return {
-        item,
-        roles: (staff.data?.items ?? [])
-          .filter((member) => member.accountId === accountId)
-          .map((member) => member.role),
-        missing: detail?.data?.setupChecklist.length ?? 0,
-      };
-    }
-
-    async function load() {
-      const [upcoming, past] = await Promise.all([list("upcoming"), list("past")]);
-      if (upcoming === "none" || past === "none") return "none" as const;
-      return {
-        upcoming: await Promise.all(upcoming.map(card)),
-        past: await Promise.all(past.map(card)),
-      };
-    }
-
-    load().then(
-      (next) => {
-        if (active) setLists(next);
+    asked.current = new Set();
+    Promise.all([list("upcoming"), list("past")]).then(
+      ([upcoming, past]) => {
+        if (!active) return;
+        setExtras({});
+        setLists(upcoming === "none" || past === "none" ? "none" : { upcoming, past });
       },
       () => {
         if (active) setLists("failed");
@@ -150,7 +129,65 @@ function CompetitionLists({ accountId }: { accountId: string }) {
     return () => {
       active = false;
     };
-  }, [accountId, attempt, call, filters]);
+  }, [accountId, attempt, list]);
+
+  // The list has neither the user's roles nor the checklist, so each card asks for them, a few
+  // at a time. A card without them is still shown.
+  useEffect(() => {
+    if (!lists || typeof lists === "string") return;
+    const waiting = [...lists.upcoming.items, ...lists.past.items].filter(
+      (item) => !asked.current.has(item.id),
+    );
+    waiting.forEach((item) => asked.current.add(item.id));
+
+    async function details(item: ManagedSummary): Promise<void> {
+      const params = { path: { competitionId: item.id } };
+      try {
+        const [staff, detail] = await Promise.all([
+          call((headers) =>
+            browserApi.GET("/competitions/{competitionId}/staff", { headers, params }),
+          ),
+          item.status === "draft"
+            ? call((headers) =>
+                browserApi.GET("/manage/competitions/{competitionId}", { headers, params }),
+              )
+            : null,
+        ]);
+        const found: Extras = {
+          roles: (staff.data?.items ?? [])
+            .filter((member) => member.accountId === accountId)
+            .map((member) => member.role),
+          missing: detail?.data?.setupChecklist.length ?? 0,
+        };
+        setExtras((current) => ({ ...current, [item.id]: found }));
+      } catch {
+        // The card stays as it is.
+      }
+    }
+
+    async function worker() {
+      for (let item = waiting.shift(); item; item = waiting.shift()) await details(item);
+    }
+    for (let i = 0; i < DETAIL_REQUESTS; i++) void worker();
+  }, [lists, accountId, call]);
+
+  async function loadMore(kind: Kind) {
+    if (!lists || typeof lists === "string" || !lists[kind].next || more) return;
+    setMore(kind);
+    try {
+      const page = await list(kind, lists[kind].next);
+      if (page !== "none") {
+        setLists({
+          ...lists,
+          [kind]: { items: [...lists[kind].items, ...page.items], next: page.next },
+        });
+      }
+    } catch {
+      setLists("failed");
+    } finally {
+      setMore(null);
+    }
+  }
 
   if (lists === null) return <Skeleton label={t("loadingList")} />;
   if (lists === "none") return <p>{t("none")}</p>;
@@ -208,21 +245,31 @@ function CompetitionLists({ accountId }: { accountId: string }) {
         />
       </form>
       <p role="status" className="sr-only">
-        {t("resultCount", { count: lists.upcoming.length + lists.past.length })}
+        {t("resultCount", { count: lists.upcoming.items.length + lists.past.items.length })}
       </p>
       <CardList
         id="upcoming"
         heading={t("upcoming")}
-        cards={lists.upcoming}
+        page={lists.upcoming}
+        extras={extras}
         empty={filtered ? t("noMatches") : t("noUpcoming")}
         past={false}
+        isLoadingMore={more === "upcoming"}
+        onMore={() => {
+          void loadMore("upcoming");
+        }}
       />
       <CardList
         id="past"
         heading={t("past")}
-        cards={lists.past}
+        page={lists.past}
+        extras={extras}
         empty={filtered ? t("noMatches") : t("noPast")}
         past
+        isLoadingMore={more === "past"}
+        onMore={() => {
+          void loadMore("past");
+        }}
       />
     </div>
   );
@@ -231,16 +278,23 @@ function CompetitionLists({ accountId }: { accountId: string }) {
 function CardList({
   id,
   heading,
-  cards,
+  page,
+  extras,
   empty,
   past,
+  isLoadingMore,
+  onMore,
 }: {
   id: string;
   heading: string;
-  cards: Card[];
+  page: Page;
+  extras: Record<string, Extras>;
   empty: string;
   past: boolean;
+  isLoadingMore: boolean;
+  onMore: () => void;
 }) {
+  const cards = page.items;
   const t = useTranslations("manage.shell");
   const calendar = useTranslations("calendar");
   const locale = useLocale();
@@ -260,18 +314,28 @@ function CardList({
         >
           {heading}
         </h2>
-        <p className="text-meta text-muted">{t("count", { count: cards.length })}</p>
+        <p className="text-meta text-muted">
+          {t("count", { count: cards.length })}
+          {page.next ? "+" : ""}
+        </p>
       </div>
       {cards.length === 0 ? (
         <p className="py-5 text-muted">{empty}</p>
       ) : (
         <ul className="divide-y divide-line border-b border-line">
-          {cards.map(({ item, roles, missing }) => (
+          {cards.map((item) => (
             <li key={item.id}>
-              <CompetitionCard {...managedCard(item, locale, texts, { roles, missing }, past)} />
+              <CompetitionCard {...managedCard(item, locale, texts, extras[item.id] ?? {}, past)} />
             </li>
           ))}
         </ul>
+      )}
+      {page.next && (
+        <div>
+          <Button variant="secondary" isDisabled={isLoadingMore} onPress={onMore}>
+            {t("more")}
+          </Button>
+        </div>
       )}
     </section>
   );

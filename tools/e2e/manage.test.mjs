@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import { chromium } from "playwright";
-import { localEnv, port } from "../dev/lib.mjs";
+import { derivedUrls, localEnv, port } from "../dev/lib.mjs";
+import { createPool } from "../../packages/db/src/pool.ts";
 import { layoutProblems, setTextSize } from "./checks.mjs";
 
 const origin = `http://localhost:${String(port(localEnv(), "JUDOKISA_WEB_PORT"))}`;
@@ -127,6 +128,25 @@ describe("manager shell", () => {
     });
   });
 
+  it("an Administrator's list asks for one page and its cards' details, not for every competition", async () => {
+    await signedIn("Kaisa Nieminen", {}, async (page) => {
+      const requests = [];
+      page.on("request", (request) =>
+        requests.push(new URL(request.url()).pathname + new URL(request.url()).search),
+      );
+      await page.goto(origin + "/hallinta/kilpailut", { waitUntil: "networkidle" });
+      await page.getByRole("heading", { level: 2, name: "Tulevat" }).waitFor();
+      await page.waitForLoadState("networkidle");
+      const lists = requests.filter((path) => path.includes("/manage/competitions?when="));
+      // Twice each in development, where React runs effects twice; never every page.
+      assert.ok(lists.length <= 4, lists.join(" "));
+      assert.ok(lists.every((path) => path.includes("limit=20")));
+      // At most a page of 20 cards in each list (40 requests; twice in development).
+      const staff = requests.filter((path) => path.includes("/staff"));
+      assert.ok(staff.length <= 80, `${String(staff.length)} staff requests`);
+    });
+  });
+
   it("someone who manages nothing has no link and sees an empty page", async () => {
     await signedIn("Jari Mäkelä", {}, async (page) => {
       await page.goto(origin + "/hallinta/kilpailut", { waitUntil: "networkidle" });
@@ -202,7 +222,7 @@ describe("manager shell", () => {
 
   // AC-CMP-018: the Video tab's part, a stream address per tatami (the API checks the rules).
   // Sanna is the Video Operator of Lahden Marraskuun Judo 2026 (published), which may change its video.
-  it("the Video Operator refuses an http address, saves a YouTube stream for tatami 1, and restores the address", async () => {
+  it("AC-CMP-018: the Video Operator refuses an http address, saves a YouTube stream for tatami 1, and restores the address", async () => {
     await signedIn("Sanna Lehtinen", {}, async (page) => {
       const video = "/hallinta/kilpailut/0193a5c0-0000-7000-8000-000000000201/video";
       await page.goto(origin + video, { waitUntil: "networkidle" });
@@ -232,6 +252,50 @@ describe("manager shell", () => {
         await page.getByText("Video tallennettu.").waitFor();
       }
     });
+  });
+
+  // AC-CMP-016: the Video Operator of a completed competition replaces its tatami 1 stream. Savon
+  // Judo 2026 has no Video Operator in the sample data, so the staff row is added here and removed
+  // again, as the API tests do (BR-CMP-023 keeps the video editable after completion).
+  it("AC-CMP-016: a Video Operator replaces the tatami 1 stream of a completed competition", async () => {
+    const savo = "0193a5c0-0000-7000-8000-000000000207";
+    const sanna = "0193a5c0-0000-7000-8000-000000004100";
+    const staffId = "0193a5c0-0000-7000-8000-000000004905";
+    const db = createPool({ DATABASE_URL: derivedUrls(localEnv()).DATABASE_URL }, 1);
+    try {
+      await db.query("DELETE FROM competition_staff WHERE id = $1", [staffId]);
+      await db.query(
+        "INSERT INTO competition_staff (id, account_id, competition_id, role) VALUES ($1, $2, $3, 'video_operator')",
+        [staffId, sanna, savo],
+      );
+      await signedIn("Sanna Lehtinen", {}, async (page) => {
+        const video = `/hallinta/kilpailut/${savo}/video`;
+        await page.goto(origin + video, { waitUntil: "networkidle" });
+        const tatami1 = page.getByRole("textbox", { name: "Tatami 1" });
+        const original = await tatami1.inputValue();
+        const recording = "https://vimeo.com/76979871";
+        const save = () => page.getByRole("button", { name: "Tallenna video" }).click();
+        try {
+          await tatami1.fill(recording);
+          await page.getByText("Vimeo", { exact: true }).waitFor();
+          await save();
+          await page.getByText("Video tallennettu.").waitFor();
+          await page.reload({ waitUntil: "networkidle" });
+          assert.equal(
+            await page.getByRole("textbox", { name: "Tatami 1" }).inputValue(),
+            recording,
+          );
+        } finally {
+          await page.goto(origin + video, { waitUntil: "networkidle" });
+          await page.getByRole("textbox", { name: "Tatami 1" }).fill(original);
+          await save();
+          await page.getByText("Video tallennettu.").waitFor();
+        }
+      });
+    } finally {
+      await db.query("DELETE FROM competition_staff WHERE id = $1", [staffId]);
+      await db.end();
+    }
   });
 
   for (const { width, text } of [
@@ -506,6 +570,10 @@ describe("competition staff", () => {
       const managers = role(page, "Kilpailunjohtajat");
       await managers.getByText("Leena Virtanen").waitFor();
       await page.getByText("Kilpailulla ei ole kilpailunjohtajaa").waitFor({ state: "hidden" });
+      // The warning's button is gone: the focus is on the managers' section.
+      await page.waitForFunction(
+        () => document.activeElement?.getAttribute("data-role") === "competition_manager",
+      );
 
       await managers.getByRole("button", { name: /ensisijaiseksi yhteyshenkilöksi/ }).click();
       await managers.getByText("Ensisijainen yhteyshenkilö").waitFor();
