@@ -18,7 +18,7 @@ For implementation, read the issue, its [delivery slice](specs/delivery-plan.md)
 ## Working agreement
 
 - Markus owns product and domain decisions. Ask focused questions and recommend an option. If requirements and specs leave a rule unclear, record and disclose a working assumption in [open questions](specs/open-questions.md). Build on that assumption until answered.
-- Work in small steps and show changes. Agents may commit, push branches and open PRs autonomously. Merge only with required review approval and all required checks passing. Major changes to specs or requirements also need Markus’s approval. The boundaries below always apply.
+- Work in small steps and show changes. Agents may commit, push branches and open PRs autonomously. Merge only with required review approval and all required checks passing. Changes that need Markus’s approval are exactly those listed under [Boundaries](#boundaries); other spec changes follow the normal review.
 - No AI attribution, session links or generated footers in commits or PR descriptions.
 - English for requirements, specs, code and commits. Finnish (default) and English only for UI. Finnish for federation-facing material.
 
@@ -41,7 +41,7 @@ Some changes are never merged by an agent, however small, and whatever the revie
    - `REVIEW.md` and `.github/workflows/agent-review.yml`;
    - checked-in agent settings and skills (`.claude/`);
    - CI checks or branch rules that gate merging.
-2. **Product decisions:** `delivery-plan.md` scope or order, `permissions.yaml` grants, and answers in `open-questions.md`.
+2. **Product decisions:** changes to the requirements (`specs/requirements/`), marking a slice *agreed for build* in `delivery-plan.md` or adding ACs to an agreed slice, `permissions.yaml` grants, and answers in `open-questions.md`. Agents may otherwise shape the delivery plan: slices, their scope and their order.
 
 A PR that mixes one of these with other work is split, and only the other part may merge on its own. Splitting a change out doesn't move it out of these boundaries.
 
@@ -53,7 +53,7 @@ A PR that mixes one of these with other work is split, and only the other part m
 4. Stay within those ACs. Comment or file an issue for gaps. Record lessons in the same PR as spec fixes, open questions or ADR results.
 5. Run parallel issues in separate branches or worktrees only for disjoint files. Otherwise block the second on the first. For additive-only shared edits, each branch must merge latest main and rerun checks before merging.
 6. Batch P3 and one-line P2 fixes in one branch and PR, the sole exception to item 2.
-7. Every PR includes `Closes #n` for each issue it delivers. Track assignments on GitHub and progress in the per-slice CI report. Scope or order changes require a delivery-plan PR under Boundaries.
+7. Every PR includes `Closes #n` for each issue it delivers. Track assignments on GitHub and progress in the per-slice CI report. Scope or order changes go through a delivery-plan PR.
 
 Labels: `slice-0a`, `slice-0b`, `slice-1` … `slice-5`, `in progress`, `blocked`, `needs-decision` (waiting for Markus), and for bugs `bug`, `P0`–`P3`, `found-in-review`.
 
