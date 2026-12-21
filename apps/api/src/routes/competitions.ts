@@ -39,6 +39,14 @@ import { problem } from "../problem.ts";
 import { patchCompetition } from "../competitions/patch-http.ts";
 import { redirectTarget } from "../competitions/slug-repository.ts";
 import { changeCompetitionStatus } from "../competitions/status-http.ts";
+import {
+  addCompetitionStaff,
+  listCompetitionStaff,
+  removeCompetitionStaff,
+  searchStaffCandidates,
+  setCompetitionPrimaryContact,
+  staffScope,
+} from "../competitions/staff-http.ts";
 import { API_BASE } from "../app.ts";
 import { defineRoute, type Database } from "../route.ts";
 
@@ -422,5 +430,51 @@ export const competitionRoutes = [
       };
       return { body };
     },
+  }),
+  // Competition staff (BR-CMP-024, BR-CMP-025). Never public.
+  defineRoute({
+    operationId: "listCompetitionStaff",
+    method: "get",
+    path: "/competitions/{competitionId}/staff",
+    permission: "competition.view_manage",
+    cache: "private",
+    scope: managedScope,
+    handler: listCompetitionStaff,
+  }),
+  defineRoute({
+    operationId: "addCompetitionStaff",
+    method: "post",
+    path: "/competitions/{competitionId}/staff",
+    permission: "competition_staff.assign",
+    deniedStatus: 403,
+    scope: managedScope,
+    handler: addCompetitionStaff,
+  }),
+  defineRoute({
+    operationId: "searchStaffCandidates",
+    method: "post",
+    path: "/competitions/{competitionId}/staff-candidates/search",
+    permission: "competition_staff.assign",
+    deniedStatus: 403,
+    scope: managedScope,
+    handler: searchStaffCandidates,
+  }),
+  defineRoute({
+    operationId: "removeCompetitionStaff",
+    method: "post",
+    path: "/competition-staff/{staffId}/remove",
+    permission: "competition_staff.assign",
+    deniedStatus: 403,
+    scope: staffScope,
+    handler: removeCompetitionStaff,
+  }),
+  defineRoute({
+    operationId: "setPrimaryContact",
+    method: "post",
+    path: "/competition-staff/{staffId}/primary-contact",
+    permission: "competition_staff.assign",
+    deniedStatus: 403,
+    scope: staffScope,
+    handler: setCompetitionPrimaryContact,
   }),
 ];

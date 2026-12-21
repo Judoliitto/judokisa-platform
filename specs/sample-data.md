@@ -126,6 +126,8 @@ The test also adds two categories to Savon Judo 2027 (`OPEN`, with one weight cl
 
 The management integration tests use Espoon Kevätjudo 2027 with the referee need from section 2.1 and an optional select field `tatami` ("Tatami" in both languages, options "1" and "2"). To exercise concurrent edits, Heidi Laine is also given the Competition Manager role for this draft. The tests change its venue from Tapiolan judosali to Korson judosali or Hervannan liikuntahalli. These changes apply only in the test database. The category edit tests save P15 with the weight classes from AC-CMP-010 and add an `OPEN` category (`Avoin` / `Open`) before reordering and removing it. They set and reorder the optional `tatami` field options and change the required flag. A separate edit test uses the AC-CMP-012 checkbox `training_camp` (`Harjoitusleiri` / `Training camp`) with value `true` on the seeded Tampereen Talvijudo 2026 entry.
 
+The staff integration tests (AC-CMP-017) start Espoon Kevätjudo 2027 without Leena Virtanen: Kaisa Nieminen adds her as Competition Manager and Video Operator and marks her as primary contact, Leena adds Mikko Rantanen as JudoShiai Operator, and Heidi Laine is also made a Competition Manager. Leena is also made Video Operator and Competition Manager of Vantaan Kesäjudo 2027. These assignments apply only in the test database.
+
 The creation tests use **Espoon Syysjudo 2027** (Muu, 2.10.2027, AC-CMP-005). They reuse the name and date for the KV, Kata and Team variants and for simultaneous requests. These drafts exist only in the test database.
 
 ### 2.5 Entries of Vantaan Kesäjudo 2027

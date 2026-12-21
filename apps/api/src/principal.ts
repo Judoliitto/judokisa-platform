@@ -53,7 +53,7 @@ export function credentialResolver({ identity, db, clock }: Services): Principal
         [account.id],
       ),
       db.query<{ role: CompetitionRoleId; competitionId: string }>(
-        'SELECT role, competition_id AS "competitionId" FROM competition_staff WHERE account_id=$1',
+        'SELECT role, competition_id AS "competitionId" FROM competition_staff WHERE account_id=$1 AND removed_at IS NULL',
         [account.id],
       ),
       db.query<{ club_id: string; representative: boolean }>(

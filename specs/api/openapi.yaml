@@ -1038,8 +1038,9 @@ paths:
       description: |
         Holders with scope `all` give any role; a Competition Manager gives only Competition
         Responsible, JudoShiai Operator and Video Operator in their own competition, others get 403
-        (BR-CMP-024). One account holds each role once (409 `staff_role_exists`). Takes effect at the
-        account's next request. Idempotency-Key is required.
+        (BR-CMP-024). One account holds each role once (409 `staff_role_exists`); an unknown or
+        inactive account gets 422. Takes effect at the account's next request. Idempotency-Key is
+        required.
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       x-permission: competition_staff.assign
@@ -1069,27 +1070,26 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
-  /competitions/{competitionId}/staff-candidates:
+  /competitions/{competitionId}/staff-candidates/search:
     parameters:
       - $ref: '#/components/parameters/CompetitionId'
-    get:
+    post:
       operationId: searchStaffCandidates
       tags: [competitions]
       summary: Find accounts to add as staff
       description: |
-        `q` is an exact notification email or a name. Returns name, club and birth year only, never
-        contact details (BR-CMP-024). The search text is personal data: it is never logged
-        (features/competitions.md §9) and must not be put in a URL that is logged.
-      parameters:
-        - name: q
-          in: query
-          required: true
-          description: An exact notification email, or a name.
-          schema: { type: string, minLength: 2, maxLength: 200 }
+        `q` is an exact notification email or a name (every word found in the name, case and accents
+        ignored). Returns up to 20 active accounts with name, club and birth year only, never contact
+        details (BR-CMP-024). The search text is personal data: it is sent in the body, not the URL
+        (conventions §8), and never logged (features/competitions.md §9).
       x-permission: competition_staff.assign
       x-public-api: first-party
-      x-cache: private
       security: [{ accountToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StaffCandidateSearch' }
       responses:
         '200':
           description: Matching accounts.
@@ -1100,6 +1100,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
@@ -1114,7 +1115,7 @@ paths:
       description: |
         Ends the role at the account's next request; the row keeps `removedAt` as history. Removing the
         primary contact clears it (BR-CMP-024). A Competition Manager removes only the roles they may
-        give.
+        give (403 otherwise). An already removed role gets 409 `staff_already_removed`.
       x-permission: competition_staff.assign
       x-public-api: first-party
       x-audit: competition_staff_removed
@@ -1138,7 +1139,7 @@ paths:
       tags: [competitions]
       summary: Make a Competition Manager the primary contact
       description: |
-        Competition Manager rows only (422 otherwise); the previous primary contact is cleared
+        Current Competition Manager rows only (422 `not_a_competition_manager` otherwise); the previous primary contact is cleared
         (BR-CMP-024, BR-CMP-025). Competition Managers may not set it (403).
       x-permission: competition_staff.assign
       x-public-api: first-party
@@ -2213,6 +2214,12 @@ components:
       properties:
         accountId: { $ref: '#/components/schemas/Uuid' }
         role: { $ref: '#/components/schemas/StaffRole' }
+    StaffCandidateSearch:
+      type: object
+      required: [q]
+      additionalProperties: false
+      properties:
+        q: { type: string, minLength: 2, maxLength: 200 }
     StaffCandidate:
       type: object
       required: [accountId, name, clubName, birthYear]

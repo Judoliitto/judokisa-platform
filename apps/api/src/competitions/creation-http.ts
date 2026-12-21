@@ -81,7 +81,7 @@ export function requireIdempotencyKey(value: string | undefined) {
 
 export async function createCompetition(
   { principal, body, services, idempotencyKey }: RequestContext,
-  operation: Exclude<CreationKey["operation"], "category.create">,
+  operation: Exclude<CreationKey["operation"], "category.create" | "competition_staff.add">,
 ): Promise<ApiResult> {
   if (principal.kind !== "account") throw problem(403, "forbidden");
   const requestKey = requireIdempotencyKey(idempotencyKey);

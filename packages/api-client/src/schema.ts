@@ -195,7 +195,7 @@ export interface paths {
     put?: never;
     /**
      * Make a Competition Manager the primary contact
-     * @description Competition Manager rows only (422 otherwise); the previous primary contact is cleared
+     * @description Current Competition Manager rows only (422 `not_a_competition_manager` otherwise); the previous primary contact is cleared
      *     (BR-CMP-024, BR-CMP-025). Competition Managers may not set it (403).
      */
     post: operations["setPrimaryContact"];
@@ -221,7 +221,7 @@ export interface paths {
      * Remove a staff role
      * @description Ends the role at the account's next request; the row keeps `removedAt` as history. Removing the
      *     primary contact clears it (BR-CMP-024). A Competition Manager removes only the roles they may
-     *     give.
+     *     give (403 otherwise). An already removed role gets 409 `staff_already_removed`.
      */
     post: operations["removeCompetitionStaff"];
     delete?: never;
@@ -472,8 +472,9 @@ export interface paths {
      * Give an account a role in a competition
      * @description Holders with scope `all` give any role; a Competition Manager gives only Competition
      *     Responsible, JudoShiai Operator and Video Operator in their own competition, others get 403
-     *     (BR-CMP-024). One account holds each role once (409 `staff_role_exists`). Takes effect at the
-     *     account's next request. Idempotency-Key is required.
+     *     (BR-CMP-024). One account holds each role once (409 `staff_role_exists`); an unknown or
+     *     inactive account gets 422. Takes effect at the account's next request. Idempotency-Key is
+     *     required.
      */
     post: operations["addCompetitionStaff"];
     delete?: never;
@@ -482,7 +483,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/competitions/{competitionId}/staff-candidates": {
+  "/competitions/{competitionId}/staff-candidates/search": {
     parameters: {
       query?: never;
       header?: never;
@@ -492,15 +493,16 @@ export interface paths {
       };
       cookie?: never;
     };
+    get?: never;
+    put?: never;
     /**
      * Find accounts to add as staff
-     * @description `q` is an exact notification email or a name. Returns name, club and birth year only, never
-     *     contact details (BR-CMP-024). The search text is personal data: it is never logged
-     *     (features/competitions.md §9) and must not be put in a URL that is logged.
+     * @description `q` is an exact notification email or a name (every word found in the name, case and accents
+     *     ignored). Returns up to 20 active accounts with name, club and birth year only, never contact
+     *     details (BR-CMP-024). The search text is personal data: it is sent in the body, not the URL
+     *     (conventions §8), and never logged (features/competitions.md §9).
      */
-    get: operations["searchStaffCandidates"];
-    put?: never;
-    post?: never;
+    post: operations["searchStaffCandidates"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1300,6 +1302,9 @@ export interface components {
     };
     StaffCandidateList: components["schemas"]["PageInfo"] & {
       items: components["schemas"]["StaffCandidate"][];
+    };
+    StaffCandidateSearch: {
+      q: string;
     };
     StaffList: components["schemas"]["PageInfo"] & {
       items: components["schemas"]["StaffMember"][];
@@ -2312,10 +2317,7 @@ export interface operations {
   };
   searchStaffCandidates: {
     parameters: {
-      query: {
-        /** @description An exact notification email, or a name. */
-        q: string;
-      };
+      query?: never;
       header?: never;
       path: {
         /** @description The competition's ID. Management operations take the ID only, never the slug. */
@@ -2323,7 +2325,11 @@ export interface operations {
       };
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StaffCandidateSearch"];
+      };
+    };
     responses: {
       /** @description Matching accounts. */
       200: {
@@ -2338,6 +2344,7 @@ export interface operations {
       401: components["responses"]["Unauthorized"];
       403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
+      422: components["responses"]["UnprocessableContent"];
       429: components["responses"]["TooManyRequests"];
       500: components["responses"]["InternalError"];
       503: components["responses"]["ServiceUnavailable"];
