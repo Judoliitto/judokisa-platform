@@ -25,7 +25,8 @@ export type ClubRoleId = {
 export type Principal =
   | { readonly kind: "visitor" }
   | { readonly kind: "public_read_app"; readonly appId: string }
-  | { readonly kind: "new_identity" }
+  /** A verified identity-service user with no account yet; `subject` is its user ID (ADR-0004). */
+  | { readonly kind: "new_identity"; readonly subject: string }
   | AccountPrincipal
   | {
       readonly kind: "results_client";

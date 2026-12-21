@@ -24,15 +24,11 @@ try {
 }
 
 const local = config.environment === "local";
-const identity = local
-  ? await localIdentity(
-      config.clock,
-      createTransactionRunner(db, { forcedConflicts: config.forcedConflicts }),
-    )
-  : undefined;
+const transactions = createTransactionRunner(db, { forcedConflicts: config.forcedConflicts });
+const identity = local ? await localIdentity(config.clock, transactions) : undefined;
 const app = createApp({
   routes,
-  services: { clock: config.clock, db, ...(identity ? { identity } : {}) },
+  services: { clock: config.clock, db, transactions, ...(identity ? { identity } : {}) },
 });
 
 const server = serve(

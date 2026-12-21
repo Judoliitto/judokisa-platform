@@ -7,4 +7,10 @@ import { clubRoutes } from "./clubs.ts";
 import { competitionRoutes } from "./competitions.ts";
 
 import { identityRoutes } from "./identity.ts";
-export const routes: readonly Route[] = [...identityRoutes, ...competitionRoutes, ...clubRoutes];
+import { accountRoutes } from "./accounts.ts";
+export const routes: readonly Route[] = [
+  ...identityRoutes,
+  ...accountRoutes,
+  ...competitionRoutes,
+  ...clubRoutes,
+];

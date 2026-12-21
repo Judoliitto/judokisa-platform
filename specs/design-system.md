@@ -200,8 +200,8 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | `StatusBadge` | 1 | `success`, `warning`, `error`, `neutral`: a decorative 8 px dot and the status text in the set's foreground colour, on white (BR-UI-009) |
 | `DateBlock` | 1 | Skewed −10°, 64 × 64 px on the phone and 80 × 72 px on the web; day in `section` size, month in `label` capitals. `navy` (`sky-200` month) for upcoming, `muted` (`on-navy-muted` month) for cancelled and past. Hidden from screen readers: the card states the date in text |
 | `CompetitionCard` | 1 | Date block, name (struck through when cancelled), details line, `StatusBadge`, chevron. The name is the link and covers the card; heading level set by the page |
-| `TextField` | 1 | React Aria TextField with a visible label above; `type` `text` or `search`; optional leading icon; `border-strong` 1.5 px border, 3 px radius, at least 44 px high |
-| `Select` | 1 | A styled native `<select>` with a visible label and a chevron, same box as `TextField`. Native rather than React Aria's Select: it works in a plain GET form before JavaScript loads, the phone's own picker is the most usable one, and it adds no JavaScript |
+| `TextField` | 1 | React Aria TextField with a visible label above; `type` `text`, `search` or `email`; optional leading icon; optional `description` (a hint below, read with the field) and `errorMessage` (shown below in `error-fg`, marks the field invalid and turns the border `error-fg`); `border-strong` 1.5 px border, 3 px radius, at least 44 px high |
+| `Select` | 1 | A styled native `<select>` with a visible label and a chevron, same box as `TextField`. Native rather than React Aria's Select: it works in a plain GET form before JavaScript loads, the phone's own picker is the most usable one, and it adds no JavaScript. Optional `errorMessage`, as in `TextField`, linked with `aria-describedby` |
 | `HiddenField` | 1 | A hidden form value, for keeping page state in a GET form |
 
 **Icons:** Lucide (ISC), imported through `packages/ui` only.

@@ -1,0 +1,58 @@
+{
+  "source": "specs/sample-data.md §1",
+  "table": "local_identities",
+  "rows": [
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004200",
+      "email": "sanna.lehtinen@example.com"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004202",
+      "email": "iida.lehtinen@example.com"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004203",
+      "email": "mikko.rantanen@example.com"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004204",
+      "email": "aino.koskinen@example.com"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004205",
+      "email": "jari.makela@example.com"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004206",
+      "email": "leena.virtanen@example.com"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004207",
+      "email": "petri.honkanen@example.com"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004208",
+      "email": "kaisa.nieminen@example.com"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004209",
+      "email": "antti.salo@example.com"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004210",
+      "email": "heidi.laine@example.com"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004211",
+      "email": "ville.mattila@example.com"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004212",
+      "email": "sami.vuorinen@example.com"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004213",
+      "email": "tiina.koskinen@example.com"
+    }
+  ]
+}

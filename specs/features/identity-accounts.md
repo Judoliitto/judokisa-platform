@@ -7,7 +7,7 @@
 | **Requirements** | [§4.14](../requirements/4.14-accounts-and-sign-in.md), [§4.16](../requirements/4.16-identity-and-delegation.md) (sign-up, claims, child logins), [§3 Person, Account](../requirements/3-core-entities.md), [§5 Age Rules](../requirements/5-business-rules.md#age-rules) |
 | **UX flows** | F3; F6 step 1; F4 (guardian invite to a child) |
 | **Depends on** | [ADR-0004](../adr/0004-identity-service.md), [domain-model.md](../domain-model.md) §3, [authorization.md](../authorization.md) §3, §6–§8, [privacy-and-data.md](../privacy-and-data.md), [api/conventions.md](../api/conventions.md) |
-| **Last updated** | 19.12.2026 |
+| **Last updated** | 21.12.2026 |
 
 ## 1. Goal
 
@@ -58,6 +58,7 @@ Paths are under `/api/v1`. Visitor operations (`session.manage`, `account.create
 | `getLocalKeys` | `GET /auth/local/jwks` | `session.manage` | Local issuer public keys only (developer-experience.md §5.4) |
 | `listLocalPersonas` | `GET /auth/local/personas` | `session.manage` | Local shortcuts from sample-data.md §1.1 |
 | `signInLocalPersona` | `POST /auth/local` | `session.manage` | Local shortcut account ID. Sets session cookie and returns access token |
+| `signInLocalEmail` | `POST /auth/local/email` | `session.manage` | Local "Sign in with another email" without a code. An address with an account sets the session cookie; a new address returns an access token for `createAccount` only and `accountState` `needs_profile` |
 | `startEmailSignIn` | `POST /auth/email-code` | `session.manage` | Body: email. Always 202 (BR-ID-004) |
 | `verifyEmailSignIn` | `POST /auth/email-code/verify` | `session.manage` | Body: challenge ID, code. Sets the session cookie; returns access token and `accountState` (`active`, `needs_profile`, `needs_date_of_birth`) |
 | `startPasskeySignIn` | `POST /auth/passkey` | `session.manage` | Returns WebAuthn request options |

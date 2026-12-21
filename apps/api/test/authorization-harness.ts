@@ -70,7 +70,7 @@ export function principals(): Record<string, Principal> {
   const result: Record<string, Principal> = {
     visitor: { kind: "visitor" },
     public_read_app: { kind: "public_read_app", appId: "0193b6e2-0000-7000-8000-0000000000f2" },
-    new_identity: { kind: "new_identity" },
+    new_identity: { kind: "new_identity", subject: "0193b6e2-0000-7000-8000-0000000000f3" },
     results_client: {
       kind: "results_client",
       appId: "0193b6e2-0000-7000-8000-0000000000f1",

@@ -1,6 +1,7 @@
 import type { Principal, FederationRoleId, CompetitionRoleId } from "@judokisa/authz";
 import type { Services } from "./route.ts";
 import { problem } from "./problem.ts";
+import { isNewIdentity } from "./local-identity.ts";
 
 export type PrincipalResolver = (request: Request) => Promise<Principal>;
 
@@ -27,6 +28,7 @@ export function credentialResolver({ identity, db, clock }: Services): Principal
     const token = /^Bearer (\S+)$/i.exec(authorization)?.[1];
     if (!token || !identity) throw problem(401, "unauthenticated");
     const { subject, sessionId } = await identity.verify(token);
+    if (await isNewIdentity(db, subject)) return { kind: "new_identity", subject };
     await identity.useSession(subject, sessionId);
     const {
       rows: [account],

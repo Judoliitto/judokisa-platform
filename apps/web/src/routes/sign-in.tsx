@@ -1,12 +1,13 @@
 import { useContext, useState, useRef } from "react";
-import { Button, Link } from "@judokisa/ui";
+import { Button, Link, TextField } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
-import { data } from "react-router";
+import { data, useNavigate } from "react-router";
 import { pathInLocale } from "../i18n/locale";
 import { browserApi } from "../lib/api";
 import { serverApi } from "../lib/api.server";
 import { webConfig } from "../lib/config.server";
 import { SessionContext, readAccount, restoreSession } from "../lib/session";
+import { rememberNewIdentity } from "../lib/signup";
 import type { Route } from "./+types/sign-in";
 
 export async function loader() {
@@ -24,6 +25,37 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
   const [error, setError] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const person = context?.session?.account.person;
+  const navigate = useNavigate();
+  const [emailError, setEmailError] = useState(false);
+
+  // "Sign in with another email" (developer-experience.md §5.4): no code locally.
+  async function signInEmail(email: string) {
+    if (pending || !context) return;
+    setPending(true);
+    setError(false);
+    setEmailError(false);
+    try {
+      const { data: signedIn, response } = await browserApi.POST("/auth/local/email", {
+        body: { email },
+      });
+      if (response.status === 422) {
+        setEmailError(true);
+        return;
+      }
+      if (!signedIn) throw new Error();
+      if (signedIn.accountState === "needs_profile") {
+        rememberNewIdentity(signedIn.accessToken);
+        await navigate(pathInLocale("/tervetuloa", locale));
+        return;
+      }
+      context.signedIn(await readAccount(signedIn.accessToken));
+      heading.current?.focus();
+    } catch {
+      setError(true);
+    } finally {
+      setPending(false);
+    }
+  }
 
   async function signIn(accountId: string) {
     if (pending || !context) return;
@@ -111,6 +143,33 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
               </Button>
             ))}
           </div>
+          <h2 className="mt-5 font-display text-card-title font-extrabold text-navy-600 uppercase italic">
+            {t("anotherEmail")}
+          </h2>
+          <form
+            className="flex max-w-side flex-col gap-3"
+            noValidate
+            onSubmit={(event) => {
+              event.preventDefault();
+              const email = new FormData(event.currentTarget).get("email");
+              void signInEmail(typeof email === "string" ? email : "");
+            }}
+          >
+            <TextField
+              label={t("email")}
+              name="email"
+              type="email"
+              autoComplete="email"
+              isRequired
+              description={t("emailHint")}
+              {...(emailError ? { errorMessage: t("emailInvalid") } : {})}
+            />
+            <div>
+              <Button type="submit" isDisabled={pending || context?.restoring === true}>
+                {t("continue")}
+              </Button>
+            </div>
+          </form>
         </>
       )}
       {error && <p role="alert">{person ? t("signOutFailed") : t("failed")}</p>}
