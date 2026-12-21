@@ -31,6 +31,22 @@ Build only from specs with status **Approved**, or a Draft that the product owne
 - **No AI attribution in git.** Commit messages and pull request descriptions contain no `Co-Authored-By` lines for AI tools, no session links (e.g. `Claude-Session:`) and no "Generated with" footers.
 - **Languages:** requirements, specs, code and commit messages in English. The UI is Finnish (default) and English only — no Swedish. Federation-facing material is in Finnish.
 
+## Model selection and context use
+
+These guidelines apply to every agent and provider. When choosing a model for a session or an already authorized task, use the least costly model that can reliably handle the hardest part of the work. Judge capability by the task, available tools and reasoning needed. Model names and prices vary across providers.
+
+- **Routine work** such as filing agreed tickets, capturing screenshots, monitoring checks and making mechanical edits usually fits a lightweight model. Use scripts for repeatable steps.
+- **Bounded implementation** such as wiring an existing UI component or adding tests for a clear rule usually fits a general-purpose model.
+- **Complex or high-impact work** such as authorization, session expiry, age and guardian rules, concurrent writes and fixes spanning several layers calls for stronger reasoning. Reassess when a routine task reveals a harder problem.
+- **Review** follows the independent reviewer and model-grade requirements in "Review" below. These guidelines grant no additional authority to delegate, change models or merge. If the tool fixes the current model, apply the context guidance regardless.
+
+Keep the context focused throughout the task:
+
+- Read the required instructions and specs. Locate relevant sections with targeted searches, then read the surrounding code and rules needed for correctness. Reuse earlier findings and re-read when the source changes or context is missing.
+- Run all required checks. Capture verbose output locally and surface a short summary, failed assertions and relevant diagnostic lines. Expand only as needed. Keep secrets and personal data out of logs and handoffs.
+- Monitor CI with a watcher or completion event when available. Report changes in status and actionable failures. Avoid repeating full logs, diffs and unchanged status tables.
+- At a handoff, point to the issue and PR, current branch and commit, verified results, open decisions and next step. A fresh session checks live repository and issue state before resuming. Use the existing issue or tracker for durable progress.
+
 ## Boundaries
 
 Some changes are never merged by an agent, however small, and whatever the review says. The agent opens the PR, adds the `needs-decision` label, and tells Markus. **Markus approves and merges it himself.**
