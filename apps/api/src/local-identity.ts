@@ -73,8 +73,11 @@ export async function localIdentity(clock: Clock, transactions: TransactionRunne
       const issued = Math.floor(clock.now().getTime() / 1000);
       return sign(subject, sessionId, "access", issued, Math.min(end, issued + accessSeconds));
     },
+    // An expired or malformed cookie has no session left to end: sign-out still succeeds.
     async signOut(cookie: string) {
-      const { sessionId } = await verifyRefresh(cookie);
+      const verified = await verifyRefresh(cookie).catch(() => null);
+      if (!verified) return;
+      const { sessionId } = verified;
       await transactions.write("session.end", async (tx) => {
         await tx.query("UPDATE sessions SET revoked_at=$2 WHERE id=$1 AND revoked_at IS NULL", [
           sessionId,
