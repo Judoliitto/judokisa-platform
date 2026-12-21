@@ -110,7 +110,7 @@ These operations go into `api/openapi.yaml` when this spec is approved. Public r
 | Any public competition page | Not public | The normal 404 page | F1 |
 | Manage: my competitions | Normal | Drafts and published competitions the user may manage, with status badges and the setup checklist count | F8 |
 | Create competition | Form | Name, level, dates; "Copy from a previous competition" with a search. KV appears only for users who may create KV | F8 |
-| Setup | Draft | Sections: basics, dates and registration, capacity, key facts, categories, extra fields, logistics, referee need, video. Setup checklist with links to the missing items; "Publish" disabled until it is empty | F8 |
+| Setup | Draft | Five tabs, in order: Asetukset (setup: basics, dates and registration, capacity, key facts, logistics, referee need, with summary rows for categories, extra fields and video), Sarjat (categories), Lisäkentät (extra fields), Henkilöstö (staff), Video. Setup checklist with links to the missing items; "Publish" disabled until it is empty | F8 |
 | Setup | Copied dates | "Dates were moved forward from Espoon Kevätjudo 2026. Check them." until saved | F8 |
 | Setup | Section the user may not edit | Read-only, with "Only the competition manager can change this" | F8 |
 | Category editor | Normal | Ordered list; each with code, names, ages, gender, capacity, weight classes. "Add category"; drag to reorder | F8 |
