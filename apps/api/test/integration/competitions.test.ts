@@ -126,6 +126,29 @@ describe("listCompetitions on the seeded database", () => {
       assert.equal(pages, 3);
     });
 
+    it("AC-CMP-002: combined filters return only public card fields", async () => {
+      const page = await list("?area=west&level=SC&month=2026-12&q=tampere&limit=1");
+      assert.deepEqual(page, {
+        items: [
+          {
+            id: "0193a5c0-0000-7000-8000-000000000202",
+            slug: "tampereen-talvijudo-2026",
+            name: "Tampereen Talvijudo 2026",
+            status: "published",
+            level: "SC",
+            area: "west",
+            city: "Tampere",
+            startsOn: "2026-12-12",
+            endsOn: "2026-12-12",
+            registrationState: "open",
+            registrationOpensAt: null,
+            registrationClosesAt: "2026-12-01T21:59:00.000Z",
+          },
+        ],
+        nextCursor: null,
+      });
+    });
+
     it("AC-CMP-002: each card carries its registration state", async () => {
       const byName = new Map((await list()).items.map((item) => [item.name, item]));
       assert.equal(byName.get("Lahden Marraskuun Judo 2026")?.registrationState, "closed");
