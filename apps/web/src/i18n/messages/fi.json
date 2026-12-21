@@ -282,7 +282,7 @@
       "man": "Mies",
       "unspecified": "Ei määritelty"
     },
-    "privacy": "Tietosuojaseloste on vielä valmisteilla. Tallennamme sen version, joka on voimassa tunnuksen luomishetkellä.",
+    "privacy": "Kehitysversio: tietosuojaseloste on valmisteilla ja se on korvattava ennen oikeiden käyttäjien rekisteröitymistä. Valmista tietosuojaselostetta ei näytetä.",
     "continue": "Jatka",
     "failed": "Tunnuksen luominen epäonnistui. Yritä uudelleen.",
     "toSignIn": "Kirjaudu sisään",
