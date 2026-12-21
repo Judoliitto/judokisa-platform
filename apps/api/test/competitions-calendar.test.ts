@@ -3,13 +3,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-  encodeCursor,
+  calendarPage,
+  type CalendarEntry,
   finnishDate,
-  fold,
-  parseCalendarQuery,
   registrationState,
   type RegistrationFacts,
 } from "../src/competitions/calendar.ts";
+import { encodeCursor, parseCalendarQuery } from "../src/competitions/calendar-http.ts";
+import { fold } from "../src/search.ts";
 import { ApiProblem } from "../src/problem.ts";
 
 const now = new Date("2026-11-22T10:00:00+02:00");
@@ -66,6 +67,53 @@ describe("calendar query", () => {
   it("finds today in Finnish time", () => {
     assert.equal(finnishDate(new Date("2026-11-21T22:30:00Z")), "2026-11-22");
     assert.equal(finnishDate(new Date("2026-11-21T21:30:00Z")), "2026-11-21");
+  });
+});
+
+describe("AC-CMP-002 — calendar pagination", () => {
+  const lahti: CalendarEntry = {
+    id: "0193a5c0-0000-7000-8000-000000000201",
+    slug: "lahden-marraskuun-judo-2026",
+    name: "Lahden Marraskuun Judo 2026",
+    status: "published",
+    level: "Muu",
+    area: null,
+    city: "Lahti",
+    startsOn: "2026-11-22",
+    endsOn: "2026-11-22",
+    registrationOverride: "none",
+    opensAt: null,
+    closesAt: null,
+    maxEntries: null,
+    registeredCount: 164,
+  };
+  const tampere: CalendarEntry = {
+    ...lahti,
+    id: "0193a5c0-0000-7000-8000-000000000202",
+    slug: "tampereen-talvijudo-2026",
+    name: "Tampereen Talvijudo 2026",
+    level: "SC",
+    area: "west",
+    city: "Tampere",
+    startsOn: "2026-12-12",
+    endsOn: "2026-12-12",
+    closesAt: new Date("2026-12-01T21:59:00Z"),
+    maxEntries: 250,
+    registeredCount: 231,
+  };
+
+  it("AC-CMP-002: keeps the extra competition for the next page", () => {
+    const page = calendarPage([lahti, tampere], 1, now);
+    assert.deepEqual(
+      page.items.map((item) => item.id),
+      [lahti.id],
+    );
+    assert.deepEqual(page.nextKey, { startsOn: lahti.startsOn, name: lahti.name, id: lahti.id });
+  });
+
+  it("AC-CMP-002: an exactly full last page and an empty page have no cursor", () => {
+    assert.equal(calendarPage([tampere], 1, now).nextKey, null);
+    assert.deepEqual(calendarPage([], 1, now), { items: [], nextKey: null });
   });
 });
 

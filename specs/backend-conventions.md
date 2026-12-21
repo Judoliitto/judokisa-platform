@@ -87,18 +87,17 @@ Name acceptance tests after their ACs. Prefer observable results over SQL text o
 
 ## 10. Example boundaries
 
-This illustrative read injects one query and a clock. A unit test can supply facts without constructing a request or emulating SQL.
+### Reference read — public competition calendar
 
-```ts
-type LoadFacts = (id: string) => Promise<RegistrationFacts | null>;
+Follow `listCompetitions` through the [route](../apps/api/src/routes/competitions.ts). One query supplies the page, so the handler can call it directly. It reads the injected clock once for cursor expiry, the Finnish calendar date and registration decisions.
 
-function createStateReader(load: LoadFacts, clock: Clock) {
-  return async (id: string) => {
-    const facts = await load(id);
-    return facts === null ? null : registrationState(facts, clock.now());
-  };
-}
-```
+- [HTTP parsing](../apps/api/src/competitions/calendar-http.ts) validates filters and translates opaque cursors to and from typed keys.
+- [The calendar query](../apps/api/src/competitions/calendar-repository.ts) takes the database explicitly, applies the shared public visibility predicate and maps rows to feature types.
+- [Pure calendar rules](../apps/api/src/competitions/calendar.ts) use the extra record to detect another page and return the last visible key. Only public card fields leave the feature.
+
+Compare the [unit tests](../apps/api/test/competitions-calendar.test.ts) for page boundaries with the [PostgreSQL tests](../apps/api/test/integration/competitions.test.ts) for visibility, filters and response shape.
+
+### Write example
 
 For a write, keep the transaction visible. This sketch shows a single attempt's dependencies. The repository functions take `tx` explicitly.
 
