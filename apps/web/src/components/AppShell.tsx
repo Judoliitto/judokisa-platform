@@ -4,6 +4,8 @@ import { useHref, useLocation, useNavigate } from "react-router";
 import { Link, PageShell, RouterProvider } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
 import { languageSwitchHref, pathInLocale } from "../i18n/locale";
+import { myCompetitionsPath } from "../lib/manage";
+import { useManagesCompetitions } from "../lib/manages";
 
 /**
  * The site's page frame around every page, error pages included. Links in
@@ -11,6 +13,7 @@ import { languageSwitchHref, pathInLocale } from "../i18n/locale";
  */
 export function AppShell({ children, local }: { children: ReactNode; local: boolean }) {
   const account = useSession(local);
+  const manages = useManagesCompetitions(account.session);
   const t = useTranslations();
   const locale = useLocale();
   const navigate = useNavigate();
@@ -19,6 +22,8 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
   const home = pathInLocale("/", locale);
   const clubs = pathInLocale("/seurat", locale);
   const dateOfBirth = pathInLocale("/syntymaaika", locale);
+  const mine = myCompetitionsPath(locale);
+  const inMine = pathname === mine || pathname.startsWith(`${mine}/`);
   const askBirth = account.session?.account.accountState === "needs_date_of_birth";
 
   // A missing date of birth is asked before anything else (BR-ID-023, AC-ID-011).
@@ -52,6 +57,15 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
             >
               {t("nav.clubs")}
             </Link>
+            {manages && (
+              <Link
+                variant="nav"
+                href={mine}
+                {...(inMine ? { "aria-current": pathname === mine ? "page" : "true" } : {})}
+              >
+                {t("manage.shell.nav")}
+              </Link>
+            )}
           </>
         }
         actions={
@@ -78,6 +92,12 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
             <Link variant="footer" href={clubs}>
               {t("nav.clubs")}
             </Link>
+            {/* The header's links are hidden on phones. */}
+            {manages && (
+              <Link variant="footer" href={mine}>
+                {t("manage.shell.nav")}
+              </Link>
+            )}
           </>
         }
         footerNote={<p>{t("footer.timeNote")}</p>}

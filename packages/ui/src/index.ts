@@ -34,6 +34,7 @@ export { TextArea, type TextAreaProps } from "./TextArea.tsx";
 export { CapacityBar, type CapacityBarProps } from "./CapacityBar.tsx";
 export { Button, type ButtonProps, type ButtonVariant } from "./Button.tsx";
 export { CompetitionCard, type CompetitionCardProps } from "./CompetitionCard.tsx";
+export { Skeleton, type SkeletonProps } from "./Skeleton.tsx";
 export { DateBlock, type DateBlockProps, type DateBlockTone } from "./DateBlock.tsx";
 export { DateField, type CalendarLabels, type DateFieldProps } from "./DateField.tsx";
 export { isoFromFinnishDate } from "./finnish-date.ts";

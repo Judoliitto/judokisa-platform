@@ -16,6 +16,15 @@ export default [
       route("video", "routes/competition-video.tsx"),
     ]),
     route("seurat", "routes/clubs.tsx"),
+    // Management pages of the competitions the user may manage (ux-brief.md F8).
+    route("hallinta/kilpailut", "routes/my-competitions.tsx"),
+    route("hallinta/kilpailut/:competitionId", "routes/manage-competition.tsx", [
+      index("routes/manage-settings.tsx"),
+      route("sarjat", "routes/manage-categories.tsx"),
+      route("lisakentat", "routes/manage-extra-fields.tsx"),
+      route("henkilosto", "routes/manage-staff.tsx"),
+      route("video", "routes/manage-video.tsx"),
+    ]),
     // Component catalogue, local and preview only (design-system.md §5.1, BR-UI-010).
     route("_dev/ui", "routes/dev-ui.tsx"),
   ]),
