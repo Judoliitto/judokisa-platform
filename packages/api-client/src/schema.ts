@@ -829,6 +829,15 @@ export interface operations {
         content?: never;
       };
       400: components["responses"]["BadRequest"];
+      /** @description Invalid bearer credentials only. The session cookie never causes this. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
     };
   };
   listClubs: {

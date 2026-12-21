@@ -131,6 +131,11 @@ paths:
         '204':
           description: Signed out. Clears the session cookie, also when the cookie is missing, expired or invalid.
         '400': { $ref: '#/components/responses/BadRequest' }
+        '401':
+          description: Invalid bearer credentials only. The session cookie never causes this.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
 
   /me/sign-out-everywhere:
     post:
