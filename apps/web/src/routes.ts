@@ -18,6 +18,7 @@ export default [
     route("seurat", "routes/clubs.tsx"),
     // Management pages of the competitions the user may manage (ux-brief.md F8).
     route("hallinta/kilpailut", "routes/my-competitions.tsx"),
+    route("hallinta/kilpailut/uusi", "routes/create-competition.tsx"),
     route("hallinta/kilpailut/:competitionId", "routes/manage-competition.tsx", [
       index("routes/manage-settings.tsx"),
       route("sarjat", "routes/manage-categories.tsx"),

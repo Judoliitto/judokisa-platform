@@ -11,6 +11,8 @@ import { useAuthorized } from "../lib/authorized";
 import { webConfig } from "../lib/config.server";
 import {
   managedCard,
+  mayCreate,
+  myCompetitionsPath,
   type CompetitionStatus,
   type ManagedCardTexts,
   type ManagedSummary,
@@ -38,6 +40,8 @@ export default function MyCompetitions() {
   const t = useTranslations("manage.shell");
   const context = useContext(SessionContext);
   const signedIn = context?.session?.account.accountId;
+  const creates = mayCreate(context?.session?.account.roles ?? []).kv;
+  const create = useTranslations("manage.create");
   const locale = useLocale();
 
   return (
@@ -46,6 +50,13 @@ export default function MyCompetitions() {
       <h1 className="font-display text-title font-extrabold text-navy-600 uppercase italic">
         {t("heading")}
       </h1>
+      {creates && (
+        <p>
+          <Link variant="button" href={`${myCompetitionsPath(locale)}/uusi`}>
+            {create("heading")}
+          </Link>
+        </p>
+      )}
       {context?.restoring ? (
         <Skeleton label={t("loadingList")} />
       ) : !signedIn ? (

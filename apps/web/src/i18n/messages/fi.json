@@ -425,6 +425,35 @@
         "text": "Muutoksiasi ei tallennettu. Lataa tallennetut tiedot ja tee muutoksesi uudelleen. Kirjoittamasi tekstit pysyvät kentissä, kunnes lataat tiedot.",
         "reload": "Lataa tallennetut tiedot"
       }
+    },
+    "create": {
+      "heading": "Uusi kilpailu",
+      "intro": "Kilpailu luodaan luonnokseksi. Se näkyy vain henkilöstölle, kunnes julkaiset sen. Muut tiedot voit täydentää myöhemmin.",
+      "loading": "Ladataan",
+      "signInFirst": "Kirjaudu ensin sisään.",
+      "toSignIn": "Kirjautumiseen",
+      "notAllowed": "Sinulla ei ole oikeutta luoda kilpailuja.",
+      "toMyCompetitions": "Omiin kilpailuihin",
+      "name": "Nimi",
+      "address": "Kilpailun osoite tehdään nimestä: {address}",
+      "addressHint": "Kilpailun osoite tehdään nimestä.",
+      "level": "Taso",
+      "levelHint": "Kata- ja Joukkue-tasolle ei lisätä oletussarjoja.",
+      "kvLevel": "KV – kansainvälinen kilpailu",
+      "kvOnly": "Voit luoda KV-kilpailuja. Muun tason kilpailut luo ylläpitäjä.",
+      "startsOn": "Alkaa (p.k.vvvv)",
+      "endsOn": "Päättyy (p.k.vvvv)",
+      "submit": "Luo luonnos",
+      "cancel": "Peruuta",
+      "denied": "Sinulla ei ole oikeutta luoda tätä kilpailua.",
+      "failed": "Kilpailun luominen ei onnistunut. Yritä uudelleen.",
+      "errors": {
+        "required": "Tämä tieto tarvitaan.",
+        "too_long": "Enintään 200 merkkiä.",
+        "invalid_value": "Tarkista tämä tieto.",
+        "invalid_date": "Anna päivämäärä muodossa p.k.vvvv.",
+        "date_order": "Päättymispäivä ei voi olla ennen alkamispäivää."
+      }
     }
   }
 }

@@ -1,6 +1,6 @@
 // The management pages in a real browser, against the running local stack started with the
 // sample data's "today" (README.md): signed in as a persona, so they are not in routes.mjs.
-/* global fetch, AbortSignal -- Node.js 24 globals */
+/* global fetch, AbortSignal, document -- Node.js 24 globals; document in the browser */
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -107,4 +107,68 @@ describe("manager shell", () => {
       });
     });
   }
+});
+
+describe("create competition", () => {
+  const form = async (page) => {
+    await page.getByRole("link", { name: "Omat kilpailut" }).first().click();
+    await page.getByRole("link", { name: "Uusi kilpailu" }).click();
+    await page.getByRole("heading", { level: 1, name: "Uusi kilpailu" }).waitFor();
+  };
+
+  it("AC-CMP-006: an Administrator creates a Muu competition with its default categories", async () => {
+    await signedIn("Kaisa Nieminen", {}, async (page) => {
+      await form(page);
+      // Sent empty, the form says what is missing and moves to the first of it.
+      await page.getByRole("button", { name: "Luo luonnos" }).click();
+      await page.getByText("Tämä tieto tarvitaan.").first().waitFor();
+      assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("name")), "name");
+
+      await page.keyboard.type("Espoon Syysjudo 2027");
+      await page.getByRole("radio", { name: "Muu" }).focus();
+      await page.keyboard.press("Space");
+      await page.getByLabel("Alkaa (p.k.vvvv)").fill("2.10.2027");
+      await page.getByLabel("Päättyy (p.k.vvvv)").fill("2.10.2027");
+      const answer = page.waitForResponse(
+        (response) =>
+          response.url().endsWith("/api/v1/competitions") && response.request().method() === "POST",
+      );
+      await page.getByRole("button", { name: "Luo luonnos" }).press("Enter");
+      const created = await (await answer).json();
+      assert.equal(created.status, "draft");
+      assert.equal(created.categories.length, 12);
+      await page.getByRole("heading", { level: 1, name: "Espoon Syysjudo 2027" }).waitFor();
+      assert.ok(page.url().endsWith(`/hallinta/kilpailut/${created.id}`));
+    });
+  });
+
+  it("AC-CMP-005: a Commission member creates a KV competition and no other level", async () => {
+    await signedIn("Antti Salo", {}, async (page) => {
+      await form(page);
+      await page.getByText("KV – kansainvälinen kilpailu").waitFor();
+      assert.equal(await page.getByRole("radio").count(), 0);
+      await page.getByLabel("Nimi").fill("Helsinki Open 2028");
+      await page.getByLabel("Alkaa (p.k.vvvv)").fill("5.2.2028");
+      await page.getByLabel("Päättyy (p.k.vvvv)").fill("6.2.2028");
+      await page.getByRole("button", { name: "Luo luonnos" }).click();
+      await page.getByRole("heading", { level: 1, name: "Helsinki Open 2028" }).waitFor();
+    });
+  });
+
+  it("AC-CMP-005: a Coordinator is not offered the form", async () => {
+    await signedIn("Petri Honkanen", {}, async (page) => {
+      await page.goto(origin + "/hallinta/kilpailut/uusi", { waitUntil: "networkidle" });
+      await page.getByText("Sinulla ei ole oikeutta luoda kilpailuja.").waitFor();
+      assert.equal(await page.getByRole("button", { name: "Luo luonnos" }).count(), 0);
+    });
+  });
+
+  it("AC-UI-006: the create form fits at 320 px, text at 200 %", async () => {
+    const context = { viewport: { width: 320, height: 844 } };
+    await signedIn("Kaisa Nieminen", { context, text: 200 }, async (page) => {
+      await page.goto(origin + "/hallinta/kilpailut/uusi", { waitUntil: "networkidle" });
+      await page.getByRole("button", { name: "Luo luonnos" }).waitFor();
+      assert.deepEqual(await layoutProblems(page), []);
+    });
+  });
 });
