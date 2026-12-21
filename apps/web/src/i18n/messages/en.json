@@ -484,6 +484,35 @@
         "hasValues": "A field or option that already has answers cannot be removed.",
         "failed": "Saving failed. Try again."
       }
+    },
+    "create": {
+      "heading": "New competition",
+      "intro": "The competition is created as a draft. Only its staff see it until you publish it. You can fill in the rest later.",
+      "loading": "Loading",
+      "signInFirst": "Sign in first.",
+      "toSignIn": "Go to sign-in",
+      "notAllowed": "You are not allowed to create competitions.",
+      "toMyCompetitions": "Go to my competitions",
+      "name": "Name",
+      "address": "The competition's address comes from the name: {address}",
+      "addressHint": "The competition's address comes from the name.",
+      "level": "Level",
+      "levelHint": "Kata and Team competitions get no default categories.",
+      "kvLevel": "KV – international competition",
+      "kvOnly": "You can create KV competitions. An administrator creates competitions of other levels.",
+      "startsOn": "Starts (d.m.yyyy)",
+      "endsOn": "Ends (d.m.yyyy)",
+      "submit": "Create draft",
+      "cancel": "Cancel",
+      "denied": "You are not allowed to create this competition.",
+      "failed": "Couldn't create the competition. Try again.",
+      "errors": {
+        "required": "This is needed.",
+        "too_long": "At most 200 characters.",
+        "invalid_value": "Check this value.",
+        "invalid_date": "Give the date as d.m.yyyy.",
+        "date_order": "The end date can't be before the start date."
+      }
     }
   }
 }
