@@ -10,7 +10,7 @@ import {
   type When,
 } from "./calendar.ts";
 
-const AREAS = ["southwest", "west", "north", "east", "southeast", "south"] as const;
+export const AREAS = ["southwest", "west", "north", "east", "southeast", "south"] as const;
 
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 200;

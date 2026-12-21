@@ -442,8 +442,8 @@ export interface paths {
      * @description Changes only the fields of `competition.edit_settings` (features/competitions.md §3,
      *     BR-CMP-014); a field of another action gets 422 `unknown_field`. Dates and times must be in order
      *     (BR-CMP-009; 422 naming the fields). Changing the level to or from KV also needs
-     *     `competition.create_kv` (BR-CMP-007; 403). In a draft the slug follows the name; after publishing
-     *     it changes only when `slug` is sent, and the old address redirects (BR-CMP-015). A slug that is
+     *     `competition.create_kv` (BR-CMP-007; 403). In a draft the slug follows the name (422 on a manual
+     *     change, Q105). After publishing it changes only when `slug` is sent, and the old address redirects (BR-CMP-015). A slug that is
      *     taken, or the reserved `kv`, gets 422. Allowed after completion and cancellation, audit-logged
      *     (BR-CMP-023).
      */
@@ -1369,6 +1369,14 @@ export interface components {
       content: {
         "application/problem+json": components["schemas"]["Problem"];
       };
+    };
+    /** @description This former public slug redirects to the competition's current address (BR-CMP-015). */
+    CompetitionRedirect: {
+      headers: {
+        Location: string;
+        [name: string]: unknown;
+      };
+      content?: never;
     };
     /** @description Conflicts with the current state, or an idempotency key was reused with a different body. */
     Conflict: {
@@ -2355,6 +2363,7 @@ export interface operations {
           "application/json": components["schemas"]["CompetitionOverview"];
         };
       };
+      308: components["responses"]["CompetitionRedirect"];
       401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
@@ -2383,6 +2392,7 @@ export interface operations {
           "application/json": components["schemas"]["CategoryList"];
         };
       };
+      308: components["responses"]["CompetitionRedirect"];
       401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
@@ -2452,6 +2462,7 @@ export interface operations {
           "application/json": components["schemas"]["CompetitionVideo"];
         };
       };
+      308: components["responses"]["CompetitionRedirect"];
       400: components["responses"]["BadRequest"];
       401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];

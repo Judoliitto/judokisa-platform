@@ -31,7 +31,10 @@ import {
 } from "../competitions/overview.ts";
 import { publicCondition } from "../competitions/visibility-sql.ts";
 import { problem } from "../problem.ts";
-import { defineRoute } from "../route.ts";
+import { patchCompetition } from "../competitions/patch-http.ts";
+import { redirectTarget } from "../competitions/slug-repository.ts";
+import { API_BASE } from "../app.ts";
+import { defineRoute, type Database } from "../route.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 interface VideoStreamRow {
@@ -72,7 +75,34 @@ interface OverviewRow {
   previous_name: string | null;
 }
 
+async function oldAddress(db: Database, slug: string, suffix = "") {
+  const target = await redirectTarget(db, slug, suffix === "/video");
+  if (!target) throw problem(404, "not_found");
+  return {
+    status: 308 as const,
+    headers: { location: API_BASE + "/competitions/" + target + suffix },
+  };
+}
+
 export const competitionRoutes = [
+  defineRoute({
+    operationId: "updateCompetitionSettings",
+    method: "patch",
+    path: "/competitions/{competitionId}/settings",
+    permission: "competition.edit_settings",
+    deniedStatus: 403,
+    scope: managedScope,
+    handler: (context) => patchCompetition(context, "settings"),
+  }),
+  defineRoute({
+    operationId: "updateCompetitionLogistics",
+    method: "patch",
+    path: "/competitions/{competitionId}/logistics",
+    permission: "competition.edit_logistics",
+    deniedStatus: 403,
+    scope: managedScope,
+    handler: (context) => patchCompetition(context, "logistics"),
+  }),
   defineRoute({
     operationId: "createCompetition",
     method: "post",
@@ -157,7 +187,7 @@ export const competitionRoutes = [
         [key.value],
       );
       const competition = competitions[0];
-      if (!competition) throw problem(404, "not_found");
+      if (!competition) return oldAddress(services.db, key.value, "/categories");
 
       const { rows: categories } = await services.db.query<CategoryRow>(
         `SELECT id, entry_type, code, name_fi, name_en, min_age, max_age, gender, max_entries,
@@ -199,7 +229,7 @@ export const competitionRoutes = [
         [key],
       );
       const competition = competitions[0];
-      if (!competition) throw problem(404, "not_found");
+      if (!competition) return oldAddress(services.db, key, "/video");
 
       const { rows } = await services.db.query<VideoStreamRow>(
         `SELECT id, tatami_number, url FROM competition_video_streams
@@ -258,7 +288,7 @@ export const competitionRoutes = [
         [key.value],
       );
       const row = rows[0];
-      if (row === undefined) throw problem(404, "not_found");
+      if (row === undefined) return oldAddress(services.db, key.value);
 
       const { rows: streams } = await services.db.query<{ count: number }>(
         `SELECT count(*)::integer AS count FROM competition_video_streams WHERE competition_id = $1`,
