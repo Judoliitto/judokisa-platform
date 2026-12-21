@@ -35,6 +35,8 @@ after(async () => {
  */
 async function manageProblems(page) {
   const tab = /^<a> "(Asetukset|Sarjat|Lisäkentät|Henkilöstö|Video)" reaches outside the page$/;
+  // CI's browser has no Finnish hyphenation, so words must also fit without it.
+  await page.addStyleTag({ content: "* { hyphens: manual !important }" });
   return (await layoutProblems(page)).filter((problem) => !tab.test(problem));
 }
 
@@ -223,6 +225,13 @@ describe("competition settings", () => {
       await save(logistics);
       await logistics.getByRole("status").getByText("Tallennettu").waitFor();
       await checklist.getByRole("link", { name: "Katuosoite" }).waitFor({ state: "hidden" });
+
+      const need = section(page, "Tuomaritarve");
+      await need.getByRole("button", { name: "Lisää vähimmäistaso" }).press("Enter");
+      await need.getByRole("button", { name: "Poista vähimmäistaso 1" }).press("Enter");
+      await page.waitForFunction(
+        () => document.activeElement?.textContent === "Lisää vähimmäistaso",
+      );
     });
   });
 

@@ -9,6 +9,7 @@ import { SessionContext } from "./session";
 export interface EditRights {
   settings: boolean;
   logistics: boolean;
+  video: boolean;
   /** May change the level to or from KV (BR-CMP-007). */
   kv: boolean;
 }
@@ -22,6 +23,8 @@ export function editRights(
   return {
     settings,
     logistics: settings || staffRoles.includes("competition_responsible"),
+    // video.manage is the Video Operator's and the Administrator's alone.
+    video: accountRoles.includes("administrator") || staffRoles.includes("video_operator"),
     kv: mayCreate(accountRoles).kv,
   };
 }

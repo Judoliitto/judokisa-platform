@@ -45,7 +45,7 @@ export default function CreateCompetition({ loaderData }: Route.ComponentProps) 
   const allowed = mayCreate(account?.roles ?? []);
 
   return (
-    <div className="mx-auto flex max-w-page flex-col gap-6 px-4 py-10 hyphens-auto lg:px-10">
+    <div className="mx-auto flex max-w-page flex-col gap-6 px-4 py-10 hyphens-auto wrap-anywhere lg:px-10">
       <title>{t("heading")}</title>
       <h1 className="font-display text-title font-extrabold text-navy-600 uppercase italic">
         {t("heading")}

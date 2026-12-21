@@ -29,7 +29,7 @@ export function SectionFrame({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2
           id={`${id}-heading`}
-          className="font-display text-section font-extrabold text-navy-600 uppercase italic"
+          className="min-w-0 font-display text-section font-extrabold wrap-anywhere text-navy-600 uppercase italic"
         >
           {title}
         </h2>

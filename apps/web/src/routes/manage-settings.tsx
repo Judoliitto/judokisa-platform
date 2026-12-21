@@ -124,12 +124,12 @@ export default function ManageSettings({ loaderData }: Route.ComponentProps) {
         layout: competition.video.layout,
         count: competition.video.streams.length,
       }),
-      rights.settings,
+      rights.video,
     ],
   ];
 
   return (
-    <div className="mx-auto grid max-w-page grid-cols-1 items-start gap-8 px-4 py-8 hyphens-auto lg:grid-cols-3 lg:px-10">
+    <div className="mx-auto grid max-w-page grid-cols-1 items-start gap-8 px-4 py-8 hyphens-auto wrap-anywhere lg:grid-cols-3 lg:px-10">
       <div className="flex min-w-0 flex-col gap-4 lg:order-last">
         {draft && (
           <SetupChecklist

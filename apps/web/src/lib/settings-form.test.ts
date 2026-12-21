@@ -32,6 +32,13 @@ describe("settings form", () => {
     );
   });
 
+  it("compares texts that end in Z as texts", () => {
+    assert.deepEqual(changedFields({ city: "Espoo" }, { city: "Kortteli Z" }), {
+      city: "Kortteli Z",
+    });
+    assert.deepEqual(changedFields({ city: "Hall Z" }, { city: "Hall Z" }), {});
+  });
+
   it("places the API's errors on the fields", () => {
     assert.deepEqual(issueErrors([{ pointer: "/refereeNeed/0/minCount", code: "new_code" }]), {
       "refereeNeed.0.minCount": "invalid_value",

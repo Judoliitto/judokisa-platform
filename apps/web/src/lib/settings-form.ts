@@ -58,9 +58,11 @@ export function reader(data: FormData) {
   };
 }
 
+const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z$/;
+
 function same(a: unknown, b: unknown): boolean {
   // The API writes an instant with milliseconds; the form reads minutes.
-  if (typeof a === "string" && typeof b === "string" && a.endsWith("Z") && b.endsWith("Z")) {
+  if (typeof a === "string" && typeof b === "string" && INSTANT.test(a) && INSTANT.test(b)) {
     const [first, second] = [finnishFromInstant(a), finnishFromInstant(b)];
     return first.date === second.date && first.time === second.time;
   }

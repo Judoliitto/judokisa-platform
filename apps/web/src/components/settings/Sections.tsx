@@ -585,14 +585,15 @@ function NeedFields({
   );
   const next = useRef(competition.refereeNeed.length);
   const fields = useRef<HTMLDivElement>(null);
-  const added = useRef(false);
+  const moved = useRef<"added" | "removed" | null>(null);
 
   useEffect(() => {
-    // Focus follows a new row; after a removal it goes to the add button.
-    if (added.current) {
-      const inputs = fields.current?.querySelectorAll<HTMLElement>("input[name=needLevel]");
-      inputs?.[inputs.length - 1]?.focus();
-      added.current = false;
+    // Focus follows a new row; after a removal it goes to the add button, the last one here.
+    const selector = moved.current === "added" ? "input[name=needLevel]" : "button";
+    if (moved.current) {
+      const targets = fields.current?.querySelectorAll<HTMLElement>(selector);
+      targets?.[targets.length - 1]?.focus();
+      moved.current = null;
     }
   }, [rows.length]);
 
@@ -629,6 +630,7 @@ function NeedFields({
               icon={Trash}
               label={t("removeLevel", { number: index + 1 })}
               onPress={() => {
+                moved.current = "removed";
                 setRows(rows.filter((other) => other.key !== row.key));
               }}
             />
@@ -637,7 +639,7 @@ function NeedFields({
         <Button
           variant="secondary"
           onPress={() => {
-            added.current = true;
+            moved.current = "added";
             setRows([...rows, { key: next.current++, minLicenseLevel: "", minCount: 0 }]);
           }}
         >
