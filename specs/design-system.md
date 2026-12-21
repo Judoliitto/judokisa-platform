@@ -7,7 +7,7 @@
 | **Requirements** | [§7](requirements/7-non-functional.md) Accessibility, Performance, Maintainability; [§4.15](requirements/4.15-language-support.md) |
 | **UX flows** | F1–F10 |
 | **Depends on** | ux-brief.md §3, §3a, §6; the prototype in design/; ADR-0007 (React Router v8); developer-experience.md |
-| **Last updated** | 20.12.2026 |
+| **Last updated** | 21.12.2026 |
 
 ## 1. Goal
 
@@ -141,6 +141,12 @@ Where the prototype gives a range, slice 0a fixes one value per token and record
 | Tab underline | 4 px; tabs 48 px high on the phone, 56 px on the web | `TabNav` (Link variant `tab`) |
 | Side column | 420 px on the web | `w-side` |
 
+**Fixed in slice 2** (#142):
+
+| Token group | Value | Class |
+|---|---|---|
+| Date field calendar | 352 px wide, or the window less 24 px when that is narrower | `w-calendar` in packages/ui |
+
 ### 4.4 Logo
 
 The Suomen Judoliitto logo is used with the federation's permission. It is **excluded from EUPL-1.2 and CC BY 4.0**: see [TRADEMARKS.md](../TRADEMARKS.md). The files are in [packages/ui/assets/brand/](../packages/ui/assets/brand/README.md):
@@ -201,7 +207,8 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | `DateBlock` | 1 | Skewed −10°, 64 × 64 px on the phone and 80 × 72 px on the web; day in `section` size, month in `label` capitals. `navy` (`sky-200` month) for upcoming, `muted` (`on-navy-muted` month) for cancelled and past. Hidden from screen readers: the card states the date in text |
 | `CompetitionCard` | 1 | Date block, name (struck through when cancelled), details line, `StatusBadge`, chevron. The name is the link and covers the card; heading level set by the page |
 | `TextField` | 1 | React Aria TextField with a visible label above; `type` `text`, `search` or `email`; optional leading icon; optional `description` (a hint below, read with the field) and `errorMessage` (shown below in `error-fg`, marks the field invalid and turns the border `error-fg`); `border-strong` 1.5 px border, 3 px radius, at least 44 px high |
-| `Select` | 1 | A styled native `<select>` with a visible label and a chevron, same box as `TextField`. Native rather than React Aria's Select: it works in a plain GET form before JavaScript loads, the phone's own picker is the most usable one, and it adds no JavaScript. Optional `errorMessage`, as in `TextField`, linked with `aria-describedby` |
+| `Select` | 1 | A styled native `<select>` with a visible label and a chevron, same box as `TextField`. Native rather than React Aria's Select: it works in a plain GET form before JavaScript loads, the phone's own picker is the most usable one, and it adds no JavaScript. Optional `errorMessage`, as in `TextField`, linked with `aria-describedby`; `value` and `onChange` when the screen keeps the choice |
+| `DateField` | 2 | A date typed as d.m.yyyy (both languages) in a text field with a visible label, `description` and `errorMessage` as `TextField`, and a button that opens React Aria's `Calendar` in a popover: month and year selects, previous and next month, weeks from Monday, the typed date selected. Typing is the fast way to a date decades back, so it is never replaced by picking; the calendar lists the years from `minValue` to `maxValue` (today in Finland by default). Picking writes the date in the field and returns focus to the button. It validates nothing: the screen reads it with `isoFromFinnishDate` and the server decides. The screen passes the calendar's names from the message catalogue; month and weekday names follow `locale`. React Aria's segmented date input is not used: it changes an impossible date (29.2.2015) to another one and accepts a two-digit year |
 | `HiddenField` | 1 | A hidden form value, for keeping page state in a GET form |
 
 **Icons:** Lucide (ISC), imported through `packages/ui` only.

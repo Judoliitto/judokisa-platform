@@ -269,6 +269,13 @@
     "emailInvalid": "Enter an email address like name@example.com.",
     "continue": "Continue"
   },
+  "dateField": {
+    "open": "Choose the date in a calendar",
+    "month": "Month",
+    "year": "Year",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month"
+  },
   "welcome": {
     "heading": "Welcome to Judokisa",
     "intro": "Tell us your name, date of birth and gender. We use them to create your own person record for entering competitions.",

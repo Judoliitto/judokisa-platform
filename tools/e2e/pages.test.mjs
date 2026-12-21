@@ -230,6 +230,52 @@ it("AC-ID-003: a child under 13 is sent to a guardian and can't sign up alone", 
   });
 });
 
+it("BR-ID-011: a date of birth is picked in the calendar with the keyboard", async () => {
+  await withContext({}, async (context) => {
+    const page = await context.newPage();
+    await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
+    await page.getByLabel("Sähköpostiosoite").fill("eetu.lehtinen@example.com");
+    await page.keyboard.press("Enter");
+    await page.getByRole("heading", { name: "Tervetuloa Judokisaan" }).waitFor();
+    await page.getByLabel("Etunimi").fill("Eetu");
+    await page.getByLabel("Sukunimi").fill("Lehtinen");
+    const birth = page.getByLabel("Syntymäaika (p.k.vvvv)");
+    await birth.fill("1.3.2017");
+    await birth.press("Tab");
+    await page.keyboard.press("Enter");
+    const calendar = page.getByRole("dialog", { name: "Syntymäaika (p.k.vvvv)" });
+    await calendar.waitFor();
+    assert.equal((await calendar.getByLabel("Vuosi", { exact: true }).inputValue()) !== "", true);
+    // From the typed 1.3.: two weeks down and one day back.
+    for (const key of ["ArrowDown", "ArrowDown", "ArrowLeft", "Enter"]) {
+      await page.keyboard.press(key);
+    }
+    await calendar.waitFor({ state: "hidden" });
+    assert.equal(await birth.inputValue(), "14.3.2017");
+    // The picked date goes through the same exact-date age rule as a typed one (BR-ID-012).
+    await page.getByLabel("Sukupuoli").selectOption("man");
+    await page.getByRole("button", { name: "Jatka" }).click();
+    await page.getByRole("heading", { name: "Pyydä huoltajaasi luomaan tunnuksesi" }).waitFor();
+  });
+});
+
+it("BR-ID-011: the calendar is in English and reaches a birth year decades back", async () => {
+  await withContext({}, async (context) => {
+    const page = await context.newPage();
+    await page.goto(origin + "/en/kirjaudu", { waitUntil: "networkidle" });
+    await page.getByLabel("Email address").fill("sanna.korhonen@example.com");
+    await page.keyboard.press("Enter");
+    const birth = page.getByLabel("Date of birth (d.m.yyyy)");
+    await page.getByRole("button", { name: "Choose the date in a calendar" }).click();
+    const calendar = page.getByRole("dialog");
+    await calendar.getByLabel("Year", { exact: true }).selectOption({ label: "1985" });
+    await calendar.getByLabel("Month", { exact: true }).selectOption({ label: "June" });
+    await calendar.getByRole("button", { name: /14 June 1985/ }).click();
+    await calendar.waitFor({ state: "hidden" });
+    assert.equal(await birth.inputValue(), "14.6.1985");
+  });
+});
+
 it("AC-ID-016: Mikko signs out on one device, then everywhere", async () => {
   await withContext({}, async (phone) => {
     await withContext({}, async (laptop) => {

@@ -4,6 +4,8 @@ export { CapacityBar, type CapacityBarProps } from "./CapacityBar.tsx";
 export { Button, type ButtonProps, type ButtonVariant } from "./Button.tsx";
 export { CompetitionCard, type CompetitionCardProps } from "./CompetitionCard.tsx";
 export { DateBlock, type DateBlockProps, type DateBlockTone } from "./DateBlock.tsx";
+export { DateField, type CalendarLabels, type DateFieldProps } from "./DateField.tsx";
+export { isoFromFinnishDate } from "./finnish-date.ts";
 export { HiddenField, type HiddenFieldProps } from "./HiddenField.tsx";
 export { IconButton, type IconButtonProps, type IconButtonVariant } from "./IconButton.tsx";
 export { Link, type LinkProps, type LinkVariant } from "./Link.tsx";

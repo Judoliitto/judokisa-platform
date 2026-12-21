@@ -1,14 +1,14 @@
 // First-time profile (features/identity-accounts.md §5, BR-ID-011, BR-ID-012; F3 prototype A3).
 // Reached after "Sign in with another email" with an address that has no account yet.
 import { useContext, useEffect, useRef, useState } from "react";
-import { Button, Link, Select, TextField } from "@judokisa/ui";
+import { Button, DateField, Link, Select, TextField, isoFromFinnishDate } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
 import { data, useNavigate } from "react-router";
 import { pathInLocale } from "../i18n/locale";
 import { browserApi } from "../lib/api";
 import { webConfig } from "../lib/config.server";
 import { SessionContext, readAccount } from "../lib/session";
-import { isoFromFinnishDate, newIdentityToken, rememberNewIdentity } from "../lib/signup";
+import { newIdentityToken, rememberNewIdentity } from "../lib/signup";
 
 export function loader() {
   if (webConfig.environment !== "local") throw data(null, { status: 404 });
@@ -30,6 +30,7 @@ const FIELD_ERROR: Record<string, FieldErrors[Field]> = {
 
 export default function Welcome() {
   const t = useTranslations("welcome");
+  const dateField = useTranslations("dateField");
   const locale = useLocale();
   const navigate = useNavigate();
   const context = useContext(SessionContext);
@@ -187,11 +188,19 @@ export default function Welcome() {
               isRequired
               {...fieldError("lastName")}
             />
-            <TextField
+            <DateField
               label={t("dateOfBirth")}
               name="dateOfBirth"
-              inputMode="numeric"
               autoComplete="bday"
+              locale={locale}
+              minValue="1900-01-01"
+              calendarLabels={{
+                open: dateField("open"),
+                month: dateField("month"),
+                year: dateField("year"),
+                previousMonth: dateField("previousMonth"),
+                nextMonth: dateField("nextMonth"),
+              }}
               isRequired
               description={t("dateOfBirthHint")}
               {...fieldError("dateOfBirth")}

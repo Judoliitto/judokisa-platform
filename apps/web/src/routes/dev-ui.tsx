@@ -5,6 +5,7 @@ import {
   CapacityBar,
   CompetitionCard,
   DateBlock,
+  DateField,
   IconButton,
   Link,
   Menu,
@@ -213,6 +214,34 @@ export default function DevUi() {
             icon={Search}
           />
           <TextField label={t("devUi.sampleTextField")} name="sample-text" defaultValue="Oulu" />
+          <DateField
+            label={t("welcome.dateOfBirth")}
+            name="sample-date"
+            locale={locale}
+            minValue="1900-01-01"
+            defaultValue="14.3.2012"
+            calendarLabels={{
+              open: t("dateField.open"),
+              month: t("dateField.month"),
+              year: t("dateField.year"),
+              previousMonth: t("dateField.previousMonth"),
+              nextMonth: t("dateField.nextMonth"),
+            }}
+          />
+          <DateField
+            label={t("welcome.dateOfBirth")}
+            name="sample-date-error"
+            locale={locale}
+            minValue="1900-01-01"
+            errorMessage={t("welcome.errors.invalid")}
+            calendarLabels={{
+              open: t("dateField.open"),
+              month: t("dateField.month"),
+              year: t("dateField.year"),
+              previousMonth: t("dateField.previousMonth"),
+              nextMonth: t("dateField.nextMonth"),
+            }}
+          />
           <Select
             label={t("calendar.filters.area")}
             name="sample-area"
