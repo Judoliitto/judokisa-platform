@@ -1,6 +1,16 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { assertAccessible, fireEvent, h, render, screen, ui, user, useState } from "./test/dom.ts";
+import {
+  act,
+  assertAccessible,
+  fireEvent,
+  h,
+  render,
+  screen,
+  ui,
+  user,
+  useState,
+} from "./test/dom.ts";
 
 const labels = {
   moveUp: (name: string) => `Siirrä ${name} ylös`,
@@ -85,6 +95,60 @@ describe("ReorderableList", () => {
     await keyboard.keyboard("{Enter}");
     assert.equal(orders.length, 1);
     await assertAccessible();
+  });
+
+  it("announces the same move again, and drops the mark when the order goes back", async () => {
+    let revert = (): void => undefined;
+    function Reverting() {
+      const [ids, setIds] = useState(["M", "T15"]);
+      revert = () => {
+        setIds(["M", "T15"]);
+      };
+      return h(ui.ReorderableList, {
+        label: "Sarjat",
+        labels,
+        items: ids.map((id) => ({ id, name: id, content: h("b", null, id) })),
+        onReorder: setIds,
+      });
+    }
+    render(h(Reverting, {}));
+    const keyboard = user();
+    const marked = () =>
+      screen.getAllByRole("listitem").map((row) => row.className.includes("sky"));
+    await keyboard.click(button("Siirrä M alas"));
+    const first = screen.getByRole("status").firstChild;
+    assert.deepEqual(marked(), [false, true]);
+    act(revert);
+    assert.deepEqual(marked(), [false, false]);
+    await keyboard.click(button("Siirrä M alas"));
+    // The same words in a new element: a change the screen reader hears.
+    assert.ok(screen.getByRole("status").firstChild !== first);
+    assert.equal(screen.getByRole("status").textContent, "M siirretty sijalle 2/2");
+  });
+
+  it("asks for no focus when a press does nothing", async () => {
+    let reload = (): void => undefined;
+    function Saving() {
+      const [ids, setIds] = useState(["M", "T15", "P15"]);
+      const [isDisabled, setDisabled] = useState(true);
+      reload = () => {
+        setIds(["T15", "M", "P15"]);
+        setDisabled(false);
+      };
+      return h(ui.ReorderableList, {
+        label: "Sarjat",
+        labels,
+        isDisabled,
+        items: ids.map((id) => ({ id, name: id, content: h("b", null, id) })),
+        onReorder: setIds,
+      });
+    }
+    render(h(Saving, {}));
+    await user().click(button("Siirrä M alas"));
+    const elsewhere = document.body;
+    (document.activeElement as HTMLElement).blur();
+    act(reload);
+    assert.ok(document.activeElement === elsewhere, "the focus stays where it was");
   });
 
   it("stands still when disabled", () => {

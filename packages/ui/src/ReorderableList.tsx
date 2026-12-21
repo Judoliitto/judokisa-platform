@@ -58,7 +58,14 @@ export function ReorderableList({
 }: ReorderableListProps) {
   const list = useRef<HTMLUListElement>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
-  const [moved, setMoved] = useState<{ id: string; message: string } | null>(null);
+  const [moved, setMoved] = useState<{
+    id: string;
+    message: string;
+    /** The order asked for: the row is marked only while the list is in it. */
+    order: string;
+    /** Makes each announcement new, so that a repeated one is read again. */
+    count: number;
+  } | null>(null);
   /** The button to focus again once the row has moved. */
   const refocus = useRef<{ id: string; step: -1 | 1 } | null>(null);
   const order = items.map((item) => item.id).join(" ");
@@ -83,7 +90,12 @@ export function ReorderableList({
     const ids = items.map((each) => each.id);
     ids.splice(from, 1);
     ids.splice(to, 0, item.id);
-    setMoved({ id: item.id, message: labels.moved(item.name, to + 1, items.length) });
+    setMoved((previous) => ({
+      id: item.id,
+      message: labels.moved(item.name, to + 1, items.length),
+      order: ids.join(" "),
+      count: (previous?.count ?? 0) + 1,
+    }));
     onReorder(ids);
   }
 
@@ -136,7 +148,8 @@ export function ReorderableList({
               data-id={item.id}
               className={cx(
                 "relative flex flex-wrap items-center gap-x-3 gap-y-1 rounded-sm border border-border px-3 py-2",
-                drag?.id === item.id || (drag === null && moved?.id === item.id)
+                drag?.id === item.id ||
+                  (drag === null && moved?.id === item.id && moved.order === order)
                   ? "bg-sky-50"
                   : "bg-bg",
               )}
@@ -172,6 +185,8 @@ export function ReorderableList({
                       isDisabled={!items[index + step]}
                       {...(isDisabled && { "aria-disabled": true })}
                       onPress={() => {
+                        // Only a move that happens may ask for the focus later.
+                        if (isDisabled) return;
                         refocus.current = { id: item.id, step };
                         move(index, index + step);
                       }}
@@ -188,7 +203,7 @@ export function ReorderableList({
       </ul>
       {/* Always in the page, so that screen readers hear what appears in it. */}
       <p role="status" className="sr-only">
-        {moved?.message}
+        {moved && <span key={moved.count}>{moved.message}</span>}
       </p>
     </>
   );

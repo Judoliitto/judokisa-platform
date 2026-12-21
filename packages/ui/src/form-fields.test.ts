@@ -195,6 +195,13 @@ describe("BilingualField", () => {
     });
   }
 
+  it("reads the pair's description with both inputs", () => {
+    render(h(ui.BilingualField, { ...props, description: "Näkyy kilpailun sivulla." }));
+    for (const field of screen.getAllByRole("textbox")) {
+      assert.equal(description(field), "Näkyy kilpailun sivulla.");
+    }
+  });
+
   it("shows each language's own error", () => {
     render(
       h(ui.BilingualField, {
