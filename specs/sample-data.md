@@ -85,7 +85,7 @@ Shown on the F1 overview screens of the prototype (`design/reference/F1-overview
 | Judon SM-kilpailut 2027 | Länsi-Suomi (west) | 4 | pe 16.4.2027 klo 18.00–20.00 / Fri 16.4.2027 18:00–20:00 | 45 € kilpailijalta / 45 € per competitor | Tilisiirto: Seinäjoen JS, tili FI00 0000 0000 0000 00 (esimerkki), viite: kilpailijan nimi. Maksa viimeistään 1.4.2027. / Bank transfer to Seinäjoen JS, account FI00 0000 0000 0000 00 (example), reference: competitor's name. Pay by 1.4.2027. | |
 | Vantaan Kesäjudo 2027 | Etelä-Suomi (south) | 3 | la 5.6.2027 klo 7.30–8.30 / Sat 5.6.2027 7:30–8:30 | 30 € kilpailijalta / 30 € per competitor | Tilisiirto: Vantaan Jukara, tili FI00 0000 0000 0000 00 (esimerkki), viite: kilpailijan nimi. Maksa viimeistään 23.5.2027. / Bank transfer to Vantaan Jukara, account FI00 0000 0000 0000 00 (example), reference: competitor's name. Pay by 23.5.2027. | |
 | Savon Judo 2026 | Itä-Suomi (east) | 3 | la 17.10.2026 klo 7.30–8.30 / Sat 17.10.2026 7:30–8:30 | 30 € kilpailijalta / 30 € per competitor | Tilisiirto: JS Sakura, tili FI00 0000 0000 0000 00 (esimerkki), viite: kilpailijan nimi. Maksa viimeistään 10.10.2026. / Bank transfer to JS Sakura, account FI00 0000 0000 0000 00 (example), reference: competitor's name. Pay by 10.10.2026. | |
-| Rovaniemen Joulujudo 2026 | Pohjois-Suomi (north) | — | — | — | — | Cancellation reason: Kilpailupaikka ei ole käytettävissä. / The venue is not available. |
+| Rovaniemen Joulujudo 2026 | Pohjois-Suomi (north) | 3 | — | — | — | Cancellation reason: Kilpailupaikka ei ole käytettävissä. / The venue is not available. |
 
 ### 2.3 Categories and entries per category
 
