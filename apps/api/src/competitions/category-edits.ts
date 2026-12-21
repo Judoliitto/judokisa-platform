@@ -229,7 +229,11 @@ export function replaceExtraFields(
       const byKey = new Map(current.map((row) => [row.field.key, row]));
       const nextByKey = new Map(fields.map((field) => [field.key, field]));
       const removed = current.filter(({ field }) => !nextByKey.has(field.key));
-      if (removed.some(({ hasValues }) => hasValues))
+      if (
+        current.some(
+          ({ field, hasValues }) => hasValues && nextByKey.get(field.key)?.type !== field.type,
+        )
+      )
         throw new CategoryEditError("extra_field_has_values");
 
       const removedOptions = current.flatMap(({ id, field, hasValues }) => {

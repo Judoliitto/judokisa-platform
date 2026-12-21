@@ -359,8 +359,9 @@ export interface paths {
     /**
      * Replace a competition's extra field definitions
      * @description The whole ordered list (BR-CMP-018). Keys are unique; `select` needs options. Once the
-     *     competition has entries, removing a field or a select option that has values gets 409
-     *     `extra_field_has_values`; a new required field leaves existing entries valid.
+     *     competition has entries, removing a field or changing its type gets 409 `extra_field_has_values`
+     *     if the field has values. Removing a select option that has values gets the same response.
+     *     A new required field leaves existing entries valid.
      */
     put: operations["replaceExtraFields"];
     post?: never;

@@ -19,7 +19,7 @@ const patch = {
     typeof value === "string" && /^[A-Za-z0-9-]{1,20}$/.test(value) ? value : invalid(path),
   name: bilingual,
   minAge: nullable(integer(0)),
-  maxAge: (value: unknown, path: string) => nullable(integer(0))(value, path) || null,
+  maxAge: nullable(integer(0)),
   gender: choice(["men", "women", "both"]),
   maxEntries: nullable(integer()),
   weightClasses: (value: unknown, path: string) =>

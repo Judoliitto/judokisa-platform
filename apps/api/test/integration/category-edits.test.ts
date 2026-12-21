@@ -14,6 +14,8 @@ const root = join(import.meta.dirname, "../../../..");
 const clock = testClock(new Date("2026-11-22T10:00:00+02:00"));
 const ESPOO = "0193a5c0-0000-7000-8000-000000000205";
 const LAHTI = "0193a5c0-0000-7000-8000-000000000201";
+const TAMPERE = "0193a5c0-0000-7000-8000-000000000202";
+const TAMPERE_ENTRY = "0193a5c0-0000-7000-8000-000000004700";
 const LEENA = "0193a5c0-0000-7000-8000-000000004106";
 const ADMIN = "0193a5c0-0000-7000-8000-000000004108";
 
@@ -24,6 +26,8 @@ const openCategory = {
   entryType: "individual",
   name: { fi: "Avoin", en: "Open" },
   gender: "both",
+  minAge: 0,
+  maxAge: 0,
   weightClasses: ["open"],
 };
 const tatami = {
@@ -122,6 +126,8 @@ describe("competition category and extra field edits", () => {
     const after = await manager.read();
     assert.equal(made.headers.get("etag"), after.version);
     assert.deepEqual(after.categories.at(-1), category);
+    assert.equal(category.minAge, 0);
+    assert.equal(category.maxAge, 0);
     const replay = await manager.request(createPath, "POST", openCategory, before.version, key);
     assert.equal(replay.status, 201);
     assert.equal(replay.headers.get("etag"), after.version);
@@ -221,6 +227,40 @@ describe("competition category and extra field edits", () => {
     const stale = await manager.request(path, "PUT", { items: [] }, before.version);
     assert.equal(stale.status, 412);
     assert.equal(stale.headers.get("etag"), updated.headers.get("etag"));
+  });
+
+  it("BR-CMP-018: rejects a type change on an extra field with stored values", async () => {
+    const admin = await client(ADMIN);
+    const path = `/competitions/${TAMPERE}/extra-fields`;
+    const before = await admin.read(TAMPERE);
+    const field = {
+      key: "training_camp",
+      label: { fi: "Harjoitusleiri", en: "Training camp" },
+      type: "checkbox",
+      required: false,
+    };
+    const saved = await admin.request(path, "PUT", { items: [field] }, before.version);
+    assert.equal(saved.status, 200);
+    const inserted = await db.pool().query(
+      `INSERT INTO entry_extra_values
+         (id, entry_id, extra_field_definition_id, value, created_at, updated_at)
+       SELECT $1, $2, id, 'true', $3, $3 FROM extra_field_definitions
+       WHERE competition_id = $4 AND key = $5`,
+      [randomUUID(), TAMPERE_ENTRY, clock.now(), TAMPERE, field.key],
+    );
+    assert.equal(inserted.rowCount, 1);
+    const populated = await admin.read(TAMPERE);
+    assert.deepEqual(populated.extraFields, [{ ...field, hasValues: true }]);
+
+    const changed = await admin.request(
+      path,
+      "PUT",
+      { items: [{ ...field, type: "number" }] },
+      populated.version,
+    );
+    assert.equal(changed.status, 409);
+    assert.equal(((await changed.json()) as { code: string }).code, "extra_field_has_values");
+    assert.deepEqual(await admin.read(TAMPERE), populated);
   });
 
   it("denies category and extra field edits outside the manager's competition", async () => {
