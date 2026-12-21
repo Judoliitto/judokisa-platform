@@ -1,4 +1,4 @@
-// updateCompetitionVideo (features/competitions.md BR-CMP-026, BR-CMP-027) against PostgreSQL.
+// updateCompetitionVideo (features/competition-staff-video.md BR-CMP-026, BR-CMP-027) against PostgreSQL.
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { before, describe, it } from "node:test";

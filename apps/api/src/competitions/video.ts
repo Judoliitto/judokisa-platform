@@ -1,4 +1,4 @@
-// The competition video page (features/competitions.md §4 getCompetitionVideo, BR-CMP-026,
+// The competition video page (features/competitions.md §4 getCompetitionVideo; features/competition-staff-video.md BR-CMP-026,
 // BR-CMP-027): which stream addresses are accepted, and the embed address derived from each.
 // Pure functions; the route runs the query.
 

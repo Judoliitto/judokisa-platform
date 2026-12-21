@@ -58,6 +58,7 @@ Status: **Planned** (not started) · **Draft** (being written) · **Review** (re
 | [features/delegations.md](features/delegations.md) | §2.6; §4.16 guardians, coaches, trusted helpers, club blocks, turning 18, "Who can act for me" | F4, F6 | Draft |
 | [features/clubs.md](features/clubs.md) | §2.4, §3 Club, §5 First Version: club list, club membership, Club Representatives | F5 | Draft |
 | [features/competitions.md](features/competitions.md) | §4.1, §3 categories, §5 levels, §4.7 video | F1, F8 | Draft |
+| [features/competition-completion.md](features/competition-completion.md) | §4.1 completing by hand and by the job, corrections after completion, JudoShiai credentials | F8 | Draft |
 | [features/competition-staff-video.md](features/competition-staff-video.md) | §2.3 competition roles, §4.7 video streaming | F8 | Draft |
 | [features/registration.md](features/registration.md) | §4.3 entries: who and when, form, eligibility, contacts, capacity and waiting list, changes, public list | F4, F5 | Draft |
 | [features/registration-organizers.md](features/registration-organizers.md) | §4.3 staff list, licence check, Analyze, close and reopen, late entries, removal; §4.4 exports incl. JudoShiai | F8 | Draft |

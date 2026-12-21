@@ -1,4 +1,4 @@
-// Competition staff (features/competitions.md BR-CMP-024, BR-CMP-025): AC-CMP-017, the staff
+// Competition staff (features/competition-staff-video.md BR-CMP-024, BR-CMP-025): AC-CMP-017, the staff
 // search, and the Maintainer's denial on these personal data reads (AC-AUTH-015).
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
