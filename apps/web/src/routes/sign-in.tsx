@@ -28,6 +28,8 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
   const signedInId = context?.session?.account.accountId;
   const navigate = useNavigate();
   const [emailError, setEmailError] = useState(false);
+  // A blacklisted or deactivated account gets a neutral refusal, never the reason (BR-ID-009).
+  const [unavailable, setUnavailable] = useState(false);
 
   // "Sign in with another email" (developer-experience.md §5.4): no code locally.
   async function signInEmail(email: string) {
@@ -35,12 +37,17 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
     setPending(true);
     setError(false);
     setEmailError(false);
+    setUnavailable(false);
     try {
       const { data: signedIn, response } = await browserApi.POST("/auth/local/email", {
         body: { email },
       });
       if (response.status === 422) {
         setEmailError(true);
+        return;
+      }
+      if (response.status === 401) {
+        setUnavailable(true);
         return;
       }
       if (!signedIn) throw new Error();
@@ -66,6 +73,7 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
     if (pending || !context) return;
     setPending(true);
     setError(false);
+    setUnavailable(false);
     try {
       if (switching) {
         const { response } = await browserApi.POST("/auth/sign-out");
@@ -207,6 +215,7 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
           </form>
         </>
       )}
+      {unavailable && <p role="alert">{t("accountUnavailable")}</p>}
       {error && <p role="alert">{person ? t("signOutFailed") : t("failed")}</p>}
     </div>
   );
