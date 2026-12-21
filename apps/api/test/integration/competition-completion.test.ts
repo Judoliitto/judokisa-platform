@@ -222,7 +222,49 @@ describe("completing competitions", () => {
 });
 
 describe("corrections after completion or cancellation", () => {
-  const { client, audits } = fixture();
+  const { client, db, audits } = fixture();
+
+  it("AC-CMP-016: Savon Judo 2026 is completed; its Video Operator replaces the tatami 1 stream with a recording", async () => {
+    clock.set(new Date("2026-11-22T10:00:00+02:00"));
+    // Test-only: Savon's Video Operator, and the live stream that the recording replaces.
+    const operatorId = "0193a5c0-0000-7000-8000-000000004100";
+    const live = { tatamiNumber: 1, url: "https://www.youtube.com/live/P2Rsiwl2RYE" };
+    const recording = { tatamiNumber: 1, url: "https://www.youtube.com/watch?v=P2Rsiwl2RYE" };
+    await db
+      .pool()
+      .query(
+        "INSERT INTO competition_staff (id, account_id, competition_id, role) VALUES ($1, $2, $3, $4)",
+        [randomUUID(), operatorId, KUOPIO, "video_operator"],
+      );
+    await db.pool().query(
+      `INSERT INTO competition_video_streams
+         (id, competition_id, tatami_number, url, created_at, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $5)`,
+      [randomUUID(), KUOPIO, live.tatamiNumber, live.url, clock.now()],
+    );
+    const operator = await client(operatorId);
+    const completed = await operator.read(KUOPIO);
+    assert.equal(completed.status, "completed");
+    assert.deepEqual(completed.video.streams, [live]);
+
+    const saved = await managed(
+      await operator.request("/competitions/" + KUOPIO + "/video", "PUT", completed.version, {
+        layout: completed.video.layout,
+        streams: [recording],
+      }),
+    );
+    assert.equal(saved.status, "completed");
+    assert.deepEqual(saved.video.streams, [recording]);
+    assert.deepEqual(await operator.read(KUOPIO), saved);
+    assert.deepEqual(await audits(KUOPIO, ["competition_video_changed"]), [
+      {
+        actor: operatorId,
+        action: "competition_video_changed",
+        before: { video: completed.video },
+        after: { video: saved.video },
+      },
+    ]);
+  });
 
   it("AC-CMP-016: Savon Judo 2026 is completed; its Competition Responsible corrects its venue and its manager a category name", async () => {
     clock.set(new Date("2026-11-22T10:00:00+02:00"));

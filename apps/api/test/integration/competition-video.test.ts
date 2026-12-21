@@ -252,7 +252,8 @@ describe("updateCompetitionVideo", () => {
     const body = { layout: "grid", streams: replacement };
     const admin = await client(ADMIN);
 
-    // The seeded cancelled competition has no tatami count: no tatami to stream from.
+    // Without a tatami count there is no tatami to stream from.
+    await db.pool().query("UPDATE competitions SET tatami_count = NULL WHERE id = $1", [ROVANIEMI]);
     const cancelled = await admin.read(ROVANIEMI);
     await problem(await admin.video(ROVANIEMI, cancelled.version, body), 422, "validation_failed");
     await db.pool().query("UPDATE competitions SET tatami_count = 1 WHERE id = $1", [ROVANIEMI]);
