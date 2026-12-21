@@ -175,6 +175,15 @@ export const competitionRoutes = [
     handler: (context) => changeCompetitionStatus(context, "cancel"),
   }),
   defineRoute({
+    operationId: "completeCompetition",
+    method: "post",
+    path: "/competitions/{competitionId}/complete",
+    permission: "competition.change_status",
+    deniedStatus: 403,
+    scope: managedScope,
+    handler: (context) => changeCompetitionStatus(context, "complete"),
+  }),
+  defineRoute({
     operationId: "createCompetition",
     method: "post",
     path: "/competitions",
