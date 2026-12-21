@@ -498,6 +498,11 @@ paths:
       parameters:
         - $ref: '#/components/parameters/CompetitionKey'
         - $ref: '#/components/parameters/IfMatch'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: A client-generated UUID. A retry of the same request returns the original category and response headers for 24 hours.
+          schema: { $ref: '#/components/schemas/Uuid' }
       x-permission: competition.edit_settings
       x-public-api: first-party
       x-audit: category_created
@@ -520,6 +525,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
         '412': { $ref: '#/components/responses/PreconditionFailed' }
         '422': { $ref: '#/components/responses/UnprocessableContent' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
@@ -2024,6 +2030,7 @@ components:
         maxEntries: { type: [integer, 'null'], minimum: 1 }
         weightClasses:
           type: array
+          maxItems: 1000
           items: { type: string, pattern: '^(open|[-+]\d{1,3}(\.\d)?)$' }
     CategoryPatch:
       type: object
@@ -2039,6 +2046,7 @@ components:
         maxEntries: { type: [integer, 'null'], minimum: 1 }
         weightClasses:
           type: array
+          maxItems: 1000
           items: { type: string, pattern: '^(open|[-+]\d{1,3}(\.\d)?)$' }
     CategoryOrder:
       type: object
@@ -2059,7 +2067,8 @@ components:
         type: { type: string, enum: [text, number, select, checkbox] }
         options:
           type: array
-          description: Required for `select`, absent otherwise.
+          maxItems: 1000
+          description: Required and nonempty for `select`, absent otherwise. Finnish option labels are unique within the field (Q106).
           items: { $ref: '#/components/schemas/LText' }
         required: { type: boolean }
         hasValues:
@@ -2073,6 +2082,7 @@ components:
       properties:
         items:
           type: array
+          maxItems: 1000
           items: { $ref: '#/components/schemas/ExtraFieldDefinition' }
     CancelCompetition:
       type: object

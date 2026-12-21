@@ -317,7 +317,7 @@ Child tables:
 
 Constraints: individual = exactly 1 participant; kata = exactly 2 (may be from different clubs, Q25); team = 0…n, members from the team's club, editable until changes_allowed_until (Q27). A person has at most one active entry per category, with one weight class; they may have entries in several categories of the same competition (Q44).
 
-**EntryExtraValue:** entry_id, extra_field_definition_id, value (text). PD possible; cleared with the entry's contact details.
+**EntryExtraValue:** entry_id, extra_field_definition_id, value (text). One row per entry and field. A select value is the Finnish option label (Q106). PD possible; cleared with the entry's contact details.
 
 **Registration support tables** (features/registration-organizers.md, registration-bulk-kata-team.md): AnalyzeRun (competition_id, run_by_account_id, run_at, findings json, counts json); EntryFlagDismissal (entry_id, kind, dismissed_by_account_id, dismissed_at, basis_hash); BulkUpload (competition_id, club_id, uploaded_by_account_id, storage_key, status, report json — PD, deleted after 24 hours).
 

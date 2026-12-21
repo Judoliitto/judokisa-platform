@@ -1004,7 +1004,7 @@ export interface components {
       readonly hasValues?: boolean;
       key: string;
       label: components["schemas"]["LText"];
-      /** @description Required for `select`, absent otherwise. */
+      /** @description Required and nonempty for `select`, absent otherwise. Finnish option labels are unique within the field (Q106). */
       options?: components["schemas"]["LText"][];
       required: boolean;
       /** @enum {string} */
@@ -2404,6 +2404,8 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
+        /** @description A client-generated UUID. A retry of the same request returns the original category and response headers for 24 hours. */
+        "Idempotency-Key": components["schemas"]["Uuid"];
         /** @description The `ETag` of the version being changed. A stale value gets 412 (conventions §7, BR-API-004). */
         "If-Match": components["parameters"]["IfMatch"];
       };
@@ -2434,6 +2436,7 @@ export interface operations {
       401: components["responses"]["Unauthorized"];
       403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
       412: components["responses"]["PreconditionFailed"];
       422: components["responses"]["UnprocessableContent"];
       429: components["responses"]["TooManyRequests"];

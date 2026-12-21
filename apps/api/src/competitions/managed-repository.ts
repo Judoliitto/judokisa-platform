@@ -2,6 +2,7 @@ import { isUuidV7, type Tx } from "@judokisa/db";
 import type { Database } from "../route.ts";
 import { registrationState, type CompetitionStatus } from "./calendar.ts";
 import { categoryItem, type CategoryRow, type WeightClassRow } from "./categories.ts";
+import { loadExtraFieldRows } from "./extra-field-repository.ts";
 import { ltext } from "./overview.ts";
 import { setupChecklist } from "./setup.ts";
 import { version } from "./version.ts";
@@ -76,30 +77,6 @@ async function loadCategories(tx: Tx, id: string) {
   }));
 }
 
-async function loadExtraFields(tx: Tx, id: string) {
-  const { rows } = await tx.query<{
-    key: string;
-    label_fi: string;
-    label_en: string | null;
-    type: string;
-    options: string | null;
-    required: boolean;
-  }>(
-    `SELECT key, label_fi, label_en, type, options, required
-       FROM extra_field_definitions WHERE competition_id = $1 ORDER BY position, id`,
-    [id],
-  );
-  return rows.map((field) => ({
-    key: field.key,
-    label: ltext(field.label_fi, field.label_en),
-    type: field.type,
-    required: field.required,
-    ...(field.options === null
-      ? {}
-      : { options: JSON.parse(field.options) as { fi: string; en: string | null }[] }),
-  }));
-}
-
 /** Read the competition and its ordered children from one snapshot, including after an edit. */
 export async function loadManagedCompetition(tx: Tx, id: string, now: Date) {
   const {
@@ -124,7 +101,10 @@ export async function loadManagedCompetition(tx: Tx, id: string, now: Date) {
   );
   if (!row) return null;
   const categories = await loadCategories(tx, id);
-  const extraFields = await loadExtraFields(tx, id);
+  const extraFields = (await loadExtraFieldRows(tx, id)).map(({ field, hasValues }) => ({
+    ...field,
+    hasValues,
+  }));
   const { rows: refereeNeed } = await tx.query<{ minLicenseLevel: string; minCount: number }>(
     `SELECT min_license_level AS "minLicenseLevel", min_count AS "minCount"
        FROM competition_referee_needs WHERE competition_id = $1 ORDER BY min_license_level`,
