@@ -150,6 +150,61 @@ describe("local sign-in", () => {
     await assert.rejects(adapter.refresh(active.refreshToken), { status: 401 });
   });
 
+  async function lastUsed(sessionId: string) {
+    const { rows } = await db
+      .pool()
+      .query<{ last_used_at: Date }>("SELECT last_used_at FROM sessions WHERE id=$1", [sessionId]);
+    return rows[0]?.last_used_at.getTime();
+  }
+  const sid = (token: string) => decodeJwt(token)["sid"] as string;
+
+  it("BR-ID-007: a bearer request checks the session with plain reads and writes nothing", async () => {
+    const time = testClock(clock.now());
+    const runner = createTransactionRunner(db.pool());
+    const writes: string[] = [];
+    const adapter = await localIdentity(time, {
+      write: (name, fn) => (writes.push(name), runner.write(name, fn)),
+    });
+    const statements: string[] = [];
+    const pool = db.pool();
+    const reads = {
+      query: ((text: string, values?: unknown[]) => (
+        statements.push(text),
+        pool.query(text, values)
+      )) as typeof pool.query,
+    };
+    const resolve = credentialResolver({ clock: time, db: reads, identity: adapter });
+    const { accessToken } = await adapter.signIn(sanna);
+    const signedIn = await lastUsed(sid(accessToken));
+    writes.length = 0;
+    time.advance(59 * 60000);
+    const request = new Request("http://localhost/api/v1/me", bearer(accessToken));
+    await Promise.all([resolve(request), resolve(request), resolve(request)]);
+    assert.deepEqual(writes, []);
+    assert.ok(statements.length > 0);
+    for (const sql of statements) assert.match(sql.trim(), /^SELECT\b/i);
+    assert.equal(await lastUsed(sid(accessToken)), signedIn);
+  });
+
+  it("BR-ID-007: refresh records last use and the 30 idle days count from the last refresh", async () => {
+    const time = testClock(clock.now());
+    const adapter = await localIdentity(time, createTransactionRunner(db.pool()));
+    const resolve = credentialResolver({ clock: time, db: db.pool(), identity: adapter });
+    const day = 86400000;
+    const { refreshToken } = await adapter.signIn(sanna);
+    time.advance(50 * 60000);
+    const access = await adapter.refresh(refreshToken);
+    const refreshedAt = time.now().getTime();
+    assert.equal(await lastUsed(sid(access)), refreshedAt);
+    time.advance(59 * 60000);
+    await resolve(new Request("http://localhost/api/v1/me", bearer(access)));
+    assert.equal(await lastUsed(sid(access)), refreshedAt);
+    time.advance(30 * day - 59 * 60000 - 1);
+    await adapter.refresh(refreshToken);
+    time.advance(30 * day);
+    await assert.rejects(adapter.refresh(refreshToken), { status: 401 });
+  });
+
   it("AC-ID-015: cookie alone cannot read /me, even if sent as a bearer token", async () => {
     const response = await signIn(sanna);
     assert.equal(response.status, 200);
