@@ -205,6 +205,31 @@ it("AC-ID-015: keyboard sign-in sets a script-inaccessible, auth-only cookie", a
   });
 });
 
+it("AC-ID-003: a child under 13 is sent to a guardian and can't sign up alone", async () => {
+  await withContext({}, async (context) => {
+    const page = await context.newPage();
+    await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
+    await page.getByLabel("Sähköpostiosoite").fill("eetu.lehtinen@example.com");
+    await page.keyboard.press("Enter");
+    await page.getByRole("heading", { name: "Tervetuloa Judokisaan" }).waitFor();
+    await page.getByLabel("Etunimi").fill("Eetu");
+    await page.getByLabel("Sukunimi").fill("Lehtinen");
+    await page.getByLabel("Syntymäaika (p.k.vvvv)").fill("14.3.2017");
+    await page.getByLabel("Sukupuoli").selectOption("man");
+    await page.getByRole("button", { name: "Jatka" }).click();
+    await page.getByRole("heading", { name: "Pyydä huoltajaasi luomaan tunnuksesi" }).waitFor();
+    assert.equal(
+      await page.evaluate(() => document.activeElement?.tagName),
+      "H1",
+      "focus moves to the guidance",
+    );
+    assert.equal(
+      (await context.cookies()).some((item) => item.name === "__Secure-judokisa"),
+      false,
+    );
+  });
+});
+
 it("AC-ID-016: Mikko signs out on one device, then everywhere", async () => {
   await withContext({}, async (phone) => {
     await withContext({}, async (laptop) => {

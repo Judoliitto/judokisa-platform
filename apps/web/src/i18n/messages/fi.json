@@ -261,6 +261,50 @@
     "everywhere": "Kirjaudu ulos kaikilta laitteilta",
     "switchPersona": "Vaihda testikäyttäjää",
     "switchHint": "Kirjaudut ulos ja sisään valitsemanasi testikäyttäjänä. Oikeudet eivät siirry käyttäjältä toiselle.",
-    "signOutFailed": "Uloskirjautuminen epäonnistui. Yritä uudelleen."
+    "signOutFailed": "Uloskirjautuminen epäonnistui. Yritä uudelleen.",
+    "anotherEmail": "Kirjaudu toisella sähköpostilla",
+    "email": "Sähköpostiosoite",
+    "emailHint": "Paikallisesti kirjautumiskoodia ei tarvita.",
+    "emailInvalid": "Anna sähköpostiosoite muodossa nimi@esimerkki.fi.",
+    "continue": "Jatka"
+  },
+  "welcome": {
+    "heading": "Tervetuloa Judokisaan",
+    "intro": "Kerro nimesi, syntymäaikasi ja sukupuolesi. Tiedoilla luodaan sinulle oma henkilö kilpailuihin ilmoittautumista varten.",
+    "firstName": "Etunimi",
+    "lastName": "Sukunimi",
+    "dateOfBirth": "Syntymäaika (p.k.vvvv)",
+    "dateOfBirthHint": "Syntymäaikaa ei näytetä julkisesti.",
+    "gender": "Sukupuoli",
+    "genderChoose": "Valitse",
+    "genders": {
+      "woman": "Nainen",
+      "man": "Mies",
+      "unspecified": "Ei määritelty"
+    },
+    "privacy": "Tietosuojaseloste on vielä valmisteilla. Tallennamme sen version, joka on voimassa tunnuksen luomishetkellä.",
+    "continue": "Jatka",
+    "failed": "Tunnuksen luominen epäonnistui. Yritä uudelleen.",
+    "toSignIn": "Kirjaudu sisään",
+    "toCalendar": "Kilpailukalenteriin",
+    "errors": {
+      "required": "Tämä tieto tarvitaan.",
+      "invalid": "Anna päivämäärä muodossa p.k.vvvv, esimerkiksi 14.6.1985.",
+      "future": "Tarkista syntymäaika.",
+      "tooLong": "Enintään 100 merkkiä.",
+      "gender": "Valitse sukupuoli."
+    },
+    "outcome": {
+      "noIdentity": "Aloita kirjautumalla sisään sähköpostiosoitteella.",
+      "expired": "Kirjautuminen vanhentui. Kirjaudu uudelleen.",
+      "exists": "Tällä sähköpostilla on jo tunnus. Kirjaudu uudelleen."
+    },
+    "under13": {
+      "heading": "Pyydä huoltajaasi luomaan tunnuksesi",
+      "body": "Alle 13-vuotias ei voi luoda tunnusta itse. Huoltajasi voi lisätä sinut Judokisaan ja kutsua sinut omille tunnuksillesi.",
+      "howTitle": "Näin huoltaja tekee sen",
+      "how": "Huoltaja kirjautuu Judokisaan, lisää sinut kohdassa Omat henkilöt ja lähettää sinulle kutsun omiin tunnuksiin.",
+      "nothingSaved": "Antamiasi tietoja ei tallennettu."
+    }
   }
 }

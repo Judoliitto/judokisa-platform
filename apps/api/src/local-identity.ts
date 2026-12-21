@@ -1,5 +1,11 @@
 import { generateKeyPair, exportJWK, createLocalJWKSet, jwtVerify, SignJWT } from "jose";
-import { isUuidV7, uuidv7Generator, type Clock, type TransactionRunner } from "@judokisa/db";
+import {
+  isUuidV7,
+  uuidv7Generator,
+  type Clock,
+  type Pool,
+  type TransactionRunner,
+} from "@judokisa/db";
 import { problem } from "./problem.ts";
 
 const day = 86400;
@@ -64,6 +70,42 @@ export async function localIdentity(clock: Clock, transactions: TransactionRunne
     return expires;
   }
   const nextId = uuidv7Generator(clock);
+  async function startSession(accountId: string, persona: boolean) {
+    const sessionId = nextId();
+    const now = clock.now();
+    const issued = Math.floor(now.getTime() / 1000);
+    return transactions.write("session.create", async (tx) => {
+      const {
+        rows: [account],
+      } = await tx.query<{ local_subject: string }>(
+        `
+        SELECT local_subject FROM accounts
+        WHERE id = $1 AND status = 'active' AND (persona_shortcut OR NOT $2)`,
+        [accountId, persona],
+      );
+      if (!account) return null;
+      await tx.query(
+        `INSERT INTO sessions (id,account_id,created_at,last_used_at) VALUES ($1,$2,$3,$3)`,
+        [sessionId, accountId, now],
+      );
+      return {
+        accessToken: await sign(
+          account.local_subject,
+          sessionId,
+          "access",
+          issued,
+          issued + accessSeconds,
+        ),
+        refreshToken: await sign(
+          account.local_subject,
+          sessionId,
+          "refresh",
+          issued,
+          issued + sessionSeconds,
+        ),
+      };
+    });
+  }
   return {
     jwks,
     verify,
@@ -93,44 +135,82 @@ export async function localIdentity(clock: Clock, transactions: TransactionRunne
         );
       });
     },
+    /** A persona shortcut (developer-experience.md §5.4). */
     async signIn(accountId: string) {
-      const sessionId = nextId();
-      const now = clock.now();
-      const issued = Math.floor(now.getTime() / 1000);
-      return transactions.write("session.create", async (tx) => {
-        const {
-          rows: [account],
-        } = await tx.query<{ local_subject: string }>(
-          `
-          SELECT local_subject FROM accounts
-          WHERE id = $1 AND persona_shortcut AND status = 'active'`,
-          [accountId],
-        );
-        if (!account) throw problem(401, "unauthenticated");
+      const tokens = await startSession(accountId, true);
+      if (!tokens) throw problem(401, "unauthenticated");
+      return tokens;
+    },
+    /** A newly created account's first session, after `createAccount`. */
+    async signInAccount(accountId: string) {
+      const tokens = await startSession(accountId, false);
+      if (!tokens) throw problem(401, "unauthenticated");
+      return tokens;
+    },
+    /**
+     * "Sign in with another email": the mock trusts the address without a code. An address
+     * the mock has not seen becomes a new identity-service user; one with an account signs in
+     * to it (BR-ID-003). A user without an account gets an access token only, for
+     * `createAccount` (BR-ID-010): no session and no refresh cookie until the account exists.
+     */
+    async signInEmail(email: string): Promise<EmailSignIn> {
+      const found = await transactions.write("local_identity.find_or_create", async (tx) => {
         await tx.query(
-          `INSERT INTO sessions (id,account_id,created_at,last_used_at) VALUES ($1,$2,$3,$3)`,
-          [sessionId, accountId, now],
+          "INSERT INTO local_identities (id,email) VALUES ($1,$2) ON CONFLICT (email) DO NOTHING",
+          [nextId(), email],
         );
-        return {
-          accessToken: await sign(
-            account.local_subject,
-            sessionId,
-            "access",
-            issued,
-            issued + accessSeconds,
-          ),
-          refreshToken: await sign(
-            account.local_subject,
-            sessionId,
-            "refresh",
-            issued,
-            issued + sessionSeconds,
-          ),
-        };
+        const {
+          rows: [row],
+        } = await tx.query<{ subject: string; account_id: string | null }>(
+          `
+          SELECT i.id AS subject, a.id AS account_id
+          FROM local_identities i LEFT JOIN accounts a ON a.local_subject=i.id
+          WHERE i.email=$1`,
+          [email],
+        );
+        return row;
+      });
+      if (!found) throw problem(401, "unauthenticated");
+      if (found.account_id) {
+        // A blacklisted or deactivated account can't sign in (BR-ID-009).
+        const tokens = await startSession(found.account_id, false);
+        if (!tokens) throw problem(401, "unauthenticated");
+        return { state: "active", ...tokens };
+      }
+      const issued = Math.floor(clock.now().getTime() / 1000);
+      return {
+        state: "needs_profile",
+        accessToken: await sign(found.subject, nextId(), "access", issued, issued + accessSeconds),
+      };
+    },
+    /** Deletes an identity-service user that has no account, e.g. after BR-ID-012. */
+    async deleteIdentity(subject: string) {
+      await transactions.write("local_identity.delete", async (tx) => {
+        await tx.query(
+          `
+          DELETE FROM local_identities WHERE id=$1
+          AND NOT EXISTS (SELECT 1 FROM accounts a WHERE a.local_subject=$1)`,
+          [subject],
+        );
       });
     },
   };
 }
+
+/** True for an identity-service user that has no account yet (authorization.md §3). */
+export async function isNewIdentity(db: Pick<Pool, "query">, subject: string) {
+  const { rows } = await db.query(
+    `
+    SELECT 1 FROM local_identities i WHERE i.id=$1
+    AND NOT EXISTS (SELECT 1 FROM accounts a WHERE a.local_subject=i.id)`,
+    [subject],
+  );
+  return rows.length > 0;
+}
+
+export type EmailSignIn =
+  | { state: "active"; accessToken: string; refreshToken: string }
+  | { state: "needs_profile"; accessToken: string };
 
 export type LocalIdentity = Awaited<ReturnType<typeof localIdentity>>;
 

@@ -2,7 +2,7 @@
 // x-permission; the router (app.ts) authorizes it before the handler runs, and the contract
 // test (contract.test.ts) fails if it is missing from specs/api/openapi.yaml or differs there.
 import type { ActionId, ListFilter, Principal, ResourceFacts } from "@judokisa/authz";
-import type { Clock, Pool } from "@judokisa/db";
+import type { Clock, Pool, TransactionRunner } from "@judokisa/db";
 import type { Logger } from "@judokisa/log";
 
 export type HttpMethod = "get" | "post" | "put" | "patch" | "delete";
@@ -18,6 +18,8 @@ export interface Services {
   readonly identity?: import("./local-identity.ts").LocalIdentity;
   readonly clock: Clock;
   readonly db: Database;
+  /** Write transactions with retry (ADR-0003). */
+  readonly transactions?: TransactionRunner;
 }
 
 export interface RequestContext {

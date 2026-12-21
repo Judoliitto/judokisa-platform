@@ -2,6 +2,31 @@
 // run `pnpm --filter @judokisa/api-client generate` after changing the contract.
 
 export interface paths {
+  "/accounts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description Sign-up with a first-time profile (features/identity-accounts.md BR-ID-010, BR-ID-011).
+     *     The credential is the access token of a new identity, which has no account yet. Creates
+     *     the Person and an active account, sets the HttpOnly session cookie and returns an access
+     *     token. Under 13 on the day by the exact date of birth, in Finnish time, the answer is 422
+     *     `under_13_needs_guardian`: nothing is stored and the identity-service user is deleted
+     *     (BR-ID-012). 409 `account_exists` when the identity already has an account. Identity
+     *     claims (BR-ID-013) and claim invitation tokens are not accepted yet.
+     */
+    post: operations["createAccount"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/auth/local": {
     parameters: {
       query?: never;
@@ -12,6 +37,28 @@ export interface paths {
     get?: never;
     put?: never;
     post: operations["signInLocalPersona"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/auth/local/email": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description Local development only: "Sign in with another email" (developer-experience.md §5.4).
+     *     The address is trusted without a code. An address with an account signs in to it and
+     *     sets the HttpOnly session cookie. A new address gets an access token for
+     *     `createAccount` only, with `accountState` `needs_profile` and no cookie (BR-ID-010).
+     */
+    post: operations["signInLocalEmail"];
     delete?: never;
     options?: never;
     head?: never;
@@ -483,6 +530,13 @@ export interface components {
       /** @description JSON Pointer (RFC 6901) into the request body, e.g. `/weightClass`. */
       pointer: string;
     };
+    FirstTimeProfile: {
+      dateOfBirth: components["schemas"]["Date"];
+      firstName: string;
+      /** @enum {string} */
+      gender: "woman" | "man" | "unspecified";
+      lastName: string;
+    };
     /** @description Returned with 202 for work that takes long, such as a data export. Poll its `Location`. */
     Job: {
       createdAt: components["schemas"]["Timestamp"];
@@ -499,6 +553,14 @@ export interface components {
     };
     /** @enum {string} */
     Language: "fi" | "en";
+    LocalEmailSignIn: {
+      accessToken: string;
+      /**
+       * @description `needs_profile`: call `createAccount` with this token.
+       * @enum {string}
+       */
+      accountState: "active" | "needs_profile";
+    };
     LocalKeys: {
       keys: {
         [key: string]: unknown;
@@ -815,6 +877,35 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  createAccount: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FirstTimeProfile"];
+      };
+    };
+    responses: {
+      /** @description Account created. Sets the HttpOnly session cookie. */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SessionAccess"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      422: components["responses"]["UnprocessableContent"];
+    };
+  };
   signInLocalPersona: {
     parameters: {
       query?: never;
@@ -843,6 +934,37 @@ export interface operations {
       400: components["responses"]["BadRequest"];
       401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];
+    };
+  };
+  signInLocalEmail: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          /** Format: email */
+          email: string;
+        };
+      };
+    };
+    responses: {
+      /** @description Signed in, or a new identity that needs its first-time profile. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LocalEmailSignIn"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
+      422: components["responses"]["UnprocessableContent"];
     };
   };
   getLocalKeys: {
