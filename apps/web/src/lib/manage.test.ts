@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { manageCompetitionPath, managedCard, saveResult, type ManagedSummary } from "./manage.ts";
+import {
+  createErrors,
+  createIssues,
+  manageCompetitionPath,
+  managedCard,
+  mayCreate,
+  saveResult,
+  slugPreview,
+  type ManagedSummary,
+} from "./manage.ts";
 
 const texts = {
   month: (n: number) => `m${String(n)}`,
@@ -26,6 +35,41 @@ const draft: ManagedSummary = {
 };
 
 describe("manage", () => {
+  it("AC-CMP-005: only an Administrator creates other levels; the Commission creates KV", () => {
+    assert.deepEqual(mayCreate(["administrator"]), { other: true, kv: true });
+    assert.deepEqual(mayCreate(["commission"]), { other: false, kv: true });
+    assert.deepEqual(mayCreate(["coordinator", "competition_manager"]), {
+      other: false,
+      kv: false,
+    });
+  });
+
+  it("previews the address a name gets", () => {
+    assert.equal(slugPreview(" Äänekosken Yö-judo 2027! "), "aanekosken-yo-judo-2027");
+  });
+
+  it("checks the create form and places the API's errors", () => {
+    const parse = (text: string) => (text.startsWith("2") ? text : null);
+    assert.deepEqual(createErrors({ name: " ", level: "", starts: "", ends: "x" }, parse), {
+      name: "required",
+      level: "required",
+      startsOn: "required",
+      endsOn: "invalid_date",
+    });
+    assert.deepEqual(
+      createErrors({ name: "a", level: "SC", starts: "2027-10-03", ends: "2027-10-02" }, parse),
+      { endsOn: "date_order" },
+    );
+    assert.deepEqual(
+      createIssues([
+        { pointer: "/startsOn", code: "date_order" },
+        { pointer: "/endsOn", code: "date_order" },
+        { pointer: "/name", code: "something_new" },
+      ]),
+      { endsOn: "date_order", name: "invalid_value" },
+    );
+  });
+
   it("builds the tab addresses in both languages", () => {
     assert.equal(manageCompetitionPath("a", "fi"), "/hallinta/kilpailut/a");
     assert.equal(manageCompetitionPath("a", "en", "staff"), "/en/hallinta/kilpailut/a/henkilosto");

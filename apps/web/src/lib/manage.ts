@@ -99,3 +99,78 @@ export function saveResult(response: { ok: boolean; status: number }, problem?: 
   }
   return { outcome: "failed", ...(code ? { code } : {}) } satisfies SaveResult;
 }
+
+/**
+ * Which create operations the account may use (BR-CMP-006), to show or leave out the form's
+ * choices. The API checks the permission itself on every request.
+ */
+export function mayCreate(roles: readonly string[]): { other: boolean; kv: boolean } {
+  const other = roles.includes("administrator");
+  return { other, kv: other || roles.includes("commission") };
+}
+
+/** The address a competition of this name gets, before any number for a taken one (BR-CMP-015). */
+export function slugPreview(name: string): string {
+  return name
+    .trim()
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/[äå]/g, "a")
+    .replace(/ö/g, "o")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+export interface CreateDraft {
+  name: string;
+  level: string;
+  startsOn: string;
+  endsOn: string;
+}
+export type CreateField = keyof CreateDraft;
+export type CreateErrorCode =
+  "required" | "too_long" | "invalid_value" | "invalid_date" | "date_order";
+export type CreateErrors = Partial<Record<CreateField, CreateErrorCode>>;
+
+/** The form's own checks, the same as the API's (BR-CMP-008, BR-CMP-009). */
+export function createErrors(
+  draft: { name: string; level: string; starts: string; ends: string },
+  parse: (text: string) => string | null | undefined,
+): CreateErrors {
+  const errors: CreateErrors = {};
+  const name = draft.name.trim();
+  if (!name) errors.name = "required";
+  else if (Array.from(name).length > 200) errors.name = "too_long";
+  if (!draft.level) errors.level = "required";
+  const dates = { startsOn: draft.starts.trim(), endsOn: draft.ends.trim() };
+  for (const field of ["startsOn", "endsOn"] as const) {
+    if (!dates[field]) errors[field] = "required";
+    else if (!parse(dates[field])) errors[field] = "invalid_date";
+  }
+  const [start, end] = [parse(dates.startsOn), parse(dates.endsOn)];
+  if (start && end && start > end) errors.endsOn = "date_order";
+  return errors;
+}
+
+const CREATE_CODES: readonly string[] = [
+  "required",
+  "too_long",
+  "invalid_value",
+  "invalid_date",
+  "date_order",
+];
+
+/** The API's field errors (422) on the form's fields. */
+export function createIssues(issues: readonly FieldIssue[]): CreateErrors {
+  const errors: CreateErrors = {};
+  for (const { pointer, code } of issues) {
+    const field = pointer.slice(1);
+    if (field !== "name" && field !== "level" && field !== "startsOn" && field !== "endsOn") {
+      continue;
+    }
+    errors[field] = CREATE_CODES.includes(code) ? (code as CreateErrorCode) : "invalid_value";
+  }
+  // A wrong order is one mistake: it is shown on the end date.
+  if (errors.startsOn === "date_order") delete errors.startsOn;
+  return errors;
+}
