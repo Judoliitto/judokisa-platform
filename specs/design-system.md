@@ -234,7 +234,7 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | `SectionNav` | 3 | The sections of a long page as links, each with an optional warning mark and word, e.g. "puuttuu" |
 | `ReadOnlyField`, `ReadOnlyNote` | 3 | A value on a surface box with its label, or "Ei asetettu"; the lock note of a section the reader may not change |
 | `Avatar` | 3 | A picture or initials, 44 px (`md`) or 40 px (`sm`); decorative unless given a `label` |
-| `ReorderableList` | 3 | A list whose order the user sets: Move up and Move down buttons (keyboard and screen readers; the focus stays on the moved row and the move is announced) and a handle that drags with a mouse or finger. Each row has its content and its own actions; on the phone the buttons are under the content. The screen keeps the order and gets the new ids; while it saves, `isDisabled` leaves the buttons focusable (`aria-disabled`) but without effect |
+| `ReorderableList` | 3 | A list whose order the user sets: Move up and Move down buttons (keyboard and screen readers; the focus stays on the moved row and the move is announced) and a handle that drags with a mouse or finger. Each row has its content and its own actions; on the phone the buttons are under the content. A row can give `expanded`, e.g. its edit form, which is shown in the row's place. The screen keeps the order and gets the new ids; while it saves, `isDisabled` leaves the buttons focusable (`aria-disabled`) but without effect |
 | `HiddenField` | 1 | A hidden form value, for keeping page state in a GET form |
 
 **Icons:** Lucide (ISC), imported through `packages/ui` only.

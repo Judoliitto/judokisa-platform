@@ -1,6 +1,6 @@
 // The management pages in a real browser, against the running local stack started with the
 // sample data's "today" (README.md): signed in as a persona, so they are not in routes.mjs.
-/* global fetch, AbortSignal, document -- Node.js 24 globals; document in the browser */
+/* global fetch, AbortSignal, document, window -- Node.js 24 globals; document in the browser */
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -55,6 +55,21 @@ async function signedIn(persona, options, run) {
     await context.close();
   }
 }
+
+/** A new draft of the Administrator's own, so the seeded ones stay as they are. */
+async function newDraft(page, name) {
+  await page.goto(origin + "/hallinta/kilpailut/uusi", { waitUntil: "networkidle" });
+  await page.getByLabel("Nimi").fill(name);
+  await page.getByRole("radio", { name: "Muu" }).check({ force: true });
+  await page.getByLabel("Alkaa (p.k.vvvv)").fill("9.10.2027");
+  await page.getByLabel("Päättyy (p.k.vvvv)").fill("9.10.2027");
+  await page.getByRole("button", { name: "Luo luonnos" }).click();
+  await page.getByRole("heading", { level: 1, name }).waitFor();
+  await section(page, "Logistiikka").waitFor();
+}
+
+const section = (page, name) => page.getByRole("region", { name, exact: true });
+const save = (region) => region.getByRole("button", { name: "Tallenna" }).press("Enter");
 
 describe("manager shell", () => {
   it("Leena opens her draft from My competitions and moves between the tabs", async () => {
@@ -187,20 +202,6 @@ describe("create competition", () => {
 
 describe("competition settings", () => {
   const espoo = "/hallinta/kilpailut/0193a5c0-0000-7000-8000-000000000205";
-  const section = (page, name) => page.getByRole("region", { name, exact: true });
-  const save = (region) => region.getByRole("button", { name: "Tallenna" }).press("Enter");
-
-  /** A new draft of the Administrator's own, so the seeded ones stay as they are. */
-  async function newDraft(page, name) {
-    await page.goto(origin + "/hallinta/kilpailut/uusi", { waitUntil: "networkidle" });
-    await page.getByLabel("Nimi").fill(name);
-    await page.getByRole("radio", { name: "Muu" }).check({ force: true });
-    await page.getByLabel("Alkaa (p.k.vvvv)").fill("9.10.2027");
-    await page.getByLabel("Päättyy (p.k.vvvv)").fill("9.10.2027");
-    await page.getByRole("button", { name: "Luo luonnos" }).click();
-    await page.getByRole("heading", { level: 1, name }).waitFor();
-    await section(page, "Logistiikka").waitFor();
-  }
 
   it("AC-CMP-013: saving shows what is wrong, and the checklist follows what is saved", async () => {
     await signedIn("Kaisa Nieminen", {}, async (page) => {
@@ -273,6 +274,92 @@ describe("competition settings", () => {
     await signedIn("Leena Virtanen", { context, text: 200 }, async (page) => {
       await page.goto(origin + espoo, { waitUntil: "networkidle" });
       await section(page, "Video").waitFor();
+      assert.deepEqual(await manageProblems(page), []);
+    });
+  });
+});
+
+describe("competition categories", () => {
+  // Vantaan Kesäjudo 2027 has entries in some categories (sample data).
+  const vantaa = "/hallinta/kilpailut/0193a5c0-0000-7000-8000-000000000208/sarjat";
+
+  it("AC-CMP-010: weight classes are validated; categories are added, moved and deleted", async () => {
+    await signedIn("Kaisa Nieminen", {}, async (page) => {
+      await newDraft(page, "Espoon Huhtikuun Judo 2027");
+      await page.goto(page.url().replace(/#.*$/, "") + "/sarjat", { waitUntil: "networkidle" });
+      const list = page.getByRole("list", { name: "Sarjat kilpailujärjestyksessä" });
+
+      // The keyboard adds a category, and each class with Enter.
+      await page.getByRole("button", { name: "Lisää sarja" }).press("Enter");
+      const add = page.getByRole("form", { name: "Uusi sarja" });
+      await add.getByLabel("Koodi").fill("X15");
+      await add.getByLabel("Nimi suomeksi").fill("U15 sekasarja");
+      await add.getByRole("button", { name: "Lisää sarja" }).press("Enter");
+      await add.getByText("Lisää vähintään yksi painoluokka.").waitFor();
+      const weight = add.getByRole("textbox", { name: "Lisää painoluokka" });
+      for (const label of ["-34", "-38", "-42", "+42"]) {
+        await weight.fill(label);
+        await weight.press("Enter");
+      }
+      await add.getByRole("button", { name: "Lisää sarja" }).press("Enter");
+      await page.getByRole("status").getByText("Sarja lisätty").waitFor();
+      await list.getByText("-34, -38, -42, +42").waitFor();
+
+      // The + class must match the class before it.
+      await list.getByRole("button", { name: "Muokkaa sarjaa X15" }).press("Enter");
+      const edit = page.getByRole("form", { name: "Muokkaa sarjaa X15" });
+      await edit.getByRole("button", { name: "Poista painoluokka -42" }).press("Enter");
+      await edit.getByRole("button", { name: "Tallenna sarja" }).press("Enter");
+      await edit.getByText(/luokan rajan pitää olla sama/).waitFor();
+      await edit.getByRole("button", { name: "Poista painoluokka +42" }).press("Enter");
+      await edit.getByRole("button", { name: "Tallenna sarja" }).press("Enter");
+      await page.getByRole("status").getByText("Tallennettu").waitFor();
+      await list.getByText("-34, -38", { exact: true }).waitFor();
+      await page.waitForFunction(
+        () => document.activeElement?.getAttribute("aria-label") === "Muokkaa sarjaa X15",
+      );
+
+      const codes = () => list.locator("li span.font-display").allTextContents();
+      const before = await codes();
+      await list.getByRole("button", { name: "Siirrä X15 ylös" }).press("Enter");
+      await page.getByRole("status").getByText("Tallennettu").waitFor();
+      await page.reload({ waitUntil: "networkidle" });
+      await list.waitFor();
+      assert.equal((await codes()).indexOf("X15"), before.indexOf("X15") - 1);
+
+      await list.getByRole("button", { name: "Poista sarja X15" }).press("Enter");
+      await page.getByRole("alertdialog").getByRole("button", { name: "Poista sarja" }).click();
+      await page.getByRole("status").getByText("Sarja poistettu").waitFor();
+      assert.equal((await codes()).includes("X15"), false);
+    });
+  });
+
+  it("a category with entries can't be deleted, nor its weight classes removed", async () => {
+    await signedIn("Kaisa Nieminen", {}, async (page) => {
+      await page.goto(origin + vantaa, { waitUntil: "networkidle" });
+      const list = page.getByRole("list", { name: "Sarjat kilpailujärjestyksessä" });
+      const row = list.locator("li", { hasText: /[1-9] ilm\./ }).first();
+      assert.equal(await row.getByRole("button", { name: /^Poista sarja/ }).isDisabled(), true);
+      await row.getByRole("button", { name: /^Muokkaa sarjaa/ }).click();
+      const form = page.getByRole("form", { name: /^Muokkaa sarjaa/ });
+      await form.getByText(/Painoluokkaa ei voi poistaa/).waitFor();
+      assert.equal(await form.getByRole("button", { name: /^Poista painoluokka/ }).count(), 0);
+      const remove = page.getByRole("button", { name: "Poista sarja", exact: true });
+      assert.equal(await remove.isDisabled(), true);
+      await page.getByText(/Siirrä tai peru (se|ne) ensin/).waitFor();
+    });
+  });
+
+  it("AC-UI-006: the categories fit at 320 px, text at 200 %", async () => {
+    const context = { viewport: { width: 320, height: 844 } };
+    await signedIn("Kaisa Nieminen", { context, text: 200 }, async (page) => {
+      await page.goto(origin + vantaa, { waitUntil: "networkidle" });
+      await page.getByRole("list", { name: "Sarjat kilpailujärjestyksessä" }).waitFor();
+      assert.deepEqual(await manageProblems(page), []);
+      await page.getByRole("button", { name: "Muokkaa sarjaa M", exact: true }).click();
+      await page.getByRole("form", { name: "Muokkaa sarjaa M", exact: true }).waitFor();
+      // At the top: the sticky header would otherwise lie over the scrolled content.
+      await page.evaluate(() => window.scrollTo(0, 0));
       assert.deepEqual(await manageProblems(page), []);
     });
   });
