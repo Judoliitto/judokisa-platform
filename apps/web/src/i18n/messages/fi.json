@@ -776,7 +776,7 @@
         "video_operator": "videovastaavaksi"
       },
       "roleHelp": {
-        "competition_manager": "Muokkaavat kaikkia asetuksia, julkaisevat, peruvat ja päättävät kilpailun. Ensisijainen yhteyshenkilö saa vastaukset kilpailun sähköposteihin. Kilpailunjohtajat ja yhteyshenkilön valitsee ylläpitäjä.",
+        "competition_manager": "Muokkaavat kaikkia asetuksia, julkaisevat, peruvat ja päättävät kilpailun. Ensisijainen yhteyshenkilö saa vastaukset kilpailun sähköposteihin. Kilpailunjohtajat ja yhteyshenkilön valitsevat ylläpitäjät ja komissio.",
         "competition_responsible": "Muokkaavat logistiikkaa ja tuomaritarvetta.",
         "judoshiai_operator": "Lähettävät tulokset JudoShiaista kilpailupäivänä.",
         "video_operator": "Asettavat videolinkit ja videosivun."
@@ -800,7 +800,7 @@
         "title": "Lisää henkilö henkilöstöön",
         "close": "Sulje",
         "role": "Rooli",
-        "roleHelp": "Voit lisätä kilpailuvastaavia, JudoShiai-operaattoreita ja videovastaavia.",
+        "roleHelp": "Voit lisätä kaikkia rooleja.",
         "search": "Hae nimellä tai sähköpostiosoitteella",
         "searchHelp": "Henkilöllä on oltava Judokisa-tili. Sähköpostilla haku löytää vain täsmälleen saman osoitteen.",
         "searching": "Haetaan",
@@ -812,7 +812,8 @@
         "cancel": "Peruuta",
         "confirm": "Lisää {role}",
         "searchFailed": "Haku ei onnistunut. Yritä uudelleen.",
-        "pick": "Valitse henkilö hakutuloksista."
+        "pick": "Valitse henkilö hakutuloksista.",
+        "roleHelpLimited": "Voit lisätä kilpailuvastaavia, JudoShiai-operaattoreita ja videovastaavia."
       },
       "failures": {
         "exists": "Henkilöllä on jo tämä rooli.",
@@ -889,7 +890,7 @@
       },
       "cancelDialog": {
         "title": "Perutaanko {name}?",
-        "publishedTitle": "{entries, plural, one {# ilmoittautunut} other {# ilmoittautunutta}} saavat ilmoituksen",
+        "publishedTitle": "{entries, plural, one {# ilmoittautunut} other {# ilmoittautunutta}} saa ilmoituksen",
         "publishedText": "Ilmoitus menee myös kilpailun henkilöstölle. Alaikäisten puolesta sen saavat huoltajat tai ilmoittanut seura.",
         "draftTitle": "Kukaan ei saa ilmoitusta.",
         "draftText": "Kilpailua ei ole julkaistu, joten se ei näy julkisesti nytkään.",

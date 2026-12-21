@@ -49,6 +49,9 @@ describe("manage", () => {
 
   it("previews the address a name gets", () => {
     assert.equal(slugPreview(" Äänekosken Yö-judo 2027! "), "aanekosken-yo-judo-2027");
+    // `kv` is reserved (BR-CMP-015): no address is promised.
+    assert.equal(slugPreview(" KV "), "");
+    assert.equal(slugPreview("KV 2027"), "kv-2027");
   });
 
   it("checks the create form and places the API's errors", () => {

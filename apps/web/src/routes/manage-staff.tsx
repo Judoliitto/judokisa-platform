@@ -35,7 +35,7 @@ export default function ManageStaff() {
   const [pending, setPending] = useState(false);
   const page = useRef<HTMLDivElement>(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (): Promise<StaffMember[]> => {
     try {
       const { data: list } = await call((headers) =>
         browserApi.GET("/competitions/{competitionId}/staff", {
@@ -44,8 +44,10 @@ export default function ManageStaff() {
         }),
       );
       setStaff(list ? list.items : "failed");
+      return list ? list.items : [];
     } catch {
       setStaff("failed");
+      return [];
     }
   }, [call, competition.id]);
 
@@ -252,11 +254,12 @@ export default function ManageStaff() {
           onClose={() => {
             setAdding(null);
           }}
-          onAdded={(_, role) => {
+          onAdded={(accountId, role) => {
             setAdding(null);
             setMessage("");
-            void load().then(() => {
-              setMessage(t("added", { role: t(`roleOne.${role}`) }));
+            void load().then((members) => {
+              const name = members.find((member) => member.accountId === accountId)?.name ?? "";
+              setMessage(t("added", { name, role: t(`roleOne.${role}`) }));
               // The button that opened the dialog may be gone (the no-manager warning): the
               // focus goes to the role's section, after the dialog has given it back.
               requestAnimationFrame(() => {

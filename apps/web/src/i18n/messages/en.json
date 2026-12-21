@@ -776,7 +776,7 @@
         "video_operator": "Video Operator"
       },
       "roleHelp": {
-        "competition_manager": "Edit all settings, publish, cancel and complete the competition. The primary contact receives replies to the competition's emails. An administrator chooses the managers and the primary contact.",
+        "competition_manager": "Edit all settings, publish, cancel and complete the competition. The primary contact receives replies to the competition's emails. Administrators and the Commission choose the managers and the primary contact.",
         "competition_responsible": "Edit logistics and the referee need.",
         "judoshiai_operator": "Send results from JudoShiai on the competition day.",
         "video_operator": "Set the video links and the video page."
@@ -800,7 +800,7 @@
         "title": "Add a person to the staff",
         "close": "Close",
         "role": "Role",
-        "roleHelp": "You can add competition responsibles, JudoShiai operators and video operators.",
+        "roleHelp": "You can add every role.",
         "search": "Search by name or email address",
         "searchHelp": "The person must have a Judokisa account. A search by email finds only the exact same address.",
         "searching": "Searching",
@@ -812,7 +812,8 @@
         "cancel": "Cancel",
         "confirm": "Add as {role}",
         "searchFailed": "The search failed. Try again.",
-        "pick": "Choose a person from the results."
+        "pick": "Choose a person from the results.",
+        "roleHelpLimited": "You can add competition responsibles, JudoShiai operators and video operators."
       },
       "failures": {
         "exists": "The person already has this role.",
