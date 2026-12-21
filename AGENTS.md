@@ -18,7 +18,7 @@ For implementation, read the issue, its [delivery slice](specs/delivery-plan.md)
 ## Working agreement
 
 - Markus owns product and domain decisions. Ask focused questions and recommend an option. If requirements and specs leave a rule unclear, record and disclose a working assumption in [open questions](specs/open-questions.md). Build on that assumption until answered.
-- Work in small steps and show changes. Agents may commit, push branches and open PRs autonomously. Merge only with required review approval and all required checks passing. Changes that need Markus’s approval are exactly those listed under [Boundaries](#boundaries); other spec and requirement changes follow the normal review.
+- Work in small steps and show changes. Agents may commit, push branches and open PRs autonomously. Merge only with required review approval and all required checks passing. Changes that need Markus’s approval are exactly those listed under [Boundaries](#boundaries); other spec changes follow the normal review.
 - No AI attribution, session links or generated footers in commits or PR descriptions.
 - English for requirements, specs, code and commits. Finnish (default) and English only for UI. Finnish for federation-facing material.
 
@@ -41,7 +41,7 @@ Some changes are never merged by an agent, however small, and whatever the revie
    - `REVIEW.md` and `.github/workflows/agent-review.yml`;
    - checked-in agent settings and skills (`.claude/`);
    - CI checks or branch rules that gate merging.
-2. **Product decisions:** `delivery-plan.md` scope or order, `permissions.yaml` grants, and answers in `open-questions.md`.
+2. **Product decisions:** changes to the requirements (`specs/requirements/`), `delivery-plan.md` scope or order, `permissions.yaml` grants, and answers in `open-questions.md`.
 
 A PR that mixes one of these with other work is split, and only the other part may merge on its own. Splitting a change out doesn't move it out of these boundaries.
 
