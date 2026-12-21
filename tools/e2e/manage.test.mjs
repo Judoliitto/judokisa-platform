@@ -99,6 +99,22 @@ async function completeSetup(page, { opens, closes, changes }) {
 const section = (page, name) => page.getByRole("region", { name, exact: true });
 const save = (region) => region.getByRole("button", { name: "Tallenna" }).press("Enter");
 
+// A list entry for tests that answer the list requests themselves.
+const fakeItem = {
+  id: "",
+  slug: "vanhentunut-tulos",
+  name: "",
+  status: "published",
+  level: "Muu",
+  area: null,
+  city: "Espoo",
+  startsOn: "2027-03-01",
+  endsOn: "2027-03-01",
+  registrationState: "not_open",
+  registrationOpensAt: null,
+  registrationClosesAt: null,
+};
+
 describe("manager shell", () => {
   it("Leena opens her draft from My competitions and moves between the tabs", async () => {
     await signedIn("Leena Virtanen", {}, async (page) => {
@@ -144,6 +160,44 @@ describe("manager shell", () => {
       // At most a page of 20 cards in each list (40 requests; twice in development).
       const staff = requests.filter((path) => path.includes("/staff"));
       assert.ok(staff.length <= 80, `${String(staff.length)} staff requests`);
+    });
+  });
+
+  it("a Show more that answers after the filters changed does not replace the new list", async () => {
+    await signedIn("Kaisa Nieminen", {}, async (page) => {
+      const stale = {
+        ...fakeItem,
+        id: "0193a5c0-0000-7000-8000-0000000009ff",
+        name: "Vanhentunut Tulos",
+      };
+      let release = () => {};
+      const held = new Promise((resolve) => (release = resolve));
+      await page.route("**/api/v1/manage/competitions?*", async (route) => {
+        const url = new URL(route.request().url());
+        if (url.searchParams.get("cursor") === "next") {
+          await held;
+          await route.fulfill({ json: { items: [stale], nextCursor: null } });
+          return;
+        }
+        const response = await route.fetch();
+        const body = await response.json();
+        // The first page of the unfiltered upcoming list claims there is more.
+        const more = url.searchParams.get("when") === "upcoming" && !url.searchParams.has("q");
+        await route.fulfill({
+          response,
+          json: { ...body, nextCursor: more ? "next" : body.nextCursor },
+        });
+      });
+      await page.goto(origin + "/hallinta/kilpailut", { waitUntil: "networkidle" });
+      const upcoming = page.getByRole("region", { name: "Tulevat" });
+      await upcoming.getByRole("button", { name: "Näytä lisää" }).click();
+      // The filter changes while the next page is on its way.
+      await page.getByRole("searchbox").fill("pohjoisen");
+      await page.getByRole("searchbox").press("Enter");
+      await upcoming.getByRole("button", { name: "Näytä lisää" }).waitFor({ state: "hidden" });
+      release();
+      await page.waitForTimeout(500);
+      assert.equal(await page.getByText("Vanhentunut Tulos").count(), 0);
     });
   });
 
