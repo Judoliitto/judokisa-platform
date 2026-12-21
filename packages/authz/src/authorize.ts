@@ -209,13 +209,13 @@ export function authorize(
   }
 }
 
-interface HeldRoles {
+export interface HeldRoles {
   roles: readonly RoleId[];
   competitionIds?: ReadonlyMap<RoleId, ReadonlySet<string>>;
   clubIds?: ReadonlyMap<RoleId, ReadonlySet<string>>;
 }
 
-function accountRoles(principal: AccountPrincipal): HeldRoles {
+export function accountRoles(principal: AccountPrincipal): HeldRoles {
   const competitionIds = new Map<RoleId, Set<string>>();
   for (const { role, competitionId } of principal.competitionRoles) {
     let ids = competitionIds.get(role);

@@ -1,7 +1,7 @@
 // How an operation is declared. Every route names its OpenAPI operationId and its
 // x-permission; the router (app.ts) authorizes it before the handler runs, and the contract
 // test (contract.test.ts) fails if it is missing from specs/api/openapi.yaml or differs there.
-import type { ActionId, Principal, ResourceFacts } from "@judokisa/authz";
+import type { ActionId, ListFilter, Principal, ResourceFacts } from "@judokisa/authz";
 import type { Clock, Pool } from "@judokisa/db";
 import type { Logger } from "@judokisa/log";
 
@@ -29,6 +29,8 @@ export interface RequestContext {
   /** The parsed JSON body; undefined when the request has none. Validate before use. */
   readonly body: unknown;
   readonly sessionCookie?: string;
+  /** On a list route: the records the caller's grants cover. Filter the query by it (BR-AUTH-016). */
+  readonly listFilter?: ListFilter;
   /** Logs IDs and codes only (@judokisa/log). */
   readonly log: Logger;
   readonly services: Services;
@@ -60,6 +62,13 @@ interface RouteBase {
    * granted `all` that are not about one resource. Must not change anything.
    */
   readonly scope?: (context: RequestContext) => Promise<ResourceFacts | null>;
+  /**
+   * A list of records filtered in the query by the caller's grants (authorization.md §10):
+   * the layer decides which records the caller covers, without a scope loader, and the handler
+   * gets them as `listFilter`. A caller who covers none is denied. Not with `scope`, and never
+   * publicly cached: the answer depends on the caller.
+   */
+  readonly list?: true;
   /** Runs only after the authorization layer allowed the request. */
   readonly handler: (context: RequestContext) => Promise<ApiResult>;
 }

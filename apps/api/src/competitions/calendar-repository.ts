@@ -1,13 +1,14 @@
 import type { Database } from "../route.ts";
 import { foldSql } from "../search.ts";
-import type { CalendarEntry, CalendarQuery, PublicStatus } from "./calendar.ts";
+import type { ListFilter } from "@judokisa/authz";
+import type { CalendarEntry, CalendarQuery, CompetitionStatus } from "./calendar.ts";
 import { publicCondition } from "./visibility-sql.ts";
 
 interface CompetitionRow {
   id: string;
   slug: string;
   name: string;
-  status: PublicStatus;
+  status: CompetitionStatus;
   level: string;
   area: string | null;
   city: string | null;
@@ -21,8 +22,21 @@ interface CompetitionRow {
 }
 
 /**
- * Load one page plus one extra record to detect a following page. Public competitions only
- * (BR-CMP-001): published or completed, or cancelled after having been published.
+ * Which competitions a list may hold: the public ones (BR-CMP-001: published or completed, or
+ * cancelled after having been published), or those the caller manages, drafts included, as the
+ * authorization layer's list filter gives them (BR-AUTH-016), optionally of one status.
+ */
+export type CalendarVisibility =
+  | { readonly kind: "public" }
+  | {
+      readonly kind: "managed";
+      readonly filter: ListFilter;
+      readonly status: CompetitionStatus | null;
+    };
+
+/**
+ * Load one page plus one extra record to detect a following page, of the competitions the
+ * visibility allows.
  * Upcoming: ends today or later, by start date then name; past: the others, newest first
  * (BR-CMP-002). The ID breaks ties, so paging never skips or repeats a competition.
  */
@@ -30,6 +44,7 @@ export async function loadCalendar(
   db: Database,
   query: CalendarQuery,
   today: string,
+  visibility: CalendarVisibility = { kind: "public" },
 ): Promise<CalendarEntry[]> {
   const params: unknown[] = [];
   const param = (value: unknown) => {
@@ -38,9 +53,16 @@ export async function loadCalendar(
   };
 
   const where = [
-    publicCondition("c"),
+    visibility.kind === "public"
+      ? publicCondition("c")
+      : visibility.filter.all
+        ? "TRUE"
+        : `c.id = ANY(${param(visibility.filter.competitionIds)}::uuid[])`,
     query.when === "upcoming" ? `ends_on >= ${param(today)}` : `ends_on < ${param(today)}`,
   ];
+  if (visibility.kind === "managed" && visibility.status !== null) {
+    where.push(`status = ${param(visibility.status)}`);
+  }
   if (query.area !== null) where.push(`area = ${param(query.area)}`);
   if (query.level !== null) where.push(`level = ${param(query.level)}`);
   if (query.month !== null) {

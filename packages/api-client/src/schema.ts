@@ -207,6 +207,32 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/manage/competitions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the competitions the caller manages
+     * @description The competitions the caller may manage, drafts included (BR-CMP-001): every competition for a
+     *     caller granted `competition.view_manage` with scope `all`, otherwise those on whose staff
+     *     the caller holds a role granted it. Filtered in the query (BR-AUTH-016), so the list holds
+     *     only competitions the caller could open on their management pages. A signed-in caller who
+     *     manages none gets 404.
+     *
+     *     Order, `when`, filters, paging and errors as in `listCompetitions`, plus `status`.
+     */
+    get: operations["listManagedCompetitions"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/me": {
     parameters: {
       query?: never;
@@ -352,6 +378,11 @@ export interface components {
       venueName: string | null;
       weighIn: components["schemas"]["LText"] | null;
     };
+    /**
+     * @description The competition's life cycle (domain-model.md §4). Only managers see `draft`.
+     * @enum {string}
+     */
+    CompetitionStatus: "draft" | "published" | "cancelled" | "completed";
     /** @description A competition in the calendar list (features/competitions.md §5 "Competition list"). */
     CompetitionSummary: {
       area: components["schemas"]["Area"] | null;
@@ -443,6 +474,26 @@ export interface components {
     LText: {
       en: string | null;
       fi: string;
+    };
+    ManagedCompetitionList: components["schemas"]["PageInfo"] & {
+      items: components["schemas"]["ManagedCompetitionSummary"][];
+    };
+    /** @description A competition in the caller's managed list; as in the calendar list, but any status. */
+    ManagedCompetitionSummary: {
+      area: components["schemas"]["Area"] | null;
+      city: string | null;
+      endsOn: components["schemas"]["Date"];
+      id: components["schemas"]["Uuid"];
+      level: components["schemas"]["CompetitionLevel"];
+      /** @description Not translated (domain-model.md §4). */
+      name: string;
+      registrationClosesAt: components["schemas"]["Timestamp"] | null;
+      registrationOpensAt: components["schemas"]["Timestamp"] | null;
+      registrationState: components["schemas"]["RegistrationState"];
+      /** @description The competition's address, `/kilpailut/<slug>` (BR-CMP-015). */
+      slug: string;
+      startsOn: components["schemas"]["Date"];
+      status: components["schemas"]["CompetitionStatus"];
     };
     /** @description Values the frontend puts into the translated message. Codes, IDs, numbers and allowed values only; never personal data. */
     MessageParams: {
@@ -988,6 +1039,45 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["CompetitionVideo"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  listManagedCompetitions: {
+    parameters: {
+      query?: {
+        area?: components["schemas"]["Area"];
+        /** @description Opaque cursor from a previous page's `nextCursor`. Expires after 24 hours. */
+        cursor?: components["parameters"]["Cursor"];
+        level?: components["schemas"]["CompetitionLevel"];
+        /** @description Maximum items per page (conventions §8). */
+        limit?: components["parameters"]["Limit"];
+        /** @description A month, YYYY-MM. */
+        month?: string;
+        /** @description Text to find in the name or the city (not personal data, conventions §8). */
+        q?: string;
+        status?: components["schemas"]["CompetitionStatus"];
+        when?: "upcoming" | "past";
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The competitions the caller manages. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ManagedCompetitionList"];
         };
       };
       400: components["responses"]["BadRequest"];

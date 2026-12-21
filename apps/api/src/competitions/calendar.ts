@@ -1,6 +1,14 @@
 // Calendar filters, pagination and registration rules (BR-CMP-001–003).
 export type When = "upcoming" | "past";
 export type PublicStatus = "published" | "cancelled" | "completed";
+/** Every competition status (domain-model.md §4). */
+export type CompetitionStatus = "draft" | PublicStatus;
+export const COMPETITION_STATUSES: readonly CompetitionStatus[] = [
+  "draft",
+  "published",
+  "cancelled",
+  "completed",
+];
 export type RegistrationState = "not_open_yet" | "open" | "full" | "closed";
 
 /** Finnish time: "today" for the lists and every date the UI shows (ux-brief.md §3). */
@@ -65,7 +73,7 @@ export function registrationState(facts: RegistrationFacts, now: Date): Registra
 
 export interface CalendarEntry extends CursorKey, RegistrationFacts {
   readonly slug: string;
-  readonly status: PublicStatus;
+  readonly status: CompetitionStatus;
   readonly level: string;
   readonly area: string | null;
   readonly city: string | null;

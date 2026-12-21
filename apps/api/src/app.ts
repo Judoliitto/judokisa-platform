@@ -4,14 +4,22 @@
 //   2. read the JSON body, if any (conventions §13);
 //   3. load the resource's scope facts (the route's `scope`), unless the caller is anonymous and
 //      the action needs sign-in: no record can change that answer, so none is looked up;
-//   4. authorize the route's `x-permission` action through @judokisa/authz;
+//   4. authorize the route's `x-permission` action through @judokisa/authz; a list route
+//      (`list`) instead learns which records the caller covers, and filters its query by them;
 //   5. only then run the handler.
 // A record that does not exist is answered exactly like one the caller is not covered for, so
 // IDs cannot be probed (BR-AUTH-015, authorization.md §10).
 // A public read (a GET whose `x-cache` is public) is cached and shared, so its scope loader and
 // handler see a visitor whoever calls: the response cannot vary by caller (BR-API-007).
 // Routes are registered only here, from the route table; there is no other way to add one.
-import { authorize, isPublicAction, type Decision, type Principal } from "@judokisa/authz";
+import {
+  authorize,
+  authorizeList,
+  isPublicAction,
+  type Decision,
+  type ListDecision,
+  type Principal,
+} from "@judokisa/authz";
 import { code, createLogger, errorFields, type Logger } from "@judokisa/log";
 import { getCookie } from "hono/cookie";
 import { Hono, type Context } from "hono";
@@ -91,8 +99,11 @@ export function createApp(options: AppOptions): Hono {
       const signInNeeded = isAnonymous(principal) && !isPublicAction(route.permission);
       const facts = route.scope && !signInNeeded ? await route.scope(context) : {};
 
+      const listed = route.list ? authorizeList(principal, route.permission) : undefined;
       // A missing record (null) has no facts, so no scoped grant covers it.
-      const decision = authorize(principal, route.permission, facts ?? {});
+      const decision = listed
+        ? listDecision(listed)
+        : authorize(principal, route.permission, facts ?? {});
       onDecision?.(route, principal, decision);
       if (!decision.allowed) {
         log.info("authz.denied", {
@@ -105,7 +116,9 @@ export function createApp(options: AppOptions): Hono {
       // Only a caller allowed without any facts (scope `all`) learns that the record is missing.
       if (facts === null) throw problem(404, "not_found");
 
-      const result = await route.handler(context);
+      const result = await route.handler(
+        listed?.allowed ? { ...context, listFilter: listed.filter } : context,
+      );
       return respond(route, result, log);
     });
   }
@@ -133,6 +146,12 @@ export function createApp(options: AppOptions): Hono {
   });
 
   return app;
+}
+
+/** A list decision as the scope it was allowed with, for `onDecision`. */
+function listDecision(listed: ListDecision): Decision {
+  if (!listed.allowed) return listed;
+  return { allowed: true, scope: listed.filter.all ? "all" : "competition" };
 }
 
 /** No account behind the request: signing in could still change the answer. */
@@ -214,7 +233,8 @@ async function readLimited(request: Request): Promise<Uint8Array> {
 
 /**
  * Programming errors that stop start-up: two routes with the same operationId or the same method
- * and path, and a publicly cached read of an action that visitors may not do.
+ * and path, a publicly cached read of an action that visitors may not do, and a list route with a
+ * scope loader or a public cache.
  */
 function checkRouteTable(routes: readonly Route[]): void {
   const ids = new Set<string>();
@@ -223,6 +243,9 @@ function checkRouteTable(routes: readonly Route[]): void {
     const address = `${route.method} ${route.path}`;
     if (ids.has(route.operationId)) throw new Error(`Duplicate operationId ${route.operationId}`);
     if (addresses.has(address)) throw new Error(`Duplicate route ${address}`);
+    if (route.list && (route.scope || isPublicRead(route))) {
+      throw new Error(`List ${route.operationId} has a scope loader or a public cache`);
+    }
     if (isPublicRead(route) && !isPublicAction(route.permission)) {
       throw new Error(
         `Public cache on ${route.operationId}, but ${route.permission} is not public`,
