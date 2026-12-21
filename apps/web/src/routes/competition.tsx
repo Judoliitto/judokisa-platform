@@ -47,8 +47,8 @@ export default function CompetitionLayout({ loaderData }: Route.ComponentProps) 
   const locale = useLocale();
   const { competition } = loaderData;
   const current = useCurrentTab();
-  const view = registrationView(competition);
-  const chip = useRegistrationChip(view, new Date(loaderData.now));
+  const view = registrationView(competition, new Date(loaderData.now));
+  const chip = useRegistrationChip(view);
   const cancelled = competition.status === "cancelled";
   const place = [competition.venueName, competition.city].filter(Boolean).join(", ");
   const label = [

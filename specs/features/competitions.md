@@ -101,7 +101,7 @@ These operations go into `api/openapi.yaml` when this spec is approved. Public r
 | Competition list | Empty / cancelled | "No upcoming competitions." / "No competitions match. Clear filters." A cancelled competition keeps its card, with a "Cancelled" badge | F1 |
 | Past competitions | Normal | Newest first; "Results" on competitions that have them | F1 |
 | Overview | Registration not open yet | "Registration opens 1.2.2027 at 00:00" | F1 |
-| Overview | Registration open | "Registration open until 1.12.2026 at 23:59", countdown in the last 7 days, "231 / 250 registered", button "Register" | F1 |
+| Overview | Registration open | "Registration open until 1.12.2026 at 23:59", countdown in the last 7 days, "231 / 250 registered", button "Register"; no closing time once it has passed (reopened by hand), also when full | F1 |
 | Overview | Full | "Full – new registrations go to the waiting list" | F1 |
 | Overview | Closed | "Registration closed" | F1 |
 | Overview | Cancelled | Prominent banner: "Cancelled: venue unavailable". No register button | F1 |

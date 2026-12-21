@@ -4,6 +4,7 @@
 import type { components } from "@judokisa/api-client";
 import type { RegistrationPanelTone, StatusTone } from "@judokisa/ui";
 import type { Locale } from "../i18n/locale.ts";
+import { openUntil } from "./calendar.ts";
 import { pathInLocale } from "../i18n/locale.ts";
 import { formatFinnishDay, formatFinnishTime } from "./dates.ts";
 
@@ -67,7 +68,10 @@ export function countdown(closesAt: string, now: Date): { days: number; hours: n
   return { days: Math.floor(hours / 24), hours: hours % 24 };
 }
 
-/** Which registration panel the overview shows, and the header chip's tone. */
+/**
+ * Which registration panel the overview shows, and the header chip's tone. `closesAt` is null
+ * when there is no closing time ahead to show (registration reopened by hand, `openUntil`).
+ */
 export type RegistrationView =
   | { kind: "cancelled" }
   | { kind: "completed" }
@@ -76,14 +80,20 @@ export type RegistrationView =
   | { kind: "not_open_yet"; opensAt: string | null }
   | { kind: "closed" };
 
-export function registrationView(competition: CompetitionOverview): RegistrationView {
+export function registrationView(
+  competition: CompetitionOverview,
+  /** The time of the injectable clock, from the loader. */
+  now: Date,
+): RegistrationView {
+  const closes = competition.registrationClosesAt;
+  const closesAt = openUntil(closes, now) === null ? null : closes;
   if (competition.status === "cancelled") return { kind: "cancelled" };
   if (competition.status === "completed") return { kind: "completed" };
   switch (competition.registrationState) {
     case "open":
-      return { kind: "open", closesAt: competition.registrationClosesAt };
+      return { kind: "open", closesAt };
     case "full":
-      return { kind: "full", closesAt: competition.registrationClosesAt };
+      return { kind: "full", closesAt };
     case "not_open_yet":
       return { kind: "not_open_yet", opensAt: competition.registrationOpensAt };
     default:
