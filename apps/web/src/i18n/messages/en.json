@@ -625,6 +625,34 @@
         }
       }
     },
+    "video": {
+      "layoutHeading": "Layout",
+      "layoutLabel": "How the videos are shown",
+      "layouts": {
+        "grid": "Grid",
+        "gridDescription": "Every tatami is shown at once.",
+        "single": "One at a time",
+        "singleDescription": "One large video and a tatami selector. Suits a phone."
+      },
+      "linksHeading": "Video links",
+      "linksIntro": "A YouTube or Vimeo address, one per tatami.",
+      "noTatami": "The competition has no number of tatami. Add it in Settings.",
+      "tatami": "Tatami {number}",
+      "placeholder": "https://www.youtube.com/…",
+      "invalidAddress": "Use a YouTube or Vimeo address.",
+      "tatamiInvalid": "Tatami {number}: the address is not accepted.",
+      "tatamiCount": "{count, plural, one {The competition has # tatami. The number is changed in Settings.} other {The competition has # tatami. The number is changed in Settings.}}",
+      "playNote": "Videos load for the viewer only when they start them. Links can be replaced with recordings after the competition too.",
+      "checkFields": "{count, plural, one {Check # field} other {Check # fields}}",
+      "save": "Save video",
+      "saved": "Video saved.",
+      "errors": {
+        "title": "Video not saved",
+        "invalid": "Check the addresses: one is not accepted.",
+        "denied": "You may not change the video.",
+        "failed": "Saving failed. Try again."
+      }
+    },
     "categories": {
       "title": "Categories",
       "loading": "Loading categories",

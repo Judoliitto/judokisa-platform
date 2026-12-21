@@ -625,6 +625,34 @@
         }
       }
     },
+    "video": {
+      "layoutHeading": "Asettelu",
+      "layoutLabel": "Miten videot näytetään",
+      "layouts": {
+        "grid": "Ruudukko",
+        "gridDescription": "Kaikki tatamit näkyvät yhtä aikaa.",
+        "single": "Yksi kerrallaan",
+        "singleDescription": "Iso video ja tatamivalitsin. Sopii puhelimelle."
+      },
+      "linksHeading": "Videolinkit",
+      "linksIntro": "YouTube- tai Vimeo-osoite, yksi tatamia kohden.",
+      "noTatami": "Kilpailulla ei ole tatamien määrää. Lisää se Asetuksissa.",
+      "tatami": "Tatami {number}",
+      "placeholder": "https://www.youtube.com/…",
+      "invalidAddress": "Käytä YouTube- tai Vimeo-osoitetta.",
+      "tatamiInvalid": "Tatami {number}: osoite ei kelpaa.",
+      "tatamiCount": "{count, plural, one {Kilpailussa on # tatami. Tatamien määrää muutetaan Asetuksissa.} other {Kilpailussa on # tatamia. Tatamien määrää muutetaan Asetuksissa.}}",
+      "playNote": "Videot latautuvat katsojalle vasta, kun hän käynnistää ne. Linkkejä voi vaihtaa tallenteisiin myös kilpailun jälkeen.",
+      "checkFields": "{count, plural, one {Tarkista # kenttä} other {Tarkista # kenttää}}",
+      "save": "Tallenna video",
+      "saved": "Video tallennettu.",
+      "errors": {
+        "title": "Videota ei tallennettu",
+        "invalid": "Tarkista osoitteet: jokin ei kelpaa.",
+        "denied": "Sinulla ei ole oikeutta muokata videota.",
+        "failed": "Tallennus ei onnistunut. Yritä uudelleen."
+      }
+    },
     "categories": {
       "title": "Sarjat",
       "loading": "Ladataan sarjoja",
