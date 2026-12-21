@@ -257,6 +257,7 @@
     "signedIn": "Signed in as {name}",
     "calendar": "Competition calendar",
     "failed": "Sign-in failed. Try again.",
+    "accountUnavailable": "You can't sign in with this account. Contact the federation.",
     "signOut": "Sign out",
     "everywhere": "Sign out everywhere",
     "switchPersona": "Switch persona",

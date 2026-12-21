@@ -257,6 +257,7 @@
     "signedIn": "Kirjautuneena {name}",
     "calendar": "Kilpailukalenteriin",
     "failed": "Kirjautuminen epäonnistui. Yritä uudelleen.",
+    "accountUnavailable": "Tällä tunnuksella ei voi kirjautua. Ota yhteyttä Judoliittoon.",
     "signOut": "Kirjaudu ulos",
     "everywhere": "Kirjaudu ulos kaikilta laitteilta",
     "switchPersona": "Vaihda testikäyttäjää",
