@@ -757,7 +757,7 @@ describe("competition status", () => {
     });
   });
 
-  it("AC-CMP-013: when someone else has published first, loading what is saved shows what is true", async () => {
+  it("AC-API-002: a publish after someone else's is refused, and loading what is saved shows what is true", async () => {
     await signedIn("Kaisa Nieminen", {}, async (page) => {
       await newDraft(page, "Espoon Syyskuun Judo 2026", "1.10.2026");
       await completeSetup(page, past);
@@ -818,6 +818,46 @@ describe("competition status", () => {
       });
       assert.equal(response.status(), 308);
       assert.ok((response.headers()["location"] ?? "").endsWith(`/kilpailut/${newSlug}`));
+    });
+  });
+
+  it("AC-CMP-013: a publish the API refuses as incomplete reads the checklist again", async () => {
+    await signedIn("Kaisa Nieminen", {}, async (page) => {
+      await newDraft(page, "Espoon Joulukuun Judo 2026", "1.10.2026");
+      await completeSetup(page, past);
+      // The API finds the setup incomplete (the page believed it was complete): the publish is
+      // refused with 422 and the competition, read again, lists what is missing.
+      let refused = false;
+      await page.route("**/api/v1/competitions/*/publish", async (route) => {
+        refused = true;
+        await route.fulfill({
+          status: 422,
+          contentType: "application/problem+json",
+          json: { status: 422, code: "publish_incomplete", errors: [] },
+        });
+      });
+      await page.route("**/api/v1/manage/competitions/*", async (route) => {
+        const response = await route.fetch();
+        const body = await response.json();
+        await route.fulfill({
+          status: response.status(),
+          headers: response.headers(),
+          json: refused ? { ...body, setupChecklist: ["venue_name"] } : body,
+        });
+      });
+      await page.getByRole("button", { name: "Julkaise kilpailu" }).press("Enter");
+      const dialog = page.getByRole("alertdialog");
+      await dialog.getByRole("button", { name: "Julkaise", exact: true }).click();
+      await dialog.getByText(/Tiedot on päivitetty/).waitFor();
+      await dialog.getByRole("button", { name: "Takaisin" }).click();
+      await page
+        .getByRole("region", { name: /kohta puuttuu/ })
+        .getByRole("link", { name: "Kilpailupaikka" })
+        .waitFor();
+      assert.equal(
+        await page.getByRole("button", { name: "Julkaise kilpailu" }).isDisabled(),
+        true,
+      );
     });
   });
 
