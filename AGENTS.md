@@ -8,6 +8,7 @@ For implementation, read the issue, its [delivery slice](specs/delivery-plan.md)
 
 | Task | Required sources |
 |---|---|
+| Changing the API contract or implementation, developing a feature end to end, or writing or changing E2E tests | [Backend conventions](specs/backend-conventions.md). Skip for other tasks, including fixes that only run E2E checks. |
 | API and authorization | [Permissions](specs/permissions.yaml), [authorization](specs/authorization.md), [API conventions](specs/api/conventions.md) and affected [operations](specs/api/openapi.yaml) |
 | Database | [Domain model](specs/domain-model.md) and [ADR-0003](specs/adr/0003-database.md) |
 | Identity | [ADR-0004](specs/adr/0004-identity-service.md) and [account rules](specs/features/identity-accounts.md) |

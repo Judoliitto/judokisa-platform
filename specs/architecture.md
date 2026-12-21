@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **Requirements** | §1, §4.7, §4.14, §4.19 (architecture requirements), §7 |
 | **Depends on** | ADR-0002 cloud provider (AWS), ADR-0003 database (Aurora DSQL), ADR-0004 identity service (Cognito) — all accepted |
-| **Last updated** | 19.12.2026 |
+| **Last updated** | 21.12.2026 |
 
 This document describes the system's building blocks and the rules that hold across all of them. Section 3 is the logical, provider-neutral architecture; section 4 maps it to AWS services (ADR-0002). Technology choices are made in ADRs (section 8), not here.
 
@@ -100,6 +100,8 @@ flowchart TB
 | **File storage** | Info page files and images, profile pictures, invitation PDFs | Images resized and metadata stripped on upload (§3); file versions keep their address (§3) |
 | **Audit log** | Append-only record of the events in §2.8 | Who, on whose behalf, via which app, what, when, before/after; read only by Administrators; retention Q9 |
 
+[Backend conventions](backend-conventions.md) describe how to implement a domain module and test its boundaries.
+
 ### Cross-cutting rules
 
 1. **No personal data in logs, metrics or traces** — record identifiers only (AGENTS.md hard rule 2, §7). Enforced by a logging helper that accepts IDs, not objects.
@@ -177,6 +179,7 @@ OWASP ASVS level 2 (§7). Architecture-level controls:
 | [ADR-0007](adr/0007-language-and-frontend.md) | Language, rendering and frontend: TypeScript; server rendering for public pages only; React Router v8 | Accepted |
 | [ADR-0008](adr/0008-infrastructure-as-code-and-ci-cd.md) | IaC and CI/CD: Pulumi in TypeScript, state in S3 per account; GitHub Actions with OIDC | Accepted |
 | ADR-0009 | Usage analytics tool (level 1–2) | Planned, before beta |
+| [ADR-0010](adr/0010-backend-architecture.md) | Backend application architecture | Proposed |
 
 ## 9. Open points
 
