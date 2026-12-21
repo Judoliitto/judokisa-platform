@@ -7,6 +7,8 @@
       "person_id": "0193a5c0-0000-7000-8000-000000004000",
       "local_subject": "0193a5c0-0000-7000-8000-000000004200",
       "persona_shortcut": true,
+      "persona_description_fi": "Eetun (ei omaa tunnusta) ja Iidan (oma tunnus) huoltaja",
+      "persona_description_en": "Guardian of Eetu (no login) and Iida (own login)",
       "status": "active"
     },
     {
@@ -14,6 +16,8 @@
       "person_id": "0193a5c0-0000-7000-8000-000000004002",
       "local_subject": "0193a5c0-0000-7000-8000-000000004202",
       "persona_shortcut": true,
+      "persona_description_fi": "14-vuotias, oma tunnus; huoltaja Sanna",
+      "persona_description_en": "14-year-old with her own login; guardian Sanna",
       "status": "active"
     },
     {
@@ -21,6 +25,8 @@
       "person_id": "0193a5c0-0000-7000-8000-000000004003",
       "local_subject": "0193a5c0-0000-7000-8000-000000004203",
       "persona_shortcut": true,
+      "persona_description_fi": "Seuran edustaja, Tampereen Judo",
+      "persona_description_en": "Club Representative of Tampereen Judo",
       "status": "active"
     },
     {
@@ -28,6 +34,8 @@
       "person_id": "0193a5c0-0000-7000-8000-000000004004",
       "local_subject": "0193a5c0-0000-7000-8000-000000004204",
       "persona_shortcut": true,
+      "persona_description_fi": "15-vuotias, oma tunnus; Tiina Koskisen huoltajapyyntö odottaa",
+      "persona_description_en": "15-year-old with her own login; Tiina Koskinen's guardian request is pending",
       "status": "active"
     },
     {
@@ -35,6 +43,8 @@
       "person_id": "0193a5c0-0000-7000-8000-000000004005",
       "local_subject": "0193a5c0-0000-7000-8000-000000004205",
       "persona_shortcut": true,
+      "persona_description_fi": "Tuomari, B-lisenssi",
+      "persona_description_en": "Referee, licence B",
       "status": "active"
     },
     {
@@ -42,6 +52,8 @@
       "person_id": "0193a5c0-0000-7000-8000-000000004006",
       "local_subject": "0193a5c0-0000-7000-8000-000000004206",
       "persona_shortcut": true,
+      "persona_description_fi": "Kilpailunjohtaja, Espoon Kevätjudo 2027",
+      "persona_description_en": "Competition Manager of Espoon Kevätjudo 2027",
       "status": "active"
     },
     {
@@ -49,6 +61,8 @@
       "person_id": "0193a5c0-0000-7000-8000-000000004007",
       "local_subject": "0193a5c0-0000-7000-8000-000000004207",
       "persona_shortcut": true,
+      "persona_description_fi": "Koordinaattori",
+      "persona_description_en": "Coordinator",
       "status": "active"
     },
     {
@@ -56,6 +70,8 @@
       "person_id": "0193a5c0-0000-7000-8000-000000004008",
       "local_subject": "0193a5c0-0000-7000-8000-000000004208",
       "persona_shortcut": true,
+      "persona_description_fi": "Pääkäyttäjä",
+      "persona_description_en": "Administrator",
       "status": "active"
     },
     {
@@ -63,6 +79,8 @@
       "person_id": "0193a5c0-0000-7000-8000-000000004009",
       "local_subject": "0193a5c0-0000-7000-8000-000000004209",
       "persona_shortcut": true,
+      "persona_description_fi": "Kilpailuvaliokunnan jäsen",
+      "persona_description_en": "Competition Commission member",
       "status": "active"
     },
     {
@@ -70,6 +88,8 @@
       "person_id": "0193a5c0-0000-7000-8000-000000004010",
       "local_subject": "0193a5c0-0000-7000-8000-000000004210",
       "persona_shortcut": true,
+      "persona_description_fi": "Kilpailuvastaava, Espoon Kevätjudo 2027",
+      "persona_description_en": "Competition Responsible of Espoon Kevätjudo 2027",
       "status": "active"
     },
     {
@@ -77,6 +97,8 @@
       "person_id": "0193a5c0-0000-7000-8000-000000004011",
       "local_subject": "0193a5c0-0000-7000-8000-000000004211",
       "persona_shortcut": true,
+      "persona_description_fi": "Tekninen ylläpitäjä",
+      "persona_description_en": "Maintainer",
       "status": "active"
     },
     {
@@ -84,6 +106,8 @@
       "person_id": "0193a5c0-0000-7000-8000-000000004012",
       "local_subject": "0193a5c0-0000-7000-8000-000000004212",
       "persona_shortcut": true,
+      "persona_description_fi": "Siirretty tuomari ilman syntymäaikaa",
+      "persona_description_en": "Referee migrated without a date of birth",
       "status": "active"
     },
     {
@@ -91,6 +115,8 @@
       "person_id": "0193a5c0-0000-7000-8000-000000004013",
       "local_subject": "0193a5c0-0000-7000-8000-000000004213",
       "persona_shortcut": false,
+      "persona_description_fi": null,
+      "persona_description_en": null,
       "status": "active"
     }
   ]

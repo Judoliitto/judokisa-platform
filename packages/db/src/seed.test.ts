@@ -15,6 +15,17 @@ describe("seed data", () => {
     assert.deepEqual(checkSeedData(files, sources), []);
   });
 
+  it("describes every sign-in persona shortcut in Finnish and English", async () => {
+    const files = await readSeedFiles(join(import.meta.dirname, "..", "seed"));
+    const accounts = files.filter(({ table }) => table === "accounts").flatMap(({ rows }) => rows);
+    const shortcuts = accounts.filter((row) => row["persona_shortcut"] === true);
+    assert.ok(shortcuts.length > 0);
+    for (const row of shortcuts) {
+      assert.ok(row["persona_description_fi"], `no Finnish description: ${String(row["id"])}`);
+      assert.ok(row["persona_description_en"], `no English description: ${String(row["id"])}`);
+    }
+  });
+
   it("accepts names from sample-data.md and example.com addresses", async () => {
     const sources = await readSeedSources(repositoryRoot);
     const seed = parseSeedFile(

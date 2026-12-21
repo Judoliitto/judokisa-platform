@@ -1,5 +1,6 @@
 import { isUuidV7 } from "@judokisa/db";
 import { logId } from "@judokisa/log";
+import { ltext } from "../competitions/overview.ts";
 import { sessionSeconds } from "../local-identity.ts";
 import { problem, problemCode } from "../problem.ts";
 import { defineRoute, type Services } from "../route.ts";
@@ -67,10 +68,20 @@ export const identityRoutes = [
     cache: "private",
     handler: async ({ services }) => {
       local(services);
-      const { rows } = await services.db
-        .query(`SELECT a.id,p.first_name AS "firstName",p.last_name AS "lastName"
+      const { rows } = await services.db.query<{
+        id: string;
+        firstName: string;
+        lastName: string;
+        descriptionFi: string | null;
+        descriptionEn: string | null;
+      }>(`SELECT a.id,p.first_name AS "firstName",p.last_name AS "lastName",
+        a.persona_description_fi AS "descriptionFi",a.persona_description_en AS "descriptionEn"
       FROM accounts a JOIN persons p ON p.id=a.person_id WHERE a.persona_shortcut AND a.status='active' ORDER BY a.id`);
-      return { body: { items: rows } };
+      const items = rows.map(({ descriptionFi, descriptionEn, ...persona }) => ({
+        ...persona,
+        description: ltext(descriptionFi, descriptionEn),
+      }));
+      return { body: { items } };
     },
   }),
   defineRoute({

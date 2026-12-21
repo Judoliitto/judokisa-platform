@@ -142,6 +142,12 @@ export default function DevUi() {
         <Row>
           <Button>{t("devUi.sampleAction")}</Button>
           <Button variant="secondary">{t("devUi.sampleSecondary")}</Button>
+          <Button variant="secondary" description={t("devUi.sampleDescription")}>
+            {t("devUi.sampleSecondary")}
+          </Button>
+          <Button variant="secondary" description={t("devUi.sampleDescription")} isDisabled>
+            {t("devUi.sampleSecondary")}
+          </Button>
           <Button isDisabled>{t("devUi.sampleAction")}</Button>
           <Button variant="secondary" isDisabled>
             {t("devUi.sampleSecondary")}
