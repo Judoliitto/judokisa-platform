@@ -46,7 +46,10 @@ export function Button({ variant = "primary", children, description, ...props }:
   return (
     <AriaButton
       {...props}
-      {...(description && { "aria-labelledby": labelId, "aria-describedby": descriptionId })}
+      {...(description && {
+        ...(!props["aria-labelledby"] && !props["aria-label"] && { "aria-labelledby": labelId }),
+        "aria-describedby": [props["aria-describedby"], descriptionId].filter(Boolean).join(" "),
+      })}
       className={cx(
         "inline-flex min-h-11 cursor-pointer items-center justify-center px-5 py-2 font-body text-body font-semibold",
         box,
