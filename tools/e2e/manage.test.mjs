@@ -158,6 +158,40 @@ describe("manager shell", () => {
     });
   });
 
+  // AC-CMP-018: the Video tab's part, a stream address per tatami (the API checks the rules).
+  // Sanna is the Video Operator of Lahden Marraskuun Judo 2026 (published), which may change its video.
+  it("the Video Operator refuses an http address, saves a YouTube stream for tatami 1, and restores the address", async () => {
+    await signedIn("Sanna Lehtinen", {}, async (page) => {
+      const video = "/hallinta/kilpailut/0193a5c0-0000-7000-8000-000000000201/video";
+      await page.goto(origin + video, { waitUntil: "networkidle" });
+      const tatami1 = page.getByRole("textbox", { name: "Tatami 1" });
+      const original = await tatami1.inputValue();
+      const save = () => page.getByRole("button", { name: "Tallenna video" }).click();
+      try {
+        await tatami1.fill("http://example.com/live");
+        await save();
+        await page.getByText("Tarkista 1 kenttä").waitFor();
+        await page.getByText("Käytä YouTube- tai Vimeo-osoitetta.").first().waitFor();
+        assert.equal(await page.getByText("Video tallennettu.").count(), 0);
+
+        await tatami1.fill("https://www.youtube.com/live/P2Rsiwl2RYE");
+        await page.getByText("YouTube", { exact: true }).waitFor();
+        await save();
+        await page.getByText("Video tallennettu.").waitFor();
+        await page.reload({ waitUntil: "networkidle" });
+        assert.equal(
+          await page.getByRole("textbox", { name: "Tatami 1" }).inputValue(),
+          "https://www.youtube.com/live/P2Rsiwl2RYE",
+        );
+      } finally {
+        await page.goto(origin + video, { waitUntil: "networkidle" });
+        await page.getByRole("textbox", { name: "Tatami 1" }).fill(original);
+        await save();
+        await page.getByText("Video tallennettu.").waitFor();
+      }
+    });
+  });
+
   for (const { width, text } of [
     { width: 390, text: 100 },
     { width: 320, text: 200 },
