@@ -24,6 +24,7 @@
     "showPast": "Näytä menneet kilpailut",
     "hidePast": "Piilota menneet kilpailut",
     "registrationOpen": "Ilmoittautuminen auki {date} asti",
+    "registrationOpenUndated": "Ilmoittautuminen auki",
     "registrationFull": "Täynnä · jonotuslista käytössä",
     "registrationNotOpenYet": "Ilmoittautuminen avautuu {date}",
     "registrationClosed": "Ilmoittautuminen päättynyt",

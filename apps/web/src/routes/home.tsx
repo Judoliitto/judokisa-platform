@@ -133,6 +133,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     month: (number) => t(`calendar.months.${String(number)}` as "calendar.months.1"),
     level: (code) => t(`calendar.levels.${code}` as "calendar.levels.Muu"),
     registrationOpen: (date) => t("calendar.registrationOpen", { date }),
+    registrationOpenUndated: () => t("calendar.registrationOpenUndated"),
     registrationFull: () => t("calendar.registrationFull"),
     registrationNotOpenYet: (date) => t("calendar.registrationNotOpenYet", { date }),
     registrationClosed: () => t("calendar.registrationClosed"),

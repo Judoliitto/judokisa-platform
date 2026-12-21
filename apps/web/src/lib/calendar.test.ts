@@ -9,12 +9,16 @@ const texts: CalendarTexts = {
   month: (number) => fi.calendar.months[String(number) as keyof typeof fi.calendar.months],
   level: (code) => fi.calendar.levels[code as keyof typeof fi.calendar.levels],
   registrationOpen: (date) => fi.calendar.registrationOpen.replace("{date}", date),
+  registrationOpenUndated: () => fi.calendar.registrationOpenUndated,
   registrationFull: () => fi.calendar.registrationFull,
   registrationNotOpenYet: (date) => fi.calendar.registrationNotOpenYet.replace("{date}", date),
   registrationClosed: () => fi.calendar.registrationClosed,
   cancelled: () => fi.calendar.cancelled,
   completed: () => fi.calendar.completed,
 };
+
+// A moment when the sample registration is still open.
+const NOW = new Date("2026-11-15T12:00:00Z");
 
 const item = (overrides: Partial<CompetitionSummary>): CompetitionSummary => ({
   id: "0193a5c0-0000-7000-8000-000000000202",
@@ -34,7 +38,7 @@ const item = (overrides: Partial<CompetitionSummary>): CompetitionSummary => ({
 
 describe("calendar card", () => {
   it("shows date, city and level, and the registration deadline in Finnish time", () => {
-    const card = competitionCard(item({}), "fi", texts);
+    const card = competitionCard(item({}), "fi", texts, false, NOW);
     assert.equal(card.href, "/kilpailut/tampereen-talvijudo-2026");
     assert.equal(card.details, "la 12.12.2026 · Tampere · SC");
     assert.deepEqual(card.dateBlock, { day: "12", month: "joulu", tone: "navy" });
@@ -43,6 +47,15 @@ describe("calendar card", () => {
       label: "Ilmoittautuminen auki 1.12.2026 asti",
     });
     assert.equal(card.cancelled, false);
+  });
+
+  it("BR-CMP-004: shows plain open when reopened after the closing time or without one", () => {
+    const open = { tone: "success", label: "Ilmoittautuminen auki" };
+    const status = (registrationClosesAt: string | null, now: string) =>
+      competitionCard(item({ registrationClosesAt }), "fi", texts, false, new Date(now)).status;
+    assert.deepEqual(status("2026-12-01T21:59:00Z", "2026-12-02T08:00:00Z"), open);
+    assert.deepEqual(status("2026-12-01T21:59:00Z", "2026-12-01T21:59:00Z"), open);
+    assert.deepEqual(status(null, "2026-11-15T12:00:00Z"), open);
   });
 
   it("links to the English competition page in English", () => {

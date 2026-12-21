@@ -2,19 +2,19 @@
 // the same texts as the calendar card (features/competitions.md §5).
 import { useTranslations } from "use-intl";
 import type { RegistrationView } from "./competition.ts";
+import { openUntil } from "./calendar.ts";
 import { formatFinnishDay } from "./dates.ts";
 
 export function useRegistrationChip(view: RegistrationView): string {
   const t = useTranslations("calendar");
+  const until = view.kind === "open" ? openUntil(view.closesAt, new Date()) : null;
   switch (view.kind) {
     case "cancelled":
       return t("cancelled");
     case "completed":
       return t("completed");
     case "open":
-      return view.closesAt
-        ? t("registrationOpen", { date: formatFinnishDay(view.closesAt) })
-        : t("registrationClosed");
+      return until ? t("registrationOpen", { date: until }) : t("registrationOpenUndated");
     case "full":
       return t("registrationFull");
     case "not_open_yet":

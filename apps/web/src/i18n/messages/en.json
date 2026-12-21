@@ -24,6 +24,7 @@
     "showPast": "Show past competitions",
     "hidePast": "Hide past competitions",
     "registrationOpen": "Registration open until {date}",
+    "registrationOpenUndated": "Registration open",
     "registrationFull": "Full · waiting list in use",
     "registrationNotOpenYet": "Registration opens {date}",
     "registrationClosed": "Registration closed",

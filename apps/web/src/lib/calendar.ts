@@ -13,6 +13,7 @@ export interface CalendarTexts {
   month(number: number): string;
   level(code: string): string;
   registrationOpen(date: string): string;
+  registrationOpenUndated(): string;
   registrationFull(): string;
   registrationNotOpenYet(date: string): string;
   registrationClosed(): string;
@@ -26,15 +27,28 @@ export const ALL_PARAM = "kaikki";
 /** The upcoming and past lists show this many before "show all" (BR-CMP-003). */
 export const FIRST_PAGE = 10;
 
-function status(item: CompetitionSummary, texts: CalendarTexts): CompetitionCardProps["status"] {
+/**
+ * The "open until" day of an open registration, or null when there is none to show: a manager
+ * can reopen registration (domain-model.md §4) without a closing time or after it has passed.
+ */
+export function openUntil(closesAt: string | null, now: Date): string | null {
+  if (closesAt === null || new Date(closesAt).getTime() <= now.getTime()) return null;
+  return formatFinnishDay(closesAt);
+}
+
+function status(
+  item: CompetitionSummary,
+  texts: CalendarTexts,
+  now: Date,
+): CompetitionCardProps["status"] {
   const as = (tone: StatusTone, label: string) => ({ tone, label });
   if (item.status === "cancelled") return as("error", texts.cancelled());
   if (item.status === "completed") return as("neutral", texts.completed());
   switch (item.registrationState) {
-    case "open":
-      return item.registrationClosesAt
-        ? as("success", texts.registrationOpen(formatFinnishDay(item.registrationClosesAt)))
-        : as("neutral", texts.registrationClosed());
+    case "open": {
+      const until = openUntil(item.registrationClosesAt, now);
+      return as("success", until ? texts.registrationOpen(until) : texts.registrationOpenUndated());
+    }
     case "full":
       return as("warning", texts.registrationFull());
     case "not_open_yet":
@@ -51,6 +65,7 @@ export function competitionCard(
   locale: Locale,
   texts: CalendarTexts,
   past = false,
+  now = new Date(),
 ): CompetitionCardProps {
   const block = dateBlockParts(item.startsOn, item.endsOn);
   const month =
@@ -69,7 +84,7 @@ export function competitionCard(
     name: item.name,
     details: details.join(" · "),
     dateBlock: { day: block.day, month, tone: cancelled || past ? "muted" : "navy" },
-    status: status(item, texts),
+    status: status(item, texts, now),
     cancelled,
   };
 }
