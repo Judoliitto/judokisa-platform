@@ -22,6 +22,8 @@ an action that visitors may not do stops start-up. Anything that depends on the 
 
 ## Adding an operation
 
+See [Backend conventions](../../specs/backend-conventions.md) for where to put queries, business rules and tests.
+
 1. Add the operation to `specs/api/openapi.yaml` with `operationId`, `x-permission`,
    `x-public-api` and, for GET, `x-cache` (conventions §14).
 2. Write the route in a domain module, e.g. `src/routes/competitions.ts`:

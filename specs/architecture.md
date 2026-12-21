@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **Requirements** | §1, §4.7, §4.14, §4.19 (architecture requirements), §7 |
 | **Depends on** | ADR-0002 cloud provider (AWS), ADR-0003 database (Aurora DSQL), ADR-0004 identity service (Cognito) — all accepted |
-| **Last updated** | 19.12.2026 |
+| **Last updated** | 21.12.2026 |
 
 This document describes the system's building blocks and the rules that hold across all of them. Section 3 is the logical, provider-neutral architecture; section 4 maps it to AWS services (ADR-0002). Technology choices are made in ADRs (section 8), not here.
 
@@ -100,6 +100,8 @@ flowchart TB
 | **File storage** | Info page files and images, profile pictures, invitation PDFs | Images resized and metadata stripped on upload (§3); file versions keep their address (§3) |
 | **Audit log** | Append-only record of the events in §2.8 | Who, on whose behalf, via which app, what, when, before/after; read only by Administrators; retention Q9 |
 
+[Backend conventions](backend-conventions.md) describe how to implement a domain module and test its boundaries.
+
 ### Cross-cutting rules
 
 1. **No personal data in logs, metrics or traces** — record identifiers only (AGENTS.md hard rule 2, §7). Enforced by a logging helper that accepts IDs, not objects.
@@ -112,13 +114,13 @@ flowchart TB
 
 ## 4. Service mapping
 
-> Cloud: **AWS, region eu-north-1 (Stockholm)**, backups copied to a second EU region (ADR-0002, accepted). Rows marked with an ADR stay open until that ADR is decided. Adding an AWS service not listed here needs a reason in this table (keeps maintenance easy).
+Use **AWS eu-north-1 (Stockholm)** and copy backups to a second EU region ([ADR-0002](adr/0002-cloud-provider.md)). Keep all Lambda functions outside a VPC to avoid NAT Gateway costs. When adding an AWS service, explain why it is needed in the table below. Rows marked with an ADR stay open until that ADR is decided.
 
 | Building block | AWS service | Notes |
 |---|---|---|
 | CDN + WAF | CloudFront, AWS WAF | WAF has a fixed base cost — keep the rule set small |
 | Web frontend | Static assets on S3 via CloudFront; public pages server-rendered in Lambda (Lambda Web Adapter) and cached by CloudFront; signed-in screens rendered in the browser | ADR-0007 (React Router v8) |
-| API, authorization, domain modules | API Gateway HTTP API + Lambda | One backend codebase; **no VPC** (avoids NAT Gateway cost) |
+| API, authorization, domain modules | API Gateway HTTP API + Lambda | One backend codebase |
 | Identity service | Cognito Essentials, behind our own sign-in screens; email one-time code, passkeys, Google, Apple, Microsoft (OpenID Connect federation) | ADR-0004 |
 | Results ingest | Same API (separate route group and credentials); raw uploads to S3 with versioning | ADR-0006 |
 | Live updates | Polling CloudFront-cached JSON; API Gateway WebSocket or AppSync Events only if needed | ADR-0006 |
@@ -177,6 +179,7 @@ OWASP ASVS level 2 (§7). Architecture-level controls:
 | [ADR-0007](adr/0007-language-and-frontend.md) | Language, rendering and frontend: TypeScript; server rendering for public pages only; React Router v8 | Accepted |
 | [ADR-0008](adr/0008-infrastructure-as-code-and-ci-cd.md) | IaC and CI/CD: Pulumi in TypeScript, state in S3 per account; GitHub Actions with OIDC | Accepted |
 | ADR-0009 | Usage analytics tool (level 1–2) | Planned, before beta |
+| [ADR-0010](adr/0010-backend-architecture.md) | Backend application architecture | Proposed |
 
 ## 9. Open points
 
