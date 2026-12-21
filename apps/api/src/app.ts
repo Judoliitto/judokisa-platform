@@ -13,6 +13,7 @@
 // Routes are registered only here, from the route table; there is no other way to add one.
 import { authorize, isPublicAction, type Decision, type Principal } from "@judokisa/authz";
 import { code, createLogger, errorFields, type Logger } from "@judokisa/log";
+import { getCookie } from "hono/cookie";
 import { Hono, type Context } from "hono";
 import { credentialResolver, type PrincipalResolver } from "./principal.ts";
 import { ApiProblem, problem, problemBody } from "./problem.ts";
@@ -74,7 +75,11 @@ export function createApp(options: AppOptions): Hono {
       const log = loggerFor(c);
       const principal = await resolve(c.req.raw);
       const body = await readJsonBody(c.req.raw);
+      const usesCookie = route.operationId === "refreshSession" || route.operationId === "signOut";
+      const sessionCookie = usesCookie ? getCookie(c, "__Secure-judokisa") : undefined;
+      if (sessionCookie && principal.kind !== "visitor") throw problem(400, "multiple_credentials");
       const context: RequestContext = {
+        ...(sessionCookie ? { sessionCookie } : {}),
         principal: isPublicRead(route) ? EVERY_CALLER : principal,
         params: c.req.param(),
         query: new URL(c.req.url).searchParams,

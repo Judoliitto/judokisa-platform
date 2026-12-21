@@ -181,3 +181,34 @@ it("AC-ID-015: keyboard sign-in sets a script-inaccessible, auth-only cookie", a
     assert.equal(await page.evaluate(() => document.cookie.includes("__Secure-judokisa=")), false);
   });
 });
+
+it("AC-ID-016: Mikko signs out on one device, then everywhere", async () => {
+  await withContext({}, async (phone) => {
+    await withContext({}, async (laptop) => {
+      const first = await phone.newPage();
+      const second = await laptop.newPage();
+      async function signIn(page) {
+        await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
+        await page.getByRole("button", { name: "Mikko Rantanen" }).click();
+        await page.getByText("Kirjautuneena Mikko Rantanen").waitFor();
+      }
+      await signIn(first);
+      await signIn(second);
+      await second.getByRole("button", { name: "Kirjaudu ulos", exact: true }).click();
+      await second.getByRole("button", { name: "Mikko Rantanen" }).waitFor();
+      assert.equal(
+        (await laptop.cookies()).some((item) => item.name === "__Secure-judokisa"),
+        false,
+      );
+      await first.reload({ waitUntil: "networkidle" });
+      await first.getByText("Kirjautuneena Mikko Rantanen").waitFor();
+      await signIn(second);
+      await second.getByRole("button", { name: "Kirjaudu ulos kaikilta laitteilta" }).click();
+      await second.getByRole("button", { name: "Mikko Rantanen" }).waitFor();
+      const refresh = await phone.request.post(origin + "/api/v1/auth/refresh");
+      assert.equal(refresh.status(), 401);
+      await first.reload({ waitUntil: "networkidle" });
+      await first.getByRole("button", { name: "Mikko Rantanen" }).waitFor();
+    });
+  });
+});

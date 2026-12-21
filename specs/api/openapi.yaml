@@ -104,6 +104,48 @@ tags:
 
 paths:
 
+  /auth/refresh:
+    post:
+      operationId: refreshSession
+      tags: [identity-accounts]
+      x-permission: session.manage
+      x-public-api: first-party
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          description: Renewed access token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionAccess' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /auth/sign-out:
+    post:
+      operationId: signOut
+      tags: [identity-accounts]
+      x-permission: session.manage
+      x-public-api: first-party
+      security: [{ sessionCookie: [] }]
+      responses:
+        '204':
+          description: Signed out. Clears the session cookie.
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /me/sign-out-everywhere:
+    post:
+      operationId: signOutEverywhere
+      tags: [identity-accounts]
+      x-permission: account.manage
+      x-public-api: first-party
+      security: [{ accountToken: [] }]
+      responses:
+        '204':
+          description: Signed out. Clears the session cookie.
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
   /auth/local/jwks:
     get:
       operationId: getLocalKeys
@@ -162,7 +204,7 @@ paths:
           description: Local development only. Sets the HttpOnly session cookie.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/LocalSignIn' }
+              schema: { $ref: '#/components/schemas/SessionAccess' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -370,6 +412,10 @@ paths:
 components:
 
   securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: __Secure-judokisa
     accountToken:
       type: http
       scheme: bearer
@@ -485,7 +531,7 @@ components:
               id: { type: string, format: uuid, description: Seed account ID }
               firstName: { type: string }
               lastName: { type: string }
-    LocalSignIn:
+    SessionAccess:
       type: object
       required: [accessToken]
       properties:

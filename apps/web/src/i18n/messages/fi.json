@@ -254,6 +254,9 @@
     "choose": "Valitse testikäyttäjä.",
     "signedIn": "Kirjautuneena {name}",
     "calendar": "Kilpailukalenteriin",
-    "failed": "Kirjautuminen epäonnistui. Yritä uudelleen."
+    "failed": "Kirjautuminen epäonnistui. Yritä uudelleen.",
+    "signOut": "Kirjaudu ulos",
+    "everywhere": "Kirjaudu ulos kaikilta laitteilta",
+    "signOutFailed": "Uloskirjautuminen epäonnistui. Yritä uudelleen."
   }
 }

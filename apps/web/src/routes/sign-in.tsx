@@ -6,7 +6,7 @@ import { pathInLocale } from "../i18n/locale";
 import { browserApi } from "../lib/api";
 import { serverApi } from "../lib/api.server";
 import { webConfig } from "../lib/config.server";
-import { SessionContext } from "../lib/session";
+import { SessionContext, readAccount, restoreSession } from "../lib/session";
 import type { Route } from "./+types/sign-in";
 
 export async function loader() {
@@ -32,12 +32,36 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
     try {
       const { data: tokens } = await browserApi.POST("/auth/local", { body: { accountId } });
       if (!tokens) throw new Error();
-      const { accessToken } = tokens;
-      const { data: account } = await browserApi.GET("/me", {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      });
-      if (!account) throw new Error();
-      context.signedIn({ accessToken, account });
+      context.signedIn(await readAccount(tokens.accessToken));
+      heading.current?.focus();
+    } catch {
+      setError(true);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function signOut(everywhere: boolean) {
+    if (!context?.session || pending) return;
+    setPending(true);
+    setError(false);
+    try {
+      if (everywhere) {
+        const accountId = context.session.account.accountId;
+        const current = await restoreSession();
+        if (current?.account.accountId !== accountId) {
+          context.signedIn(current);
+          return;
+        }
+        const { response } = await browserApi.POST("/me/sign-out-everywhere", {
+          headers: { Authorization: `Bearer ${current.accessToken}` },
+        });
+        if (!response.ok) throw new Error();
+      } else {
+        const { response } = await browserApi.POST("/auth/sign-out");
+        if (!response.ok && response.status !== 401) throw new Error();
+      }
+      context.signedIn(null);
       heading.current?.focus();
     } catch {
       setError(true);
@@ -60,6 +84,14 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
       {person ? (
         <>
           <p role="status">{t("signedIn", { name: person.firstName + " " + person.lastName })}</p>
+          <div className="flex flex-wrap gap-3">
+            <Button isDisabled={pending} onPress={() => void signOut(false)}>
+              {t("signOut")}
+            </Button>
+            <Button variant="secondary" isDisabled={pending} onPress={() => void signOut(true)}>
+              {t("everywhere")}
+            </Button>
+          </div>
           <p>
             <Link href={pathInLocale("/", locale)}>{t("calendar")}</Link>
           </p>
@@ -72,16 +104,16 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
               <Button
                 key={id}
                 variant="secondary"
-                isDisabled={pending}
+                isDisabled={pending || context?.restoring === true}
                 onPress={() => void signIn(id)}
               >
                 {firstName} {lastName}
               </Button>
             ))}
           </div>
-          {error && <p role="alert">{t("failed")}</p>}
         </>
       )}
+      {error && <p role="alert">{person ? t("signOutFailed") : t("failed")}</p>}
     </div>
   );
 }
