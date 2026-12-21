@@ -2,6 +2,8 @@
 // Development features are refused in staging and production: the server does not
 // start if one is enabled there (BR-DEV-005, BR-UI-010).
 
+import { clockFromEnv, type Clock } from "@judokisa/db/clock";
+
 export const ENVIRONMENTS = ["local", "preview", "staging", "production"] as const;
 export type Environment = (typeof ENVIRONMENTS)[number];
 
@@ -11,6 +13,8 @@ export interface WebConfig {
   devUiCatalogue: boolean;
   /** Where server-side code calls the API. */
   apiOrigin: string;
+  /** The injectable clock, JUDOKISA_CLOCK as in the API (developer-experience.md §5.5). */
+  clock: Clock;
 }
 
 /** Where Judokisa runs: local, preview, staging or production. */
@@ -71,5 +75,7 @@ export function readWebConfig(
     );
   }
 
-  return { environment, devUiCatalogue: devAllowed && catalogue !== "off", apiOrigin };
+  // Refuses JUDOKISA_CLOCK outside local and preview stacks (BR-DEV-005).
+  const clock = clockFromEnv({ ...env, [ENVIRONMENT_SETTING]: environment });
+  return { environment, devUiCatalogue: devAllowed && catalogue !== "off", apiOrigin, clock };
 }

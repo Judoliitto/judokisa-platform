@@ -5,9 +5,9 @@ import type { RegistrationView } from "./competition.ts";
 import { openUntil } from "./calendar.ts";
 import { formatFinnishDay } from "./dates.ts";
 
-export function useRegistrationChip(view: RegistrationView): string {
+export function useRegistrationChip(view: RegistrationView, now: Date): string {
   const t = useTranslations("calendar");
-  const until = view.kind === "open" ? openUntil(view.closesAt, new Date()) : null;
+  const until = view.kind === "open" ? openUntil(view.closesAt, now) : null;
   switch (view.kind) {
     case "cancelled":
       return t("cancelled");

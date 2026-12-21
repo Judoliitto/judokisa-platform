@@ -64,8 +64,9 @@ export function competitionCard(
   item: CompetitionSummary,
   locale: Locale,
   texts: CalendarTexts,
+  /** The time of the injectable clock, from the loader. */
+  now: Date,
   past = false,
-  now = new Date(),
 ): CompetitionCardProps {
   const block = dateBlockParts(item.startsOn, item.endsOn);
   const month =

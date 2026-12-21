@@ -45,7 +45,7 @@ export default function CompetitionOverviewPage({ loaderData }: Route.ComponentP
   const tc = useTranslations("calendar");
   const locale = useLocale();
   const view = registrationView(competition);
-  const chip = useRegistrationChip(view);
+  const chip = useRegistrationChip(view, new Date(loaded.now));
   const place = [competition.venueName, competition.city].filter(Boolean).join(", ");
   const dates = formatDateRange(competition.startsOn, competition.endsOn, locale);
 
