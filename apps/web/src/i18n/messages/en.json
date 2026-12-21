@@ -260,6 +260,50 @@
     "everywhere": "Sign out everywhere",
     "switchPersona": "Switch persona",
     "switchHint": "You sign out and back in as the test user you choose. No rights carry across.",
-    "signOutFailed": "Sign-out failed. Try again."
+    "signOutFailed": "Sign-out failed. Try again.",
+    "anotherEmail": "Sign in with another email",
+    "email": "Email address",
+    "emailHint": "No sign-in code is needed locally.",
+    "emailInvalid": "Enter an email address like name@example.com.",
+    "continue": "Continue"
+  },
+  "welcome": {
+    "heading": "Welcome to Judokisa",
+    "intro": "Tell us your name, date of birth and gender. We use them to create your own person record for entering competitions.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "dateOfBirth": "Date of birth (d.m.yyyy)",
+    "dateOfBirthHint": "Your date of birth is never shown publicly.",
+    "gender": "Gender",
+    "genderChoose": "Choose",
+    "genders": {
+      "woman": "Woman",
+      "man": "Man",
+      "unspecified": "Unspecified"
+    },
+    "privacy": "The privacy notice is still being prepared. We record the version in force when your login is created.",
+    "continue": "Continue",
+    "failed": "Creating your login failed. Try again.",
+    "toSignIn": "Sign in",
+    "toCalendar": "Competition calendar",
+    "errors": {
+      "required": "This is required.",
+      "invalid": "Enter the date as d.m.yyyy, for example 14.6.1985.",
+      "future": "Check the date of birth.",
+      "tooLong": "At most 100 characters.",
+      "gender": "Choose a gender."
+    },
+    "outcome": {
+      "noIdentity": "Start by signing in with your email address.",
+      "expired": "Your sign-in expired. Sign in again.",
+      "exists": "This email already has a login. Sign in again."
+    },
+    "under13": {
+      "heading": "Ask your guardian to create your login",
+      "body": "If you are under 13, you can't create a login yourself. Your guardian can add you to Judokisa and invite you to your own login.",
+      "howTitle": "How your guardian does it",
+      "how": "Your guardian signs in to Judokisa, adds you under My people and sends you an invitation to your own login.",
+      "nothingSaved": "Nothing you entered was saved."
+    }
   }
 }

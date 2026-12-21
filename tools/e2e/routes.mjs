@@ -7,6 +7,13 @@
 export const publicRoutes = [
   { path: "/kirjaudu", locale: "fi", shows: ["Kirjaudu Judokisaan", "Sanna Lehtinen"] },
   { path: "/en/kirjaudu", locale: "en", shows: ["Sign in to Judokisa", "Sanna Lehtinen"] },
+  // The first-time profile without a new sign-in: it asks to sign in first (F3).
+  {
+    path: "/tervetuloa",
+    locale: "fi",
+    shows: ["Tervetuloa Judokisaan", "Aloita kirjautumalla sisään"],
+  },
+  { path: "/en/tervetuloa", locale: "en", shows: ["Welcome to Judokisa", "Start by signing in"] },
   { path: "/", locale: "fi", shows: ["Judokilpailut", "Tampereen Talvijudo 2026"] },
   { path: "/en", locale: "en", shows: ["Tampereen Talvijudo 2026"] },
   { path: "/?menneet=1", locale: "fi", shows: ["Menneet kilpailut", "Savon Judo 2026"] },

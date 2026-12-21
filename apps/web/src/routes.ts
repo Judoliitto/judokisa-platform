@@ -5,6 +5,8 @@ export default [
   route(":lang?", "routes/locale.tsx", [
     index("routes/home.tsx"),
     route("kirjaudu", "routes/sign-in.tsx"),
+    // First-time profile after "Sign in with another email" (F3, features/identity-accounts.md §5).
+    route("tervetuloa", "routes/welcome.tsx"),
     // The competition page and its tabs (features/competitions.md §5, BR-CMP-005): the
     // overview, and the video page (#43).
     route("kilpailut/:slug", "routes/competition.tsx", [

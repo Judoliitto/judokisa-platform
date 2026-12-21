@@ -1,15 +1,18 @@
 import { isUuidV7 } from "@judokisa/db";
 import { logId } from "@judokisa/log";
 import { sessionSeconds } from "../local-identity.ts";
-import { problem } from "../problem.ts";
+import { problem, problemCode } from "../problem.ts";
 import { defineRoute, type Services } from "../route.ts";
+
+/** One address with a dot in the domain; the identity service verifies it for real later. */
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function local(services: Services) {
   if (!services.identity) throw problem(404, "not_found");
   return services.identity;
 }
 
-function cookieHeaders(value: string) {
+export function sessionCookieHeaders(value: string) {
   return {
     "set-cookie": `__Secure-judokisa=${value}; HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth; Max-Age=${String(value ? sessionSeconds : 0)}`,
   };
@@ -32,7 +35,7 @@ export const identityRoutes = [
     permission: "session.manage",
     handler: async ({ services, sessionCookie }) => {
       if (sessionCookie) await local(services).signOut(sessionCookie);
-      return { status: 204, headers: cookieHeaders("") };
+      return { status: 204, headers: sessionCookieHeaders("") };
     },
   }),
   defineRoute({
@@ -45,7 +48,7 @@ export const identityRoutes = [
     handler: async ({ services, principal }) => {
       if (principal.kind !== "account") throw problem(401, "unauthenticated");
       await local(services).signOutEverywhere(principal.accountId);
-      return { status: 204, headers: cookieHeaders("") };
+      return { status: 204, headers: sessionCookieHeaders("") };
     },
   }),
   defineRoute({
@@ -90,8 +93,37 @@ export const identityRoutes = [
       log.info("session.created", { accountId: logId(body.accountId) });
       return {
         body: { accessToken },
-        headers: cookieHeaders(refreshToken),
+        headers: sessionCookieHeaders(refreshToken),
       };
+    },
+  }),
+  defineRoute({
+    operationId: "signInLocalEmail",
+    method: "post",
+    path: "/auth/local/email",
+    permission: "session.manage",
+    handler: async ({ body, services }) => {
+      const identity = local(services);
+      if (
+        !body ||
+        typeof body !== "object" ||
+        Object.keys(body).length !== 1 ||
+        !("email" in body) ||
+        typeof body.email !== "string"
+      )
+        throw problem(400, "malformed_request");
+      const email = body.email.trim().toLowerCase();
+      if (email.length > 254 || !emailPattern.test(email)) {
+        throw problem(422, "validation_failed", {
+          errors: [{ pointer: "/email", code: problemCode("invalid_email") }],
+        });
+      }
+      const signedIn = await identity.signInEmail(email);
+      const answer = { accessToken: signedIn.accessToken, accountState: signedIn.state };
+      // A new identity gets no session cookie until its account exists (BR-ID-010).
+      return signedIn.state === "active"
+        ? { body: answer, headers: sessionCookieHeaders(signedIn.refreshToken) }
+        : { body: answer };
     },
   }),
   defineRoute({

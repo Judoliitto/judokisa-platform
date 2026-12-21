@@ -15,6 +15,8 @@ export interface SelectProps {
   /** The selected value; "" selects the first option when it has the value "". */
   defaultValue?: string;
   id?: string;
+  /** Why the choice is not accepted. Shown below the select and marks it invalid. */
+  errorMessage?: string;
 }
 
 /**
@@ -22,7 +24,7 @@ export interface SelectProps {
  * browser's own picker is keyboard, screen-reader and touch friendly, it works in a plain
  * GET form before any JavaScript loads, and it adds no JavaScript to the page.
  */
-export function Select({ label, name, options, defaultValue, id }: SelectProps) {
+export function Select({ label, name, options, defaultValue, id, errorMessage }: SelectProps) {
   const generated = useId();
   const selectId = id ?? generated;
   return (
@@ -38,7 +40,10 @@ export function Select({ label, name, options, defaultValue, id }: SelectProps) 
           id={selectId}
           name={name}
           defaultValue={defaultValue}
-          className="min-h-11 w-full min-w-0 cursor-pointer appearance-none rounded-sm border-outline border-border-strong bg-bg py-2 pr-10 pl-3 font-body text-body font-semibold text-navy-600 hover:border-navy-600"
+          {...(errorMessage
+            ? { "aria-invalid": true, "aria-describedby": `${selectId}-error` }
+            : {})}
+          className="min-h-11 w-full min-w-0 cursor-pointer appearance-none rounded-sm border-outline border-border-strong bg-bg py-2 pr-10 pl-3 font-body text-body font-semibold text-navy-600 hover:border-navy-600 aria-invalid:border-error-fg"
         >
           {options.map((option) => (
             <option key={option.value} value={option.value}>
@@ -51,6 +56,11 @@ export function Select({ label, name, options, defaultValue, id }: SelectProps) 
           className="pointer-events-none absolute top-1/2 right-3 size-5 -translate-y-1/2 text-navy-600"
         />
       </span>
+      {errorMessage && (
+        <span id={`${selectId}-error`} className="text-meta font-semibold text-error-fg">
+          {errorMessage}
+        </span>
+      )}
     </span>
   );
 }

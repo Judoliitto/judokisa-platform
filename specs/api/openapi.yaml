@@ -213,6 +213,71 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /auth/local/email:
+    post:
+      operationId: signInLocalEmail
+      tags: [identity-accounts]
+      x-permission: session.manage
+      x-public-api: first-party
+      security: [{}]
+      description: |
+        Local development only: "Sign in with another email" (developer-experience.md §5.4).
+        The address is trusted without a code. An address with an account signs in to it and
+        sets the HttpOnly session cookie. A new address gets an access token for
+        `createAccount` only, with `accountState` `needs_profile` and no cookie (BR-ID-010).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email]
+              properties:
+                email: { type: string, format: email, maxLength: 254 }
+      responses:
+        '200':
+          description: Signed in, or a new identity that needs its first-time profile.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LocalEmailSignIn' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+
+  /accounts:
+    post:
+      operationId: createAccount
+      tags: [identity-accounts]
+      x-permission: account.create
+      x-public-api: first-party
+      security: [{ accountToken: [] }]
+      description: |
+        Sign-up with a first-time profile (features/identity-accounts.md BR-ID-010, BR-ID-011).
+        The credential is the access token of a new identity, which has no account yet. Creates
+        the Person and an active account, sets the HttpOnly session cookie and returns an access
+        token. Under 13 on the day by the exact date of birth, in Finnish time, the answer is 422
+        `under_13_needs_guardian`: nothing is stored and the identity-service user is deleted
+        (BR-ID-012). 409 `account_exists` when the identity already has an account. Identity
+        claims (BR-ID-013) and claim invitation tokens are not accepted yet.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FirstTimeProfile' }
+      responses:
+        '201':
+          description: Account created. Sets the HttpOnly session cookie.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionAccess' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+
   /me:
     get:
       operationId: getMyAccount
@@ -621,6 +686,24 @@ components:
               id: { type: string, format: uuid, description: Seed account ID }
               firstName: { type: string }
               lastName: { type: string }
+    LocalEmailSignIn:
+      type: object
+      required: [accessToken, accountState]
+      properties:
+        accessToken: { type: string }
+        accountState:
+          type: string
+          enum: [active, needs_profile]
+          description: '`needs_profile`: call `createAccount` with this token.'
+    FirstTimeProfile:
+      type: object
+      additionalProperties: false
+      required: [firstName, lastName, dateOfBirth, gender]
+      properties:
+        firstName: { type: string, minLength: 1, maxLength: 100 }
+        lastName: { type: string, minLength: 1, maxLength: 100 }
+        dateOfBirth: { $ref: '#/components/schemas/Date' }
+        gender: { type: string, enum: [woman, man, unspecified] }
     SessionAccess:
       type: object
       required: [accessToken]
