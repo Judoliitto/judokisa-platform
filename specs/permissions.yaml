@@ -343,7 +343,7 @@ actions:
     notes: >-
       Not a §2.7 row. Draft competitions are visible to their staff and editors
       (condition on competition.view_public); this is the action that lets them
-      read drafts and staff-only fields (features/competitions.md BR-CMP-001, BR-CMP-025).
+      read drafts and staff-only fields (features/competitions.md BR-CMP-001; features/competition-staff-video.md BR-CMP-025).
 
   - id: competition.edit_logistics
     prd_row: Edit competition logistics (venue, tatami, duration, referee target)

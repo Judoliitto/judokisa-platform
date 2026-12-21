@@ -1,4 +1,4 @@
-// Competition staff (features/competitions.md BR-CMP-024, BR-CMP-025). A role is a
+// Competition staff (features/competition-staff-video.md BR-CMP-024, BR-CMP-025). A role is a
 // competition_staff row; the principal reads the active rows at every request, so a role takes
 // effect, and a removal ends it, at the account's next request.
 import { authorize, type AccountPrincipal } from "@judokisa/authz";

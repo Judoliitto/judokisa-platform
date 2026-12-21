@@ -6,7 +6,7 @@ import { pathInLocale } from "../i18n/locale";
 import { serverApi } from "../lib/api.server";
 import type { Route } from "./+types/competition-video";
 
-// A competition's video page (ux-brief.md F2 "Video" tab; features/competitions.md BR-CMP-027).
+// A competition's video page (ux-brief.md F2 "Video" tab; features/competition-staff-video.md BR-CMP-027).
 // A child of the competition page layout, which shows the header and the tabs.
 // Read-only in slice 1. Server-rendered from the public API, the same for every visitor.
 // No request goes to YouTube or Vimeo until the viewer starts a stream (BR-PRV-013, AC-PRV-008).

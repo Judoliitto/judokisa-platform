@@ -110,7 +110,7 @@ These operations go into `api/openapi.yaml` when this spec is approved. Public r
 | Any public competition page | Not public | The normal 404 page | F1 |
 | Manage: my competitions | Normal | Drafts and published competitions the user may manage, with status badges and the setup checklist count | F8 |
 | Create competition | Form | Name, level, dates; "Copy from a previous competition" with a search. KV appears only for users who may create KV | F8 |
-| Setup | Draft | Sections: basics, dates and registration, capacity, key facts, categories, extra fields, logistics, referee need, video. Setup checklist with links to the missing items; "Publish" disabled until it is empty | F8 |
+| Setup | Draft | Five tabs, in order: Asetukset (setup: basics, dates and registration, capacity, key facts, logistics, referee need, with summary rows for categories, extra fields and video), Sarjat (categories), Lisäkentät (extra fields), Henkilöstö (staff), Video. Setup checklist with links to the missing items; "Publish" disabled until it is empty | F8 |
 | Setup | Copied dates | "Dates were moved forward from Espoon Kevätjudo 2026. Check them." until saved | F8 |
 | Setup | Section the user may not edit | Read-only, with "Only the competition manager can change this" | F8 |
 | Category editor | Normal | Ordered list; each with code, names, ages, gender, capacity, weight classes. "Add category"; drag to reorder | F8 |
@@ -377,32 +377,7 @@ When Leena cancels it
 Then no notification is sent and it never appears in the public lists
 ```
 
-### `AC-CMP-015` — Completing by hand
-
-Verifies: `BR-CMP-022`
-
-```gherkin
-Given Lahden Marraskuun Judo 2026 ends today
-When its manager completes it
-Then it is completed and its registration is closed
-Given Tampereen Talvijudo 2026 ends on 12.12.2026
-When its manager tries to complete it on 11.12.2026
-Then the request is denied with 409 "competition_not_ended"
-```
-
-### `AC-CMP-016` — Corrections after completion
-
-Verifies: `BR-CMP-023`
-
-```gherkin
-Given Savon Judo 2026 is completed
-When its Competition Responsible corrects its venue
-Then the change is saved and audit-logged
-When its Competition Manager corrects a category name
-Then the change is saved
-When its Video Operator replaces the tatami 1 stream with a recording
-Then the change is saved
-```
+Completion and corrections (`AC-CMP-015`, `AC-CMP-016`, `AC-CMP-021`, `AC-CMP-022`) are in [competition-completion.md](competition-completion.md).
 
 ### `AC-CMP-019` — Link previews
 
@@ -430,34 +405,6 @@ Given Rovaniemen Joulujudo 2026 is published with referees whose invitations are
 When its manager cancels it
 Then NTF-CMP-001 goes to the referees whose invitation is invited, offered, maybe or accepted
 And not to the referee who declined
-```
-
-### `AC-CMP-021` — JudoShiai credentials end with the competition
-
-Verifies: `BR-CMP-021`, `BR-CMP-022`
-
-Split from `AC-CMP-015` (Markus, 21.12.2026): it needs results credentials. The authorization layer refuses a results credential whose competition is completed or cancelled on every request (authorization.md §3), so completing or cancelling needs no separate step.
-
-```gherkin
-Given Lahden Marraskuun Judo 2026 has a JudoShiai credential that uploads successfully
-When its manager completes it
-Then the next upload with that credential is denied with 401
-Given Tampereen Talvijudo 2026 has a JudoShiai credential
-When its manager cancels it
-Then the next upload with that credential is denied with 401
-```
-
-### `AC-CMP-022` — Completed by the job
-
-Verifies: `BR-CMP-022`
-
-Split from `AC-CMP-015` (Markus, 21.12.2026): the scheduled job is parked until the infrastructure architecture is planned, with the email outbox (#212, #214).
-
-```gherkin
-Given Tampereen Talvijudo 2026 ends on 12.12.2026 and nobody completes it
-When the daily job runs on 19.12.2026
-Then it is completed with no completing account
-And its managers receive NTF-CMP-004
 ```
 
 ## 8. Notifications
