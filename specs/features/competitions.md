@@ -58,7 +58,7 @@ Entities are defined in domain-model.md §4. Specific to this feature:
 | `video.manage` | video_layout, CompetitionVideoStream rows, video page blocks |
 | `registration.set_open_state` | registration_override (features/registration.md) |
 
-Retention: competitions, categories and the staff list are kept as competition history. A removed staff row keeps `removed_at`. Nothing here is erased on a schedule.
+Retention: competitions, categories and the staff list are kept as competition history. A removed staff row keeps `removed_at`; giving the same account the same role again reopens that row, and the audit log keeps the earlier removal. Nothing here is erased on a schedule.
 
 ## 4. API
 
@@ -85,7 +85,7 @@ Paths are under `/api/v1`. Every `POST` that creates something takes an `Idempot
 | `reorderCategories` | `PUT /competitions/{competitionId}/category-order` | `competition.edit_settings` | No | Body: category IDs in order |
 | `replaceExtraFields` | `PUT /competitions/{competitionId}/extra-fields` | `competition.edit_settings` | No | The whole ordered list (BR-CMP-018) |
 | `listCompetitionStaff` | `GET /competitions/{competitionId}/staff` | `competition.view_manage` | No | Names and roles (BR-CMP-025) |
-| `searchStaffCandidates` | `GET /competitions/{competitionId}/staff-candidates` | `competition_staff.assign` | No | Query `q`: an exact notification email, or a name. Returns name, club and birth year, no contact details |
+| `searchStaffCandidates` | `POST /competitions/{competitionId}/staff-candidates/search` | `competition_staff.assign` | No | Body `q`: an exact notification email, or a name; in the body, not the URL (api/conventions.md §8). Returns up to 20 active accounts: name, club and birth year, no contact details |
 | `addCompetitionStaff` | `POST /competitions/{competitionId}/staff` | `competition_staff.assign` | No | Body: `accountId`, `role`. 409 `staff_role_exists` when the account already holds the role |
 | `removeCompetitionStaff` | `POST /competition-staff/{staffId}/remove` | `competition_staff.assign` | No | |
 | `setPrimaryContact` | `POST /competition-staff/{staffId}/primary-contact` | `competition_staff.assign` | No | Competition Manager rows only (BR-CMP-024) |

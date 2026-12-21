@@ -6,13 +6,15 @@
       "id": "0193a5c0-0000-7000-8000-000000004506",
       "account_id": "0193a5c0-0000-7000-8000-000000004106",
       "competition_id": "0193a5c0-0000-7000-8000-000000000205",
-      "role": "competition_manager"
+      "role": "competition_manager",
+      "is_primary_contact": true
     },
     {
       "id": "0193a5c0-0000-7000-8000-000000004510",
       "account_id": "0193a5c0-0000-7000-8000-000000004110",
       "competition_id": "0193a5c0-0000-7000-8000-000000000205",
-      "role": "competition_responsible"
+      "role": "competition_responsible",
+      "is_primary_contact": false
     }
   ]
 }
