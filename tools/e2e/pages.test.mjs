@@ -283,10 +283,15 @@ it("AC-ID-011: Sami is asked for his missing date of birth before anything else"
     await page.getByRole("button", { name: "Sami Vuorinen" }).click();
     await page.getByRole("heading", { name: "Syntymäaika puuttuu" }).waitFor();
     assert.equal(new URL(page.url()).pathname, "/syntymaaika");
-    // Another page brings him back: nothing else is open to him until it is entered.
+    // Another page brings him back: nothing else is open to him until it is entered. The
+    // old page stays on screen while the clubs page loads, so wait until the address has
+    // left and come back before using the form (#183).
+    const at = (pathname) => (url) => url.pathname === pathname;
+    const left = page.waitForURL(at("/seurat"), { waitUntil: "commit" });
     await page.getByRole("link", { name: "Seurat" }).first().click();
+    await left;
+    await page.waitForURL(at("/syntymaaika"), { waitUntil: "commit" });
     await page.getByRole("heading", { name: "Syntymäaika puuttuu" }).waitFor();
-    assert.equal(new URL(page.url()).pathname, "/syntymaaika");
     await page.getByRole("button", { name: "Tallenna" }).click();
     await page.getByText("Tämä tieto tarvitaan.").waitFor();
     // Signing out stays open to him.
