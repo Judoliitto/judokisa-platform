@@ -230,7 +230,7 @@ The contrast test (`packages/ui/src/contrast.test.ts`, AC-UI-003) checks every p
 1. **Every UI issue names its flow** (F1–F10) and the prototype screen it builds. The seed uses the same sample data as the prototype, so the two can be compared directly.
 2. **Reference screenshots:** a script captures prototype screens at 390 px and 1440 px widths into `design/reference/`. The screens of each slice are captured before that slice starts.
 3. **A PR that changes a screen** attaches screenshots of our version at the same widths, from the local stack.
-4. **The review agent compares them** (AGENTS.md "Review"):
+4. **The review agent compares them** ([review priorities](../REVIEW.md#priorities)):
    - breaking a UX brief §3 principle is **P1**: for example no "acting for" indicator, blocking where the brief says warn, a keyboard dead end or a touch target under 24 px;
    - looking different from the prototype without a reason given in the PR is **P2**.
 5. **When the prototype and the specs disagree, the specs win.** The difference goes to open-questions.md, not silently into the code.

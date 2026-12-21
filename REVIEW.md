@@ -16,9 +16,20 @@ You did not write this change. Judge it only against the repository: the issue i
 4. `AGENTS.md`: hard rules, technical conventions, "Building UI", "Review" and the Definition of done.
 5. For permission changes: `specs/permissions.yaml` and `specs/authorization.md`.
 
+## Priorities
+
+| Priority | Meaning | Examples | Merge |
+|---|---|---|---|
+| **P0** | Breaks a hard rule, loses or corrupts data, opens a security hole, or stops a core flow | An endpoint without the authorization check; a name or email in a log; an age or guardian rule bypassed; a secret committed; a migration that drops data; sign-in or registration broken | Blocked |
+| **P1** | A listed AC or business rule is wrong, users see or store wrong data, a flow can't be completed with a keyboard or screen reader, or a screen breaks a UX brief §3 principle | Wrong capacity count; wrong contact details on an entry; a wrong deadline because of the time zone; a missing Finnish text on a required screen | Blocked |
+| **P2** | Wrong behaviour that has a workaround or appears only in an edge case not covered by an AC; a minor accessibility or performance problem; a screen that differs from the prototype without a reason given in the PR | A confusing error message; a slow but working list; a focus order that is awkward but usable | Allowed; issue |
+| **P3** | Cosmetic issues, code quality, naming, small refactors | Duplicated helper, unclear name, spacing | Allowed; issue |
+
+Each P2 gets a separate GitHub issue. P3 findings from one PR may share an issue. Label each issue `bug`, its priority, `found-in-review` and the slice. Link the PR and name the file and spec ID.
+
 ## What to look for
 
-Spend your effort on **P0 and P1** bugs. Set the priority with the table in AGENTS.md "Review". When unsure between two priorities, choose the higher one.
+Spend your effort on **P0 and P1** bugs. Set the priority with the [priority table](#priorities). When unsure between two priorities, choose the higher one.
 
 Check every change for these:
 
