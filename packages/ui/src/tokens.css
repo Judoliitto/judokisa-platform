@@ -32,6 +32,7 @@
   --color-bg: #ffffff;
   --color-judogi-blue: #2453b8;
   --color-video-offline: #1b2836;
+  --color-overlay: rgba(14, 45, 85, 0.6); /* behind a dialog: navy-800 at 60 % */
 
   --color-success-fg: #17643f;
   --color-success-bg: #e6f4ec;
@@ -103,6 +104,7 @@
   --container-phone: 24.375rem; /* 390 px, the prototype's phone frame */
   --container-page: 77.5rem; /* 1240 px web max width */
   --container-side: 26.25rem; /* 420 px web side column */
+  --container-dialog: 35rem; /* 560 px, a dialog on the web */
   --container-time: 6.5rem; /* the time box of a DateTimeField */
 
   /* §4.3 Shape */
@@ -197,4 +199,13 @@
       outline-color: Highlight;
     }
   }
+}
+
+/* A dialog leaves a strip of the page in sight. */
+@utility max-h-dialog {
+  max-height: 92dvh;
+}
+/* A row that scrolls sideways without a scrollbar (TabNav). */
+@utility scrollbar-none {
+  scrollbar-width: none;
 }

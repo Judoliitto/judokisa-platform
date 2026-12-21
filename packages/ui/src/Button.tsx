@@ -2,10 +2,13 @@ import { useId, type ReactNode } from "react";
 import { Button as AriaButton, type ButtonProps as AriaButtonProps } from "react-aria-components";
 import { cx } from "./classes.ts";
 
-export type ButtonVariant = "primary" | "secondary" | "accent";
+export type ButtonVariant = "primary" | "secondary" | "accent" | "danger" | "danger-outline";
 
 export interface ButtonProps extends Omit<AriaButtonProps, "className" | "style" | "children"> {
-  /** primary: navy, skewed. secondary: outlined. accent: sky call to action on navy. */
+  /**
+   * primary: navy, skewed. secondary: outlined. accent: sky call to action on navy.
+   * danger and danger-outline: what cannot be undone, e.g. cancelling a competition.
+   */
   variant?: ButtonVariant;
   children: ReactNode;
   /**
@@ -13,6 +16,12 @@ export interface ButtonProps extends Omit<AriaButtonProps, "className" | "style"
    * accessible description.
    */
   description?: string | undefined;
+  /**
+   * Why the button can't be used now. When given, the button is disabled, the reason is shown
+   * under it and is the button's accessible description. To point at a reason shown elsewhere,
+   * use `isDisabled` and `aria-describedby`.
+   */
+  disabledReason?: string | undefined;
 }
 
 // Skewed variants counter-skew their content so the text stays upright (BR-UI-007).
@@ -32,24 +41,49 @@ const VARIANTS: Record<ButtonVariant, { box: string; description: string; skewed
     description: "text-navy-800",
     skewed: true,
   },
+  danger: {
+    box: "bg-error-fg text-on-navy data-hovered:underline data-pressed:underline",
+    description: "text-on-navy",
+    skewed: true,
+  },
+  "danger-outline": {
+    box: "rounded-sm border-outline border-error-fg bg-bg text-error-fg data-hovered:bg-error-bg data-pressed:bg-error-bg",
+    description: "text-error-fg",
+    skewed: false,
+  },
 };
 
 const DISABLED =
   "data-disabled:cursor-not-allowed data-disabled:border-line data-disabled:bg-neutral-bg data-disabled:text-disabled";
 
 /** A button: an action on this page. For going somewhere, use Link. */
-export function Button({ variant = "primary", children, description, ...props }: ButtonProps) {
+export function Button({
+  variant = "primary",
+  children,
+  description,
+  disabledReason,
+  ...props
+}: ButtonProps) {
   const { box, description: descriptionColour, skewed } = VARIANTS[variant];
   const id = useId();
   const labelId = `${id}-label`;
   const descriptionId = `${id}-description`;
-  return (
+  const reasonId = `${id}-reason`;
+  const describedBy = [
+    props["aria-describedby"],
+    description && descriptionId,
+    disabledReason && reasonId,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const button = (
     <AriaButton
       {...props}
+      {...(disabledReason && { isDisabled: true })}
       {...(description && {
         ...(!props["aria-labelledby"] && !props["aria-label"] && { "aria-labelledby": labelId }),
-        "aria-describedby": [props["aria-describedby"], descriptionId].filter(Boolean).join(" "),
       })}
+      {...(describedBy && { "aria-describedby": describedBy })}
       className={cx(
         "inline-flex min-h-11 cursor-pointer items-center justify-center px-5 py-2 font-body text-body font-semibold",
         box,
@@ -82,5 +116,14 @@ export function Button({ variant = "primary", children, description, ...props }:
         )}
       </span>
     </AriaButton>
+  );
+  if (!disabledReason) return button;
+  return (
+    <span className="flex min-w-0 flex-col gap-1">
+      {button}
+      <span id={reasonId} className="text-meta text-muted">
+        {disabledReason}
+      </span>
+    </span>
   );
 }

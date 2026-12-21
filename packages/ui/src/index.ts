@@ -1,5 +1,15 @@
 // Design system: tokens and components (specs/design-system.md).
 // Styles: import "@judokisa/ui/styles.css" once in the app.
+export { Avatar, type AvatarProps } from "./Avatar.tsx";
+export {
+  ConfirmDialog,
+  type ConfirmDialogProps,
+  type TypedConfirmation,
+} from "./ConfirmDialog.tsx";
+export { Dialog, type DialogProps, type DialogTone } from "./Dialog.tsx";
+export { ReadOnlyField, ReadOnlyNote, type ReadOnlyFieldProps } from "./ReadOnlyField.tsx";
+export { SectionNav, type SectionNavItem, type SectionNavProps } from "./SectionNav.tsx";
+export { Table, type TableColumn, type TableProps, type TableRow } from "./Table.tsx";
 export {
   BilingualField,
   type BilingualFieldProps,

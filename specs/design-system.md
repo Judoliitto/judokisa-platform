@@ -62,6 +62,7 @@ Starting values come from the prototype's "Design tokens" sheet. Ratios are agai
 | `line` | `#DDE3EA` | Dividers, table lines |
 | `surface` | `#F3F6F9` | Panels, page sections |
 | `bg` | `#FFFFFF` | Page background |
+| `overlay` | `rgba(14,45,85,.6)` | Behind a dialog: `navy-800` at 60 % |
 | `judogi-blue` | `#2453B8` | Blue judogi marker in match rows |
 | `video-offline` | `#1B2836` | Offline video placeholder |
 
@@ -152,6 +153,8 @@ Where the prototype gives a range, slice 0a fixes one value per token and record
 | Token group | Value | Class |
 |---|---|---|
 | Time box of a date and time | 104 px (6.5 rem) | `w-time` |
+| Dialog | 560 px wide on the web; at most 92 % of the window's height | `w-dialog`, `max-h-dialog` |
+| Scrolling row | No scrollbar | `scrollbar-none` |
 | Chosen option | 1 px inner ring in `navy-600`, with a `sky-50` background | `shadow-selected` |
 | Focus ring inside a control | As the global ring, for a control whose input is hidden or borderless | `focus-ring`, `field-focus` in packages/ui |
 
@@ -208,9 +211,9 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | Component | Slice | Notes |
 |---|---|---|
 | `PageShell` | 0a | |
-| `Button` | 0a, 2 | `primary`, `secondary`, `accent`; slice 2 adds an optional `description`, a `meta` line under the label that is the button's accessible description (the sign-in persona shortcuts) |
+| `Button` | 0a, 2 | `primary`, `secondary`, `accent`; slice 2 adds an optional `description`, a `meta` line under the label that is the button's accessible description (the sign-in persona shortcuts). Slice 3 adds `danger` and `danger-outline`, and `disabledReason`: the button is disabled and the reason is shown under it as its description |
 | `IconButton` | 0a | `plain`, `on-navy` |
-| `Link` | 0a, 1 | `inline`, `standalone`, `header`, `nav`, `footer`; slice 1 adds `card` (the title link that makes a whole card clickable) and `button` (a link that looks like a secondary Button, e.g. "Show past competitions"). Keeps `lang` and `hreflang` |
+| `Link` | 0a, 1 | `inline`, `standalone`, `header`, `nav`, `footer`; slice 1 adds `card` (the title link that makes a whole card clickable) and `button` (a link that looks like a secondary Button, e.g. "Show past competitions"). Keeps `lang` and `hreflang` Slice 3 adds `section`, a row of `SectionNav` |
 | `StatusBadge` | 1 | `success`, `warning`, `error`, `neutral`: a decorative 8 px dot and the status text in the set's foreground colour, on white (BR-UI-009) |
 | `DateBlock` | 1 | Skewed −10°, 64 × 64 px on the phone and 80 × 72 px on the web; day in `section` size, month in `label` capitals. `navy` (`sky-200` month) for upcoming, `muted` (`on-navy-muted` month) for cancelled and past. Hidden from screen readers: the card states the date in text |
 | `CompetitionCard` | 1 | Date block, name (struck through when cancelled), details line, `StatusBadge`, chevron. The name is the link and covers the card; heading level set by the page |
@@ -222,6 +225,13 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | `RadioGroup` | 3 | `list` (one under another), `pills` (side by side, wrapping) and `tiles` (cards, two across from `md`), each option with an optional `description` (read as its description) and a decorative `picture`. Arrow keys move and choose. The radio mark stays beside a picture, so the choice is never shown by colour alone |
 | `DateTimeField` | 3 | A `DateField` and a time box ("klo" 23.59) under one group label, with one error for both. Finnish time: `instantFromFinnish` turns the typed pair into the API's UTC instant (null for an impossible or skipped time; the earlier of a repeated hour) and `finnishFromInstant` turns it back |
 | `BilingualField` | 3 | A Finnish and an optional English value of one text, side by side from `md`, as `TextField` or `TextArea`. Each input has its `lang`; the English one says it is optional and, while empty, what readers see instead. Only the Finnish one can be required |
+| `TabNav` | 1, 3 | Tabs that don't fit wrap to a new row. `overflow="scroll"` (slice 3, the management pages) keeps one row that scrolls sideways and shows the current tab; public pages keep wrapping, so no tab is off screen (BR-UI-008) |
+| `Notice` | 1, 3 | `info`, `warning`, `error`; `banner` or `block`. Slice 3 adds `size="compact"` (body-size title, an icon and a 4 px left edge, for forms, panels and dialogs), `actions`, and `isLive` for a notice that appears later |
+| `Dialog`, `ConfirmDialog` | 3 | React Aria's modal dialog: a bottom sheet on the phone, a centred panel on the web with a navy top edge (red for `danger`). Focus is trapped and returns on close; Escape and the close button close it, a click outside does not. `ConfirmDialog` is an `alertdialog` with Cancel and confirm buttons, and can require a name to be typed first (`typed`) |
+| `Table` | 3 | A table with a caption and row headers from `md`; on the phone the same rows as a list. Sorting is added with the first screen that sorts |
+| `SectionNav` | 3 | The sections of a long page as links, each with an optional warning mark and word, e.g. "puuttuu" |
+| `ReadOnlyField`, `ReadOnlyNote` | 3 | A value on a surface box with its label, or "Ei asetettu"; the lock note of a section the reader may not change |
+| `Avatar` | 3 | A picture or initials, 44 px (`md`) or 40 px (`sm`); decorative unless given a `label` |
 | `HiddenField` | 1 | A hidden form value, for keeping page state in a GET form |
 
 **Icons:** Lucide (ISC), imported through `packages/ui` only.
