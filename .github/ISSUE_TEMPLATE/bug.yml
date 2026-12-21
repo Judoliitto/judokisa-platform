@@ -1,5 +1,5 @@
 name: Bug
-description: A bug, including P2 and P3 findings from agent review (AGENTS.md "Review")
+description: A bug, including P2 and P3 findings from agent review (REVIEW.md "Priorities")
 labels: ["bug"]
 body:
   - type: dropdown

@@ -61,7 +61,7 @@ Planned, to be confirmed in slice 0 (ADR-0007, ADR-0008).
 
 ### 5.1 Commands
 
-Planned names. They are added to AGENTS.md "Commands" when they exist.
+Planned names. They are added to the [command reference](../README.md#commands) when they exist.
 
 The setup command is `pnpm bootstrap`, not `pnpm setup`: `setup` is a built-in pnpm command (it edits the shell profile to install pnpm), so pnpm never runs a script with that name.
 

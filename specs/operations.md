@@ -76,7 +76,7 @@ Redeploy the previous release. Because migrations are backwards compatible for o
 
 ## 6. CI harness
 
-Every check runs on every pull request and blocks merge on failure. AGENTS.md "Commands" lists the local commands once the code exists.
+Every check runs on every pull request and blocks merge on failure. The [command reference](../README.md#commands) lists the local commands.
 
 | Check | Fails when | Source |
 |---|---|---|

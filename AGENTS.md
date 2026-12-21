@@ -4,14 +4,13 @@ Shared instructions for all agents and contributors to Judokisa, the Finnish Jud
 
 ## Read first
 
-For implementation, read the issue, its [delivery slice](specs/delivery-plan.md), listed ACs, business rules and relevant [requirements](specs/requirements/README.md). Build only **Approved** specs or Drafts agreed by Markus. An *agreed for build* slice authorizes only its listed ACs. Read the relevant sections for each task that applies. Use the [spec index](specs/README.md) for IDs, conventions and terminology.
+For implementation, read the issue, its [delivery slice](specs/delivery-plan.md), listed ACs, business rules and relevant [requirements](specs/requirements/README.md). Build only **Approved** specs or Drafts agreed by Markus. An *agreed for build* slice authorizes only its listed ACs. For screens, see [Building UI](#building-ui). Read the relevant sections for each task that applies. Use the [spec index](specs/README.md) for IDs, conventions and terminology.
 
 | Task | Required sources |
 |---|---|
 | API and authorization | [Permissions](specs/permissions.yaml), [authorization](specs/authorization.md), [API conventions](specs/api/conventions.md) and affected [operations](specs/api/openapi.yaml) |
 | Database | [Domain model](specs/domain-model.md) and [ADR-0003](specs/adr/0003-database.md) |
 | Identity | [ADR-0004](specs/adr/0004-identity-service.md) and [account rules](specs/features/identity-accounts.md) |
-| Screens | [Building UI](#building-ui) below |
 | Test and seed data | [Sample data](specs/sample-data.md) |
 | Documentation | Source requirements and affected specs |
 | Review | [Review instructions](REVIEW.md) and the sources they require |
@@ -54,7 +53,9 @@ A PR that mixes one of these with other work is split, and only the other part m
 4. Stay within those ACs. Comment or file an issue for gaps. Record lessons in the same PR as spec fixes, open questions or ADR results.
 5. Run parallel issues in separate branches or worktrees only for disjoint files. Otherwise block the second on the first. For additive-only shared edits, each branch must merge latest main and rerun checks before merging.
 6. Batch P3 and one-line P2 fixes in one branch and PR, the sole exception to item 2. Include `Closes #n` for every issue.
-7. Update local `main` after merging. Use GitHub for assignments and the per-slice CI report for progress.
+7. Track assignments on GitHub and progress in the per-slice CI report. Scope or order changes require a delivery-plan PR under Boundaries.
+
+Labels: `slice-0a`, `slice-0b`, `slice-1` … `slice-5`, `in progress`, `blocked`, `needs-decision` (waiting for Markus), and for bugs `bug`, `P0`–`P3`, `found-in-review`.
 
 ## Review
 
