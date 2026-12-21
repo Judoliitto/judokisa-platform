@@ -26,6 +26,7 @@ interface CompetitionEdit {
   ifMatch: string;
   actor: AccountPrincipal;
   action: string;
+  auditAction: AuditEntry["action"]; // The operation’s x-audit event name.
   change: (tx: Tx, now: Date) => Promise<Pick<AuditEntry, "before" | "after">>;
 }
 
@@ -75,7 +76,7 @@ export function editCompetition(
       await appendAudit(tx, {
         occurredAt: now,
         actorAccountId: actor.accountId,
-        action,
+        action: edit.auditAction,
         entityType: "competition",
         entityId: competitionId,
         before,

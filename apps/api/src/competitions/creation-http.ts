@@ -37,12 +37,12 @@ function parseDraft(body: unknown, kv: boolean): NewCompetition {
     throw problem(422, "validation_failed");
   const record = body as Record<string, unknown>;
   if (Object.keys(record).some((key) => !fields.includes(key))) throw problem(422, "unknown_field");
-  const { name, startsOn, endsOn, level = kv ? "KV" : undefined } = record;
+  const { name: rawName, startsOn, endsOn, level = kv ? "KV" : undefined } = record;
   if (!kv && level === "KV") throw problem(422, "kv_needs_kv_operation");
 
+  const name = typeof rawName === "string" ? rawName.trim() : "";
   const errors: FieldIssue[] = [];
-  if (typeof name !== "string" || !name.trim())
-    errors.push({ pointer: "/name", code: problemCode("required") });
+  if (!name) errors.push({ pointer: "/name", code: problemCode("required") });
   else if (Array.from(name).length > 200)
     errors.push({ pointer: "/name", code: problemCode("too_long") });
   else if (!name.isWellFormed() || name.includes("\0"))
@@ -68,16 +68,10 @@ function parseDraft(body: unknown, kv: boolean): NewCompetition {
       { pointer: "/endsOn", code: problemCode("date_order") },
     );
   }
-  if (
-    errors.length ||
-    typeof name !== "string" ||
-    !validLevel ||
-    !isDate(startsOn) ||
-    !isDate(endsOn)
-  ) {
+  if (errors.length || !validLevel || !isDate(startsOn) || !isDate(endsOn)) {
     throw problem(422, "validation_failed", { errors });
   }
-  return { name: name.trim(), level: validLevel, startsOn, endsOn };
+  return { name, level: validLevel, startsOn, endsOn };
 }
 
 export async function createCompetition(
