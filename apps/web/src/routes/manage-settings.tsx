@@ -13,6 +13,7 @@ import {
   RefereeNeed,
 } from "../components/settings/Sections";
 import { SectionFrame } from "../components/settings/Section";
+import { StatusPanel } from "../components/status/StatusPanel";
 import { webConfig } from "../lib/config.server";
 import { finnishToday } from "../lib/dates";
 import { useEditRights } from "../lib/edit-rights";
@@ -144,6 +145,12 @@ export default function ManageSettings({ loaderData }: Route.ComponentProps) {
             doneText={t("checklist.doneWord")}
           />
         )}
+        {/* One place for every status, so that it keeps its state when the status changes. */}
+        <StatusPanel
+          competition={competition}
+          today={loaderData.today}
+          mayChange={rights.settings}
+        />
         <div className="hidden lg:block">
           <SectionNav
             label={t("sections")}

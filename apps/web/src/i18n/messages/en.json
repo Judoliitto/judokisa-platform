@@ -836,6 +836,104 @@
         "judoshiai_operator": "JudoShiai Operator",
         "video_operator": "Video Operator"
       }
+    },
+    "status": {
+      "label": "Status",
+      "labelPublish": "Publishing",
+      "heading": {
+        "draft": "Draft",
+        "published": "Published",
+        "cancelled": "Cancelled",
+        "completed": "Completed"
+      },
+      "ongoing": "Today",
+      "publishedAt": "Published",
+      "registration": "Registration",
+      "entries": "Entries",
+      "cancelledAt": "Cancelled",
+      "completedAt": "Completed",
+      "reason": "Reason",
+      "publicPage": "Public page",
+      "registrationOpens": "opens {date} at {time}",
+      "registrationState": {
+        "not_open_yet": "not open yet",
+        "open": "open",
+        "full": "full, waiting list",
+        "closed": "closed"
+      },
+      "entriesValue": "{count} / {max}",
+      "entriesNoMax": "{count}",
+      "publish": "Publish competition",
+      "publishWhy": "Complete the missing items to publish the competition. A published competition is visible to everyone at once.",
+      "publishLater": "A published competition is visible to everyone at once.",
+      "cancel": "Cancel competition",
+      "complete": "Mark as completed",
+      "finish": {
+        "title": "Completing",
+        "early": "You can mark the competition as completed from {date}.",
+        "now": "The competition ended {date}. Mark it as completed when the results are ready."
+      },
+      "publishDialog": {
+        "title": "Publish {name}?",
+        "text": "It becomes public at once: in the competition calendar, in search and at {address}.",
+        "competition": "Competition",
+        "registration": "Registration",
+        "categories": "Categories",
+        "noticeTitle": "A published competition can't go back to a draft.",
+        "noticeText": "You can still edit the details. The info pages are published separately.",
+        "back": "Back",
+        "confirm": "Publish",
+        "close": "Close",
+        "timeRange": "{from} at {fromTime} – {to} at {toTime}"
+      },
+      "cancelDialog": {
+        "title": "Cancel {name}?",
+        "publishedTitle": "{entries, plural, one {# registered competitor gets} other {# registered competitors get}} a notification",
+        "publishedText": "The notification also goes to the competition's staff. For minors it goes to their guardians or the registering club.",
+        "draftTitle": "Nobody is notified.",
+        "draftText": "The competition was never published, so it isn't public now either.",
+        "reasonLabel": "Reason",
+        "reasonFi": "Reason in Finnish",
+        "reasonEn": "Reason in English",
+        "reasonHintPublic": "Shown on the competition's page and in the notification. Don't write personal data.",
+        "reasonHintDraft": "Shown to the staff. Don't write personal data.",
+        "missingEn": "If empty, shown in Finnish",
+        "optional": "optional",
+        "final": "Cancelling is final.",
+        "finalText": "Registration closes, nobody is moved up from the waiting list and the JudoShiai credentials stop working.",
+        "typedLabel": "Confirm by typing the competition's name",
+        "typedHint": "Type exactly: {name}",
+        "typedMatch": "Matches",
+        "back": "Back",
+        "confirm": "Cancel competition",
+        "close": "Close",
+        "required": "Write the reason in Finnish."
+      },
+      "completeDialog": {
+        "title": "Mark {name} as completed?",
+        "today": "The competition ended today, {date}.",
+        "past": "The competition ended {date}.",
+        "closes": "Registration closes.",
+        "credentials": "The competition's JudoShiai credentials stop working, and results can no longer be sent from JudoShiai.",
+        "past2": "The competition moves to past competitions.",
+        "noticeTitle": "Completing can't be undone.",
+        "noticeText": "You can still correct details and change the video links to recordings. If you don't mark the competition as completed, it is completed automatically on {auto}.",
+        "back": "Back",
+        "confirm": "Mark as completed",
+        "close": "Close"
+      },
+      "done": {
+        "published": "The competition is published",
+        "cancelled": "The competition is cancelled",
+        "completed": "The competition is marked as completed"
+      },
+      "failures": {
+        "incomplete": "The competition still has missing items. The details were refreshed.",
+        "status": "The competition's status has already changed. The details were refreshed.",
+        "notEnded": "The competition can't be completed yet.",
+        "denied": "You aren't allowed to make this change.",
+        "failed": "Saving failed. Try again."
+      }
     }
   }
 }

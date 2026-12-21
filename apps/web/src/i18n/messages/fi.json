@@ -836,6 +836,104 @@
         "judoshiai_operator": "JudoShiai-operaattori",
         "video_operator": "Videovastaava"
       }
+    },
+    "status": {
+      "label": "Tila",
+      "labelPublish": "Julkaisu",
+      "heading": {
+        "draft": "Luonnos",
+        "published": "Julkaistu",
+        "cancelled": "Peruttu",
+        "completed": "Päättynyt"
+      },
+      "ongoing": "Käynnissä tänään",
+      "publishedAt": "Julkaistu",
+      "registration": "Ilmoittautuminen",
+      "entries": "Ilmoittautuneita",
+      "cancelledAt": "Peruttu",
+      "completedAt": "Päättynyt",
+      "reason": "Syy",
+      "publicPage": "Julkinen sivu",
+      "registrationOpens": "aukeaa {date} klo {time}",
+      "registrationState": {
+        "not_open_yet": "ei vielä auki",
+        "open": "auki",
+        "full": "täynnä, jonotuslista",
+        "closed": "suljettu"
+      },
+      "entriesValue": "{count} / {max}",
+      "entriesNoMax": "{count}",
+      "publish": "Julkaise kilpailu",
+      "publishWhy": "Täydennä puuttuvat kohdat, niin voit julkaista kilpailun. Julkaistu kilpailu näkyy heti kaikille.",
+      "publishLater": "Julkaistu kilpailu näkyy heti kaikille.",
+      "cancel": "Peru kilpailu",
+      "complete": "Merkitse päättyneeksi",
+      "finish": {
+        "title": "Päättäminen",
+        "early": "Voit merkitä kilpailun päättyneeksi {date} alkaen.",
+        "now": "Kilpailu päättyi {date}. Merkitse se päättyneeksi, kun tulokset ovat valmiit."
+      },
+      "publishDialog": {
+        "title": "Julkaistaanko {name}?",
+        "text": "Se tulee heti julkiseksi: kilpailukalenteriin, hakuun ja osoitteeseen {address}.",
+        "competition": "Kilpailu",
+        "registration": "Ilmoittautuminen",
+        "categories": "Sarjoja",
+        "noticeTitle": "Julkaistu kilpailu ei voi palata luonnokseksi.",
+        "noticeText": "Voit muokata tietoja edelleen. Infosivut julkaistaan erikseen.",
+        "back": "Takaisin",
+        "confirm": "Julkaise",
+        "close": "Sulje",
+        "timeRange": "{from} klo {fromTime} – {to} klo {toTime}"
+      },
+      "cancelDialog": {
+        "title": "Perutaanko {name}?",
+        "publishedTitle": "{entries, plural, one {# ilmoittautunut} other {# ilmoittautunutta}} saavat ilmoituksen",
+        "publishedText": "Ilmoitus menee myös kilpailun henkilöstölle. Alaikäisten puolesta sen saavat huoltajat tai ilmoittanut seura.",
+        "draftTitle": "Kukaan ei saa ilmoitusta.",
+        "draftText": "Kilpailua ei ole julkaistu, joten se ei näy julkisesti nytkään.",
+        "reasonLabel": "Syy",
+        "reasonFi": "Syy suomeksi",
+        "reasonEn": "Syy englanniksi",
+        "reasonHintPublic": "Näkyy kilpailun sivulla ja ilmoituksessa. Älä kirjoita henkilötietoja.",
+        "reasonHintDraft": "Näkyy henkilöstölle. Älä kirjoita henkilötietoja.",
+        "missingEn": "Jos tyhjä, näytetään suomeksi",
+        "optional": "valinnainen",
+        "final": "Peruminen on lopullista.",
+        "finalText": "Ilmoittautuminen suljetaan, jonosta ei siirretä ketään ja JudoShiai-tunnukset lakkaavat toimimasta.",
+        "typedLabel": "Vahvista kirjoittamalla kilpailun nimi",
+        "typedHint": "Kirjoita täsmälleen: {name}",
+        "typedMatch": "Täsmää",
+        "back": "Takaisin",
+        "confirm": "Peru kilpailu",
+        "close": "Sulje",
+        "required": "Kirjoita syy suomeksi."
+      },
+      "completeDialog": {
+        "title": "Merkitäänkö {name} päättyneeksi?",
+        "today": "Kilpailu päättyi tänään, {date}.",
+        "past": "Kilpailu päättyi {date}.",
+        "closes": "Ilmoittautuminen suljetaan.",
+        "credentials": "Kilpailun JudoShiai-tunnukset lakkaavat toimimasta, eikä tuloksia voi enää lähettää JudoShiaista.",
+        "past2": "Kilpailu siirtyy menneisiin kilpailuihin.",
+        "noticeTitle": "Päättämistä ei voi perua.",
+        "noticeText": "Voit silti korjata tietoja ja vaihtaa videolinkit tallenteisiin. Jos et merkitse kilpailua päättyneeksi, se päätetään automaattisesti {auto}.",
+        "back": "Takaisin",
+        "confirm": "Merkitse päättyneeksi",
+        "close": "Sulje"
+      },
+      "done": {
+        "published": "Kilpailu on julkaistu",
+        "cancelled": "Kilpailu on peruttu",
+        "completed": "Kilpailu on merkitty päättyneeksi"
+      },
+      "failures": {
+        "incomplete": "Kilpailussa on vielä puuttuvia kohtia. Tiedot on päivitetty.",
+        "status": "Kilpailun tila on jo muuttunut. Tiedot on päivitetty.",
+        "notEnded": "Kilpailua ei voi vielä merkitä päättyneeksi.",
+        "denied": "Sinulla ei ole oikeutta tähän muutokseen.",
+        "failed": "Tallennus ei onnistunut. Yritä uudelleen."
+      }
     }
   }
 }

@@ -57,15 +57,42 @@ async function signedIn(persona, options, run) {
 }
 
 /** A new draft of the Administrator's own, so the seeded ones stay as they are. */
-async function newDraft(page, name) {
+async function newDraft(page, name, day = "9.10.2027") {
   await page.goto(origin + "/hallinta/kilpailut/uusi", { waitUntil: "networkidle" });
   await page.getByLabel("Nimi").fill(name);
   await page.getByRole("radio", { name: "Muu" }).check({ force: true });
-  await page.getByLabel("Alkaa (p.k.vvvv)").fill("9.10.2027");
-  await page.getByLabel("Päättyy (p.k.vvvv)").fill("9.10.2027");
+  await page.getByLabel("Alkaa (p.k.vvvv)").fill(day);
+  await page.getByLabel("Päättyy (p.k.vvvv)").fill(day);
   await page.getByRole("button", { name: "Luo luonnos" }).click();
   await page.getByRole("heading", { level: 1, name }).waitFor();
   await section(page, "Logistiikka").waitFor();
+}
+
+/** Gives a new draft everything publishing needs, with registration ending on `closes`. */
+async function completeSetup(page, { opens, closes, changes }) {
+  const basics = section(page, "Perustiedot");
+  await basics.getByLabel("Alue").selectOption({ label: "Etelä-Suomi" });
+  await save(basics);
+  await basics.getByRole("status").getByText("Tallennettu").waitFor();
+  const dates = section(page, "Päivät ja ilmoittautuminen");
+  for (const [group, [day, time]] of [
+    ["Ilmoittautuminen alkaa", opens],
+    ["Ilmoittautuminen päättyy", closes],
+    ["Muutokset ja peruutukset sallittu asti", changes],
+  ]) {
+    const field = dates.getByRole("group", { name: group });
+    await field.getByLabel("Päivä (p.k.vvvv)").fill(day);
+    await field.getByLabel("Kellonaika").fill(time);
+  }
+  await save(dates);
+  await dates.getByRole("status").getByText("Tallennettu").waitFor();
+  const logistics = section(page, "Logistiikka");
+  await logistics.getByLabel("Kilpailupaikka").fill("Tapiolan judosali");
+  await logistics.getByLabel("Katuosoite").fill("Esimerkkikatu 1");
+  await logistics.getByLabel("Kaupunki").fill("Espoo");
+  await logistics.getByLabel("Tatamien määrä").fill("2");
+  await save(logistics);
+  await logistics.getByRole("status").getByText("Tallennettu").waitFor();
 }
 
 const section = (page, name) => page.getByRole("region", { name, exact: true });
@@ -536,6 +563,127 @@ describe("competition staff", () => {
       await page.getByRole("button", { name: "Lisää videovastaava" }).click();
       await page.getByRole("dialog").waitFor();
       // The page behind the dialog is covered, so only what leaves the screen counts.
+      const outside = (await manageProblems(page)).filter((problem) =>
+        /reaches outside|scrolls sideways/.test(problem),
+      );
+      assert.deepEqual(outside, []);
+    });
+  });
+});
+
+describe("competition status", () => {
+  // These competitions are in the past (the stack's clock is 22.11.2026), so they never join
+  // the upcoming list that the calendar tests count.
+  const past = {
+    opens: ["1.8.2026", "0.00"],
+    closes: ["20.9.2026", "23.59"],
+    changes: ["25.9.2026", "23.59"],
+  };
+
+  it("AC-CMP-013, AC-CMP-014: a complete draft is published, then cancelled with a reason", async () => {
+    await signedIn("Kaisa Nieminen", {}, async (page) => {
+      await newDraft(page, "Espoon Kesäkuun Judo 2026", "1.10.2026");
+      const status = page.getByRole("region", { name: "Luonnos", exact: true });
+      const publish = status.getByRole("button", { name: "Julkaise kilpailu" });
+      assert.equal(await publish.isDisabled(), true);
+      await status.getByText("Täydennä puuttuvat kohdat").waitFor();
+
+      await completeSetup(page, past);
+      assert.equal(await publish.isEnabled(), true);
+      await publish.press("Enter");
+      const dialog = page.getByRole("alertdialog", {
+        name: "Julkaistaanko Espoon Kesäkuun Judo 2026?",
+      });
+      await dialog.getByText("Julkaistu kilpailu ei voi palata luonnokseksi.").waitFor();
+      await dialog.getByRole("button", { name: "Julkaise", exact: true }).click();
+      const published = page.getByRole("region", { name: "Julkaistu", exact: true });
+      await published.waitFor();
+      await page.waitForFunction(() => document.activeElement?.tagName === "SECTION");
+      await page.locator("[data-surface=navy]").getByText("Julkaistu", { exact: true }).waitFor();
+      // A published competition has no Publish button, and can be completed after its last day.
+      assert.equal(await published.getByRole("button", { name: "Julkaise kilpailu" }).count(), 0);
+      await published.getByRole("button", { name: "Merkitse päättyneeksi" }).waitFor();
+
+      // Cancelling needs the reason in Finnish and the name typed.
+      await published.getByRole("button", { name: "Peru kilpailu" }).click();
+      const cancel = page.getByRole("alertdialog", {
+        name: "Perutaanko Espoon Kesäkuun Judo 2026?",
+      });
+      const confirm = cancel.getByRole("button", { name: "Peru kilpailu" });
+      assert.equal(await confirm.isDisabled(), true);
+      await cancel
+        .getByLabel("Vahvista kirjoittamalla kilpailun nimi")
+        .fill("Espoon Kesäkuun Judo 2026");
+      await confirm.click();
+      await cancel.getByText("Kirjoita syy suomeksi.").waitFor();
+      await cancel.getByLabel("Syy suomeksi").fill("Kilpailupaikka ei ole käytettävissä.");
+      await confirm.click();
+      const cancelled = page.getByRole("region", { name: "Peruttu", exact: true });
+      await cancelled.getByText("Kilpailupaikka ei ole käytettävissä.").waitFor();
+      assert.equal(await cancelled.getByRole("button").count(), 0);
+    });
+  });
+
+  it("AC-CMP-014: cancelling a draft sends nothing and needs no more than the reason", async () => {
+    await signedIn("Kaisa Nieminen", {}, async (page) => {
+      await newDraft(page, "Espoon Heinäkuun Judo 2026", "1.10.2026");
+      await page.getByRole("button", { name: "Peru kilpailu" }).click();
+      const cancel = page.getByRole("alertdialog");
+      await cancel.getByText("Kukaan ei saa ilmoitusta.").waitFor();
+      await cancel.getByLabel("Syy suomeksi").fill("Kilpailu siirtyy syksyyn.");
+      await cancel
+        .getByLabel("Vahvista kirjoittamalla kilpailun nimi")
+        .fill("Espoon Heinäkuun Judo 2026");
+      await cancel.getByRole("button", { name: "Peru kilpailu" }).click();
+      await page.getByRole("region", { name: "Peruttu", exact: true }).waitFor();
+    });
+  });
+
+  it("AC-CMP-015: a competition is completed on its last day", async () => {
+    await signedIn("Kaisa Nieminen", {}, async (page) => {
+      await newDraft(page, "Espoon Päättyvä Judo 2026", "21.11.2026");
+      await completeSetup(page, {
+        opens: ["1.10.2026", "0.00"],
+        closes: ["19.11.2026", "23.59"],
+        changes: ["20.11.2026", "23.59"],
+      });
+      await page.getByRole("button", { name: "Julkaise kilpailu" }).press("Enter");
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: "Julkaise", exact: true })
+        .click();
+      const live = page.getByRole("region", { name: "Julkaistu", exact: true });
+      await live.getByText(/Kilpailu päättyi 21.11.2026/).waitFor();
+      await live.getByRole("button", { name: "Merkitse päättyneeksi" }).press("Enter");
+      const dialog = page.getByRole("alertdialog");
+      await dialog.getByText("Päättämistä ei voi perua.").waitFor();
+      await dialog.getByText(/päätetään automaattisesti 28.11.2026/).waitFor();
+      await dialog.getByRole("button", { name: "Merkitse päättyneeksi" }).click();
+      const done = page.getByRole("region", { name: "Päättynyt", exact: true });
+      await done.waitFor();
+      assert.equal(await done.getByRole("button").count(), 0);
+    });
+  });
+
+  it("only a Competition Manager or an Administrator is offered the actions", async () => {
+    await signedIn("Heidi Laine", {}, async (page) => {
+      await page.goto(origin + "/hallinta/kilpailut/0193a5c0-0000-7000-8000-000000000205", {
+        waitUntil: "networkidle",
+      });
+      const status = page.getByRole("region", { name: "Luonnos", exact: true });
+      await status.waitFor();
+      assert.equal(await status.getByRole("button").count(), 0);
+    });
+  });
+
+  it("AC-UI-006: the status dialogs fit at 320 px, text at 200 %", async () => {
+    const context = { viewport: { width: 320, height: 844 } };
+    await signedIn("Leena Virtanen", { context, text: 200 }, async (page) => {
+      await page.goto(origin + "/hallinta/kilpailut/0193a5c0-0000-7000-8000-000000000205", {
+        waitUntil: "networkidle",
+      });
+      await page.getByRole("button", { name: "Peru kilpailu" }).click();
+      await page.getByRole("alertdialog").waitFor();
       const outside = (await manageProblems(page)).filter((problem) =>
         /reaches outside|scrolls sideways/.test(problem),
       );
