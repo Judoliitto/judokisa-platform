@@ -425,7 +425,10 @@
         "text": "Your changes were not saved. Load the saved values and make your changes again. What you typed stays in the fields until you load them.",
         "reload": "Load saved values"
       },
-      "more": "Show more"
+      "more": "Show more",
+      "countMore": "{count}+ competitions",
+      "resultCountMore": "{count}+ competitions",
+      "moreFailed": "Could not load more. Try again."
     },
     "extraFields": {
       "heading": "Extra fields",
