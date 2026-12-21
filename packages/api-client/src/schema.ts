@@ -506,6 +506,8 @@ export interface components {
     };
     LocalPersonas: {
       items: {
+        /** @description What this persona can do, as display text only. It grants nothing (BR-DEV-010). */
+        description: components["schemas"]["LText"] | null;
         firstName: string;
         /**
          * Format: uuid

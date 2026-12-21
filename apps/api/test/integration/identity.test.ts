@@ -243,8 +243,15 @@ describe("local sign-in", () => {
 
   it("only the twelve shortcuts can sign in and their roles come from the seed", async () => {
     const response = await app().request("/api/v1/auth/local/personas");
-    const { items } = (await response.json()) as { items: { id: string; firstName: string }[] };
+    const { items } = (await response.json()) as {
+      items: { id: string; firstName: string; description: { fi: string; en: string } | null }[];
+    };
     assert.equal(items.length, 12);
+    for (const { description } of items) assert.ok(description?.fi && description.en);
+    assert.deepEqual(items.find(({ firstName }) => firstName === "Leena")?.description, {
+      fi: "Kilpailunjohtaja, Espoon Kevätjudo 2027",
+      en: "Competition Manager of Espoon Kevätjudo 2027",
+    });
     const expected: Record<string, string[]> = {
       Mikko: ["club_representative"],
       Leena: ["competition_manager"],

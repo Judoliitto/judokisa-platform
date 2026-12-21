@@ -163,6 +163,29 @@ describe("AC-CMP-004 — Tabs follow the content", () => {
   }
 });
 
+for (const { path, name, description } of [
+  {
+    path: "/kirjaudu",
+    name: "Leena Virtanen",
+    description: "Kilpailunjohtaja, Espoon Kevätjudo 2027",
+  },
+  {
+    path: "/en/kirjaudu",
+    name: "Leena Virtanen",
+    description: "Competition Manager of Espoon Kevätjudo 2027",
+  },
+]) {
+  it(`${path} describes each persona shortcut in its language`, async () => {
+    await withContext({}, async (context) => {
+      const page = await context.newPage();
+      await page.goto(origin + path, { waitUntil: "networkidle" });
+      const shortcut = page.getByRole("button", { name, exact: true, description });
+      await shortcut.waitFor();
+      assert.ok((await shortcut.innerText()).includes(description));
+    });
+  });
+}
+
 it("AC-ID-015: keyboard sign-in sets a script-inaccessible, auth-only cookie", async () => {
   await withContext({}, async (context) => {
     const page = await context.newPage();

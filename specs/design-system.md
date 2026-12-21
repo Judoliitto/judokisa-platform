@@ -194,7 +194,7 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | Component | Slice | Notes |
 |---|---|---|
 | `PageShell` | 0a | |
-| `Button` | 0a | `primary`, `secondary`, `accent` |
+| `Button` | 0a, 2 | `primary`, `secondary`, `accent`; slice 2 adds an optional `description`, a `meta` line under the label that is the button's accessible description (the sign-in persona shortcuts) |
 | `IconButton` | 0a | `plain`, `on-navy` |
 | `Link` | 0a, 1 | `inline`, `standalone`, `header`, `nav`, `footer`; slice 1 adds `card` (the title link that makes a whole card clickable) and `button` (a link that looks like a secondary Button, e.g. "Show past competitions"). Keeps `lang` and `hreflang` |
 | `StatusBadge` | 1 | `success`, `warning`, `error`, `neutral`: a decorative 8 px dot and the status text in the set's foreground colour, on white (BR-UI-009) |

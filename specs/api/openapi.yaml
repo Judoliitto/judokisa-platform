@@ -616,11 +616,16 @@ components:
           type: array
           items:
             type: object
-            required: [id, firstName, lastName]
+            required: [id, firstName, lastName, description]
             properties:
               id: { type: string, format: uuid, description: Seed account ID }
               firstName: { type: string }
               lastName: { type: string }
+              description:
+                description: What this persona can do, as display text only. It grants nothing (BR-DEV-010).
+                oneOf:
+                  - $ref: '#/components/schemas/LText'
+                  - type: 'null'
     SessionAccess:
       type: object
       required: [accessToken]

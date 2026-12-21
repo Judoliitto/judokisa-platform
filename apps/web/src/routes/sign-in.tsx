@@ -113,9 +113,10 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
             <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3" aria-busy={pending}>
               {loaderData
                 .filter(({ id }) => id !== signedInId)
-                .map(({ id, firstName, lastName }) => (
+                .map(({ id, firstName, lastName, description }) => (
                   <Button
                     key={id}
+                    description={description?.[locale] ?? description?.fi}
                     variant="secondary"
                     isDisabled={pending}
                     onPress={() => void signIn(id, true)}
@@ -133,9 +134,10 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
         <>
           <p>{t("choose")}</p>
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3" aria-busy={pending}>
-            {loaderData.map(({ id, firstName, lastName }) => (
+            {loaderData.map(({ id, firstName, lastName, description }) => (
               <Button
                 key={id}
+                description={description?.[locale] ?? description?.fi}
                 variant="secondary"
                 isDisabled={pending || context?.restoring === true}
                 onPress={() => void signIn(id)}
