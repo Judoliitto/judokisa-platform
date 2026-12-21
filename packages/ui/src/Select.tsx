@@ -14,6 +14,9 @@ export interface SelectProps {
   options: readonly SelectOption[];
   /** The selected value; "" selects the first option when it has the value "". */
   defaultValue?: string;
+  /** The selected value when the screen keeps it; use with `onChange`. */
+  value?: string;
+  onChange?: (value: string) => void;
   id?: string;
   /** Why the choice is not accepted. Shown below the select and marks it invalid. */
   errorMessage?: string;
@@ -24,7 +27,16 @@ export interface SelectProps {
  * browser's own picker is keyboard, screen-reader and touch friendly, it works in a plain
  * GET form before any JavaScript loads, and it adds no JavaScript to the page.
  */
-export function Select({ label, name, options, defaultValue, id, errorMessage }: SelectProps) {
+export function Select({
+  label,
+  name,
+  options,
+  defaultValue,
+  value,
+  onChange,
+  id,
+  errorMessage,
+}: SelectProps) {
   const generated = useId();
   const selectId = id ?? generated;
   return (
@@ -40,6 +52,13 @@ export function Select({ label, name, options, defaultValue, id, errorMessage }:
           id={selectId}
           name={name}
           defaultValue={defaultValue}
+          value={value}
+          onChange={
+            onChange &&
+            ((event) => {
+              onChange(event.target.value);
+            })
+          }
           {...(errorMessage
             ? { "aria-invalid": true, "aria-describedby": `${selectId}-error` }
             : {})}

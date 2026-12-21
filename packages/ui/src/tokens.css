@@ -156,6 +156,11 @@
   --focus-ring: 2px;
 }
 
+/* The date field's calendar: 352 px, narrower when the window is. */
+@utility w-calendar {
+  width: min(22rem, 100vw - 1.5rem);
+}
+
 @utility skew-control {
   transform: skewX(var(--skew-control));
 }
