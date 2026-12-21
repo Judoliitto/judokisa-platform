@@ -1,27 +1,42 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  checkAddress,
   draftTatami,
   invalidTatami,
-  providerOf,
   streamsOf,
   tatamiCountShown,
   type VideoStream,
 } from "./video.ts";
 
 describe("video", () => {
-  it("names the provider of an https address on an accepted host", () => {
-    assert.equal(providerOf("https://www.youtube.com/live/P2Rsiwl2RYE"), "YouTube");
-    assert.equal(providerOf("https://youtu.be/abc"), "YouTube");
-    assert.equal(providerOf("https://vimeo.com/123"), "Vimeo");
-    assert.equal(providerOf("https://player.vimeo.com/video/123"), "Vimeo");
+  it("accepts an https address that names one video on YouTube or Vimeo (BR-CMP-026)", () => {
+    assert.deepEqual(checkAddress("https://www.youtube.com/live/P2Rsiwl2RYE"), {
+      provider: "YouTube",
+    });
+    assert.deepEqual(checkAddress("https://youtu.be/P2Rsiwl2RYE"), { provider: "YouTube" });
+    assert.deepEqual(checkAddress("https://www.youtube.com/watch?v=P2Rsiwl2RYE"), {
+      provider: "YouTube",
+    });
+    assert.deepEqual(checkAddress("https://vimeo.com/76979871"), { provider: "Vimeo" });
+    assert.deepEqual(checkAddress("https://player.vimeo.com/video/76979871"), {
+      provider: "Vimeo",
+    });
   });
 
-  it("refuses http, other hosts and text that is not an address (BR-CMP-026)", () => {
-    assert.equal(providerOf("http://example.com/live"), null);
-    assert.equal(providerOf("https://example.com/live"), null);
-    assert.equal(providerOf("http://www.youtube.com/live/x"), null);
-    assert.equal(providerOf("not a url"), null);
+  it("refuses a host that is not allowed, or not https, as a host problem", () => {
+    assert.deepEqual(checkAddress("http://example.com/live"), { problem: "host" });
+    assert.deepEqual(checkAddress("https://example.com/live"), { problem: "host" });
+    assert.deepEqual(checkAddress("http://www.youtube.com/live/P2Rsiwl2RYE"), { problem: "host" });
+    assert.deepEqual(checkAddress("not a url"), { problem: "host" });
+  });
+
+  it("refuses a YouTube or Vimeo address that names no one video, as a video problem", () => {
+    // The server answers these with 422 (BR-CMP-026, apps/api/src/competitions/video.ts).
+    assert.deepEqual(checkAddress("https://www.youtube.com/"), { problem: "video" });
+    assert.deepEqual(checkAddress("https://vimeo.com/channels/staffpicks"), { problem: "video" });
+    assert.deepEqual(checkAddress("https://www.youtube.com/watch?v=short"), { problem: "video" });
+    assert.deepEqual(checkAddress("https://player.vimeo.com/video/"), { problem: "video" });
   });
 
   it("shows one field per tatami, up to four", () => {
@@ -37,19 +52,23 @@ describe("video", () => {
       drafts.map((draft) => draft.url),
       ["", "https://vimeo.com/9", ""],
     );
-    drafts[0] = { tatami: 1, url: "  https://youtu.be/a  " };
+    drafts[0] = { tatami: 1, url: "  https://youtu.be/P2Rsiwl2RYE  " };
     assert.deepEqual(streamsOf(drafts), [
-      { tatamiNumber: 1, url: "https://youtu.be/a" },
+      { tatamiNumber: 1, url: "https://youtu.be/P2Rsiwl2RYE" },
       { tatamiNumber: 2, url: "https://vimeo.com/9" },
     ]);
   });
 
-  it("reports the tatami whose address is not accepted, and ignores empty ones", () => {
+  it("reports each refused tatami with its reason, and ignores empty ones", () => {
     const drafts = [
-      { tatami: 1, url: "https://youtu.be/a" },
+      { tatami: 1, url: "https://youtu.be/P2Rsiwl2RYE" },
       { tatami: 2, url: "http://example.com/live" },
-      { tatami: 3, url: "   " },
+      { tatami: 3, url: "https://vimeo.com/channels/staffpicks" },
+      { tatami: 4, url: "   " },
     ];
-    assert.deepEqual(invalidTatami(drafts), [2]);
+    assert.deepEqual(invalidTatami(drafts), [
+      { tatami: 2, problem: "host" },
+      { tatami: 3, problem: "video" },
+    ]);
   });
 });

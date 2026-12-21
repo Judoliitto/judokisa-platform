@@ -640,8 +640,14 @@
       "noTatami": "Kilpailulla ei ole tatamien määrää. Lisää se Asetuksissa.",
       "tatami": "Tatami {number}",
       "placeholder": "https://www.youtube.com/…",
-      "invalidAddress": "Käytä YouTube- tai Vimeo-osoitetta.",
-      "tatamiInvalid": "Tatami {number}: osoite ei kelpaa.",
+      "invalidAddress": {
+        "host": "Käytä YouTube- tai Vimeo-osoitetta.",
+        "video": "Osoitteen pitää viitata yhteen videoon."
+      },
+      "tatamiInvalid": {
+        "host": "Tatami {number}: osoite ei kelpaa.",
+        "video": "Tatami {number}: osoitteen pitää viitata yhteen videoon."
+      },
       "tatamiCount": "{count, plural, one {Kilpailussa on # tatami. Tatamien määrää muutetaan Asetuksissa.} other {Kilpailussa on # tatamia. Tatamien määrää muutetaan Asetuksissa.}}",
       "playNote": "Videot latautuvat katsojalle vasta, kun hän käynnistää ne. Linkkejä voi vaihtaa tallenteisiin myös kilpailun jälkeen.",
       "checkFields": "{count, plural, one {Tarkista # kenttä} other {Tarkista # kenttää}}",
