@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { before, describe, it } from "node:test";
 import {
@@ -74,6 +75,18 @@ async function manager(
   return {
     patch,
     app,
+    createCategory(fields: unknown, etag: string) {
+      return app.request(`/api/v1/competitions/${ESPOO}/categories`, {
+        method: "POST",
+        headers: {
+          authorization,
+          "content-type": "application/json",
+          "if-match": etag,
+          "idempotency-key": randomUUID(),
+        },
+        body: JSON.stringify(fields),
+      });
+    },
     async read(id = ESPOO) {
       const response = await app.request("/api/v1/manage/competitions/" + id, {
         headers: { authorization },
@@ -115,6 +128,18 @@ describe("versioned and audited competition edits", () => {
     const original = await heidi.read();
     const fee = { entryFee: { fi: "35 € kilpailijalta", en: null } };
     assert.equal((await heidi.patch("settings", fee, original.version)).status, 403);
+    const category = await heidi.createCategory(
+      {
+        code: "OPEN",
+        entryType: "individual",
+        name: { fi: "Avoin", en: "Open" },
+        gender: "both",
+        weightClasses: ["open"],
+      },
+      original.version,
+    );
+    assert.equal(category.status, 403);
+    assert.equal(((await category.json()) as { code: string }).code, "forbidden");
     const smuggled = await heidi.patch("logistics", { ...fee, tatamiCount: 3 }, original.version);
     assert.equal(smuggled.status, 422);
     assert.equal(((await smuggled.json()) as { code: string }).code, "unknown_field");
