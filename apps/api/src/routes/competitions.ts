@@ -17,6 +17,8 @@ import {
   parseCalendarQuery,
   parseStatusFilter,
 } from "../competitions/calendar-http.ts";
+import { managedResponse, managedScope } from "../competitions/managed-http.ts";
+import { readCompetition } from "../competitions/management.ts";
 import { loadCalendar } from "../competitions/calendar-repository.ts";
 import { logId } from "@judokisa/log";
 import { videoEmbed, type VideoLayout } from "../competitions/video.ts";
@@ -103,6 +105,23 @@ export const competitionRoutes = [
       const { items, nextKey } = calendarPage(entries, calendar.limit, now);
       const nextCursor = nextKey ? encodeCursor(calendar.when, nextKey, now) : null;
       return { body: { items, nextCursor } };
+    },
+  }),
+  defineRoute({
+    operationId: "getManagedCompetition",
+    method: "get",
+    path: "/manage/competitions/{competitionId}",
+    permission: "competition.view_manage",
+    cache: "private",
+    scope: managedScope,
+    handler: async ({ params, services }) => {
+      if (!services.transactions) throw problem(503, "service_unavailable");
+      const result = await readCompetition(
+        services.transactions,
+        services.clock,
+        params.competitionId ?? "",
+      );
+      return managedResponse(result);
     },
   }),
   defineRoute({
