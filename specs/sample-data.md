@@ -124,7 +124,7 @@ Two competitions are inserted by `apps/api/test/integration/competition-overview
 
 The test also adds two categories to Savon Judo 2027 (`OPEN`, with one weight class `open`, `max_entries` 40 and `registered_count` 12, and `KATA`, with no capacity (`max_entries` null) and `registered_count` 0) to check the category answers (BR-CMP-016).
 
-The management integration tests use Espoon Kevätjudo 2027 with the referee need from section 2.1 and an optional select field `tatami` ("Tatami" in both languages, options "1" and "2"). To exercise concurrent edits, Heidi Laine is also given the Competition Manager role for this draft. The tests change its venue from Tapiolan judosali to Korson judosali or Hervannan liikuntahalli. These changes apply only in the test database.
+The management integration tests use Espoon Kevätjudo 2027 with the referee need from section 2.1 and an optional select field `tatami` ("Tatami" in both languages, options "1" and "2"). To exercise concurrent edits, Heidi Laine is also given the Competition Manager role for this draft. The tests change its venue from Tapiolan judosali to Korson judosali or Hervannan liikuntahalli. These changes apply only in the test database. The category edit tests save P15 with the weight classes from AC-CMP-010 and add an `OPEN` category (`Avoin` / `Open`) before reordering and removing it. They set and reorder the optional `tatami` field options and change the required flag.
 
 The creation tests use **Espoon Syysjudo 2027** (Muu, 2.10.2027, AC-CMP-005). They reuse the name and date for the KV, Kata and Team variants and for simultaneous requests. These drafts exist only in the test database.
 

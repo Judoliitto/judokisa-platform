@@ -17,6 +17,11 @@ import {
   parseCalendarQuery,
   parseStatusFilter,
 } from "../competitions/calendar-http.ts";
+import {
+  categoryCreateScope,
+  categoryEdit,
+  categoryEditScope,
+} from "../competitions/category-edit-http.ts";
 import { createCompetition, deniedCreation } from "../competitions/creation-http.ts";
 import { managedResponse, managedScope } from "../competitions/managed-http.ts";
 import { readCompetition } from "../competitions/management.ts";
@@ -85,6 +90,51 @@ async function oldAddress(db: Database, slug: string, suffix = "") {
 }
 
 export const competitionRoutes = [
+  defineRoute({
+    operationId: "createCategory",
+    method: "post",
+    path: "/competitions/{competitionKey}/categories",
+    permission: "competition.edit_settings",
+    deniedStatus: 403,
+    scope: categoryCreateScope,
+    handler: (context) => categoryEdit(context, "create"),
+  }),
+  defineRoute({
+    operationId: "updateCategory",
+    method: "patch",
+    path: "/categories/{categoryId}",
+    permission: "competition.edit_settings",
+    deniedStatus: 403,
+    scope: categoryEditScope,
+    handler: (context) => categoryEdit(context, "update"),
+  }),
+  defineRoute({
+    operationId: "deleteCategory",
+    method: "delete",
+    path: "/categories/{categoryId}",
+    permission: "competition.edit_settings",
+    deniedStatus: 403,
+    scope: categoryEditScope,
+    handler: (context) => categoryEdit(context, "delete"),
+  }),
+  defineRoute({
+    operationId: "reorderCategories",
+    method: "put",
+    path: "/competitions/{competitionId}/category-order",
+    permission: "competition.edit_settings",
+    deniedStatus: 403,
+    scope: managedScope,
+    handler: (context) => categoryEdit(context, "reorder"),
+  }),
+  defineRoute({
+    operationId: "replaceExtraFields",
+    method: "put",
+    path: "/competitions/{competitionId}/extra-fields",
+    permission: "competition.edit_settings",
+    deniedStatus: 403,
+    scope: managedScope,
+    handler: (context) => categoryEdit(context, "replaceExtraFields"),
+  }),
   defineRoute({
     operationId: "updateCompetitionSettings",
     method: "patch",

@@ -74,16 +74,21 @@ function parseDraft(body: unknown, kv: boolean): NewCompetition {
   return { name, level: validLevel, startsOn, endsOn };
 }
 
+export function requireIdempotencyKey(value: string | undefined) {
+  if (!value || !uuid.test(value)) throw problem(400, "malformed_request");
+  return value;
+}
+
 export async function createCompetition(
   { principal, body, services, idempotencyKey }: RequestContext,
-  operation: CreationKey["operation"],
+  operation: Exclude<CreationKey["operation"], "category.create">,
 ): Promise<ApiResult> {
   if (principal.kind !== "account") throw problem(403, "forbidden");
-  if (!idempotencyKey || !uuid.test(idempotencyKey)) throw problem(400, "malformed_request");
+  const requestKey = requireIdempotencyKey(idempotencyKey);
   const draft = parseDraft(body, operation === "competition.create_kv");
   const { transactions, clock } = services;
   if (!transactions) throw problem(503, "service_unavailable");
-  const key = { actorAccountId: principal.accountId, operation, key: idempotencyKey };
+  const key = { actorAccountId: principal.accountId, operation, key: requestKey };
   // Fixed property order, retaining the distinction between omitted and explicit KV.
   const request = JSON.stringify(body, fields);
   try {

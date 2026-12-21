@@ -42,7 +42,7 @@ export async function insertDraft(tx: Tx, id: string, draft: NewCompetition, now
 }
 
 // One parameterized insert per child table.
-async function insertRows(tx: Tx, insert: string, rows: unknown[][]) {
+export async function insertRows(tx: Tx, insert: string, rows: unknown[][]) {
   let parameter = 0;
   const tuples = rows.map((row) => "(" + row.map(() => "$" + String(++parameter)).join(", ") + ")");
   await tx.query(insert + " VALUES " + tuples.join(", "), rows.flat());
@@ -91,9 +91,11 @@ export async function insertDraftPages(tx: Tx, id: string, nextId: () => string,
 
 export interface CreationKey {
   actorAccountId: string;
-  operation: "competition.create" | "competition.create_kv";
+  operation: "competition.create" | "competition.create_kv" | "category.create";
   key: string;
 }
+
+export const replayWindow = 24 * 60 * 60 * 1000;
 
 export async function previousCreation(tx: Tx, key: CreationKey) {
   const { rows } = await tx.query<{

@@ -183,6 +183,7 @@ describe("management reads on the seeded database", () => {
         type: "select",
         required: false,
         options,
+        hasValues: false,
       },
     ]);
     assert.deepEqual(draft.video, { layout: "grid", streams: [] });

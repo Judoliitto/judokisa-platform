@@ -2,54 +2,21 @@ import { isUuidV7, TransactionConflictError } from "@judokisa/db";
 import { problem, problemCode } from "../problem.ts";
 import type { RequestContext } from "../route.ts";
 import { LEVELS } from "./calendar.ts";
+import {
+  bilingual,
+  choice,
+  integer,
+  invalid,
+  nullable,
+  object,
+  text,
+  type Parser,
+} from "./edit-input.ts";
 import { AREAS } from "./calendar-http.ts";
 import { isDate } from "./creation-http.ts";
 import { managedResponse, requireIfMatch } from "./managed-http.ts";
 import { competitionKey } from "./overview.ts";
 import { applyPatch, PatchError, type Patch, type Settings, type Logistics } from "./patch.ts";
-
-function invalid(field: string): never {
-  throw problem(422, "validation_failed", {
-    errors: [{ pointer: "/" + field, code: problemCode("invalid_value") }],
-  });
-}
-
-function object(value: unknown, fields: string[]) {
-  if (!value || typeof value !== "object" || Array.isArray(value) || !Object.keys(value).length)
-    throw problem(422, "validation_failed");
-  if (Object.keys(value).some((key) => !fields.includes(key))) throw problem(422, "unknown_field");
-  return value as Record<string, unknown>;
-}
-
-type Parser<T> = (value: unknown, field: string) => T;
-function nullable<T>(parse: Parser<T>): Parser<T | null> {
-  return (value, field) => (value === null ? null : parse(value, field));
-}
-
-function text(max = Infinity): Parser<string> {
-  return (value, field) => {
-    if (
-      typeof value !== "string" ||
-      !value.isWellFormed() ||
-      value.includes("\0") ||
-      Array.from(value).length > max
-    )
-      invalid(field);
-    return value;
-  };
-}
-
-function integer(min = 1, max = 2147483647): Parser<number> {
-  return (value, field) =>
-    typeof value === "number" && Number.isInteger(value) && value >= min && value <= max
-      ? value
-      : invalid(field);
-}
-
-function choice(values: readonly string[]): Parser<string> {
-  return (value, field) =>
-    typeof value === "string" && values.includes(value) ? value : invalid(field);
-}
 
 function date(value: unknown, field: string) {
   return isDate(value) ? value : invalid(field);
@@ -65,13 +32,6 @@ const timestamp = nullable((value, field) => {
   )
     invalid(field);
   return new Date(value).toISOString();
-});
-
-const bilingual = nullable((value, field) => {
-  const { fi, en } = object(value, ["fi", "en"]);
-  const finnish = text()(fi, field + "/fi");
-  if (!finnish.trim()) invalid(field + "/fi");
-  return { fi: finnish, en: nullable(text())(en, field + "/en") || null };
 });
 
 function needs(value: unknown, field: string) {
@@ -104,9 +64,9 @@ const settings = {
   changesAllowedUntil: timestamp,
   maxEntries: nullable(integer()),
   waitlistPromotion: choice(["automatic", "manual"]),
-  weighIn: bilingual,
-  entryFee: bilingual,
-  paymentInstructions: bilingual,
+  weighIn: nullable(bilingual),
+  entryFee: nullable(bilingual),
+  paymentInstructions: nullable(bilingual),
   refereeReplyDays: nullable(integer()),
   openCall: (v, f) => (typeof v === "boolean" ? v : invalid(f)),
   previousEditionId: nullable((v, f) =>

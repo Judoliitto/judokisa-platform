@@ -9,6 +9,7 @@ import {
   insertDraftPages,
   previousCreation,
   rememberCreation,
+  replayWindow,
 } from "./creation-repository.ts";
 import type { LEVELS } from "./calendar.ts";
 
@@ -18,8 +19,6 @@ export interface NewCompetition {
   startsOn: string;
   endsOn: string;
 }
-
-const replayWindow = 24 * 60 * 60 * 1000;
 
 type CreationResult =
   { outcome: "idempotency_key_reused" } | { outcome: "created"; competition: ManagedCompetition };
