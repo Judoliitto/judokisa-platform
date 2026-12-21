@@ -103,6 +103,7 @@
   --container-phone: 24.375rem; /* 390 px, the prototype's phone frame */
   --container-page: 77.5rem; /* 1240 px web max width */
   --container-side: 26.25rem; /* 420 px web side column */
+  --container-time: 6.5rem; /* the time box of a DateTimeField */
 
   /* §4.3 Shape */
   --aspect-video: 16 / 9; /* video players */
@@ -113,6 +114,7 @@
   --shadow-search: 0 10px 24px rgba(14, 45, 85, 0.18);
   --shadow-menu: 0 12px 32px rgba(14, 45, 85, 0.18);
   --shadow-toast: 0 12px 32px rgba(0, 0, 0, 0.3);
+  --shadow-selected: inset 0 0 0 1px var(--color-navy-600); /* a chosen option */
 
   /* §4.3 Motion */
   --animate-live-pulse: live-pulse 1.6s ease-in-out infinite;
@@ -176,4 +178,23 @@
 }
 @utility unskew-block {
   transform: skewX(calc(-1 * var(--skew-block)));
+}
+
+/* The focus ring of styles.css, for a control whose focusable element is hidden inside it. */
+@utility focus-ring {
+  outline: var(--focus-ring) solid var(--color-navy-600);
+  outline-offset: 2px;
+  @media (forced-colors: active) {
+    outline-color: Highlight;
+  }
+}
+/* The same ring around a box whose borderless input has the focus. */
+@utility field-focus {
+  &:has(input:focus-visible) {
+    outline: var(--focus-ring) solid var(--color-navy-600);
+    outline-offset: 2px;
+    @media (forced-colors: active) {
+      outline-color: Highlight;
+    }
+  }
 }

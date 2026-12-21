@@ -137,6 +137,36 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
     kind: "non-text",
     use: "Select chevron, search icon",
   },
+  // Form fields (#187)
+  {
+    foreground: "muted",
+    background: "bg",
+    kind: "text",
+    use: "field placeholder, fixed text and unit",
+  },
+  { foreground: "success-fg", background: "bg", kind: "text", use: "TextField success mark" },
+  { foreground: "warning-fg", background: "warning-bg", kind: "text", use: "field label flag" },
+  { foreground: "navy-600", background: "bg", kind: "text", use: "BilingualField labels" },
+  { foreground: "ink", background: "sky-50", kind: "text", use: "RadioGroup chosen option" },
+  {
+    foreground: "muted",
+    background: "sky-50",
+    kind: "text",
+    use: "RadioGroup chosen option description",
+  },
+  {
+    foreground: "navy-600",
+    background: "sky-50",
+    kind: "non-text",
+    use: "RadioGroup chosen border and dot",
+  },
+  { foreground: "on-navy", background: "navy-600", kind: "non-text", use: "Checkbox mark" },
+  {
+    foreground: "border-strong",
+    background: "bg",
+    kind: "non-text",
+    use: "Checkbox and RadioGroup outlines",
+  },
   // VideoPlayer placeholder (the tatami label is large text on navy-800)
   { foreground: "on-navy", background: "navy-800", kind: "large-text", use: "VideoPlayer label" },
   {
