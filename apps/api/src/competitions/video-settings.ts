@@ -1,4 +1,4 @@
-// updateCompetitionVideo (features/competitions.md §4, BR-CMP-026, BR-CMP-027): the whole video
+// updateCompetitionVideo (features/competitions.md §4; features/competition-staff-video.md BR-CMP-026, BR-CMP-027): the whole video
 // page settings, the layout and at most one stream per tatami, replaced under the competition's
 // version. Allowed in every status, so recordings can replace live streams (BR-CMP-023).
 import { isDeepStrictEqual } from "node:util";

@@ -1,4 +1,4 @@
-// Stream addresses and the embed addresses derived from them (features/competitions.md BR-CMP-026;
+// Stream addresses and the embed addresses derived from them (features/competition-staff-video.md BR-CMP-026;
 // privacy-and-data.md BR-PRV-013: YouTube's privacy-enhanced domain, Vimeo's do-not-track).
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
