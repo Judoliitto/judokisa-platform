@@ -47,7 +47,7 @@ const server = await createServer({
 });
 
 export const { createElement, createElement: h } = await import("react");
-export const { render, screen, within, cleanup, waitFor } = testing;
+export const { render, screen, within, cleanup, waitFor, fireEvent } = testing;
 export const { useState } = await import("react");
 export const user = () => userEvent.setup({ document: dom.window.document });
 
