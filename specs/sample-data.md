@@ -149,7 +149,7 @@ The staff integration tests (AC-CMP-017) start Espoon Kevätjudo 2027 without Le
 
 The creation tests use **Espoon Syysjudo 2027** (Muu, 2.10.2027, AC-CMP-005). They reuse the name and date for the KV, Kata and Team variants and for simultaneous requests. These drafts exist only in the test database.
 
-The registration options tests give Aatu Mattila a guardian link from Ville Mattila, and Eetu Lehtinen a second one from Katja Salonen. They also let Elias Salonen block Tampereen Judo, request a membership in Vantaan Jukara and have the email elias.salonen@example.com. The entry tests let Sofia Lindqvist block Tampereen Judo. These changes apply only in the test database.
+The registration options tests give Aatu Mattila a guardian link from Ville Mattila, and Eetu Lehtinen a second one from Katja Salonen. They also let Elias Salonen block Tampereen Judo, request a membership in Vantaan Jukara and have the email elias.salonen@example.com. The entry tests let Sofia Lindqvist block Tampereen Judo. The `createEntries` tests give Aatu Mattila the same guardian link, remove Onni Heikkinen's date of birth, use the contact emails koti@example.com and toinen@example.com, and give Tampereen Talvijudo 2026 the AC-REG-011 select field `training_camp` and an optional text field `note` ("Note"). These changes apply only in the test database.
 
 ### 2.5 Entries of Vantaan Kesäjudo 2027
 

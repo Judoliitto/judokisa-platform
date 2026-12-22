@@ -92,7 +92,11 @@ export async function insertDraftPages(tx: Tx, id: string, nextId: () => string,
 export interface CreationKey {
   actorAccountId: string;
   operation:
-    "competition.create" | "competition.create_kv" | "category.create" | "competition_staff.add";
+    | "competition.create"
+    | "competition.create_kv"
+    | "category.create"
+    | "competition_staff.add"
+    | "entry.create";
   key: string;
 }
 
