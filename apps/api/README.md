@@ -58,6 +58,6 @@ include the file and line and produce a nonzero exit status.
 The legacy file allows a fixed count of existing query calls per file and
 fingerprint. Moving or editing a call can require moving it to a repository
 or updating its allowance after review. Remove allowances when calls are
-removed. The check recognizes `.db.query` and `db.query` calls and query
+removed. Unused allowances are reported as stale and produce a nonzero exit status. The check recognizes `.db.query` and `db.query` calls and query
 calls with SQL literals beginning with common statements. It does not resolve
 aliases, inspect dynamically assembled SQL or follow calls into other files.
