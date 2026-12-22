@@ -1,7 +1,7 @@
 // What the notification service hands to the delivery port (features/notifications.md).
 // A message refers to people and records by identifier only: no email address, name or text.
 
-/** Who a message is for. The delivery layer resolves the address when it sends (#212). */
+/** Who a message is for. The delivery adapter resolves the address in `enqueue` (#212). */
 export type RecipientRef =
   | { readonly kind: "account"; readonly accountId: string }
   /** The contact details stored on an entry (BR-REG-011). */

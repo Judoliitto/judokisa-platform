@@ -5,7 +5,7 @@ import { finnishToday } from "../principal.ts";
 import { catalog } from "./catalog.ts";
 import type { NotificationDelivery } from "./delivery.ts";
 import type { Found } from "./definition.ts";
-import type { NotificationEvent, NotificationId } from "./events.ts";
+import type { EventOf, NotificationEvent, NotificationId } from "./events.ts";
 import type { Language, NotificationMessage, RecipientRef } from "./message.ts";
 
 export interface Notifications {
@@ -59,7 +59,8 @@ export function createNotifications(deps: {
     throw new Error("Missing API dependency: delivery.enqueue");
   }
   return {
-    async notify(tx, event) {
+    // Generic, so that an event stays paired with its own definition as events are added.
+    async notify<Id extends NotificationId>(tx: Tx, event: EventOf<Id>) {
       const today = finnishToday(clock.now());
       const found = await catalog[event.id].recipients(tx, event, today);
       const messages = groupByRecipient(event.id, found);

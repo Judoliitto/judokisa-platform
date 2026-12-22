@@ -30,6 +30,17 @@ async function recipients(
       WHERE ${AFFECTED} AND e.contact_email IS NOT NULL ORDER BY e.id`,
     [competitionId],
   );
+  // BR-NTF-005. The minors who have an account themselves.
+  const own = await tx.query<MinorRow>(
+    `SELECT a.id AS account_id, e.id AS entry_id, i.email, c.date_of_birth::text AS birth
+       FROM entries e
+       JOIN entry_participants ep ON ep.entry_id = e.id
+       JOIN persons c ON c.id = ep.person_id
+       JOIN accounts a ON a.person_id = c.id AND a.status = 'active'
+       LEFT JOIN local_identities i ON i.id = a.local_subject
+      WHERE ${AFFECTED}`,
+    [competitionId],
+  );
   // BR-NTF-005. The effective guardians of minors (status active and under 18 today).
   const guardians = await tx.query<MinorRow>(
     `SELECT a.id AS account_id, e.id AS entry_id, i.email, c.date_of_birth::text AS birth
@@ -42,7 +53,8 @@ async function recipients(
       WHERE ${AFFECTED}`,
     [competitionId],
   );
-  // BR-NTF-005. The Club Representative who registered a minor.
+  // BR-NTF-005. The Club Representative who registered a minor, while they still represent a
+  // club where the minor is a confirmed member (BR-AUTH-021). Club blocks are not built yet.
   const representatives = await tx.query<MinorRow>(
     `SELECT a.id AS account_id, e.id AS entry_id, i.email, c.date_of_birth::text AS birth
        FROM entries e
@@ -50,7 +62,12 @@ async function recipients(
        JOIN persons c ON c.id = ep.person_id
        JOIN accounts a ON a.id = e.registered_by_account_id AND a.status = 'active'
        LEFT JOIN local_identities i ON i.id = a.local_subject
-      WHERE ${AFFECTED} AND e.registered_via = 'club_representative'`,
+      WHERE ${AFFECTED} AND e.registered_via = 'club_representative'
+        AND EXISTS (
+          SELECT 1 FROM club_memberships r
+            JOIN club_memberships m ON m.club_id = r.club_id
+           WHERE r.person_id = a.person_id AND r.status = 'confirmed' AND r.representative
+             AND m.person_id = c.id AND m.status = 'confirmed')`,
     [competitionId],
   );
   const staff = await tx.query<AccountRow>(
@@ -65,6 +82,7 @@ async function recipients(
   // An unknown date of birth counts as a minor.
   const minor = (row: MinorRow) => (ageOn(row.birth, today) ?? 0) < 18;
   const accounts: AccountRow[] = [
+    ...own.rows.filter(minor),
     ...guardians.rows.filter(minor),
     ...representatives.rows.filter(minor),
     ...staff.rows,
@@ -100,8 +118,12 @@ async function recipients(
   return found;
 }
 
-const day = (iso: string, locale: string) =>
-  new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(iso));
+/** Finnish dates are D.M.YYYY (§4.15). */
+const day = (iso: string, locale: "fi-FI" | "en-GB") =>
+  new Intl.DateTimeFormat(locale, {
+    dateStyle: locale === "fi-FI" ? "short" : "long",
+    timeZone: "UTC",
+  }).format(new Date(iso));
 
 export const competitionCancelled: NotificationDefinition<
   EventOf<"NTF-CMP-001">,

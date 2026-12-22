@@ -46,7 +46,7 @@ describe("texts", () => {
   it("AC-NTF-005: NTF-CMP-001 in Finnish and English", () => {
     assert.deepEqual(templates.fi(facts), {
       subject: "Kilpailu on peruttu: Rovaniemen Joulujudo 2026",
-      text: "Kilpailu Rovaniemen Joulujudo 2026 (5. joulukuuta 2026) on peruttu.\n\nSyy: Kilpailupaikka ei ole käytettävissä.",
+      text: "Kilpailu Rovaniemen Joulujudo 2026 (5.12.2026) on peruttu.\n\nSyy: Kilpailupaikka ei ole käytettävissä.",
     });
     assert.deepEqual(templates.en(facts), {
       subject: "Competition cancelled: Rovaniemen Joulujudo 2026",

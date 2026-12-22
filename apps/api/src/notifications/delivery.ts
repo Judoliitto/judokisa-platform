@@ -7,7 +7,8 @@ import type { NotificationMessage } from "./message.ts";
 export interface NotificationDelivery {
   /**
    * Stores the messages for sending, in the caller's transaction (backend-conventions.md §7):
-   * a rolled-back change leaves nothing to send. Must not send or call anything external.
+   * a rolled-back change leaves nothing to send. Resolves addresses there too: contacts may
+   * change later (BR-NTF-003). Must not send or call anything external.
    */
   readonly enqueue: (tx: Tx, messages: readonly NotificationMessage[]) => Promise<void>;
 }

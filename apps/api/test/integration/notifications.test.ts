@@ -19,7 +19,10 @@ const competition = id("0203");
 // Sample people (sample-data.md §1, §4).
 const sanna = id("4100");
 const leena = id("4106"); // Competition Manager of the competition.
-const jari = id("4105"); // Registers Aino as a Club Representative here.
+const iidaAccount = id("4102");
+const ainoAccount = id("4104");
+const jari = id("4105"); // Made a Club Representative of Aino's club here.
+const jariClub = "0193a5c0-0000-7000-8000-000000001131";
 const [eetu, iida, aino] = [id("4001"), id("4002"), id("4004")];
 const [mikko, petri] = [id("4003"), id("4007")];
 // Entries this file adds, in the order of their IDs.
@@ -103,6 +106,17 @@ describe("notification service", () => {
     await entry(mikkoEntry, mikko, "seura@example.com");
     await entry(petriEntry, petri, "Seura@Example.com");
     await entry(withdrawnEntry, mikko, "mikko.rantanen@example.com", { status: "withdrawn" });
+    await db
+      .pool()
+      .query(
+        "UPDATE club_memberships SET representative = true WHERE person_id = $1 AND club_id = $2",
+        [id("4005"), jariClub],
+      );
+    await db.pool().query(
+      `INSERT INTO club_memberships (id, person_id, club_id, representative, status)
+       VALUES ($1, $2, $3, false, 'confirmed')`,
+      [id("4961"), aino, jariClub],
+    );
     // A second role for the manager, and a removed role.
     await db.pool().query(
       `INSERT INTO competition_staff (id, account_id, competition_id, role, removed_at)
@@ -115,16 +129,17 @@ describe("notification service", () => {
   const expected = {
     // Guardian of both children, and Eetu's contact address is Sanna's own.
     [`account:${sanna}`]: [eetuEntry, iidaEntry],
-    [`entry_contact:${iidaEntry}`]: [iidaEntry],
+    // A minor with a login is told too; the contact address is their own.
+    [`account:${iidaAccount}`]: [iidaEntry],
     // The Club Representative who registered a minor; Aino's guardian link is only pending.
     [`account:${jari}`]: [ainoEntry],
-    [`entry_contact:${ainoEntry}`]: [ainoEntry],
+    [`account:${ainoAccount}`]: [ainoEntry],
     [`entry_contact:${mikkoEntry}`]: [mikkoEntry, petriEntry],
     // Two roles, one message. A removed role gets none, nor does a withdrawn entry.
     [`account:${leena}`]: [],
   };
 
-  it("AC-NTF-001: NTF-CMP-001 reaches entry contacts, minors' guardians and staff, once each", async () => {
+  it("AC-NTF-001: NTF-CMP-001 reaches entry contacts, minors, their guardians and staff, once each", async () => {
     const messages = await notifyOnce();
     assert.equal(messages.length, Object.keys(expected).length);
     assert.deepEqual(summary(messages), expected);
@@ -132,7 +147,7 @@ describe("notification service", () => {
       assert.deepEqual(message.records["competitionId"], [competition]);
       assert.equal(message.language, "fi");
     }
-    assert.doesNotMatch(JSON.stringify(messages), /@|Sanna|Lehtinen|Rovanie/i);
+    assert.doesNotMatch(JSON.stringify(messages), /@|Sanna|Lehtinen|Koskinen/i);
   });
 
   it("AC-NTF-001: from the 18th birthday, Finnish time, the guardian is no longer told", async () => {
@@ -141,9 +156,25 @@ describe("notification service", () => {
       clock.set(new Date("2030-08-01T20:59:00Z"));
       assert.deepEqual(summary(await notifyOnce())[`account:${sanna}`], [eetuEntry, iidaEntry]);
       clock.set(new Date("2030-08-01T21:00:00Z"));
-      assert.deepEqual(summary(await notifyOnce())[`account:${sanna}`], [eetuEntry]);
+      const adult = summary(await notifyOnce());
+      assert.deepEqual(adult[`account:${sanna}`], [eetuEntry]);
+      // Now only the contact on her entry.
+      assert.deepEqual(adult[`entry_contact:${iidaEntry}`], [iidaEntry]);
     } finally {
       clock.set(new Date("2026-11-22T10:00:00+02:00"));
+    }
+  });
+
+  it("AC-NTF-001: a Club Representative is no longer told when the membership has ended", async () => {
+    const status = (value: string) =>
+      db.pool().query("UPDATE club_memberships SET status = $1 WHERE id = $2", [value, id("4961")]);
+    await status("ended");
+    try {
+      const messages = summary(await notifyOnce());
+      assert.equal(messages[`account:${jari}`], undefined);
+      assert.deepEqual(messages[`account:${ainoAccount}`], [ainoEntry]);
+    } finally {
+      await status("confirmed");
     }
   });
 

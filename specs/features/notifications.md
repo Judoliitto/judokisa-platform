@@ -21,7 +21,8 @@ Every feature tells people what happened through one service, so that who is tol
 
 **Out of scope** (with where it is handled, or why it is left out)
 - Outbox, SES, a local mail adapter, queue, retries, dead letters and bounces (#212). Until then the only adapter sends and stores nothing, and no screen says that a message was sent
-- Web push, calendar files and notification preferences: not built yet
+- Web push, calendar files, notification preferences and the account's language preference: not built yet
+- Club blocks in `BR-NTF-005`: checked when they are built (delegations.md `BR-ID-046`)
 - Sign-in codes, which the identity service sends ([identity-accounts.md](identity-accounts.md) `NTF-ID-001`)
 - Other notifications: defined in their feature specs and built with the feature
 - Referees as recipients of `NTF-CMP-001`: the referee feature
@@ -33,7 +34,7 @@ No tables of its own. The outbox (`OutboundMessage`, domain-model.md) comes with
 | Entity | Field / derived value | Notes |
 |---|---|---|
 | Message (in memory) | `NTF-` ID, recipient reference, language, record IDs | No address, name or text |
-| Recipient reference | an account, or an entry's contact | Resolved to an address when sent |
+| Recipient reference | an account, or an entry's contact | Resolved to an address by the delivery adapter |
 
 ## 4. API
 
@@ -61,8 +62,8 @@ None.
 | `BR-NTF-001` | `notify` runs inside the write transaction of the change and reads and writes only through it: a retried transaction repeats it and a rolled-back one leaves nothing to send | §6 Email, backend-conventions.md §6–7 |
 | `BR-NTF-002` | Features reach recipients only through `notify`. No feature imports a delivery adapter, the delivery port or an email or push provider | §6 Email |
 | `BR-NTF-003` | One `notify` gives each recipient at most one message, listing every record that concerns them. Entry contacts with the same address are one recipient, and a contact with the address of an account that is also a recipient is that account | §6 Email |
-| `BR-NTF-004` | A message is in the recipient's language when it is known, otherwise in Finnish (Q116) | §7 Localisation |
-| `BR-NTF-005` | A notice about a minor's entry goes to the entry's contact, to the minor's effective guardians and, when a Club Representative registered the entry, to that representative. The age is taken from the exact date of birth when the notice is made; an unknown date counts as a minor. A pending or rejected delegation gives nothing | §3 Person, §5 Age Rules, hard rule 4 |
+| `BR-NTF-004` | A message is in the recipient's language when it is known, otherwise in Finnish (Q116). Dates follow the message's language | §3 Account, §4.15 |
+| `BR-NTF-005` | A notice about a minor's entry goes to the entry's contact, to the minor if they have an account, to the minor's effective guardians and, when a Club Representative registered the entry, to that representative while they still represent the minor (BR-AUTH-021). The age is taken from the exact date of birth when the notice is made; an unknown date counts as a minor. A pending or rejected delegation gives nothing | §3 Person, §5 Age Rules, hard rule 4 |
 | `BR-NTF-006` | Messages and log lines hold identifiers and `NTF-` codes only | §7 Privacy by Design, hard rule 2 |
 
 Disabled accounts are not recipients. An entry contact is used as stored on the entry (registration.md `BR-REG-011`).
@@ -77,8 +78,8 @@ Verifies: `BR-NTF-005`
 Given a cancelled competition with entries of minors and adults and a Competition Manager
 When NTF-CMP-001 is raised
 Then every entry contact of a registered or waitlisted entry is a recipient
-And the effective guardians and the registering Club Representative of the minors, and the staff
-And not a guardian from the child's 18th birthday, nor the contact of a withdrawn entry
+And the minors with an account, their effective guardians and registering Club Representatives, and the staff
+And not a guardian from the child's 18th birthday, nor a representative whose club the minor has left, nor the contact of a withdrawn entry
 ```
 
 ### `AC-NTF-002` — One message each
@@ -127,7 +128,7 @@ And an English text uses the Finnish reason when there is no English one
 
 | ID | Trigger | Recipients |
 |---|---|---|
-| `NTF-CMP-001` | A published competition was cancelled (competitions.md `BR-CMP-021`); a never-published draft notifies nobody | Contacts of registered and waitlisted entries (for minors also their guardians and the registering Club Representative, `BR-NTF-005`), referees whose invitation is invited, offered, maybe or accepted (built with the referee feature), and the competition's staff |
+| `NTF-CMP-001` | A published competition was cancelled (competitions.md `BR-CMP-021`); a never-published draft notifies nobody | Contacts of registered and waitlisted entries (for minors also the people in `BR-NTF-005`), referees whose invitation is invited, offered, maybe or accepted (built with the referee feature), and the competition's staff |
 
 ## 9. Audit, privacy and logging
 
@@ -136,11 +137,11 @@ No audit entries of its own: the change that raises a notification is audited. M
 ## 10. Edge cases
 
 - **Nobody to tell:** nothing is handed to delivery.
-- **Recipient changes before sending:** the recipients are those at the time of the change.
+- **Recipient changes before sending:** the recipients and their addresses are those at the time of the change. The adapter resolves addresses in `enqueue`, since one contact may stand for several entries.
 - **Texts and later edits:** a text is made from the records as they are when rendered; #212 decides when that is.
 
 ## 11. Open questions
 
 | Question | Working assumption | Affects |
 |---|---|---|
-| Q116 — In which language are notifications when accounts have no language field? | Finnish unless the recipient's language is known | `BR-NTF-004` |
+| Q116 — In which language are notifications when the recipient's language is not known? | Finnish | `BR-NTF-004` |
