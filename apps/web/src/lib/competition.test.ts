@@ -105,11 +105,21 @@ describe("AC-CMP-004 — Tabs follow the content", () => {
   it("AC-CMP-004: shows the tabs the API lists whose pages exist, with the current one marked", () => {
     assert.deepEqual(tabLinks(tampere, "fi", "overview"), [
       { tab: "overview", href: "/kilpailut/tampereen-talvijudo-2026", current: true },
+      {
+        tab: "competitors",
+        href: "/kilpailut/tampereen-talvijudo-2026/kilpailijat",
+        current: false,
+      },
     ]);
     assert.deepEqual(
       tabLinks({ ...tampere, tabs: ["overview", "competitors", "video"] }, "en", "video"),
       [
         { tab: "overview", href: "/en/kilpailut/tampereen-talvijudo-2026", current: false },
+        {
+          tab: "competitors",
+          href: "/en/kilpailut/tampereen-talvijudo-2026/kilpailijat",
+          current: false,
+        },
         { tab: "video", href: "/en/kilpailut/tampereen-talvijudo-2026/video", current: true },
       ],
     );
