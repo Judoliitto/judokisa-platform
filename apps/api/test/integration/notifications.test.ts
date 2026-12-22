@@ -9,6 +9,7 @@ import type { NotificationDelivery } from "../../src/notifications/delivery.ts";
 import type { NotificationMessage } from "../../src/notifications/message.ts";
 import { renderMessage } from "../../src/notifications/render.ts";
 import { createNotifications } from "../../src/notifications/service.ts";
+import { noticesAfter, recordsByRecipient } from "../notices.ts";
 
 const db = throwAwayDatabase();
 const root = join(import.meta.dirname, "../../../..");
@@ -47,14 +48,11 @@ const recorded = async () =>
 
 /** Each message as "kind:recipient" → its entry IDs. */
 const summary = (messages: readonly NotificationMessage[]) =>
-  Object.fromEntries(
-    messages.map(({ recipient, records }) => [
-      recipient.kind === "account"
-        ? `account:${recipient.accountId}`
-        : `entry_contact:${recipient.entryId}`,
-      records["entryId"] ?? [],
-    ]),
-  );
+  recordsByRecipient(messages, (records) => records["entryId"] ?? []);
+
+/** Who is told of the cancellation after a change that is then rolled back. */
+const toldAfter = async (sql: string, values: unknown[]) =>
+  summary(await noticesAfter(db.pool(), clock, event, (tx) => tx.query(sql, values)));
 
 async function notifyOnce() {
   await db.pool().query("DELETE FROM recorded_messages");
@@ -165,17 +163,77 @@ describe("notification service", () => {
     }
   });
 
-  it("AC-NTF-001: a Club Representative is no longer told when the membership has ended", async () => {
-    const status = (value: string) =>
-      db.pool().query("UPDATE club_memberships SET status = $1 WHERE id = $2", [value, id("4961")]);
-    await status("ended");
+  it("AC-NTF-001: at an unknown date of birth the guardian is told", async () => {
+    clock.set(new Date("2030-08-01T21:00:00Z"));
     try {
-      const messages = summary(await notifyOnce());
-      assert.equal(messages[`account:${jari}`], undefined);
-      assert.deepEqual(messages[`account:${ainoAccount}`], [ainoEntry]);
+      const told = await toldAfter("UPDATE persons SET date_of_birth = NULL WHERE id = $1", [iida]);
+      assert.deepEqual(told[`account:${sanna}`], [eetuEntry, iidaEntry]);
+      assert.deepEqual(told[`account:${iidaAccount}`], [iidaEntry]);
     } finally {
-      await status("confirmed");
+      clock.set(new Date("2026-11-22T10:00:00+02:00"));
     }
+  });
+
+  it("AC-NTF-001: a disabled account is not told", async () => {
+    // The minor, the guardian, the Club Representative and the manager.
+    for (const account of [iidaAccount, sanna, jari, leena]) {
+      const told = await toldAfter("UPDATE accounts SET status = 'deactivated' WHERE id = $1", [
+        account,
+      ]);
+      assert.equal(told[`account:${account}`], undefined, account);
+    }
+  });
+
+  it("AC-NTF-001: only an active guardian link counts", async () => {
+    for (const status of ["pending", "rejected", "revoked", "expired"]) {
+      const told = await toldAfter(
+        "UPDATE guardian_delegations SET status = $1 WHERE child_person_id = $2",
+        [status, iida],
+      );
+      assert.deepEqual(told[`account:${sanna}`], [eetuEntry], status);
+    }
+  });
+
+  it("AC-NTF-001: a Club Representative is told only while they represent the minor", async () => {
+    const ainoMember = id("4961");
+    const jariPerson = id("4005");
+    const changes: [string, string, unknown[]][] = [
+      [
+        "the minor has left the club",
+        "UPDATE club_memberships SET status = 'ended' WHERE id = $1",
+        [ainoMember],
+      ],
+      [
+        "no longer a representative",
+        "UPDATE club_memberships SET representative = false WHERE person_id = $1",
+        [jariPerson],
+      ],
+      [
+        "the representative has left the club",
+        "UPDATE club_memberships SET status = 'ended' WHERE person_id = $1",
+        [jariPerson],
+      ],
+      [
+        "the club is blocked",
+        `INSERT INTO person_club_blocks
+           (id, person_id, club_id, blocked_by_account_id, created_at, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $5)`,
+        [id("4971"), aino, jariClub, ainoAccount, clock.now()],
+      ],
+      [
+        "the competitor is 18 today",
+        "UPDATE persons SET date_of_birth = '2008-11-22' WHERE id = $1",
+        [aino],
+      ],
+    ];
+    for (const [why, sql, values] of changes) {
+      assert.equal((await toldAfter(sql, values))[`account:${jari}`], undefined, why);
+    }
+    // The day before the 18th birthday.
+    const told = await toldAfter("UPDATE persons SET date_of_birth = '2008-11-23' WHERE id = $1", [
+      aino,
+    ]);
+    assert.deepEqual(told[`account:${jari}`], [ainoEntry]);
   });
 
   it("AC-NTF-003: a retried transaction stores each message once", async () => {
