@@ -51,7 +51,11 @@ export function TabNav({ label, items, overflow = "wrap" }: TabNavProps) {
         )}
       >
         {items.map((item) => (
-          <li key={item.href} className={cx(overflow === "scroll" && "shrink-0")}>
+          <li
+            key={item.href} // A scrolling row keeps each name on one line. In a wrapping one, a name wider than
+            // the window (large text) breaks rather than pushing the page sideways.
+            className={cx("flex", overflow === "scroll" ? "shrink-0 whitespace-nowrap" : "min-w-0")}
+          >
             <Link
               variant="tab"
               href={item.href}
