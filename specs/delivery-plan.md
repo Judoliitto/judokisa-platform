@@ -39,6 +39,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 
 Later, in an order decided when slice 5 ends:
 
+- the email outbox on AWS, with retries and dead letters (#212), and the cancellation notices it sends (`AC-CMP-023`). It needs slice 0b and slice 4;
 - following, in two tiers, and public competitor pages (F9) with competitor search in Haku. This is the first candidate after slice 5: Omat gets most of its value from it, and the close tier can build on the delegations slice 5 creates. It needs a requirements change first (the two tiers are not yet in §4.18) and feature specs for following and the competitor record;
 - the club page: a public page edited by the club's representatives, and a member list shown only within the club. It needs a requirements change first, with two-tier following;
 - the waiting list and changes after registration;
@@ -135,6 +136,7 @@ Later, in an order decided when slice 5 ends:
 - Copying the previous edition (`AC-CMP-007`); rules that need entries (`AC-CMP-011`, `AC-CMP-012`, slice 4); the full-registration-list check `AC-AUTH-006` (slice 4).
 - Cancellation notices to referees (`AC-CMP-020`, referee slice) and ending JudoShiai credentials when a competition is completed or cancelled (`AC-CMP-021`, results interface).
 - Video page blocks (they need info page blocks), referee setup, the info page editor, NTF-CMP-002 and NTF-CMP-003.
+- Cancellation notices to entries and staff (`AC-CMP-023`): they need the email outbox on AWS (#212) and registered entries. Markus, 22.12.2026.
 - The scheduled completion job and job runner (`AC-CMP-022`, `AC-DEV-006`, NTF-CMP-004): parked until the infrastructure architecture is planned, with the email outbox (#212, #214). Markus, 21.12.2026.
 
 ### Slice 3b — Phone navigation and Omat
