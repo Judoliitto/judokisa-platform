@@ -33,7 +33,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 2 | F3 Mock sign-in | A developer signs in as any persona from the seed, as in the prototype; an adult signs up; sessions and sign-out work; authorization is real | Agreed 20.12.2026 (local) |
 | 0b | Cloud foundation, after slice 2, when the AWS accounts are ready | Pulumi stacks, CI deploys, preview and staging; the AWS verifications; real email-code sign-in with Cognito replaces the shortcuts in deployed environments | Deferred pending the AWS account |
 | 3 | F8 Competition setup | A manager creates, sets up, staffs, publishes and completes a competition | Agreed 21.12.2026 |
-| 3b | Phone navigation and Omat | Every page has the navigation decided in Q109: the bottom bar on phones, the account menu on the web, Valikko, a first Omat page and a competition search | Not yet |
+| 3b | Phone navigation and Omat | Every page has the navigation decided in Q109: the bottom bar on phones, the account menu on the web, Valikko, a first Omat page and a competition search | Agreed 22.12.2026 |
 | 4 | F4 Registration | An adult registers themselves, and a guardian registers their children, with capacity, withdrawal and My registrations | Not yet |
 | 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets her own login, and guardian rights end at 18 | Not yet |
 
@@ -147,7 +147,7 @@ Later, in an order decided when slice 5 ends:
 
 It comes before slice 4 because slice 4's registration action bar and My registrations follow its rules (BR-UI-011, BR-UI-012).
 
-**Agreed for build:** not yet.
+**Agreed for build:** 22.12.2026.
 
 **Acceptance criteria:**
 - `AC-UI-008`, `AC-UI-009`, `AC-UI-010`
