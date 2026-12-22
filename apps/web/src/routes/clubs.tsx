@@ -12,11 +12,17 @@ import {
   listAllClubs,
   readSearch,
 } from "../lib/clubs";
+import { homePath, type PageHandle } from "../lib/navigation";
 import type { Route } from "./+types/clubs";
 
 // The public club list (features/clubs.md §4 listClubs, BR-CLB-001): the approved clubs with
 // their country, and a search by name kept in the address. Server-rendered from the public
 // API: the same page for every visitor of an address.
+
+export const handle: PageHandle = {
+  section: "competitions",
+  back: ({ locale }) => homePath(locale),
+};
 
 export async function loader({ request }: Route.LoaderArgs) {
   const q = readSearch(new URL(request.url).searchParams);

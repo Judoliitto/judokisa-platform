@@ -30,7 +30,13 @@ import {
   type CreateErrors,
 } from "../lib/manage";
 import { SessionContext } from "../lib/session";
+import type { PageHandle } from "../lib/navigation";
 import type { Route } from "./+types/create-competition";
+
+export const handle: PageHandle = {
+  section: "personal",
+  back: ({ locale }) => myCompetitionsPath(locale),
+};
 
 export function loader() {
   if (webConfig.environment !== "local") throw data(null, { status: 404 });

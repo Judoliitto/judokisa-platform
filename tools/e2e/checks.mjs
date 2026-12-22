@@ -127,9 +127,12 @@ export async function layoutProblems(page) {
       }
     }
 
+    const inBar = (element) => element.closest("[data-bottom-nav]") !== null;
     for (const [index, a] of lines.entries()) {
       for (const b of lines.slice(index + 1)) {
         if (a.element === b.element) continue;
+        // The page scrolls under the fixed bottom bar, which leaves room for it at the end.
+        if (inBar(a.element) !== inBar(b.element)) continue;
         const x = Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.left, b.rect.left);
         const y = Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.top, b.rect.top);
         if (x > 1 && y > 0.3 * Math.min(a.rect.height, b.rect.height))

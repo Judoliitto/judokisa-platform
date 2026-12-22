@@ -54,7 +54,7 @@ export function BottomNav({
                 <Link
                   href={link.href}
                   variant={isCurrent && !isMenuOpen ? "barCurrent" : "bar"}
-                  {...(isCurrent ? { "aria-current": "page" as const } : {})}
+                  {...(isCurrent && !isMenuOpen ? { "aria-current": "page" as const } : {})}
                 >
                   <Icon aria-hidden="true" className="size-6" />
                   {link.label}

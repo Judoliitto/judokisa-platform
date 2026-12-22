@@ -16,6 +16,9 @@ export default [
       route("video", "routes/competition-video.tsx"),
     ]),
     route("seurat", "routes/clubs.tsx"),
+    // Search and the personal home, the bottom bar's Haku and Omat (design-system.md §5.3).
+    route("haku", "routes/search.tsx"),
+    route("omat", "routes/omat.tsx"),
     // Management pages of the competitions the user may manage (ux-brief.md F8).
     route("hallinta/kilpailut", "routes/my-competitions.tsx"),
     route("hallinta/kilpailut/uusi", "routes/create-competition.tsx"),

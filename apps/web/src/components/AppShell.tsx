@@ -1,11 +1,19 @@
 import { SessionContext, useSession } from "../lib/session";
 import { type ReactNode, useEffect } from "react";
-import { useHref, useLocation, useNavigate } from "react-router";
-import { Link, PageShell, RouterProvider } from "@judokisa/ui";
+import { useHref, useLocation, useMatches, useNavigate, useParams } from "react-router";
+import { PageShell, RouterProvider, type NavigationSession } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
-import { languageSwitchHref, pathInLocale } from "../i18n/locale";
-import { myCompetitionsPath } from "../lib/manage";
-import { useManagesCompetitions } from "../lib/manages";
+import { isLocale, languageSwitchHref, type Locale } from "../i18n/locale";
+import { browserApi } from "../lib/api";
+import { MyTasksContext, useMyTasks } from "../lib/my-tasks";
+import {
+  accountPath,
+  homePath,
+  navigationLinks,
+  omatPath,
+  pageHandle,
+  staffTask,
+} from "../lib/navigation";
 
 /**
  * The site's page frame around every page, error pages included. Links in
@@ -13,17 +21,17 @@ import { useManagesCompetitions } from "../lib/manages";
  */
 export function AppShell({ children, local }: { children: ReactNode; local: boolean }) {
   const account = useSession(local);
-  const manages = useManagesCompetitions(account.session);
   const t = useTranslations();
-  const locale = useLocale();
+  const current = useLocale();
+  const locale: Locale = isLocale(current) ? current : "fi";
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
-  const other = locale === "fi" ? "en" : "fi";
-  const home = pathInLocale("/", locale);
-  const clubs = pathInLocale("/seurat", locale);
-  const dateOfBirth = pathInLocale("/syntymaaika", locale);
-  const mine = myCompetitionsPath(locale);
-  const inMine = pathname === mine || pathname.startsWith(`${mine}/`);
+  const page = pageHandle(useMatches());
+  const params = useParams();
+  // Omat reads the tasks again on arrival, so that it shows what was just changed.
+  const tasks = useMyTasks(account.session, pathname === omatPath(locale) ? "omat" : "");
+  const other: Locale = locale === "fi" ? "en" : "fi";
+  const dateOfBirth = locale === "fi" ? "/syntymaaika" : "/en/syntymaaika";
   const askBirth = account.session?.account.accountState === "needs_date_of_birth";
 
   // A missing date of birth is asked before anything else (BR-ID-023, AC-ID-011).
@@ -31,78 +39,86 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
     if (askBirth && pathname !== dateOfBirth) void navigate(dateOfBirth, { replace: true });
   }, [askBirth, pathname, dateOfBirth, navigate]);
 
+  async function signOut() {
+    try {
+      const { response } = await browserApi.POST("/auth/sign-out");
+      if (!response.ok && response.status !== 401) throw new Error("Sign-out failed");
+      account.signedIn(null);
+    } catch {
+      // The account page has its own sign-out button, which says when it fails.
+      void navigate(accountPath(locale));
+    }
+  }
+
+  const person = account.session?.account.person;
+  // The server, and the browser until the session is restored, show the signed-out navigation:
+  // the same page for every visitor. Signing in exists only locally for now.
+  const session: NavigationSession | undefined = !local
+    ? undefined
+    : person
+      ? {
+          state: "signedIn",
+          name: `${person.firstName} ${person.lastName}`,
+          tasks:
+            tasks.state === "ready"
+              ? tasks.items.map((item) =>
+                  staffTask({ ...item.summary, roles: item.roles }, locale, {
+                    role: (role) => t(`manage.shell.roles.${role}`),
+                    status: (status) => t(`manage.shell.status.${status}`),
+                  }),
+                )
+              : [],
+          onSignOut: () => void signOut(),
+        }
+      : {
+          state: "signedOut",
+          signInHref: accountPath(locale),
+          createAccountHref: accountPath(locale),
+        };
+
   return (
     <RouterProvider navigate={(path) => void navigate(path)} useHref={useHref}>
       <PageShell
         skipLinkLabel={t("common.skipToContent")}
-        home={{ href: home, label: t("common.homeLink") }}
+        home={{ href: homePath(locale), label: t("common.homeLink") }}
         navLabel={t("common.mainNav")}
-        nav={
-          <>
-            <Link
-              variant="nav"
-              href={home}
-              {...(pathname === home
-                ? { "aria-current": "page" }
-                : pathname.startsWith(pathInLocale("/kilpailut/", locale))
-                  ? { "aria-current": "true" }
-                  : {})}
-            >
-              {t("nav.competitions")}
-            </Link>
-            <Link
-              variant="nav"
-              href={clubs}
-              {...(pathname === clubs ? { "aria-current": "page" } : {})}
-            >
-              {t("nav.clubs")}
-            </Link>
-            {manages && (
-              <Link
-                variant="nav"
-                href={mine}
-                {...(inMine ? { "aria-current": pathname === mine ? "page" : "true" } : {})}
-              >
-                {t("manage.shell.nav")}
-              </Link>
-            )}
-          </>
-        }
-        actions={
-          <>
-            <Link
-              variant="header"
-              href={languageSwitchHref({ pathname, search }, other)}
-              lang={other}
-              hrefLang={other}
-            >
-              {t("common.languageSwitchShort")}
-              <span className="sr-only"> – {t("common.languageSwitch")}</span>
-            </Link>
-            {local && (
-              <Link variant="header" href={pathInLocale("/kirjaudu", locale)}>
-                {account.session ? t("signIn.account") : t("signIn.link")}
-              </Link>
-            )}
-          </>
-        }
-        footer={
-          <>
-            <p>{t("footer.organisation")}</p>
-            <Link variant="footer" href={clubs}>
-              {t("nav.clubs")}
-            </Link>
-            {/* The header's links are hidden on phones. */}
-            {manages && (
-              <Link variant="footer" href={mine}>
-                {t("manage.shell.nav")}
-              </Link>
-            )}
-          </>
-        }
+        links={navigationLinks(
+          locale,
+          (key) => (key === "mine" ? t("manage.shell.nav") : t(`nav.${key}`)),
+          { manages: tasks.state === "ready" },
+        )}
+        section={page.section}
+        currentHref={pathname}
+        bottomNav={page.bottomNav !== false}
+        {...(page.back
+          ? { back: { href: page.back({ locale, params }), label: t("common.back") } }
+          : {})}
+        {...(session ? { session } : {})}
+        language={{
+          current: { lang: locale, label: t("common.languageName") },
+          other: {
+            lang: other,
+            label: t("common.otherLanguageName"),
+            short: t("common.languageSwitchShort"),
+            switchLabel: t("common.languageSwitch"),
+            href: languageSwitchHref({ pathname, search }, other),
+          },
+        }}
+        labels={{
+          menu: t("nav.menu"),
+          closeMenu: t("nav.closeMenu"),
+          tasks: t("nav.tasks"),
+          language: t("common.languageNav"),
+          signIn: t("signIn.link"),
+          createAccount: t("nav.createAccount"),
+          signOut: t("signIn.signOut"),
+        }}
+        footer={<p>{t("footer.organisation")}</p>}
         footerNote={<p>{t("footer.timeNote")}</p>}
       >
-        <SessionContext.Provider value={account}>{children}</SessionContext.Provider>
+        <SessionContext.Provider value={account}>
+          <MyTasksContext.Provider value={tasks}>{children}</MyTasksContext.Provider>
+        </SessionContext.Provider>
       </PageShell>
     </RouterProvider>
   );

@@ -10,7 +10,10 @@ import { browserApi } from "../lib/api";
 import { webConfig } from "../lib/config.server";
 import { finnishToday } from "../lib/dates";
 import { SessionContext, readAccount } from "../lib/session";
+import type { PageHandle } from "../lib/navigation";
 import type { Route } from "./+types/date-of-birth";
+
+export const handle: PageHandle = { section: "personal" };
 
 export function loader() {
   if (webConfig.environment !== "local") throw data(null, { status: 404 });

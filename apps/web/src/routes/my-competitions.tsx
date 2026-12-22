@@ -6,21 +6,32 @@ import { Button, CompetitionCard, Link, Search, Select, Skeleton, TextField } fr
 import { data } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
 import { pathInLocale } from "../i18n/locale";
+import { useManagedCardTexts } from "../lib/managed-card-texts";
 import { browserApi } from "../lib/api";
 import { useAuthorized } from "../lib/authorized";
+import {
+  DETAIL_REQUESTS,
+  competitionDetails,
+  type CompetitionDetails,
+} from "../lib/competition-details";
 import { webConfig } from "../lib/config.server";
 import {
   managedCard,
   mayCreate,
   myCompetitionsPath,
   type CompetitionStatus,
-  type ManagedCardTexts,
   type ManagedSummary,
-  type StaffRole,
 } from "../lib/manage";
 import { SessionContext } from "../lib/session";
 
 // Signing in exists only locally until the identity service is deployed, as for /kirjaudu.
+import { omatPath, type PageHandle } from "../lib/navigation";
+
+export const handle: PageHandle = {
+  section: "personal",
+  back: ({ locale }) => omatPath(locale),
+};
+
 export function loader() {
   if (webConfig.environment !== "local") throw data(null, { status: 404 });
   return null;
@@ -28,10 +39,6 @@ export function loader() {
 
 const STATUSES: CompetitionStatus[] = ["draft", "published", "cancelled", "completed"];
 
-interface Extras {
-  roles: StaffRole[];
-  missing: number;
-}
 type Kind = "upcoming" | "past";
 interface Page {
   items: ManagedSummary[];
@@ -40,9 +47,8 @@ interface Page {
 type Lists = Record<Kind, Page>;
 type Filters = { status: CompetitionStatus | ""; q: string };
 
-/** A page of the list at a time, and a few requests at a time for the cards' details. */
+/** A page of the list at a time. */
 const PAGE_SIZE = 20;
-const DETAIL_REQUESTS = 4;
 
 export default function MyCompetitions() {
   const t = useTranslations("manage.shell");
@@ -85,7 +91,7 @@ function CompetitionLists({ accountId }: { accountId: string }) {
   const [query, setQuery] = useState("");
   // null while loading; "none" when the user manages nothing (Q101: the API answers 404).
   const [lists, setLists] = useState<Lists | "none" | "failed" | null>(null);
-  const [extras, setExtras] = useState<Record<string, Extras>>({});
+  const [extras, setExtras] = useState<Record<string, CompetitionDetails>>({});
   const [attempt, setAttempt] = useState(0);
   const [more, setMore] = useState<Kind | null>(null);
   // The list being read from its first page: "show more" waits for it (the old list is still
@@ -156,24 +162,8 @@ function CompetitionLists({ accountId }: { accountId: string }) {
     waiting.forEach((item) => asked.current.add(item.id));
 
     async function details(item: ManagedSummary): Promise<void> {
-      const params = { path: { competitionId: item.id } };
       try {
-        const [staff, detail] = await Promise.all([
-          call((headers) =>
-            browserApi.GET("/competitions/{competitionId}/staff", { headers, params }),
-          ),
-          item.status === "draft"
-            ? call((headers) =>
-                browserApi.GET("/manage/competitions/{competitionId}", { headers, params }),
-              )
-            : null,
-        ]);
-        const found: Extras = {
-          roles: (staff.data?.items ?? [])
-            .filter((member) => member.accountId === accountId)
-            .map((member) => member.role),
-          missing: detail?.data?.setupChecklist.length ?? 0,
-        };
+        const found = await competitionDetails(call, item, accountId);
         setExtras((current) => ({ ...current, [item.id]: found }));
       } catch {
         // The card stays as it is.
@@ -314,7 +304,7 @@ function CardList({
   id: string;
   heading: string;
   page: Page;
-  extras: Record<string, Extras>;
+  extras: Record<string, CompetitionDetails>;
   empty: string;
   past: boolean;
   isLoadingMore: boolean;
@@ -323,15 +313,8 @@ function CardList({
 }) {
   const cards = page.items;
   const t = useTranslations("manage.shell");
-  const calendar = useTranslations("calendar");
   const locale = useLocale();
-  const texts: ManagedCardTexts = {
-    month: (number) => calendar(`months.${String(number)}` as "months.1"),
-    level: (code) => calendar(`levels.${code}` as "levels.Muu"),
-    status: (status) => t(`status.${status}`),
-    role: (role) => t(`roles.${role}`),
-    missing: (count) => t("missing", { count }),
-  };
+  const texts = useManagedCardTexts();
   return (
     <section aria-labelledby={`${id}-heading`} className="flex flex-col gap-2">
       <div className="flex flex-wrap items-baseline gap-3 border-b-2 border-navy-600 pb-2">
