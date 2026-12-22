@@ -15,7 +15,8 @@ import {
 import { throwAwayDatabase } from "@judokisa/db/testing";
 import { createApp } from "../../src/app.ts";
 import { deferredCompetitionIntegrations } from "../../src/competitions/deferred-integrations.ts";
-import type { StaffCandidate, StaffMember } from "../../src/competitions/staff.ts";
+import type { StaffCandidate } from "../../src/competitions/staff-repository.ts";
+import type { StaffMember } from "../../src/competitions/staff-types.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
 import { credentialResolver } from "../../src/principal.ts";
 import { routes } from "../../src/routes/index.ts";

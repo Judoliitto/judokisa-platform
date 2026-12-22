@@ -13,7 +13,8 @@ import {
   type TransactionRunner,
 } from "@judokisa/db";
 import { throwAwayDatabase } from "@judokisa/db/testing";
-import { addStaff, listStaff, setPrimaryContact } from "../../src/competitions/staff.ts";
+import { listStaff } from "../../src/competitions/staff-repository.ts";
+import { addStaff, setPrimaryContact } from "../../src/competitions/staff.ts";
 
 const db = throwAwayDatabase();
 const root = join(import.meta.dirname, "../../../..");

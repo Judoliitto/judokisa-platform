@@ -5,6 +5,7 @@ import { categoryItem, type CategoryRow, type WeightClassRow } from "./categorie
 import { loadExtraFieldRows } from "./extra-field-repository.ts";
 import { ltext } from "./overview.ts";
 import { setupChecklist } from "./setup.ts";
+import { loadVideoStreams } from "./video-repository.ts";
 import { version } from "./version.ts";
 
 export async function competitionScope(db: Database, id: string) {
@@ -110,11 +111,7 @@ export async function loadManagedCompetition(tx: Tx, id: string, now: Date) {
        FROM competition_referee_needs WHERE competition_id = $1 ORDER BY min_license_level`,
     [id],
   );
-  const { rows: streams } = await tx.query<{ tatamiNumber: number; url: string }>(
-    `SELECT tatami_number AS "tatamiNumber", url FROM competition_video_streams
-      WHERE competition_id = $1 ORDER BY tatami_number`,
-    [id],
-  );
+  const streams = await loadVideoStreams(tx, id);
   return {
     id: row.id,
     version: version(row.updatedAt),
