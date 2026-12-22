@@ -1,6 +1,6 @@
 # 8. Key Screens / Navigation Structure
 
-**Main navigation.** The service has three main places, the same for every visitor whether signed in or not: **Competitions** (the front page and everything public about competitions), **Search** (one search for competitions, competitors and clubs), and **My page** ("Omat", the personal home: what matters to me and the people close to me right now). Everything else is reached from a **menu**. On a phone these four sit in a fixed bar at the bottom of the screen; on a large screen they are in the header. A visitor who isn't signed in still has My page: it shows the competitors followed on that device and invites them to sign in. See [ux-brief.md §3b](../ux-brief.md#3b-navigation) and decision Q109.
+**Main navigation.** The service has three main places, the same for every visitor whether signed in or not: **Competitions** (the front page and everything public about competitions), **Search** (one search for competitions, competitors and clubs), and **My page** ("Omat", the personal home: what matters to me and the people close to me right now). Everything else is reached from a **menu**. On a phone these four sit in a fixed bar at the bottom of the screen; on a large screen they are in the header. A visitor who isn't signed in still has My page: it shows the competitors followed on that device and invites them to sign in. See decision Q109 and the UX brief.
 
 ```
 Public
