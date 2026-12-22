@@ -178,6 +178,11 @@
   padding-bottom: calc(var(--spacing-16) + env(safe-area-inset-bottom));
 }
 
+/* The action bar's 12 px, and the device's bottom edge. */
+@utility pb-action-bar {
+  padding-bottom: calc(var(--spacing-3) + env(safe-area-inset-bottom));
+}
+
 /* The date field's calendar: 352 px, narrower when the window is. */
 @utility w-calendar {
   width: min(22rem, 100vw - 1.5rem);

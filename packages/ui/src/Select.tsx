@@ -7,6 +7,12 @@ export interface SelectOption {
   label: string;
 }
 
+/** Options under a common label (`<optgroup>`). */
+export interface SelectOptionGroup {
+  label: string;
+  options: readonly SelectOption[];
+}
+
 export interface SelectProps extends FieldLabelProps {
   /** A hint below the select. Read with it. */
   description?: string;
@@ -14,7 +20,9 @@ export interface SelectProps extends FieldLabelProps {
   label: string;
   /** The form field name. */
   name: string;
-  options: readonly SelectOption[];
+  options: readonly (SelectOption | SelectOptionGroup)[];
+  /** IDs of text elsewhere that is read with the select, e.g. a warning about the choice. */
+  describedBy?: string;
   /** The selected value; "" selects the first option when it has the value "". */
   defaultValue?: string;
   /** The selected value when the screen keeps it; use with `onChange`. */
@@ -23,6 +31,14 @@ export interface SelectProps extends FieldLabelProps {
   id?: string;
   /** Why the choice is not accepted. Shown below the select and marks it invalid. */
   errorMessage?: string;
+}
+
+function renderOption(option: SelectOption) {
+  return (
+    <option key={option.value} value={option.value}>
+      {option.label}
+    </option>
+  );
 }
 
 /**
@@ -42,10 +58,12 @@ export function Select({
   onChange,
   id,
   errorMessage,
+  describedBy: otherDescribedBy,
 }: SelectProps) {
   const generated = useId();
   const selectId = id ?? generated;
   const describedBy = [
+    otherDescribedBy,
     description && `${selectId}-description`,
     errorMessage && `${selectId}-error`,
   ]
@@ -72,11 +90,15 @@ export function Select({
           {...(describedBy && { "aria-describedby": describedBy })}
           className="min-h-11 w-full min-w-0 cursor-pointer appearance-none rounded-sm border-outline border-border-strong bg-bg py-2 pr-10 pl-3 font-body text-body font-semibold text-navy-600 hover:border-navy-600 aria-invalid:border-error-fg"
         >
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
+          {options.map((option) =>
+            "options" in option ? (
+              <optgroup key={option.label} label={option.label}>
+                {option.options.map(renderOption)}
+              </optgroup>
+            ) : (
+              renderOption(option)
+            ),
+          )}
         </select>
         <ChevronDown
           aria-hidden="true"
