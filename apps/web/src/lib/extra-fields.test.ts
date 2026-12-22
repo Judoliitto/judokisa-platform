@@ -86,8 +86,8 @@ describe("extra fields", () => {
     const taken = new Set(["ruokailu"]);
     assert.equal(keyFromLabel("Ruokailu", taken), "ruokailu_2");
     assert.equal(keyFromLabel("Päivä ja ilta", new Set()), "paiva_ja_ilta");
-    assert.equal(keyFromLabel("  ", new Set()), "kentta");
-    assert.equal(keyFromLabel("3 tatamia", new Set()), "kentta_3_tatamia");
+    assert.equal(keyFromLabel("  ", new Set()), "field");
+    assert.equal(keyFromLabel("3 tatamia", new Set()), "field_3_tatamia");
   });
 
   it("BR-CMP-018: lowercases the derived key", () => {
@@ -99,7 +99,7 @@ describe("extra fields", () => {
     assert.equal(keyFromLabel("Müller – koko?", new Set()), "m_ller_koko");
     assert.equal(keyFromLabel("Paita 👕 koko", new Set()), "paita_koko");
     assert.equal(keyFromLabel("Éväät", new Set()), "vaat");
-    assert.equal(keyFromLabel("👕", new Set()), "kentta");
+    assert.equal(keyFromLabel("👕", new Set()), "field");
     // Decomposed input, as some keyboards and pasted text give it.
     assert.equal(keyFromLabel("Päivä".normalize("NFD"), new Set()), "paiva");
   });
@@ -108,7 +108,7 @@ describe("extra fields", () => {
     const long = "a".repeat(80);
     assert.equal(keyFromLabel(long, new Set()), "a".repeat(50));
     assert.equal(keyFromLabel(long, new Set(["a".repeat(50)])), `${"a".repeat(48)}_2`);
-    assert.equal(keyFromLabel("1".repeat(80), new Set()), `kentta_${"1".repeat(43)}`);
+    assert.equal(keyFromLabel("1".repeat(80), new Set()), `field_${"1".repeat(44)}`);
 
     const taken = new Set<string>();
     for (let n = 0; n < 1000; n += 1) {

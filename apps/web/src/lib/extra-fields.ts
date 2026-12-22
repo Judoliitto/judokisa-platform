@@ -111,7 +111,7 @@ export function keyFromLabel(label: string, taken: ReadonlySet<string>): string 
     .replace(/^_|_$/g, "");
   const base = /^[a-z]/.test(cleaned)
     ? cleaned
-    : ["kentta", cleaned].filter((part) => part !== "").join("_");
+    : ["field", cleaned].filter((part) => part !== "").join("_");
   // The base is cut only as far as the suffix needs, without leaving a `_` before it.
   const withSuffix = (suffix: string) =>
     base.slice(0, KEY_MAX - suffix.length).replace(/_$/, "") + suffix;
