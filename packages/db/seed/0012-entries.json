@@ -1,19 +1,20 @@
 {
-  "source": "specs/sample-data.md §2.5, §4",
+  "source": "specs/sample-data.md §2.5, §2.6, §8",
   "table": "entries",
   "rows": [
     {
       "id": "0193a5c0-0000-7000-8000-000000004700",
-      "competition_id": "0193a5c0-0000-7000-8000-000000000202",
-      "category_id": "0193a5c0-0000-7000-8000-000000040210",
+      "competition_id": "0193a5c0-0000-7000-8000-000000000201",
+      "category_id": "0193a5c0-0000-7000-8000-000000040110",
       "weight_class": "-44",
       "status": "registered",
       "club_id": "0193a5c0-0000-7000-8000-000000001134",
       "contact_email": "iida.lehtinen@example.com",
       "registered_by_account_id": "0193a5c0-0000-7000-8000-000000004100",
       "registered_via": "guardian",
-      "created_at": "2026-11-20T18:00:00Z",
-      "updated_at": "2026-11-20T18:00:00Z"
+      "created_at": "2026-10-20T16:00:00Z",
+      "updated_at": "2026-10-20T16:00:00Z",
+      "waitlisted_at": null
     },
     {
       "id": "0193a5c0-0000-7000-8000-000000004701",
@@ -26,7 +27,8 @@
       "registered_by_account_id": "0193a5c0-0000-7000-8000-000000004103",
       "registered_via": "self",
       "created_at": "2026-11-03T16:00:00Z",
-      "updated_at": "2026-11-03T16:00:00Z"
+      "updated_at": "2026-11-03T16:00:00Z",
+      "waitlisted_at": null
     },
     {
       "id": "0193a5c0-0000-7000-8000-000000004702",
@@ -39,7 +41,8 @@
       "registered_by_account_id": "0193a5c0-0000-7000-8000-000000004105",
       "registered_via": "self",
       "created_at": "2026-11-08T17:00:00Z",
-      "updated_at": "2026-11-08T17:00:00Z"
+      "updated_at": "2026-11-08T17:00:00Z",
+      "waitlisted_at": null
     },
     {
       "id": "0193a5c0-0000-7000-8000-000000004703",
@@ -52,7 +55,8 @@
       "registered_by_account_id": "0193a5c0-0000-7000-8000-000000004106",
       "registered_via": "self",
       "created_at": "2026-11-12T18:00:00Z",
-      "updated_at": "2026-11-12T18:00:00Z"
+      "updated_at": "2026-11-12T18:00:00Z",
+      "waitlisted_at": null
     },
     {
       "id": "0193a5c0-0000-7000-8000-000000004704",
@@ -65,7 +69,148 @@
       "registered_by_account_id": "0193a5c0-0000-7000-8000-000000004110",
       "registered_via": "self",
       "created_at": "2026-11-15T10:00:00Z",
-      "updated_at": "2026-11-15T10:00:00Z"
+      "updated_at": "2026-11-15T10:00:00Z",
+      "waitlisted_at": null
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004710",
+      "competition_id": "0193a5c0-0000-7000-8000-000000000202",
+      "category_id": "0193a5c0-0000-7000-8000-000000040210",
+      "weight_class": "-48",
+      "status": "registered",
+      "club_id": "0193a5c0-0000-7000-8000-000000001122",
+      "contact_email": "mikko.rantanen@example.com",
+      "registered_by_account_id": "0193a5c0-0000-7000-8000-000000004103",
+      "registered_via": "club_representative",
+      "created_at": "2026-11-10T17:00:00Z",
+      "updated_at": "2026-11-10T17:00:00Z",
+      "waitlisted_at": null
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004711",
+      "competition_id": "0193a5c0-0000-7000-8000-000000000207",
+      "category_id": "0193a5c0-0000-7000-8000-000000040709",
+      "weight_class": "-57",
+      "status": "registered",
+      "club_id": "0193a5c0-0000-7000-8000-000000001109",
+      "contact_email": "aino.koskinen@example.com",
+      "registered_by_account_id": "0193a5c0-0000-7000-8000-000000004104",
+      "registered_via": "self",
+      "created_at": "2026-09-20T15:00:00Z",
+      "updated_at": "2026-09-20T15:00:00Z",
+      "waitlisted_at": null
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004712",
+      "competition_id": "0193a5c0-0000-7000-8000-000000000204",
+      "category_id": "0193a5c0-0000-7000-8000-000000040407",
+      "weight_class": "-63",
+      "status": "registered",
+      "club_id": "0193a5c0-0000-7000-8000-000000001089",
+      "contact_email": "noora.kinnunen@example.com",
+      "registered_by_account_id": "0193a5c0-0000-7000-8000-000000004131",
+      "registered_via": "self",
+      "created_at": "2026-10-05T15:00:00Z",
+      "updated_at": "2026-10-05T15:00:00Z",
+      "waitlisted_at": null
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004713",
+      "competition_id": "0193a5c0-0000-7000-8000-000000000204",
+      "category_id": "0193a5c0-0000-7000-8000-000000040401",
+      "weight_class": "-73",
+      "status": "registered",
+      "club_id": "0193a5c0-0000-7000-8000-000000001089",
+      "contact_email": "joel.karppinen@example.com",
+      "registered_by_account_id": "0193a5c0-0000-7000-8000-000000004132",
+      "registered_via": "self",
+      "created_at": "2026-10-06T15:00:00Z",
+      "updated_at": "2026-10-06T15:00:00Z",
+      "waitlisted_at": null
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004720",
+      "competition_id": "0193a5c0-0000-7000-8000-000000000204",
+      "category_id": "0193a5c0-0000-7000-8000-000000040401",
+      "weight_class": "-81",
+      "status": "waitlisted",
+      "club_id": "0193a5c0-0000-7000-8000-000000001089",
+      "contact_email": "riku.haapala@example.com",
+      "registered_by_account_id": "0193a5c0-0000-7000-8000-000000004133",
+      "registered_via": "self",
+      "created_at": "2026-11-02T15:00:00Z",
+      "updated_at": "2026-11-02T15:00:00Z",
+      "waitlisted_at": "2026-11-02T15:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004721",
+      "competition_id": "0193a5c0-0000-7000-8000-000000000204",
+      "category_id": "0193a5c0-0000-7000-8000-000000040407",
+      "weight_class": "-57",
+      "status": "waitlisted",
+      "club_id": "0193a5c0-0000-7000-8000-000000001089",
+      "contact_email": "anni.korhonen@example.com",
+      "registered_by_account_id": "0193a5c0-0000-7000-8000-000000004134",
+      "registered_via": "self",
+      "created_at": "2026-11-04T15:00:00Z",
+      "updated_at": "2026-11-04T15:00:00Z",
+      "waitlisted_at": "2026-11-04T15:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004722",
+      "competition_id": "0193a5c0-0000-7000-8000-000000000204",
+      "category_id": "0193a5c0-0000-7000-8000-000000040410",
+      "weight_class": "-44",
+      "status": "waitlisted",
+      "club_id": "0193a5c0-0000-7000-8000-000000001134",
+      "contact_email": "iida.lehtinen@example.com",
+      "registered_by_account_id": "0193a5c0-0000-7000-8000-000000004100",
+      "registered_via": "guardian",
+      "created_at": "2026-11-07T15:00:00Z",
+      "updated_at": "2026-11-07T15:00:00Z",
+      "waitlisted_at": "2026-11-07T15:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004723",
+      "competition_id": "0193a5c0-0000-7000-8000-000000000204",
+      "category_id": "0193a5c0-0000-7000-8000-000000040401",
+      "weight_class": "-90",
+      "status": "waitlisted",
+      "club_id": "0193a5c0-0000-7000-8000-000000001089",
+      "contact_email": "tero.maatta@example.com",
+      "registered_by_account_id": "0193a5c0-0000-7000-8000-000000004135",
+      "registered_via": "self",
+      "created_at": "2026-11-09T15:00:00Z",
+      "updated_at": "2026-11-09T15:00:00Z",
+      "waitlisted_at": "2026-11-09T15:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004724",
+      "competition_id": "0193a5c0-0000-7000-8000-000000000204",
+      "category_id": "0193a5c0-0000-7000-8000-000000040407",
+      "weight_class": "-70",
+      "status": "waitlisted",
+      "club_id": "0193a5c0-0000-7000-8000-000000001089",
+      "contact_email": "sini.alatalo@example.com",
+      "registered_by_account_id": "0193a5c0-0000-7000-8000-000000004136",
+      "registered_via": "self",
+      "created_at": "2026-11-12T15:00:00Z",
+      "updated_at": "2026-11-12T15:00:00Z",
+      "waitlisted_at": "2026-11-12T15:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004725",
+      "competition_id": "0193a5c0-0000-7000-8000-000000000204",
+      "category_id": "0193a5c0-0000-7000-8000-000000040401",
+      "weight_class": "-66",
+      "status": "waitlisted",
+      "club_id": "0193a5c0-0000-7000-8000-000000001089",
+      "contact_email": "olli.kyllonen@example.com",
+      "registered_by_account_id": "0193a5c0-0000-7000-8000-000000004137",
+      "registered_via": "self",
+      "created_at": "2026-11-16T15:00:00Z",
+      "updated_at": "2026-11-16T15:00:00Z",
+      "waitlisted_at": "2026-11-16T15:00:00Z"
     }
   ]
 }

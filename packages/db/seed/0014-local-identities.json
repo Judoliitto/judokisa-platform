@@ -1,5 +1,5 @@
 {
-  "source": "specs/sample-data.md §1",
+  "source": "specs/sample-data.md §1, §3, §8",
   "table": "local_identities",
   "rows": [
     {
@@ -53,6 +53,46 @@
     {
       "id": "0193a5c0-0000-7000-8000-000000004213",
       "email": "tiina.koskinen@example.com"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004214",
+      "email": "juha.rasanen@example.com"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004215",
+      "email": "katja.salonen@example.com"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004216",
+      "email": "nina.berg@example.com"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004231",
+      "email": "noora.kinnunen@example.com"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004232",
+      "email": "joel.karppinen@example.com"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004233",
+      "email": "riku.haapala@example.com"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004234",
+      "email": "anni.korhonen@example.com"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004235",
+      "email": "tero.maatta@example.com"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004236",
+      "email": "sini.alatalo@example.com"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004237",
+      "email": "olli.kyllonen@example.com"
     }
   ]
 }

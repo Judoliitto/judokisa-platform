@@ -29,8 +29,9 @@ const accounts = {
 const iidaPerson = "0193a5c0-0000-7000-8000-000000004002";
 const jariPerson = "0193a5c0-0000-7000-8000-000000004005";
 const talvijudo = "0193a5c0-0000-7000-8000-000000000202";
+const marraskuunJudo = "0193a5c0-0000-7000-8000-000000000201";
 const vantaanJukara = "0193a5c0-0000-7000-8000-000000001134";
-/** Iida Lehtinen's entry in Tampereen Talvijudo 2026 (seed 0012-entries.json). */
+/** Iida Lehtinen's entry in Lahden Marraskuun Judo 2026 (seed 0012-entries.json). */
 const iidaEntry = "0193a5c0-0000-7000-8000-000000004700";
 /** Personal data of the seed people involved; none of it may reach a log line. */
 const personal = ["Sanna", "Iida", "Jari", "Ville", "Lehtinen", "Mäkelä", "Mattila", "@"];
@@ -104,7 +105,7 @@ describe("entries", () => {
       participants: { personId: string; firstName: string; lastName: string }[];
     };
     assert.equal(entry.id, iidaEntry);
-    assert.equal(entry.competitionId, talvijudo);
+    assert.equal(entry.competitionId, marraskuunJudo);
     assert.equal(entry.weightClass, "-44");
     assert.equal(entry.status, "registered");
     assert.deepEqual(
