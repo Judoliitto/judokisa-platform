@@ -106,6 +106,7 @@
   --container-side: 26.25rem; /* 420 px web side column */
   --container-dialog: 35rem; /* 560 px, a dialog on the web */
   --container-time: 6.5rem; /* the time box of a DateTimeField */
+  --container-account: 13.5rem; /* 216 px, the web header's account button, signed in or out */
 
   /* §4.3 Shape */
   --aspect-video: 16 / 9; /* video players */
@@ -117,6 +118,7 @@
   --shadow-menu: 0 12px 32px rgba(14, 45, 85, 0.18);
   --shadow-toast: 0 12px 32px rgba(0, 0, 0, 0.3);
   --shadow-selected: inset 0 0 0 1px var(--color-navy-600); /* a chosen option */
+  --shadow-current: inset 4px 0 0 var(--color-sky-500); /* the current row of Valikko */
 
   /* §4.3 Motion */
   --animate-live-pulse: live-pulse 1.6s ease-in-out infinite;
@@ -158,6 +160,22 @@
   --skew-band: -12deg;
   --border-outline: 1.5px;
   --focus-ring: 2px;
+}
+
+/*
+ * A low window (a phone on its side, a large zoom), where the bottom bar steps aside
+ * (design-system.md §5.3, BR-UI-011).
+ */
+@custom-variant short (@media (height < 30rem));
+@custom-variant tall (@media (height >= 30rem));
+
+/* The device's bottom edge, e.g. a phone's home indicator. */
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+/* What a page leaves free under the bottom bar: its 64 px and the device's bottom edge. */
+@utility pb-bottom-nav {
+  padding-bottom: calc(var(--spacing-16) + env(safe-area-inset-bottom));
 }
 
 /* The date field's calendar: 352 px, narrower when the window is. */

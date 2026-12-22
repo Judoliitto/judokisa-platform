@@ -48,6 +48,12 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
     kind: "non-text",
     use: "IconButton on navy hover",
   },
+  // Navigation (§5.3): BottomNav, Valikko, the account menu and the web header
+  { foreground: "muted", background: "bg", kind: "text", use: "BottomNav item" },
+  { foreground: "navy-600", background: "bg", kind: "text", use: "BottomNav active item" },
+  { foreground: "navy-600", background: "sky-50", kind: "text", use: "current menu row" },
+  { foreground: "muted", background: "sky-50", kind: "text", use: "current task's detail" },
+  { foreground: "on-navy", background: "navy-800", kind: "text", use: "header Valikko hover" },
   // Link variant card: the competition name
   { foreground: "ink", background: "bg", kind: "large-text", use: "CompetitionCard name" },
   {

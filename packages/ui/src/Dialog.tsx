@@ -12,6 +12,8 @@ export interface DialogProps {
   onOpenChange: (isOpen: boolean) => void;
   /** The heading, and the dialog's accessible name. */
   title: string;
+  /** The heading in capitals, as Valikko's. */
+  uppercaseTitle?: boolean;
   /** The close button's accessible name, e.g. "Sulje". */
   closeLabel: string;
   /** danger: a red top edge, for what cannot be undone. */
@@ -36,6 +38,7 @@ export function Dialog({
   onOpenChange,
   title,
   closeLabel,
+  uppercaseTitle = false,
   tone = "default",
   role = "dialog",
   children,
@@ -58,7 +61,10 @@ export function Dialog({
             <Heading
               slot="title"
               level={2}
-              className="min-w-0 pt-2 text-card-title font-extrabold text-navy-600 italic"
+              className={cx(
+                "min-w-0 pt-2 text-card-title font-extrabold text-navy-600 italic",
+                uppercaseTitle && "uppercase",
+              )}
             >
               {title}
             </Heading>
