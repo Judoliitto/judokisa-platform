@@ -22,8 +22,11 @@ export type MyTasks =
 
 export const MyTasksContext = createContext<MyTasks>({ state: "loading" });
 
-/** How many upcoming competitions are looked through; an Administrator sees every one. */
-const LIMIT = 50;
+/**
+ * How many upcoming competitions are looked through, one page: an Administrator manages every
+ * one, and each costs a request for its staff.
+ */
+const LIMIT = 20;
 
 /** `revision` reads the list again when it changes. */
 export function useMyTasks(session: Session | null, revision: string): MyTasks {
