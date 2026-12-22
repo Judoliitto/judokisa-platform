@@ -76,6 +76,11 @@ export function parseStatusFilter(query: URLSearchParams): CompetitionStatus | n
   return oneOf(singleParam(query, "status"), COMPETITION_STATUSES);
 }
 
+/** Whether the managed list is narrowed to the caller's own staff roles (`staff=me`). */
+export function parseStaffFilter(query: URLSearchParams): boolean {
+  return oneOf(singleParam(query, "staff"), ["me"] as const) === "me";
+}
+
 /** Reads and checks the query string; anything malformed is a 400. */
 export function parseCalendarQuery(query: URLSearchParams, now: Date): CalendarQuery {
   const single = (name: string) => singleParam(query, name);

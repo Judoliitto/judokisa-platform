@@ -614,7 +614,12 @@ paths:
         only competitions the caller could open on their management pages. A signed-in caller who
         manages none gets 404.
 
-        Order, `when`, filters, paging and errors as in `listCompetitions`, plus `status`.
+        With `staff=me` the list is narrowed to the competitions on whose staff the caller holds a
+        role, whatever their global roles; "Tehtävät" uses this. A caller who may manage some
+        competition but holds no staff role in any that matches gets an empty list, not 404.
+
+        Order, `when`, filters, paging and errors as in `listCompetitions`, plus `status` and
+        `staff`.
       parameters:
         - name: when
           in: query
@@ -622,6 +627,10 @@ paths:
         - name: status
           in: query
           schema: { $ref: '#/components/schemas/CompetitionStatus' }
+        - name: staff
+          in: query
+          description: '`me`: only competitions on whose staff the caller holds a role.'
+          schema: { type: string, enum: [me] }
         - name: area
           in: query
           schema: { $ref: '#/components/schemas/Area' }

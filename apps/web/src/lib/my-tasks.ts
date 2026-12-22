@@ -31,11 +31,8 @@ const LOADING: MyTasks = { state: "loading", manages: false };
 
 export const MyTasksContext = createContext<MyTasks>(LOADING);
 
-/**
- * How many upcoming competitions are looked through, one page: an Administrator manages every
- * one, and each costs a request for its staff.
- */
-const LIMIT = 20;
+/** The largest page the API gives (api/conventions.md §8). */
+const PAGE_SIZE = 200;
 
 /** The list is read again each time the user arrives where `showing` is true. */
 export function useMyTasks(session: Session | null, showing: boolean): MyTasks {
@@ -75,23 +72,38 @@ export function useMyTasks(session: Session | null, showing: boolean): MyTasks {
     };
 
     async function read() {
-      const { data, response } = await browserApi.GET("/manage/competitions", {
-        headers,
-        params: { query: { when: "upcoming", limit: LIMIT } },
-      });
-      if (response.status === 404) {
-        done({ state: "none", manages: false });
-        return;
-      }
-      if (!data) {
-        if (response.status !== 401) failed();
-        return;
-      }
+      // Only the person's own staff competitions, every page of them: a global role that manages
+      // every competition adds none here (Q115).
+      const summaries: ManagedSummary[] = [];
+      let cursor: string | undefined;
+      do {
+        const { data, response } = await browserApi.GET("/manage/competitions", {
+          headers,
+          params: {
+            query: {
+              when: "upcoming",
+              staff: "me",
+              limit: PAGE_SIZE,
+              ...(cursor ? { cursor } : {}),
+            },
+          },
+        });
+        if (response.status === 404) {
+          done({ state: "none", manages: false });
+          return;
+        }
+        if (!data) {
+          if (response.status !== 401) failed();
+          return;
+        }
+        summaries.push(...data.items);
+        cursor = data.nextCursor ?? undefined;
+      } while (cursor);
       replace(
         (before) => before.state === "ready",
         () => ({ state: "loading", manages: true }),
       );
-      const waiting = data.items.map((summary, index) => ({ summary, index }));
+      const waiting = summaries.map((summary, index) => ({ summary, index }));
       const items: (StaffCompetition | undefined)[] = [];
       async function worker() {
         for (let next = waiting.shift(); next; next = waiting.shift()) {

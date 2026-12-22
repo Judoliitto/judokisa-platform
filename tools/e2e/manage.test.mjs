@@ -159,14 +159,19 @@ describe("manager shell", () => {
       await page.goto(origin + "/hallinta/kilpailut", { waitUntil: "networkidle" });
       await page.getByRole("heading", { level: 2, name: "Tulevat" }).waitFor();
       await page.waitForLoadState("networkidle");
-      const lists = requests.filter((path) => path.includes("/manage/competitions?when="));
+      // The frame's one is for "Tehtävät": only the person's own staff competitions (#323).
+      const all = requests.filter((path) => path.includes("/manage/competitions?when="));
+      const lists = all.filter((path) => !path.includes("staff=me"));
       // Twice each in development, where React runs effects twice; never every page.
-      // The list's two, and the page frame's one for "Tehtävät" (lib/my-tasks.ts).
-      assert.ok(lists.length <= 6, lists.join(" "));
+      assert.ok(lists.length <= 4, lists.join(" "));
       assert.ok(lists.every((path) => path.includes("limit=20")));
-      // At most a page of 20 cards in each list and in the frame (60; twice in development).
-      const staff = requests.filter((path) => path.includes("/staff"));
-      assert.ok(staff.length <= 120, `${String(staff.length)} staff requests`);
+      assert.ok(all.length - lists.length <= 2, all.join(" "));
+      // At most a page of 20 cards in each list (40; twice in development). The frame asks for
+      // none: Kaisa is staff of no competition.
+      const staff = requests.filter(
+        (path) => path.includes("/staff") && !path.includes("staff=me"),
+      );
+      assert.ok(staff.length <= 80, `${String(staff.length)} staff requests`);
     });
   });
 
@@ -189,7 +194,11 @@ describe("manager shell", () => {
         const response = await route.fetch();
         const body = await response.json();
         // The first page of the unfiltered upcoming list claims there is more.
-        const more = url.searchParams.get("when") === "upcoming" && !url.searchParams.has("q");
+        // Not the frame's own list for "Tehtävät", which reads every page.
+        const more =
+          url.searchParams.get("when") === "upcoming" &&
+          !url.searchParams.has("q") &&
+          !url.searchParams.has("staff");
         await route.fulfill({
           response,
           json: { ...body, nextCursor: more ? "next" : body.nextCursor },

@@ -185,6 +185,22 @@ describe("Tehtävät (ux-brief.md §3b)", () => {
     await page.getByText("Kirjautuneena Leena Virtanen").waitFor();
   }
 
+  it("lists no competitions for an Administrator who is staff of none", async () => {
+    await withPage(phone, async (page) => {
+      await open(page, "/kirjaudu");
+      await page.getByRole("button", { name: "Kaisa Nieminen" }).click();
+      await page.getByText("Kirjautuneena Kaisa Nieminen").waitFor();
+      await bar(page).getByRole("link", { name: "Omat" }).click();
+      // The link to the management list stays: she manages every competition.
+      await page.getByRole("link", { name: "Kaikki omat kilpailut" }).waitFor();
+      const main = page.getByRole("main");
+      await main.getByText("Sinulla ei ole tulevia kilpailutehtäviä.").waitFor();
+      await barValikko(page).click();
+      await valikko(page).getByRole("link", { name: "Omat kilpailut", exact: true }).waitFor();
+      assert.equal(await valikko(page).getByRole("list", { name: "Tehtävät" }).count(), 0);
+    });
+  });
+
   it("is read again on arriving at Omat, not on leaving it", async () => {
     await withPage(phone, async (page) => {
       let reads = 0;
