@@ -49,9 +49,9 @@ export function scan(base) {
     .flatMap((path) => findSql(readFileSync(path, "utf8"), relative(base, path)));
 }
 
-export function unexpected(findings, legacy) {
+export function matchAllowances(findings, legacy) {
   const remaining = new Map(Object.entries(legacy));
-  return findings.filter(({ filename, fingerprint }) => {
+  const unexpected = findings.filter(({ filename, fingerprint }) => {
     const key = filename + "#" + fingerprint;
     const count = remaining.get(key) ?? 0;
     if (count > 0) {
@@ -60,13 +60,17 @@ export function unexpected(findings, legacy) {
     }
     return true;
   });
+  const stale = [...remaining].filter(([, count]) => count > 0);
+  return { unexpected, stale };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const legacy = JSON.parse(readFileSync(new URL("./legacy.json", import.meta.url), "utf8"));
-  const newFindings = unexpected(scan(root), legacy);
-  for (const finding of newFindings)
+  const { unexpected, stale } = matchAllowances(scan(root), legacy);
+  for (const finding of unexpected)
     console.error(finding.filename + ":" + finding.line + " direct SQL in HTTP code");
-  if (newFindings.length) process.exitCode = 1;
+  for (const [key, count] of stale)
+    console.error("Stale legacy allowance " + key + " (" + count + ")");
+  if (unexpected.length || stale.length) process.exitCode = 1;
   else console.log("No new direct SQL in HTTP code.");
 }
