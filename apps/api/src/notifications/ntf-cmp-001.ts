@@ -4,7 +4,7 @@ import type { Tx } from "@judokisa/db";
 import { day } from "./day.ts";
 import type { Found, NotificationDefinition } from "./definition.ts";
 import type { EventOf } from "./events.ts";
-import { guardians, participants, registrants } from "./recipients.ts";
+import { guardians, participants, registrants, withContacts } from "./recipients.ts";
 
 export interface CancellationFacts {
   readonly competitionName: string;
@@ -20,9 +20,9 @@ async function recipients(
   today: string,
 ): Promise<Found[]> {
   // BR-CMP-021: entries keep their status on cancellation, so these are the ones affected.
-  const { rows: entries } = await tx.query<{ id: string; contact_email: string | null }>(
-    `SELECT id, contact_email FROM entries
-      WHERE competition_id = $1 AND status IN ('registered', 'waitlisted') ORDER BY id`,
+  const { rows: entries } = await tx.query<{ id: string }>(
+    `SELECT id FROM entries
+      WHERE competition_id = $1 AND status IN ('registered', 'waitlisted')`,
     [competitionId],
   );
   const entryIds = entries.map((entry) => entry.id);
@@ -45,35 +45,10 @@ async function recipients(
     ...staff.map((row) => ({ ...row, entry_id: null })),
   ];
 
-  const records = (entryId: string | null) => ({
-    competitionId: [competitionId],
-    ...(entryId ? { entryId: [entryId] } : {}),
-  });
-  const found: Found[] = accounts.map((row) => ({
-    recipient: { kind: "account", accountId: row.account_id },
-    records: records(row.entry_id),
+  return (await withContacts(tx, entryIds, accounts)).map(({ recipient, entryId }) => ({
+    recipient,
+    records: { competitionId: [competitionId], ...(entryId ? { entryId: [entryId] } : {}) },
   }));
-
-  // BR-NTF-003. Entry contacts with the same address are one recipient, and a contact whose
-  // address is that of an account above is that account. Addresses never leave this function.
-  const byAddress = new Map<string, Found["recipient"]>(
-    accounts.flatMap((row) =>
-      row.email
-        ? [[row.email.toLowerCase(), { kind: "account", accountId: row.account_id }] as const]
-        : [],
-    ),
-  );
-  for (const contact of entries) {
-    if (contact.contact_email === null) continue;
-    const address = contact.contact_email.toLowerCase();
-    let recipient = byAddress.get(address);
-    if (!recipient) {
-      recipient = { kind: "entry_contact", entryId: contact.id };
-      byAddress.set(address, recipient);
-    }
-    found.push({ recipient, records: records(contact.id) });
-  }
-  return found;
 }
 
 export const competitionCancelled: NotificationDefinition<

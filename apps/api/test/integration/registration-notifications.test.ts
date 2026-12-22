@@ -40,12 +40,12 @@ const add = async (
   personId: string,
   by: string,
   via: string,
-  status = "registered",
+  { status = "registered", contact = null as string | null } = {},
 ) => {
   await tx.query(
     `INSERT INTO entries (id, competition_id, category_id, weight_class, status, contact_email,
        registered_by_account_id, registered_via, created_at, updated_at)
-     VALUES ($1, $2, $3, $4, $5, 'seura@example.com', $6, $7, $8, $8)`,
+     VALUES ($1, $2, $3, $4, $5, $9, $6, $7, $8, $8)`,
     [
       entryId,
       tampere,
@@ -55,6 +55,7 @@ const add = async (
       by,
       via,
       clock.now(),
+      contact,
     ],
   );
   await participant(tx, entryId, personId, 1);
@@ -83,8 +84,11 @@ describe("registration notifications", () => {
   });
 
   const siblings = async (tx: Tx) => {
-    await add(tx, first, eetu, sanna, "guardian");
-    await add(tx, second, iida, sanna, "guardian", "waitlisted");
+    await add(tx, first, eetu, sanna, "guardian", { contact: "sanna.lehtinen@example.com" });
+    await add(tx, second, iida, sanna, "guardian", {
+      status: "waitlisted",
+      contact: "iida.lehtinen@example.com",
+    });
   };
 
   it("AC-REG-021: the registrant gets one message for the batch, a minor one of their own entry", async () => {
@@ -178,7 +182,54 @@ describe("registration notifications", () => {
         [sanna, iidaAccount],
       ]);
     });
-    assert.deepEqual(disabled, {});
+    // The address on the entry is still used, as stored.
+    assert.deepEqual(disabled, { [`entry_contact:${second}`]: { changedEntryId: [second] } });
+  });
+
+  it("AC-REG-021: a contact without an account is told of the entries with that address", async () => {
+    const messages = await noticesAfter(db.pool(), clock, created(first, second), async (tx) => {
+      // One parent's address, written differently.
+      await add(tx, first, onni, mikko, "club_representative", { contact: "koti@example.com" });
+      await add(tx, second, elias, mikko, "club_representative", { contact: "Koti@Example.com" });
+    });
+    assert.deepEqual(
+      recordsByRecipient(messages, (records) => records),
+      {
+        [`account:${mikko}`]: { createdEntryId: [first, second] },
+        [`account:${katja}`]: { createdEntryId: [second] },
+        [`entry_contact:${first}`]: { createdEntryId: [first, second] },
+      },
+    );
+    assert.doesNotMatch(JSON.stringify(messages), /@|koti/i);
+  });
+
+  it("AC-REG-021: a contact with a recipient account's address is that account, for all its entries", async () => {
+    // Mikko's own address, also on an entry that he did not make.
+    const messages = await noticesAfter(db.pool(), clock, created(first, second), async (tx) => {
+      const contact = "Mikko.Rantanen@example.com";
+      await add(tx, first, onni, mikko, "club_representative", { contact });
+      await add(tx, second, aino, ainoAccount, "self", { contact });
+    });
+    assert.equal(messages.length, 2);
+    assert.deepEqual(
+      recordsByRecipient(messages, (records) => records),
+      {
+        [`account:${mikko}`]: { createdEntryId: [first, second] },
+        [`account:${ainoAccount}`]: { createdEntryId: [second] },
+      },
+    );
+  });
+
+  it("AC-REG-021: after the 18th birthday the stored address is used, the guardian link is not", async () => {
+    clock.set(new Date("2030-08-01T21:00:00Z"));
+    const contact = "sanna.lehtinen@example.com";
+    assert.deepEqual(
+      await told(changed(second), (tx) => add(tx, second, iida, sanna, "guardian", { contact })),
+      {
+        [`account:${iidaAccount}`]: { changedEntryId: [second] },
+        [`entry_contact:${second}`]: { changedEntryId: [second] },
+      },
+    );
   });
 
   it("AC-REG-021: the registrant must still be able to register every participant", async () => {
@@ -227,6 +278,17 @@ describe("registration notifications", () => {
       [`account:${sanna}`]: { entryId: [iidaEntry] },
       [`account:${iidaAccount}`]: { entryId: [iidaEntry] },
     });
+    // A contact without an account.
+    const contact = await told({ id: "NTF-REG-003", entryIds: [rikuEntry] }, async (tx) => {
+      await promote(tx);
+      await tx.query("UPDATE entries SET contact_email = 'koti@example.com' WHERE id = $1", [
+        rikuEntry,
+      ]);
+    });
+    assert.deepEqual(contact, {
+      [`account:${riku}`]: { entryId: [rikuEntry] },
+      [`entry_contact:${rikuEntry}`]: { entryId: [rikuEntry] },
+    });
   });
 
   const staff = (tx: Tx, tail: string, account: string, role: string, removedAt?: Date) =>
@@ -240,7 +302,10 @@ describe("registration notifications", () => {
     clock.set(new Date("2026-12-03T12:00:00+02:00"));
     const event = { id: "NTF-REG-004", entryIds: [first] } as const;
     const withdrawn = async (tx: Tx) => {
-      await add(tx, first, eetu, sanna, "guardian", "withdrawn");
+      await add(tx, first, eetu, sanna, "guardian", {
+        status: "withdrawn",
+        contact: "sanna.lehtinen@example.com",
+      });
       await staff(tx, "4951", leena, "competition_manager");
       await staff(tx, "4952", heidi, "competition_responsible");
       await staff(tx, "4953", kaisa, "competition_manager", clock.now());

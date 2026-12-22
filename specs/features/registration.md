@@ -150,7 +150,7 @@ Paths are under `/api/v1`. `POST` creates take an `Idempotency-Key`; state chang
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-REG-025` | Creating, changing or withdrawing entries sends NTF-REG-001 after the batch: one message per recipient summarising every entry of the batch that concerns them. Recipients: the registrant; for each participant, the person if they have an account, and for a minor their guardians. A Club Representative gets one summary of all entries in the batch | §4.3 |
+| `BR-REG-025` | Creating, changing or withdrawing entries sends NTF-REG-001 after the batch: one message per recipient summarising every entry of the batch that concerns them. Recipients: the registrant; for each participant, the person if they have an account, and for a minor their guardians; and the entry's contact address as stored, whoever it belongs to (Q120). An address that belongs to one of these accounts gives no second message (notifications.md BR-NTF-003). A Club Representative gets one summary of all entries in the batch | §4.3 |
 
 ## 7. Acceptance criteria
 
@@ -427,7 +427,7 @@ Then the competition's managers receive NTF-REG-004
 |---|---|---|
 | `NTF-REG-001` | Entries created, changed or withdrawn (one summary per batch) | BR-REG-025 |
 | `NTF-REG-002` | An entry was waitlisted | Same as NTF-REG-001 (it is part of that summary) |
-| `NTF-REG-003` | A waitlisted entry was promoted | The registrant side: registrant, participant with an account, a minor's guardians |
+| `NTF-REG-003` | A waitlisted entry was promoted | The registrant side: registrant, participant with an account, a minor's guardians; and the entry's contact address (Q120) |
 | `NTF-REG-004` | An entry was withdrawn after `registration_closes_at` | The competition's Competition Managers |
 
 ## 9. Audit, privacy and logging
@@ -440,7 +440,7 @@ Then the competition's managers receive NTF-REG-004
 
 ## 10. Edge cases
 
-- **Turning 18 between registration and the competition:** contacts stay as entered; guardians lose access on the birthday (hard rule 4) and stop getting confirmations.
+- **Turning 18 between registration and the competition:** contacts stay as entered; guardians lose access on the birthday (hard rule 4) and get no more confirmations as guardians. The contact address given at registration still gets them.
 - **Delegation revoked or club blocked after registering:** the entry stays; the former registrant loses access (BR-AUTH-021).
 - **Category ages changed by the organizer:** eligibility is derived, so flags change at once (competitions.md BR-CMP-017).
 - **Double click on submit:** the `Idempotency-Key` returns the first result.

@@ -65,7 +65,7 @@ None.
 | `BR-NTF-004` | A message is in the recipient's language when it is known, otherwise in Finnish (Q116). Dates follow the message's language | §3 Account, §4.15 |
 | `BR-NTF-005` | `NTF-CMP-001` goes to every entry's contact and, for a minor's entry, also to the minor if they have an account, to the minor's effective guardians and, when a Club Representative registered the entry, to that representative while they still represent the minor (BR-AUTH-021) and are not blocked (BR-ID-046). The age is taken from the exact date of birth when the notice is made; an unknown date counts as a minor. A pending or rejected delegation gives nothing. The guardian link gives nothing from the 18th birthday. The contact address is separate from the link: it is used as stored on the entry, whoever it belongs to and at any age (Markus, 22.12.2026) | §3 Person, §5 Age Rules, hard rule 4 |
 | `BR-NTF-006` | Messages and log lines hold identifiers and `NTF-` codes only | §7 Privacy by Design, hard rule 2 |
-| `BR-NTF-007` | `NTF-REG-001` and `NTF-REG-003` go to the registrant side (registration.md `BR-REG-025`): each participant with an account, a minor's effective guardians, and the registrant while they could still register every participant (BR-AUTH-021). Age, delegations and club blocks are as in `BR-NTF-005`. The entry's contact address is not a recipient (Q120) | §4.3, hard rule 4 |
+| `BR-NTF-007` | `NTF-REG-001` and `NTF-REG-003` go to the registrant side (registration.md `BR-REG-025`): each participant with an account, a minor's effective guardians, and the registrant while they could still register every participant (BR-AUTH-021). They also go to each entry's contact address (Q120). Age, delegations, club blocks and the contact address are as in `BR-NTF-005` | §4.3, hard rule 4 |
 
 Disabled accounts are not recipients. An entry contact is used as stored on the entry (registration.md `BR-REG-011`).
 
@@ -155,4 +155,4 @@ No audit entries of its own: the change that raises a notification is audited. M
 | Question | Working assumption | Affects |
 |---|---|---|
 | Q116 — In which language are notifications when the recipient's language is not known? | Finnish | `BR-NTF-004` |
-| Q120 — Does an entry's contact address also get confirmations and promotions? | No, only the registrant side | `BR-NTF-007` |
+| Q120 — Does an entry's contact address also get confirmations and promotions? | Yes, besides the registrant side | `BR-NTF-007` |

@@ -1,14 +1,20 @@
-// The accounts an entry concerns, shared by the notifications about entries. Only active
+// Who an entry concerns, shared by the notifications about entries. Only active
 // accounts are found. Whoever acts for someone else is found only while they still may
 // (BR-AUTH-021, hard rule 4).
 import type { Tx } from "@judokisa/db";
 import { ageOn } from "../principal.ts";
+import type { RecipientRef } from "./message.ts";
 
 /** An account and the entry that concerns it. The address is only for removing duplicates. */
 export interface EntryAccount {
   readonly account_id: string;
   readonly entry_id: string;
   readonly email: string | null;
+}
+/** A recipient and the entry that concerns them, if any. */
+export interface EntryRecipient {
+  readonly recipient: RecipientRef;
+  readonly entryId: string | null;
 }
 type Row = EntryAccount & { birth: string | null } & Record<string, unknown>;
 
@@ -98,21 +104,52 @@ export async function registrants(tx: Tx, entryIds: readonly string[], today: st
 /**
  * The registrant side of the entries (BR-REG-025): the participants with an account, the
  * minors' guardians, and the registrant while they could still register every participant.
+ * And the entries' contacts.
  */
-export async function registrantSide(
+export async function registrantSideAndContacts(
   tx: Tx,
   entryIds: readonly string[],
   today: string,
-): Promise<EntryAccount[]> {
+) {
   const registered = await registrants(tx, entryIds, today);
   const ended = new Set(
     registered
       .filter((row) => !(row.self || (row.guardian && row.minor) || row.represents || row.staff))
       .map((row) => row.entry_id),
   );
-  return [
+  return withContacts(tx, entryIds, [
     ...registered.filter((row) => !ended.has(row.entry_id)),
     ...(await participants(tx, entryIds, today)),
     ...(await guardians(tx, entryIds, today)),
-  ];
+  ]);
+}
+
+/**
+ * The accounts and the entries' contact addresses, as stored on the entries (BR-REG-011).
+ * Contacts with the same address are one recipient, and a contact whose address is that of an
+ * account here is that account (BR-NTF-003). Addresses never leave this function.
+ */
+export async function withContacts(
+  tx: Tx,
+  entryIds: readonly string[],
+  accounts: readonly (Omit<EntryAccount, "entry_id"> & { readonly entry_id: string | null })[],
+): Promise<EntryRecipient[]> {
+  const { rows: contacts } = await tx.query<{ id: string; contact_email: string }>(
+    `SELECT id, contact_email FROM entries
+      WHERE id = ANY($1::uuid[]) AND contact_email IS NOT NULL ORDER BY id`,
+    [entryIds],
+  );
+  const byAddress = new Map<string, RecipientRef>();
+  const found = accounts.map(({ account_id, entry_id, email }): EntryRecipient => {
+    const recipient: RecipientRef = { kind: "account", accountId: account_id };
+    if (email) byAddress.set(email.toLowerCase(), recipient);
+    return { recipient, entryId: entry_id };
+  });
+  for (const contact of contacts) {
+    const address = contact.contact_email.toLowerCase();
+    const recipient = byAddress.get(address) ?? { kind: "entry_contact", entryId: contact.id };
+    byAddress.set(address, recipient);
+    found.push({ recipient, entryId: contact.id });
+  }
+  return found;
 }

@@ -5,7 +5,7 @@ import { day } from "./day.ts";
 import type { Found, NotificationDefinition } from "./definition.ts";
 import type { EventOf } from "./events.ts";
 import type { Language, RecordRefs } from "./message.ts";
-import { registrantSide, type EntryAccount } from "./recipients.ts";
+import { registrantSideAndContacts, type EntryRecipient } from "./recipients.ts";
 
 export interface EntryFacts {
   readonly names: string;
@@ -22,13 +22,10 @@ export interface RegistrationFacts {
   readonly entries: Readonly<Record<string, readonly EntryFacts[]>>;
 }
 
-const found = (
-  rows: readonly Pick<EntryAccount, "account_id" | "entry_id">[],
-  kind: string,
-): Found[] =>
-  rows.map((row) => ({
-    recipient: { kind: "account", accountId: row.account_id },
-    records: { [kind]: [row.entry_id] },
+const found = (rows: readonly EntryRecipient[], kind: string): Found[] =>
+  rows.map(({ recipient, entryId }) => ({
+    recipient,
+    records: { [kind]: entryId ? [entryId] : [] },
   }));
 
 async function facts(tx: Tx, records: RecordRefs): Promise<RegistrationFacts> {
@@ -127,8 +124,8 @@ const summary = (
 
 export const entriesSubmitted: NotificationDefinition<EventOf<"NTF-REG-001">, RegistrationFacts> = {
   recipients: async (tx, { created = [], changed = [], withdrawn = [] }, today) => {
-    const rows = await registrantSide(tx, [...created, ...changed, ...withdrawn], today);
-    const of = (ids: readonly string[]) => rows.filter((row) => ids.includes(row.entry_id));
+    const rows = await registrantSideAndContacts(tx, [...created, ...changed, ...withdrawn], today);
+    const of = (ids: readonly string[]) => rows.filter((row) => ids.includes(row.entryId ?? ""));
     return [
       ...found(of(created), "createdEntryId"),
       ...found(of(changed), "changedEntryId"),
@@ -150,7 +147,7 @@ export const entriesSubmitted: NotificationDefinition<EventOf<"NTF-REG-001">, Re
 
 export const entriesPromoted: NotificationDefinition<EventOf<"NTF-REG-003">, RegistrationFacts> = {
   recipients: async (tx, { entryIds }, today) =>
-    found(await registrantSide(tx, entryIds, today), "entryId"),
+    found(await registrantSideAndContacts(tx, entryIds, today), "entryId"),
   facts,
   templates: {
     fi: (facts) => ({
@@ -178,7 +175,10 @@ export const entriesWithdrawnLate: NotificationDefinition<
         WHERE e.id = ANY($1::uuid[])`,
       [entryIds],
     );
-    return found(rows, "entryId");
+    return rows.map((row) => ({
+      recipient: { kind: "account", accountId: row.account_id },
+      records: { entryId: [row.entry_id] },
+    }));
   },
   facts,
   templates: {
