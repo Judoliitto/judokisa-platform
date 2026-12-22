@@ -372,7 +372,7 @@ function header(p, page, o = {}) {
     <a href="${go("front", p)}" aria-label="Judokisa – Suomen Judoliitto, etusivu"><img class="logo" src="${LOGO}" alt=""></a>
     <button type="button" class="hbtn hvalikko" id="valikko-btn-h" aria-haspopup="dialog" aria-expanded="${state.menu}">${I("Menu")}<span>Valikko</span></button>
     <nav aria-label="Päävalikko">
-      <a href="${go("front", p)}"${cur("kilpailut")}>Kilpailut</a><a>Seurat</a>${u ? `<a href="${go("omat", p)}"${cur("omat")}>Omat</a>` : ""}
+      <a href="${go("front", p)}"${cur("kilpailut")}>Kilpailut</a><a>Seurat</a><a>Materiaalit</a><a href="${go("omat", p)}"${cur("omat")}>Omat</a>
     </nav>
     <div class="acts">
       <a class="hbtn" href="${go("search", p)}"${cur("haku")}>${I("Search")}<span>Haku</span></a>
@@ -687,7 +687,7 @@ const RULES = [
   ["Hidden", "On the video page, in a task with its own action bar, and when the viewport is under 30rem high (landscape phones, zoom). While it is hidden, the phone header shows a Valikko button, so every link, the language and sign-out stay reachable. Modal dialogs and sheets cover it. Hiding while scrolling down: Q112."],
   ["Phone header", "Logo and, on subpages, Back. The language switch is in Valikko. Signed out, signing in is in Omat and Valikko."],
   ["Valikko", "A modal sheet (Dialog's phone sheet): public links; the user's personal links; their tasks (competitions they are staff of); language; sign-out, or sign-in and create account. Focus moves into it, Escape and the close button close it, focus returns to the Valikko button."],
-  ["Web (Q111)", "From 1024 px: header links Kilpailut, Seurat and Omat (signed in), then Haku, language and the account button. The account button opens a menu with the same personal links and tasks as Valikko, and sign-out."],
+  ["Web (Q111)", "From 1024 px: header links Kilpailut, Seurat, Materiaalit and Omat, the same signed in and out, then Haku, language and the account button. The account button opens a menu with the same personal links and tasks as Valikko, and sign-out."],
   ["Omat", "The personal home at /omat, rendered in the browser from private API calls. Each slice adds its block: today, the first build shows the user's competitions and account; follows, registrations, children and the club come with their slices."],
   ["Haku", "One search page: competitions first; competitors (with a visible public page) and clubs when those features exist. Results grouped by kind, a live count for screen readers."],
   ["Footer", "No navigation links on phones (the #190 stopgap goes). Pages get bottom padding for the bar."],

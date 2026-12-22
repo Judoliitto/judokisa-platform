@@ -266,9 +266,9 @@ Decided in Q109; the model and its reasons are in [ux-brief.md §3b](ux-brief.md
 
 | Part | Phone and tablet (below 1024 px) | Web (1024 px and up) |
 |---|---|---|
-| Header | Logo; Back on subpages. While the bottom bar is hidden, a Valikko button at the right; otherwise no links and no language switch | Logo; Kilpailut, Seurat and, signed in, Omat; Haku; language; account button (signed in) or Kirjaudu |
+| Header | Logo; Back on subpages. While the bottom bar is hidden, a Valikko button at the right; otherwise no links and no language switch | Logo; Kilpailut, Seurat, Materiaalit and Omat, the same for every visitor; Haku; language; account button (signed in) or Kirjaudu |
 | Bottom bar (`BottomNav`) | Fixed at the bottom: Kilpailut, Haku, Omat links and the Valikko button, icon above label (`label` size). Active item: `navy-600` text and a 4 px `sky-500` marker on top; others `muted`. 64 px plus `env(safe-area-inset-bottom)`; pages get the same bottom padding | Not shown |
-| Valikko | `Dialog`'s phone sheet titled "Valikko": public links; the user's name and personal links; "Tehtävät" (competitions the user is staff of); the language switch; Kirjaudu ulos, or Kirjaudu and Luo tili | Not shown: the same personal links and tasks are in the account menu |
+| Valikko | `Dialog`'s phone sheet titled "Valikko": public links; the user's name and personal links; "Tehtävät" (competitions the user is staff of); the language switch; Kirjaudu ulos, or Kirjaudu and Luo tili | Not shown: its public links are in the header, its personal links and tasks in the account menu |
 | Account menu | — | React Aria `Menu` in a `Popover` under the account button: name and role, personal links, tasks, Kirjaudu ulos |
 | Footer | No navigation links | No navigation links |
 
@@ -278,7 +278,7 @@ The links come from **one list** in `apps/web` (label, address, section, who see
 
 **When the bar is hidden:** on the video page; while a task shows its own action bar at the bottom (a page passes `bottomNav={false}`); and when the viewport is under 30rem high (a phone on its side, a large zoom). Then the phone header shows the Valikko button, so every link, the language and sign-out stay reachable (WCAG 1.3.4 Orientation, 1.4.10 Reflow). Modal dialogs and sheets cover the bar.
 
-**Signed in or out, the bar is the same,** so the server-rendered, cached page is right for every visitor (ADR-0007). Only the web account button changes once the session is restored in the browser, and it keeps its width so nothing moves.
+**Signed in or out, the bar and the web header links are the same,** so the server-rendered, cached page is right for every visitor (ADR-0007). Only the web account button changes once the session is restored in the browser, and it keeps its width so nothing moves.
 
 ## 6. Following the UX brief and the prototype
 

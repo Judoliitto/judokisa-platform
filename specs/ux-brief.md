@@ -72,7 +72,7 @@ Decided by Markus on 22.12.2026 (decision Q109). Prototype: [design/navigation-p
 
 **On the phone and tablet (below 1024 px)** the four are a fixed bar at the bottom of the screen, within thumb reach. New links never go in the bar, only in Valikko, so the bar stays at four. The header keeps the logo and, on subpages, Back. The bar is hidden on the video page, in a task that has its own action bar at the bottom (for example registration), and when the screen is low (a phone on its side, zoom); then a Valikko button appears in the header, so the visitor is never left without navigation. It costs 64 px; together with the header and a competition's sticky tabs, about a quarter of a 390 × 844 screen.
 
-**On the web (1024 px and up)** the header carries Kilpailut, Seurat and, signed in, Omat, then Haku, the language and the account button. The account button opens a menu with the same personal links and tasks as Valikko, and sign-out. Signed out it is a Kirjaudu button.
+**On the web (1024 px and up)** the header carries Kilpailut, Seurat, Materiaalit and Omat, the same for every visitor (signed out, Omat shows what this device follows and invites to sign in), then Haku, the language and the account button. The account button opens a menu with the same personal links and tasks as Valikko, and sign-out. Signed out it is a Kirjaudu button.
 
 **Why the bar is the same signed in and out:** public pages are cached and are the same for every visitor (ADR-0007), so anything that depends on the session is added in the browser after the page loads. A bar that never changes is right in the cached page and never jumps. Only the web account button changes after load, and it keeps its width.
 
