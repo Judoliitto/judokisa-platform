@@ -234,6 +234,16 @@ describe("registration options", () => {
       }
     });
 
+    it("Q122: an Administrator may list any club, still without those who blocked it", async () => {
+      const found = await options(account.kaisa, `?clubId=${club.tampere}`);
+      assert.deepEqual(
+        names(found).sort(),
+        names(await options(account.mikko, `?clubId=${club.tampere}`)).sort(),
+      );
+      assert.ok(found.items.every(({ relationship }) => relationship === "staff"));
+      assert.deepEqual(found.representedClubs, []);
+    });
+
     it("AC-REG-001: a Competition Manager finds anyone in their own competition only, without contact details", async () => {
       const iida = await onePerson(account.leena, person.iida, LAHTI);
       assert.equal(iida.relationship, "staff");
@@ -280,7 +290,7 @@ describe("registration options", () => {
   });
 
   describe("AC-REG-008 — Proposal order", () => {
-    it("AC-REG-008: P11 is proposed for Veeti and P13 is eligible after it", async () => {
+    it("AC-REG-008: P11 is proposed for Veeti and P13 is eligible too, both before the others", async () => {
       const found = await options(account.mikko, `?personId=${person.veeti}`);
       const [veeti] = found.items;
       assert.ok(veeti);
@@ -290,8 +300,9 @@ describe("registration options", () => {
         codes(
           found,
           eligible.map(({ categoryId }) => categoryId),
-        ).sort(),
-        ["P11", "P13"],
+        ),
+        // The competition's category order, not the proposal first (BR-REG-008, Q123).
+        ["P13", "P11"],
       );
       assert.deepEqual(veeti.categories.slice(0, 2), eligible, "eligible ones first");
       assert.equal(veeti.categories.length, found.categories.length);
