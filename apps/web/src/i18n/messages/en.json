@@ -272,7 +272,8 @@
     "tabsLabel": "Competition pages",
     "tabs": {
       "overview": "Overview",
-      "video": "Video"
+      "video": "Video",
+      "competitors": "Competitors"
     },
     "cancelledTitle": "Competition cancelled",
     "finnishOnly": "in Finnish only",
@@ -1027,5 +1028,17 @@
     "count": "{count, plural, one {# competition} other {# competitions}}",
     "none": "No competition matches the search.",
     "truncated": "Not every match is shown. Narrow your search."
+  },
+  "competitors": {
+    "title": "Competitors – {name}",
+    "description": "{name}: registered competitors by category and weight class.",
+    "heading": "Competitors",
+    "empty": "No competitors yet.",
+    "registered": "{count} registered",
+    "waitlisted": "{count} on the waiting list",
+    "weightClass": "{weight} kg",
+    "openWeight": "Open weight",
+    "name": "Name",
+    "club": "Club"
   }
 }
