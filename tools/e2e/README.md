@@ -19,6 +19,8 @@ The first command is needed once; run the last one in a second terminal. The clo
 the sample data's "today" (sample-data.md §2), so the calendar shows the competitions the
 checks look for.
 
+The test files run one at a time: they share one database and one API.
+
 | Check | What fails it |
 |---|---|
 | `AC-UI-004`, every public page | A request or WebSocket to any origin but the local web address, or a `preconnect` / `dns-prefetch` hint to one. Nothing is clicked; what loads only on a click (video) is checked by `AC-PRV-008` |
