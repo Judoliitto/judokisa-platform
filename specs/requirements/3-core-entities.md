@@ -155,8 +155,6 @@ Used by [§4.6 Team Event Registration](4.06-team-registration.md).
 
 **Mandatory field:** display name (as used in Judokisa). **Optional:** country (default Finland), official SuomiSport name (kept for the future sync; null if no mapping established — 21 clubs currently have no mapping), Club Representatives (accounts approved to act for the club). Club members are the Persons with a confirmed membership in the club.
 
-**Club page.** Each club has a public page, edited by the club's Club Representatives; no login is needed to view it. The page does not show who the representatives are or who edited it (representatives are not public, see [features/clubs.md](../features/clubs.md) BR-CLB-018). The club's **member list** is not public: it is shown only to signed-in people within the club, that is the club's members and the guardians of member children (through their child), and to the club's representatives (§2.7). Members whose public competitor page is hidden (§4.17) still appear in this list, but it does not link to a hidden page or let them be followed (§4.18). The list never shows contact details (§2.6).
-
 140 Finnish clubs are pre-loaded in the system. See [Appendix: Pre-loaded Finnish Judo Clubs](../appendix-clubs.md) for the full list with both display names and SuomiSport mappings.
 
 ---

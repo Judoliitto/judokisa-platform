@@ -8,7 +8,6 @@ Public
 ├── Competition list (upcoming)
 ├── Competition list (past)
 ├── Competitor search → Public competitor page (competition record)
-├── Club page (edited by the club's representatives; member list only for signed-in people within the club, see §3 Club)
 ├── Global materials library (categories, search)
 └── Competition detail
     ├── Tab: Overview (name, dates, place, status, key facts, registration status, referee count)
