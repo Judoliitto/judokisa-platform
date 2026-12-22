@@ -95,21 +95,28 @@ export function definitionsOf(fields: readonly DraftField[]): ExtraFieldDefiniti
 
 const LETTERS: Record<string, string> = { ä: "a", ö: "o", å: "a" };
 
+const KEY_MAX = 50;
+
 /**
- * A key of `a-z`, digits and underscores, starting with a letter and at most 50 characters,
- * made from the Finnish label and unused in the competition (openapi ExtraFieldDefinition).
+ * The key of a new extra field, made from its Finnish label and unused in the competition, as
+ * BR-CMP-018 says, so that it fits openapi `ExtraFieldDefinition.key`.
  */
 export function keyFromLabel(label: string, taken: ReadonlySet<string>): string {
   const cleaned = label
+    // A decomposed ä (a + combining dots) must count as ä.
+    .normalize("NFC")
     .toLowerCase()
     .replace(/[äöå]/g, (letter) => LETTERS[letter] ?? letter)
     .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "")
-    .slice(0, 40)
-    .replace(/_+$/, "");
-  const stem = cleaned === "" ? "kentta" : /^[a-z]/.test(cleaned) ? cleaned : `kentta_${cleaned}`;
-  let key = stem;
-  for (let n = 2; taken.has(key); n += 1) key = `${stem}_${String(n)}`;
+    .replace(/^_|_$/g, "");
+  const base = /^[a-z]/.test(cleaned)
+    ? cleaned
+    : ["field", cleaned].filter((part) => part !== "").join("_");
+  // The base is cut only as far as the suffix needs, without leaving a `_` before it.
+  const withSuffix = (suffix: string) =>
+    base.slice(0, KEY_MAX - suffix.length).replace(/_$/, "") + suffix;
+  let key = withSuffix("");
+  for (let n = 2; taken.has(key); n += 1) key = withSuffix(`_${String(n)}`);
   return key;
 }
 

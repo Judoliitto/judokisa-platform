@@ -86,14 +86,43 @@ describe("extra fields", () => {
     const taken = new Set(["ruokailu"]);
     assert.equal(keyFromLabel("Ruokailu", taken), "ruokailu_2");
     assert.equal(keyFromLabel("Päivä ja ilta", new Set()), "paiva_ja_ilta");
-    assert.equal(keyFromLabel("  ", new Set()), "kentta");
-    assert.equal(keyFromLabel("3 tatamia", new Set()), "kentta_3_tatamia");
+    assert.equal(keyFromLabel("  ", new Set()), "field");
+    assert.equal(keyFromLabel("3 tatamia", new Set()), "field_3_tatamia");
   });
 
-  it("keeps a derived key within the API's length", () => {
-    const key = keyFromLabel("a".repeat(80), new Set());
-    assert.ok(key.length <= 50);
-    assert.match(key, /^[a-z][a-z0-9_]*$/);
+  it("BR-CMP-018: lowercases the derived key", () => {
+    assert.equal(keyFromLabel("Kilpailijan Seura", new Set()), "kilpailijan_seura");
+  });
+
+  it("BR-CMP-018: turns other characters into one `_`", () => {
+    assert.equal(keyFromLabel("Café", new Set()), "caf");
+    assert.equal(keyFromLabel("Müller – koko?", new Set()), "m_ller_koko");
+    assert.equal(keyFromLabel("Paita 👕 koko", new Set()), "paita_koko");
+    assert.equal(keyFromLabel("Éväät", new Set()), "vaat");
+    assert.equal(keyFromLabel("👕", new Set()), "field");
+    // Decomposed input, as some keyboards and pasted text give it.
+    assert.equal(keyFromLabel("Päivä".normalize("NFD"), new Set()), "paiva");
+  });
+
+  it("BR-CMP-018: cuts the base so that the key and its suffix fit 50 characters", () => {
+    const long = "a".repeat(80);
+    assert.equal(keyFromLabel(long, new Set()), "a".repeat(50));
+    assert.equal(keyFromLabel(long, new Set(["a".repeat(50)])), `${"a".repeat(48)}_2`);
+    assert.equal(keyFromLabel("1".repeat(80), new Set()), `field_${"1".repeat(44)}`);
+
+    const taken = new Set<string>();
+    for (let n = 0; n < 1000; n += 1) {
+      const key = keyFromLabel(long, taken);
+      assert.ok(key.length <= 50);
+      assert.match(key, /^[a-z][a-z0-9_]*$/);
+      taken.add(key);
+    }
+    assert.equal(taken.size, 1000);
+  });
+
+  it("BR-CMP-018: leaves no double `_` where the base is cut", () => {
+    const label = `${"a".repeat(47)} bbbb`;
+    assert.equal(keyFromLabel(label, new Set([`${"a".repeat(47)}_bb`])), `${"a".repeat(47)}_2`);
   });
 
   it("asks for a question, options and distinct Finnish option texts only where they apply", () => {
