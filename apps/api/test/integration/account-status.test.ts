@@ -128,7 +128,9 @@ describe("blacklist and deactivation (S2-5)", () => {
     assert.equal(shortcut.status, 401);
   });
 
-  it("AC-AUTH-011: a blacklisted account gets 401 from every operation with a valid token", async () => {
+  it("AC-AUTH-011: a blacklisted account gets 401 from every operation with a valid token", async (t) => {
+    // Restored even when an assertion fails: the later tests share this database.
+    t.after(() => setStatus(sanna, "active"));
     const { accessToken } = await identity.signIn(sanna);
     assert.equal((await me(accessToken)).status, 200);
     await setStatus(sanna, "blacklisted");
@@ -143,10 +145,10 @@ describe("blacklist and deactivation (S2-5)", () => {
       });
       assert.equal(response.status, 401, `${route.operationId} answers 401`);
     }
-    await setStatus(sanna, "active");
   });
 
-  it("BR-ID-029: deactivation refuses like a blacklist and reactivation restores the account", async () => {
+  it("BR-ID-029: deactivation refuses like a blacklist and reactivation restores the account", async (t) => {
+    t.after(() => setStatus(aino, "active"));
     const before = await emailSignIn("aino.koskinen@example.com");
     assert.equal(before.response.status, 200);
     const { accessToken } = (await before.response.json()) as { accessToken: string };
@@ -167,7 +169,8 @@ describe("blacklist and deactivation (S2-5)", () => {
     assert.equal(account.accountId, aino);
   });
 
-  it("BR-ID-029: a guardian keeps acting for a deactivated child's Person", async () => {
+  it("BR-ID-029: a guardian keeps acting for a deactivated child's Person", async (t) => {
+    t.after(() => setStatus(iida, "active"));
     await setStatus(iida, "deactivated");
     const { accessToken } = await identity.signIn(sanna);
     const resolve = credentialResolver({ clock, db: db.pool(), identity });
@@ -175,7 +178,6 @@ describe("blacklist and deactivation (S2-5)", () => {
       new Request("http://localhost/api/v1/me", { headers: bearer(accessToken) }),
     );
     assert.ok(authorize(principal, "person.view", { personIds: [iidaPerson] }).allowed);
-    await setStatus(iida, "active");
   });
 
   it("changing the status of an unknown account changes nothing", async () => {
