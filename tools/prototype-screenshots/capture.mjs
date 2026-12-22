@@ -41,6 +41,41 @@ const openInfo = (page) => async (frame) => {
   }
 };
 
+/** Registration (F4): opens a competition and presses its registration button. */
+const openRegistration = (name, button) => async (frame) => {
+  await openCompetition(name)(frame);
+  await frame.getByRole("button", { name: button, exact: true }).click();
+};
+const TAMPERE = /Tampereen Talvijudo 2026/;
+const POHJOIS = /Pohjoisen Judokisat 2027/;
+const REGISTER = "Ilmoittaudu";
+const WAITLIST = "Ilmoittaudu jonotuslistalle";
+const choosePersons =
+  (...names) =>
+  async (frame) => {
+    for (const name of names) await frame.getByText(name).click();
+  };
+const next = async (frame) => frame.getByRole("button", { name: "Seuraava" }).click();
+const review = async (frame) =>
+  frame.getByRole("button", { name: "Tarkista ilmoittautuminen" }).click();
+const confirm = async (frame) =>
+  frame.getByRole("button", { name: /^Vahvista \d+ ilmoittautumista$/ }).click();
+const joinWaitlist = async (frame) =>
+  frame.getByRole("button", { name: /^Liity jonotuslistalle/ }).click();
+const selectCategory = (label) => async (frame) =>
+  frame.locator("select").nth(0).selectOption({ label });
+const EETU = "Eetu Lehtinen";
+const IIDA = "Iida Lehtinen";
+/** Confirms two registrations for Tampereen Talvijudo, then opens My registrations. */
+const registeredAndOpenMine = [
+  openRegistration(TAMPERE, REGISTER),
+  choosePersons(EETU, IIDA),
+  next,
+  review,
+  confirm,
+  async (frame) => frame.getByRole("button", { name: "Omat ilmoittautumiset" }).click(),
+];
+
 /**
  * F1 screens (ux-brief.md F1) and the steps that reach each from the front page.
  * `widths` limits a screen to the frames where it differs.
@@ -72,6 +107,48 @@ const SCREENS = [
   { name: "F1-info-entry-fee", steps: [openInfo("Osallistumismaksu")] },
   { name: "F1-info-travel", steps: [openInfo("Matkat ja majoitus")] },
   { name: "F1-info-contacts", steps: [openInfo("Yhteystiedot")] },
+  {
+    name: "F1-competitors",
+    steps: [
+      openCompetition(/Lahden Marraskuun Judo 2026/),
+      (frame) => frame.getByRole("tab", { name: "Kilpailijat" }).click(),
+    ],
+  },
+  // Registration (F4). The prototype's "full" state is the whole competition full, not one category.
+  { name: "F4-register-choose-persons", steps: [openRegistration(TAMPERE, REGISTER)] },
+  {
+    name: "F4-register-person-form",
+    steps: [openRegistration(TAMPERE, REGISTER), choosePersons(EETU, IIDA), next],
+  },
+  {
+    name: "F4-register-ineligible-category",
+    steps: [
+      openRegistration(TAMPERE, REGISTER),
+      choosePersons(EETU),
+      next,
+      selectCategory("M21 · U21 miehet"),
+    ],
+  },
+  { name: "F4-register-full-competition", steps: [openRegistration(POHJOIS, WAITLIST)] },
+  {
+    name: "F4-register-review",
+    steps: [openRegistration(TAMPERE, REGISTER), choosePersons(EETU, IIDA), next, review],
+  },
+  { name: "F4-register-confirmation", steps: [...registeredAndOpenMine.slice(0, 5)] },
+  {
+    name: "F4-register-waitlisted-confirmation",
+    steps: [openRegistration(POHJOIS, WAITLIST), choosePersons(EETU), next, review, joinWaitlist],
+  },
+  // My registrations (F4): the page lists every registration; its rows show the normal,
+  // waitlisted and past-deadline states together.
+  { name: "F4-my-registrations", steps: registeredAndOpenMine },
+  {
+    name: "F4-my-registrations-withdraw",
+    steps: [
+      ...registeredAndOpenMine,
+      async (frame) => frame.getByRole("button", { name: "Peru", exact: true }).first().click(),
+    ],
+  },
 ];
 
 /** Loads the prototype fresh, so every screen starts from the same state. */

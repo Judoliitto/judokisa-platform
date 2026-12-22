@@ -24,6 +24,7 @@ Each file is named `<flow>-<screen>[-<state>]-<width>.png` and shows the whole s
 | | `F1-info-entry-fee` | "Osallistumismaksu" |
 | | `F1-info-travel` | "Matkat ja majoitus" |
 | | `F1-info-contacts` | "Yhteystiedot" |
+| Competitors tab | `F1-competitors` | "Kilpailijat" tab of Lahden Marraskuun Judo 2026 (live competition, public list) |
 
 Not captured:
 - **Registration closed** (deadline passed, competition still to come): the prototype has no competition in this state. Its scenario list covers open, full, not yet open, cancelled and completed only.
@@ -32,6 +33,31 @@ Not captured:
 ## F3 · Sign in
 
 `F3-sign-in-390.png` and `F3-sign-in-1440.png` show the sign-in screen after signing out in the account menu. Run `node tools/prototype-screenshots/capture.mjs F3-sign-in` to capture just this screen.
+
+## F4 · Register a child or a person for a competition
+
+[UX brief F4](../../ux-brief.md#f4-parent-adds-a-child-and-registers-them--sanna). Sanna's registration runs in three steps: Kuka (who), Sarjat (categories per person), Vahvistus (review and confirmation). Screens and states:
+
+| Screen | File (`-390.png`, `-1440.png`) | Shows |
+|---|---|---|
+| Choose persons | `F4-register-choose-persons` | Step 1 on Tampereen Talvijudo 2026, nothing chosen yet |
+| Per-person form | `F4-register-person-form` | Step 2 for Eetu and Iida: category and weight per person, contact details |
+| Ineligible category | `F4-register-ineligible-category` | Eetu (9 years old) in U21 miehet: amber warning, registration still allowed |
+| Full competition | `F4-register-full-competition` | Pohjoisen Judokisat 2027 is full: notice "Kilpailu on täynnä", button "Ilmoittaudu jonotuslistalle" |
+| Review | `F4-register-review` | Step 3 "Tarkista ja vahvista" for Tampere, two persons |
+| Confirmation | `F4-register-confirmation` | Two registrations confirmed, change and cancel dates |
+| Waitlisted confirmation | `F4-register-waitlisted-confirmation` | Eetu on the Pohjoisen waiting list, position 7 |
+
+**Full category not captured:** the prototype has no state where one category is full for Sanna. The only full state is the whole competition (Pohjoisen Judokisat 2027, `F4-register-full-competition`). The per-category full state (the issue's "full category") is therefore not in the prototype; it needs a design decision before a reference exists.
+
+**My registrations** (`Omat ilmoittautumiset`, reached from the confirmation screen):
+
+| Screen | File (`-390.png`, `-1440.png`) | Shows |
+|---|---|---|
+| My registrations | `F4-my-registrations` | One page with three competitions: Tampereen Talvijudo 2026 (normal: "Ilmoitettu", "Muutokset 5.12.2026 asti", change and withdraw buttons), Pohjoisen Judokisat 2027 (waitlisted: "Jonotuslistalla 3."), Lahden Marraskuun Judo 2026 (after the changes deadline: "Muutosaika on päättynyt", no buttons) |
+| Withdraw question | `F4-my-registrations-withdraw` | Eetu's "Peru" in Tampere opened: "Perutaanko Eetun ilmoittautuminen?" with "Kyllä, peru" and "Peruuta" |
+
+The three My registrations states are rows on one page, so they share one file. The files are opened from the confirmation screen's "Omat ilmoittautumiset" button.
 
 ## F8 · Manager sets up and runs a competition (mockup)
 
