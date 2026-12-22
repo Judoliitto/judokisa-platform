@@ -90,7 +90,8 @@ export function RegistrationForm({
 
   const reload = useCallback(async () => {
     const next = await read();
-    setState(next);
+    // A failed second read keeps what is on the screen, with the choices made in it.
+    setState((before) => (next === "failed" && typeof before === "object" ? before : next));
   }, [read]);
 
   if (state === "loading") return <Skeleton label={t("loading")} />;
