@@ -59,7 +59,7 @@ export type {
   NavigationSession,
   NavigationTask,
 } from "./navigation.ts";
-export { Select, type SelectOption, type SelectProps } from "./Select.tsx";
+export { Select, type SelectOption, type SelectOptionGroup, type SelectProps } from "./Select.tsx";
 export {
   RegistrationPanel,
   type RegistrationPanelProps,
@@ -69,5 +69,16 @@ export { StatusBadge, type StatusBadgeProps, type StatusTone } from "./StatusBad
 export { TabNav, type TabNavItem, type TabNavProps } from "./TabNav.tsx";
 export { TextField, type TextFieldProps } from "./TextField.tsx";
 export { VideoPlayer, type VideoPlayerProps } from "./VideoPlayer.tsx";
+export { ActingFor, type ActingForProps } from "./ActingFor.tsx";
+export { ActionBar, type ActionBarProps } from "./ActionBar.tsx";
+export { Card, CardRow, type CardProps, type CardRowProps } from "./Card.tsx";
+export {
+  CategoryChooser,
+  type CategoryChooserLabels,
+  type CategoryChooserProps,
+  type CategoryOption,
+} from "./CategoryChooser.tsx";
+export { PersonPicker, type PersonOption, type PersonPickerProps } from "./PersonPicker.tsx";
+export { Steps, type StepsProps } from "./Steps.tsx";
 export { RouterProvider } from "react-aria-components";
 export * from "./icons.ts";

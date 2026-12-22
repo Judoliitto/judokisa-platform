@@ -84,7 +84,7 @@ export function Notice({
     notice = (
       <div className={cx("flex gap-3 rounded-sm border-l-4 px-5 py-4", box)}>
         <Icon aria-hidden="true" className="mt-1 size-5 shrink-0" />
-        <div className="flex min-w-0 flex-col gap-2 text-body">
+        <div className="flex min-w-0 flex-col gap-2 text-body wrap-anywhere hyphens-auto">
           <p className="font-bold">{title}</p>
           {children !== undefined && <div>{children}</div>}
           {actionRow}
