@@ -1,7 +1,10 @@
 # 8. Key Screens / Navigation Structure
 
+**Main navigation.** The service has three main places, the same for every visitor whether signed in or not: **Competitions** (the front page and everything public about competitions), **Search** (one search for competitions, competitors and clubs), and **My page** ("Omat", the personal home: what matters to me and the people close to me right now). Everything else is reached from a **menu**. On a phone these four sit in a fixed bar at the bottom of the screen; on a large screen they are in the header. A visitor who isn't signed in still has My page: it shows the competitors followed on that device and invites them to sign in. See decision Q109 and the UX brief.
+
 ```
 Public
+├── Search (competitions, competitors with a visible public page, clubs)
 ├── Competition list (upcoming)
 ├── Competition list (past)
 ├── Competitor search → Public competitor page (competition record)
@@ -16,6 +19,7 @@ Public
     └── Tab: Video streams (per tatami, fixed layouts)
 
 Authenticated — Everyone
+├── My page ("Omat": today's matches of the people close to me, open registrations, my tasks as staff, my people, my club, follows; each feature adds its part)
 ├── My profile (edit personal data)
 ├── My record (summary, competition history, match history, head-to-head) — also for my children
 ├── My people (children / athletes I act for; add child; link existing person; invite a child to their own login)
