@@ -7,7 +7,7 @@
 | **Requirements** | [§4.3](../requirements/4.03-competitor-registration.md), [§2.1](../requirements/2-roles-and-permissions.md#21-signed-in-user-baseline), [§2.6](../requirements/2-roles-and-permissions.md#26-acting-on-behalf-of-others-delegations), [§3 Competitor](../requirements/3-core-entities.md#competitor-registration), [§5 Category Definition Rules](../requirements/5-business-rules.md#category-definition-rules) |
 | **UX flows** | F4, F5 (shared form rules) |
 | **Depends on** | [domain-model.md](../domain-model.md) §5 and §11, [authorization.md](../authorization.md) §5–§8, [features/competitions.md](competitions.md), [features/clubs.md](clubs.md), [features/delegations.md](delegations.md) |
-| **Last updated** | 19.12.2026 |
+| **Last updated** | 22.12.2026 |
 
 Registration is split into three specs: this one (entries and the rules every entry follows), [registration-organizers.md](registration-organizers.md) (what competition staff do with entries, exports) and [registration-bulk-kata-team.md](registration-bulk-kata-team.md) (bulk registration, kata pairs, teams). Business rule numbers: 001–099 here, 101–199 organizers, 201–299 bulk, kata and team.
 
@@ -178,7 +178,7 @@ Then the request is denied with 404
 
 ### `AC-REG-003` — Sanna registers both children
 
-Verifies: `BR-REG-003`, `BR-REG-008`, `BR-REG-009`, `BR-REG-011`, `BR-REG-025`
+Verifies: `BR-REG-003`, `BR-REG-008`, `BR-REG-009`, `BR-REG-011`
 
 ```gherkin
 When Sanna registers Eetu and Iida for Tampereen Talvijudo 2026 with the proposals
@@ -186,8 +186,6 @@ Then Eetu is in P11 -30 and Iida in T15 -44
 And Eetu's entry has Sanna's email and phone as contact
 And Iida's entry has Iida's own email as contact
 And the club snapshot is Vantaan Jukara for both
-And Sanna gets one confirmation covering both entries
-And Iida gets a confirmation of her own entry
 ```
 
 ### `AC-REG-004` — Only the listed flows create Persons
@@ -205,9 +203,9 @@ Verifies: `BR-REG-005`
 
 ```gherkin
 Given Topias Räsänen's membership in Tampereen Judo is requested
-When his guardian registers him with club Tampereen Judo
+When his guardian Juha Räsänen registers him with club Tampereen Judo
 Then the entry's club is Tampereen Judo
-When the guardian names Turun Judoseura, where Topias has no membership
+When Juha names Turun Judoseura, where Topias has no membership
 Then the request is denied with 422 "club_not_a_membership"
 ```
 
@@ -299,7 +297,7 @@ Verifies: `BR-REG-015`, `BR-REG-016`
 ```gherkin
 Given Pohjoisen Judokisat 2027 is full with 6 on the waiting list, and Iida is 3rd
 When a registered competitor withdraws
-Then the first waitlisted entry is registered and its registrant side receives NTF-REG-003
+Then the first waitlisted entry is registered
 And Iida is 2nd
 And the public list shows 5 waitlisted, without names
 ```
@@ -335,7 +333,7 @@ Verifies: `BR-REG-019`
 ```gherkin
 Given today is 3.12.2026
 When Sanna withdraws Eetu from Tampereen Talvijudo 2026
-Then the entry is withdrawn and the managers receive NTF-REG-004
+Then the entry is withdrawn
 And Eetu can't be registered again, because registration is closed
 ```
 
@@ -344,8 +342,8 @@ And Eetu can't be registered again, because registration is closed
 Verifies: `BR-REG-020`
 
 ```gherkin
-Given Savon Judo 2026 is completed
-When Aino's guardian withdraws her entry
+Given Savon Judo 2026 is completed and Aino Koskinen registered herself for it
+When Aino withdraws her entry
 Then the request is denied with 409 "competition_ended"
 ```
 
@@ -355,7 +353,7 @@ Verifies: `BR-REG-021`, `BR-REG-023`
 
 ```gherkin
 Given Mikko registered Elias Salonen for Tampereen Talvijudo 2026
-When Elias's guardian opens My registrations
+When Elias's guardian Katja Salonen opens My registrations
 Then the entry is listed with "registered by Mikko Rantanen" and its contact details
 When Jari Mäkelä opens the entry by its ID
 Then the answer is 404
@@ -377,9 +375,46 @@ Verifies: `BR-REG-024`
 
 ```gherkin
 When a visitor opens the Competitors tab of Pohjoisen Judokisat 2027
-Then they see 180 competitors by category and weight class, with names and clubs
+Then they see the registered count of every category, 180 in total
+And the sample competitors by category and weight class, with names and clubs
 And the T15 count of waitlisted entries, without names
 And no date of birth or contact details
+```
+
+### `AC-REG-021` — Confirmations reach the right people
+
+Verifies: `BR-REG-025`
+
+Split from `AC-REG-003` (Markus, 22.12.2026): delivery needs the email outbox (#212).
+
+```gherkin
+When Sanna registers Eetu and Iida for Tampereen Talvijudo 2026 in one batch
+Then Sanna gets one NTF-REG-001 covering both entries
+And Iida gets NTF-REG-001 of her own entry
+```
+
+### `AC-REG-022` — Promotion is notified
+
+Verifies: `BR-REG-015`
+
+Split from `AC-REG-013` (Markus, 22.12.2026): delivery needs the email outbox (#212).
+
+```gherkin
+Given Pohjoisen Judokisat 2027 is full with 6 on the waiting list
+When a registered competitor withdraws and the first waitlisted entry is promoted
+Then the registrant side of the promoted entry receives NTF-REG-003
+```
+
+### `AC-REG-023` — Late withdrawal is notified
+
+Verifies: `BR-REG-019`
+
+Split from `AC-REG-016` (Markus, 22.12.2026): delivery needs the email outbox (#212).
+
+```gherkin
+Given today is 3.12.2026 and registration for Tampereen Talvijudo 2026 is closed
+When Sanna withdraws Eetu
+Then the competition's managers receive NTF-REG-004
 ```
 
 ## 8. Notifications

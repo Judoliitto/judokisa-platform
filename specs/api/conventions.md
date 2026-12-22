@@ -189,7 +189,7 @@ Verifies: `BR-API-003`
 Given Mikko Rantanen is a Club Representative of Tampereen Judo
 When he registers Kasper Ojala (born 2009) in M21 for Tampereen Talvijudo 2026 with dryRun=true
 Then the response has warning "age_ineligible" and nothing is saved
-When he submits the same request without dryRun
+When he submits the same request without dryRun and with acceptWarnings
 Then the registration is created with the same warning
 ```
 

@@ -34,16 +34,17 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 0b | Cloud foundation, after slice 2, when the AWS accounts are ready | Pulumi stacks, CI deploys, preview and staging; the AWS verifications; real email-code sign-in with Cognito replaces the shortcuts in deployed environments | Deferred pending the AWS account |
 | 3 | F8 Competition setup | A manager creates, sets up, staffs, publishes and completes a competition | Agreed 21.12.2026 |
 | 3b | Phone navigation and Omat | Every page has the navigation decided in Q109: the bottom bar on phones, the account menu on the web, Valikko, a first Omat page and a competition search | Agreed 22.12.2026 |
-| 4 | F4 Registration | An adult registers themselves, and a guardian registers their children, with capacity, withdrawal and My registrations | Not yet |
+| 4 | F4 Registration | An adult registers themselves, and a guardian registers their children, with capacity, a waiting list, withdrawal and My registrations | Agreed 22.12.2026 |
 | 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets her own login, and guardian rights end at 18 | Not yet |
 
 Later, in an order decided when slice 5 ends:
 
 - following, in two tiers, and public competitor pages (F9) with competitor search in Haku. This is the first candidate after slice 5: Omat gets most of its value from it, and the close tier can build on the delegations slice 5 creates. It needs a requirements change first (the two tiers are not yet in §4.18) and feature specs for following and the competitor record;
 - the club page: a public page edited by the club's representatives, and a member list shown only within the club. It needs a requirements change first, with two-tier following;
-- the waiting list and changes after registration;
+- moving an entry into a full category (`AC-REG-015`);
 - bulk and club registration (F5);
-- organizer tools and exports, including JudoShiai;
+- organizer tools and exports, including JudoShiai and `AC-AUTH-006`;
+- coaches and trusted helpers, including `AC-AUTH-008`, `AC-AUTH-009` and `AC-AUTH-016`;
 - results interface (F2, needs ADR-0006), including `AC-CMP-021`;
 - Google, Apple and Microsoft sign-in;
 - clubs and memberships management;
@@ -132,7 +133,7 @@ Later, in an order decided when slice 5 ends:
 **How the work is split** (Markus, 21.12.2026): each capability has an API issue and a UI issue that the API issue blocks, an exception to AGENTS.md "Picking up work" item 2 for this slice, so the UI can run on a lighter agent tier. The prototype has no F8 screens, so the UI issues wait until Markus approves F8 mockups.
 
 **Not in this slice:**
-- Copying the previous edition (`AC-CMP-007`); rules that need entries (`AC-CMP-011`, `AC-CMP-012`, slice 4); the full-registration-list check `AC-AUTH-006` (slice 4).
+- Copying the previous edition (`AC-CMP-007`); rules that need entries (`AC-CMP-011`, `AC-CMP-012`, slice 4); the full-registration-list check `AC-AUTH-006` (organizer tools).
 - Cancellation notices to referees (`AC-CMP-020`, referee slice) and ending JudoShiai credentials when a competition is completed or cancelled (`AC-CMP-021`, results interface).
 - Video page blocks (they need info page blocks), referee setup, the info page editor, NTF-CMP-002 and NTF-CMP-003.
 - The scheduled completion job and job runner (`AC-CMP-022`, `AC-DEV-006`, NTF-CMP-004): parked until the infrastructure architecture is planned, with the email outbox (#212, #214). Markus, 21.12.2026.
@@ -162,21 +163,30 @@ It comes before slice 4 because slice 4's registration action bar and My registr
 - An adult registers themselves.
 - A guardian registers their children; delegations come from the seed, and slice 5 adds the flows that create them.
 - Proposals, eligibility warnings, contact details and extra fields work.
-- The last place is handled correctly, and confirmations are sent.
+- The last place is handled correctly, and a freed place goes to the first in the waiting list.
+- The recipients and texts of confirmations are worked out through the notification service. Nothing is delivered yet.
 - Registrants can withdraw and see My registrations, and the public competitor list shows the registered competitors.
 
-**Agreed for build:** not yet.
+**Agreed for build:** 22.12.2026.
 
 **Acceptance criteria:**
-- `AC-REG-001`, `AC-REG-002`, `AC-REG-003`, `AC-REG-004`, `AC-REG-005`, `AC-REG-006`, `AC-REG-007`, `AC-REG-008`, `AC-REG-009`, `AC-REG-010`, `AC-REG-011`, `AC-REG-012`, `AC-REG-014`, `AC-REG-016`, `AC-REG-017`, `AC-REG-018`, `AC-REG-019`, `AC-REG-020`
+- `AC-REG-001`, `AC-REG-002`, `AC-REG-003`, `AC-REG-004`, `AC-REG-005`, `AC-REG-006`, `AC-REG-007`, `AC-REG-008`, `AC-REG-009`, `AC-REG-010`, `AC-REG-011`, `AC-REG-012`, `AC-REG-013`, `AC-REG-014`, `AC-REG-016`, `AC-REG-017`, `AC-REG-018`, `AC-REG-019`, `AC-REG-020`
 - `AC-CMP-011`, `AC-CMP-012`
-- `AC-AUTH-001`, `AC-AUTH-002`, `AC-AUTH-003`, `AC-AUTH-006`, `AC-AUTH-008`, `AC-AUTH-009`, `AC-AUTH-014`, `AC-AUTH-016`
+- `AC-AUTH-001`, `AC-AUTH-004`, `AC-AUTH-005`, `AC-AUTH-014`
 - `AC-API-001`, `AC-API-003`
 - `AC-DEV-005`
 
+**Builds** (shared foundation first used here): the notification service. Every feature sends notifications through it. Recipients, grouping and texts are built and tested above a delivery port. The port has only a stub that sends and stores nothing until the architecture is decided (#212). The cancellation hook from slice 3 moves onto the service.
+
+**How the work is split** (Markus, 22.12.2026): API and UI issues are separate, as in slice 3, so that each can run on the agent tier it needs. Tests also cover that a guardian can no longer register or change entries from the child's 18th birthday (hard rule 4).
+
 **Navigation:** My registrations is a block on Omat and a link in Valikko and the account menu, not a header link (BR-UI-012). The registration form's action bar hides the bottom bar while it is shown (BR-UI-011).
 
-**Not in this slice:** waiting-list promotion and moving into a full category (`AC-REG-013`, `AC-REG-015`), the organizer tools, bulk, kata and team entries, erasing contact details after 3 months.
+**Not in this slice:**
+- Delivering notifications (`AC-REG-021`, `AC-REG-022`, `AC-REG-023`): after slice 0b, with the email outbox (#212). Until then no screen says that an email was sent.
+- Moving into a full category (`AC-REG-015`): the change is refused with 409 `category_full`.
+- The organizer tools, the bulk registration screen, kata and team entries.
+- Erasing contact details after 3 months, which needs the job runner (#214).
 
 ### Slice 5 — F4, F6 Family
 
@@ -187,10 +197,11 @@ It comes before slice 4 because slice 4's registration action bar and My registr
 **Acceptance criteria:**
 - `AC-ID-007`, `AC-ID-008`, `AC-ID-009`, `AC-ID-010`, `AC-ID-012`
 - `AC-ID-017`, `AC-ID-018`, `AC-ID-019`, `AC-ID-021`, `AC-ID-022`, `AC-ID-025`, `AC-ID-027`, `AC-ID-030`
+- `AC-AUTH-002`, `AC-AUTH-003`
 
 **Navigation:** My people and "Who can act for me" are blocks on Omat and links in Valikko and the account menu, not header links (BR-UI-012).
 
-**Not in this slice:** coaches and trusted helpers (`AC-ID-023`, `AC-ID-024`, `AC-ID-026`, `AC-ID-028`), club vouching and club blocks (`AC-ID-020`, `AC-ID-029`), identity claims (`AC-ID-004` to `AC-ID-006`).
+**Not in this slice:** coaches and trusted helpers (`AC-ID-023`, `AC-ID-024`, `AC-ID-026`, `AC-ID-028`, `AC-AUTH-008`, `AC-AUTH-009`, `AC-AUTH-016`), club vouching and club blocks (`AC-ID-020`, `AC-ID-029`), identity claims (`AC-ID-004` to `AC-ID-006`).
 
 ### Slice 0b — Cloud foundation
 
