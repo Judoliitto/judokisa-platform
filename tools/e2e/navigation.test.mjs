@@ -204,16 +204,23 @@ describe("Tehtävät (ux-brief.md §3b)", () => {
   it("is read again on arriving at Omat, not on leaving it", async () => {
     await withPage(phone, async (page) => {
       let reads = 0;
-      page.on("request", (request) => {
+      const isRead = (request) => {
         const { pathname, searchParams } = new URL(request.url());
-        if (pathname.endsWith("/manage/competitions") && searchParams.get("when") === "upcoming") {
-          reads += 1;
-        }
+        return pathname.endsWith("/manage/competitions") && searchParams.get("when") === "upcoming";
+      };
+      page.on("request", (request) => {
+        if (isRead(request)) reads += 1;
       });
-      await signInLeena(page);
+      // An expected read is waited for itself: the link can still be on screen from before,
+      // and the network can be idle before the request starts.
+      const afterRead = async (action) => {
+        const read = page.waitForRequest(isRead);
+        await Promise.all([read, action()]);
+      };
+      await afterRead(() => signInLeena(page));
       const settled = () => page.waitForLoadState("networkidle");
       const arrive = async () => {
-        await bar(page).getByRole("link", { name: "Omat" }).click();
+        await afterRead(() => bar(page).getByRole("link", { name: "Omat" }).click());
         await page.getByRole("link", { name: "Kaikki omat kilpailut" }).waitFor();
         await settled();
       };
