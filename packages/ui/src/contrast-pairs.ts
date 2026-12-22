@@ -207,6 +207,24 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
     kind: "text",
     use: "ReorderableList meta text on a moved row",
   },
+  // Registration (F4): ActingFor, PersonPicker, CategoryChooser, Steps and Card
+  { foreground: "navy-800", background: "sky-50", kind: "text", use: "ActingFor" },
+  { foreground: "navy-600", background: "bg", kind: "text", use: "PersonPicker question" },
+  { foreground: "ink", background: "sky-50", kind: "text", use: "PersonPicker chosen name" },
+  { foreground: "muted", background: "sky-50", kind: "text", use: "PersonPicker chosen details" },
+  { foreground: "neutral-fg", background: "neutral-bg", kind: "text", use: "PersonPicker mark" },
+  {
+    foreground: "success-fg",
+    background: "success-bg",
+    kind: "text",
+    use: "CategoryChooser proposed mark",
+  },
+  { foreground: "success-fg", background: "bg", kind: "text", use: "CategoryChooser note" },
+  { foreground: "navy-800", background: "sky-500", kind: "text", use: "Steps done number" },
+  { foreground: "on-navy", background: "navy-600", kind: "text", use: "Steps current number" },
+  { foreground: "muted", background: "bg", kind: "text", use: "Steps upcoming number and names" },
+  { foreground: "success-fg", background: "surface", kind: "text", use: "Card note" },
+  { foreground: "ink", background: "surface", kind: "text", use: "Card title" },
   // VideoPlayer placeholder (the tatami label is large text on navy-800)
   { foreground: "on-navy", background: "navy-800", kind: "large-text", use: "VideoPlayer label" },
   {

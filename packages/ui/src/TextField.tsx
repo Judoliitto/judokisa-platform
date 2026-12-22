@@ -27,9 +27,9 @@ export interface TextFieldProps
   labelTone?: "muted" | "navy";
   /**
    * `search` for a search box: the keyboard offers "search" and Escape clears it. `email` for
-   * an email address: the keyboard offers "@".
+   * an email address: the keyboard offers "@". `tel` for a phone number: the number keys.
    */
-  type?: "text" | "search" | "email";
+  type?: "text" | "search" | "email" | "tel";
   placeholder?: string | undefined;
   /** The language of the value, for spelling and speech. */
   lang?: string;

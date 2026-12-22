@@ -20,6 +20,7 @@ import {
 } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
 import { pathInLocale } from "../i18n/locale";
+import { DevUiF4 } from "../components/DevUiF4";
 import { DevUiF8 } from "../components/DevUiF8";
 import { webConfig } from "../lib/config.server";
 import { finnishToday } from "../lib/dates";
@@ -363,6 +364,10 @@ export default function DevUi({ loaderData }: Route.ComponentProps) {
             />
           </li>
         </ul>
+      </Section>
+
+      <Section title={t("devUi.f4.title")}>
+        <DevUiF4 pathname={pathname} />
       </Section>
 
       <Section title={t("devUi.f8.title")}>
