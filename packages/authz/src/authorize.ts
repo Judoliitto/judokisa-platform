@@ -135,6 +135,20 @@ function selfHasCapability(capability: Capability, age: number | null): boolean 
   }
 }
 
+/**
+ * Whether the caller sees a person's phone, email and address (§8 "Contact": `view_contact`):
+ * the person, their guardians and Administrators. A Club Representative or competition staff
+ * role never gives it.
+ */
+export function canViewContact(principal: Principal, personId: string): boolean {
+  return (
+    principal.kind === "account" &&
+    (personId === principal.personId ||
+      (principal.guardianFor?.includes(personId) ?? false) ||
+      principal.federationRoles.includes("administrator"))
+  );
+}
+
 /** The results client's only actions (§3). */
 const RESULTS_CLIENT_ACTIONS: ReadonlySet<string> = new Set([
   "results.upload",

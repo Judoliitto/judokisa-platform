@@ -3,6 +3,8 @@
 // (authorization.md §5.1). Everyone else gets the same 404 as for an ID that does not exist.
 import { isUuidV7 } from "@judokisa/db";
 import { problem } from "../problem.ts";
+import { IN_CLUB_SCOPE } from "../registration/access.ts";
+import { registrationOptions, registrationOptionsScope } from "../registration/options.ts";
 import { defineRoute } from "../route.ts";
 
 interface EntryRow {
@@ -24,6 +26,15 @@ interface ParticipantRow {
 
 export const entryRoutes = [
   defineRoute({
+    operationId: "getRegistrationOptions",
+    method: "get",
+    path: "/competitions/{competitionId}/registration-options",
+    permission: "registration.create",
+    cache: "private",
+    scope: registrationOptionsScope,
+    handler: registrationOptions,
+  }),
+  defineRoute({
     operationId: "getEntry",
     method: "get",
     path: "/entries/{entryId}",
@@ -40,14 +51,12 @@ export const entryRoutes = [
         `SELECT e.competition_id AS "competitionId", p.person_id AS "personId", m.club_id AS "clubId"
           FROM entries e
           LEFT JOIN entry_participants p ON p.entry_id = e.id
-          LEFT JOIN club_memberships m ON m.person_id = p.person_id AND m.status = 'confirmed'
+          LEFT JOIN club_memberships m ON m.person_id = p.person_id AND ${IN_CLUB_SCOPE}
           WHERE e.id = $1`,
         [entryId],
       );
       const first = rows[0];
       if (!first) return null;
-      // Club scope covers a participant with a confirmed membership in the caller's club. Blocks
-      // of a club's representatives (PersonClubBlock) come with that table (slice 5).
       const ids = (key: "personId" | "clubId") => [
         ...new Set(rows.flatMap((row) => (row[key] ? [row[key]] : []))),
       ];

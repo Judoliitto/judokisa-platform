@@ -149,6 +149,8 @@ The staff integration tests (AC-CMP-017) start Espoon Kevätjudo 2027 without Le
 
 The creation tests use **Espoon Syysjudo 2027** (Muu, 2.10.2027, AC-CMP-005). They reuse the name and date for the KV, Kata and Team variants and for simultaneous requests. These drafts exist only in the test database.
 
+The registration options tests give Aatu Mattila a guardian link from Ville Mattila, and Eetu Lehtinen a second one from Katja Salonen. They also let Elias Salonen block Tampereen Judo, request a membership in Vantaan Jukara and have the email elias.salonen@example.com. The entry tests let Sofia Lindqvist block Tampereen Judo. These changes apply only in the test database.
+
 ### 2.5 Entries of Vantaan Kesäjudo 2027
 
 All four are adults who registered themselves, so Sanna's children and Mikko's club members stay free to register. The entry counts of the competition and its categories are these four.
