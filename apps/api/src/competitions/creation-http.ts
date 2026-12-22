@@ -86,7 +86,6 @@ export async function createCompetition(
   const requestKey = requireIdempotencyKey(idempotencyKey);
   const draft = parseDraft(body, operation === "competition.create_kv");
   const { transactions, clock } = services;
-  if (!transactions) throw problem(503, "service_unavailable");
   const key = { actorAccountId: principal.accountId, operation, key: requestKey };
   // Fixed property order, retaining the distinction between omitted and explicit KV.
   const request = JSON.stringify(body, fields);

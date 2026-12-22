@@ -80,7 +80,7 @@ async function settings(
   if (current.status !== "draft" && current.slug !== next.slug)
     await saveRedirect(tx, current.id, current.slug);
   if (current.startsOn.slice(0, 4) !== next.startsOn.slice(0, 4))
-    await recheckEligibility?.(tx, current.id, Number(next.startsOn.slice(0, 4)));
+    await recheckEligibility(tx, current.id, Number(next.startsOn.slice(0, 4)));
 }
 
 function changes(current: ManagedCompetition, next: ManagedCompetition) {

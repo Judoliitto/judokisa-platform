@@ -12,6 +12,7 @@ import {
 } from "@judokisa/db";
 import { throwAwayDatabase } from "@judokisa/db/testing";
 import { createApp } from "../../src/app.ts";
+import { deferredCompetitionIntegrations } from "../../src/competitions/deferred-integrations.ts";
 import type { ManagedCompetition } from "../../src/competitions/management.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
 import { routes } from "../../src/routes/index.ts";
@@ -57,7 +58,13 @@ function fixture() {
   async function client(actor: string | null) {
     const app = createApp({
       routes,
-      services: { clock, identity, db: db.pool(), transactions },
+      services: {
+        ...deferredCompetitionIntegrations,
+        clock,
+        identity,
+        db: db.pool(),
+        transactions,
+      },
       logSink: () => undefined,
     });
     const headers: Record<string, string> = {};

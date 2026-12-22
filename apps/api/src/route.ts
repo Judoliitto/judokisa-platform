@@ -2,7 +2,7 @@
 // x-permission; the router (app.ts) authorizes it before the handler runs, and the contract
 // test (contract.test.ts) fails if it is missing from specs/api/openapi.yaml or differs there.
 import type { ActionId, ListFilter, Principal, ResourceFacts } from "@judokisa/authz";
-import type { Clock, Pool, TransactionRunner } from "@judokisa/db";
+import type { Clock, Pool, TransactionRunner, Tx } from "@judokisa/db";
 import type { Logger } from "@judokisa/log";
 import type { ApiProblem } from "./problem.ts";
 
@@ -11,7 +11,7 @@ export type HttpMethod = "get" | "post" | "put" | "patch" | "delete";
 /** `x-cache` (conventions §10). */
 export type CacheClass = "public-slow" | "public-live" | "private";
 
-/** Read queries; writes go through the transaction runner (ADR-0003) when the first one comes. */
+/** Read queries; writes go through the transaction runner (ADR-0003). */
 export type Database = Pick<Pool, "query">;
 
 /** What handlers and scope loaders may use. Extend this interface when a service is added. */
@@ -20,18 +20,11 @@ export interface Services {
   readonly clock: Clock;
   readonly db: Database;
   /** Write transactions with retry (ADR-0003). */
-  readonly transactions?: TransactionRunner;
+  readonly transactions: TransactionRunner;
   /** NTF-CMP-001 stub (#212). Only record the event in this transaction, never send here. */
-  readonly recordPublishedCancellation?: (
-    tx: import("@judokisa/db").Tx,
-    competitionId: string,
-  ) => Promise<void>;
+  readonly recordPublishedCancellation: (tx: Tx, competitionId: string) => Promise<void>;
   /** BR-CMP-019. Registration supplies the entry flag writer in slice 4. */
-  readonly recheckEligibility?: (
-    tx: import("@judokisa/db").Tx,
-    competitionId: string,
-    year: number,
-  ) => Promise<void>;
+  readonly recheckEligibility: (tx: Tx, competitionId: string, year: number) => Promise<void>;
 }
 
 export interface RequestContext {

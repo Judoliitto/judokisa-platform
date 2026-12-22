@@ -5,6 +5,7 @@ import { before, describe, it } from "node:test";
 import { createTransactionRunner, migrate, readSeedSources, seed, testClock } from "@judokisa/db";
 import { throwAwayDatabase } from "@judokisa/db/testing";
 import { createApp } from "../../src/app.ts";
+import { deferredCompetitionIntegrations } from "../../src/competitions/deferred-integrations.ts";
 import type { ManagedCompetition } from "../../src/competitions/management.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
 import { routes } from "../../src/routes/index.ts";
@@ -81,7 +82,13 @@ describe("competition category and extra field edits", () => {
     identity = await localIdentity(clock, transactions);
     app = createApp({
       routes,
-      services: { clock, identity, db: db.pool(), transactions },
+      services: {
+        ...deferredCompetitionIntegrations,
+        clock,
+        identity,
+        db: db.pool(),
+        transactions,
+      },
       logSink: () => undefined,
     });
   });

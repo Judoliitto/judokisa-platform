@@ -12,6 +12,7 @@ import {
 } from "@judokisa/db";
 import { throwAwayDatabase } from "@judokisa/db/testing";
 import { createApp } from "../../src/app.ts";
+import { deferredCompetitionIntegrations } from "../../src/competitions/deferred-integrations.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
 import { routes } from "../../src/routes/index.ts";
 
@@ -43,7 +44,13 @@ describe("sign-up with another email (S2-3)", () => {
   function app(time: TestClock = clock, adapter = identity) {
     return createApp({
       routes,
-      services: { db: db.pool(), clock: time, identity: adapter, transactions },
+      services: {
+        ...deferredCompetitionIntegrations,
+        db: db.pool(),
+        clock: time,
+        identity: adapter,
+        transactions,
+      },
       logSink: () => undefined,
     });
   }

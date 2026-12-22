@@ -6,6 +6,7 @@ import { before, describe, it } from "node:test";
 import { createTransactionRunner, migrate, readSeedSources, seed, testClock } from "@judokisa/db";
 import { throwAwayDatabase } from "@judokisa/db/testing";
 import { createApp } from "../../src/app.ts";
+import { deferredCompetitionIntegrations } from "../../src/competitions/deferred-integrations.ts";
 import { routes } from "../../src/routes/index.ts";
 
 const db = throwAwayDatabase();
@@ -25,7 +26,16 @@ interface Page {
 }
 
 function app() {
-  return createApp({ routes, services: { clock, db: db.pool() }, logSink: () => undefined });
+  return createApp({
+    routes,
+    services: {
+      ...deferredCompetitionIntegrations,
+      clock,
+      db: db.pool(),
+      transactions: createTransactionRunner(db.pool()),
+    },
+    logSink: () => undefined,
+  });
 }
 
 async function list(query = ""): Promise<Page> {

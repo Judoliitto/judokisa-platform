@@ -15,6 +15,7 @@ import {
 import { throwAwayDatabase } from "@judokisa/db/testing";
 import type { ManagedCompetition } from "../../src/competitions/management.ts";
 import { createApp } from "../../src/app.ts";
+import { deferredCompetitionIntegrations } from "../../src/competitions/deferred-integrations.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
 import { routes } from "../../src/routes/index.ts";
 
@@ -46,7 +47,7 @@ let transactions: TransactionRunner;
 function app() {
   return createApp({
     routes,
-    services: { clock, db: db.pool(), identity, transactions },
+    services: { ...deferredCompetitionIntegrations, clock, db: db.pool(), identity, transactions },
     logSink: () => undefined,
   });
 }

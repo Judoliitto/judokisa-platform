@@ -14,6 +14,7 @@ import {
 } from "@judokisa/db";
 import { throwAwayDatabase } from "@judokisa/db/testing";
 import { createApp } from "../../src/app.ts";
+import { deferredCompetitionIntegrations } from "../../src/competitions/deferred-integrations.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
 import { credentialResolver } from "../../src/principal.ts";
 import { routes } from "../../src/routes/index.ts";
@@ -43,7 +44,13 @@ describe("missing date of birth (S2-4)", () => {
   function app() {
     return createApp({
       routes,
-      services: { db: db.pool(), clock, identity, transactions },
+      services: {
+        ...deferredCompetitionIntegrations,
+        db: db.pool(),
+        clock,
+        identity,
+        transactions,
+      },
       logSink: () => undefined,
     });
   }

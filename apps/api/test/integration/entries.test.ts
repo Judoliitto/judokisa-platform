@@ -8,6 +8,7 @@ import { authorize, type ResourceFacts } from "@judokisa/authz";
 import { createTransactionRunner, migrate, readSeedSources, seed, testClock } from "@judokisa/db";
 import { throwAwayDatabase } from "@judokisa/db/testing";
 import { createApp } from "../../src/app.ts";
+import { deferredCompetitionIntegrations } from "../../src/competitions/deferred-integrations.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
 import { credentialResolver } from "../../src/principal.ts";
 import { defineRoute } from "../../src/route.ts";
@@ -47,7 +48,13 @@ describe("entries", () => {
   function app(extra: Parameters<typeof createApp>[0]["routes"] = [], lines: string[] = []) {
     return createApp({
       routes: [...routes, ...extra],
-      services: { db: db.pool(), clock, identity },
+      services: {
+        ...deferredCompetitionIntegrations,
+        db: db.pool(),
+        clock,
+        identity,
+        transactions: createTransactionRunner(db.pool()),
+      },
       logSink: (line) => lines.push(line),
     });
   }

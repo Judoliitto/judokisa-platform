@@ -251,7 +251,6 @@ export const competitionRoutes = [
     cache: "private",
     scope: managedScope,
     handler: async ({ params, services }) => {
-      if (!services.transactions) throw problem(503, "service_unavailable");
       const result = await readCompetition(
         services.transactions,
         services.clock,

@@ -21,7 +21,11 @@ export function ageOn(birth: string | null, today: string) {
   return today.slice(5) < birthday ? years - 1 : years;
 }
 
-export function credentialResolver({ identity, db, clock }: Services): PrincipalResolver {
+export function credentialResolver({
+  identity,
+  db,
+  clock,
+}: Pick<Services, "identity" | "db" | "clock">): PrincipalResolver {
   return async (request) => {
     const authorization = request.headers.get("authorization");
     if (request.headers.get("judokisa-app-key")) {

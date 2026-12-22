@@ -102,7 +102,6 @@ export async function updateCompetitionVideo({
 }: RequestContext) {
   if (principal.kind !== "account") throw problem(403, "forbidden");
   const { transactions, clock } = services;
-  if (!transactions) throw problem(503, "service_unavailable");
   const edit = {
     actor: principal,
     competitionId: params.competitionKey ?? "",

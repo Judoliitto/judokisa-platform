@@ -12,6 +12,7 @@ import {
 } from "@judokisa/db";
 import { throwAwayDatabase } from "@judokisa/db/testing";
 import { createApp } from "../../src/app.ts";
+import { deferredCompetitionIntegrations } from "../../src/competitions/deferred-integrations.ts";
 import type { ManagedCompetition } from "../../src/competitions/management.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
 import { routes } from "../../src/routes/index.ts";
@@ -31,7 +32,13 @@ let identity: LocalIdentity;
 async function client(actor: string | null, runner = transactions) {
   const app = createApp({
     routes,
-    services: { clock, identity, transactions: runner, db: db.pool() },
+    services: {
+      ...deferredCompetitionIntegrations,
+      clock,
+      identity,
+      transactions: runner,
+      db: db.pool(),
+    },
     logSink: () => undefined,
   });
   const headers: Record<string, string> = {};

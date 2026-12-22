@@ -14,7 +14,7 @@ export const accountRoutes = [
     permission: "account.create",
     handler: async ({ principal, body, services, log }) => {
       const { identity, transactions, clock } = services;
-      if (!identity || !transactions) throw problem(404, "not_found");
+      if (!identity) throw problem(404, "not_found");
       if (principal.kind === "account") throw problem(409, "account_exists");
       if (principal.kind !== "new_identity") throw problem(401, "unauthenticated");
       const now = clock.now();

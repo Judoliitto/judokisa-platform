@@ -6,6 +6,7 @@ import { localIdentity } from "./local-identity.ts";
 import { createTransactionRunner, createPool, type Pool } from "@judokisa/db";
 import { code, createLogger, errorFields } from "@judokisa/log";
 import { createApp } from "./app.ts";
+import { deferredCompetitionIntegrations } from "./competitions/deferred-integrations.ts";
 import { readApiConfig } from "./config.ts";
 import { routes } from "./routes/index.ts";
 
@@ -28,7 +29,13 @@ const transactions = createTransactionRunner(db, { forcedConflicts: config.force
 const identity = local ? await localIdentity(config.clock, transactions) : undefined;
 const app = createApp({
   routes,
-  services: { clock: config.clock, db, transactions, ...(identity ? { identity } : {}) },
+  services: {
+    clock: config.clock,
+    db,
+    transactions,
+    ...deferredCompetitionIntegrations,
+    ...(identity ? { identity } : {}),
+  },
 });
 
 const server = serve(
