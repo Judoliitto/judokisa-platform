@@ -76,7 +76,7 @@ Decided by Markus on 22.12.2026 (decision Q109). Prototype: [design/navigation-p
 
 **Why the bar is the same signed in and out:** public pages are cached and are the same for every visitor (ADR-0007), so anything that depends on the session is added in the browser after the page loads. A bar that never changes is right in the cached page and never jumps. Only the web account button changes after load, and it keeps its width.
 
-**Still open:** which bar item is active on which page (Q110), the web header (Q111), and whether the bar hides while scrolling down (Q112).
+**Still open:** whether the bar hides while scrolling down (Q112).
 
 ---
 
