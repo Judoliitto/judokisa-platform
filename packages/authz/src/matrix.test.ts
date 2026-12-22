@@ -11,7 +11,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { parse } from "yaml";
-import { authorize, type AccountPrincipal, type Principal, type ResourceFacts } from "./index.ts";
+import {
+  authorize,
+  canViewContact,
+  type AccountPrincipal,
+  type Principal,
+  type ResourceFacts,
+} from "./index.ts";
 
 interface YamlRole {
   kind: string;
@@ -273,6 +279,20 @@ describe("principal restrictions (authorization.md §3)", () => {
       false,
     );
     assert.equal(authorize(token, "competition.view_public", {}).allowed, false);
+  });
+
+  it("contact details are for the person, their guardians and Administrators only (§8)", () => {
+    const signedIn = principalWith("signed_in") as AccountPrincipal;
+    assert.equal(canViewContact(signedIn, PERSON_SELF), true);
+    assert.equal(canViewContact({ ...signedIn, guardianFor: [PERSON_OTHER] }, PERSON_OTHER), true);
+    assert.equal(canViewContact({ kind: "visitor" }, PERSON_OTHER), false);
+    for (const role of Object.keys(matrix.roles).filter((each) => each !== "public")) {
+      assert.equal(
+        canViewContact(principalWith(role), PERSON_OTHER),
+        role === "administrator",
+        role,
+      );
+    }
   });
 
   it("a teen cannot manage their own club memberships before 13, and can at 13", () => {

@@ -1,7 +1,7 @@
 // The public club list (features/clubs.md §4 listClubs, BR-CLB-001): approved clubs, pending
 // ones only when asked for, merged ones never. Search, paging and the query. It reads the clubs
 // table only, so representatives and members can't reach the response.
-import { fold, foldSql } from "../search.ts";
+import { finnishOrderSql, fold, foldSql } from "../search.ts";
 import { problem } from "../problem.ts";
 
 export type ListedClubStatus = "approved" | "pending";
@@ -27,9 +27,7 @@ export interface ClubCursorKey {
   readonly id: string;
 }
 
-// Finnish alphabetical order: å, ä, ö come after z. "{", "|" and "}" are the characters after
-// "z", so comparing byte by byte ("C" collation, the only one Aurora DSQL has) gives it.
-const SORT_SQL = `translate(lower(display_name), 'åäöÅÄÖ', '{|}{|}') COLLATE "C"`;
+const SORT_SQL = finnishOrderSql("display_name");
 
 const badRequest = () => problem(400, "malformed_request");
 
