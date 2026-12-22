@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Draft; §5.3 Navigation Approved (Markus, 22.12.2026, after slice 3b) |
 | **Area code** | `UI` |
 | **Requirements** | [§7](requirements/7-non-functional.md) Accessibility, Performance, Maintainability; [§4.15](requirements/4.15-language-support.md) |
 | **UX flows** | F1–F10 |
@@ -271,6 +271,8 @@ The design-system lint rules live in `packages/ui/eslint/` and apply to every fi
 The contrast test (`packages/ui/src/contrast.test.ts`, AC-UI-003) checks every pair in `packages/ui/src/contrast-pairs.ts`. A component that puts a token on a new background adds the pair there.
 
 ### 5.3 Navigation
+
+**Approved** (Markus, 22.12.2026), after slice 3b built and tested it (AC-UI-008 to AC-UI-010). The rest of this file is still Draft. Q110, Q111, Q112 and Q115 are open working assumptions; answering one may change this section through normal review.
 
 Decided in Q109; the model and its reasons are in [ux-brief.md §3b](ux-brief.md#3b-navigation), the screens in [design/navigation-prototype.html](design/navigation-prototype.html) (`reference/NAV-*.png`).
 
