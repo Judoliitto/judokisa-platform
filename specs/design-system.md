@@ -7,7 +7,7 @@
 | **Requirements** | [§7](requirements/7-non-functional.md) Accessibility, Performance, Maintainability; [§4.15](requirements/4.15-language-support.md) |
 | **UX flows** | F1–F10 |
 | **Depends on** | ux-brief.md §3, §3a, §6; the prototype in design/; ADR-0007 (React Router v8); developer-experience.md |
-| **Last updated** | 21.12.2026 |
+| **Last updated** | 22.12.2026 |
 
 ## 1. Goal
 
@@ -115,7 +115,7 @@ Sizes are defined in `rem`, so text scales with the user's setting and stays usa
 | Live indicator | 8 px `success` dot, pulse 1.6 s ease-in-out (opacity 1 → .35, scale 1 → .8); still when the user prefers reduced motion |
 | Spacing scale | 4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 48 |
 | Touch targets | At least 44 × 44 px; rows and tabs 48–56 px |
-| Phone layout | 16 px side padding; 56 px header; 48 px sticky tab bar |
+| Phone layout | 16 px side padding; 56 px header; 48 px sticky tab bar; 64 px bottom bar (`spacing-16`) plus the device's safe area (§5.3) |
 | Web layout | Max width 1240 px; 40 px gutters; 72 px header; 56 px sticky tab bar; main column plus a 300–420 px side column with a 48 px gap |
 
 Where the prototype gives a range, slice 0a fixes one value per token and records it here.
@@ -183,7 +183,9 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 
 | Component | Kind | UX brief §6 | First slice |
 |---|---|---|---|
-| Page shell: header, account menu, language switch, footer, skip link | Base | — | 0a |
+| Page shell: header, account menu, language switch, footer, skip link | Base | — | 0a; the account menu with navigation (§5.3) |
+| Navigation: `BottomNav`, Valikko sheet, account menu (§5.3) | Base | Navigation | Navigation, before slice 4 |
+| Today band (front page), Omat blocks | Domain | Navigation | Navigation, then each slice adds its Omat block |
 | Button, Link, IconButton | Base | — | 0a |
 | Tabs (sticky): `TabNav`, a navigation of links, one per subpage | Base | — | 1 |
 | Status badge: `dot` in lists, `chip` on the competition header | Base | Status badges | 1 |
@@ -210,7 +212,7 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 
 | Component | Slice | Notes |
 |---|---|---|
-| `PageShell` | 0a | |
+| `PageShell` | 0a | Navigation (§5.3) adds the bottom bar, the phone header with Back and the account menu; until then the header links are hidden below 1024 px and the footer carries "Omat kilpailut" and "Seurat" (#190) |
 | `Button` | 0a, 2 | `primary`, `secondary`, `accent`; slice 2 adds an optional `description`, a `meta` line under the label that is the button's accessible description (the sign-in persona shortcuts). Slice 3 adds `danger` and `danger-outline`, and `disabledReason`: the button is disabled and the reason is shown under it as its description |
 | `IconButton` | 0a | `plain`, `on-navy` |
 | `Link` | 0a, 1 | `inline`, `standalone`, `header`, `nav`, `footer`; slice 1 adds `card` (the title link that makes a whole card clickable) and `button` (a link that looks like a secondary Button, e.g. "Show past competitions"). Keeps `lang` and `hreflang`. Slice 3 adds `section`, a row of `SectionNav` |
@@ -258,6 +260,26 @@ The design-system lint rules live in `packages/ui/eslint/` and apply to every fi
 
 The contrast test (`packages/ui/src/contrast.test.ts`, AC-UI-003) checks every pair in `packages/ui/src/contrast-pairs.ts`. A component that puts a token on a new background adds the pair there.
 
+### 5.3 Navigation
+
+Decided in Q109; the model and its reasons are in [ux-brief.md §3b](ux-brief.md#3b-navigation), the screens in [design/navigation-prototype.html](design/navigation-prototype.html) (`reference/NAV-*.png`).
+
+| Part | Phone and tablet (below 1024 px) | Web (1024 px and up) |
+|---|---|---|
+| Header | Logo; Back on subpages. No links, no language switch | Logo; Kilpailut, Seurat and, signed in, Omat; Haku; language; account button (signed in) or Kirjaudu |
+| Bottom bar (`BottomNav`) | Fixed at the bottom: Kilpailut, Haku, Omat links and the Valikko button, icon above label (`label` size). Active item: `navy-600` text and a 4 px `sky-500` marker on top; others `muted`. 64 px plus `env(safe-area-inset-bottom)`; pages get the same bottom padding | Not shown |
+| Valikko | `Dialog`'s phone sheet titled "Valikko": public links; the user's name and personal links; "Tehtävät" (competitions the user is staff of); the language switch; Kirjaudu ulos, or Kirjaudu and Luo tili | Not shown: the same personal links and tasks are in the account menu |
+| Account menu | — | React Aria `Menu` in a `Popover` under the account button: name and role, personal links, tasks, Kirjaudu ulos |
+| Footer | No navigation links | No navigation links |
+
+The links come from **one list** in `apps/web` (label, address, section, who sees it), which `PageShell` draws as the bar, Valikko, the header and the account menu. A feature adds its link to the list, never to the bar.
+
+**Which item is active** (Q110, working assumption): every page names its section. Public pages (the front page, a competition's public tabs, clubs, materials) are Kilpailut; search is Haku; personal and management pages are Omat. While Valikko is open, its button is the active one.
+
+**When the bar is hidden:** on the video page; while a task shows its own action bar at the bottom (a page passes `bottomNav={false}`); and when the viewport is under 30rem high. Modal dialogs and sheets cover it.
+
+**Signed in or out, the bar is the same,** so the server-rendered, cached page is right for every visitor (ADR-0007). Only the web account button changes once the session is restored in the browser, and it keeps its width so nothing moves.
+
 ## 6. Following the UX brief and the prototype
 
 1. **Every UI issue names its flow** (F1–F10) and the prototype screen it builds. The seed uses the same sample data as the prototype, so the two can be compared directly.
@@ -283,6 +305,9 @@ The contrast test (`packages/ui/src/contrast.test.ts`, AC-UI-003) checks every p
 | `BR-UI-008` | User-visible text comes only from the Finnish and English message catalogues. Layouts allow Finnish labels 40 % longer than English without clipping, at 320 px width and at 200 % text size | §4.15; ux-brief §3 |
 | `BR-UI-009` | Status is never shown by colour alone: badges carry text, medals carry the place number, and the followed highlight carries a star | §7 Accessibility |
 | `BR-UI-010` | The component catalogue `/_dev/ui` exists only locally and in preview stacks | Section 5.1; BR-DEV-005 |
+| `BR-UI-011` | Below 1024 px every page shows the bottom bar with Kilpailut, Haku, Omat and Valikko, whether or not the visitor is signed in. It is hidden only on the video page, while a task shows its own action bar, and when the viewport is under 30rem high | Section 5.3; ux-brief §3b; Q109 |
+| `BR-UI-012` | The bottom bar holds only those four items. Every other link is in Valikko on the phone and in the header or account menu on the web, drawn from one list of links | Section 5.3; Q109 |
+| `BR-UI-013` | The bottom bar is a `nav` landmark that marks the active item with `aria-current="page"`. Valikko and the account menu are reached and closed by keyboard; Valikko keeps focus inside while open and returns it to its button when closed | §7 Accessibility; section 5.3 |
 
 ## 8. Acceptance criteria
 
@@ -359,6 +384,44 @@ When it starts with the component catalogue enabled
 Then start-up fails with an error naming the setting
 ```
 
+### `AC-UI-008` — The bottom bar is the same signed out
+
+Verifies: `BR-UI-011`, `BR-UI-012`, `BR-UI-013`
+
+```gherkin
+Given a visitor who is not signed in, on a 390 px wide screen
+When they open the front page
+Then a navigation landmark at the bottom shows Kilpailut, Haku, Omat and Valikko
+And Kilpailut is marked as the current page
+When they choose Omat
+Then Omat is marked as the current page and invites them to sign in
+```
+
+### `AC-UI-009` — Valikko by keyboard
+
+Verifies: `BR-UI-013`
+
+```gherkin
+Given Sanna Lehtinen is signed in, on a 390 px wide screen
+When she opens Valikko with the keyboard
+Then focus moves into Valikko and stays there while it is open
+And Valikko lists her personal links and "Lahden Marraskuun Judo 2026" under Tehtävät
+When she presses Escape
+Then Valikko closes and focus returns to the Valikko button
+```
+
+### `AC-UI-010` — The bar steps aside
+
+Verifies: `BR-UI-011`
+
+```gherkin
+Given a visitor on a 390 px wide screen
+When they open the video page of Lahden Marraskuun Judo 2026
+Then the bottom bar is not shown
+When they open the front page on a screen 390 px wide and 360 px high
+Then the bottom bar is not shown
+```
+
 ## 9. Notifications
 
 None. Email templates use the same tokens, through features/notifications.md (Planned).
@@ -376,4 +439,6 @@ Self-hosted fonts and icons mean that loading a page sends no visitor data to a 
 
 ## 12. Open questions
 
-None.
+- Q110: which bottom bar item is active on which page.
+- Q111: the web header.
+- Q112: whether the bottom bar hides while scrolling down.
