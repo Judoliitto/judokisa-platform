@@ -6,7 +6,7 @@ import { before, describe, it } from "node:test";
 import { createTransactionRunner, migrate, readSeedSources, seed, testClock } from "@judokisa/db";
 import { throwAwayDatabase } from "@judokisa/db/testing";
 import { createApp } from "../../src/app.ts";
-import { deferredCompetitionIntegrations } from "../../src/competitions/deferred-integrations.ts";
+import { testIntegrations } from "../services.ts";
 import { routes } from "../../src/routes/index.ts";
 
 const db = throwAwayDatabase();
@@ -29,7 +29,7 @@ function app() {
   return createApp({
     routes,
     services: {
-      ...deferredCompetitionIntegrations,
+      ...testIntegrations(clock),
       clock,
       db: db.pool(),
       transactions: createTransactionRunner(db.pool()),
