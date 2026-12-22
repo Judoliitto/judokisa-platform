@@ -1,6 +1,6 @@
 // Who may register whom (features/registration.md BR-REG-001). This file loads the facts of the
 // persons to register; the authorization layer decides (hard rule 1).
-import { authorize, type Principal } from "@judokisa/authz";
+import { authorize, type ActionId, type Principal } from "@judokisa/authz";
 import type { Tx } from "@judokisa/db";
 
 /**
@@ -42,17 +42,18 @@ export async function loadRegistrants(
 export type RegisteredVia = "self" | "guardian" | "club_representative" | "staff";
 
 /**
- * How the caller may register the person in the competition, or null when they may not. The most
+ * How the caller may register the person in the competition (or, with `registration.edit`, change
+ * their entry there), or null when they may not. The most
  * personal relationship wins when several apply (Q117).
  */
 export function registeredVia(
   principal: Principal,
   competitionId: string,
   { personId, clubIds }: RegistrantFacts,
+  action: Extract<ActionId, "registration.create" | "registration.edit"> = "registration.create",
 ): RegisteredVia | null {
   const facts = { competitionId, personIds: [personId], clubIds };
-  if (principal.kind !== "account" || !authorize(principal, "registration.create", facts).allowed)
-    return null;
+  if (principal.kind !== "account" || !authorize(principal, action, facts).allowed) return null;
   if (personId === principal.personId) return "self";
   if (principal.guardianFor?.includes(personId)) return "guardian";
   if (principal.clubRoles.some(({ clubId }) => clubIds.includes(clubId)))

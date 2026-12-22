@@ -1,11 +1,12 @@
 // Entries (features/registration.md §4). Reading one entry is `registration.view`: the caller
 // covers it through a participant (`own`, `club`), its competition (`competition`) or `all`
 // (authorization.md §5.1). Everyone else gets the same 404 as for an ID that does not exist.
-import { isUuidV7 } from "@judokisa/db";
 import { problem } from "../problem.ts";
-import { IN_CLUB_SCOPE } from "../registration/access.ts";
 import { createEntries, createEntriesScope } from "../registration/create-entries.ts";
+import { entryScope } from "../registration/entry-access.ts";
 import { registrationOptions, registrationOptionsScope } from "../registration/options.ts";
+import { updateEntry } from "../registration/update-entry.ts";
+import { withdrawEntry } from "../registration/withdraw-entry.ts";
 import { defineRoute } from "../route.ts";
 
 interface EntryRow {
@@ -49,32 +50,7 @@ export const entryRoutes = [
     path: "/entries/{entryId}",
     permission: "registration.view",
     cache: "private",
-    scope: async ({ params, services }) => {
-      const entryId = params["entryId"] ?? "";
-      if (!isUuidV7(entryId)) return null;
-      const { rows } = await services.db.query<{
-        competitionId: string;
-        personId: string | null;
-        clubId: string | null;
-      }>(
-        `SELECT e.competition_id AS "competitionId", p.person_id AS "personId", m.club_id AS "clubId"
-          FROM entries e
-          LEFT JOIN entry_participants p ON p.entry_id = e.id
-          LEFT JOIN club_memberships m ON m.person_id = p.person_id AND ${IN_CLUB_SCOPE}
-          WHERE e.id = $1`,
-        [entryId],
-      );
-      const first = rows[0];
-      if (!first) return null;
-      const ids = (key: "personId" | "clubId") => [
-        ...new Set(rows.flatMap((row) => (row[key] ? [row[key]] : []))),
-      ];
-      return {
-        competitionId: first.competitionId,
-        personIds: ids("personId"),
-        clubIds: ids("clubId"),
-      };
-    },
+    scope: entryScope,
     handler: async ({ params, services }) => {
       const entryId = params["entryId"] ?? "";
       const {
@@ -97,5 +73,21 @@ export const entryRoutes = [
       // participants' basic fields come with the registration views that need them (slice 4).
       return { body: { ...entry, participants } };
     },
+  }),
+  defineRoute({
+    operationId: "updateEntry",
+    method: "patch",
+    path: "/entries/{entryId}",
+    permission: "registration.edit",
+    scope: entryScope,
+    handler: updateEntry,
+  }),
+  defineRoute({
+    operationId: "withdrawEntry",
+    method: "post",
+    path: "/entries/{entryId}/withdraw",
+    permission: "registration.edit",
+    scope: entryScope,
+    handler: withdrawEntry,
   }),
 ];

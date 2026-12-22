@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import type { AccountPrincipal } from "@judokisa/authz";
 import type { Clock, TransactionRunner, Tx } from "@judokisa/db";
+import { capacityRaised, promoteWaitlisted } from "../registration/promotion.ts";
 import type { Services } from "../route.ts";
 import { loadManagedCompetition } from "./managed-repository.ts";
 import { editCompetition, type ManagedCompetition } from "./management.ts";
@@ -106,7 +107,7 @@ export function applyPatch(
   transactions: TransactionRunner,
   clock: Clock,
   edit: Edit,
-  recheckEligibility: Services["recheckEligibility"],
+  { recheckEligibility, notifications }: Pick<Services, "recheckEligibility" | "notifications">,
 ) {
   const { actor, competitionId, ifMatch, section, patch } = edit;
   return editCompetition(transactions, clock, {
@@ -122,6 +123,12 @@ export function applyPatch(
       const next = { ...current, ...patch };
       if (section === "settings") {
         await settings(tx, current, next, recheckEligibility);
+        if (capacityRaised(current.maxEntries, next.maxEntries))
+          await promoteWaitlisted(tx, notifications, {
+            competitionId,
+            actorAccountId: actor.accountId,
+            now,
+          });
       } else {
         if (
           patch.tatamiCount !== undefined &&

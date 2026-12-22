@@ -99,7 +99,7 @@ export async function patchCompetition(
   section: "settings" | "logistics",
 ) {
   if (principal.kind !== "account") throw problem(403, "forbidden");
-  const { transactions, clock, recheckEligibility } = services;
+  const { transactions, clock } = services;
   const version = requireIfMatch(ifMatch);
   const patch = parsePatch(body, section);
   try {
@@ -114,7 +114,7 @@ export async function patchCompetition(
           section,
           patch,
         },
-        recheckEligibility,
+        services,
       ),
     );
   } catch (error) {

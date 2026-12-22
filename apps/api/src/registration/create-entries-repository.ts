@@ -37,36 +37,6 @@ export async function countWaitlisted(tx: Tx, competitionId: string): Promise<nu
   return rows[0]?.count ?? 0;
 }
 
-/**
- * Updates the cached counts. The competition's row is written also when every entry is
- * waitlisted: of two simultaneous requests one then conflicts and is retried, so it sees the
- * other's entries (BR-REG-010, BR-REG-014). The versions (`updated_at`) stay: an entry is no
- * edit of the competition or the category.
- */
-export async function addToCounts(
-  tx: Tx,
-  competitionId: string,
-  entries: readonly AcceptedEntry[],
-): Promise<void> {
-  const registered = entries.filter(({ status }) => status === "registered");
-  await tx.query("UPDATE competitions SET registered_count = registered_count + $2 WHERE id = $1", [
-    competitionId,
-    registered.length,
-  ]);
-  const byCategory = [...Map.groupBy(registered, ({ categoryId }) => categoryId)];
-  if (!byCategory.length) return;
-  const values = byCategory.flatMap(([categoryId, added]) => [categoryId, added.length]);
-  const tuples = byCategory.map(
-    (_, index) => `($${String(index * 2 + 1)}::uuid, $${String(index * 2 + 2)}::integer)`,
-  );
-  await tx.query(
-    `UPDATE categories AS c SET registered_count = c.registered_count + added.count
-       FROM (VALUES ${tuples.join(", ")}) AS added (id, count)
-      WHERE c.id = added.id`,
-    values,
-  );
-}
-
 /** Writes the entries with their participants, extra values and audit entries. */
 export async function insertEntries(
   tx: Tx,
@@ -80,7 +50,7 @@ export async function insertEntries(
     readonly now: Date;
   },
 ): Promise<void> {
-  const { competitionId, accountId, fieldIds, nextId, now } = context;
+  const { competitionId, accountId, nextId, now } = context;
   await insertRows(
     tx,
     `INSERT INTO entries
@@ -118,19 +88,7 @@ export async function insertEntries(
       now,
     ]),
   );
-  const extraValues = entries.flatMap(({ id, extraValues }) =>
-    extraValues
-      // Blank text is no value (Q118).
-      .filter(({ value }) => typeof value !== "string" || value.trim() !== "")
-      .map(({ key, value }) => [nextId(), id, fieldIds.get(key), String(value), now, now]),
-  );
-  if (extraValues.length)
-    await insertRows(
-      tx,
-      `INSERT INTO entry_extra_values
-         (id, entry_id, extra_field_definition_id, value, created_at, updated_at)`,
-      extraValues,
-    );
+  await insertExtraValues(tx, entries, context);
   // IDs and codes only: no contact details or extra values.
   await appendAudits(
     tx,
@@ -146,4 +104,30 @@ export async function insertEntries(
       after: { competitionId, personId, categoryId, weightClass, status, clubId },
     })),
   );
+}
+
+export async function insertExtraValues(
+  tx: Tx,
+  entries: readonly Pick<AcceptedEntry, "id" | "extraValues">[],
+  context: {
+    /** The definition ID of each extra field, by its key. */
+    readonly fieldIds: ReadonlyMap<string, string>;
+    readonly nextId: () => string;
+    readonly now: Date;
+  },
+): Promise<void> {
+  const { fieldIds, nextId, now } = context;
+  const rows = entries.flatMap(({ id, extraValues }) =>
+    extraValues
+      // Blank text is no value (Q118).
+      .filter(({ value }) => typeof value !== "string" || value.trim() !== "")
+      .map(({ key, value }) => [nextId(), id, fieldIds.get(key), String(value), now, now]),
+  );
+  if (rows.length)
+    await insertRows(
+      tx,
+      `INSERT INTO entry_extra_values
+         (id, entry_id, extra_field_definition_id, value, created_at, updated_at)`,
+      rows,
+    );
 }

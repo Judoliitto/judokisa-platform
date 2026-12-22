@@ -15,21 +15,23 @@ import { loadExtraFieldRows } from "../competitions/extra-field-repository.ts";
 import { problem, problemBody, type FieldIssue, type ProblemBody } from "../problem.ts";
 import type { ApiResult, RequestContext, Services } from "../route.ts";
 import { loadRegistrants, registeredVia } from "./access.ts";
+import { changeCounts } from "./counts.ts";
 import {
+  extraValueIssues,
+  parseDryRun,
   parseNewEntries,
   type ItemFailure,
   type ItemIssue,
   type NewEntryItem,
 } from "./create-entries-input.ts";
 import {
-  addToCounts,
   countWaitlisted,
   insertEntries,
   loadPersonFacts,
   type AcceptedEntry,
 } from "./create-entries-repository.ts";
 import { eligibility, type EligibilityWarning } from "./eligibility.ts";
-import { invalidExtraValues, missingExtraFields } from "./extra-values.ts";
+import { missingExtraFields } from "./extra-values.ts";
 import {
   loadCompetition,
   loadExistingEntries,
@@ -128,20 +130,8 @@ function registerBatch(
       if (!choice) errors.push({ pointer: path + "categoryId", code: "not_in_competition" });
       else if (!choice.category.weightClasses.includes(entry.weightClass))
         errors.push({ pointer: path + "weightClass", code: "not_in_category" });
-      for (const position of invalidExtraValues(fields, entry.extraValues)) {
-        // The key is named only when it is one of the organizer's, not whatever was sent.
-        const sent = entry.extraValues[position]?.key;
-        const field = fields.find((each) => each.key === sent)?.key;
-        errors.push({
-          pointer: `${path}extraValues/${String(position)}`,
-          code: "invalid_value",
-          ...(field === undefined ? {} : { params: { field } }),
-        });
-      }
       // Only the registrant side must fill them (BR-REG-012).
-      if (via !== "staff")
-        for (const field of missing)
-          errors.push({ pointer: path + "extraValues", code: "required", params: { field } });
+      errors.push(...extraValueIssues(fields, entry.extraValues, path, via !== "staff"));
       if (!choice || errors.length) return { code: "validation_failed", errors };
 
       if (via === "club_representative") {
@@ -188,7 +178,13 @@ function registerBatch(
     if (!save || !key) return { outcome: "done", results };
 
     if (accepted.length) {
-      await addToCounts(tx, competitionId, accepted);
+      await changeCounts(
+        tx,
+        competitionId,
+        accepted
+          .filter(({ status }) => status === "registered")
+          .map(({ categoryId }) => ({ categoryId, change: 1 })),
+      );
       await insertEntries(tx, accepted, {
         competitionId,
         accountId: principal.accountId,
@@ -233,13 +229,6 @@ function itemBody(result: ItemResult, index: number) {
   const body: Partial<ProblemBody> = problemBody(problem(FAILURE_STATUS[code], code, options), "");
   delete body.traceId;
   return { index, outcome: "failed", ...(warnings ? { warnings } : {}), problem: body };
-}
-
-function parseDryRun(query: URLSearchParams): boolean {
-  const [value = "false", ...others] = query.getAll("dryRun");
-  if (others.length || (value !== "true" && value !== "false"))
-    throw problem(400, "malformed_request");
-  return value === "true";
 }
 
 const competitionIdOf = ({ params }: RequestContext) =>

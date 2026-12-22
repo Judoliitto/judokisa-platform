@@ -32,7 +32,7 @@ export async function categoryEdit(
   operation: "create" | "update" | "delete" | "reorder" | "replaceExtraFields",
 ) {
   if (principal.kind !== "account") throw problem(403, "forbidden");
-  const { transactions, clock } = services;
+  const { transactions, clock, notifications } = services;
   const edit = { actor: principal, ifMatch: requireIfMatch(ifMatch) };
   const parentEdit = { ...edit, competitionId: params.competitionId ?? "" };
   try {
@@ -76,7 +76,13 @@ export async function categoryEdit(
       case "delete": {
         const categoryId = params.categoryId ?? "";
         const patch = operation === "update" ? parseCategoryPatch(body) : null;
-        const result = await changeCategory(transactions, clock, { ...edit, categoryId }, patch);
+        const result = await changeCategory(
+          transactions,
+          clock,
+          { ...edit, categoryId },
+          patch,
+          notifications,
+        );
         if (result.outcome !== "ok") return managedResponse(result);
         if (operation === "delete") return { status: 204 as const };
         const category = result.competition.categories.find(({ id }) => id === categoryId);
