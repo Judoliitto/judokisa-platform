@@ -83,11 +83,11 @@ export default function Omat({ loaderData }: Route.ComponentProps) {
           <h2 id="account-heading" className={SECTION_HEADING}>
             {t("accountHeading")}
           </h2>
-          <ul>
+          <ul className="-mx-4">
             <li>
               <Link variant="row" href={accountPath(locale)}>
                 <span className="min-w-0">
-                  <span className="block">{nav("account")}</span>
+                  <span className="block">{signIn("account")}</span>
                   <span className="block text-meta font-regular text-muted">
                     {t("accountDescription")}
                   </span>
