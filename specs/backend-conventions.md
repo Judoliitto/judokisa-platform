@@ -97,18 +97,12 @@ Follow `listCompetitions` through the [route](../apps/api/src/routes/competition
 
 Compare the [unit tests](../apps/api/test/competitions-calendar.test.ts) for page boundaries with the [PostgreSQL tests](../apps/api/test/integration/competitions.test.ts) for visibility, filters and response shape.
 
-### Write example
+### Reference write — competition creation
 
-For a write, keep the transaction visible. This sketch shows a single attempt's dependencies. The repository functions take `tx` explicitly.
+Follow the creation operations in the [route table](../apps/api/src/routes/competitions.ts). The [HTTP handler](../apps/api/src/competitions/creation-http.ts) validates the request and delegates to [createDraft](../apps/api/src/competitions/creation.ts).
 
-```ts
-return transactions.write("entry.create", async (tx) => {
-  const facts = await entries.loadFacts(tx, command);
-  const decision = decideEntry(facts, command, clock.now());
-  if (!decision.allowed) return decision;
-  await entries.reserveCapacity(tx, decision);
-  return entries.insert(tx, decision);
-});
-```
+The service owns one transaction per attempt. It reads the saved idempotency result, creates the draft and its default categories and pages where applicable, appends the audit event, loads the management response and saves that response before commit. The [creation repository](../apps/api/src/competitions/creation-repository.ts) receives the same transaction for every operation. The [audit writer](../apps/api/src/audit.ts) participates in that transaction as well. A failed audit or result write rolls back the draft and its defaults.
 
-The sketch covers capacity and insertion only. A complete operation also handles its specified idempotency, audit and notification requirements.
+Keys are scoped to the actor and operation. Within the 24-hour window, the same request replays the saved response and a different request returns a key-reuse outcome. Concurrent attempts rely on the unique key and transaction retry to resolve the winner. Replays do not append another audit event.
+
+The [PostgreSQL creation tests](../apps/api/test/integration/competition-creation.test.ts) cover AC-CMP-005, AC-CMP-006 and AC-PRV-006, including defaults, rollback and repeated requests.
