@@ -55,6 +55,29 @@ A loose direction. The full palette, typography scale and components were develo
 - **Imagery:** judo action photos; example hero images are in `images/` (`hero.avif`, `fjo-2022c-scaled-1.jpg`, `emmakrapuljubljana2025.jpg`) — check usage rights before production use
 - **Avoid:** heavy gradients, decorative clutter, red as a brand color (keep red for errors), dark-pattern styling
 
+### 3b. Navigation
+
+Decided by Markus on 22.12.2026 (decision Q109). Prototype: [design/navigation-prototype.html](design/navigation-prototype.html), reference screenshots `design/reference/NAV-*.png`.
+
+**What it is built around.** Most visits are one of two jobs: find or browse a competition (to read its info, register, follow it on the day or see its results), and get to an athlete (their next match, a new registration, their record). People already care about specific athletes (their children, their club, a friend), so those athletes come to them on **Omat** without searching; search is for everyone else. Most regular users are expected to have an account, so Omat is their home; spectators who arrive from a shared link must not need one.
+
+**Three places and a menu, the same for everyone:**
+
+| Place | What it is | Who |
+|---|---|---|
+| **Kilpailut** | The front page: competitions running today in a band at the top, then the list with filters, the same for every visitor; and every public competition page | Everyone |
+| **Haku** | One search for competitions, competitors (whose public page is visible) and clubs, with results grouped by kind | Everyone |
+| **Omat** | The personal home: today's matches of the people close to me, registrations that are open to them, my tasks as competition staff, the people close to me, my club and my follows. Each slice adds its part. Signed out, it shows what this device follows and invites the visitor to sign in | Everyone |
+| **Valikko** | Everything else: public links (Seurat, Materiaalit), my personal pages, my tasks, the language, and sign-out or sign-in | Everyone |
+
+**On the phone and tablet (below 1024 px)** the four are a fixed bar at the bottom of the screen, within thumb reach. New links never go in the bar, only in Valikko, so the bar stays at four. The header keeps the logo and, on subpages, Back. The bar is hidden on the video page, in a task that has its own action bar at the bottom (for example registration), and when the screen is low (a phone on its side, zoom); then a Valikko button appears in the header, so the visitor is never left without navigation. It costs 64 px; together with the header and a competition's sticky tabs, about a quarter of a 390 × 844 screen.
+
+**On the web (1024 px and up)** the header carries Kilpailut, Seurat, Materiaalit and Omat, the same for every visitor (signed out, Omat shows what this device follows and invites to sign in), then Haku, the language and the account button. The account button opens a menu with the same personal links and tasks as Valikko, and sign-out. Signed out it is a Kirjaudu button.
+
+**Why the bar is the same signed in and out:** public pages are cached and are the same for every visitor (ADR-0007), so anything that depends on the session is added in the browser after the page loads. A bar that never changes is right in the cached page and never jumps. Only the web account button changes after load, and it keeps its width.
+
+**Still open:** which bar item is active on which page (Q110), the web header (Q111), and whether the bar hides while scrolling down (Q112).
+
 ---
 
 ## 4. Main flows
@@ -194,9 +217,10 @@ Duplicate person review & merge · unmatched results and result reports · inapp
 
 | Area | Screens |
 |---|---|
-| Public | Front page / competition list · Competition: Overview, Info, Competitors, Registration, Results, Video · Competitor search · Public competitor page · Global materials library |
+| Navigation | Bottom bar (phone) · Valikko (phone) · web header with account menu — see [§3b](#3b-navigation) |
+| Public | Front page / competition list (with a "today" band) · Search (competitions, competitors, clubs) · Competition: Overview, Info, Competitors, Registration, Results, Video · Public competitor page · Global materials library |
 | Account | Sign in · Code entry · First-time profile |
-| Personal | My profile (incl. profile picture, public page visibility) · My record · Following · My people · Add child / link · Who can act for me · My registrations · My data |
+| Personal | Omat (personal home) · My profile (incl. profile picture, public page visibility) · My record · Following · My people · Add child / link · Who can act for me · My registrations · My data |
 | Club | Club members · Membership confirmations · Bulk registration · Club entries summary · Club representatives |
 | Referee | Invitation response landing · Invitations & open calls · Availability · Career page |
 | Competition staff | Setup · Categories · Info page editor · Staffing & invites · Registrations management · Video settings · Results upload status · Attendance |
@@ -217,6 +241,7 @@ Duplicate person review & merge · unmatched results and result reports · inapp
 - Record statistics: podium counts, wins by score, win %, head-to-head summary
 - Match row: opponent, round, result, winning score, technique type (throw / hold-down / choke / armlock, when known)
 - Follow button and "followed" highlight style (must work in lists, results, match list and on the video page)
+- Navigation: bottom bar, Valikko sheet, account menu, the "today" band and the Omat blocks ([§3b](#3b-navigation))
 
 ## 7. Out of scope for the first implementation
 
