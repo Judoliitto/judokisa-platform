@@ -14,7 +14,7 @@ export async function changeCompetitionStatus(
   kind: "publish" | "cancel" | "complete",
 ) {
   if (principal.kind !== "account") throw problem(403, "forbidden");
-  const { transactions, clock, recordPublishedCancellation } = services;
+  const { transactions, clock, notifications } = services;
   const edit = {
     actor: principal,
     competitionId: params.competitionId ?? "",
@@ -26,9 +26,7 @@ export async function changeCompetitionStatus(
       ? { kind, reason: bilingual(object(body, ["reason"]).reason, "reason") }
       : { kind };
   try {
-    return managedResponse(
-      await changeStatus(transactions, clock, edit, change, recordPublishedCancellation),
-    );
+    return managedResponse(await changeStatus(transactions, clock, edit, change, notifications));
   } catch (error) {
     if (error instanceof InvalidStatusChange) throw problem(409, "invalid_status_change");
     if (error instanceof CompetitionNotEnded) throw problem(409, "competition_not_ended");

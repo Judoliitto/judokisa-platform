@@ -5,7 +5,7 @@ import { decodeJwt, exportJWK, generateKeyPair, SignJWT } from "jose";
 import { createTransactionRunner, migrate, readSeedSources, seed, testClock } from "@judokisa/db";
 import { throwAwayDatabase } from "@judokisa/db/testing";
 import { createApp } from "../../src/app.ts";
-import { deferredCompetitionIntegrations } from "../../src/competitions/deferred-integrations.ts";
+import { testIntegrations } from "../services.ts";
 import {
   localIdentity,
   accessVerifier,
@@ -42,7 +42,7 @@ describe("local sign-in", () => {
     return createApp({
       routes: [...routes, audit],
       services: {
-        ...deferredCompetitionIntegrations,
+        ...testIntegrations(clock),
         db: db.pool(),
         clock,
         identity: adapter,

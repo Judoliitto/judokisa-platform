@@ -125,7 +125,7 @@ describe("AC-DEV-004: development features refuse to start in staging", () => {
 describe("API dependency wiring", () => {
   for (const [dependency, expected] of [
     ["transactions", "transactions.write"],
-    ["recordPublishedCancellation", "recordPublishedCancellation"],
+    ["notifications", "notifications.notify"],
     ["recheckEligibility", "recheckEligibility"],
   ] as const) {
     it(`refuses to start without ${expected}`, () => {

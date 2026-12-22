@@ -12,7 +12,7 @@ import {
 } from "@judokisa/db";
 import { throwAwayDatabase } from "@judokisa/db/testing";
 import { createApp } from "../../src/app.ts";
-import { deferredCompetitionIntegrations } from "../../src/competitions/deferred-integrations.ts";
+import { testIntegrations } from "../services.ts";
 import type { ManagedCompetition } from "../../src/competitions/management.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
 import type { Services } from "../../src/route.ts";
@@ -46,7 +46,7 @@ function fixture() {
     const app = createApp({
       routes,
       services: {
-        ...deferredCompetitionIntegrations,
+        ...testIntegrations(clock),
         clock,
         identity,
         db: db.pool(),
@@ -273,9 +273,9 @@ describe("competition status requests", () => {
 describe("cancelling competitions", () => {
   const { client, db, audits } = fixture();
 
-  it("AC-CMP-014: a cancelled draft stays private and skips the notification stub", async () => {
+  it("AC-CMP-014: a cancelled draft stays private and notifies nobody", async () => {
     const manager = await client(LEENA, {
-      recordPublishedCancellation: () => assert.fail("draft cancellation"),
+      notifications: { notify: () => assert.fail("draft cancellation") },
     });
     const draft = await manager.read(ESPOO);
     const cancelled = await managed(
@@ -306,13 +306,16 @@ describe("cancelling competitions", () => {
     );
     const recorded: string[] = [];
     const admin = await client(ADMIN, {
-      recordPublishedCancellation: async (tx, id) => {
-        const { rows } = await tx.query(
-          "SELECT status, cancelled_by_account_id FROM competitions WHERE id = $1",
-          [id],
-        );
-        assert.deepEqual(rows, [{ status: "cancelled", cancelled_by_account_id: ADMIN }]);
-        recorded.push(id);
+      notifications: {
+        notify: async (tx, event) => {
+          assert.equal(event.id, "NTF-CMP-001");
+          const { rows } = await tx.query(
+            "SELECT status, cancelled_by_account_id FROM competitions WHERE id = $1",
+            [event.competitionId],
+          );
+          assert.deepEqual(rows, [{ status: "cancelled", cancelled_by_account_id: ADMIN }]);
+          recorded.push(event.competitionId);
+        },
       },
     });
     const published = await admin.read(ROVANIEMI);
@@ -400,7 +403,7 @@ describe("cancelling competitions", () => {
 
   it("rolls back cancellation and the version when the transaction hook fails", async () => {
     const admin = await client(ADMIN, {
-      recordPublishedCancellation: () => Promise.reject(new Error("test failure")),
+      notifications: { notify: () => Promise.reject(new Error("test failure")) },
     });
     const current = await admin.read("0193a5c0-0000-7000-8000-000000000201");
     await problem(

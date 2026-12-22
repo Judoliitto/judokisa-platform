@@ -14,7 +14,7 @@ import {
 } from "@judokisa/db";
 import { throwAwayDatabase } from "@judokisa/db/testing";
 import { createApp } from "../../src/app.ts";
-import { deferredCompetitionIntegrations } from "../../src/competitions/deferred-integrations.ts";
+import { testIntegrations } from "../services.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
 import { credentialResolver } from "../../src/principal.ts";
 import { routes } from "../../src/routes/index.ts";
@@ -45,7 +45,7 @@ describe("missing date of birth (S2-4)", () => {
     return createApp({
       routes,
       services: {
-        ...deferredCompetitionIntegrations,
+        ...testIntegrations(clock),
         db: db.pool(),
         clock,
         identity,

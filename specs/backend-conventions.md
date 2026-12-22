@@ -68,6 +68,8 @@ A repeated HTTP request is a separate concern. Follow [API conventions §7](api/
 
 Keep email, HTTP calls and other irreversible effects outside the retry callback. For reliable delivery, write an outbox record in the same transaction and let a worker deliver it after commit. Make delivery safe to repeat. Write required audit records in the transaction.
 
+Send notifications only through `notifications.notify(tx, event)` ([notifications.md](features/notifications.md)).
+
 ## 8. Errors and logging
 
 Return domain outcomes from the feature. Map them to [Problem Details](../apps/api/src/problem.ts) at the HTTP boundary. Use the shared logger with identifiers and codes only. Keep personal data, tokens, SQL parameters and raw provider errors out of logs and responses.

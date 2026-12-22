@@ -68,7 +68,7 @@ Status: **Planned** (not started) · **Draft** (being written) · **Review** (re
 | features/open-api.md | §4.19 (public read, app register) | — | Planned |
 | features/referees.md | §4.2, §5 Referee Invitation States | F7, F8 | Planned |
 | features/info-pages.md | §4.12, §4.13 | F1, F8 | Planned |
-| features/notifications.md | Catalog of all emails, push messages and calendar files — §6 Email, §6 Web Push | — | Planned |
+| [features/notifications.md](features/notifications.md) | The notification service and catalog of emails, push messages and calendar files — §6 Email, §6 Web Push | — | Draft |
 | features/admin.md | User and role management, clubs, duplicate merge, result reports, picture moderation | F10 | Planned |
 | features/migration.md | §7 Data Integrity (persons, results, pages, redirects) — **not needed for the beta**; written before production | — | Planned |
 
