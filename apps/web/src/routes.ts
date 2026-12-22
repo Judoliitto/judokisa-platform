@@ -15,6 +15,7 @@ export default [
       index("routes/competition-overview.tsx"),
       route("kilpailijat", "routes/competition-competitors.tsx"),
       route("video", "routes/competition-video.tsx"),
+      route("ilmoittautuminen", "routes/competition-registration.tsx"),
     ]),
     route("seurat", "routes/clubs.tsx"),
     // Search and the personal home, the bottom bar's Haku and Omat (design-system.md §5.3).

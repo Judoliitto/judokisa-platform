@@ -1,5 +1,5 @@
 import { SessionContext, useSession } from "../lib/session";
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { useHref, useLocation, useMatches, useNavigate, useParams } from "react-router";
 import { PageShell, RouterProvider, type NavigationSession } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
@@ -14,6 +14,7 @@ import {
   pageHandle,
   staffTask,
 } from "../lib/navigation";
+import { TaskBarContext } from "../lib/task-bar";
 
 /**
  * The site's page frame around every page, error pages included. Links in
@@ -28,6 +29,7 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
   const { pathname, search } = useLocation();
   const page = pageHandle(useMatches());
   const params = useParams();
+  const [taskBar, setTaskBar] = useState(false);
   // Omat reads the tasks again on arrival, so that it shows what was just changed.
   const tasks = useMyTasks(account.session, pathname === omatPath(locale));
   const other: Locale = locale === "fi" ? "en" : "fi";
@@ -89,7 +91,7 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
         )}
         section={page.section}
         currentHref={pathname}
-        bottomNav={page.bottomNav !== false}
+        bottomNav={page.bottomNav !== false && !taskBar}
         {...(page.back
           ? { back: { href: page.back({ locale, params }), label: t("common.back") } }
           : {})}
@@ -117,7 +119,9 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
         footerNote={<p>{t("footer.timeNote")}</p>}
       >
         <SessionContext.Provider value={account}>
-          <MyTasksContext.Provider value={tasks}>{children}</MyTasksContext.Provider>
+          <MyTasksContext.Provider value={tasks}>
+            <TaskBarContext.Provider value={setTaskBar}>{children}</TaskBarContext.Provider>
+          </MyTasksContext.Provider>
         </SessionContext.Provider>
       </PageShell>
     </RouterProvider>

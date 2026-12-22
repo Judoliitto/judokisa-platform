@@ -110,6 +110,11 @@ describe("AC-CMP-004 — Tabs follow the content", () => {
         href: "/kilpailut/tampereen-talvijudo-2026/kilpailijat",
         current: false,
       },
+      {
+        tab: "registration",
+        href: "/kilpailut/tampereen-talvijudo-2026/ilmoittautuminen",
+        current: false,
+      },
     ]);
     assert.deepEqual(
       tabLinks({ ...tampere, tabs: ["overview", "competitors", "video"] }, "en", "video"),

@@ -461,6 +461,8 @@ Then the competition's managers receive NTF-REG-004
 | Q121 — Pre-filled contact details the registrant may not see (open) | Nothing is pre-filled, as when they are missing | BR-REG-011 |
 | Q122 — Competition Managers listing a club (open) | One person at a time, not a club's whole list | BR-REG-001 |
 | Q123 — Order of the eligible categories, BR-REG-008 against AC-REG-008 (open) | The competition's category order; the proposal is not moved first | BR-REG-008 |
+| Q126 — What an age warning says, when the API gives only the limits (open) | The category's age limits and the year, not whether the person is over or under them | BR-REG-007 |
+| Q127 — Registering without a missing date of birth the caller could add (open) | The form asks for the date first | BR-REG-006 |
 | Q45 — Contact phone required? (answered) | Email required, phone optional | BR-REG-011 |
 | Q86 — Waiting list order, promotion window, leaving the list (answered) | One list per competition; automatic promotion until changes close; waitlisted may withdraw until the competition starts | BR-REG-015, BR-REG-019 |
 | Q88 — Contact email for a minor (answered) | The minor's own email, then a guardian's, then a typed parent's | BR-REG-011 |
