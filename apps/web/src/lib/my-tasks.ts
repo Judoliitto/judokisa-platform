@@ -13,14 +13,23 @@ import type { Session } from "./session";
 
 export type StaffCompetition = CompetitionDetails & { summary: ManagedSummary };
 
-export type MyTasks =
+export type MyTasks = {
+  /**
+   * The user manages some competition, so the links to their competitions show. Known from the
+   * list alone: it holds also while the per-competition details load or when they fail.
+   */
+  manages: boolean;
+} & (
   | { state: "loading" }
   | { state: "failed" }
   | { state: "none" }
-  /** The user manages some competition; `items` are those where they have a role. */
-  | { state: "ready"; items: StaffCompetition[] };
+  /** `items` are the competitions where the user has a role. */
+  | { state: "ready"; items: StaffCompetition[] }
+);
 
-export const MyTasksContext = createContext<MyTasks>({ state: "loading" });
+const LOADING: MyTasks = { state: "loading", manages: false };
+
+export const MyTasksContext = createContext<MyTasks>(LOADING);
 
 /**
  * How many upcoming competitions are looked through, one page: an Administrator manages every
@@ -28,8 +37,13 @@ export const MyTasksContext = createContext<MyTasks>({ state: "loading" });
  */
 const LIMIT = 20;
 
-/** `revision` reads the list again when it changes. */
-export function useMyTasks(session: Session | null, revision: string): MyTasks {
+/** The list is read again each time the user arrives where `showing` is true. */
+export function useMyTasks(session: Session | null, showing: boolean): MyTasks {
+  const [visits, setVisits] = useState({ showing, arrivals: 0 });
+  if (visits.showing !== showing) {
+    setVisits({ showing, arrivals: visits.arrivals + (showing ? 1 : 0) });
+  }
+  const { arrivals } = visits;
   const [found, setFound] = useState<{ accountId: string; tasks: MyTasks } | null>(null);
   const accountId = session?.account.accountId;
   const token = session?.accessToken;
@@ -44,11 +58,19 @@ export function useMyTasks(session: Session | null, revision: string): MyTasks {
     const done = (tasks: MyTasks) => {
       if (current) setFound({ accountId, tasks });
     };
+    /** Replaces the state unless `keep` says that what was read before stays. */
+    const replace = (keep: (before: MyTasks) => boolean, next: (manages: boolean) => MyTasks) => {
+      if (!current) return;
+      setFound((before) => {
+        const tasks = before?.accountId === accountId ? before.tasks : undefined;
+        return tasks && keep(tasks) ? before : { accountId, tasks: next(tasks?.manages ?? false) };
+      });
+    };
     // Without an answer, what was read before stays.
     const failed = () => {
-      if (!current) return;
-      setFound((before) =>
-        before?.accountId === accountId ? before : { accountId, tasks: { state: "failed" } },
+      replace(
+        (before) => before.state === "ready" || before.state === "none",
+        (manages) => ({ state: "failed", manages }),
       );
     };
 
@@ -58,13 +80,17 @@ export function useMyTasks(session: Session | null, revision: string): MyTasks {
         params: { query: { when: "upcoming", limit: LIMIT } },
       });
       if (response.status === 404) {
-        done({ state: "none" });
+        done({ state: "none", manages: false });
         return;
       }
       if (!data) {
         if (response.status !== 401) failed();
         return;
       }
+      replace(
+        (before) => before.state === "ready",
+        () => ({ state: "loading", manages: true }),
+      );
       const waiting = data.items.map((summary, index) => ({ summary, index }));
       const items: (StaffCompetition | undefined)[] = [];
       async function worker() {
@@ -76,6 +102,7 @@ export function useMyTasks(session: Session | null, revision: string): MyTasks {
       await Promise.all(Array.from({ length: DETAIL_REQUESTS }, worker));
       done({
         state: "ready",
+        manages: true,
         items: items.filter(
           (item) => item !== undefined && item.roles.length > 0,
         ) as StaffCompetition[],
@@ -85,7 +112,7 @@ export function useMyTasks(session: Session | null, revision: string): MyTasks {
     return () => {
       current = false;
     };
-  }, [accountId, token, active, revision]);
+  }, [accountId, token, active, arrivals]);
 
-  return found && found.accountId === accountId ? found.tasks : { state: "loading" };
+  return found && found.accountId === accountId ? found.tasks : LOADING;
 }

@@ -177,3 +177,52 @@ describe("the web header and account menu (design-system.md §5.3)", () => {
     });
   });
 });
+
+describe("Tehtävät (ux-brief.md §3b)", () => {
+  async function signInLeena(page) {
+    await open(page, "/kirjaudu");
+    await page.getByRole("button", { name: "Leena Virtanen" }).click();
+    await page.getByText("Kirjautuneena Leena Virtanen").waitFor();
+  }
+
+  it("is read again on arriving at Omat, not on leaving it", async () => {
+    await withPage(phone, async (page) => {
+      let reads = 0;
+      page.on("request", (request) => {
+        const { pathname, searchParams } = new URL(request.url());
+        if (pathname.endsWith("/manage/competitions") && searchParams.get("when") === "upcoming") {
+          reads += 1;
+        }
+      });
+      await signInLeena(page);
+      const settled = () => page.waitForLoadState("networkidle");
+      const arrive = async () => {
+        await bar(page).getByRole("link", { name: "Omat" }).click();
+        await page.getByRole("link", { name: "Kaikki omat kilpailut" }).waitFor();
+        await settled();
+      };
+      await settled();
+      const signedIn = reads;
+      await arrive();
+      assert.equal(reads, signedIn + 1);
+      await bar(page).getByRole("link", { name: "Kilpailut" }).click();
+      await page.waitForURL(`${origin}/`);
+      await settled();
+      assert.equal(reads, signedIn + 1);
+      await arrive();
+      assert.equal(reads, signedIn + 2);
+    });
+  });
+
+  it("keeps the links to my competitions when their details can't be read", async () => {
+    await withPage(phone, async (page) => {
+      await page.route("**/competitions/*/staff", (route) => route.abort());
+      await signInLeena(page);
+      await bar(page).getByRole("link", { name: "Omat" }).click();
+      await page.getByRole("main").getByRole("alert").waitFor();
+      await page.getByRole("link", { name: "Kaikki omat kilpailut" }).waitFor();
+      await barValikko(page).click();
+      await valikko(page).getByRole("link", { name: "Omat kilpailut", exact: true }).waitFor();
+    });
+  });
+});

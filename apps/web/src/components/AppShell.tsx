@@ -29,7 +29,7 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
   const page = pageHandle(useMatches());
   const params = useParams();
   // Omat reads the tasks again on arrival, so that it shows what was just changed.
-  const tasks = useMyTasks(account.session, pathname === omatPath(locale) ? "omat" : "");
+  const tasks = useMyTasks(account.session, pathname === omatPath(locale));
   const other: Locale = locale === "fi" ? "en" : "fi";
   const dateOfBirth = locale === "fi" ? "/syntymaaika" : "/en/syntymaaika";
   const askBirth = account.session?.account.accountState === "needs_date_of_birth";
@@ -85,7 +85,7 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
         links={navigationLinks(
           locale,
           (key) => (key === "mine" ? t("manage.shell.nav") : t(`nav.${key}`)),
-          { manages: tasks.state === "ready" },
+          { manages: tasks.manages },
         )}
         section={page.section}
         currentHref={pathname}

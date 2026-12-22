@@ -129,7 +129,7 @@ function MyCompetitionsBlock() {
           ))}
         </ul>
       )}
-      {tasks.state === "ready" && (
+      {tasks.manages && (
         <p className="pt-2">
           <Link variant="standalone" href={myCompetitionsPath(locale)}>
             {t("allCompetitions")}
