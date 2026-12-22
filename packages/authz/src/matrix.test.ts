@@ -201,6 +201,33 @@ describe("invariants", () => {
   });
 });
 
+describe("scopes over several persons (authorization.md §5, §6)", () => {
+  const PERSON_CHILD = "0193b6e2-0000-7000-8000-0000000000e3";
+  const signedIn = principalWith("signed_in") as AccountPrincipal;
+  const guardian: AccountPrincipal = { ...signedIn, guardianFor: [PERSON_CHILD] };
+  const may = (principal: Principal, action: string, personIds: string[]) =>
+    authorize(principal, action, { personIds }).allowed;
+
+  it("own covers the caller and the children they act for, and nobody else", () => {
+    assert.equal(may(guardian, "person.view", [PERSON_CHILD]), true);
+    assert.equal(may(guardian, "person.view", [PERSON_SELF, PERSON_CHILD]), true);
+    assert.equal(may(guardian, "person.view", [PERSON_OTHER]), false);
+    assert.equal(may(signedIn, "person.view", [PERSON_CHILD]), false);
+  });
+
+  it("one person outside the scope denies the whole resource", () => {
+    assert.equal(may(guardian, "person.view", [PERSON_CHILD, PERSON_OTHER]), false);
+    assert.equal(may(guardian, "person.view", [PERSON_SELF, PERSON_OTHER]), false);
+    assert.equal(may(guardian, "account.manage", [PERSON_SELF, PERSON_OTHER]), false);
+  });
+
+  it("self never covers a child the caller acts for", () => {
+    assert.equal(may(guardian, "account.manage", [PERSON_SELF]), true);
+    assert.equal(may(guardian, "account.manage", [PERSON_CHILD]), false);
+    assert.equal(may(guardian, "account.manage", [PERSON_SELF, PERSON_CHILD]), false);
+  });
+});
+
 describe("principal restrictions (authorization.md §3)", () => {
   const resultsClient: Principal = {
     kind: "results_client",

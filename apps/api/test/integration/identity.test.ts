@@ -69,6 +69,39 @@ describe("local sign-in", () => {
     assert.equal(authorize(await resolve(request), "person.view", facts).allowed, false);
   });
 
+  it("BR-AUTH-007: only an active guardian delegation gives access", async () => {
+    const aino = "0193a5c0-0000-7000-8000-000000004004";
+    const delegation = "0193a5c0-0000-7000-8000-000000004602";
+    const resolve = credentialResolver({ clock, db: db.pool(), identity });
+    const { accessToken } = await identity.signInEmail("tiina.koskinen@example.com");
+    const allowed = async () => {
+      const principal = await resolve(
+        new Request("http://localhost/api/v1/me", bearer(accessToken)),
+      );
+      return authorize(principal, "person.view", { personIds: [aino] }).allowed;
+    };
+    const setStatus = async (status: string) => {
+      const { rowCount } = await db
+        .pool()
+        .query("UPDATE guardian_delegations SET status=$2 WHERE id=$1", [delegation, status]);
+      assert.equal(rowCount, 1);
+    };
+
+    // As seeded: Tiina's request for Aino waits for approval (sample-data.md §1).
+    assert.equal(await allowed(), false, "as seeded");
+    try {
+      for (const status of ["requested", "rejected", "revoked", "expired"]) {
+        await setStatus(status);
+        assert.equal(await allowed(), false, status);
+      }
+      // The same delegation gives access once active, so the status is what denied it.
+      await setStatus("active");
+      assert.equal(await allowed(), true, "active");
+    } finally {
+      await setStatus("pending");
+    }
+  });
+
   it("AC-ID-016: revocation covers existing access tokens and refresh cookies on both devices", async () => {
     const mikko = "0193a5c0-0000-7000-8000-000000004103";
     const phone = await identity.signIn(mikko);

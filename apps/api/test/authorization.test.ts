@@ -7,8 +7,8 @@ import { routes } from "../src/routes/index.ts";
 import { describeRouteAuthorization } from "./authorization-harness.ts";
 
 describe("generated authorization tests: every route", () => {
-  it("runs for every route in the table", () => {
-    assert.ok(Array.isArray(routes));
+  it("has routes to generate tests from", () => {
+    assert.ok(routes.length > 0);
   });
   describeRouteAuthorization(routes);
 });

@@ -62,6 +62,11 @@ describe("BR-CMP-020 setup checklist", () => {
     );
   });
 
+  it("needs at least one tatami", () => {
+    assert.deepEqual(setupChecklist({ ...setup, tatamiCount: 0 }), ["tatami_count"]);
+    assert.deepEqual(setupChecklist({ ...setup, tatamiCount: 1 }), []);
+  });
+
   it("BR-CMP-009: compares the last deadline to the Finnish calendar day", () => {
     assert.deepEqual(
       setupChecklist({
@@ -86,12 +91,15 @@ describe("BR-CMP-020 setup checklist", () => {
       { name: null },
       { code: "" },
       { maxAge: 17 },
+      { minAge: -1 },
+      { minAge: null, maxAge: -1 },
       { maxEntries: 0 },
       { gender: "" },
       { weightClasses: [] },
     ]) {
       assert.ok(!validCategories([{ ...category, ...change }]));
     }
+    assert.ok(validCategories([{ ...category, minAge: 18, maxAge: 18 }]));
     assert.ok(validWeights("individual", ["open"]));
     assert.ok(validWeights("individual", ["-60.5", "-66", "+66"]));
     assert.ok(validWeights("individual", ["-60"]));
