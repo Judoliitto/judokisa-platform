@@ -22,16 +22,15 @@ import {
   type CompetitionStatus,
   type ManagedSummary,
 } from "../lib/manage";
-import { SessionContext } from "../lib/session";
-
-// Signing in exists only locally until the identity service is deployed, as for /kirjaudu.
 import { omatPath, type PageHandle } from "../lib/navigation";
+import { SessionContext } from "../lib/session";
 
 export const handle: PageHandle = {
   section: "personal",
   back: ({ locale }) => omatPath(locale),
 };
 
+// Signing in exists only locally until the identity service is deployed, as for /kirjaudu.
 export function loader() {
   if (webConfig.environment !== "local") throw data(null, { status: 404 });
   return null;
