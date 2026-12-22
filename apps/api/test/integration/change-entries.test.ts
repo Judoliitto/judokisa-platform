@@ -1,0 +1,1034 @@
+// updateEntry, withdrawEntry and promotion from the waiting list on the seeded database, through
+// the real sign-in and authorization layer. "Today" is 22.11.2026 unless a test says otherwise.
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { join } from "node:path";
+import { afterEach, before, beforeEach, describe, it } from "node:test";
+import {
+  createTransactionRunner,
+  migrate,
+  readSeedSources,
+  seed,
+  testClock,
+  type RetryInfo,
+  type TransactionRunner,
+} from "@judokisa/db";
+import { throwAwayDatabase } from "@judokisa/db/testing";
+import { createApp } from "../../src/app.ts";
+import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
+import type { NotificationMessage } from "../../src/notifications/message.ts";
+import { createNotifications } from "../../src/notifications/service.ts";
+import type { EntryView } from "../../src/registration/entry-view.ts";
+import { routes } from "../../src/routes/index.ts";
+import { recordsByRecipient } from "../notices.ts";
+import { testIntegrations } from "../services.ts";
+
+const db = throwAwayDatabase();
+const root = join(import.meta.dirname, "../../../..");
+const TODAY = new Date("2026-11-22T10:00:00+02:00");
+const clock = testClock(TODAY);
+
+const id = (number: number) => `0193a5c0-0000-7000-8000-${String(number).padStart(12, "0")}`;
+const account = {
+  sanna: id(4100),
+  iida: id(4102),
+  mikko: id(4103),
+  aino: id(4104),
+  jari: id(4105),
+  leena: id(4106),
+  kaisa: id(4108),
+  heidi: id(4110),
+  ville: id(4111),
+  noora: id(4131),
+  riku: id(4133),
+};
+const person = { eetu: id(4001), sofia: id(4027), aatu: id(4022) };
+const club = { tampere: id(1122), jukara: id(1134) };
+const TALVIJUDO = id(202);
+const POHJOINEN = id(204);
+const SAVO = id(207);
+/** Categories of Tampereen Talvijudo 2026. */
+const category = { P13: id(40205), P11: id(40206), T18: id(40209), T15: id(40210) };
+/** Categories of Pohjoisen Judokisat 2027. */
+const north = { M: id(40401), N: id(40407), T15: id(40410) };
+/** Seeded entries. The waiting list of Pohjoisen Judokisat is in its order. */
+const entries = { sofia: id(4710), ainoSavo: id(4711), noora: id(4712), joel: id(4713) };
+const queue = { riku: id(4720), anni: id(4721), iida: id(4722), tero: id(4723) };
+const waitingList = [4720, 4721, 4722, 4723, 4724, 4725].map(id);
+const CONTACT = "koti@example.com";
+
+const RESTORED = [
+  "competitions",
+  "categories",
+  "entries",
+  "entry_participants",
+  "entry_extra_values",
+  "extra_field_definitions",
+  "guardian_delegations",
+  "person_club_blocks",
+  "persons",
+  "competition_staff",
+];
+
+let identity: LocalIdentity;
+let transactions: TransactionRunner;
+let logs: string[] = [];
+let sent: NotificationMessage[] = [];
+
+async function query<Row extends Record<string, unknown>>(text: string, values: unknown[] = []) {
+  return (await db.pool().query<Row>(text, values)).rows;
+}
+
+interface Send {
+  /** The caller's version. By default the current one. */
+  ifMatch?: string | null;
+  runner?: TransactionRunner;
+  key?: string;
+}
+async function send(
+  accountId: string,
+  method: string,
+  path: string,
+  body: unknown,
+  { ifMatch = null, runner = transactions, key }: Send = {},
+) {
+  const app = createApp({
+    routes,
+    services: {
+      ...testIntegrations(clock),
+      notifications: createNotifications({
+        clock,
+        delivery: {
+          enqueue: (_tx, messages) => {
+            sent.push(...messages);
+            return Promise.resolve();
+          },
+        },
+      }),
+      clock,
+      db: db.pool(),
+      identity,
+      transactions: runner,
+    },
+    logSink: (line) => logs.push(line),
+  });
+  const { accessToken } = await identity.signIn(accountId);
+  return app.request(`/api/v1${path}`, {
+    method,
+    headers: {
+      authorization: `Bearer ${accessToken}`,
+      ...(body === undefined ? {} : { "content-type": "application/json" }),
+      ...(ifMatch === null ? {} : { "if-match": ifMatch }),
+      ...(key === undefined ? {} : { "idempotency-key": key }),
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+}
+
+async function versionOf(table: "entries" | "competitions" | "categories", recordId: string) {
+  const [row] = await query<{ updated_at: Date }>(`SELECT updated_at FROM ${table} WHERE id = $1`, [
+    recordId,
+  ]);
+  return `"${String(row?.updated_at.getTime())}"`;
+}
+async function update(accountId: string, entryId: string, patch: unknown, options: Send = {}) {
+  const ifMatch = await versionOf("entries", entryId);
+  return send(accountId, "PATCH", `/entries/${entryId}`, patch, { ifMatch, ...options });
+}
+async function withdraw(accountId: string, entryId: string, options: Send = {}) {
+  const ifMatch = await versionOf("entries", entryId);
+  return send(accountId, "POST", `/entries/${entryId}/withdraw`, undefined, {
+    ifMatch,
+    ...options,
+  });
+}
+async function saved(response: Response): Promise<EntryView> {
+  const text = await response.text();
+  assert.equal(response.status, 200, text);
+  const entry = JSON.parse(text) as EntryView;
+  assert.equal(response.headers.get("etag"), entry.version);
+  return entry;
+}
+async function refused(response: Response) {
+  const body = (await response.json()) as { code: string; errors?: unknown };
+  return [response.status, body.code, ...(body.errors ? [body.errors] : [])];
+}
+async function register(
+  accountId: string,
+  competitionId: string,
+  entry: Record<string, unknown>,
+  runner = transactions,
+) {
+  const response = await send(
+    accountId,
+    "POST",
+    `/competitions/${competitionId}/entries`,
+    { entries: [{ contactEmail: CONTACT, ...entry }] },
+    { key: randomUUID(), runner },
+  );
+  assert.equal(response.status, 200);
+  const { results } = (await response.json()) as { results: { id: string; status: string }[] };
+  assert.ok(results[0]?.id, JSON.stringify(results));
+  return results[0];
+}
+const eetu = { personId: person.eetu, clubId: club.jukara };
+/** Eetu in P11 of Tampereen Talvijudo, by Sanna. */
+async function registerEetu() {
+  const { id: entryId } = await register(account.sanna, TALVIJUDO, {
+    ...eetu,
+    categoryId: category.P11,
+    weightClass: "-30",
+  });
+  sent = [];
+  return entryId;
+}
+
+const statuses = async (ids: readonly string[]) => {
+  const rows = await query<{ id: string; status: string }>(
+    "SELECT id, status FROM entries WHERE id = ANY($1::uuid[])",
+    [ids],
+  );
+  return ids.map((entryId) => rows.find((row) => row.id === entryId)?.status);
+};
+const promoted = async () => {
+  const all = await statuses(waitingList);
+  return waitingList.filter((_, index) => all[index] === "registered");
+};
+async function count(table: "competitions" | "categories", recordId: string) {
+  const [row] = await query<{ registered_count: number }>(
+    `SELECT registered_count FROM ${table} WHERE id = $1`,
+    [recordId],
+  );
+  return row?.registered_count;
+}
+const set = (competitionId: string, assignments: string) =>
+  query(`UPDATE competitions SET ${assignments} WHERE id = $1`, [competitionId]);
+const limitCategory = (categoryId: string, max: number) =>
+  query("UPDATE categories SET max_entries = $2 WHERE id = $1", [categoryId, max]);
+const messages = (notificationId: string) =>
+  recordsByRecipient(
+    sent.filter((message) => message.notificationId === notificationId),
+    (records) => records,
+  );
+const audits = async (action: string) =>
+  (
+    await query<{
+      entity_id: string;
+      actor_account_id: string;
+      on_behalf_of_person_id: string | null;
+      via: string | null;
+      before: string;
+      after: string;
+    }>("SELECT * FROM audit_entries WHERE action = $1 ORDER BY id", [action])
+  ).map((row) => ({
+    entityId: row.entity_id,
+    actor: row.actor_account_id,
+    onBehalfOf: row.on_behalf_of_person_id,
+    via: row.via,
+    before: JSON.parse(row.before) as unknown,
+    after: JSON.parse(row.after) as unknown,
+  }));
+
+/** Both transactions take their snapshot, on separate connections, before either writes. */
+function race(competitionId: string, retries: RetryInfo[]): TransactionRunner {
+  const runner = createTransactionRunner(db.pool(), { onRetry: (info) => retries.push(info) });
+  const ready = Promise.withResolvers<undefined>();
+  let started = 0;
+  return {
+    write: (name, change) =>
+      runner.write(name, async (tx) => {
+        if (started < 2) {
+          await tx.query("SELECT id FROM competitions WHERE id = $1", [competitionId]);
+          if (++started === 2) ready.resolve(undefined);
+          await ready.promise;
+        }
+        return change(tx);
+      }),
+  };
+}
+
+describe("changing, withdrawing and promoting entries", () => {
+  let seeded: Record<string, unknown>[] = [];
+  /** Counts minus registered rows: the seed's counts include entries that don't exist as rows. */
+  const countDifferences = () =>
+    query(
+      `SELECT c.id, c.registered_count - (SELECT count(*)::int FROM entries e
+                WHERE e.competition_id = c.id AND e.status = 'registered') AS difference
+         FROM competitions c
+       UNION ALL
+       SELECT k.id, k.registered_count - (SELECT count(*)::int FROM entries e
+                WHERE e.category_id = k.id AND e.status = 'registered')
+         FROM categories k ORDER BY id`,
+    );
+
+  before(async () => {
+    transactions = createTransactionRunner(db.pool());
+    await migrate(transactions, clock, join(root, "packages/db/migrations"));
+    await seed(transactions, join(root, "packages/db/seed"), await readSeedSources(root));
+    identity = await localIdentity(clock, transactions);
+    await query("UPDATE accounts SET persona_shortcut = true WHERE id = ANY($1::uuid[])", [
+      [account.noora, account.riku],
+    ]);
+    for (const table of RESTORED)
+      await query(`CREATE TABLE seeded_${table} AS SELECT * FROM ${table}`);
+    seeded = await countDifferences();
+  });
+  beforeEach(() => {
+    clock.set(TODAY);
+    logs = [];
+    sent = [];
+  });
+  afterEach(async () => {
+    // Hard rule 2: identifiers and codes only.
+    const personal = /@|040 000|koti|Sanna|Lehtinen|Eetu|Iida|Aino|Sofia|Noora|Riku|vegaani/;
+    const audited = await query("SELECT before, after FROM audit_entries");
+    assert.ok(logs.length > 0);
+    assert.doesNotMatch(logs.join("\n"), personal);
+    assert.doesNotMatch(JSON.stringify(audited), personal);
+    // The cached counts always follow the entries.
+    assert.deepEqual(await countDifferences(), seeded);
+    for (const table of RESTORED) {
+      await query(`DELETE FROM ${table}`);
+      await query(`INSERT INTO ${table} SELECT * FROM seeded_${table}`);
+    }
+    await query("DELETE FROM audit_entries");
+    await query("DELETE FROM competition_creation_results");
+  });
+
+  describe("AC-REG-013 — Automatic promotion", () => {
+    it("AC-REG-013: Noora withdraws, Riku gets the place and Iida is 2nd", async () => {
+      const versions = await Promise.all([
+        versionOf("competitions", POHJOINEN),
+        versionOf("categories", north.N),
+      ]);
+      const entry = await saved(await withdraw(account.noora, entries.noora));
+      assert.equal(entry.status, "withdrawn");
+      assert.deepEqual(await promoted(), [queue.riku]);
+      assert.equal(await count("competitions", POHJOINEN), 180);
+      assert.equal(await count("categories", north.N), 7);
+      assert.equal(await count("categories", north.M), 15);
+      // Only counts changed: the managers' versions stay valid.
+      assert.deepEqual(
+        [await versionOf("competitions", POHJOINEN), await versionOf("categories", north.N)],
+        versions,
+      );
+
+      const iida = await saved(await update(account.sanna, queue.iida, { contactPhone: null }));
+      assert.equal(iida.status, "waitlisted");
+      assert.equal(iida.queuePosition, 2);
+
+      const list = await send(
+        account.sanna,
+        "GET",
+        `/competitions/${POHJOINEN}/competitors`,
+        undefined,
+      );
+      const { categories } = (await list.json()) as { categories: { waitlistedCount: number }[] };
+      assert.equal(
+        categories.reduce((sum, { waitlistedCount }) => sum + waitlistedCount, 0),
+        5,
+      );
+
+      assert.deepEqual(messages("NTF-REG-003"), {
+        [`account:${account.riku}`]: { entryId: [queue.riku] },
+      });
+      assert.deepEqual(await audits("entry_promoted"), [
+        {
+          entityId: queue.riku,
+          actor: account.noora,
+          onBehalfOf: null,
+          via: null,
+          before: { status: "waitlisted" },
+          after: { status: "registered" },
+        },
+      ]);
+      const [riku] = await query("SELECT waitlisted_at, updated_at FROM entries WHERE id = $1", [
+        queue.riku,
+      ]);
+      assert.deepEqual(riku, { waitlisted_at: null, updated_at: TODAY });
+    });
+
+    it("BR-REG-015: an entry whose category is full is passed over", async () => {
+      await limitCategory(north.M, 14);
+      await saved(await withdraw(account.noora, entries.noora));
+      assert.deepEqual(await promoted(), [queue.anni]);
+    });
+
+    it("BR-REG-015: entries that joined at the same moment go in the order of their IDs", async () => {
+      await query("UPDATE entries SET waitlisted_at = $1 WHERE status = 'waitlisted'", [TODAY]);
+      await saved(await withdraw(account.noora, entries.noora));
+      assert.deepEqual(await promoted(), [queue.riku]);
+    });
+
+    for (const [name, assignments] of [
+      ["in manual mode", "waitlist_promotion = 'manual'"],
+      ["from the changes deadline on", `changes_allowed_until = '${TODAY.toISOString()}'`],
+    ] as const)
+      it(`BR-REG-015: nobody is promoted ${name}`, async () => {
+        await set(POHJOINEN, assignments);
+        await saved(await withdraw(account.kaisa, entries.noora));
+        assert.deepEqual(await promoted(), []);
+        assert.equal(await count("competitions", POHJOINEN), 179);
+      });
+
+    it("BR-REG-015: leaving the waiting list frees no place", async () => {
+      const entry = await saved(await withdraw(account.riku, queue.riku));
+      assert.equal(entry.status, "withdrawn");
+      assert.equal(entry.queuePosition, null);
+      assert.deepEqual(await promoted(), []);
+      assert.equal(await count("competitions", POHJOINEN), 180);
+    });
+
+    it("BR-REG-015: a raised competition capacity promotes that many, with one notification event", async () => {
+      const raise = async (maxEntries: number | null) => {
+        const response = await send(
+          account.kaisa,
+          "PATCH",
+          `/competitions/${POHJOINEN}/settings`,
+          { maxEntries },
+          { ifMatch: await versionOf("competitions", POHJOINEN) },
+        );
+        const text = await response.text();
+        assert.equal(response.status, 200, text);
+        return count("competitions", POHJOINEN);
+      };
+      assert.equal(await raise(183), 183);
+      assert.deepEqual(await promoted(), [queue.riku, queue.anni, queue.iida]);
+      assert.deepEqual(messages("NTF-REG-003")[`account:${account.riku}`], {
+        entryId: [queue.riku],
+      });
+      assert.equal(await raise(181), 183);
+      assert.equal(await raise(null), 186);
+      assert.deepEqual(await promoted(), waitingList);
+    });
+
+    it("BR-REG-015: a raised category capacity promotes only within that category", async () => {
+      await set(POHJOINEN, "max_entries = NULL");
+      await limitCategory(north.M, 14);
+      await limitCategory(north.N, 8);
+      const response = await send(
+        account.kaisa,
+        "PATCH",
+        `/categories/${north.M}`,
+        { maxEntries: 16 },
+        { ifMatch: await versionOf("categories", north.M) },
+      );
+      const text = await response.text();
+      assert.equal(response.status, 200, text);
+      assert.equal((JSON.parse(text) as { registeredCount: number }).registeredCount, 16);
+      // Riku and Tero in M; Iida's T15 has no limit, so she had a place waiting too.
+      assert.deepEqual(await promoted(), [queue.riku, queue.iida, queue.tero]);
+    });
+
+    it("BR-REG-014: a new entry can't take the place that a withdrawal frees", async () => {
+      const retries: RetryInfo[] = [];
+      const runner = race(POHJOINEN, retries);
+      const [withdrawal, added] = await Promise.all([
+        withdraw(account.noora, entries.noora, { runner }),
+        register(
+          account.sanna,
+          POHJOINEN,
+          { ...eetu, categoryId: id(40406), weightClass: "-30" },
+          runner,
+        ),
+      ]);
+      await saved(withdrawal);
+      assert.equal(added.status, "waitlisted");
+      assert.deepEqual(await promoted(), [queue.riku]);
+      assert.equal(await count("competitions", POHJOINEN), 180);
+      assert.equal(retries.length, 1);
+    });
+
+    it("BR-REG-014: a new entry can't take the place that a raised capacity gives", async () => {
+      const retries: RetryInfo[] = [];
+      const runner = race(POHJOINEN, retries);
+      const ifMatch = await versionOf("competitions", POHJOINEN);
+      const [raised, added] = await Promise.all([
+        send(
+          account.kaisa,
+          "PATCH",
+          `/competitions/${POHJOINEN}/settings`,
+          { maxEntries: 181 },
+          { ifMatch, runner },
+        ),
+        register(
+          account.sanna,
+          POHJOINEN,
+          { ...eetu, categoryId: id(40406), weightClass: "-30" },
+          runner,
+        ),
+      ]);
+      assert.equal(raised.status, 200);
+      assert.equal(added.status, "waitlisted");
+      assert.deepEqual(await promoted(), [queue.riku]);
+      assert.equal(await count("competitions", POHJOINEN), 181);
+      assert.equal(retries.length, 1);
+    });
+
+    it("BR-REG-014: the first in the queue leaves while a place is freed", async () => {
+      const runner = race(POHJOINEN, []);
+      const [first, second] = await Promise.all([
+        withdraw(account.noora, entries.noora, { runner }),
+        withdraw(account.riku, queue.riku, { runner }),
+      ]);
+      await saved(first);
+      // Either Riku left first, or he was promoted first and his version is old.
+      if (second.status === 200) assert.deepEqual(await promoted(), [queue.anni]);
+      else {
+        assert.deepEqual(await refused(second), [412, "version_mismatch"]);
+        assert.deepEqual(await promoted(), [queue.riku]);
+      }
+      assert.equal(await count("competitions", POHJOINEN), 180);
+    });
+  });
+
+  describe("AC-REG-014 — Changing after the deadlines", () => {
+    it("AC-REG-014: on 6.12. the weight class is closed, the contact phone is not", async () => {
+      const entryId = await registerEetu();
+      clock.set(new Date("2026-12-06T10:00:00+02:00"));
+      const change = { weightClass: "-34" };
+      assert.deepEqual(await refused(await update(account.sanna, entryId, change)), [
+        409,
+        "changes_closed",
+      ]);
+      // One closed field refuses the whole request.
+      const both = { ...change, contactPhone: "040 000 0001" };
+      assert.deepEqual(await refused(await update(account.sanna, entryId, both)), [
+        409,
+        "changes_closed",
+      ]);
+      const phone = { contactPhone: " 040 000 0001 " };
+      const entry = await saved(await update(account.sanna, entryId, phone));
+      assert.deepEqual(entry.contact, { email: CONTACT, phone: "040 000 0001" });
+      assert.equal(entry.weightClass, "-30");
+      assert.equal(entry.canChangeCategory, false);
+      assert.equal(entry.canChangeContact, true);
+      assert.equal(entry.canWithdraw, false);
+      assert.deepEqual(messages("NTF-REG-001")[`account:${account.sanna}`], {
+        changedEntryId: [entryId],
+      });
+      assert.deepEqual(await audits("entry_changed"), [
+        {
+          entityId: entryId,
+          actor: account.sanna,
+          onBehalfOf: person.eetu,
+          via: "guardian",
+          before: { categoryId: category.P11, weightClass: "-30" },
+          after: {
+            categoryId: category.P11,
+            weightClass: "-30",
+            fields: ["contactPhone"],
+            warningsAccepted: false,
+          },
+        },
+      ]);
+    });
+
+    it("BR-REG-017: the deadline itself is closed, a second before is open", async () => {
+      const entryId = await registerEetu();
+      clock.set(new Date("2026-12-05T23:58:59+02:00"));
+      const entry = await saved(await update(account.sanna, entryId, { weightClass: "-34" }));
+      assert.equal(entry.weightClass, "-34");
+      clock.set(new Date("2026-12-05T23:59:00+02:00"));
+      assert.deepEqual(
+        await refused(await update(account.sanna, entryId, { weightClass: "-30" })),
+        [409, "changes_closed"],
+      );
+    });
+
+    it("BR-REG-017: contact details are open through the last competition day, Finnish time", async () => {
+      const entryId = await registerEetu();
+      clock.set(new Date("2026-12-12T23:59:59+02:00"));
+      await saved(await update(account.sanna, entryId, { contactPhone: null }));
+      clock.set(new Date("2026-12-13T00:00:00+02:00"));
+      assert.deepEqual(
+        await refused(await update(account.sanna, entryId, { contactPhone: null })),
+        [409, "competition_ended"],
+      );
+    });
+
+    it("BR-REG-103: the deadlines don't bind an Administrator", async () => {
+      const entryId = await registerEetu();
+      clock.set(new Date("2026-12-06T10:00:00+02:00"));
+      await saved(await update(account.kaisa, entryId, { weightClass: "-34" }));
+      assert.equal((await saved(await withdraw(account.kaisa, entryId))).status, "withdrawn");
+      // The managers are told only of withdrawals by the registrant side.
+      assert.deepEqual(messages("NTF-REG-004"), {});
+    });
+  });
+
+  describe("changing the category", () => {
+    it("moves the place, and the whole entry is returned", async () => {
+      const entryId = await registerEetu();
+      // Eetu is a year too young for P13.
+      const patch = {
+        categoryId: category.P13,
+        weightClass: "-34",
+        contactPhone: "040 000 0001",
+        acceptWarnings: true,
+      };
+      const entry = await saved(await update(account.sanna, entryId, patch));
+      assert.deepEqual(entry, {
+        id: entryId,
+        version: await versionOf("entries", entryId),
+        competitionId: TALVIJUDO,
+        categoryId: category.P13,
+        weightClass: "-34",
+        status: "registered",
+        clubId: club.jukara,
+        participants: [
+          {
+            personId: person.eetu,
+            position: 1,
+            clubId: club.jukara,
+            firstName: "Eetu",
+            lastName: "Lehtinen",
+            nationality: "FIN",
+          },
+        ],
+        competition: {
+          id: TALVIJUDO,
+          slug: "tampereen-talvijudo-2026",
+          name: "Tampereen Talvijudo 2026",
+          city: "Tampere",
+          startsOn: "2026-12-12",
+          endsOn: "2026-12-12",
+          status: "published",
+          changesAllowedUntil: "2026-12-05T21:59:00.000Z",
+        },
+        category: {
+          id: category.P13,
+          code: "P13",
+          name: { fi: "U13 pojat", en: "U13 boys" },
+          entryType: "individual",
+        },
+        club: { id: club.jukara, name: "Vantaan Jukara" },
+        queuePosition: null,
+        registeredBy: { name: "Sanna Lehtinen", via: "guardian" },
+        warnings: [{ code: "age_ineligible", params: { minAge: 11, maxAge: 13, year: 2026 } }],
+        canChangeCategory: true,
+        canChangeContact: true,
+        canWithdraw: true,
+        contact: { email: CONTACT, phone: "040 000 0001" },
+        extraValues: [],
+      });
+      assert.equal(await count("categories", category.P11), 30);
+      assert.equal(await count("categories", category.P13), 33);
+      assert.equal(await count("competitions", TALVIJUDO), 232);
+    });
+
+    it("BR-REG-018: a full category is 409, also as a dry run and for an Administrator", async () => {
+      await limitCategory(category.T18, 12);
+      const patch = { categoryId: category.T18 };
+      const path = `/entries/${entries.sofia}?dryRun=true`;
+      const ifMatch = await versionOf("entries", entries.sofia);
+      for (const response of [
+        await update(account.mikko, entries.sofia, patch),
+        await update(account.kaisa, entries.sofia, patch),
+        await send(account.mikko, "PATCH", path, patch, { ifMatch }),
+      ])
+        assert.deepEqual(await refused(response), [409, "category_full"]);
+      assert.deepEqual(await statuses([entries.sofia]), ["registered"]);
+    });
+
+    it("BR-REG-015: the old place goes to the waiting list", async () => {
+      await limitCategory(north.N, 8);
+      await limitCategory(north.M, 14);
+      // Noora moves to N21; Anni is the first who waits for N.
+      const patch = { categoryId: id(40408), acceptWarnings: true };
+      await set(POHJOINEN, "max_entries = 181");
+      await query("DELETE FROM entries WHERE id = $1", [queue.iida]);
+      await saved(await update(account.noora, entries.noora, patch));
+      assert.deepEqual(await promoted(), [queue.anni]);
+      assert.equal(await count("categories", north.N), 8);
+    });
+
+    it("BR-REG-015: a waitlisted entry that moves to a category with room is registered", async () => {
+      await set(POHJOINEN, "max_entries = NULL");
+      await limitCategory(north.M, 14);
+      await limitCategory(north.N, 8);
+      await limitCategory(north.T15, 14);
+      const patch = { categoryId: id(40409), weightClass: "-44" };
+      const entry = await saved(await update(account.sanna, queue.iida, patch));
+      assert.equal(entry.status, "registered");
+      assert.equal(entry.queuePosition, null);
+      assert.deepEqual(await promoted(), [queue.iida]);
+    });
+
+    it("BR-REG-018: of two simultaneous moves one gets the last place of the category", async () => {
+      const first = await registerEetu();
+      const { id: second } = await register(account.jari, TALVIJUDO, {
+        personId: id(4005),
+        clubId: null,
+        categoryId: id(40201),
+        weightClass: "-90",
+      });
+      // Any category will do: U21 men has one place left.
+      await limitCategory(id(40202), 19);
+      const runner = race(TALVIJUDO, []);
+      const patch = { categoryId: id(40202), weightClass: "-60", acceptWarnings: true };
+      const responses = await Promise.all([
+        update(account.sanna, first, patch, { runner }),
+        update(account.jari, second, patch, { runner }),
+      ]);
+      assert.deepEqual(responses.map(({ status }) => status).sort(), [200, 409]);
+      assert.equal(await count("categories", id(40202)), 19);
+    });
+
+    it("BR-REG-010: a category the person is already in is 409", async () => {
+      await register(account.mikko, TALVIJUDO, {
+        personId: person.sofia,
+        clubId: club.tampere,
+        categoryId: category.T18,
+        weightClass: "-48",
+      });
+      const patch = { categoryId: category.T18 };
+      assert.deepEqual(await refused(await update(account.mikko, entries.sofia, patch)), [
+        409,
+        "already_entered",
+      ]);
+    });
+
+    it("BR-REG-007: an ineligible new category needs an accepted warning", async () => {
+      const entryId = await registerEetu();
+      const patch = { categoryId: category.T15, weightClass: "-44" };
+      const [status, code, errors] = await refused(await update(account.sanna, entryId, patch));
+      assert.deepEqual([status, code], [422, "eligibility_warning"]);
+      assert.deepEqual(errors, [
+        {
+          pointer: "/categoryId",
+          code: "age_ineligible",
+          params: { minAge: 13, maxAge: 15, year: 2026 },
+        },
+        { pointer: "/categoryId", code: "gender_ineligible", params: { gender: "women" } },
+      ]);
+      const accepted = { ...patch, acceptWarnings: true };
+      const entry = await saved(await update(account.sanna, entryId, accepted));
+      assert.deepEqual(
+        entry.warnings.map(({ code }) => code),
+        ["age_ineligible", "gender_ineligible"],
+      );
+      // The warning was accepted for this category: other changes need no new acceptance.
+      await saved(await update(account.sanna, entryId, { weightClass: "-48" }));
+    });
+
+    it("AC-API-001: a dry run returns the entry as it would become and saves nothing", async () => {
+      const before = await query("SELECT * FROM entries WHERE id = $1", [entries.sofia]);
+      const ifMatch = await versionOf("entries", entries.sofia);
+      const path = `/entries/${entries.sofia}?dryRun=true`;
+      // Too old for T13, which a dry run only tells.
+      const patch = { categoryId: id(40211), weightClass: "-48" };
+      const response = await send(account.mikko, "PATCH", path, patch, { ifMatch });
+      const entry = await saved(response);
+      assert.equal(entry.version, ifMatch);
+      assert.equal(entry.categoryId, id(40211));
+      assert.deepEqual(
+        entry.warnings.map(({ code }) => code),
+        ["age_ineligible"],
+      );
+      assert.deepEqual(await query("SELECT * FROM entries WHERE id = $1", [entries.sofia]), before);
+      assert.deepEqual(await audits("entry_changed"), []);
+    });
+
+    it("names an unknown category and a weight class that the category doesn't have", async () => {
+      const issue = (pointer: string, code: string) => [
+        422,
+        "validation_failed",
+        [{ pointer, code }],
+      ];
+      const entryId = await registerEetu();
+      for (const [patch, expected] of [
+        // Another competition's category.
+        [{ categoryId: north.M }, issue("/categoryId", "not_in_competition")],
+        // The old weight class must fit the new category.
+        [{ categoryId: id(40201) }, issue("/weightClass", "not_in_category")],
+        [{ weightClass: "-31" }, issue("/weightClass", "not_in_category")],
+        [{ contactEmail: "" }, issue("/contactEmail", "required")],
+        [{ contactEmail: "koti" }, issue("/contactEmail", "invalid_email")],
+        [{ clubId: null }, [422, "unknown_field"]],
+        [{}, [422, "validation_failed"]],
+      ] as const)
+        assert.deepEqual(await refused(await update(account.sanna, entryId, patch)), expected);
+    });
+  });
+
+  it("BR-REG-012: extra values are replaced as a whole, returned with their types and never logged", async () => {
+    await query(
+      `INSERT INTO extra_field_definitions
+         (id, competition_id, key, label_fi, label_en, type, options, required, position,
+          created_at, updated_at)
+       VALUES ($1, $4, 'training_camp', 'Training camp', NULL, 'checkbox', NULL, true, 1, $5, $5),
+              ($2, $4, 'note', 'Note', NULL, 'text', NULL, false, 2, $5, $5),
+              ($3, $4, 'grade_years', 'Years', NULL, 'number', NULL, false, 3, $5, $5)`,
+      [id(4890), id(4891), id(4892), TALVIJUDO, TODAY],
+    );
+    const camp = { key: "training_camp", value: false };
+    const all = [camp, { key: "note", value: "vegaani" }, { key: "grade_years", value: 2.5 }];
+    const change = (extraValues: unknown, caller = account.mikko) =>
+      update(caller, entries.sofia, { extraValues });
+    assert.deepEqual((await saved(await change(all))).extraValues, all);
+    assert.deepEqual((await saved(await change([camp]))).extraValues, [camp]);
+    const missing = {
+      pointer: "/extraValues",
+      code: "required",
+      params: { field: "training_camp" },
+    };
+    assert.deepEqual(await refused(await change([])), [422, "validation_failed", [missing]]);
+    const byStaff = await saved(await change([], account.kaisa));
+    assert.deepEqual(byStaff.warnings, [
+      { code: "extra_missing", params: { field: "training_camp" } },
+    ]);
+  });
+
+  describe("AC-REG-016 — Withdrawing", () => {
+    it("AC-REG-016: Sanna withdraws Eetu on 3.12. and can't register him again", async () => {
+      const entryId = await registerEetu();
+      await query(
+        `INSERT INTO competition_staff (id, account_id, competition_id, role, is_primary_contact)
+         VALUES ($1, $2, $3, 'competition_manager', true)`,
+        [id(4590), account.leena, TALVIJUDO],
+      );
+      const now = new Date("2026-12-03T10:00:00+02:00");
+      clock.set(now);
+      const entry = await saved(await withdraw(account.sanna, entryId));
+      assert.equal(entry.status, "withdrawn");
+      assert.deepEqual(
+        [entry.canChangeCategory, entry.canChangeContact, entry.canWithdraw],
+        [false, false, false],
+      );
+      const [row] = await query(
+        `SELECT withdrawn_at, withdrawn_by_account_id, withdraw_reason, updated_at
+           FROM entries WHERE id = $1`,
+        [entryId],
+      );
+      assert.deepEqual(row, {
+        withdrawn_at: now,
+        withdrawn_by_account_id: account.sanna,
+        withdraw_reason: "withdrawn",
+        updated_at: now,
+      });
+      assert.equal(await count("competitions", TALVIJUDO), 231);
+      assert.deepEqual(messages("NTF-REG-001")[`account:${account.sanna}`], {
+        withdrawnEntryId: [entryId],
+      });
+      assert.deepEqual(messages("NTF-REG-004"), {
+        [`account:${account.leena}`]: { entryId: [entryId] },
+      });
+      assert.deepEqual(await audits("entry_withdrawn"), [
+        {
+          entityId: entryId,
+          actor: account.sanna,
+          onBehalfOf: person.eetu,
+          via: "guardian",
+          before: { status: "registered" },
+          after: { status: "withdrawn" },
+        },
+      ]);
+
+      const again = await send(
+        account.sanna,
+        "POST",
+        `/competitions/${TALVIJUDO}/entries`,
+        {
+          entries: [
+            { ...eetu, categoryId: category.P11, weightClass: "-30", contactEmail: CONTACT },
+          ],
+        },
+        { key: randomUUID() },
+      );
+      assert.deepEqual(await refused(again), [409, "registration_not_open"]);
+      // Withdrawn is final.
+      for (const response of [
+        await withdraw(account.sanna, entryId),
+        await update(account.kaisa, entryId, { contactPhone: null }),
+      ])
+        assert.deepEqual(await refused(response), [409, "invalid_status_change"]);
+    });
+
+    it("AC-REG-016: before registration closes the managers are not told, and he can enter again", async () => {
+      const entryId = await registerEetu();
+      await saved(await withdraw(account.sanna, entryId));
+      assert.deepEqual(messages("NTF-REG-004"), {});
+      assert.notEqual(await registerEetu(), entryId);
+    });
+
+    it("BR-REG-019: a registered entry until the changes deadline, a waitlisted one until the competition starts", async () => {
+      clock.set(new Date("2027-01-29T23:59:59+02:00"));
+      assert.deepEqual(await refused(await withdraw(account.noora, entries.noora)), [
+        409,
+        "changes_closed",
+      ]);
+      await saved(await withdraw(account.riku, queue.riku));
+      clock.set(new Date("2027-01-30T00:00:00+02:00"));
+      assert.deepEqual(await refused(await withdraw(account.sanna, queue.iida)), [
+        409,
+        "changes_closed",
+      ]);
+    });
+  });
+
+  describe("AC-REG-017 — Completed competitions", () => {
+    it("AC-REG-017: Aino can't withdraw from Savon Judo 2026, and neither can an Administrator", async () => {
+      for (const caller of [account.aino, account.kaisa])
+        assert.deepEqual(await refused(await withdraw(caller, entries.ainoSavo)), [
+          409,
+          "competition_ended",
+        ]);
+    });
+
+    it("AC-REG-017: only staff may correct the details afterwards", async () => {
+      const patch = { contactPhone: "040 000 0001" };
+      assert.deepEqual(await refused(await update(account.aino, entries.ainoSavo, patch)), [
+        409,
+        "competition_ended",
+      ]);
+      for (const caller of [account.leena, account.kaisa]) {
+        const entry = await saved(await update(caller, entries.ainoSavo, patch));
+        assert.equal(entry.status, "registered");
+        assert.equal(entry.competition.id, SAVO);
+      }
+    });
+
+    it("BR-REG-020: nobody is promoted or withdrawn in a cancelled competition", async () => {
+      await set(POHJOINEN, "status = 'cancelled'");
+      for (const [caller, entryId] of [
+        [account.noora, entries.noora],
+        [account.riku, queue.riku],
+      ] as const)
+        assert.deepEqual(await refused(await withdraw(caller, entryId)), [
+          409,
+          "competition_ended",
+        ]);
+      const patch = { categoryId: id(40408), acceptWarnings: true };
+      await saved(await update(account.kaisa, entries.noora, patch));
+      assert.deepEqual(await promoted(), []);
+    });
+  });
+
+  describe("who may change an entry", () => {
+    it("BR-REG-001: everyone else gets 404, as for an entry that doesn't exist", async () => {
+      const ifMatch = '"1"';
+      for (const [caller, entryId] of [
+        [account.jari, queue.iida],
+        [account.leena, queue.iida],
+        [account.sanna, id(4799)],
+        [account.kaisa, id(4799)],
+        [account.kaisa, "not-an-id"],
+      ] as const)
+        for (const response of [
+          await send(caller, "PATCH", `/entries/${entryId}`, { contactPhone: null }, { ifMatch }),
+          await send(caller, "POST", `/entries/${entryId}/withdraw`, undefined, { ifMatch }),
+        ])
+          assert.deepEqual(await refused(response), [404, "not_found"]);
+      // A Competition Responsible sees entries but doesn't change them (Q47).
+      await query(
+        `INSERT INTO competition_staff (id, account_id, competition_id, role, is_primary_contact)
+         VALUES ($1, $2, $3, 'competition_responsible', false)`,
+        [id(4590), account.heidi, POHJOINEN],
+      );
+      assert.deepEqual(await refused(await withdraw(account.heidi, queue.iida)), [
+        404,
+        "not_found",
+      ]);
+    });
+
+    it("BR-AUTH-021: Mikko loses the entry he made when Sofia blocks the club", async () => {
+      const mikko = await saved(await update(account.mikko, entries.sofia, { contactPhone: null }));
+      assert.equal(mikko.registeredBy.via, "club_representative");
+      await query("INSERT INTO person_club_blocks VALUES ($1, $2, $3, $4, now(), now())", [
+        id(5091),
+        person.sofia,
+        club.tampere,
+        account.kaisa,
+      ]);
+      for (const response of [
+        await update(account.mikko, entries.sofia, { contactPhone: null }),
+        await withdraw(account.mikko, entries.sofia),
+      ])
+        assert.deepEqual(await refused(response), [404, "not_found"]);
+    });
+
+    it("BR-AUTH-021: Sanna loses Eetu's entry when the guardian link is revoked", async () => {
+      const entryId = await registerEetu();
+      await query("UPDATE guardian_delegations SET status = 'revoked' WHERE child_person_id = $1", [
+        person.eetu,
+      ]);
+      assert.deepEqual(await refused(await withdraw(account.sanna, entryId)), [404, "not_found"]);
+    });
+
+    it("BR-AUTH-008: Ville loses Aatu's entry at midnight on his 18th birthday, Finnish time", async () => {
+      await query("INSERT INTO guardian_delegations VALUES ($1, $2, $3, 'active')", [
+        id(4690),
+        id(4011),
+        person.aatu,
+      ]);
+      const { id: entryId } = await register(account.ville, POHJOINEN, {
+        personId: person.aatu,
+        clubId: club.tampere,
+        categoryId: id(40402),
+        weightClass: "-73",
+      });
+      clock.set(new Date("2026-12-11T23:59:59+02:00"));
+      await saved(await update(account.ville, entryId, { contactPhone: null }));
+      clock.set(new Date("2026-12-12T00:00:00+02:00"));
+      for (const response of [
+        await update(account.ville, entryId, { contactPhone: null }),
+        await withdraw(account.ville, entryId),
+      ])
+        assert.deepEqual(await refused(response), [404, "not_found"]);
+    });
+
+    it("authorization.md §8: a guardian who didn't register sees the contact, a club's other entry doesn't show it", async () => {
+      const entryId = await registerEetu();
+      const staff = await saved(await update(account.kaisa, entryId, { weightClass: "-34" }));
+      assert.ok(staff.contact);
+      // Iida's own entry, made by Sanna.
+      const own = await saved(await update(account.iida, queue.iida, { contactPhone: null }));
+      assert.ok(own.contact);
+      // An entry of Mikko's member that somebody else made.
+      await query("UPDATE entries SET registered_by_account_id = $2 WHERE id = $1", [
+        entries.sofia,
+        account.kaisa,
+      ]);
+      const member = await saved(
+        await update(account.mikko, entries.sofia, { weightClass: "-52" }),
+      );
+      assert.ok(!("contact" in member));
+    });
+  });
+
+  describe("BR-API-004 — If-Match", () => {
+    it("is required, and an old version is 412 with the current one", async () => {
+      const current = await versionOf("entries", entries.sofia);
+      for (const [method, path, body] of [
+        ["PATCH", `/entries/${entries.sofia}`, { contactPhone: null }],
+        ["POST", `/entries/${entries.sofia}/withdraw`, undefined],
+      ] as const) {
+        assert.deepEqual(await refused(await send(account.mikko, method, path, body)), [
+          400,
+          "if_match_required",
+        ]);
+        const stale = await send(account.mikko, method, path, body, { ifMatch: '"1"' });
+        assert.equal(stale.headers.get("etag"), current);
+        assert.deepEqual(await refused(stale), [412, "version_mismatch"]);
+      }
+    });
+
+    it("lets one of two simultaneous withdrawals through", async () => {
+      const runner = race(POHJOINEN, []);
+      const responses = await Promise.all([
+        withdraw(account.noora, entries.noora, { runner }),
+        withdraw(account.kaisa, entries.noora, { runner }),
+      ]);
+      assert.deepEqual(responses.map(({ status }) => status).sort(), [200, 412]);
+      assert.deepEqual(await promoted(), [queue.riku]);
+    });
+
+    it("AC-DEV-005: a forced conflict is retried, and one place moves", async () => {
+      const runner = createTransactionRunner(db.pool(), { forcedConflicts: ["entry.withdraw"] });
+      await saved(await withdraw(account.noora, entries.noora, { runner }));
+      assert.deepEqual(await promoted(), [queue.riku]);
+      assert.equal((await audits("entry_withdrawn")).length, 1);
+    });
+  });
+});
