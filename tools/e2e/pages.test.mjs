@@ -163,6 +163,31 @@ describe("AC-CMP-004 — Tabs follow the content", () => {
   }
 });
 
+describe("AC-REG-020 — Public competitor list", () => {
+  it("AC-REG-020: counts of every category, competitors by weight class, waitlisted unnamed", async () => {
+    await withContext({}, async (context) => {
+      const page = await context.newPage();
+      await open(page, {
+        path: "/kilpailut/pohjoisen-judokisat-2027/kilpailijat",
+        shows: ["180 ilmoittautunutta · 6 jonotuslistalla"],
+      });
+      const main = page.getByRole("main");
+      assert.equal(await main.getByRole("heading", { level: 3 }).count(), 12, "every category");
+      const t15 = main.getByRole("region", { name: /^T15 / });
+      await t15.getByText("1 jonotuslistalla").waitFor();
+      const women = main.getByRole("region", { name: /^N · / });
+      await women.getByRole("heading", { level: 4, name: "-63 kg" }).waitFor();
+      const row = women.getByRole("row", { name: /Noora Kinnunen/ });
+      assert.match(await row.innerText(), /Oulun/);
+      // Iida is on the T15 waiting list: counted, not named, and nobody's date of birth shows.
+      // The categories only: the page's header has the competition's own date.
+      const text = (await main.getByRole("region").allInnerTexts()).join("\n");
+      assert.ok(!text.includes("Iida"), "no waitlisted name");
+      assert.doesNotMatch(text, /\d{1,2}\.\d{1,2}\.\d{4}|@/, "no dates of birth or addresses");
+    });
+  });
+});
+
 for (const { path, name, description } of [
   {
     path: "/kirjaudu",

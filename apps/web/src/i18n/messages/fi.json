@@ -272,7 +272,8 @@
     "tabsLabel": "Kilpailun sivut",
     "tabs": {
       "overview": "Yleiskatsaus",
-      "video": "Video"
+      "video": "Video",
+      "competitors": "Kilpailijat"
     },
     "cancelledTitle": "Kilpailu on peruttu",
     "finnishOnly": "vain suomeksi",
@@ -1027,5 +1028,17 @@
     "count": "{count, plural, one {# kilpailu} other {# kilpailua}}",
     "none": "Yksikään kilpailu ei vastaa hakua.",
     "truncated": "Kaikkia osumia ei näytetä. Tarkenna hakua."
+  },
+  "competitors": {
+    "title": "Kilpailijat – {name}",
+    "description": "{name}: ilmoittautuneet kilpailijat sarjoittain ja painoluokittain.",
+    "heading": "Kilpailijat",
+    "empty": "Ei vielä kilpailijoita.",
+    "registered": "{count, plural, one {# ilmoittautunut} other {# ilmoittautunutta}}",
+    "waitlisted": "{count} jonotuslistalla",
+    "weightClass": "{weight} kg",
+    "openWeight": "Avoin paino",
+    "name": "Nimi",
+    "club": "Seura"
   }
 }
