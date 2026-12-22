@@ -1,0 +1,179 @@
+// AC-UI-008, AC-UI-009 and AC-UI-010 (design-system.md §8): the navigation in a real browser,
+// against the running local stack started with the sample data's "today" (README.md).
+/* global fetch, AbortSignal, document -- Node.js 24 globals; document in the browser */
+import assert from "node:assert/strict";
+import { after, before, describe, it } from "node:test";
+import { setTimeout as sleep } from "node:timers/promises";
+import { chromium } from "playwright";
+import { localEnv, port } from "../dev/lib.mjs";
+import { layoutProblems } from "./checks.mjs";
+
+const origin = `http://localhost:${String(port(localEnv(), "JUDOKISA_WEB_PORT"))}`;
+const phone = { width: 390, height: 844 };
+const video = "/kilpailut/lahden-marraskuun-judo-2026/video";
+let browser;
+
+before(async () => {
+  const deadline = Date.now() + 180_000;
+  for (;;) {
+    const status = await fetch(origin, { signal: AbortSignal.timeout(30_000) }).then(
+      (response) => response.status,
+      () => 0,
+    );
+    if (status === 200) break;
+    if (Date.now() > deadline) assert.fail(`${origin} does not answer. Start "pnpm dev".`);
+    await sleep(1000);
+  }
+  browser = await chromium.launch();
+  // The development server bundles dependencies on first use and may then reload the page.
+  await withPage(phone, async (page) => {
+    for (const path of ["/", "/omat", "/kirjaudu", video]) {
+      await page.goto(origin + path, { waitUntil: "networkidle" });
+    }
+  });
+});
+
+after(async () => {
+  await browser?.close();
+});
+
+async function withPage(viewport, run) {
+  const context = await browser.newContext({ viewport });
+  context.setDefaultTimeout(30_000);
+  try {
+    return await run(await context.newPage());
+  } finally {
+    await context.close();
+  }
+}
+
+const open = (page, path) => page.goto(origin + path, { waitUntil: "networkidle" });
+const bar = (page) => page.locator("nav[data-bottom-nav]");
+const barValikko = (page) => bar(page).getByRole("button", { name: "Valikko" });
+const headerValikko = (page) => page.getByRole("banner").getByRole("button", { name: "Valikko" });
+const valikko = (page) => page.getByRole("dialog", { name: "Valikko" });
+const current = (page) => bar(page).locator("[aria-current=page]").allTextContents();
+
+describe("AC-UI-008 — The bottom bar is the same signed out", () => {
+  it("AC-UI-008: shows the four items, marks the page and invites to sign in on Omat", async () => {
+    await withPage(phone, async (page) => {
+      await open(page, "/");
+      const navigation = page.getByRole("navigation", { name: "Päävalikko" });
+      await navigation.waitFor();
+      assert.ok(await bar(page).isVisible());
+      assert.deepEqual(await navigation.getByRole("link").allTextContents(), [
+        "Kilpailut",
+        "Haku",
+        "Omat",
+      ]);
+      assert.ok(await barValikko(page).isVisible());
+      assert.deepEqual(await current(page), ["Kilpailut"]);
+      // At the bottom of the screen.
+      const box = await bar(page).boundingBox();
+      assert.equal(Math.round(box.y + box.height), phone.height);
+
+      await bar(page).getByRole("link", { name: "Omat" }).click();
+      await page.getByRole("heading", { level: 1, name: "Omat" }).waitFor();
+      await page.getByText("Et ole kirjautunut sisään.").waitFor();
+      await page.getByRole("main").getByRole("link", { name: "Kirjaudu" }).waitFor();
+      assert.deepEqual(await current(page), ["Omat"]);
+      assert.deepEqual(await layoutProblems(page), []);
+    });
+  });
+});
+
+describe("AC-UI-009 — Valikko by keyboard", () => {
+  it("AC-UI-009: Sanna opens Valikko, stays in it, and Escape returns to its button", async () => {
+    await withPage(phone, async (page) => {
+      await open(page, "/kirjaudu");
+      await page.getByRole("button", { name: "Sanna Lehtinen" }).click();
+      await page.getByText("Kirjautuneena Sanna Lehtinen").waitFor();
+
+      await barValikko(page).focus();
+      await page.keyboard.press("Enter");
+      const sheet = valikko(page);
+      await sheet.waitFor();
+      const inside = () => sheet.evaluate((node) => node.contains(document.activeElement));
+      await sheet.getByText("Lahden Marraskuun Judo 2026").waitFor();
+      assert.ok(await inside(), "focus moved into Valikko");
+
+      const personal = sheet.getByRole("list", { name: "Sanna Lehtinen" });
+      assert.deepEqual(await personal.getByRole("link").allTextContents(), [
+        "Omat",
+        "Omat kilpailut",
+        "Tili",
+      ]);
+      await sheet
+        .getByRole("list", { name: "Tehtävät" })
+        .getByRole("link", { name: /Lahden Marraskuun Judo 2026/ })
+        .waitFor();
+      for (let i = 0; i < 20; i += 1) {
+        await page.keyboard.press("Tab");
+        assert.ok(await inside(), `focus left Valikko after ${String(i + 1)} tabs`);
+      }
+
+      await page.keyboard.press("Escape");
+      await sheet.waitFor({ state: "detached" });
+      // Focus returns once the sheet has gone.
+      await page.waitForFunction(
+        () =>
+          document.activeElement?.textContent === "Valikko" &&
+          document.activeElement.closest("nav[data-bottom-nav]") !== null,
+      );
+    });
+  });
+});
+
+describe("AC-UI-010 — The bar steps aside, navigation stays", () => {
+  for (const [name, path, viewport] of [
+    ["on the video page", video, phone],
+    ["on a low screen", "/", { width: 844, height: 390 }],
+  ]) {
+    it(`AC-UI-010: ${name} the header has the Valikko button`, async () => {
+      await withPage(viewport, async (page) => {
+        await open(page, path);
+        await headerValikko(page).waitFor();
+        assert.equal(await bar(page).isVisible(), false);
+        await headerValikko(page).click();
+        await valikko(page).waitFor();
+        // The bar's links are there too, so nothing is out of reach (BR-UI-011).
+        for (const link of ["Kilpailut", "Haku", "Omat"]) {
+          await valikko(page).getByRole("link", { name: link, exact: true }).waitFor();
+        }
+      });
+    });
+  }
+});
+
+describe("Haku (ux-brief.md §3b)", () => {
+  it("finds a competition by its town and opens it", async () => {
+    await withPage(phone, async (page) => {
+      await open(page, "/");
+      await bar(page).getByRole("link", { name: "Haku" }).click();
+      await page.getByRole("heading", { level: 1, name: "Haku" }).waitFor();
+      await page.getByRole("searchbox", { name: "Hae kilpailua" }).fill("Lahti");
+      await page.keyboard.press("Enter");
+      await page.getByRole("link", { name: /Lahden Marraskuun Judo 2026/ }).waitFor();
+      assert.equal(new URL(page.url()).search, "?q=Lahti");
+      assert.deepEqual(await current(page), ["Haku"]);
+    });
+  });
+});
+
+describe("the web header and account menu (design-system.md §5.3)", () => {
+  it("shows Leena's tasks in the account menu and signs her out", async () => {
+    await withPage({ width: 1440, height: 900 }, async (page) => {
+      await open(page, "/kirjaudu");
+      await page.getByRole("button", { name: "Leena Virtanen" }).click();
+      await page.getByText("Kirjautuneena Leena Virtanen").waitFor();
+      assert.equal(await bar(page).isVisible(), false);
+      const account = page.getByRole("banner").getByRole("button", { name: /Leena Virtanen/ });
+      await account.focus();
+      await page.keyboard.press("Enter");
+      const menu = page.getByRole("menu");
+      await menu.getByRole("menuitem", { name: /Espoon Kevätjudo 2027/ }).waitFor();
+      await menu.getByRole("menuitem", { name: "Kirjaudu ulos" }).click();
+      await page.getByRole("banner").getByRole("link", { name: "Kirjaudu" }).waitFor();
+    });
+  });
+});

@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "use-intl";
 import { LinkPreview } from "../components/LinkPreview";
 import { pathInLocale } from "../i18n/locale";
 import { serverApi } from "../lib/api.server";
+import type { PageHandle } from "../lib/navigation";
 import type { Route } from "./+types/competition-video";
 
 // A competition's video page (ux-brief.md F2 "Video" tab; features/competition-staff-video.md BR-CMP-027).
@@ -12,7 +13,11 @@ import type { Route } from "./+types/competition-video";
 // No request goes to YouTube or Vimeo until the viewer starts a stream (BR-PRV-013, AC-PRV-008).
 
 /** The page's tab in the competition layout (routes/competition.tsx). */
-export const handle = { tab: "video" };
+export const handle: PageHandle & { tab: "video" } = {
+  tab: "video",
+  bottomNav: false,
+  back: ({ locale, params }) => pathInLocale(`/kilpailut/${params.slug ?? ""}`, locale),
+};
 
 /** The address parameter that picks the tatami in the `single_with_selector` layout. */
 const TATAMI_PARAM = "tatami";

@@ -34,19 +34,8 @@ interface PageShellBaseProps {
   children: ReactNode;
 }
 
-/** The header as the app composes it itself. Goes away when apps/web passes `links` (#311). */
-interface OwnHeaderProps {
-  links?: never;
-  /** Main navigation links (Link variant="nav"). Shown from the web layout up. */
-  nav?: ReactNode;
-  /** Right side of the header: language switch, account menu. */
-  actions?: ReactNode;
-}
-
 /** The site's navigation, drawn by PageShell from one list of links (design-system.md §5.3). */
 interface NavigationProps {
-  nav?: never;
-  actions?: never;
   /** The app's one list of links, in the order shown. */
   links: readonly NavigationLink[];
   /** The part of the site this page belongs to: the active item (Q110). */
@@ -69,7 +58,7 @@ interface NavigationProps {
   bottomNav?: boolean;
 }
 
-export type PageShellProps = PageShellBaseProps & (OwnHeaderProps | NavigationProps);
+export type PageShellProps = PageShellBaseProps & NavigationProps;
 
 /**
  * The federation's logo, white for the navy header and footer (TRADEMARKS.md).
@@ -171,9 +160,8 @@ export function PageShell(props: PageShellProps) {
   const { skipLinkLabel, home, navLabel, footer, footerNote, children } = props;
   // Where Valikko was opened from: from the header, the bar is hidden.
   const [menu, setMenu] = useState<"bar" | "header" | null>(null);
-  const navigation = props.links ? props : undefined;
-  const hasBar = navigation !== undefined && navigation.bottomNav !== false;
-  const back = navigation?.back;
+  const hasBar = props.bottomNav !== false;
+  const { back } = props;
 
   return (
     <div
@@ -204,35 +192,22 @@ export function PageShell(props: PageShellProps) {
               <Logo className="h-6 w-auto lg:h-8" />
             </Link>
           </div>
-          {navigation ? (
-            <>
-              <AriaButton
-                aria-haspopup="dialog"
-                aria-expanded={menu === "header"}
-                onPress={() => {
-                  setMenu("header");
-                }}
-                className={cx(
-                  "-mr-3 ml-auto min-h-11 cursor-pointer items-center gap-2 rounded-sm px-3 font-bold data-hovered:bg-navy-800 lg:hidden",
-                  // With the bar, only where the window is too low for it.
-                  hasBar ? "hidden max-lg:short:inline-flex" : "inline-flex",
-                )}
-              >
-                <Menu aria-hidden="true" className="size-5" />
-                {navigation.labels.menu}
-              </AriaButton>
-              <WebNavigation {...navigation} navLabel={navLabel} />
-            </>
-          ) : (
-            <>
-              {props.nav ? (
-                <nav aria-label={navLabel} className="hidden items-stretch self-stretch lg:flex">
-                  {props.nav}
-                </nav>
-              ) : null}
-              <div className="ml-auto flex flex-wrap items-center gap-4">{props.actions}</div>
-            </>
-          )}
+          <AriaButton
+            aria-haspopup="dialog"
+            aria-expanded={menu === "header"}
+            onPress={() => {
+              setMenu("header");
+            }}
+            className={cx(
+              "-mr-3 ml-auto min-h-11 cursor-pointer items-center gap-2 rounded-sm px-3 font-bold data-hovered:bg-navy-800 lg:hidden",
+              // With the bar, only where the window is too low for it.
+              hasBar ? "hidden max-lg:short:inline-flex" : "inline-flex",
+            )}
+          >
+            <Menu aria-hidden="true" className="size-5" />
+            {props.labels.menu}
+          </AriaButton>
+          <WebNavigation {...props} />
         </div>
       </header>
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-hidden">
@@ -247,34 +222,30 @@ export function PageShell(props: PageShellProps) {
           {footerNote}
         </div>
       </footer>
-      {navigation && (
-        <>
-          {hasBar && (
-            <BottomNav
-              label={navLabel}
-              links={navigation.links}
-              section={navigation.section}
-              menuLabel={navigation.labels.menu}
-              isMenuOpen={menu !== null}
-              onMenuPress={() => {
-                setMenu("bar");
-              }}
-            />
-          )}
-          <ValikkoSheet
-            isOpen={menu !== null}
-            onOpenChange={(isOpen) => {
-              if (!isOpen) setMenu(null);
-            }}
-            links={navigation.links}
-            currentHref={navigation.currentHref}
-            session={navigation.session}
-            language={navigation.language}
-            labels={navigation.labels}
-            includeBarLinks={menu === "header"}
-          />
-        </>
+      {hasBar && (
+        <BottomNav
+          label={navLabel}
+          links={props.links}
+          section={props.section}
+          menuLabel={props.labels.menu}
+          isMenuOpen={menu !== null}
+          onMenuPress={() => {
+            setMenu("bar");
+          }}
+        />
       )}
+      <ValikkoSheet
+        isOpen={menu !== null}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) setMenu(null);
+        }}
+        links={props.links}
+        currentHref={props.currentHref}
+        session={props.session}
+        language={props.language}
+        labels={props.labels}
+        includeBarLinks={menu === "header"}
+      />
     </div>
   );
 }

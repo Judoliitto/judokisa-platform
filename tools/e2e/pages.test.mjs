@@ -190,7 +190,7 @@ it("AC-ID-015: keyboard sign-in sets a script-inaccessible, auth-only cookie", a
   await withContext({}, async (context) => {
     const page = await context.newPage();
     await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
-    const shortcut = page.getByRole("button", { name: "Sanna Lehtinen" });
+    const shortcut = page.getByRole("main").getByRole("button", { name: "Sanna Lehtinen" });
     await shortcut.focus();
     await page.keyboard.press("Enter");
     await page.getByText("Kirjautuneena Sanna Lehtinen").waitFor();
@@ -280,7 +280,7 @@ it("AC-ID-011: Sami is asked for his missing date of birth before anything else"
   await withContext({}, async (context) => {
     const page = await context.newPage();
     await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "Sami Vuorinen" }).click();
+    await page.getByRole("main").getByRole("button", { name: "Sami Vuorinen" }).click();
     await page.getByRole("heading", { name: "Syntymäaika puuttuu" }).waitFor();
     assert.equal(new URL(page.url()).pathname, "/syntymaaika");
     // Another page brings him back: nothing else is open to him until it is entered. The
@@ -296,7 +296,7 @@ it("AC-ID-011: Sami is asked for his missing date of birth before anything else"
     await page.getByText("Tämä tieto tarvitaan.").waitFor();
     // Signing out stays open to him.
     await page.getByRole("button", { name: "Kirjaudu ulos" }).click();
-    await page.getByRole("button", { name: "Sami Vuorinen" }).waitFor();
+    await page.getByRole("main").getByRole("button", { name: "Sami Vuorinen" }).waitFor();
   });
 });
 
@@ -326,13 +326,13 @@ it("AC-ID-016: Mikko signs out on one device, then everywhere", async () => {
       const second = await laptop.newPage();
       async function signIn(page) {
         await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
-        await page.getByRole("button", { name: "Mikko Rantanen" }).click();
+        await page.getByRole("main").getByRole("button", { name: "Mikko Rantanen" }).click();
         await page.getByText("Kirjautuneena Mikko Rantanen").waitFor();
       }
       await signIn(first);
       await signIn(second);
       await second.getByRole("button", { name: "Kirjaudu ulos", exact: true }).click();
-      await second.getByRole("button", { name: "Mikko Rantanen" }).waitFor();
+      await second.getByRole("main").getByRole("button", { name: "Mikko Rantanen" }).waitFor();
       assert.equal(
         (await laptop.cookies()).some((item) => item.name === "__Secure-judokisa"),
         false,
@@ -341,11 +341,11 @@ it("AC-ID-016: Mikko signs out on one device, then everywhere", async () => {
       await first.getByText("Kirjautuneena Mikko Rantanen").waitFor();
       await signIn(second);
       await second.getByRole("button", { name: "Kirjaudu ulos kaikilta laitteilta" }).click();
-      await second.getByRole("button", { name: "Mikko Rantanen" }).waitFor();
+      await second.getByRole("main").getByRole("button", { name: "Mikko Rantanen" }).waitFor();
       const refresh = await phone.request.post(origin + "/api/v1/auth/refresh");
       assert.equal(refresh.status(), 401);
       await first.reload({ waitUntil: "networkidle" });
-      await first.getByRole("button", { name: "Mikko Rantanen" }).waitFor();
+      await first.getByRole("main").getByRole("button", { name: "Mikko Rantanen" }).waitFor();
     });
   });
 });
@@ -364,7 +364,7 @@ it("AC-DEV-002: switching persona from Jari to Sanna signs out and opens Iida's 
     }
     await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
     const jari = await signedInAs("Jari Mäkelä", () =>
-      page.getByRole("button", { name: "Jari Mäkelä" }).click(),
+      page.getByRole("main").getByRole("button", { name: "Jari Mäkelä" }).click(),
     );
     const entry = (token) =>
       context.request.get(`${origin}/api/v1/entries/${iidaEntry}`, {
@@ -374,7 +374,7 @@ it("AC-DEV-002: switching persona from Jari to Sanna signs out and opens Iida's 
 
     await page.getByRole("heading", { name: "Vaihda testikäyttäjää" }).waitFor();
     const sanna = await signedInAs("Sanna Lehtinen", () =>
-      page.getByRole("button", { name: "Sanna Lehtinen" }).click(),
+      page.getByRole("main").getByRole("button", { name: "Sanna Lehtinen" }).click(),
     );
     assert.equal((await entry(sanna)).status(), 200);
     // Jari's session ended with the switch.

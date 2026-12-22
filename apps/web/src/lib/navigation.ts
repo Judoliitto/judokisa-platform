@@ -1,0 +1,87 @@
+// The site's one list of links (design-system.md §5.3, BR-UI-012) and what each page tells the
+// page frame about itself. PageShell draws the list as the bottom bar, Valikko, the web header
+// and the account menu: a feature adds its link here, never to the bar.
+import type { NavigationLink, NavigationSection, NavigationTask } from "@judokisa/ui";
+import { pathInLocale, type Locale } from "../i18n/locale.ts";
+import { myCompetitionsPath, type CompetitionStatus, type StaffRole } from "./manage.ts";
+
+/** A route module's `handle`: the page's section (Q110) and how the frame shows it. */
+export interface PageHandle {
+  section?: NavigationSection;
+  /** False on the video page and where a task has its own action bar (BR-UI-011). */
+  bottomNav?: boolean;
+  /** On subpages: where Back in the phone header goes. */
+  back?: (context: {
+    locale: Locale;
+    params: Readonly<Record<string, string | undefined>>;
+  }) => string;
+}
+
+/**
+ * What the matched routes say together; a child route overrides its layout. A page that says
+ * nothing, the error page included, is a public one.
+ */
+export function pageHandle(matches: readonly { handle?: unknown }[]) {
+  const merged: PageHandle = {};
+  for (const match of matches) Object.assign(merged, match.handle as PageHandle | undefined);
+  return { ...merged, section: merged.section ?? ("competitions" as const) };
+}
+
+export function homePath(locale: Locale): string {
+  return pathInLocale("/", locale);
+}
+export function searchPath(locale: Locale): string {
+  return pathInLocale("/haku", locale);
+}
+export function omatPath(locale: Locale): string {
+  return pathInLocale("/omat", locale);
+}
+export function accountPath(locale: Locale): string {
+  return pathInLocale("/kirjaudu", locale);
+}
+
+export type NavigationLabel = "competitions" | "clubs" | "search" | "omat" | "mine" | "account";
+
+/** The links in the order shown. `manages`: the user may manage some competition (Q101). */
+export function navigationLinks(
+  locale: Locale,
+  label: (key: NavigationLabel) => string,
+  { manages }: { manages: boolean },
+): NavigationLink[] {
+  const link = (
+    key: NavigationLabel,
+    href: string,
+    section: NavigationSection,
+    who: NavigationLink["who"],
+    main = false,
+  ): NavigationLink => ({
+    label: label(key),
+    href,
+    section,
+    who,
+    ...(main ? { main } : {}),
+  });
+  return [
+    link("competitions", homePath(locale), "competitions", "everyone", true),
+    link("clubs", pathInLocale("/seurat", locale), "competitions", "everyone"),
+    link("search", searchPath(locale), "search", "everyone", true),
+    link("omat", omatPath(locale), "personal", "everyone", true),
+    ...(manages ? [link("mine", myCompetitionsPath(locale), "personal", "signedIn")] : []),
+    link("account", accountPath(locale), "personal", "signedIn"),
+  ];
+}
+
+/** A competition the user is staff of, under "Tehtävät": the roles and an unusual state. */
+export function staffTask(
+  competition: { id: string; name: string; status: CompetitionStatus; roles: StaffRole[] },
+  locale: Locale,
+  texts: { role: (role: StaffRole) => string; status: (status: CompetitionStatus) => string },
+): NavigationTask {
+  const state =
+    competition.status === "published" ? [] : [texts.status(competition.status).toLowerCase()];
+  return {
+    label: competition.name,
+    href: `${myCompetitionsPath(locale)}/${competition.id}`,
+    detail: [...competition.roles.map(texts.role), ...state].join(" · "),
+  };
+}

@@ -57,6 +57,12 @@ async function signedIn(persona, options, run) {
   }
 }
 
+/** From the signed-in page to "My competitions" through Omat, as the web header leads. */
+async function toMyCompetitions(page) {
+  await page.getByRole("banner").getByRole("link", { name: "Omat" }).click();
+  await page.getByRole("link", { name: "Kaikki omat kilpailut" }).click();
+}
+
 /** A new draft of the Administrator's own, so the seeded ones stay as they are. */
 async function newDraft(page, name, day = "9.10.2027") {
   await page.goto(origin + "/hallinta/kilpailut/uusi", { waitUntil: "networkidle" });
@@ -118,7 +124,7 @@ const fakeItem = {
 describe("manager shell", () => {
   it("Leena opens her draft from My competitions and moves between the tabs", async () => {
     await signedIn("Leena Virtanen", {}, async (page) => {
-      await page.getByRole("link", { name: "Omat kilpailut" }).first().click();
+      await toMyCompetitions(page);
       await page.getByRole("heading", { level: 1, name: "Omat kilpailut" }).waitFor();
       const draft = page.locator("article", { hasText: "Espoon Kevätjudo 2027" });
       await draft.getByText("Luonnos").waitFor();
@@ -155,11 +161,12 @@ describe("manager shell", () => {
       await page.waitForLoadState("networkidle");
       const lists = requests.filter((path) => path.includes("/manage/competitions?when="));
       // Twice each in development, where React runs effects twice; never every page.
-      assert.ok(lists.length <= 4, lists.join(" "));
+      // The list's two, and the page frame's one for "Tehtävät" (lib/my-tasks.ts).
+      assert.ok(lists.length <= 6, lists.join(" "));
       assert.ok(lists.every((path) => path.includes("limit=20")));
-      // At most a page of 20 cards in each list (40 requests; twice in development).
+      // At most a page of 20 cards in each list and in the frame (60; twice in development).
       const staff = requests.filter((path) => path.includes("/staff"));
-      assert.ok(staff.length <= 80, `${String(staff.length)} staff requests`);
+      assert.ok(staff.length <= 120, `${String(staff.length)} staff requests`);
     });
   });
 
@@ -236,7 +243,9 @@ describe("manager shell", () => {
     await signedIn("Jari Mäkelä", {}, async (page) => {
       await page.goto(origin + "/hallinta/kilpailut", { waitUntil: "networkidle" });
       await page.getByText("Sinulla ei ole hallittavia kilpailuja.").waitFor();
-      assert.equal(await page.getByRole("link", { name: "Omat kilpailut" }).count(), 0);
+      await page.getByRole("banner").getByRole("button", { name: "Jari Mäkelä" }).click();
+      await page.getByRole("menu").waitFor();
+      assert.equal(await page.getByRole("menuitem", { name: "Omat kilpailut" }).count(), 0);
     });
   });
 
@@ -411,7 +420,7 @@ describe("manager shell", () => {
 
 describe("create competition", () => {
   const form = async (page) => {
-    await page.getByRole("link", { name: "Omat kilpailut" }).first().click();
+    await toMyCompetitions(page);
     await page.getByRole("link", { name: "Uusi kilpailu" }).click();
     await page.getByRole("heading", { level: 1, name: "Uusi kilpailu" }).waitFor();
   };
