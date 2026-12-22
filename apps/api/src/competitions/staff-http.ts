@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { isUuidV7, TransactionConflictError } from "@judokisa/db";
+import { isUuidV7 } from "@judokisa/db";
 import { API_BASE } from "../app.ts";
 import { problem, problemCode } from "../problem.ts";
 import type { ApiResult, RequestContext } from "../route.ts";
@@ -27,15 +27,6 @@ function services(context: RequestContext) {
   const { transactions, clock } = context.services;
   if (!transactions) throw problem(503, "service_unavailable");
   return { actor: principal, transactions, clock };
-}
-
-async function retrying<T>(write: () => Promise<T>): Promise<T> {
-  try {
-    return await write();
-  } catch (error) {
-    if (error instanceof TransactionConflictError) throw problem(503, "service_unavailable");
-    throw error;
-  }
 }
 
 function field(pointer: string, code: "required" | "invalid_value" | "too_short" | "too_long") {
@@ -91,9 +82,7 @@ export async function addCompetitionStaff(context: RequestContext): Promise<ApiR
   const addition = parseAddition(context.body);
   const competitionId = context.params.competitionId ?? "";
   if (!mayAssign(actor, competitionId, addition.role)) throw problem(403, "forbidden");
-  const result = await retrying(() =>
-    addStaff(transactions, clock, actor, competitionId, addition, requestKey),
-  );
+  const result = await addStaff(transactions, clock, actor, competitionId, addition, requestKey);
   switch (result.outcome) {
     case "not_found":
       throw problem(404, "not_found");
@@ -117,7 +106,7 @@ export async function removeCompetitionStaff(context: RequestContext): Promise<A
   const { actor, transactions, clock } = services(context);
   if (context.body !== undefined) throw problem(422, "unknown_field");
   const staffId = context.params.staffId ?? "";
-  const result = await retrying(() => removeStaff(transactions, clock, actor, staffId));
+  const result = await removeStaff(transactions, clock, actor, staffId);
   switch (result.outcome) {
     case "not_found":
       throw problem(404, "not_found");
@@ -135,7 +124,7 @@ export async function setCompetitionPrimaryContact(context: RequestContext): Pro
   const { actor, transactions, clock } = services(context);
   if (context.body !== undefined) throw problem(422, "unknown_field");
   const staffId = context.params.staffId ?? "";
-  const result = await retrying(() => setPrimaryContact(transactions, clock, actor, staffId));
+  const result = await setPrimaryContact(transactions, clock, actor, staffId);
   switch (result.outcome) {
     case "not_found":
       throw problem(404, "not_found");

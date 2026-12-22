@@ -1,4 +1,3 @@
-import { TransactionConflictError } from "@judokisa/db";
 import { problem, problemCode } from "../problem.ts";
 import type { RequestContext } from "../route.ts";
 import { bilingual, object } from "./edit-input.ts";
@@ -32,7 +31,6 @@ export async function changeCompetitionStatus(
       await changeStatus(transactions, clock, edit, change, recordPublishedCancellation),
     );
   } catch (error) {
-    if (error instanceof TransactionConflictError) throw problem(503, "service_unavailable");
     if (error instanceof InvalidStatusChange) throw problem(409, "invalid_status_change");
     if (error instanceof CompetitionNotEnded) throw problem(409, "competition_not_ended");
     if (error instanceof PublishIncomplete) {

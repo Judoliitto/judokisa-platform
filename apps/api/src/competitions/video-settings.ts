@@ -3,13 +3,7 @@
 // version. Allowed in every status, so recordings can replace live streams (BR-CMP-023).
 import { isDeepStrictEqual } from "node:util";
 import type { AccountPrincipal } from "@judokisa/authz";
-import {
-  TransactionConflictError,
-  uuidv7Generator,
-  type Clock,
-  type TransactionRunner,
-  type Tx,
-} from "@judokisa/db";
+import { uuidv7Generator, type Clock, type TransactionRunner, type Tx } from "@judokisa/db";
 import { problem } from "../problem.ts";
 import type { RequestContext } from "../route.ts";
 import { choice, integer, invalid, object, text } from "./edit-input.ts";
@@ -115,10 +109,5 @@ export async function updateCompetitionVideo({
     ifMatch: requireIfMatch(ifMatch),
   };
   const settings = parseVideoSettings(body);
-  try {
-    return managedResponse(await applyVideoSettings(transactions, clock, edit, settings));
-  } catch (error) {
-    if (error instanceof TransactionConflictError) throw problem(503, "service_unavailable");
-    throw error;
-  }
+  return managedResponse(await applyVideoSettings(transactions, clock, edit, settings));
 }

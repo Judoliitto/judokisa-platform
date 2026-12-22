@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { Principal } from "@judokisa/authz";
+import { TransactionConflictError } from "@judokisa/db";
 import { testServices } from "./services.ts";
 import { API_BASE, MAX_BODY_BYTES, createApp, type AppOptions } from "../src/app.ts";
 import { problem, problemCode, problemId, type FieldIssue } from "../src/problem.ts";
@@ -180,6 +181,40 @@ describe("AC-API-004: errors carry no personal data", () => {
       { pointer: "/dateOfBirth", code: "invalid" },
     ]);
   });
+
+  for (const stage of ["principal resolution", "handler"]) {
+    it(`exhausted transaction retries during ${stage} return a safe 503`, async () => {
+      const lines: string[] = [];
+      const conflict = () => {
+        throw new TransactionConflictError("test.write", 3, new Error(iida.email));
+      };
+      const api = createApp({
+        routes: [stage === "handler" ? { ...echoRoute, handler: conflict } : echoRoute],
+        ...(stage === "principal resolution" ? { resolvePrincipal: conflict } : {}),
+        services: testServices("2026-11-20T10:00:00Z"),
+        logSink: (line) => lines.push(line),
+      });
+
+      const response = await api.request(post("/echo", "{}"));
+      assert.equal(response.status, 503);
+      assert.equal(response.headers.get("content-type"), "application/problem+json");
+      assert.equal(response.headers.get("cache-control"), "private, no-store");
+      const traceId = response.headers.get("x-request-id");
+      assert.ok(traceId);
+      assert.deepEqual(await response.json(), {
+        type: "https://judokisa.fi/api/problems/service-unavailable",
+        title: "Service unavailable",
+        status: 503,
+        code: "service_unavailable",
+        detail: "Try again later.",
+        traceId,
+      });
+      const log = lines.join("\n");
+      assert.ok(log.includes(traceId));
+      assert.doesNotMatch(log, /api\.unhandled_error|test\.write/);
+      assertNoPersonalData(log);
+    });
+  }
 
   it("AC-API-004: an unexpected error answers 500 with a traceId, never the error message, and logs no personal data", async () => {
     const { app: api, lines } = app([crashingRoute]);

@@ -1,4 +1,4 @@
-import { isUuidV7, TransactionConflictError } from "@judokisa/db";
+import { isUuidV7 } from "@judokisa/db";
 import { problem, problemCode } from "../problem.ts";
 import type { RequestContext } from "../route.ts";
 import { LEVELS } from "./calendar.ts";
@@ -119,7 +119,6 @@ export async function patchCompetition(
       ),
     );
   } catch (error) {
-    if (error instanceof TransactionConflictError) throw problem(503, "service_unavailable");
     if (!(error instanceof PatchError)) throw error;
     if (error.reason === "tatami_has_stream") throw problem(409, "tatami_has_stream");
     const code = problemCode(error.reason);
