@@ -81,6 +81,9 @@ describe("CategoryChooser", () => {
     assert.ok(screen.getByRole("option", { name: "P11 – Ehdotettu" }));
     assert.equal(screen.queryByRole("option", { name: "Valitse sarja" }), null);
     assert.equal(screen.getByRole("status").textContent, "");
+    // A region that is display:none while empty is not announced when it fills (#364). jsdom
+    // applies no styles, so the class is what can be checked.
+    assert.doesNotMatch(screen.getByRole("status").className, /hidden/);
     await assertAccessible();
   });
 
