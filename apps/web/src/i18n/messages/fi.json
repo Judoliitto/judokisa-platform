@@ -273,6 +273,7 @@
     "tabs": {
       "overview": "Yleiskatsaus",
       "video": "Video",
+      "competitors": "Kilpailijat",
       "registration": "Ilmoittautuminen"
     },
     "cancelledTitle": "Kilpailu on peruttu",
@@ -1117,5 +1118,17 @@
     "missing": "Tietoja puuttuu: {names}",
     "fee": "Osallistumismaksu",
     "changesUntil": "Muutokset ja peruutukset {date} klo {time} asti."
+  },
+  "competitors": {
+    "title": "Kilpailijat – {name}",
+    "description": "{name}: ilmoittautuneet kilpailijat sarjoittain ja painoluokittain.",
+    "heading": "Kilpailijat",
+    "empty": "Ei vielä kilpailijoita.",
+    "registered": "{count, plural, one {# ilmoittautunut} other {# ilmoittautunutta}}",
+    "waitlisted": "{count} jonotuslistalla",
+    "weightClass": "{weight} kg",
+    "openWeight": "Avoin paino",
+    "name": "Nimi",
+    "club": "Seura"
   }
 }

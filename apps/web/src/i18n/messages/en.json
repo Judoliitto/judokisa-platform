@@ -273,6 +273,7 @@
     "tabs": {
       "overview": "Overview",
       "video": "Video",
+      "competitors": "Competitors",
       "registration": "Registration"
     },
     "cancelledTitle": "Competition cancelled",
@@ -1117,5 +1118,17 @@
     "missing": "Details missing: {names}",
     "fee": "Entry fee",
     "changesUntil": "Changes and withdrawals until {date} at {time}."
+  },
+  "competitors": {
+    "title": "Competitors – {name}",
+    "description": "{name}: registered competitors by category and weight class.",
+    "heading": "Competitors",
+    "empty": "No competitors yet.",
+    "registered": "{count} registered",
+    "waitlisted": "{count} on the waiting list",
+    "weightClass": "{weight} kg",
+    "openWeight": "Open weight",
+    "name": "Name",
+    "club": "Club"
   }
 }

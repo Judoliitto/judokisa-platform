@@ -106,6 +106,11 @@ describe("AC-CMP-004 — Tabs follow the content", () => {
     assert.deepEqual(tabLinks(tampere, "fi", "overview"), [
       { tab: "overview", href: "/kilpailut/tampereen-talvijudo-2026", current: true },
       {
+        tab: "competitors",
+        href: "/kilpailut/tampereen-talvijudo-2026/kilpailijat",
+        current: false,
+      },
+      {
         tab: "registration",
         href: "/kilpailut/tampereen-talvijudo-2026/ilmoittautuminen",
         current: false,
@@ -115,6 +120,11 @@ describe("AC-CMP-004 — Tabs follow the content", () => {
       tabLinks({ ...tampere, tabs: ["overview", "competitors", "video"] }, "en", "video"),
       [
         { tab: "overview", href: "/en/kilpailut/tampereen-talvijudo-2026", current: false },
+        {
+          tab: "competitors",
+          href: "/en/kilpailut/tampereen-talvijudo-2026/kilpailijat",
+          current: false,
+        },
         { tab: "video", href: "/en/kilpailut/tampereen-talvijudo-2026/video", current: true },
       ],
     );

@@ -54,6 +54,28 @@ export const publicRoutes = [
     locale: "fi",
     shows: ["Ilmoittautuminen on päättynyt"],
   },
+  // The Competitors tab (#348, AC-REG-020): with entries, a waiting list, and without any.
+  {
+    path: "/kilpailut/pohjoisen-judokisat-2027/kilpailijat",
+    locale: "fi",
+    // The names show as a list on the phone and a table on the web; AC-REG-020 checks them.
+    shows: ["180 ilmoittautunutta · 6 jonotuslistalla", "-73 kg"],
+  },
+  {
+    path: "/en/kilpailut/pohjoisen-judokisat-2027/kilpailijat",
+    locale: "en",
+    shows: ["180 registered · 6 on the waiting list", "-63 kg"],
+  },
+  {
+    path: "/kilpailut/judon-sm-kilpailut-2027/kilpailijat",
+    locale: "fi",
+    shows: ["Ei vielä kilpailijoita."],
+  },
+  {
+    path: "/en/kilpailut/judon-sm-kilpailut-2027/kilpailijat",
+    locale: "en",
+    shows: ["No competitors yet."],
+  },
   // The registration tab in each state, signed out (F4; features/registration.md §5). The form
   // itself needs a sign-in: registration.test.mjs.
   {
