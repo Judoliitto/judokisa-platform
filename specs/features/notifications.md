@@ -131,10 +131,12 @@ And an English text uses the Finnish reason when there is no English one
 | ID | Trigger | Recipients |
 |---|---|---|
 | `NTF-CMP-001` | A published competition was cancelled (competitions.md `BR-CMP-021`); a never-published draft notifies nobody | Contacts of registered and waitlisted entries (for minors also the people in `BR-NTF-005`), referees whose invitation is invited, offered, maybe or accepted (built with the referee feature), and the competition's staff |
-| `NTF-REG-001` | Entries were created, changed or withdrawn: once per batch. It lists the new, changed and withdrawn entries that concern the recipient | `BR-NTF-007` |
-| `NTF-REG-002` | An entry was waitlisted: shown as the entry's status in `NTF-REG-001`, not a message of its own | As `NTF-REG-001` |
-| `NTF-REG-003` | Waitlisted entries were promoted | `BR-NTF-007` |
-| `NTF-REG-004` | The registrant side withdrew an entry after `registration_closes_at`. `NTF-REG-001` is raised too | The competition's Competition Managers |
+
+The registration notifications are defined in [registration.md](registration.md) section 8 and built here:
+
+- `NTF-REG-001` lists the new, changed and withdrawn entries of the batch that concern the recipient, with their status. A waitlisted entry (`NTF-REG-002`) is a status in that list, not a message of its own. Recipients: `BR-NTF-007`.
+- `NTF-REG-003` lists the promoted entries. Recipients: `BR-NTF-007`.
+- `NTF-REG-004` lists the entries that the registrant side withdrew after `registration_closes_at`. `NTF-REG-001` is raised too. Recipients: the competition's Competition Managers.
 
 The three `NTF-REG` events hold entry IDs of one competition only. Their recipients are covered by `AC-REG-021` to `AC-REG-023`, which stay open until delivery works (#212).
 
