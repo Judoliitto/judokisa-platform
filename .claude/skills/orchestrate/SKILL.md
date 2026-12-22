@@ -45,6 +45,12 @@ Each brief contains:
 
 - **When a session reports, check the PR yourself** (`gh pr checks`, and the review comment "Agent review: no P0 or P1 found"). A session may stop before CI finishes. If everything is green, merge it yourself.
 - **After each merge,** pull main in the user's checkout (`git pull --ff-only`, `pnpm install`, `pnpm db:migrate`, `pnpm db:seed`) if they asked to follow along. Tell them to restart `pnpm dev` when dependencies changed.
+- **Clean up after each merge.** Once the PR shows as merged and its session has reported and has nothing left to do, delete its local worktree and branch from the user's checkout:
+  1. Stop any dev server or watcher the session left running in the worktree.
+  2. `git fetch origin`, then `git worktree remove <path>`. Never use `--force`: if git refuses, look at what is uncommitted and ask Markus.
+  3. `git branch -d <branch>`. If git says it isn't merged, check that the PR merged at the branch's last commit before using `-D`. Otherwise keep the branch and tell Markus.
+
+  Leave worktrees and branches alone when their PR is open or their session is still working. A branch with no commits looks merged to git but may be waiting to start.
 - **Unblock follow-ons.** Remove the `blocked` label, and tell waiting sessions their blocker merged.
 - **Update the tracking issue** after each merge: move items between lists, and add new review findings and decisions.
 
