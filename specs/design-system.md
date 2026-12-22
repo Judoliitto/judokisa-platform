@@ -148,6 +148,15 @@ Where the prototype gives a range, slice 0a fixes one value per token and record
 |---|---|---|
 | Date field calendar | 352 px wide, or the window less 24 px when that is narrower | `w-calendar` in packages/ui |
 
+**Fixed in slice 3b** (navigation, §5.3):
+
+| Token group | Value | Class |
+|---|---|---|
+| Low window | Under 30rem high, or at least that | `short:`, `tall:` in packages/ui |
+| Bottom bar | 64 px plus the device's safe area; the same room left under the page | `min-h-16`, `pb-safe`, `pb-bottom-nav` in packages/ui |
+| Account button | 216 px (13.5 rem), signed in or out; a longer name wraps | `w-account` |
+| Current row | 4 px `sky-500` edge inside, on `sky-50` | `shadow-current` |
+
 **Fixed in slice 3** (F8 mockup):
 
 | Token group | Value | Class |
@@ -212,10 +221,11 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 
 | Component | Slice | Notes |
 |---|---|---|
-| `PageShell` | 0a | Navigation (§5.3) adds the bottom bar, the phone header with Back and the account menu; until then the header links are hidden below 1024 px and the footer carries "Omat kilpailut" and "Seurat" (#190) |
+| `PageShell` | 0a, 3b | The page frame and, when given `links`, the site's navigation (§5.3, props in §5.3.1). Until `apps/web` passes `links` (#311) it draws the app's own `nav` and `actions`, and the footer carries "Omat kilpailut" and "Seurat" (#190) |
+| `BottomNav`, `ValikkoSheet`, `AccountMenu` | 3b | The parts of the navigation (§5.3.1). `PageShell` draws them; screens don't place them |
 | `Button` | 0a, 2 | `primary`, `secondary`, `accent`; slice 2 adds an optional `description`, a `meta` line under the label that is the button's accessible description (the sign-in persona shortcuts). Slice 3 adds `danger` and `danger-outline`, and `disabledReason`: the button is disabled and the reason is shown under it as its description |
 | `IconButton` | 0a | `plain`, `on-navy` |
-| `Link` | 0a, 1 | `inline`, `standalone`, `header`, `nav`, `footer`; slice 1 adds `card` (the title link that makes a whole card clickable) and `button` (a link that looks like a secondary Button, e.g. "Show past competitions"). Keeps `lang` and `hreflang`. Slice 3 adds `section`, a row of `SectionNav` |
+| `Link` | 0a, 1, 3b | `inline`, `standalone`, `header`, `nav`, `footer`; slice 1 adds `card` (the title link that makes a whole card clickable) and `button` (a link that looks like a secondary Button, e.g. "Show past competitions"). Keeps `lang` and `hreflang`. Slice 3 adds `section`, a row of `SectionNav`. Slice 3b adds `bar` and `barCurrent` (`BottomNav`), `row` (Valikko), `headerAction` (Haku), and `primary` and `accent`, which look like those Buttons |
 | `StatusBadge` | 1 | `success`, `warning`, `error`, `neutral`: a decorative 8 px dot and the status text in the set's foreground colour, on white (BR-UI-009) |
 | `DateBlock` | 1 | Skewed −10°, 64 × 64 px on the phone and 80 × 72 px on the web; day in `section` size, month in `label` capitals. `navy` (`sky-200` month) for upcoming, `muted` (`on-navy-muted` month) for cancelled and past. Hidden from screen readers: the card states the date in text |
 | `CompetitionCard` | 1 | Date block, name (struck through when cancelled), details line, `StatusBadge`, an optional warning line (e.g. missing publish requirements), chevron. The name is the link and covers the card; heading level set by the page |
@@ -231,7 +241,7 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | `BilingualField` | 3 | A Finnish and an optional English value of one text, side by side from `md`, as `TextField` or `TextArea`. Each input has its `lang`; the English one says it is optional and, while empty, what readers see instead. Only the Finnish one can be required |
 | `TabNav` | 1, 3 | Tabs that don't fit wrap to a new row. `overflow="scroll"` (slice 3, the management pages) keeps one row that scrolls sideways and shows the current tab; public pages keep wrapping, so no tab is off screen (BR-UI-008) |
 | `Notice` | 1, 3 | `info`, `warning`, `error`; `banner` or `block`. Slice 3 adds `size="compact"` (body-size title, an icon and a 4 px left edge, for forms, panels and dialogs), `actions`, and `isLive` for a notice that appears later: its live region is in the page first and the text follows 100 ms after, so that screen readers announce it (a server-rendered notice has its text at once) |
-| `Dialog`, `ConfirmDialog` | 3 | React Aria's modal dialog: a bottom sheet on the phone, a centred panel on the web with a navy top edge (red for `danger`). Focus is trapped and returns on close; Escape and the close button close it, a click outside does not. `ConfirmDialog` is an `alertdialog` with Cancel and confirm buttons, and can require a name to be typed first (`typed`) |
+| `Dialog`, `ConfirmDialog` | 3 | React Aria's modal dialog: a bottom sheet on the phone, a centred panel on the web with a navy top edge (red for `danger`). Focus is trapped and returns on close; Escape and the close button close it, a click outside does not. `ConfirmDialog` is an `alertdialog` with Cancel and confirm buttons, and can require a name to be typed first (`typed`). Slice 3b adds `uppercaseTitle` (Valikko) |
 | `Table` | 3 | A table with a caption and row headers from `md`; on the phone the same rows as a list. Sorting is added with the first screen that sorts |
 | `SectionNav` | 3 | The sections of a long page as links, each with an optional warning mark and word, e.g. "puuttuu" |
 | `ReadOnlyField`, `ReadOnlyNote` | 3 | A value on a surface box with its label, or "Ei asetettu"; the lock note of a section the reader may not change |
@@ -278,7 +288,27 @@ The links come from **one list** in `apps/web` (label, address, section, who see
 
 **When the bar is hidden:** on the video page; while a task shows its own action bar at the bottom (a page passes `bottomNav={false}`); and when the viewport is under 30rem high (a phone on its side, a large zoom). Then the phone header shows the Valikko button, so every link, the language and sign-out stay reachable (WCAG 1.3.4 Orientation, 1.4.10 Reflow). Modal dialogs and sheets cover the bar.
 
+**Valikko opened from the header** also lists Haku, and Omat for a signed-out visitor: the bar is hidden then, so Valikko is their only way there (BR-UI-011). Opened from the bar it lists neither.
+
 **Signed in or out, the bar and the web header links are the same,** so the server-rendered, cached page is right for every visitor (ADR-0007). Only the web account button changes once the session is restored in the browser, and it keeps its width so nothing moves.
+
+#### 5.3.1 Components and their props
+
+`PageShell` takes the navigation as props and draws every part of it. With `links` it takes no `nav` or `actions`.
+
+| Prop | What it is |
+|---|---|
+| `links` | The one list: `{ label, href, section, who, main? }`, in the order shown. `section` is `competitions` (public: Valikko's first group and the web header), `search` (Haku) or `personal` (the person's own group of Valikko and the account menu; with `who: "everyone"`, Omat, also in the web header). `who` is `everyone` or `signedIn`. `main` marks Kilpailut, Haku and Omat, the bar's three links |
+| `section` | The page's section, which marks the active item |
+| `currentHref` | The page's address as the links give it. It marks the header link, Valikko row or menu item of the page itself; without a match the header marks the section's page |
+| `session` | `{ state: "signedOut", signInHref, createAccountHref? }` or `{ state: "signedIn", name, role?, picture?, tasks?, onSignOut }`; `tasks` are `{ label, href, detail }`. Left out where nobody can sign in. A server-rendered page passes `signedOut` |
+| `language` | `{ current: { lang, label }, other: { lang, label, short, switchLabel, href } }` |
+| `labels` | `menu`, `closeMenu`, `tasks`, `language`, `signIn`, `createAccount`, `signOut`, from the message catalogue |
+| `navLabel` | The accessible name of the bar and the header's links |
+| `back` | `{ href, label }` on a subpage: Back in the phone header |
+| `bottomNav` | `false` on the video page and in a task with its own action bar |
+
+Valikko closes when a link in it is followed. The page leaves room under its footer for the bar, and what takes focus scrolls clear of it (WCAG 2.4.11). On a phone with a home indicator the safe area applies only when the app's viewport meta has `viewport-fit=cover`.
 
 ## 6. Following the UX brief and the prototype
 

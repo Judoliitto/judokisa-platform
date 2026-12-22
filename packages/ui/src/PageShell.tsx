@@ -1,9 +1,23 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { Button as AriaButton } from "react-aria-components";
 import logoColour from "../assets/brand/judoliitto-logo-rgb.svg";
 import logoWhite from "../assets/brand/judoliitto-logo-white.svg";
+import { AccountMenu } from "./AccountMenu.tsx";
+import { BottomNav } from "./BottomNav.tsx";
+import { cx } from "./classes.ts";
+import { ChevronLeft, Menu, Search } from "./icons.ts";
 import { Link } from "./Link.tsx";
+import {
+  visibleLinks,
+  type NavigationLabels,
+  type NavigationLanguage,
+  type NavigationLink,
+  type NavigationSection,
+  type NavigationSession,
+} from "./navigation.ts";
+import { ValikkoSheet } from "./ValikkoSheet.tsx";
 
-export interface PageShellProps {
+interface PageShellBaseProps {
   /** Text of the skip link, e.g. "Siirry sisältöön". */
   skipLinkLabel: string;
   /**
@@ -13,16 +27,49 @@ export interface PageShellProps {
   home: { href: string; label: string };
   /** Accessible name of the main navigation, e.g. "Päävalikko". */
   navLabel: string;
-  /** Main navigation links (Link variant="nav"). Shown from the web layout up. */
-  nav?: ReactNode;
-  /** Right side of the header: language switch, account menu. */
-  actions?: ReactNode;
   /** Footer text next to the logo, naming the site and the organisation. */
   footer?: ReactNode;
   /** Footer text at the far end on the web, below on the phone. */
   footerNote?: ReactNode;
   children: ReactNode;
 }
+
+/** The header as the app composes it itself. Goes away when apps/web passes `links` (#311). */
+interface OwnHeaderProps {
+  links?: never;
+  /** Main navigation links (Link variant="nav"). Shown from the web layout up. */
+  nav?: ReactNode;
+  /** Right side of the header: language switch, account menu. */
+  actions?: ReactNode;
+}
+
+/** The site's navigation, drawn by PageShell from one list of links (design-system.md §5.3). */
+interface NavigationProps {
+  nav?: never;
+  actions?: never;
+  /** The app's one list of links, in the order shown. */
+  links: readonly NavigationLink[];
+  /** The part of the site this page belongs to: the active item (Q110). */
+  section: NavigationSection;
+  /**
+   * The page's address as the links give it. The header link, Valikko row and menu item with
+   * this address is marked as the current page.
+   */
+  currentHref?: string;
+  /** Left out where nobody can sign in: no account button, sign-in or sign-out. */
+  session?: NavigationSession;
+  language?: NavigationLanguage;
+  labels: NavigationLabels;
+  /** On subpages: Back in the phone header, with its accessible name, e.g. "Takaisin". */
+  back?: { href: string; label: string };
+  /**
+   * False on a page with no bottom bar: the video page, or a task with its own action bar. The
+   * phone header then has the Valikko button (BR-UI-011).
+   */
+  bottomNav?: boolean;
+}
+
+export type PageShellProps = PageShellBaseProps & (OwnHeaderProps | NavigationProps);
 
 /**
  * The federation's logo, white for the navy header and footer (TRADEMARKS.md).
@@ -42,23 +89,99 @@ function Logo({ className }: { className: string }) {
   );
 }
 
-/**
- * The page frame of every screen: skip link, header, main content and footer
- * (design-system.md §5; prototype header and footer). Phone: 56 px header and
- * 16 px sides; web: 72 px header, 40 px gutters and 1240 px max width (§4.3).
- */
-export function PageShell({
-  skipLinkLabel,
-  home,
-  navLabel,
-  nav,
-  actions,
-  footer,
-  footerNote,
-  children,
-}: PageShellProps) {
+const CONTAINER =
+  "mx-auto flex min-h-14 max-w-page flex-wrap items-center gap-x-6 px-4 lg:min-h-18 lg:px-10";
+
+/** The web header's links, Haku, language and account (§5.3). The same signed in and out. */
+function WebNavigation(props: NavigationProps & { navLabel: string }) {
+  const { links, section, currentHref, session, language, labels, navLabel } = props;
+  // The header is the same for every visitor, so the cached page is right for all.
+  const everyone = visibleLinks(links, undefined);
+  const inHeader = everyone.filter((link) => link.section !== "search");
+  const search = everyone.find((link) => link.section === "search" && link.main);
+  const exact = inHeader.some((link) => link.href === currentHref);
+  const current = (link: NavigationLink) => {
+    if (link.href === currentHref) return { "aria-current": "page" as const };
+    // A page below the section's own page, e.g. a competition under Kilpailut.
+    if (!exact && link.main && link.section === section) {
+      return { "aria-current": "true" as const };
+    }
+    return {};
+  };
+
   return (
-    <div className="flex min-h-dvh flex-col bg-bg text-ink">
+    <>
+      <nav aria-label={navLabel} className="hidden items-stretch self-stretch lg:flex">
+        {inHeader.map((link) => (
+          <Link key={link.href} variant="nav" href={link.href} {...current(link)}>
+            {link.label}
+          </Link>
+        ))}
+      </nav>
+      <div className="ml-auto hidden items-center gap-2 lg:flex">
+        {search && (
+          <Link
+            variant="headerAction"
+            href={search.href}
+            {...(section === "search" ? { "aria-current": "page" as const } : {})}
+          >
+            <Search aria-hidden="true" className="size-5" />
+            {search.label}
+          </Link>
+        )}
+        {language && (
+          <Link
+            variant="header"
+            href={language.other.href}
+            lang={language.other.lang}
+            hrefLang={language.other.lang}
+          >
+            {language.other.short}
+            <span className="sr-only"> – {language.other.switchLabel}</span>
+          </Link>
+        )}
+        {/* One width signed in or out, so nothing moves when the session is restored. */}
+        {session && (
+          <div className="flex w-account justify-end">
+            {session.state === "signedIn" ? (
+              <AccountMenu
+                links={links}
+                currentHref={currentHref}
+                session={session}
+                labels={labels}
+              />
+            ) : (
+              <Link variant="accent" href={session.signInHref}>
+                <span className="unskew-control">{labels.signIn}</span>
+              </Link>
+            )}
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+/**
+ * The page frame of every screen: skip link, header, main content, footer and navigation
+ * (design-system.md §5, §5.3; prototype header and footer). Phone: 56 px header, 16 px sides
+ * and the bottom bar; web: 72 px header, 40 px gutters and 1240 px max width (§4.3).
+ */
+export function PageShell(props: PageShellProps) {
+  const { skipLinkLabel, home, navLabel, footer, footerNote, children } = props;
+  // Where Valikko was opened from: from the header, the bar is hidden.
+  const [menu, setMenu] = useState<"bar" | "header" | null>(null);
+  const navigation = props.links ? props : undefined;
+  const hasBar = navigation !== undefined && navigation.bottomNav !== false;
+  const back = navigation?.back;
+
+  return (
+    <div
+      className={cx(
+        "flex min-h-dvh flex-col bg-bg text-ink",
+        hasBar && "max-lg:tall:pb-bottom-nav",
+      )}
+    >
       {/* A plain fragment link, so focus moves to <main> without client routing. */}
       <a
         href="#main"
@@ -67,19 +190,49 @@ export function PageShell({
         {skipLinkLabel}
       </a>
       <header data-surface="navy" className="bg-navy-600 text-on-navy">
-        <div className="mx-auto flex min-h-14 max-w-page flex-wrap items-center gap-x-6 px-4 lg:h-18 lg:px-10">
+        <div className={CONTAINER}>
+          {back && (
+            <div className="-mr-4 -ml-3 flex lg:hidden">
+              <Link variant="header" href={back.href} aria-label={back.label}>
+                <ChevronLeft aria-hidden="true" className="size-6" />
+              </Link>
+            </div>
+          )}
           {/* Pulls back the link's padding, so the logo starts at the gutter. */}
           <div className="-mx-2 flex">
             <Link href={home.href} variant="header" aria-label={home.label}>
               <Logo className="h-6 w-auto lg:h-8" />
             </Link>
           </div>
-          {nav ? (
-            <nav aria-label={navLabel} className="hidden h-full items-stretch lg:flex">
-              {nav}
-            </nav>
-          ) : null}
-          <div className="ml-auto flex flex-wrap items-center gap-4">{actions}</div>
+          {navigation ? (
+            <>
+              <AriaButton
+                aria-haspopup="dialog"
+                aria-expanded={menu === "header"}
+                onPress={() => {
+                  setMenu("header");
+                }}
+                className={cx(
+                  "-mr-3 ml-auto min-h-11 cursor-pointer items-center gap-2 rounded-sm px-3 font-bold data-hovered:bg-navy-800 lg:hidden",
+                  // With the bar, only where the window is too low for it.
+                  hasBar ? "hidden max-lg:short:inline-flex" : "inline-flex",
+                )}
+              >
+                <Menu aria-hidden="true" className="size-5" />
+                {navigation.labels.menu}
+              </AriaButton>
+              <WebNavigation {...navigation} navLabel={navLabel} />
+            </>
+          ) : (
+            <>
+              {props.nav ? (
+                <nav aria-label={navLabel} className="hidden items-stretch self-stretch lg:flex">
+                  {props.nav}
+                </nav>
+              ) : null}
+              <div className="ml-auto flex flex-wrap items-center gap-4">{props.actions}</div>
+            </>
+          )}
         </div>
       </header>
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-hidden">
@@ -94,6 +247,34 @@ export function PageShell({
           {footerNote}
         </div>
       </footer>
+      {navigation && (
+        <>
+          {hasBar && (
+            <BottomNav
+              label={navLabel}
+              links={navigation.links}
+              section={navigation.section}
+              menuLabel={navigation.labels.menu}
+              isMenuOpen={menu !== null}
+              onMenuPress={() => {
+                setMenu("bar");
+              }}
+            />
+          )}
+          <ValikkoSheet
+            isOpen={menu !== null}
+            onOpenChange={(isOpen) => {
+              if (!isOpen) setMenu(null);
+            }}
+            links={navigation.links}
+            currentHref={navigation.currentHref}
+            session={navigation.session}
+            language={navigation.language}
+            labels={navigation.labels}
+            includeBarLinks={menu === "header"}
+          />
+        </>
+      )}
     </div>
   );
 }

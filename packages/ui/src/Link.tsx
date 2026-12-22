@@ -12,7 +12,13 @@ export type LinkVariant =
   | "button"
   | "tab"
   | "onNavy"
-  | "section";
+  | "section"
+  | "bar"
+  | "barCurrent"
+  | "row"
+  | "headerAction"
+  | "primary"
+  | "accent";
 
 export interface LinkProps extends Omit<AriaLinkOptions, "elementType" | "isDisabled" | "href"> {
   href: string;
@@ -24,7 +30,10 @@ export interface LinkProps extends Omit<AriaLinkOptions, "elementType" | "isDisa
    * page's main way on (e.g. "Show past competitions"); with `aria-current`, filled navy, as
    * in a row of choices such as the video page's tatami selector. tab: a tab of TabNav; the
    * current one is underlined. onNavy: an inline link on a navy band, such as a breadcrumb.
-   * section: a row of SectionNav.
+   * section: a row of SectionNav. bar and barCurrent: an item of BottomNav. row: a row of
+   * Valikko; with `aria-current`, tinted with a sky edge. headerAction: Haku on the web header.
+   * primary and accent: looks like that Button (skewed; counter-skew the content with
+   * `unskew-control`), accent on navy.
    */
   variant?: LinkVariant;
   /** The language of the link text, e.g. on the language switch. */
@@ -35,7 +44,25 @@ export interface LinkProps extends Omit<AriaLinkOptions, "elementType" | "isDisa
   children: ReactNode;
 }
 
+// Shared with BottomNav's Valikko button. The active item is told by colour, weight and a
+// marker on top, never by the sky marker alone (BR-UI-009).
+export const BAR_ITEM =
+  "relative flex min-h-11 w-full flex-col items-center justify-center gap-1 px-1 text-center text-label wrap-anywhere hyphens-auto no-underline data-focus-visible:-outline-offset-2";
+export const BAR_IDLE = "font-semibold text-muted";
+export const BAR_ACTIVE =
+  "font-bold text-navy-600 before:absolute before:inset-x-5 before:top-0 before:h-1 before:bg-sky-500";
+
+const SKEWED_BUTTON =
+  "skew-control inline-flex min-h-11 items-center justify-center px-5 py-2 font-body text-body font-semibold no-underline";
+
 const VARIANTS: Record<LinkVariant, string> = {
+  bar: `${BAR_ITEM} ${BAR_IDLE}`,
+  barCurrent: `${BAR_ITEM} ${BAR_ACTIVE}`,
+  row: "flex min-h-12 items-center justify-between gap-3 border-b border-line px-5 py-2 font-semibold text-ink no-underline data-current:bg-sky-50 data-current:text-navy-600 data-current:shadow-current data-hovered:bg-surface data-focus-visible:-outline-offset-2 data-current:data-hovered:bg-sky-50",
+  headerAction:
+    "inline-flex min-h-11 items-center justify-center gap-2 border-b-4 border-transparent px-2 font-bold text-on-navy no-underline data-current:border-sky-500 data-hovered:underline",
+  primary: `${SKEWED_BUTTON} bg-navy-600 text-on-navy data-hovered:bg-navy-800`,
+  accent: `${SKEWED_BUTTON} bg-sky-500 text-navy-800 data-hovered:bg-sky-300`,
   inline: "text-navy-600 underline underline-offset-2 data-hovered:text-navy-800",
   standalone:
     "font-semibold text-navy-600 no-underline data-hovered:text-navy-800 data-hovered:underline",

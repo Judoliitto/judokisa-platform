@@ -21,6 +21,12 @@
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
   }
+  /* What takes focus scrolls clear of the bottom bar, not under it (WCAG 2.4.11). */
+  @media (width < 64rem) and (height >= 30rem) {
+    html:has([data-bottom-nav]) {
+      scroll-padding-bottom: calc(var(--spacing-16) + env(safe-area-inset-bottom));
+    }
+  }
   /* Long Finnish words wrap with hyphens instead of being clipped (design-system.md §11). */
   h1,
   h2,

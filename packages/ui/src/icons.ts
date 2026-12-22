@@ -8,6 +8,7 @@ export {
   ChevronRight,
   Globe,
   Lock,
+  LogOut,
   Menu,
   Pencil,
   Play,

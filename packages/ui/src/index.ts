@@ -48,6 +48,17 @@ export { IconButton, type IconButtonProps, type IconButtonVariant } from "./Icon
 export { Link, type LinkProps, type LinkVariant } from "./Link.tsx";
 export { Notice, type NoticeProps, type NoticeTone } from "./Notice.tsx";
 export { PageShell, type PageShellProps } from "./PageShell.tsx";
+export { BottomNav, type BottomNavProps } from "./BottomNav.tsx";
+export { ValikkoSheet, type ValikkoSheetProps } from "./ValikkoSheet.tsx";
+export { AccountMenu, type AccountMenuProps } from "./AccountMenu.tsx";
+export type {
+  NavigationLabels,
+  NavigationLanguage,
+  NavigationLink,
+  NavigationSection,
+  NavigationSession,
+  NavigationTask,
+} from "./navigation.ts";
 export { Select, type SelectOption, type SelectProps } from "./Select.tsx";
 export {
   RegistrationPanel,
