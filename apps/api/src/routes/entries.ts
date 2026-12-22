@@ -4,6 +4,7 @@
 import { isUuidV7 } from "@judokisa/db";
 import { problem } from "../problem.ts";
 import { IN_CLUB_SCOPE } from "../registration/access.ts";
+import { createEntries, createEntriesScope } from "../registration/create-entries.ts";
 import { registrationOptions, registrationOptionsScope } from "../registration/options.ts";
 import { defineRoute } from "../route.ts";
 
@@ -33,6 +34,14 @@ export const entryRoutes = [
     cache: "private",
     scope: registrationOptionsScope,
     handler: registrationOptions,
+  }),
+  defineRoute({
+    operationId: "createEntries",
+    method: "post",
+    path: "/competitions/{competitionId}/entries",
+    permission: "registration.create",
+    scope: createEntriesScope,
+    handler: createEntries,
   }),
   defineRoute({
     operationId: "getEntry",
