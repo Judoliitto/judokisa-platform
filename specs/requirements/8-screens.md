@@ -8,6 +8,7 @@ Public
 ├── Competition list (upcoming)
 ├── Competition list (past)
 ├── Competitor search → Public competitor page (competition record)
+├── Club page (edited by the club's representatives; member list only for signed-in people within the club, see §3 Club)
 ├── Global materials library (categories, search)
 └── Competition detail
     ├── Tab: Overview (name, dates, place, status, key facts, registration status, referee count)
@@ -25,7 +26,7 @@ Authenticated — Everyone
 ├── My people (children / athletes I act for; add child; link existing person; invite a child to their own login)
 ├── Who can act for me (guardians, coaches, helpers, club reps; approve / revoke / block)
 ├── My registrations (incl. waiting list positions)
-├── Following (followed competitors and their upcoming competitions)
+├── Following (followed competitors, close tier first, and their upcoming competitions)
 └── My data (download / request deletion)
 
 Authenticated — Referee
