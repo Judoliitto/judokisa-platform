@@ -47,3 +47,17 @@ See [Backend conventions](../../specs/backend-conventions.md) for where to put q
 3. List the module in `src/routes/index.ts`.
 4. `pnpm test` runs the contract test (the route must match openapi.yaml) and the generated
    authorization tests for the new route.
+
+## Checking HTTP code for SQL
+
+Run `node tools/sql-http/check.mjs` from the repository root for an advisory
+check of route modules and feature files ending in `-http.ts`. Run
+`node --test tools/sql-http/check.test.mjs` for its focused tests. Findings
+include the file and line and produce a nonzero exit status.
+
+The legacy file allows a fixed count of existing query calls per file and
+fingerprint. Moving or editing a call can require moving it to a repository
+or updating its allowance after review. Remove allowances when calls are
+removed. The check recognizes `.db.query` and `db.query` calls and query
+calls with SQL literals beginning with common statements. It does not resolve
+aliases, inspect dynamically assembled SQL or follow calls into other files.
