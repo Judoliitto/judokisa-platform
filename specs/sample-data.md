@@ -179,6 +179,14 @@ Competition year 2026. Proposed category = saved default if eligible, otherwise 
 | Topias Räsänen | 19.1.2014 | 12 | 6th kyu | — | — | Membership **pending** — confirm first |
 | Saga Berg | 8.4.2013 | 13 | 4th kyu | — | — | Not selectable — guardian has blocked club representatives |
 
+**Guardians** (made up): each has an account and an active guardian link. They are not development sign-in shortcuts.
+
+| Guardian | Born | Child |
+|---|---|---|
+| Juha Räsänen | 6.2.1983 | Topias Räsänen |
+| Katja Salonen | 19.8.1984 | Elias Salonen |
+| Nina Berg | 27.10.1986 | Saga Berg |
+
 **Age boundaries** (hard rule 4). "Age (2026)" is the competition year minus the birth year and decides category eligibility only. Guardian rules use the exact date of birth, on the day in question:
 
 - **Aatu Mattila** is 17 today (22.11.2026) and turns 18 on 12.12.2026, the day of Tampereen Talvijudo 2026: guardian rights apply up to 11.12 and have ended on 12.12.
