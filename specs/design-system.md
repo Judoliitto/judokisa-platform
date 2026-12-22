@@ -294,7 +294,7 @@ The links come from **one list** in `apps/web` (label, address, section, who see
 
 #### 5.3.1 Components and their props
 
-`PageShell` takes the navigation as props and draws every part of it. With `links` it takes no `nav` or `actions`.
+`PageShell` takes the navigation as props and draws every part of it.
 
 | Prop | What it is |
 |---|---|

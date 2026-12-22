@@ -141,7 +141,7 @@ Later, in an order decided when slice 5 ends:
 
 **Outcome:**
 - Below 1024 px every page has the bottom bar with Kilpailut, Haku, Omat and Valikko; on the web the header has the main links and an account menu (Q109, design-system.md §5.3, ux-brief.md §3b).
-- All other links come from one list and appear in Valikko on the phone and in the header or account menu on the web. The footer link added as a stopgap in slice 3 goes.
+- All other links come from one list and appear in Valikko on the phone and in the header or account menu on the web. The footer links added as a stopgap in slice 3 (Omat kilpailut and Seurat) go.
 - Omat is a first personal home page: the signed-in person's competitions (as staff) and their account; signed out, it invites them to sign in.
 - Haku searches competitions. Club and competitor search come with their pages.
 

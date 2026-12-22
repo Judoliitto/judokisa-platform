@@ -6,7 +6,10 @@
     "skipToContent": "Skip to content",
     "homeLink": "Suomen Judoliitto – Judokisa, front page",
     "mainNav": "Main menu",
-    "siteName": "Judokisa"
+    "siteName": "Judokisa",
+    "languageName": "English",
+    "otherLanguageName": "Suomi",
+    "back": "Back"
   },
   "home": {
     "title": "Judokisa – Finnish Judo Federation competitions",
@@ -102,7 +105,14 @@
   },
   "nav": {
     "competitions": "Competitions",
-    "clubs": "Clubs"
+    "clubs": "Clubs",
+    "search": "Search",
+    "omat": "My page",
+    "account": "Account",
+    "menu": "Menu",
+    "closeMenu": "Close menu",
+    "tasks": "Tasks",
+    "createAccount": "Create account"
   },
   "footer": {
     "organisation": "Judokisa · Finnish Judo Federation",
@@ -947,5 +957,29 @@
         "failed": "Saving failed. Try again."
       }
     }
+  },
+  "omat": {
+    "title": "My page",
+    "greeting": "Hi {name}",
+    "signedOut": "You are not signed in.",
+    "invitationHeading": "Sign in to see your own things",
+    "invitation": "Once signed in, you see here the competitions you have a role in organising, and your account.",
+    "unavailable": "Signing in is not available yet.",
+    "competitionsHeading": "My competitions",
+    "noCompetitions": "You have no upcoming competition tasks.",
+    "allCompetitions": "All my competitions",
+    "accountHeading": "Account",
+    "accountDescription": "Sign out and switch test user"
+  },
+  "search": {
+    "title": "Search",
+    "description": "Search judo competitions by name or town.",
+    "label": "Search for a competition",
+    "submit": "Search",
+    "intro": "Search competitions by name or town.",
+    "results": "Competitions",
+    "count": "{count, plural, one {# competition} other {# competitions}}",
+    "none": "No competition matches the search.",
+    "truncated": "Not every match is shown. Narrow your search."
   }
 }

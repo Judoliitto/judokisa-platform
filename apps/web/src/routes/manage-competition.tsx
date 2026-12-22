@@ -19,7 +19,13 @@ import {
 } from "../lib/manage";
 import type { ManagedCompetitionContext } from "../lib/managed-competition";
 import { SessionContext } from "../lib/session";
+import type { PageHandle } from "../lib/navigation";
 import type { Route } from "./+types/manage-competition";
+
+export const handle: PageHandle = {
+  section: "personal",
+  back: ({ locale }) => myCompetitionsPath(locale),
+};
 
 export function loader() {
   if (webConfig.environment !== "local") throw data(null, { status: 404 });

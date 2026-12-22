@@ -110,6 +110,15 @@ describe("the bottom bar (BR-UI-011, BR-UI-012, BR-UI-013)", () => {
     assert.deepEqual(current(nav), ["Omat:page"]);
   });
 
+  it("drops aria-current from the section's link while Valikko is open (Q110)", async () => {
+    render(shell({ section: "personal", currentHref: "/h/lahti", session: signedIn }));
+    const nav = bar();
+    assert.ok(nav);
+    await user().click(within(nav).getByRole("button", { name: "Valikko" }));
+    // The modal makes the bar inert, so it is read from the DOM, not by role.
+    assert.equal(nav.querySelectorAll("a[aria-current]").length, 0);
+  });
+
   it("steps aside below a height of 30rem and on the web, and the header gets Valikko", () => {
     render(shell());
     const nav = bar();

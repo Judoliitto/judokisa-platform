@@ -14,12 +14,18 @@ import {
 import { formatDateRange } from "../lib/dates";
 import { pathInLocale } from "../i18n/locale";
 import { useRegistrationChip } from "../lib/competition-texts";
+import { homePath, type PageHandle } from "../lib/navigation";
 import type { Route } from "./+types/competition";
 
 // The competition page (ux-brief.md F1, features/competitions.md §5): the header band with
 // the name, dates, place and state, the cancelled banner, and the tabs (BR-CMP-005). Each tab
 // is a child route: the overview, and the video page (#43). Server-rendered from the public
 // API, the same for every visitor of an address.
+
+export const handle: PageHandle = {
+  section: "competitions",
+  back: ({ locale }) => homePath(locale),
+};
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const { data: competition, response } = await serverApi.GET("/competitions/{competitionKey}", {

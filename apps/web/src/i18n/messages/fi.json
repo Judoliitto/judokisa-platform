@@ -6,7 +6,10 @@
     "skipToContent": "Siirry sisältöön",
     "homeLink": "Suomen Judoliitto – Judokisa, etusivu",
     "mainNav": "Päävalikko",
-    "siteName": "Judokisa"
+    "siteName": "Judokisa",
+    "languageName": "Suomi",
+    "otherLanguageName": "English",
+    "back": "Takaisin"
   },
   "home": {
     "title": "Judokisa – Suomen Judoliiton kilpailut",
@@ -102,7 +105,14 @@
   },
   "nav": {
     "competitions": "Kilpailut",
-    "clubs": "Seurat"
+    "clubs": "Seurat",
+    "search": "Haku",
+    "omat": "Omat",
+    "account": "Tili",
+    "menu": "Valikko",
+    "closeMenu": "Sulje valikko",
+    "tasks": "Tehtävät",
+    "createAccount": "Luo tili"
   },
   "footer": {
     "organisation": "Judokisa · Suomen Judoliitto",
@@ -947,5 +957,29 @@
         "failed": "Tallennus ei onnistunut. Yritä uudelleen."
       }
     }
+  },
+  "omat": {
+    "title": "Omat",
+    "greeting": "Hei {name}",
+    "signedOut": "Et ole kirjautunut sisään.",
+    "invitationHeading": "Kirjaudu, niin näet omat asiasi",
+    "invitation": "Kirjautuneena näet tässä kilpailut, joiden järjestämiseen sinulla on rooli, ja oman tilisi.",
+    "unavailable": "Kirjautuminen ei ole vielä käytössä.",
+    "competitionsHeading": "Omat kilpailut",
+    "noCompetitions": "Sinulla ei ole tulevia kilpailutehtäviä.",
+    "allCompetitions": "Kaikki omat kilpailut",
+    "accountHeading": "Tili",
+    "accountDescription": "Uloskirjautuminen ja testikäyttäjän vaihto"
+  },
+  "search": {
+    "title": "Haku",
+    "description": "Hae judokilpailuja nimellä tai paikkakunnalla.",
+    "label": "Hae kilpailua",
+    "submit": "Hae",
+    "intro": "Hae kilpailuja nimellä tai paikkakunnalla.",
+    "results": "Kilpailut",
+    "count": "{count, plural, one {# kilpailu} other {# kilpailua}}",
+    "none": "Yksikään kilpailu ei vastaa hakua.",
+    "truncated": "Kaikkia osumia ei näytetä. Tarkenna hakua."
   }
 }

@@ -10,7 +10,10 @@ import { webConfig } from "../lib/config.server";
 import { finnishToday } from "../lib/dates";
 import { SessionContext, readAccount } from "../lib/session";
 import { newIdentityToken, rememberNewIdentity } from "../lib/signup";
+import type { PageHandle } from "../lib/navigation";
 import type { Route } from "./+types/welcome";
+
+export const handle: PageHandle = { section: "personal" };
 
 export function loader() {
   if (webConfig.environment !== "local") throw data(null, { status: 404 });

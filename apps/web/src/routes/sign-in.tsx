@@ -8,7 +8,10 @@ import { serverApi } from "../lib/api.server";
 import { webConfig } from "../lib/config.server";
 import { SessionContext, readAccount, restoreSession } from "../lib/session";
 import { rememberNewIdentity } from "../lib/signup";
+import type { PageHandle } from "../lib/navigation";
 import type { Route } from "./+types/sign-in";
+
+export const handle: PageHandle = { section: "personal" };
 
 export async function loader() {
   if (webConfig.environment !== "local") throw data(null, { status: 404 });
