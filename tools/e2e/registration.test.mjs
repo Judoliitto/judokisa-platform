@@ -77,9 +77,14 @@ async function choose(page, ...names) {
   await page.getByRole("heading", { name: "Sarjat ja yhteystiedot" }).waitFor();
 }
 
-/** CI's browser has no Finnish hyphenation, so words must also fit without it. */
+/**
+ * CI's browser has no Finnish hyphenation, so words must also fit without it. The action bar
+ * sticks over content that scrolls under it, so it is laid out in its place for the check.
+ */
 async function fits(page) {
-  await page.addStyleTag({ content: "* { hyphens: manual !important }" });
+  await page.addStyleTag({
+    content: "* { hyphens: manual !important } [data-action-bar] { position: static !important }",
+  });
   assert.deepEqual(await layoutProblems(page), []);
 }
 

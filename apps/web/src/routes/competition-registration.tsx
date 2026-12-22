@@ -69,6 +69,11 @@ export default function CompetitionRegistration({ loaderData }: Route.ComponentP
         />
       ) : (
         <div className="flex max-w-side flex-col items-start gap-4">
+          {view.kind === "full" && (
+            <Notice tone="warning" size="compact" title={t("competitionFull")}>
+              {t("competitionFullText")}
+            </Notice>
+          )}
           {loaderData.canSignIn ? (
             <>
               <p>{t("signedOut")}</p>
