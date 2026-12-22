@@ -65,6 +65,7 @@ export function honoPath(path: string): string {
 
 export function createApp(options: AppOptions): Hono {
   const { routes, services, logSink, onDecision } = options;
+  checkRequiredDependencies(services);
   const resolve = options.resolvePrincipal ?? credentialResolver(services);
   const app = new Hono();
   const loggers = new WeakMap<Request, Logger>();
@@ -159,6 +160,16 @@ export function createApp(options: AppOptions): Hono {
   });
 
   return app;
+}
+
+/** Fail at startup if a runtime caller supplies incomplete wiring. */
+function checkRequiredDependencies(services: Partial<Services>): void {
+  if (typeof services.transactions?.write !== "function") {
+    throw new Error("Missing API dependency: transactions.write");
+  }
+  for (const hook of ["recordPublishedCancellation", "recheckEligibility"] as const) {
+    if (typeof services[hook] !== "function") throw new Error(`Missing API dependency: ${hook}`);
+  }
 }
 
 function errorProblem(error: Error, log: Logger): ApiProblem {

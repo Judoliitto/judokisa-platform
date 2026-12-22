@@ -1,14 +1,18 @@
 // Services for tests that never reach the database: the generated authorization tests replace
 // every handler, so a query here means a test is wired wrong.
 import { testClock } from "@judokisa/db";
-import type { Database, Services } from "../src/route.ts";
+import type { Services } from "../src/route.ts";
 
-const noDatabase: Database = {
-  query: () => {
-    throw new Error("This test has no database");
-  },
-};
+function unexpectedDependency(): never {
+  throw new Error("This test must not use a database or integration");
+}
 
 export function testServices(at: string): Services {
-  return { clock: testClock(new Date(at)), db: noDatabase };
+  return {
+    clock: testClock(new Date(at)),
+    db: { query: unexpectedDependency },
+    transactions: { write: unexpectedDependency },
+    recordPublishedCancellation: unexpectedDependency,
+    recheckEligibility: unexpectedDependency,
+  };
 }

@@ -12,6 +12,7 @@ import {
 import { throwAwayDatabase } from "@judokisa/db/testing";
 import { authorize } from "@judokisa/authz";
 import { createApp } from "../../src/app.ts";
+import { deferredCompetitionIntegrations } from "../../src/competitions/deferred-integrations.ts";
 import { setAccountStatus, type AccountStatus } from "../../src/accounts/status.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
 import { credentialResolver } from "../../src/principal.ts";
@@ -42,7 +43,13 @@ describe("blacklist and deactivation (S2-5)", () => {
   function app() {
     return createApp({
       routes,
-      services: { db: db.pool(), clock, identity, transactions },
+      services: {
+        ...deferredCompetitionIntegrations,
+        db: db.pool(),
+        clock,
+        identity,
+        transactions,
+      },
       logSink: () => undefined,
     });
   }

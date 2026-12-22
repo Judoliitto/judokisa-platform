@@ -4,7 +4,11 @@ import { spawn } from "node:child_process";
 import { connect, createServer } from "node:net";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
+import { createApp } from "../src/app.ts";
 import { ConfigError, devFeatures, readApiConfig } from "../src/config.ts";
+import type { Services } from "../src/route.ts";
+import { routes } from "../src/routes/index.ts";
+import { testServices } from "./services.ts";
 
 const main = fileURLToPath(new URL("../src/main.ts", import.meta.url));
 
@@ -115,5 +119,35 @@ describe("AC-DEV-004: development features refuse to start in staging", () => {
 
   it("an unknown JUDOKISA_ENV refuses to start", () => {
     assert.throws(() => readApiConfig({ JUDOKISA_ENV: "prod" }), ConfigError);
+  });
+});
+
+describe("API dependency wiring", () => {
+  for (const [dependency, expected] of [
+    ["transactions", "transactions.write"],
+    ["recordPublishedCancellation", "recordPublishedCancellation"],
+    ["recheckEligibility", "recheckEligibility"],
+  ] as const) {
+    it(`refuses to start without ${expected}`, () => {
+      const services: Partial<Services> = testServices("2026-11-22T10:00:00Z");
+      const incomplete = { ...services, [dependency]: undefined };
+      // Exercise invalid runtime input that TypeScript callers cannot pass.
+      assert.throws(() => createApp({ routes, services: incomplete as Services }), {
+        message: `Missing API dependency: ${expected}`,
+      });
+    });
+  }
+
+  it("requires the local identity adapter for account signup even with a runner", async () => {
+    const api = createApp({
+      routes,
+      services: testServices("2026-11-22T10:00:00Z"),
+      resolvePrincipal: () => Promise.resolve({ kind: "new_identity", subject: "test-subject" }),
+      logSink: () => undefined,
+    });
+
+    const response = await api.request("/api/v1/accounts", { method: "POST" });
+    assert.equal(response.status, 404);
+    assert.equal(((await response.json()) as { code: string }).code, "not_found");
   });
 });

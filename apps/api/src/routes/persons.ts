@@ -22,7 +22,6 @@ export const personRoutes = [
     },
     handler: async ({ params, body, ifMatch, services, log }) => {
       const { transactions, clock } = services;
-      if (!transactions) throw problem(404, "not_found");
       if (!ifMatch) throw problem(400, "if_match_required");
       if (!body || typeof body !== "object" || Array.isArray(body)) {
         throw problem(422, "validation_failed", {

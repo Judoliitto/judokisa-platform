@@ -100,7 +100,6 @@ export async function patchCompetition(
 ) {
   if (principal.kind !== "account") throw problem(403, "forbidden");
   const { transactions, clock, recheckEligibility } = services;
-  if (!transactions) throw problem(503, "service_unavailable");
   const version = requireIfMatch(ifMatch);
   const patch = parsePatch(body, section);
   try {

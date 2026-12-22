@@ -25,7 +25,6 @@ function services(context: RequestContext) {
   const { principal } = context;
   if (principal.kind !== "account") throw problem(403, "forbidden");
   const { transactions, clock } = context.services;
-  if (!transactions) throw problem(503, "service_unavailable");
   return { actor: principal, transactions, clock };
 }
 
