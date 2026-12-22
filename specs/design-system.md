@@ -266,7 +266,7 @@ Decided in Q109; the model and its reasons are in [ux-brief.md §3b](ux-brief.md
 
 | Part | Phone and tablet (below 1024 px) | Web (1024 px and up) |
 |---|---|---|
-| Header | Logo; Back on subpages. No links, no language switch | Logo; Kilpailut, Seurat and, signed in, Omat; Haku; language; account button (signed in) or Kirjaudu |
+| Header | Logo; Back on subpages. While the bottom bar is hidden, a Valikko button at the right; otherwise no links and no language switch | Logo; Kilpailut, Seurat and, signed in, Omat; Haku; language; account button (signed in) or Kirjaudu |
 | Bottom bar (`BottomNav`) | Fixed at the bottom: Kilpailut, Haku, Omat links and the Valikko button, icon above label (`label` size). Active item: `navy-600` text and a 4 px `sky-500` marker on top; others `muted`. 64 px plus `env(safe-area-inset-bottom)`; pages get the same bottom padding | Not shown |
 | Valikko | `Dialog`'s phone sheet titled "Valikko": public links; the user's name and personal links; "Tehtävät" (competitions the user is staff of); the language switch; Kirjaudu ulos, or Kirjaudu and Luo tili | Not shown: the same personal links and tasks are in the account menu |
 | Account menu | — | React Aria `Menu` in a `Popover` under the account button: name and role, personal links, tasks, Kirjaudu ulos |
@@ -276,7 +276,7 @@ The links come from **one list** in `apps/web` (label, address, section, who see
 
 **Which item is active** (Q110, working assumption): every page names its section. Public pages (the front page, a competition's public tabs, clubs, materials) are Kilpailut; search is Haku; personal and management pages are Omat. While Valikko is open, its button is the active one.
 
-**When the bar is hidden:** on the video page; while a task shows its own action bar at the bottom (a page passes `bottomNav={false}`); and when the viewport is under 30rem high. Modal dialogs and sheets cover it.
+**When the bar is hidden:** on the video page; while a task shows its own action bar at the bottom (a page passes `bottomNav={false}`); and when the viewport is under 30rem high (a phone on its side, a large zoom). Then the phone header shows the Valikko button, so every link, the language and sign-out stay reachable (WCAG 1.3.4 Orientation, 1.4.10 Reflow). Modal dialogs and sheets cover the bar.
 
 **Signed in or out, the bar is the same,** so the server-rendered, cached page is right for every visitor (ADR-0007). Only the web account button changes once the session is restored in the browser, and it keeps its width so nothing moves.
 
@@ -305,7 +305,7 @@ The links come from **one list** in `apps/web` (label, address, section, who see
 | `BR-UI-008` | User-visible text comes only from the Finnish and English message catalogues. Layouts allow Finnish labels 40 % longer than English without clipping, at 320 px width and at 200 % text size | §4.15; ux-brief §3 |
 | `BR-UI-009` | Status is never shown by colour alone: badges carry text, medals carry the place number, and the followed highlight carries a star | §7 Accessibility |
 | `BR-UI-010` | The component catalogue `/_dev/ui` exists only locally and in preview stacks | Section 5.1; BR-DEV-005 |
-| `BR-UI-011` | Below 1024 px every page shows the bottom bar with Kilpailut, Haku, Omat and Valikko, whether or not the visitor is signed in. It is hidden only on the video page, while a task shows its own action bar, and when the viewport is under 30rem high | Section 5.3; ux-brief §3b; Q109 |
+| `BR-UI-011` | Below 1024 px every page shows the bottom bar with Kilpailut, Haku, Omat and Valikko, whether or not the visitor is signed in. It is hidden only on the video page, while a task shows its own action bar, and when the viewport is under 30rem high; then the header shows the Valikko button, so navigation is always reachable | Section 5.3; ux-brief §3b; Q109; §7 Accessibility |
 | `BR-UI-012` | The bottom bar holds only those four items. Every other link is in Valikko on the phone and in the header or account menu on the web, drawn from one list of links | Section 5.3; Q109 |
 | `BR-UI-013` | The bottom bar is a `nav` landmark that marks the active item with `aria-current="page"`. Valikko and the account menu are reached and closed by keyboard; Valikko keeps focus inside while open and returns it to its button when closed | §7 Accessibility; section 5.3 |
 
@@ -410,16 +410,18 @@ When she presses Escape
 Then Valikko closes and focus returns to the Valikko button
 ```
 
-### `AC-UI-010` — The bar steps aside
+### `AC-UI-010` — The bar steps aside, navigation stays
 
-Verifies: `BR-UI-011`
+Verifies: `BR-UI-011`, `BR-UI-013`
 
 ```gherkin
 Given a visitor on a 390 px wide screen
 When they open the video page of Lahden Marraskuun Judo 2026
 Then the bottom bar is not shown
-When they open the front page on a screen 390 px wide and 360 px high
+And the header has a Valikko button that opens Valikko
+When they open the front page on a screen 844 px wide and 390 px high
 Then the bottom bar is not shown
+And the header has a Valikko button that opens Valikko
 ```
 
 ## 9. Notifications

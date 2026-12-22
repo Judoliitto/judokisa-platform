@@ -92,6 +92,11 @@
   }
   .hbtn { display: inline-flex; align-items: center; gap: var(--spacing-2); min-height: var(--spacing-11); padding: 0 var(--spacing-3); background: transparent; border: 0; color: var(--color-on-navy); font-weight: 700; cursor: pointer; text-decoration: none; border-radius: var(--radius-sm); }
   .hbtn[aria-current], .hbtn[aria-expanded="true"] { box-shadow: inset 0 -4px 0 var(--color-sky-500); }
+  /* Valikko in the phone header: only while the bottom bar is hidden (BR-UI-011) */
+  .hvalikko { display: none; margin-left: auto; margin-right: calc(-1 * var(--spacing-3)); }
+  body:not(.has-bar) .hvalikko { display: inline-flex; }
+  @media (max-height: 30rem) { .hvalikko { display: inline-flex; } }
+  @media (min-width: 64rem) { .hvalikko, body:not(.has-bar) .hvalikko { display: none; } }
   .avatar { display: inline-flex; align-items: center; justify-content: center; width: var(--spacing-10); height: var(--spacing-10); border-radius: 50%; background: var(--color-bg); color: var(--color-navy-600); font-size: var(--text-meta); font-weight: 700; }
   .signin { background: var(--color-sky-500); color: var(--color-navy-800); transform: skewX(var(--skew-control)); }
   .signin > span { transform: skewX(calc(-1 * var(--skew-control))); }
@@ -365,6 +370,7 @@ function header(p, page, o = {}) {
   return `<header class="hdr" data-surface="navy"><div class="hdr-in">
     ${o.back ? `<a class="back phone-only" href="${o.back}" aria-label="Takaisin">${I("ChevronLeft")}</a>` : ""}
     <a href="${go("front", p)}" aria-label="Judokisa – Suomen Judoliitto, etusivu"><img class="logo" src="${LOGO}" alt=""></a>
+    <button type="button" class="hbtn hvalikko" id="valikko-btn-h" aria-haspopup="dialog" aria-expanded="${state.menu}">${I("Menu")}<span>Valikko</span></button>
     <nav aria-label="Päävalikko">
       <a href="${go("front", p)}"${cur("kilpailut")}>Kilpailut</a><a>Seurat</a>${u ? `<a href="${go("omat", p)}"${cur("omat")}>Omat</a>` : ""}
     </nav>
@@ -636,7 +642,7 @@ function video(p) {
   const tabs = `<nav class="tabs" aria-label="Kilpailu"><ul>${["Yleiskatsaus", "Info", "Kilpailijat", "Otteluvuorot", "Tulokset", "Video"].map((t) => `<li><a href="${t === "Otteluvuorot" ? go("competition", p) : "#"}"${t === "Video" ? ' aria-current="page"' : ""}>${t}</a></li>`).join("")}</ul></nav>`;
   const vp = (n, on) => `<div class="vp"><span class="tl">Tatami ${n}</span>${on ? `<span class="play">${I("Play")}</span>` : `<span style="align-self:center">Lähetys ei ole käytettävissä</span>`}<span>${on ? "YouTube · toisto alkaa vasta, kun painat" : ""}</span></div>`;
   const content = `<div class="page stack"><div class="vgrid">${vp(1, true)}${vp(2, true)}${vp(3, false)}</div>
-    <p class="meta">Alapalkki on piilossa videosivulla, jotta video mahtuu ruutuun. Takaisin pääsee yläpalkin nuolesta tai välilehdistä.</p></div>`;
+    <p class="meta">Alapalkki on piilossa videosivulla, jotta video mahtuu ruutuun. Valikko on silloin yläpalkissa.</p></div>`;
   return shell(p, "video", content, { band, tabs, back: go("competition", p), noBar: true });
 }
 
@@ -678,7 +684,7 @@ const SCREENS = [
 const RULES = [
   ["Bar", "Below 1024 px a fixed bar: Kilpailut · Haku · Omat · Valikko, the same signed in and signed out. 64 px plus the safe area. New links never go in the bar, only in Valikko."],
   ["Active tab (Q110)", "The section the page belongs to: public pages (front page, a competition's public tabs) → Kilpailut; search → Haku; personal and management pages → Omat. Valikko is marked only while it is open."],
-  ["Hidden", "On the video page, in a task with its own action bar, and when the viewport is under 30rem high (landscape phones, zoom). Modal dialogs and sheets cover it. Hiding while scrolling down: Q112."],
+  ["Hidden", "On the video page, in a task with its own action bar, and when the viewport is under 30rem high (landscape phones, zoom). While it is hidden, the phone header shows a Valikko button, so every link, the language and sign-out stay reachable. Modal dialogs and sheets cover it. Hiding while scrolling down: Q112."],
   ["Phone header", "Logo and, on subpages, Back. The language switch is in Valikko. Signed out, signing in is in Omat and Valikko."],
   ["Valikko", "A modal sheet (Dialog's phone sheet): public links; the user's personal links; their tasks (competitions they are staff of); language; sign-out, or sign-in and create account. Focus moves into it, Escape and the close button close it, focus returns to the Valikko button."],
   ["Web (Q111)", "From 1024 px: header links Kilpailut, Seurat and Omat (signed in), then Haku, language and the account button. The account button opens a menu with the same personal links and tasks as Valikko, and sign-out."],
@@ -711,6 +717,7 @@ function index() {
 /* ================= Rendering and interaction ================= */
 
 let lastId = null;
+let opener = "valikko-btn"; /* the button that opened Valikko gets focus back */
 function render(o = {}) {
   const id = decodeURIComponent(location.hash.slice(1));
   const s = SCREENS.find((x) => x[0] === id);
@@ -733,8 +740,11 @@ function rerender(s) {
 function wire(s) {
   const app = document.getElementById("app");
   const vb = document.getElementById("valikko-btn");
-  if (vb) vb.onclick = () => { state.menu = true; render({ interactive: true }); document.getElementById("valikko-close").focus(); };
-  const close = () => { state.menu = false; render({ interactive: true }); const b = document.getElementById("valikko-btn"); if (b) b.focus(); };
+  const open = (id) => () => { opener = id; state.menu = true; render({ interactive: true }); document.getElementById("valikko-close").focus(); };
+  if (vb) vb.onclick = open("valikko-btn");
+  const vh = document.getElementById("valikko-btn-h");
+  if (vh) vh.onclick = open("valikko-btn-h");
+  const close = () => { state.menu = false; render({ interactive: true }); const b = document.getElementById(opener); if (b) b.focus(); };
   const vc = document.getElementById("valikko-close");
   if (vc) vc.onclick = close;
   const scrim = document.getElementById("scrim");
