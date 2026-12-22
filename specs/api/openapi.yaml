@@ -1506,8 +1506,11 @@ paths:
         waiting list is not offered yet), and to one the person is already in 409
         `already_entered`. The weight class must be one of the category's: a new category without
         that label needs `weightClass` too, otherwise 422 `validation_failed`. A change that leaves an eligibility issue in a new category needs
-        `acceptWarnings`, otherwise 422 `eligibility_warning` (BR-REG-007). With `dryRun=true`
-        nothing is saved and the entry is returned as it would become, with its current version.
+        `acceptWarnings`, otherwise 422 `eligibility_warning` (BR-REG-007) with the reasons in
+        `errors`, each at `/categoryId` with the code and params of an EntryWarning. With `dryRun=true`
+        nothing is saved, no warning needs accepting, and the entry is returned as it would
+        become, with its current version. A category change may promote from the waiting list
+        (BR-REG-015), also the changed entry itself.
       parameters:
         - $ref: '#/components/parameters/IfMatch'
         - $ref: '#/components/parameters/DryRun'
