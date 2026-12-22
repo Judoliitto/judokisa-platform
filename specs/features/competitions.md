@@ -366,8 +366,7 @@ Verifies: `BR-CMP-021`, `BR-CMP-001`
 ```gherkin
 Given Rovaniemen Joulujudo 2026 is published with 58 registered competitors and invited referees
 When its manager cancels it with the reason "Venue unavailable"
-Then NTF-CMP-001 goes to the 58 entries' contacts and to the competition's staff
-And the overview shows "Cancelled: venue unavailable"
+Then the overview shows "Cancelled: venue unavailable"
 And registration is closed and no waitlisted entry is promoted
 And the entries keep their statuses
 When the manager tries to publish it again
@@ -405,6 +404,18 @@ Given Rovaniemen Joulujudo 2026 is published with referees whose invitations are
 When its manager cancels it
 Then NTF-CMP-001 goes to the referees whose invitation is invited, offered, maybe or accepted
 And not to the referee who declined
+```
+
+### `AC-CMP-023` — Cancelling notifies entries and staff
+
+Verifies: `BR-CMP-021`
+
+Split from `AC-CMP-014` (Markus, 22.12.2026): it needs the email outbox on AWS (#212) and registered entries (slice 4).
+
+```gherkin
+Given Rovaniemen Joulujudo 2026 is published with 58 registered competitors
+When its manager cancels it with the reason "Venue unavailable"
+Then NTF-CMP-001 goes to the 58 entries' contacts and to the competition's staff
 ```
 
 ## 8. Notifications
