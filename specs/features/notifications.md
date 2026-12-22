@@ -7,7 +7,7 @@
 | **Requirements** | [§6 Email](../requirements/6-integrations.md), [§6 Web Push](../requirements/6-integrations.md), [§3 Person](../requirements/3-core-entities.md) |
 | **UX flows** | None |
 | **Depends on** | [domain-model.md](../domain-model.md), [backend-conventions.md](../backend-conventions.md) |
-| **Last updated** | 22.12.2026 |
+| **Last updated** | 23.12.2026 |
 
 ## 1. Goal
 
@@ -17,12 +17,12 @@ Every feature tells people what happened through one service, so that who is tol
 
 **In scope**
 - The notification service, its delivery port and the texts
-- `NTF-CMP-001`
+- `NTF-CMP-001`, `NTF-REG-001` to `NTF-REG-004`
 
 **Out of scope** (with where it is handled, or why it is left out)
 - Outbox, SES, a local mail adapter, queue, retries, dead letters and bounces (#212). Until then the only adapter sends and stores nothing, and no screen says that a message was sent
 - Web push, calendar files, notification preferences and the account's language preference: not built yet
-- Club blocks in `BR-NTF-005`: checked when they are built (delegations.md `BR-ID-046`)
+- Raising `NTF-REG-001` to `NTF-REG-004`: the registration operations
 - Sign-in codes, which the identity service sends ([identity-accounts.md](identity-accounts.md) `NTF-ID-001`)
 - Other notifications: defined in their feature specs and built with the feature
 - Referees as recipients of `NTF-CMP-001`: the referee feature
@@ -63,8 +63,9 @@ None.
 | `BR-NTF-002` | Features reach recipients only through `notify`. No feature imports a delivery adapter, the delivery port or an email or push provider | §6 Email |
 | `BR-NTF-003` | One `notify` gives each recipient at most one message, listing every record that concerns them. Entry contacts with the same address are one recipient, and a contact with the address of an account that is also a recipient is that account | §6 Email |
 | `BR-NTF-004` | A message is in the recipient's language when it is known, otherwise in Finnish (Q116). Dates follow the message's language | §3 Account, §4.15 |
-| `BR-NTF-005` | A notice about a minor's entry goes to the entry's contact, to the minor if they have an account, to the minor's effective guardians and, when a Club Representative registered the entry, to that representative while they still represent the minor (BR-AUTH-021). The age is taken from the exact date of birth when the notice is made; an unknown date counts as a minor. A pending or rejected delegation gives nothing | §3 Person, §5 Age Rules, hard rule 4 |
+| `BR-NTF-005` | `NTF-CMP-001` goes to every entry's contact and, for a minor's entry, also to the minor if they have an account, to the minor's effective guardians and, when a Club Representative registered the entry, to that representative while they still represent the minor (BR-AUTH-021) and are not blocked (BR-ID-046). The age is taken from the exact date of birth when the notice is made; an unknown date counts as a minor. A pending or rejected delegation gives nothing. The guardian link gives nothing from the 18th birthday. The contact address is separate from the link: it is used as stored on the entry, whoever it belongs to and at any age (Markus, 22.12.2026) | §3 Person, §5 Age Rules, hard rule 4 |
 | `BR-NTF-006` | Messages and log lines hold identifiers and `NTF-` codes only | §7 Privacy by Design, hard rule 2 |
+| `BR-NTF-007` | `NTF-REG-001` and `NTF-REG-003` go to the registrant side (registration.md `BR-REG-025`): each participant with an account, a minor's effective guardians, and the registrant while they could still register every participant (BR-AUTH-021). They also go to each entry's contact address (Q120). Age, delegations, club blocks and the contact address are as in `BR-NTF-005` | §4.3, hard rule 4 |
 
 Disabled accounts are not recipients. An entry contact is used as stored on the entry (registration.md `BR-REG-011`).
 
@@ -79,7 +80,8 @@ Given a cancelled competition with entries of minors and adults and a Competitio
 When NTF-CMP-001 is raised
 Then every entry contact of a registered or waitlisted entry is a recipient
 And the minors with an account, their effective guardians and registering Club Representatives, and the staff
-And not a guardian from the child's 18th birthday, nor a representative whose club the minor has left, nor the contact of a withdrawn entry
+And a guardian link gives nothing from the child's 18th birthday, nor does representing a club that the minor has left or blocked
+And the contact of a withdrawn entry is not told
 ```
 
 ### `AC-NTF-002` — One message each
@@ -130,6 +132,14 @@ And an English text uses the Finnish reason when there is no English one
 |---|---|---|
 | `NTF-CMP-001` | A published competition was cancelled (competitions.md `BR-CMP-021`); a never-published draft notifies nobody | Contacts of registered and waitlisted entries (for minors also the people in `BR-NTF-005`), referees whose invitation is invited, offered, maybe or accepted (built with the referee feature), and the competition's staff |
 
+The registration notifications are defined in [registration.md](registration.md) section 8 and built here:
+
+- `NTF-REG-001` lists the new, changed and withdrawn entries of the batch that concern the recipient, with their status. A waitlisted entry (`NTF-REG-002`) is a status in that list, not a message of its own. Recipients: `BR-NTF-007`.
+- `NTF-REG-003` lists the promoted entries. Recipients: `BR-NTF-007`.
+- `NTF-REG-004` lists the entries that the registrant side withdrew after `registration_closes_at`. `NTF-REG-001` is raised too. Recipients: the competition's Competition Managers.
+
+The three `NTF-REG` events hold entry IDs of one competition only. Their recipients are covered by `AC-REG-021` to `AC-REG-023`, which stay open until delivery works (#212).
+
 ## 9. Audit, privacy and logging
 
 No audit entries of its own: the change that raises a notification is audited. Messages hold references only. Addresses are compared inside the recipient lookup to remove duplicates and are never returned or logged.
@@ -145,3 +155,4 @@ No audit entries of its own: the change that raises a notification is audited. M
 | Question | Working assumption | Affects |
 |---|---|---|
 | Q116 — In which language are notifications when the recipient's language is not known? | Finnish | `BR-NTF-004` |
+| Q120 — Does an entry's contact address also get confirmations and promotions? | Yes, besides the registrant side | `BR-NTF-007` |

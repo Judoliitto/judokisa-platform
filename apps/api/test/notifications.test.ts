@@ -62,6 +62,61 @@ describe("texts", () => {
   });
 });
 
+describe("registration texts", () => {
+  const entry = {
+    names: "Iida Lehtinen",
+    category: { fi: "T15 U15 tytöt", en: "T15 U15 girls" },
+    weightClass: "-44",
+    status: "waitlisted",
+  };
+  const eetu = {
+    names: "Eetu Lehtinen",
+    category: { fi: "P11 U11 pojat", en: "P11 U11 boys" },
+    weightClass: null,
+    status: "registered",
+  };
+  const facts = (entries: Record<string, (typeof entry | typeof eetu)[]>) => ({
+    competitionName: "Tampereen Talvijudo 2026",
+    startsOn: "2026-12-12",
+    entries,
+  });
+
+  it("AC-NTF-005: NTF-REG-001 lists the batch, with waitlisted entries (NTF-REG-002)", () => {
+    const { templates } = catalog["NTF-REG-001"];
+    const batch = facts({ createdEntryId: [eetu, entry], withdrawnEntryId: [entry] });
+    assert.deepEqual(templates.fi(batch), {
+      subject: "Ilmoittautumiset: Tampereen Talvijudo 2026",
+      text: "Kilpailu Tampereen Talvijudo 2026 (12.12.2026)\n\nUudet ilmoittautumiset:\n- Eetu Lehtinen, P11 U11 pojat: ilmoitettu\n- Iida Lehtinen, T15 U15 tytöt, -44 kg: jonotuslistalla\n\nPerutut ilmoittautumiset:\n- Iida Lehtinen, T15 U15 tytöt, -44 kg",
+    });
+    assert.deepEqual(templates.en(facts({ changedEntryId: [entry] })), {
+      subject: "Registrations: Tampereen Talvijudo 2026",
+      text: "Tampereen Talvijudo 2026 (12 December 2026)\n\nChanged registrations:\n- Iida Lehtinen, T15 U15 girls, -44 kg: on the waiting list",
+    });
+  });
+
+  it("AC-NTF-005: NTF-REG-003 and NTF-REG-004 in Finnish and English", () => {
+    const one = facts({ entryId: [entry] });
+    const promoted = catalog["NTF-REG-003"].templates;
+    assert.deepEqual(promoted.fi(one), {
+      subject: "Paikka jonotuslistalta: Tampereen Talvijudo 2026",
+      text: "Jonotuslistalta on saatu paikka kilpailuun Tampereen Talvijudo 2026 (12.12.2026):\n\n- Iida Lehtinen, T15 U15 tytöt, -44 kg",
+    });
+    assert.deepEqual(promoted.en(one), {
+      subject: "Place from the waiting list: Tampereen Talvijudo 2026",
+      text: "Moved from the waiting list into Tampereen Talvijudo 2026 (12 December 2026):\n\n- Iida Lehtinen, T15 U15 girls, -44 kg",
+    });
+    const late = catalog["NTF-REG-004"].templates;
+    assert.deepEqual(late.fi(one), {
+      subject: "Peruminen ilmoittautumisajan jälkeen: Tampereen Talvijudo 2026",
+      text: "Kilpailusta Tampereen Talvijudo 2026 (12.12.2026) on peruttu ilmoittautumisajan päätyttyä:\n\n- Iida Lehtinen, T15 U15 tytöt, -44 kg",
+    });
+    assert.deepEqual(late.en(one), {
+      subject: "Withdrawal after registration closed: Tampereen Talvijudo 2026",
+      text: "Withdrawn from Tampereen Talvijudo 2026 (12 December 2026) after registration closed:\n\n- Iida Lehtinen, T15 U15 girls, -44 kg",
+    });
+  });
+});
+
 const src = resolve(import.meta.dirname, "../src");
 /** Email and push providers: only a delivery adapter may use one. */
 const PROVIDERS = /^(@aws-sdk\/client-(ses|sesv2|sns|pinpoint)|nodemailer|web-push)(\/|$)/;
