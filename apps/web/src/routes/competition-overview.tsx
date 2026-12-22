@@ -18,6 +18,7 @@ import { serverApi } from "../lib/api.server";
 import { formatDateRange } from "../lib/dates";
 import { CategoryList } from "../components/CategoryList";
 import { LinkPreview } from "../components/LinkPreview";
+import { REGISTRATION_SUBPAGE } from "../lib/registration";
 import type { loader as competitionLoader } from "./competition";
 import type { Route } from "./+types/competition-overview";
 
@@ -164,6 +165,13 @@ function Registration({
     </p>
   );
 
+  // Open and full both take entries; a full competition puts them on the waiting list.
+  const register = (
+    <Link variant="primary" href={competitionPath(competition.slug, locale, REGISTRATION_SUBPAGE)}>
+      <span className="unskew-control">{t("registration.register")}</span>
+    </Link>
+  );
+
   switch (view.kind) {
     case "open":
       return (
@@ -171,6 +179,7 @@ function Registration({
           tone={PANEL_TONE.open}
           label={t("registration.label")}
           heading={t("registration.openHeading")}
+          action={register}
         >
           {view.closesAt && (
             <div className="flex flex-wrap items-center gap-3">
@@ -188,6 +197,7 @@ function Registration({
           tone={PANEL_TONE.full}
           label={t("registration.label")}
           heading={t("registration.fullHeading")}
+          action={register}
         >
           {view.closesAt && <p>{t("registration.closes", dateAndTime(view.closesAt, locale))}</p>}
           {capacity}
