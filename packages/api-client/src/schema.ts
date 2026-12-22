@@ -1260,11 +1260,11 @@ export interface components {
     /**
      * @description A Warning with one of these codes and `params`, the same wherever an entry or a category
      *     choice is shown (domain-model.md §11):
-     *     `age_ineligible` (`minAge`, `maxAge`: null for no limit; `age`: competition year minus
-     *     birth year; `year`: the competition year), `gender_ineligible` (`gender`: the category's,
-     *     `men` or `women`), `date_of_birth_missing`, and `extra_missing` (`field`: the key of a
-     *     required extra field without a value; only on saved entries). The first two need
-     *     `acceptWarnings` (BR-REG-007).
+     *     `age_ineligible` (`minAge`, `maxAge`: null for no limit; `year`: the competition year),
+     *     `gender_ineligible` (`gender`: the category's, `men` or `women`),
+     *     `date_of_birth_missing`, and `extra_missing` (`field`: the key of a required extra field
+     *     without a value; only on saved entries). The first two need `acceptWarnings`
+     *     (BR-REG-007). No param carries the person's age or anything else about them.
      */
     EntryWarning: components["schemas"]["Warning"] & {
       /**

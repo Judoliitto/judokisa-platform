@@ -89,7 +89,7 @@ Validation issues that must not block (eligibility, unchecked licence, possible 
 {
   "registration": { "id": "…", "status": "registered" },
   "warnings": [
-    { "code": "age_ineligible", "pointer": "/participants/0", "params": { "minAge": 18, "age": 17 } }
+    { "code": "age_ineligible", "pointer": "/participants/0", "params": { "minAge": 18, "maxAge": null, "year": 2026 } }
   ]
 }
 ```
