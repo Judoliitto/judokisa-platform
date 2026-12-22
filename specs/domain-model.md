@@ -69,7 +69,7 @@ The identity of an individual, with or without a login (§3 Person).
 | first_name, last_name | text | ✓ | PD |
 | date_of_birth | date | ✓* | PD. *May be null only for migrated persons; then asked at next sign-in or registration (§3) |
 | gender | enum(man, woman, unspecified) | ✓ | PD. Never null; the person or registrant must choose. Used for category eligibility (section 11, Q43) |
-| nationality | text | ✓ | IOC code, default `FIN` |
+| nationality | text | ✓ | IOC code, default `FIN`; a null column reads as the default |
 | judo_grade | enum(kyu6…kyu1, dan1…dan10) | | |
 | referee_license_level | enum(D, C, B, A, INT_B, INT_A) | | A person is a referee when set (§2.5) |
 | referee_license_expires_on | date | | Maintained by Coordinators / Administrators (§5 First Version) |

@@ -52,7 +52,11 @@ Retention: entries are kept as competition history. Contact email and phone are 
 
 ## 4. API
 
-Paths are under `/api/v1`. `POST` creates take an `Idempotency-Key`; state changes take an `If-Match`.
+Paths are under `/api/v1`. `POST` creates take an `Idempotency-Key`; state changes take an `If-Match`. Fields and problem codes are in [openapi.yaml](../api/openapi.yaml). In particular:
+
+- `createEntries` takes at most 100 items and answers 200 with one result per item; "the request is denied with …" in an acceptance criterion about one entry is that item's problem. A closed window or a draft competition fails the whole request.
+- `getRegistrationOptions` also answers while registration is not open, because changing an entry needs the same choices until `changes_allowed_until`.
+- `listPublicCompetitors` is one document, not paginated: the Competitors tab shows every category at once.
 
 | operationId | Method and path | Permission action | Public API (§4.19)? | Notes |
 |---|---|---|---|---|
@@ -451,6 +455,7 @@ Then the competition's managers receive NTF-REG-004
 |---|---|---|
 | Q24 — Kata and team follow the individual rules (open) | Same statuses and rules; a pair or team is one entry | BR-REG-013 |
 | Q28 — Individual and team or kata in one competition (open) | Allowed | BR-REG-010 |
+| Q117 — Which relationship is recorded when several apply (open) | The most personal one; the server decides | BR-REG-001, BR-REG-005 |
 | Q45 — Contact phone required? (answered) | Email required, phone optional | BR-REG-011 |
 | Q86 — Waiting list order, promotion window, leaving the list (answered) | One list per competition; automatic promotion until changes close; waitlisted may withdraw until the competition starts | BR-REG-015, BR-REG-019 |
 | Q88 — Contact email for a minor (answered) | The minor's own email, then a guardian's, then a typed parent's | BR-REG-011 |
