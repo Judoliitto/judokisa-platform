@@ -1,5 +1,4 @@
 import { authorize, type Principal } from "@judokisa/authz";
-import { TransactionConflictError } from "@judokisa/db";
 import { API_BASE } from "../app.ts";
 import { problem, problemCode, type FieldIssue } from "../problem.ts";
 import type { ApiResult, RequestContext } from "../route.ts";
@@ -91,20 +90,15 @@ export async function createCompetition(
   const key = { actorAccountId: principal.accountId, operation, key: requestKey };
   // Fixed property order, retaining the distinction between omitted and explicit KV.
   const request = JSON.stringify(body, fields);
-  try {
-    const result = await createDraft(transactions, clock, key, draft, request);
-    if (result.outcome === "idempotency_key_reused") throw problem(409, "idempotency_key_reused");
-    const competition = result.competition;
-    return {
-      status: 201,
-      headers: {
-        etag: competition.version,
-        location: API_BASE + "/manage/competitions/" + competition.id,
-      },
-      body: competition,
-    };
-  } catch (error) {
-    if (error instanceof TransactionConflictError) throw problem(503, "service_unavailable");
-    throw error;
-  }
+  const result = await createDraft(transactions, clock, key, draft, request);
+  if (result.outcome === "idempotency_key_reused") throw problem(409, "idempotency_key_reused");
+  const competition = result.competition;
+  return {
+    status: 201,
+    headers: {
+      etag: competition.version,
+      location: API_BASE + "/manage/competitions/" + competition.id,
+    },
+    body: competition,
+  };
 }

@@ -1,4 +1,3 @@
-import { TransactionConflictError } from "@judokisa/db";
 import { API_BASE } from "../app.ts";
 import { problem, problemCode } from "../problem.ts";
 import type { RequestContext } from "../route.ts";
@@ -95,7 +94,6 @@ export async function categoryEdit(
         );
     }
   } catch (error) {
-    if (error instanceof TransactionConflictError) throw problem(503, "service_unavailable");
     if (!(error instanceof CategoryEditError)) throw error;
     if (error.reason === "category_has_entries" || error.reason === "extra_field_has_values")
       throw problem(409, error.reason);

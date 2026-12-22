@@ -22,6 +22,7 @@ import {
   type ListDecision,
   type Principal,
 } from "@judokisa/authz";
+import { TransactionConflictError } from "@judokisa/db";
 import { code, createLogger, errorFields, logId, type Logger } from "@judokisa/log";
 import { getCookie } from "hono/cookie";
 import { Hono, type Context } from "hono";
@@ -143,9 +144,7 @@ export function createApp(options: AppOptions): Hono {
 
   app.onError((error, c) => {
     const log = loggerFor(c);
-    const known = error instanceof ApiProblem ? error : undefined;
-    if (!known) log.error("api.unhandled_error", errorFields(error));
-    const answer = known ?? problem(500, "internal_error");
+    const answer = errorProblem(error, log);
     const headers = new Headers(answer.options.headers);
     const route = matchedRoutes.get(c.req.raw);
     if (route && isPublicRead(route)) headers.set("access-control-allow-origin", "*");
@@ -160,6 +159,13 @@ export function createApp(options: AppOptions): Hono {
   });
 
   return app;
+}
+
+function errorProblem(error: Error, log: Logger): ApiProblem {
+  if (error instanceof ApiProblem) return error;
+  if (error instanceof TransactionConflictError) return problem(503, "service_unavailable");
+  log.error("api.unhandled_error", errorFields(error));
+  return problem(500, "internal_error");
 }
 
 /** A list decision as the scope it was allowed with, for `onDecision`. */
