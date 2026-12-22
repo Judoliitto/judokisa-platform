@@ -2,12 +2,26 @@
 // previews in their own language, and a competition that is not public has none. Reads the
 // server-rendered HTML of the running local stack, like a link preview service: run `pnpm dev`,
 // then `pnpm test:e2e`.
-/* global fetch -- Node.js 24 global */
+/* global fetch, AbortSignal -- Node.js 24 globals */
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { before, describe, it } from "node:test";
+import { setTimeout as sleep } from "node:timers/promises";
 import { localEnv, port } from "../dev/lib.mjs";
 
 const origin = `http://localhost:${String(port(localEnv(), "JUDOKISA_WEB_PORT"))}`;
+
+before(async () => {
+  const deadline = Date.now() + 180_000;
+  for (;;) {
+    const status = await fetch(origin, { signal: AbortSignal.timeout(30_000) }).then(
+      (response) => response.status,
+      () => 0,
+    );
+    if (status === 200) break;
+    if (Date.now() > deadline) assert.fail(`${origin} does not answer. Start "pnpm dev".`);
+    await sleep(1000);
+  }
+});
 
 /** The meta tags of a page, by `property` or `name`, and its title. */
 async function preview(path) {
