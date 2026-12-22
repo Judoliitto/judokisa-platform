@@ -15,6 +15,7 @@ import {
 import {
   encodeCursor,
   parseCalendarQuery,
+  parseStaffFilter,
   parseStatusFilter,
 } from "../competitions/calendar-http.ts";
 import {
@@ -230,13 +231,19 @@ export const competitionRoutes = [
     permission: "competition.view_manage",
     cache: "private",
     list: true,
-    handler: async ({ query, services, listFilter }) => {
+    handler: async ({ principal, query, services, listFilter }) => {
       // The router gives every allowed list request its filter.
       if (!listFilter) throw problem(404, "not_found");
       const now = services.clock.now();
       const calendar = parseCalendarQuery(query, now);
       const status = parseStatusFilter(query);
-      const visibility = { kind: "managed", filter: listFilter, status } as const;
+      // Narrows what the filter above allows, whatever the caller's global roles are.
+      const staffOf = parseStaffFilter(query)
+        ? principal.kind === "account"
+          ? principal.competitionRoles.map((row) => row.competitionId)
+          : []
+        : null;
+      const visibility = { kind: "managed", filter: listFilter, status, staffOf } as const;
       const entries = await loadCalendar(services.db, calendar, finnishDate(now), visibility);
       const { items, nextKey } = calendarPage(entries, calendar.limit, now);
       const nextCursor = nextKey ? encodeCursor(calendar.when, nextKey, now) : null;

@@ -32,6 +32,8 @@ export type CalendarVisibility =
       readonly kind: "managed";
       readonly filter: ListFilter;
       readonly status: CompetitionStatus | null;
+      /** Narrows the list to these competitions, those of the caller's staff roles; null: no narrowing. */
+      readonly staffOf: readonly string[] | null;
     };
 
 /**
@@ -62,6 +64,9 @@ export async function loadCalendar(
   ];
   if (visibility.kind === "managed" && visibility.status !== null) {
     where.push(`status = ${param(visibility.status)}`);
+  }
+  if (visibility.kind === "managed" && visibility.staffOf !== null) {
+    where.push(`c.id = ANY(${param(visibility.staffOf)}::uuid[])`);
   }
   if (query.area !== null) where.push(`area = ${param(query.area)}`);
   if (query.level !== null) where.push(`level = ${param(query.level)}`);

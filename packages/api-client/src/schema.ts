@@ -655,7 +655,12 @@ export interface paths {
      *     only competitions the caller could open on their management pages. A signed-in caller who
      *     manages none gets 404.
      *
-     *     Order, `when`, filters, paging and errors as in `listCompetitions`, plus `status`.
+     *     With `staff=me` the list is narrowed to the competitions on whose staff the caller holds a
+     *     role, whatever their global roles; "Tehtävät" uses this. A caller who may manage some
+     *     competition but holds no staff role in any that matches gets an empty list, not 404.
+     *
+     *     Order, `when`, filters, paging and errors as in `listCompetitions`, plus `status` and
+     *     `staff`.
      */
     get: operations["listManagedCompetitions"];
     put?: never;
@@ -2604,6 +2609,8 @@ export interface operations {
         month?: string;
         /** @description Text to find in the name or the city (not personal data, conventions §8). */
         q?: string;
+        /** @description `me`: only competitions on whose staff the caller holds a role. */
+        staff?: "me";
         status?: components["schemas"]["CompetitionStatus"];
         when?: "upcoming" | "past";
       };

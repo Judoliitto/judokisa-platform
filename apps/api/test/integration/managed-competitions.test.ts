@@ -133,6 +133,65 @@ describe("management reads on the seeded database", () => {
     assert.deepEqual(names(await managed(token, "?when=past")), ["Savon Judo 2026"]);
   });
 
+  describe("staff=me narrows the list to the caller's own staff roles (issue 323)", () => {
+    const both = async (accountId: string) => {
+      const token = await tokenFor(accountId);
+      return [
+        ...names(await managed(token, "?staff=me&limit=200")),
+        ...names(await managed(token, "?staff=me&when=past&limit=200")),
+      ].sort();
+    };
+
+    it("Leena Virtanen sees her four competitions", async () => {
+      assert.deepEqual(await both(LEENA), [
+        "Espoon Kevätjudo 2027",
+        "Lahden Marraskuun Judo 2026",
+        "Rovaniemen Joulujudo 2026",
+        "Savon Judo 2026",
+      ]);
+    });
+
+    it("Kaisa Nieminen, Administrator, sees only those she is staff of, and every one without it", async () => {
+      const token = await tokenFor(ADMIN);
+      assert.deepEqual(await both(ADMIN), []);
+      // In the test database only (sample-data.md §1.2).
+      await transactions.write("test.setup", async (tx) => {
+        await tx.query(
+          `INSERT INTO competition_staff (id, competition_id, account_id, role)
+           VALUES ($1, $2, $3, 'competition_manager')`,
+          ["0193a5c0-0000-7000-8000-00000000f323", ESPOO, ADMIN],
+        );
+      });
+      try {
+        assert.deepEqual(await both(ADMIN), ["Espoon Kevätjudo 2027"]);
+        const every = names(await managed(token, "?limit=200"));
+        assert.ok(every.includes("Espoon Kevätjudo 2027"));
+        assert.ok(every.includes("Tampereen Talvijudo 2026"));
+      } finally {
+        await transactions.write("test.cleanup", async (tx) => {
+          await tx.query("DELETE FROM competition_staff WHERE id = $1", [
+            "0193a5c0-0000-7000-8000-00000000f323",
+          ]);
+        });
+      }
+    });
+
+    it("combines with status and paging, and refuses any other value", async () => {
+      const token = await tokenFor(LEENA);
+      assert.deepEqual(names(await managed(token, "?staff=me&status=draft")), [
+        "Espoon Kevätjudo 2027",
+      ]);
+      const first = await managed(token, "?staff=me&limit=1");
+      assert.ok(first.nextCursor);
+      const second = await managed(token, `?staff=me&limit=1&cursor=${first.nextCursor}`);
+      assert.equal(second.items.length, 1);
+      assert.notEqual(second.items[0]?.id, first.items[0]?.id);
+      assert.equal((await get("/manage/competitions?staff=all", token)).status, 400);
+      assert.equal((await get("/manage/competitions?staff=me&staff=me", token)).status, 400);
+      assert.equal((await get("/manage/competitions?staff=me", await tokenFor(JARI))).status, 404);
+    });
+  });
+
   it("filters by status and refuses an unknown one", async () => {
     const token = await tokenFor(LEENA);
     assert.deepEqual(names(await managed(token, "?status=draft")), ["Espoon Kevätjudo 2027"]);
