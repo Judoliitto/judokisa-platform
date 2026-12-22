@@ -369,19 +369,7 @@ describe("cancelling competitions", () => {
   });
 
   it("AC-CMP-014: keeps registered and waitlisted entries unchanged", async () => {
-    // Iida's T15 -44 waiting list entry (sample-data.md §8).
-    await db.pool().query(
-      `INSERT INTO entries
-       (id,competition_id,category_id,weight_class,status,registered_by_account_id,registered_via,waitlisted_at,created_at,updated_at)
-       SELECT $1,competition_id,id,'-44','waitlisted',$2,'guardian',$3,$3,$3
-       FROM categories WHERE competition_id=$4 AND code='T15'`,
-      [
-        "0193a5c0-0000-7000-8000-000000004705",
-        "0193a5c0-0000-7000-8000-000000004100",
-        clock.now(),
-        OULU,
-      ],
-    );
+    // Pohjoisen Judokisat's registered and waiting list entries (sample-data.md §8.1).
     const entries = async (id: string) =>
       (
         await db
@@ -394,7 +382,7 @@ describe("cancelling competitions", () => {
     const admin = await client(ADMIN);
     for (const id of [OULU, VANTAA]) {
       const original = await entries(id);
-      assert.equal(original.length, id === OULU ? 1 : 4);
+      assert.equal(original.length, id === OULU ? 8 : 4);
       const current = await admin.read(id);
       await managed(await admin.write(id, "cancel", current.version, { reason }));
       assert.deepEqual(await entries(id), original);

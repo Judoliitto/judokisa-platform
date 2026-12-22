@@ -1,5 +1,5 @@
 {
-  "source": "specs/sample-data.md §1",
+  "source": "specs/sample-data.md §1, §3, §8",
   "table": "accounts",
   "rows": [
     {
@@ -114,6 +114,96 @@
       "id": "0193a5c0-0000-7000-8000-000000004113",
       "person_id": "0193a5c0-0000-7000-8000-000000004013",
       "local_subject": "0193a5c0-0000-7000-8000-000000004213",
+      "persona_shortcut": false,
+      "persona_description_fi": null,
+      "persona_description_en": null,
+      "status": "active"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004114",
+      "person_id": "0193a5c0-0000-7000-8000-000000004014",
+      "local_subject": "0193a5c0-0000-7000-8000-000000004214",
+      "persona_shortcut": false,
+      "persona_description_fi": null,
+      "persona_description_en": null,
+      "status": "active"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004115",
+      "person_id": "0193a5c0-0000-7000-8000-000000004015",
+      "local_subject": "0193a5c0-0000-7000-8000-000000004215",
+      "persona_shortcut": false,
+      "persona_description_fi": null,
+      "persona_description_en": null,
+      "status": "active"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004116",
+      "person_id": "0193a5c0-0000-7000-8000-000000004016",
+      "local_subject": "0193a5c0-0000-7000-8000-000000004216",
+      "persona_shortcut": false,
+      "persona_description_fi": null,
+      "persona_description_en": null,
+      "status": "active"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004131",
+      "person_id": "0193a5c0-0000-7000-8000-000000004031",
+      "local_subject": "0193a5c0-0000-7000-8000-000000004231",
+      "persona_shortcut": false,
+      "persona_description_fi": null,
+      "persona_description_en": null,
+      "status": "active"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004132",
+      "person_id": "0193a5c0-0000-7000-8000-000000004032",
+      "local_subject": "0193a5c0-0000-7000-8000-000000004232",
+      "persona_shortcut": false,
+      "persona_description_fi": null,
+      "persona_description_en": null,
+      "status": "active"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004133",
+      "person_id": "0193a5c0-0000-7000-8000-000000004033",
+      "local_subject": "0193a5c0-0000-7000-8000-000000004233",
+      "persona_shortcut": false,
+      "persona_description_fi": null,
+      "persona_description_en": null,
+      "status": "active"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004134",
+      "person_id": "0193a5c0-0000-7000-8000-000000004034",
+      "local_subject": "0193a5c0-0000-7000-8000-000000004234",
+      "persona_shortcut": false,
+      "persona_description_fi": null,
+      "persona_description_en": null,
+      "status": "active"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004135",
+      "person_id": "0193a5c0-0000-7000-8000-000000004035",
+      "local_subject": "0193a5c0-0000-7000-8000-000000004235",
+      "persona_shortcut": false,
+      "persona_description_fi": null,
+      "persona_description_en": null,
+      "status": "active"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004136",
+      "person_id": "0193a5c0-0000-7000-8000-000000004036",
+      "local_subject": "0193a5c0-0000-7000-8000-000000004236",
+      "persona_shortcut": false,
+      "persona_description_fi": null,
+      "persona_description_en": null,
+      "status": "active"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004137",
+      "person_id": "0193a5c0-0000-7000-8000-000000004037",
+      "local_subject": "0193a5c0-0000-7000-8000-000000004237",
       "persona_shortcut": false,
       "persona_description_fi": null,
       "persona_description_en": null,

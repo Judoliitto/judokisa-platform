@@ -25,6 +25,10 @@
 
 Email addresses, where a flow needs one, are `firstname.lastname@example.com` without Finnish letters (e.g. `jari.makela@example.com`). `example.com` is reserved and never delivers mail.
 
+**Gender** (registration needs it). Women: Sanna, Iida, Aino, Leena, Kaisa, Heidi and Tiina; Venla, Emma, Sofia, Ella and Saga (section 3); Katja and Nina; Noora, Anni and Sini (section 8). Men: everyone else.
+
+The seed saves a **default weight class** for Eetu (-30), Iida (-44), Aino (-57) and Mikko's club members (section 3). Sanna's phone number is the one in section 4; no one else has one.
+
 ### 1.1 Development sign-in personas
 
 While sign-in is mocked (developer-experience.md §5.4), the sign-in screen offers these people as shortcuts, as in the design prototype. Choosing one only says *who* signs in. Their roles, staff places, club memberships and delegations come from this seed data, and the authorization layer checks them on every request.
@@ -139,7 +143,7 @@ Two competitions are inserted by `apps/api/test/integration/competition-overview
 
 The test also adds two categories to Savon Judo 2027 (`OPEN`, with one weight class `open`, `max_entries` 40 and `registered_count` 12, and `KATA`, with no capacity (`max_entries` null) and `registered_count` 0) to check the category answers (BR-CMP-016).
 
-The management integration tests use Espoon Kevätjudo 2027 with the referee need from section 2.1 and an optional select field `tatami` ("Tatami" in both languages, options "1" and "2"). To exercise concurrent edits, Heidi Laine is also given the Competition Manager role for this draft. The tests change its venue from Tapiolan judosali to Korson judosali or Hervannan liikuntahalli. These changes apply only in the test database. The category edit tests save P15 with the weight classes from AC-CMP-010 and add an `OPEN` category (`Avoin` / `Open`) before reordering and removing it. They set and reorder the optional `tatami` field options and change the required flag. A separate edit test uses the AC-CMP-012 checkbox `training_camp` (`Harjoitusleiri` / `Training camp`) with value `true` on the seeded Tampereen Talvijudo 2026 entry.
+The management integration tests use Espoon Kevätjudo 2027 with the referee need from section 2.1 and an optional select field `tatami` ("Tatami" in both languages, options "1" and "2"). To exercise concurrent edits, Heidi Laine is also given the Competition Manager role for this draft. The tests change its venue from Tapiolan judosali to Korson judosali or Hervannan liikuntahalli. These changes apply only in the test database. The category edit tests save P15 with the weight classes from AC-CMP-010 and add an `OPEN` category (`Avoin` / `Open`) before reordering and removing it. They set and reorder the optional `tatami` field options and change the required flag. A separate edit test uses the AC-CMP-012 checkbox `training_camp` (`Harjoitusleiri` / `Training camp`) with value `true` on Sofia Lindqvist's seeded Tampereen Talvijudo 2026 entry.
 
 The staff integration tests (AC-CMP-017) start Espoon Kevätjudo 2027 without Leena Virtanen: Kaisa Nieminen adds her as Competition Manager and Video Operator and marks her as primary contact, Leena adds Mikko Rantanen as JudoShiai Operator, and Heidi Laine is also made a Competition Manager. Leena is also made Video Operator and Competition Manager of Vantaan Kesäjudo 2027. These assignments apply only in the test database.
 
@@ -156,11 +160,23 @@ All four are adults who registered themselves, so Sanna's children and Mikko's c
 | Leena Virtanen | N Women | -63 | Espoon JK | 12.11.2026 |
 | Heidi Laine | N Women | -57 | Espoon JK | 15.11.2026 |
 
+### 2.6 Other seeded entries
+
+Times are UTC. The competitions' and categories' entry counts stay as in sections 2 and 2.3: only these entries exist as rows.
+
+| Competitor | Competition | Category | Weight | Club | Registered by | Contact email |
+|---|---|---|---|---|---|---|
+| Iida Lehtinen | Lahden Marraskuun Judo 2026 | T15 U15 girls | -44 | Vantaan Jukara | Sanna (guardian), 20.10.2026 | Iida's |
+| Sofia Lindqvist | Tampereen Talvijudo 2026 | T15 U15 girls | -48 | Tampereen Judo | Mikko (Club Representative), 10.11.2026 | Mikko's |
+| Aino Koskinen | Savon Judo 2026 | T18 U18 girls | -57 | Seinäjoen JS | Aino, 20.9.2026 | Aino's |
+
+The entries of Pohjoisen Judokisat 2027 are in section 8.
+
 ---
 
 ## 3. Mikko's club members — Tampereen Talvijudo 2026 (F5)
 
-Competition year 2026. Proposed category = saved default if eligible, otherwise youngest eligible.
+Competition year 2026. Proposed category = saved default if eligible, otherwise youngest eligible. The Weight column is the member's saved default weight class; no member has a saved default category. The members have no accounts, email addresses or phone numbers.
 
 | Member | Born | Age (2026) | Grade | Proposed category | Weight | State |
 |---|---|---|---|---|---|---|
@@ -322,10 +338,25 @@ Need **12** (at least 2 × A) · Accepted 7 · Maybe 2 · Invited (no reply) 3 �
 
 ## 8. Other sample states
 
-- **Waiting list:** Pohjoisen Judokisat 2027 — Iida Lehtinen is **3rd** on the T15 -44 waiting list
+- **Waiting list:** Pohjoisen Judokisat 2027 — Iida Lehtinen is **3rd** on the T15 -44 waiting list (table below)
 - **Guardian link pending:** Tiina Koskinen requested a link to Aino → waiting for Aino's approval
 - **Club membership pending:** Topias Räsänen → Tampereen Judo (requested by his guardian)
 - **Duplicate review:** "Ella Koivisto, 2009, Tampereen Judo" vs. "Ella Koivisto, 2009, Nokian Judo" — possible match
 - **Result report:** "This is not me" — Kasper Ojala, Savon Judo 2026, P18 -73
 - **Upload status (live):** Lahden Marraskuun Judo 2026 — JudoShiai connected, last update 11:41:58
 - **Migrated person without date of birth:** referee Sami Vuorinen — "date of birth missing"
+
+### 8.1 Pohjoisen Judokisat 2027 entries
+
+The other competitors are made-up adults of Oulun JK with their own accounts (not sign-in shortcuts), who registered themselves. Iida was registered by Sanna. The waiting list is one list for the competition, in this order; the two registered competitors can withdraw.
+
+| Competitor | Born | Category | Weight | State |
+|---|---|---|---|---|
+| Noora Kinnunen | 4.3.1998 | N Women | -63 | Registered |
+| Joel Karppinen | 17.7.1995 | M Men | -73 | Registered |
+| Riku Haapala | 22.1.2001 | M Men | -81 | Waiting list 1st |
+| Anni Korhonen | 9.10.1999 | N Women | -57 | Waiting list 2nd |
+| Iida Lehtinen | 2.8.2012 | T15 U15 girls | -44 | Waiting list 3rd |
+| Tero Määttä | 14.5.1992 | M Men | -90 | Waiting list 4th |
+| Sini Alatalo | 28.6.2003 | N Women | -70 | Waiting list 5th |
+| Olli Kyllönen | 3.12.1997 | M Men | -66 | Waiting list 6th |
