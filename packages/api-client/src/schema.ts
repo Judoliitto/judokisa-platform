@@ -363,16 +363,17 @@ export interface paths {
      *     own result; a failed item does not fail the others (conventions §8). The answer is 200 even
      *     when items fail, and a failed item carries the problem that a single request would have got:
      *     404 `not_found` (a person the caller may not register), 409 `already_entered`
-     *     (BR-REG-010), 422 `person_required` (no `personId`, e.g. a new person described instead;
-     *     BR-REG-004), `club_not_a_membership` (BR-REG-005), `eligibility_warning` with the reasons
+     *     (BR-REG-010), 422 `person_required` (no `personId`, e.g. a new person described instead,
+     *     whatever other fields the item has; BR-REG-004), `club_not_a_membership` (BR-REG-005), `eligibility_warning` with the reasons
      *     in the item's `warnings` (BR-REG-007), or `validation_failed` naming the fields
-     *     (BR-REG-012). Pointers are into the request body, e.g. `/entries/0/weightClass`. A full
+     *     (BR-REG-012). A missing date of birth is returned as the warning `date_of_birth_missing`
+     *     and needs no acceptance (BR-REG-006). Pointers are into the request body, e.g. `/entries/0/weightClass`. A full
      *     category or competition is no error: the entry is `waitlisted` (BR-REG-013).
      *
      *     The whole request fails with 404 for a draft or unknown competition, 409
      *     `registration_not_open` outside the window (BR-REG-002), 409 `idempotency_key_reused`, 400
-     *     without an `Idempotency-Key`, and 422 for a malformed body, an unknown field or more than
-     *     100 items. Staff late entries, registering over capacity, and kata and team entries are not
+     *     without an `Idempotency-Key`, and 422 for a malformed body, an unknown field (in an item
+     *     that has a `personId`) or more than 100 items. Staff late entries, registering over capacity, and kata and team entries are not
      *     accepted yet.
      *
      *     With `dryRun=true` nothing is saved and nobody is notified. Results carry no `id`, `status`
@@ -479,11 +480,13 @@ export interface paths {
      *     categories in eligibility order, the proposal, warnings and pre-filled contact details
      *     (BR-REG-008, BR-REG-009, BR-REG-011). Without `clubId`: the caller and the persons they act
      *     for. With `clubId`: the confirmed members of a club the caller represents who have not
-     *     blocked it. With `personId`: that person only. `personId` and `clubId` together get 422; a
-     *     person or club the caller does not cover gets 404. Only individual categories are offered.
+     *     blocked it. With `personId`: that person only, if the caller may register them in any way,
+     *     also as a Club Representative, a Competition Manager of this competition or an
+     *     Administrator. `personId` and `clubId` together get 422; a person or club the caller does
+     *     not cover gets 404. Only individual categories are offered.
      *     Also answered while registration is not open (`registrationState`), because changing an
-     *     entry needs the same choices after it closes; `createEntries` enforces the window. A
-     *     competition that is not published, completed or cancelled gets 404. Contact details follow
+     *     entry needs the same choices after it closes; `createEntries` enforces the window. A draft
+     *     or unknown competition gets 404. Contact details follow
      *     authorization.md §8.
      */
     get: operations["getRegistrationOptions"];
@@ -729,8 +732,8 @@ export interface paths {
      *     person they act for, or a confirmed member of their club who has not blocked it), through
      *     the entry's competition (staff), or as an Administrator (authorization.md §5.1). Every
      *     other caller, and an ID that does not exist or is not a UUID, gets the same 404
-     *     (BR-AUTH-015). `contact` and `extraValues` are left out for callers who may not see them
-     *     (authorization.md §8).
+     *     (BR-AUTH-015). `contact` is left out for callers who may not see it (authorization.md §8,
+     *     "Entry contact").
      */
     get: operations["getEntry"];
     put?: never;
@@ -741,14 +744,18 @@ export interface paths {
     /**
      * Change an entry
      * @description The registrant side changes category, weight class and extra values until
-     *     `changesAllowedUntil`, and contact details until the competition ends (BR-REG-017); later
-     *     409 `changes_closed`, and 409 `competition_ended` once the competition is completed or
-     *     cancelled (BR-REG-020). A withdrawn or removed entry gets 409 `invalid_status_change`.
+     *     `changesAllowedUntil`, later 409 `changes_closed`, and contact details until the
+     *     competition ends, later 409 `competition_ended` (BR-REG-017). Once the competition is
+     *     completed or cancelled every change by the registrant side gets 409 `competition_ended`;
+     *     its Competition Managers and Administrators may still correct details, but nobody changes
+     *     the status (BR-REG-020). They are not bound by the deadlines (BR-REG-103). A request with
+     *     any field the caller may not change now is refused as a whole. A withdrawn or removed entry gets 409 `invalid_status_change`.
      *     Moving to a category without a free place gets 409 `category_full` (BR-REG-018; joining its
      *     waiting list is not offered yet), and to one the person is already in 409
-     *     `already_entered`. A change that leaves an eligibility issue in a new category needs
+     *     `already_entered`. The weight class must be one of the category's: a new category without
+     *     that label needs `weightClass` too, otherwise 422 `validation_failed`. A change that leaves an eligibility issue in a new category needs
      *     `acceptWarnings`, otherwise 422 `eligibility_warning` (BR-REG-007). With `dryRun=true`
-     *     nothing is saved and the entry is returned as it would become.
+     *     nothing is saved and the entry is returned as it would become, with its current version.
      */
     patch: operations["updateEntry"];
     trace?: never;
@@ -766,9 +773,10 @@ export interface paths {
     put?: never;
     /**
      * Withdraw an entry
-     * @description Withdraws a registered entry until `changesAllowedUntil`, or a waitlisted entry until the
-     *     competition starts (BR-REG-019); later 409 `changes_closed`, and 409 `competition_ended`
-     *     once the competition is completed or cancelled (BR-REG-020). An entry already withdrawn or
+     * @description The registrant side withdraws a registered entry until `changesAllowedUntil`, or a
+     *     waitlisted entry until the competition starts (BR-REG-019), later 409 `changes_closed`;
+     *     Competition Managers and Administrators at any time (BR-REG-103). Everyone gets 409
+     *     `competition_ended` once the competition is completed or cancelled (BR-REG-020). An entry already withdrawn or
      *     removed gets 409 `invalid_status_change`. Withdrawn is final. A freed place may promote
      *     the first of the waiting list (BR-REG-015).
      */
@@ -1157,8 +1165,7 @@ export interface components {
     Date: string;
     /**
      * @description An entry (domain-model.md §5) as its registrant side and the competition's staff see it.
-     *     `warnings` are derived when read: `age_ineligible`, `gender_ineligible`,
-     *     `date_of_birth_missing`, `extra_missing` (domain-model.md §11).
+     *     `warnings` are EntryWarnings, derived when read (domain-model.md §11).
      */
     Entry: {
       /** @description The caller may change category, weight class and extra values now (BR-REG-017). */
@@ -1189,7 +1196,11 @@ export interface components {
       };
       competitionId: components["schemas"]["Uuid"];
       contact?: components["schemas"]["ContactDetails"];
-      extraValues?: components["schemas"]["ExtraValue"][];
+      /**
+       * @description For everyone who sees the entry: whoever may change the values must see them, and
+       *     BR-REG-021 restricts only the contact details.
+       */
+      extraValues: components["schemas"]["ExtraValue"][];
       id: components["schemas"]["Uuid"];
       participants: {
         /**
@@ -1215,7 +1226,7 @@ export interface components {
       status: components["schemas"]["EntryStatus"];
       /** @description The entry's version, for `If-Match` on updateEntry and withdrawEntry. */
       version: string;
-      warnings: components["schemas"]["Warning"][];
+      warnings: components["schemas"]["EntryWarning"][];
       /** @example -44 */
       weightClass: string | null;
     };
@@ -1239,13 +1250,31 @@ export interface components {
       contactEmail?: string;
       contactPhone?: string | null;
       extraValues?: components["schemas"]["ExtraValue"][];
-      weightClass?: string | null;
+      weightClass?: string;
     };
     /**
      * @description domain-model.md §10.2.
      * @enum {string}
      */
     EntryStatus: "pending_confirmation" | "registered" | "waitlisted" | "withdrawn" | "removed";
+    /**
+     * @description A Warning with one of these codes and `params`, the same wherever an entry or a category
+     *     choice is shown (domain-model.md §11):
+     *     `age_ineligible` (`minAge`, `maxAge`: null for no limit; `age`: competition year minus
+     *     birth year; `year`: the competition year), `gender_ineligible` (`gender`: the category's,
+     *     `men` or `women`), `date_of_birth_missing`, and `extra_missing` (`field`: the key of a
+     *     required extra field without a value; only on saved entries). The first two need
+     *     `acceptWarnings` (BR-REG-007).
+     */
+    EntryWarning: components["schemas"]["Warning"] & {
+      /**
+       * @example age_ineligible
+       * @example gender_ineligible
+       * @example date_of_birth_missing
+       * @example extra_missing
+       */
+      code?: string;
+    };
     /** @description An extra question on the registration form (BR-CMP-018). */
     ExtraFieldDefinition: {
       /** @description True when entries have a value for it (BR-CMP-018). */
@@ -1590,18 +1619,21 @@ export interface components {
         categoryId: components["schemas"]["Uuid"];
         /** @description Null when it can't be told without the date of birth. */
         eligible: boolean | null;
-        warnings: components["schemas"]["Warning"][];
+        warnings: components["schemas"]["EntryWarning"][];
         /** @description A new entry would go to the waiting list now (BR-REG-013). */
         wouldWaitlist: boolean;
       }[];
       /**
-       * @description The memberships the entry may name (BR-REG-005). For a Club Representative's members,
-       *     only that club.
+       * @description The clubs the entry may name (BR-REG-005): the person's memberships that are not ended,
+       *     or only the caller's own clubs when `relationship` is `club_representative`.
        */
       clubs: components["schemas"]["ClubRef"][];
       /** @description Pre-filled details the caller may see (BR-REG-011, authorization.md §8). */
       contact: components["schemas"]["ContactDetails"];
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description The club when `clubs` has exactly one, otherwise null and the user chooses.
+       */
       defaultClubId: string | null;
       /** @description The person's entries here that are not withdrawn or removed (BR-REG-010). */
       existingEntries: {
@@ -1626,10 +1658,12 @@ export interface components {
        */
       proposedWeightClass: string | null;
       /**
-       * @description How the caller may register them; becomes `registeredBy.via`.
+       * @description How the caller may register them; becomes `registeredBy.via`. The server decides it,
+       *     the first that applies in this order (Q117).
        * @enum {string}
        */
-      relationship: "self" | "guardian" | "coach" | "trusted_helper" | "club_representative";
+      relationship:
+        "self" | "guardian" | "trusted_helper" | "coach" | "club_representative" | "staff";
     };
     /**
      * @description Derived (features/competitions.md §3): `open` while registration is open and places are left,

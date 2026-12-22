@@ -455,6 +455,7 @@ Then the competition's managers receive NTF-REG-004
 |---|---|---|
 | Q24 — Kata and team follow the individual rules (open) | Same statuses and rules; a pair or team is one entry | BR-REG-013 |
 | Q28 — Individual and team or kata in one competition (open) | Allowed | BR-REG-010 |
+| Q117 — Which relationship is recorded when several apply (open) | The most personal one; the server decides | BR-REG-001, BR-REG-005 |
 | Q45 — Contact phone required? (answered) | Email required, phone optional | BR-REG-011 |
 | Q86 — Waiting list order, promotion window, leaving the list (answered) | One list per competition; automatic promotion until changes close; waitlisted may withdraw until the competition starts | BR-REG-015, BR-REG-019 |
 | Q88 — Contact email for a minor (answered) | The minor's own email, then a guardian's, then a typed parent's | BR-REG-011 |
