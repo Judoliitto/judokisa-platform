@@ -54,6 +54,43 @@ export const publicRoutes = [
     locale: "fi",
     shows: ["Ilmoittautuminen on päättynyt"],
   },
+  // The registration tab in each state, signed out (F4; features/registration.md §5). The form
+  // itself needs a sign-in: registration.test.mjs.
+  {
+    path: "/kilpailut/tampereen-talvijudo-2026/ilmoittautuminen",
+    locale: "fi",
+    shows: ["Ilmoittautuaksesi tarvitset Judokisa-tilin.", "Kirjaudu ja ilmoittaudu"],
+  },
+  {
+    path: "/en/kilpailut/tampereen-talvijudo-2026/ilmoittautuminen",
+    locale: "en",
+    shows: ["Sign in to register"],
+  },
+  {
+    path: "/kilpailut/pohjoisen-judokisat-2027/ilmoittautuminen",
+    locale: "fi",
+    shows: ["Kilpailu on täynnä", "Kirjaudu ja ilmoittaudu"],
+  },
+  {
+    path: "/kilpailut/judon-sm-kilpailut-2027/ilmoittautuminen",
+    locale: "fi",
+    shows: ["Ilmoittautuminen avautuu 1.2.2027 klo 00.00."],
+  },
+  {
+    path: "/kilpailut/lahden-marraskuun-judo-2026/ilmoittautuminen",
+    locale: "fi",
+    shows: ["Ota yhteys järjestäjään."],
+  },
+  {
+    path: "/kilpailut/rovaniemen-joulujudo-2026/ilmoittautuminen",
+    locale: "fi",
+    shows: ["Peruttuun kilpailuun ei voi ilmoittautua."],
+  },
+  {
+    path: "/kilpailut/savon-judo-2026/ilmoittautuminen",
+    locale: "fi",
+    shows: ["Kilpailu on päättynyt"],
+  },
   { path: "/haku", locale: "fi", shows: ["Hae kilpailuja nimellä tai paikkakunnalla."] },
   { path: "/haku?q=Lahti", locale: "fi", shows: ["Lahden Marraskuun Judo 2026"] },
   { path: "/en/haku?q=Lahti", locale: "en", shows: ["Lahden Marraskuun Judo 2026"] },

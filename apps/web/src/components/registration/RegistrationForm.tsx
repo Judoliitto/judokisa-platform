@@ -167,7 +167,8 @@ function FormSteps({
   useEffect(() => {
     if (shownStep.current === step) return;
     shownStep.current = step;
-    top.current?.focus();
+    // The navigation has scrolled to the top; focusing must not scroll under the sticky tabs.
+    top.current?.focus({ preventScroll: true });
   }, [step]);
 
   const drafts = persons.map((person) => ({
