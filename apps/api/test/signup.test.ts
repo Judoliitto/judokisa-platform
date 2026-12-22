@@ -61,7 +61,9 @@ describe("BR-ID-011: first-time profile validation", () => {
     const parsed = parseFirstTimeProfile({ ...valid, gender: "other" }, today);
     assert.deepEqual(!parsed.ok && parsed.errors, [{ pointer: "/gender", code: "invalid_value" }]);
   });
-  it("refuses a name over 100 characters", () => {
+  it("accepts a name of 100 characters and refuses a longer one", () => {
+    const longest = { ...valid, lastName: "x".repeat(100) };
+    assert.deepEqual(parseFirstTimeProfile(longest, today), { ok: true, profile: longest });
     const parsed = parseFirstTimeProfile({ ...valid, lastName: "x".repeat(101) }, today);
     assert.deepEqual(!parsed.ok && parsed.errors, [
       { pointer: "/lastName", code: "too_long", params: { max: 100 } },
