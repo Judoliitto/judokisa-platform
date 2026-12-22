@@ -17,3 +17,12 @@ export function fold(text: string): string {
 export function foldSql(column: string): string {
   return `translate(lower(${column}), '${FOLD_FROM}', '${FOLD_TO}')`;
 }
+
+/**
+ * The SQL sort key for Finnish alphabetical order: å, ä, ö come after z. "{", "|" and "}" are
+ * the characters after "z", so comparing byte by byte ("C" collation, the only one Aurora DSQL
+ * has) gives it.
+ */
+export function finnishOrderSql(column: string): string {
+  return `translate(lower(${column}), 'åäöÅÄÖ', '{|}{|}') COLLATE "C"`;
+}
