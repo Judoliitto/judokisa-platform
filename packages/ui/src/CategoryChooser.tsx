@@ -113,8 +113,10 @@ export function CategoryChooser({
           {proposedNote}
         </p>
       )}
-      {/* In the page before its content, so that screen readers announce a new warning. */}
-      <div id={noticesId} role="status" className="flex flex-col gap-2 empty:hidden">
+      {/* In the page before its content, so that screen readers announce a new warning. Never
+          display:none, which would take it out of the accessibility tree: while empty it only
+          cancels the column's gap. */}
+      <div id={noticesId} role="status" className="flex flex-col gap-2 empty:-mt-2">
         {warnings.length > 0 && (
           <Notice tone="warning" size="compact" title={labels.warningTitle}>
             {warnings.map((warning) => (
