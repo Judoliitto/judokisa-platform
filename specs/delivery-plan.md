@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **Requirements** | [§1](requirements/1-overview.md), [§7](requirements/7-non-functional.md) |
 | **Depends on** | Every feature spec it lists; developer-experience.md; ADR-0003, ADR-0004, ADR-0007, ADR-0008 |
-| **Last updated** | 21.12.2026 |
+| **Last updated** | 22.12.2026 |
 
 This file says **what** is built and in which order: slices, the acceptance criteria that define each one, and what is left out. GitHub says **who and when**: issues, assignments and the project board. Tests say **what is done**. See AGENTS.md "Picking up work".
 
@@ -33,11 +33,14 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 2 | F3 Mock sign-in | A developer signs in as any persona from the seed, as in the prototype; an adult signs up; sessions and sign-out work; authorization is real | Agreed 20.12.2026 (local) |
 | 0b | Cloud foundation, after slice 2, when the AWS accounts are ready | Pulumi stacks, CI deploys, preview and staging; the AWS verifications; real email-code sign-in with Cognito replaces the shortcuts in deployed environments | Deferred pending the AWS account |
 | 3 | F8 Competition setup | A manager creates, sets up, staffs, publishes and completes a competition | Agreed 21.12.2026 |
+| 3b | Phone navigation and Omat | Every page has the navigation decided in Q109: the bottom bar on phones, the account menu on the web, Valikko, a first Omat page and a competition search | Not yet |
 | 4 | F4 Registration | An adult registers themselves, and a guardian registers their children, with capacity, withdrawal and My registrations | Not yet |
 | 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets her own login, and guardian rights end at 18 | Not yet |
 
 Later, in an order decided when slice 5 ends:
 
+- following, in two tiers, and public competitor pages (F9) with competitor search in Haku. This is the first candidate after slice 5: Omat gets most of its value from it, and the close tier can build on the delegations slice 5 creates. It needs a requirements change first (the two tiers are not yet in §4.18) and feature specs for following and the competitor record;
+- the club page: a public page edited by the club's representatives, and a member list shown only within the club. It needs a requirements change first, with two-tier following;
 - the waiting list and changes after registration;
 - bulk and club registration (F5);
 - organizer tools and exports, including JudoShiai;
@@ -134,6 +137,25 @@ Later, in an order decided when slice 5 ends:
 - Video page blocks (they need info page blocks), referee setup, the info page editor, NTF-CMP-002 and NTF-CMP-003.
 - The scheduled completion job and job runner (`AC-CMP-022`, `AC-DEV-006`, NTF-CMP-004): parked until the infrastructure architecture is planned, with the email outbox (#212, #214). Markus, 21.12.2026.
 
+### Slice 3b — Phone navigation and Omat
+
+**Outcome:**
+- Below 1024 px every page has the bottom bar with Kilpailut, Haku, Omat and Valikko; on the web the header has the main links and an account menu (Q109, design-system.md §5.3, ux-brief.md §3b).
+- All other links come from one list and appear in Valikko on the phone and in the header or account menu on the web. The footer link added as a stopgap in slice 3 goes.
+- Omat is a first personal home page: the signed-in person's competitions (as staff) and their account; signed out, it invites them to sign in.
+- Haku searches competitions. Club and competitor search come with their pages.
+
+It comes before slice 4 because slice 4's registration action bar and My registrations follow its rules (BR-UI-011, BR-UI-012).
+
+**Agreed for build:** not yet.
+
+**Acceptance criteria:**
+- `AC-UI-008`, `AC-UI-009`, `AC-UI-010`
+
+**How the work is split:** a `packages/ui` issue (`PageShell` with the bottom bar, Valikko, the phone header with Back and the Valikko button, and the web account menu), then an `apps/web` issue it blocks (`/omat`, Haku, the list of links, removing the footer stopgap, and the new routes in `tools/e2e/routes.mjs`).
+
+**Not in this slice:** following and the blocks it adds to Omat, competitor and club search, the club page, and re-taking the F1, F3 and F8 reference screenshots at 390 px (design-system.md §5.3).
+
 ### Slice 4 — F4 Registration
 
 **Outcome:**
@@ -152,6 +174,8 @@ Later, in an order decided when slice 5 ends:
 - `AC-API-001`, `AC-API-003`
 - `AC-DEV-005`
 
+**Navigation:** My registrations is a block on Omat and a link in Valikko and the account menu, not a header link (BR-UI-012). The registration form's action bar hides the bottom bar while it is shown (BR-UI-011).
+
 **Not in this slice:** waiting-list promotion and moving into a full category (`AC-REG-013`, `AC-REG-015`), the organizer tools, bulk, kata and team entries, erasing contact details after 3 months.
 
 ### Slice 5 — F4, F6 Family
@@ -163,6 +187,8 @@ Later, in an order decided when slice 5 ends:
 **Acceptance criteria:**
 - `AC-ID-007`, `AC-ID-008`, `AC-ID-009`, `AC-ID-010`, `AC-ID-012`
 - `AC-ID-017`, `AC-ID-018`, `AC-ID-019`, `AC-ID-021`, `AC-ID-022`, `AC-ID-025`, `AC-ID-027`, `AC-ID-030`
+
+**Navigation:** My people and "Who can act for me" are blocks on Omat and links in Valikko and the account menu, not header links (BR-UI-012).
 
 **Not in this slice:** coaches and trusted helpers (`AC-ID-023`, `AC-ID-024`, `AC-ID-026`, `AC-ID-028`), club vouching and club blocks (`AC-ID-020`, `AC-ID-029`), identity claims (`AC-ID-004` to `AC-ID-006`).
 
