@@ -7,6 +7,8 @@ import { createTransactionRunner, createPool, type Pool } from "@judokisa/db";
 import { code, createLogger, errorFields } from "@judokisa/log";
 import { createApp } from "./app.ts";
 import { deferredCompetitionIntegrations } from "./competitions/deferred-integrations.ts";
+import { stubDelivery } from "./notifications/adapters/stub.ts";
+import { createNotifications } from "./notifications/service.ts";
 import { readApiConfig } from "./config.ts";
 import { routes } from "./routes/index.ts";
 
@@ -34,6 +36,7 @@ const app = createApp({
     db,
     transactions,
     ...deferredCompetitionIntegrations,
+    notifications: createNotifications({ clock: config.clock, delivery: stubDelivery }),
     ...(identity ? { identity } : {}),
   },
 });

@@ -1,0 +1,192 @@
+// Who is told and what survives a transaction, on a real database with a recording delivery
+// adapter that stores through `tx`, as the outbox will (#212).
+import assert from "node:assert/strict";
+import { join } from "node:path";
+import { before, describe, it } from "node:test";
+import { createTransactionRunner, migrate, readSeedSources, seed, testClock } from "@judokisa/db";
+import { throwAwayDatabase } from "@judokisa/db/testing";
+import type { NotificationDelivery } from "../../src/notifications/delivery.ts";
+import type { NotificationMessage } from "../../src/notifications/message.ts";
+import { renderMessage } from "../../src/notifications/render.ts";
+import { createNotifications } from "../../src/notifications/service.ts";
+
+const db = throwAwayDatabase();
+const root = join(import.meta.dirname, "../../../..");
+const clock = testClock(new Date("2026-11-22T10:00:00+02:00"));
+
+const id = (tail: string) => `0193a5c0-0000-7000-8000-00000000${tail}`;
+const competition = id("0203");
+// Sample people (sample-data.md §1, §4).
+const sanna = id("4100");
+const leena = id("4106"); // Competition Manager of the competition.
+const jari = id("4105"); // Registers Aino as a Club Representative here.
+const [eetu, iida, aino] = [id("4001"), id("4002"), id("4004")];
+const [mikko, petri] = [id("4003"), id("4007")];
+// Entries this file adds, in the order of their IDs.
+const [eetuEntry, iidaEntry, ainoEntry] = [id("4901"), id("4902"), id("4903")];
+const [mikkoEntry, petriEntry, withdrawnEntry] = [id("4904"), id("4905"), id("4906")];
+
+const recording: NotificationDelivery = {
+  enqueue: async (tx, messages) => {
+    for (const message of messages) {
+      await tx.query("INSERT INTO recorded_messages (message) VALUES ($1)", [
+        JSON.stringify(message),
+      ]);
+    }
+  },
+};
+const event = { id: "NTF-CMP-001", competitionId: competition } as const;
+
+const recorded = async () =>
+  (await db.pool().query<{ message: string }>("SELECT message FROM recorded_messages")).rows.map(
+    (row) => JSON.parse(row.message) as NotificationMessage<"NTF-CMP-001">,
+  );
+
+/** Each message as "kind:recipient" → its entry IDs. */
+const summary = (messages: readonly NotificationMessage[]) =>
+  Object.fromEntries(
+    messages.map(({ recipient, records }) => [
+      recipient.kind === "account"
+        ? `account:${recipient.accountId}`
+        : `entry_contact:${recipient.entryId}`,
+      records["entryId"] ?? [],
+    ]),
+  );
+
+async function notifyOnce() {
+  await db.pool().query("DELETE FROM recorded_messages");
+  const notifications = createNotifications({ clock, delivery: recording });
+  await createTransactionRunner(db.pool()).write("test.notify", (tx) =>
+    notifications.notify(tx, event),
+  );
+  return recorded();
+}
+
+describe("notification service", () => {
+  before(async () => {
+    const runner = createTransactionRunner(db.pool());
+    await migrate(runner, clock, join(root, "packages/db/migrations"));
+    await seed(runner, join(root, "packages/db/seed"), await readSeedSources(root));
+    await db.pool().query("CREATE TABLE recorded_messages (message text NOT NULL)");
+    await db.pool().query(
+      `UPDATE competitions SET status = 'cancelled', cancellation_reason_fi = $2,
+         cancellation_reason_en = $3 WHERE id = $1`,
+      [competition, "Kilpailupaikka ei ole käytettävissä.", "The venue is not available."],
+    );
+    const entry = async (
+      entryId: string,
+      personId: string,
+      contact: string,
+      { by = sanna, via = "self", status = "registered" } = {},
+    ) => {
+      await db.pool().query(
+        `INSERT INTO entries (id, competition_id, category_id, status, contact_email,
+           registered_by_account_id, registered_via, created_at, updated_at)
+         SELECT $1, $2, id, $3, $4, $5, $6, $7, $7 FROM categories
+          WHERE competition_id = $2 ORDER BY id LIMIT 1`,
+        [entryId, competition, status, contact, by, via, clock.now()],
+      );
+      await db.pool().query(
+        `INSERT INTO entry_participants (id, entry_id, person_id, position, created_at, updated_at)
+         VALUES ($1, $1, $2, 1, $3, $3)`,
+        [entryId, personId, clock.now()],
+      );
+    };
+    await entry(eetuEntry, eetu, "sanna.lehtinen@example.com", { via: "guardian" });
+    await entry(iidaEntry, iida, "iida.lehtinen@example.com", { via: "guardian" });
+    await entry(ainoEntry, aino, "aino.koskinen@example.com", {
+      by: jari,
+      via: "club_representative",
+      status: "waitlisted",
+    });
+    // Two adults with one address, written differently.
+    await entry(mikkoEntry, mikko, "seura@example.com");
+    await entry(petriEntry, petri, "Seura@Example.com");
+    await entry(withdrawnEntry, mikko, "mikko.rantanen@example.com", { status: "withdrawn" });
+    // A second role for the manager, and a removed role.
+    await db.pool().query(
+      `INSERT INTO competition_staff (id, account_id, competition_id, role, removed_at)
+       VALUES ($1, $2, $3, 'competition_responsible', NULL),
+              ($4, $5, $3, 'competition_responsible', $6)`,
+      [id("4951"), leena, competition, id("4952"), id("4109"), clock.now()],
+    );
+  });
+
+  const expected = {
+    // Guardian of both children, and Eetu's contact address is Sanna's own.
+    [`account:${sanna}`]: [eetuEntry, iidaEntry],
+    [`entry_contact:${iidaEntry}`]: [iidaEntry],
+    // The Club Representative who registered a minor; Aino's guardian link is only pending.
+    [`account:${jari}`]: [ainoEntry],
+    [`entry_contact:${ainoEntry}`]: [ainoEntry],
+    [`entry_contact:${mikkoEntry}`]: [mikkoEntry, petriEntry],
+    // Two roles, one message. A removed role gets none, nor does a withdrawn entry.
+    [`account:${leena}`]: [],
+  };
+
+  it("AC-NTF-001: NTF-CMP-001 reaches entry contacts, minors' guardians and staff, once each", async () => {
+    const messages = await notifyOnce();
+    assert.equal(messages.length, Object.keys(expected).length);
+    assert.deepEqual(summary(messages), expected);
+    for (const message of messages) {
+      assert.deepEqual(message.records["competitionId"], [competition]);
+      assert.equal(message.language, "fi");
+    }
+    assert.doesNotMatch(JSON.stringify(messages), /@|Sanna|Lehtinen|Rovanie/i);
+  });
+
+  it("AC-NTF-001: from the 18th birthday, Finnish time, the guardian is no longer told", async () => {
+    try {
+      // Iida was born 2.8.2012: the evening before, then midnight in Finland.
+      clock.set(new Date("2030-08-01T20:59:00Z"));
+      assert.deepEqual(summary(await notifyOnce())[`account:${sanna}`], [eetuEntry, iidaEntry]);
+      clock.set(new Date("2030-08-01T21:00:00Z"));
+      assert.deepEqual(summary(await notifyOnce())[`account:${sanna}`], [eetuEntry]);
+    } finally {
+      clock.set(new Date("2026-11-22T10:00:00+02:00"));
+    }
+  });
+
+  it("AC-NTF-003: a retried transaction stores each message once", async () => {
+    await db.pool().query("DELETE FROM recorded_messages");
+    let calls = 0;
+    const notifications = createNotifications({
+      clock,
+      delivery: {
+        enqueue: (tx, messages) => {
+          calls += 1;
+          return recording.enqueue(tx, messages);
+        },
+      },
+    });
+    const runner = createTransactionRunner(db.pool(), { forcedConflicts: ["test.notify"] });
+    await runner.write("test.notify", (tx) => notifications.notify(tx, event));
+    assert.equal(calls, 2);
+    const messages = await recorded();
+    assert.equal(messages.length, Object.keys(expected).length);
+    assert.deepEqual(summary(messages), expected);
+  });
+
+  it("AC-NTF-003: a rolled-back change leaves nothing to send", async () => {
+    await db.pool().query("DELETE FROM recorded_messages");
+    const notifications = createNotifications({ clock, delivery: recording });
+    await assert.rejects(
+      createTransactionRunner(db.pool()).write("test.notify", async (tx) => {
+        await notifications.notify(tx, event);
+        throw new Error("test failure");
+      }),
+      /test failure/,
+    );
+    assert.deepEqual(await recorded(), []);
+  });
+
+  it("AC-NTF-005: a recorded message renders from its records", async () => {
+    const [message] = await notifyOnce();
+    assert.ok(message);
+    const text = await createTransactionRunner(db.pool()).write("test.render", (tx) =>
+      renderMessage(tx, message),
+    );
+    assert.match(text.subject, /^Kilpailu on peruttu: ./);
+    assert.match(text.text, /Syy: Kilpailupaikka ei ole käytettävissä\./);
+  });
+});

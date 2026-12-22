@@ -167,8 +167,11 @@ function checkRequiredDependencies(services: Partial<Services>): void {
   if (typeof services.transactions?.write !== "function") {
     throw new Error("Missing API dependency: transactions.write");
   }
-  for (const hook of ["recordPublishedCancellation", "recheckEligibility"] as const) {
-    if (typeof services[hook] !== "function") throw new Error(`Missing API dependency: ${hook}`);
+  if (typeof services.notifications?.notify !== "function") {
+    throw new Error("Missing API dependency: notifications.notify");
+  }
+  if (typeof services.recheckEligibility !== "function") {
+    throw new Error("Missing API dependency: recheckEligibility");
   }
 }
 

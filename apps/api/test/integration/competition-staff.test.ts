@@ -14,7 +14,7 @@ import {
 } from "@judokisa/db";
 import { throwAwayDatabase } from "@judokisa/db/testing";
 import { createApp } from "../../src/app.ts";
-import { deferredCompetitionIntegrations } from "../../src/competitions/deferred-integrations.ts";
+import { testIntegrations } from "../services.ts";
 import type { StaffCandidate } from "../../src/competitions/staff-repository.ts";
 import type { StaffMember } from "../../src/competitions/staff-types.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
@@ -38,7 +38,7 @@ const logLines: string[] = [];
 function app() {
   return createApp({
     routes,
-    services: { ...deferredCompetitionIntegrations, clock, identity, db: db.pool(), transactions },
+    services: { ...testIntegrations(clock), clock, identity, db: db.pool(), transactions },
     logSink: (line) => logLines.push(line),
   });
 }

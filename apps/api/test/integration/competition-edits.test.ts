@@ -13,7 +13,7 @@ import {
 } from "@judokisa/db";
 import { throwAwayDatabase } from "@judokisa/db/testing";
 import { createApp } from "../../src/app.ts";
-import { deferredCompetitionIntegrations } from "../../src/competitions/deferred-integrations.ts";
+import { testIntegrations } from "../services.ts";
 import { editCompetition, type ManagedCompetition } from "../../src/competitions/management.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
 import { credentialResolver } from "../../src/principal.ts";
@@ -55,7 +55,7 @@ async function manager(
   const app = createApp({
     routes,
     services: {
-      ...deferredCompetitionIntegrations,
+      ...testIntegrations(clock),
       clock,
       identity,
       db: db.pool(),

@@ -420,9 +420,10 @@ Then NTF-CMP-001 goes to the 58 entries' contacts and to the competition's staff
 
 ## 8. Notifications
 
+`NTF-CMP-001` (a published competition was cancelled) is defined in [notifications.md](notifications.md).
+
 | ID | Trigger | Recipients |
 |---|---|---|
-| `NTF-CMP-001` | A published competition was cancelled | Contacts of registered and waitlisted entries (for minors: their guardians or the registering club representative), referees whose invitation is invited, offered, maybe or accepted, and the competition's staff |
 | `NTF-CMP-002` | A competition role was given or removed | The account |
 | `NTF-CMP-003` | The day after `ends_on`, the competition is not completed | Its Competition Managers |
 | `NTF-CMP-004` | The job completed a competition (BR-CMP-022) | Its Competition Managers |

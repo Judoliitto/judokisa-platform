@@ -99,7 +99,7 @@ export function changeStatus(
   clock: Clock,
   edit: Edit,
   change: Change,
-  recordPublishedCancellation: Services["recordPublishedCancellation"],
+  notifications: Services["notifications"],
 ) {
   return editCompetition(transactions, clock, {
     ...edit,
@@ -112,7 +112,9 @@ export function changeStatus(
       if (change.kind === "complete") return complete(tx, current, now, edit.actor.accountId);
 
       const delta = await cancel(tx, current, now, edit.actor.accountId, change.reason);
-      if (current.status === "published") await recordPublishedCancellation(tx, current.id);
+      if (current.status === "published") {
+        await notifications.notify(tx, { id: "NTF-CMP-001", competitionId: current.id });
+      }
       return delta;
     },
   });
