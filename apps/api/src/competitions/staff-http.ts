@@ -5,17 +5,9 @@ import { problem, problemCode } from "../problem.ts";
 import type { ApiResult, RequestContext } from "../route.ts";
 import { requireIdempotencyKey } from "./creation-http.ts";
 import { object } from "./edit-input.ts";
-import {
-  addStaff,
-  listStaff,
-  mayAssign,
-  removeStaff,
-  searchCandidates,
-  setPrimaryContact,
-  STAFF_ROLES,
-  staffRowScope,
-  type StaffRole,
-} from "./staff.ts";
+import { listStaff, searchCandidates, staffRowScope } from "./staff-repository.ts";
+import { STAFF_ROLES, type StaffRole } from "./staff-types.ts";
+import { addStaff, mayAssign, removeStaff, setPrimaryContact } from "./staff.ts";
 
 export function staffScope({ params, services }: RequestContext) {
   return staffRowScope(services.db, params.staffId ?? "");

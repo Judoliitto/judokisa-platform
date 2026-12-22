@@ -29,7 +29,7 @@ import { competitionScope } from "../competitions/managed-repository.ts";
 import { loadCalendar } from "../competitions/calendar-repository.ts";
 import { logId } from "@judokisa/log";
 import { videoEmbed, type VideoLayout } from "../competitions/video.ts";
-import { updateCompetitionVideo } from "../competitions/video-settings.ts";
+import { updateCompetitionVideo } from "../competitions/video-settings-http.ts";
 import {
   type ContentFacts,
   competitionKey,

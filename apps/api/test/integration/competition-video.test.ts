@@ -165,6 +165,26 @@ describe("updateCompetitionVideo", () => {
     assert.equal((await manager.read(LAHTI)).tatamiCount, 3);
   });
 
+  it("AC-CMP-018: reports the request index and rolls back an unknown tatami", async () => {
+    const operator = await client(OPERATOR);
+    const current = await operator.read(LAHTI);
+    const history = await audits(LAHTI);
+    const body = {
+      layout: "grid",
+      streams: [
+        { tatamiNumber: 4, url: VIMEO },
+        { tatamiNumber: 1, url: YOUTUBE },
+      ],
+    };
+    await problem(await operator.video(LAHTI, '"1"', body), 412, "version_mismatch");
+    assert.deepEqual(
+      await problem(await operator.video(LAHTI, current.version, body), 422, "validation_failed"),
+      ["/streams/0/tatamiNumber"],
+    );
+    assert.deepEqual(await operator.read(LAHTI), current);
+    assert.deepEqual(await audits(LAHTI), history);
+  });
+
   it("replaces the whole list under If-Match and audits each change once", async () => {
     const admin = await client(ADMIN);
     const current = await admin.read(LAHTI);
