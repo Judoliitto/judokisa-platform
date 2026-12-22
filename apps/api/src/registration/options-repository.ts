@@ -1,4 +1,5 @@
 // The queries of getRegistrationOptions (options.ts).
+import type { Tx } from "@judokisa/db";
 import type { CategoryRow, WeightClassRow } from "../competitions/categories.ts";
 import type { RegistrationFacts } from "../competitions/calendar.ts";
 import { publicCondition } from "../competitions/visibility-sql.ts";
@@ -8,8 +9,10 @@ import { IN_CLUB_SCOPE } from "./access.ts";
 import type { ContactDetails } from "./contact.ts";
 
 /** A competition that is not a draft; null otherwise. */
-export async function loadCompetition(db: Database, competitionId: string) {
-  const { rows } = await db.query<RegistrationFacts & { startsOn: string }>(
+export async function loadCompetition(db: Tx, competitionId: string) {
+  const { rows } = await db.query<
+    Pick<RegistrationFacts, keyof RegistrationFacts> & { startsOn: string }
+  >(
     `SELECT c.status, c.registration_override AS "registrationOverride",
             c.registration_opens_at AS "opensAt", c.registration_closes_at AS "closesAt",
             c.max_entries AS "maxEntries", c.registered_count AS "registeredCount",
@@ -26,24 +29,23 @@ export async function clubExists(db: Database, clubId: string): Promise<boolean>
 }
 
 /** The individual categories in display order, and their weight classes. */
-export async function loadIndividualCategories(db: Database, competitionId: string) {
-  const [categories, weightClasses] = await Promise.all([
-    db.query<CategoryRow>(
-      `SELECT id, entry_type, code, name_fi, name_en, min_age, max_age, gender, max_entries,
-              registered_count
-         FROM categories
-        WHERE competition_id = $1 AND entry_type = 'individual'
-        ORDER BY position, id`,
-      [competitionId],
-    ),
-    db.query<WeightClassRow>(
-      `SELECT w.category_id, w.label
-         FROM category_weight_classes w JOIN categories c ON c.id = w.category_id
-        WHERE c.competition_id = $1
-        ORDER BY w.position`,
-      [competitionId],
-    ),
-  ]);
+export async function loadIndividualCategories(db: Tx, competitionId: string) {
+  // One at a time: a transaction has one connection.
+  const categories = await db.query<CategoryRow>(
+    `SELECT id, entry_type, code, name_fi, name_en, min_age, max_age, gender, max_entries,
+            registered_count
+       FROM categories
+      WHERE competition_id = $1 AND entry_type = 'individual'
+      ORDER BY position, id`,
+    [competitionId],
+  );
+  const weightClasses = await db.query<WeightClassRow>(
+    `SELECT w.category_id, w.label
+       FROM category_weight_classes w JOIN categories c ON c.id = w.category_id
+      WHERE c.competition_id = $1
+      ORDER BY w.position`,
+    [competitionId],
+  );
   return { categories: categories.rows, weightClasses: weightClasses.rows };
 }
 
@@ -100,10 +102,10 @@ export async function loadPersons(
   return rows;
 }
 
-export interface ClubRef {
+export type ClubRef = {
   id: string;
   name: string;
-}
+};
 
 export async function loadClubs(db: Database, clubIds: readonly string[]): Promise<ClubRef[]> {
   const { rows } = await db.query<ClubRef>(
@@ -115,7 +117,7 @@ export async function loadClubs(db: Database, clubIds: readonly string[]): Promi
 }
 
 /** The clubs of the persons' memberships that are not ended (BR-REG-005). */
-export async function loadMemberships(db: Database, personIds: readonly string[]) {
+export async function loadMemberships(db: Tx, personIds: readonly string[]) {
   const { rows } = await db.query<ClubRef & { personId: string }>(
     `SELECT m.person_id AS "personId", c.id, c.display_name AS name
        FROM club_memberships m JOIN clubs c ON c.id = m.club_id
@@ -128,7 +130,7 @@ export async function loadMemberships(db: Database, personIds: readonly string[]
 
 /** The persons' entries in the competition that are not withdrawn or removed (BR-REG-010). */
 export async function loadExistingEntries(
-  db: Database,
+  db: Tx,
   competitionId: string,
   personIds: readonly string[],
 ) {

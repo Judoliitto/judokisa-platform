@@ -1,4 +1,5 @@
 import { uuidv7Generator, type Tx } from "@judokisa/db";
+import { insertRows } from "./competitions/creation-repository.ts";
 
 export interface AuditEntry {
   occurredAt: Date;
@@ -19,14 +20,19 @@ export interface AuditEntry {
  * record and only the fields it changes. An insert failure must abort that transaction.
  */
 export async function appendAudit(tx: Tx, entry: AuditEntry): Promise<void> {
-  const id = uuidv7Generator({ now: () => entry.occurredAt })();
-  await tx.query(
+  await appendAudits(tx, [entry]);
+}
+
+/** The audit entries of one batch, at least one, all with the same time. */
+export async function appendAudits(tx: Tx, entries: readonly AuditEntry[]): Promise<void> {
+  const nextId = uuidv7Generator({ now: () => entries[0]?.occurredAt ?? new Date(0) });
+  await insertRows(
+    tx,
     `INSERT INTO audit_entries
        (id, occurred_at, actor_account_id, actor_app_client_id, on_behalf_of_person_id,
-        via, action, entity_type, entity_id, before, after, verification_method, created_at, updated_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $2, $2)`,
-    [
-      id,
+        via, action, entity_type, entity_id, before, after, verification_method, created_at, updated_at)`,
+    entries.map((entry) => [
+      nextId(),
       entry.occurredAt,
       entry.actorAccountId,
       entry.actorAppClientId ?? null,
@@ -38,6 +44,8 @@ export async function appendAudit(tx: Tx, entry: AuditEntry): Promise<void> {
       entry.before === null ? null : JSON.stringify(entry.before),
       entry.after === null ? null : JSON.stringify(entry.after),
       entry.verificationMethod ?? null,
-    ],
+      entry.occurredAt,
+      entry.occurredAt,
+    ]),
   );
 }

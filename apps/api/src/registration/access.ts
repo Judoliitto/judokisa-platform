@@ -1,7 +1,7 @@
 // Who may register whom (features/registration.md BR-REG-001). This file loads the facts of the
 // persons to register; the authorization layer decides (hard rule 1).
 import { authorize, type Principal } from "@judokisa/authz";
-import type { Database } from "../route.ts";
+import type { Tx } from "@judokisa/db";
 
 /**
  * SQL condition: the membership `m` puts its person in the club's scope, i.e. it is confirmed
@@ -17,9 +17,9 @@ export interface RegistrantFacts {
   readonly clubIds: readonly string[];
 }
 
-/** The facts of the persons that exist, by person ID. */
+/** The facts of the persons that exist, by person ID. Reads only: a pool works as `db` too. */
 export async function loadRegistrants(
-  db: Database,
+  db: Tx,
   personIds: readonly string[],
 ): Promise<Map<string, RegistrantFacts>> {
   const { rows } = await db.query<{ personId: string; clubId: string | null }>(
