@@ -1276,23 +1276,197 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
+  /competitions/{competitionKey}/competitors:
+    get:
+      operationId: listPublicCompetitors
+      tags: [registration]
+      summary: The public competitor list
+      description: |
+        Registered entries of a public competition by category and weight class (BR-REG-024):
+        names, club and nationality, never a date of birth, contact details or account or person
+        IDs. Waitlisted entries are counted, not named (BR-REG-016). The counts are those of the
+        competition and its categories. Categories are in display order, weight classes in the
+        category's order, competitors by last and first name. One document, not paginated: the
+        Competitors tab shows every category at once. A competition that is not public, or does
+        not exist, gets 404. The same for every caller (BR-API-007).
+      parameters:
+        - $ref: '#/components/parameters/CompetitionKey'
+      x-permission: competition.view_public
+      x-public-api: public-read
+      x-cache: public-slow
+      security: [{}, { appKey: [] }, { accountToken: [] }]
+      responses:
+        '200':
+          description: The competitors.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicCompetitorList' }
+        '308': { $ref: '#/components/responses/CompetitionRedirect' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /competitions/{competitionId}/registration-options:
+    parameters:
+      - $ref: '#/components/parameters/CompetitionId'
+    get:
+      operationId: getRegistrationOptions
+      tags: [registration]
+      summary: Who the caller may register, and in what
+      description: |
+        The persons the caller may register in this competition (BR-REG-001), each with the
+        categories in eligibility order, the proposal, warnings and pre-filled contact details
+        (BR-REG-008, BR-REG-009, BR-REG-011). Without `clubId`: the caller and the persons they act
+        for. With `clubId`: the confirmed members of a club the caller represents who have not
+        blocked it. With `personId`: that person only. `personId` and `clubId` together get 422; a
+        person or club the caller does not cover gets 404. Only individual categories are offered.
+        Also answered while registration is not open (`registrationState`), because changing an
+        entry needs the same choices after it closes; `createEntries` enforces the window. A
+        competition that is not published, completed or cancelled gets 404. Contact details follow
+        authorization.md §8.
+      parameters:
+        - name: personId
+          in: query
+          schema: { $ref: '#/components/schemas/Uuid' }
+        - name: clubId
+          in: query
+          schema: { $ref: '#/components/schemas/Uuid' }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      x-permission: registration.create
+      x-public-api: first-party
+      x-cache: private
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: The options.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RegistrationOptions' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /competitions/{competitionId}/entries:
+    parameters:
+      - $ref: '#/components/parameters/CompetitionId'
+    post:
+      operationId: createEntries
+      tags: [registration]
+      summary: Register one or more entries
+      description: |
+        A batch of at most 100 entries. Each item is authorized and checked separately and gets its
+        own result; a failed item does not fail the others (conventions §8). The answer is 200 even
+        when items fail, and a failed item carries the problem that a single request would have got:
+        404 `not_found` (a person the caller may not register), 409 `already_entered`
+        (BR-REG-010), 422 `person_required` (no `personId`, e.g. a new person described instead;
+        BR-REG-004), `club_not_a_membership` (BR-REG-005), `eligibility_warning` with the reasons
+        in the item's `warnings` (BR-REG-007), or `validation_failed` naming the fields
+        (BR-REG-012). Pointers are into the request body, e.g. `/entries/0/weightClass`. A full
+        category or competition is no error: the entry is `waitlisted` (BR-REG-013).
+
+        The whole request fails with 404 for a draft or unknown competition, 409
+        `registration_not_open` outside the window (BR-REG-002), 409 `idempotency_key_reused`, 400
+        without an `Idempotency-Key`, and 422 for a malformed body, an unknown field or more than
+        100 items. Staff late entries, registering over capacity, and kata and team entries are not
+        accepted yet.
+
+        With `dryRun=true` nothing is saved and nobody is notified. Results carry no `id`, `status`
+        says where the entry would go, and warnings are returned without needing
+        `acceptWarnings`. The `Idempotency-Key` is then ignored.
+      parameters:
+        - $ref: '#/components/parameters/DryRun'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: |
+            Client-generated UUID. A repeat with the same key and body within 24 hours returns the
+            original response (BR-API-005).
+          schema: { $ref: '#/components/schemas/Uuid' }
+      x-permission: registration.create
+      x-public-api: first-party
+      x-audit: entry_created
+      security: [{ accountToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewEntryBatch' }
+      responses:
+        '200':
+          description: One result per item, in request order.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EntryBatchResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /me/entries:
+    get:
+      operationId: listMyEntries
+      tags: [registration]
+      summary: My registrations
+      description: |
+        Every entry the caller sees as the registrant side (BR-REG-022, BR-REG-023), in any status.
+        `upcoming` (the competition has not ended, in Finnish time) is ordered by competition start
+        date, earliest first; `past` latest first; ties by entry ID. Items are exactly what
+        `getEntry` returns to the caller. Staff see a competition's entries in its own list, not
+        here.
+      parameters:
+        - name: when
+          in: query
+          schema: { type: string, enum: [upcoming, past], default: upcoming }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      x-permission: registration.view
+      x-public-api: first-party
+      x-cache: private
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: The caller's entries.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EntryList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
   /entries/{entryId}:
+    parameters:
+      - name: entryId
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/Uuid' }
     get:
       operationId: getEntry
       tags: [registration]
       summary: One entry (registration)
       description: |
         An entry the caller covers for `registration.view`: through a participant (themselves or a
-        person they act for, or a confirmed member of their club), through the entry's competition
-        (staff), or as an Administrator (authorization.md §5.1). Every other caller, and an ID that
-        does not exist or is not a UUID, gets the same 404 (BR-AUTH-015). Fields follow
-        authorization.md §8: this version returns public fields only, without the entry's contact
-        details.
-      parameters:
-        - name: entryId
-          in: path
-          required: true
-          schema: { $ref: '#/components/schemas/Uuid' }
+        person they act for, or a confirmed member of their club who has not blocked it), through
+        the entry's competition (staff), or as an Administrator (authorization.md §5.1). Every
+        other caller, and an ID that does not exist or is not a UUID, gets the same 404
+        (BR-AUTH-015). `contact` and `extraValues` are left out for callers who may not see them
+        (authorization.md §8).
       x-permission: registration.view
       x-public-api: first-party
       x-cache: private
@@ -1300,11 +1474,99 @@ paths:
       responses:
         '200':
           description: The entry.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Entry' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+    patch:
+      operationId: updateEntry
+      tags: [registration]
+      summary: Change an entry
+      description: |
+        The registrant side changes category, weight class and extra values until
+        `changesAllowedUntil`, and contact details until the competition ends (BR-REG-017); later
+        409 `changes_closed`, and 409 `competition_ended` once the competition is completed or
+        cancelled (BR-REG-020). A withdrawn or removed entry gets 409 `invalid_status_change`.
+        Moving to a category without a free place gets 409 `category_full` (BR-REG-018; joining its
+        waiting list is not offered yet), and to one the person is already in 409
+        `already_entered`. A change that leaves an eligibility issue in a new category needs
+        `acceptWarnings`, otherwise 422 `eligibility_warning` (BR-REG-007). With `dryRun=true`
+        nothing is saved and the entry is returned as it would become.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/DryRun'
+      x-permission: registration.edit
+      x-public-api: first-party
+      x-audit: entry_changed
+      security: [{ accountToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntryPatch' }
+      responses:
+        '200':
+          description: Saved.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Entry' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /entries/{entryId}/withdraw:
+    parameters:
+      - name: entryId
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/Uuid' }
+    post:
+      operationId: withdrawEntry
+      tags: [registration]
+      summary: Withdraw an entry
+      description: |
+        Withdraws a registered entry until `changesAllowedUntil`, or a waitlisted entry until the
+        competition starts (BR-REG-019); later 409 `changes_closed`, and 409 `competition_ended`
+        once the competition is completed or cancelled (BR-REG-020). An entry already withdrawn or
+        removed gets 409 `invalid_status_change`. Withdrawn is final. A freed place may promote
+        the first of the waiting list (BR-REG-015).
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      x-permission: registration.edit
+      x-public-api: first-party
+      x-audit: entry_withdrawn
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: Withdrawn.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Entry' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
@@ -1496,33 +1758,6 @@ components:
           type: string
           description: The own Person's `ETag`, for `If-Match` on `updatePerson`.
         roles: { type: array, items: { type: string } }
-    Entry:
-      type: object
-      description: An entry (domain-model.md §5), public fields only (authorization.md §8).
-      required: [id, competitionId, categoryId, weightClass, status, clubId, participants]
-      additionalProperties: false
-      properties:
-        id: { $ref: '#/components/schemas/Uuid' }
-        competitionId: { $ref: '#/components/schemas/Uuid' }
-        categoryId: { $ref: '#/components/schemas/Uuid' }
-        weightClass: { type: [string, 'null'], examples: ['-44'] }
-        status:
-          type: string
-          enum: [pending_confirmation, registered, waitlisted, withdrawn, removed]
-        clubId: { type: [string, 'null'], format: uuid }
-        participants:
-          type: array
-          items:
-            type: object
-            required: [personId, position, clubId, firstName, lastName]
-            additionalProperties: false
-            properties:
-              personId: { $ref: '#/components/schemas/Uuid' }
-              position: { type: integer, minimum: 1 }
-              clubId: { type: [string, 'null'], format: uuid, description: The club at registration }
-              firstName: { type: string }
-              lastName: { type: string }
-
     # --- Primitive types (conventions §1, §3) ------------------------------
 
     Uuid:
@@ -2273,6 +2508,345 @@ components:
             items:
               type: array
               items: { $ref: '#/components/schemas/ClubSummary' }
+
+    # --- Registration (features/registration.md) ---------------------------
+
+    EntryStatus:
+      type: string
+      description: domain-model.md §10.2.
+      enum: [pending_confirmation, registered, waitlisted, withdrawn, removed]
+    ClubRef:
+      type: object
+      required: [id, name]
+      additionalProperties: false
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        name: { type: string }
+    ContactDetails:
+      type: object
+      description: An entry's contact email and phone (BR-REG-011). Personal data.
+      required: [email, phone]
+      additionalProperties: false
+      properties:
+        email: { type: [string, 'null'] }
+        phone: { type: [string, 'null'] }
+    ExtraValue:
+      type: object
+      description: |
+        The value of one extra field (BR-REG-012). A `select` value is the option's Finnish label,
+        a `checkbox` value a boolean.
+      required: [key, value]
+      additionalProperties: false
+      properties:
+        key: { type: string, pattern: '^[a-z][a-z0-9_]*$', maxLength: 50 }
+        value: { type: [string, number, boolean], maxLength: 1000 }
+    Entry:
+      type: object
+      description: |
+        An entry (domain-model.md §5) as its registrant side and the competition's staff see it.
+        `warnings` are derived when read: `age_ineligible`, `gender_ineligible`,
+        `date_of_birth_missing`, `extra_missing` (domain-model.md §11).
+      required:
+        [id, version, competitionId, categoryId, weightClass, status, clubId, participants,
+         competition, category, club, queuePosition, registeredBy, warnings, canChangeCategory,
+         canChangeContact, canWithdraw]
+      additionalProperties: false
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        version:
+          type: string
+          description: The entry's version, for `If-Match` on updateEntry and withdrawEntry.
+        competitionId: { $ref: '#/components/schemas/Uuid' }
+        categoryId: { $ref: '#/components/schemas/Uuid' }
+        weightClass: { type: [string, 'null'], examples: ['-44'] }
+        status: { $ref: '#/components/schemas/EntryStatus' }
+        clubId: { type: [string, 'null'], format: uuid }
+        participants:
+          type: array
+          items:
+            type: object
+            required: [personId, position, clubId, firstName, lastName, nationality]
+            additionalProperties: false
+            properties:
+              personId: { $ref: '#/components/schemas/Uuid' }
+              position: { type: integer, minimum: 1 }
+              clubId: { type: [string, 'null'], format: uuid, description: The club at registration }
+              firstName: { type: string }
+              lastName: { type: string }
+              nationality: { type: string, description: IOC code. }
+        competition:
+          type: object
+          required: [id, slug, name, city, startsOn, endsOn, status, changesAllowedUntil]
+          additionalProperties: false
+          properties:
+            id: { $ref: '#/components/schemas/Uuid' }
+            slug: { type: string }
+            name: { type: string }
+            city: { type: [string, 'null'] }
+            startsOn: { $ref: '#/components/schemas/Date' }
+            endsOn: { $ref: '#/components/schemas/Date' }
+            status: { $ref: '#/components/schemas/CompetitionStatus' }
+            changesAllowedUntil:
+              oneOf:
+                - $ref: '#/components/schemas/Timestamp'
+                - type: 'null'
+        category:
+          type: object
+          required: [id, code, name, entryType]
+          additionalProperties: false
+          properties:
+            id: { $ref: '#/components/schemas/Uuid' }
+            code: { type: string }
+            name: { $ref: '#/components/schemas/LText' }
+            entryType: { type: string, enum: [individual, kata, team] }
+        club:
+          oneOf:
+            - $ref: '#/components/schemas/ClubRef'
+            - type: 'null'
+        queuePosition:
+          type: [integer, 'null']
+          minimum: 1
+          description: Place on the competition's waiting list while waitlisted (BR-REG-016).
+        registeredBy:
+          type: object
+          description: The registrant, shown to whoever sees the entry (BR-REG-023).
+          required: [name, via]
+          additionalProperties: false
+          properties:
+            name: { type: string }
+            via:
+              type: string
+              enum: [self, guardian, coach, trusted_helper, club_representative, staff]
+        warnings:
+          type: array
+          items: { $ref: '#/components/schemas/Warning' }
+        canChangeCategory:
+          type: boolean
+          description: The caller may change category, weight class and extra values now (BR-REG-017).
+        canChangeContact: { type: boolean }
+        canWithdraw: { type: boolean, description: BR-REG-019. }
+        contact: { $ref: '#/components/schemas/ContactDetails' }
+        extraValues:
+          type: array
+          items: { $ref: '#/components/schemas/ExtraValue' }
+    EntryList:
+      allOf:
+        - $ref: '#/components/schemas/PageInfo'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/Entry' }
+    EntryPatch:
+      type: object
+      description: Send only what changes. `extraValues` replaces the whole list.
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        categoryId: { $ref: '#/components/schemas/Uuid' }
+        weightClass: { type: [string, 'null'], maxLength: 20 }
+        contactEmail: { type: string, format: email, maxLength: 254 }
+        contactPhone: { type: [string, 'null'], maxLength: 40 }
+        extraValues:
+          type: array
+          maxItems: 1000
+          items: { $ref: '#/components/schemas/ExtraValue' }
+        acceptWarnings: { type: boolean, default: false }
+    NewEntry:
+      type: object
+      description: One individual entry (BR-REG-003).
+      required: [personId, categoryId, weightClass, clubId, contactEmail]
+      additionalProperties: false
+      properties:
+        personId: { $ref: '#/components/schemas/Uuid' }
+        categoryId: { $ref: '#/components/schemas/Uuid' }
+        weightClass: { type: string, maxLength: 20 }
+        clubId:
+          type: [string, 'null']
+          format: uuid
+          description: One of the person's memberships that is not ended, or null for none (BR-REG-005).
+        contactEmail: { type: string, format: email, maxLength: 254 }
+        contactPhone: { type: [string, 'null'], maxLength: 40 }
+        extraValues:
+          type: array
+          maxItems: 1000
+          items: { $ref: '#/components/schemas/ExtraValue' }
+        acceptWarnings:
+          type: boolean
+          default: false
+          description: The registrant accepted this item's eligibility warnings (BR-REG-007).
+    NewEntryBatch:
+      type: object
+      required: [entries]
+      additionalProperties: false
+      properties:
+        entries:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: { $ref: '#/components/schemas/NewEntry' }
+    EntryItemResult:
+      allOf:
+        - $ref: '#/components/schemas/BatchItemResult'
+        - type: object
+          description: |
+            `id` is set for a saved entry. `status` and `queuePosition` are set for a succeeded
+            item, also in a dry run.
+          properties:
+            status: { type: string, enum: [registered, waitlisted] }
+            queuePosition: { type: [integer, 'null'], minimum: 1 }
+    EntryBatchResult:
+      type: object
+      required: [results]
+      additionalProperties: false
+      properties:
+        results:
+          type: array
+          items: { $ref: '#/components/schemas/EntryItemResult' }
+    RegistrationOptions:
+      allOf:
+        - $ref: '#/components/schemas/PageInfo'
+        - type: object
+          required: [registrationState, representedClubs, categories, extraFields, items]
+          properties:
+            registrationState: { $ref: '#/components/schemas/RegistrationState' }
+            representedClubs:
+              type: array
+              description: The clubs the caller represents, to ask for with `clubId`.
+              items: { $ref: '#/components/schemas/ClubRef' }
+            categories:
+              type: array
+              description: The competition's individual categories, in display order.
+              items: { $ref: '#/components/schemas/Category' }
+            extraFields:
+              type: array
+              items: { $ref: '#/components/schemas/ExtraFieldDefinition' }
+            items:
+              type: array
+              description: The persons, the caller first, then by last and first name.
+              items: { $ref: '#/components/schemas/RegistrationPerson' }
+    RegistrationPerson:
+      type: object
+      required:
+        [personId, firstName, lastName, relationship, birthYear, personVersion, clubs,
+         defaultClubId, categories, proposedCategoryId, proposedWeightClass, contact,
+         existingEntries]
+      additionalProperties: false
+      properties:
+        personId: { $ref: '#/components/schemas/Uuid' }
+        firstName: { type: string }
+        lastName: { type: string }
+        relationship:
+          type: string
+          description: How the caller may register them; becomes `registeredBy.via`.
+          enum: [self, guardian, coach, trusted_helper, club_representative]
+        birthYear:
+          type: [integer, 'null']
+          description: Null when the date of birth is missing (BR-REG-006).
+        personVersion:
+          type: [string, 'null']
+          description: |
+            Set only when the date of birth is missing and the caller may enter it: the `If-Match`
+            for `updatePerson` (BR-REG-006).
+        clubs:
+          type: array
+          description: |
+            The memberships the entry may name (BR-REG-005). For a Club Representative's members,
+            only that club.
+          items: { $ref: '#/components/schemas/ClubRef' }
+        defaultClubId: { type: [string, 'null'], format: uuid }
+        categories:
+          type: array
+          description: Eligible categories first, each group in display order (BR-REG-008).
+          items:
+            type: object
+            required: [categoryId, eligible, wouldWaitlist, warnings]
+            additionalProperties: false
+            properties:
+              categoryId: { $ref: '#/components/schemas/Uuid' }
+              eligible:
+                type: [boolean, 'null']
+                description: Null when it can't be told without the date of birth.
+              wouldWaitlist:
+                type: boolean
+                description: A new entry would go to the waiting list now (BR-REG-013).
+              warnings:
+                type: array
+                items: { $ref: '#/components/schemas/Warning' }
+        proposedCategoryId: { type: [string, 'null'], format: uuid }
+        proposedWeightClass:
+          type: [string, 'null']
+          description: |
+            The saved default weight class (BR-REG-009); the client uses it when the chosen
+            category has that label.
+        contact:
+          $ref: '#/components/schemas/ContactDetails'
+          description: Pre-filled details the caller may see (BR-REG-011, authorization.md §8).
+        existingEntries:
+          type: array
+          description: The person's entries here that are not withdrawn or removed (BR-REG-010).
+          items:
+            type: object
+            required: [entryId, categoryId, weightClass, status]
+            additionalProperties: false
+            properties:
+              entryId: { $ref: '#/components/schemas/Uuid' }
+              categoryId: { $ref: '#/components/schemas/Uuid' }
+              weightClass: { type: [string, 'null'] }
+              status: { $ref: '#/components/schemas/EntryStatus' }
+    PublicCompetitorList:
+      type: object
+      required: [registeredCount, waitlistedCount, categories]
+      additionalProperties: false
+      properties:
+        registeredCount: { type: integer, minimum: 0 }
+        waitlistedCount: { type: integer, minimum: 0 }
+        categories:
+          type: array
+          items:
+            type: object
+            required: [categoryId, entryType, code, name, registeredCount, waitlistedCount, weightClasses]
+            additionalProperties: false
+            properties:
+              categoryId: { $ref: '#/components/schemas/Uuid' }
+              entryType: { type: string, enum: [individual, kata, team] }
+              code: { type: string }
+              name: { $ref: '#/components/schemas/LText' }
+              registeredCount: { type: integer, minimum: 0 }
+              waitlistedCount: { type: integer, minimum: 0 }
+              weightClasses:
+                type: array
+                description: Only those with competitors.
+                items:
+                  type: object
+                  required: [weightClass, competitors]
+                  additionalProperties: false
+                  properties:
+                    weightClass: { type: [string, 'null'], description: Null for kata and team. }
+                    competitors:
+                      type: array
+                      description: One item per registered entry.
+                      items:
+                        type: object
+                        required: [participants]
+                        additionalProperties: false
+                        properties:
+                          participants:
+                            type: array
+                            items:
+                              type: object
+                              required: [firstName, lastName, nationality, club]
+                              additionalProperties: false
+                              properties:
+                                firstName: { type: string }
+                                lastName: { type: string }
+                                nationality: { type: string, description: IOC code. }
+                                club:
+                                  description: The club at registration.
+                                  oneOf:
+                                    - $ref: '#/components/schemas/ClubRef'
+                                    - type: 'null'
 
     # --- Long-running work (conventions §2) --------------------------------
 

@@ -345,6 +345,47 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/competitions/{competitionId}/entries": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        competitionId: components["parameters"]["CompetitionId"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Register one or more entries
+     * @description A batch of at most 100 entries. Each item is authorized and checked separately and gets its
+     *     own result; a failed item does not fail the others (conventions §8). The answer is 200 even
+     *     when items fail, and a failed item carries the problem that a single request would have got:
+     *     404 `not_found` (a person the caller may not register), 409 `already_entered`
+     *     (BR-REG-010), 422 `person_required` (no `personId`, e.g. a new person described instead;
+     *     BR-REG-004), `club_not_a_membership` (BR-REG-005), `eligibility_warning` with the reasons
+     *     in the item's `warnings` (BR-REG-007), or `validation_failed` naming the fields
+     *     (BR-REG-012). Pointers are into the request body, e.g. `/entries/0/weightClass`. A full
+     *     category or competition is no error: the entry is `waitlisted` (BR-REG-013).
+     *
+     *     The whole request fails with 404 for a draft or unknown competition, 409
+     *     `registration_not_open` outside the window (BR-REG-002), 409 `idempotency_key_reused`, 400
+     *     without an `Idempotency-Key`, and 422 for a malformed body, an unknown field or more than
+     *     100 items. Staff late entries, registering over capacity, and kata and team entries are not
+     *     accepted yet.
+     *
+     *     With `dryRun=true` nothing is saved and nobody is notified. Results carry no `id`, `status`
+     *     says where the entry would go, and warnings are returned without needing
+     *     `acceptWarnings`. The `Idempotency-Key` is then ignored.
+     */
+    post: operations["createEntries"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/competitions/{competitionId}/extra-fields": {
     parameters: {
       query?: never;
@@ -416,6 +457,38 @@ export interface paths {
      *     gets 409 `invalid_status_change`; a published competition never returns to draft.
      */
     post: operations["publishCompetition"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/competitions/{competitionId}/registration-options": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        competitionId: components["parameters"]["CompetitionId"];
+      };
+      cookie?: never;
+    };
+    /**
+     * Who the caller may register, and in what
+     * @description The persons the caller may register in this competition (BR-REG-001), each with the
+     *     categories in eligibility order, the proposal, warnings and pre-filled contact details
+     *     (BR-REG-008, BR-REG-009, BR-REG-011). Without `clubId`: the caller and the persons they act
+     *     for. With `clubId`: the confirmed members of a club the caller represents who have not
+     *     blocked it. With `personId`: that person only. `personId` and `clubId` together get 422; a
+     *     person or club the caller does not cover gets 404. Only individual categories are offered.
+     *     Also answered while registration is not open (`registrationState`), because changing an
+     *     entry needs the same choices after it closes; `createEntries` enforces the window. A
+     *     competition that is not published, completed or cancelled gets 404. Contact details follow
+     *     authorization.md §8.
+     */
+    get: operations["getRegistrationOptions"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -561,6 +634,32 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/competitions/{competitionKey}/competitors": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The public competitor list
+     * @description Registered entries of a public competition by category and weight class (BR-REG-024):
+     *     names, club and nationality, never a date of birth, contact details or account or person
+     *     IDs. Waitlisted entries are counted, not named (BR-REG-016). The counts are those of the
+     *     competition and its categories. Categories are in display order, weight classes in the
+     *     category's order, competitors by last and first name. One document, not paginated: the
+     *     Competitors tab shows every category at once. A competition that is not public, or does
+     *     not exist, gets 404. The same for every caller (BR-API-007).
+     */
+    get: operations["listPublicCompetitors"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/competitions/{competitionKey}/video": {
     parameters: {
       query?: never;
@@ -619,21 +718,61 @@ export interface paths {
     parameters: {
       query?: never;
       header?: never;
-      path?: never;
+      path: {
+        entryId: components["schemas"]["Uuid"];
+      };
       cookie?: never;
     };
     /**
      * One entry (registration)
      * @description An entry the caller covers for `registration.view`: through a participant (themselves or a
-     *     person they act for, or a confirmed member of their club), through the entry's competition
-     *     (staff), or as an Administrator (authorization.md §5.1). Every other caller, and an ID that
-     *     does not exist or is not a UUID, gets the same 404 (BR-AUTH-015). Fields follow
-     *     authorization.md §8: this version returns public fields only, without the entry's contact
-     *     details.
+     *     person they act for, or a confirmed member of their club who has not blocked it), through
+     *     the entry's competition (staff), or as an Administrator (authorization.md §5.1). Every
+     *     other caller, and an ID that does not exist or is not a UUID, gets the same 404
+     *     (BR-AUTH-015). `contact` and `extraValues` are left out for callers who may not see them
+     *     (authorization.md §8).
      */
     get: operations["getEntry"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Change an entry
+     * @description The registrant side changes category, weight class and extra values until
+     *     `changesAllowedUntil`, and contact details until the competition ends (BR-REG-017); later
+     *     409 `changes_closed`, and 409 `competition_ended` once the competition is completed or
+     *     cancelled (BR-REG-020). A withdrawn or removed entry gets 409 `invalid_status_change`.
+     *     Moving to a category without a free place gets 409 `category_full` (BR-REG-018; joining its
+     *     waiting list is not offered yet), and to one the person is already in 409
+     *     `already_entered`. A change that leaves an eligibility issue in a new category needs
+     *     `acceptWarnings`, otherwise 422 `eligibility_warning` (BR-REG-007). With `dryRun=true`
+     *     nothing is saved and the entry is returned as it would become.
+     */
+    patch: operations["updateEntry"];
+    trace?: never;
+  };
+  "/entries/{entryId}/withdraw": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        entryId: components["schemas"]["Uuid"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Withdraw an entry
+     * @description Withdraws a registered entry until `changesAllowedUntil`, or a waitlisted entry until the
+     *     competition starts (BR-REG-019); later 409 `changes_closed`, and 409 `competition_ended`
+     *     once the competition is completed or cancelled (BR-REG-020). An entry already withdrawn or
+     *     removed gets 409 `invalid_status_change`. Withdrawn is final. A freed place may promote
+     *     the first of the waiting list (BR-REG-015).
+     */
+    post: operations["withdrawEntry"];
     delete?: never;
     options?: never;
     head?: never;
@@ -706,6 +845,30 @@ export interface paths {
       cookie?: never;
     };
     get: operations["getMyAccount"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/me/entries": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * My registrations
+     * @description Every entry the caller sees as the registrant side (BR-REG-022, BR-REG-023), in any status.
+     *     `upcoming` (the competition has not ended, in Finnish time) is ordered by competition start
+     *     date, earliest first; `past` latest first; ties by entry ID. Items are exactly what
+     *     `getEntry` returns to the caller. Staff see a competition's entries in its own list, not
+     *     here.
+     */
+    get: operations["listMyEntries"];
     put?: never;
     post?: never;
     delete?: never;
@@ -829,6 +992,10 @@ export interface components {
     };
     ClubList: components["schemas"]["PageInfo"] & {
       items: components["schemas"]["ClubSummary"][];
+    };
+    ClubRef: {
+      id: components["schemas"]["Uuid"];
+      name: string;
     };
     /** @description A club in the public list. Never carries representatives or members (BR-CLB-001). */
     ClubSummary: {
@@ -978,17 +1145,51 @@ export interface components {
       /** @description In tatami order. Empty when no stream is set. */
       streams: components["schemas"]["VideoStream"][];
     };
+    /** @description An entry's contact email and phone (BR-REG-011). Personal data. */
+    ContactDetails: {
+      email: string | null;
+      phone: string | null;
+    };
     /**
      * Format: date
      * @example 2026-12-12
      */
     Date: string;
-    /** @description An entry (domain-model.md §5), public fields only (authorization.md §8). */
+    /**
+     * @description An entry (domain-model.md §5) as its registrant side and the competition's staff see it.
+     *     `warnings` are derived when read: `age_ineligible`, `gender_ineligible`,
+     *     `date_of_birth_missing`, `extra_missing` (domain-model.md §11).
+     */
     Entry: {
+      /** @description The caller may change category, weight class and extra values now (BR-REG-017). */
+      canChangeCategory: boolean;
+      canChangeContact: boolean;
+      /** @description BR-REG-019. */
+      canWithdraw: boolean;
+      category: {
+        code: string;
+        /** @enum {string} */
+        entryType: "individual" | "kata" | "team";
+        id: components["schemas"]["Uuid"];
+        name: components["schemas"]["LText"];
+      };
       categoryId: components["schemas"]["Uuid"];
+      club: components["schemas"]["ClubRef"] | null;
       /** Format: uuid */
       clubId: string | null;
+      competition: {
+        changesAllowedUntil: components["schemas"]["Timestamp"] | null;
+        city: string | null;
+        endsOn: components["schemas"]["Date"];
+        id: components["schemas"]["Uuid"];
+        name: string;
+        slug: string;
+        startsOn: components["schemas"]["Date"];
+        status: components["schemas"]["CompetitionStatus"];
+      };
       competitionId: components["schemas"]["Uuid"];
+      contact?: components["schemas"]["ContactDetails"];
+      extraValues?: components["schemas"]["ExtraValue"][];
       id: components["schemas"]["Uuid"];
       participants: {
         /**
@@ -998,14 +1199,53 @@ export interface components {
         clubId: string | null;
         firstName: string;
         lastName: string;
+        /** @description IOC code. */
+        nationality: string;
         personId: components["schemas"]["Uuid"];
         position: number;
       }[];
-      /** @enum {string} */
-      status: "pending_confirmation" | "registered" | "waitlisted" | "withdrawn" | "removed";
+      /** @description Place on the competition's waiting list while waitlisted (BR-REG-016). */
+      queuePosition: number | null;
+      /** @description The registrant, shown to whoever sees the entry (BR-REG-023). */
+      registeredBy: {
+        name: string;
+        /** @enum {string} */
+        via: "self" | "guardian" | "coach" | "trusted_helper" | "club_representative" | "staff";
+      };
+      status: components["schemas"]["EntryStatus"];
+      /** @description The entry's version, for `If-Match` on updateEntry and withdrawEntry. */
+      version: string;
+      warnings: components["schemas"]["Warning"][];
       /** @example -44 */
       weightClass: string | null;
     };
+    EntryBatchResult: {
+      results: components["schemas"]["EntryItemResult"][];
+    };
+    EntryItemResult: components["schemas"]["BatchItemResult"] & {
+      queuePosition?: number | null;
+      /** @enum {string} */
+      status?: "registered" | "waitlisted";
+    };
+    EntryList: components["schemas"]["PageInfo"] & {
+      items: components["schemas"]["Entry"][];
+    };
+    /** @description Send only what changes. `extraValues` replaces the whole list. */
+    EntryPatch: {
+      /** @default false */
+      acceptWarnings: boolean;
+      categoryId?: components["schemas"]["Uuid"];
+      /** Format: email */
+      contactEmail?: string;
+      contactPhone?: string | null;
+      extraValues?: components["schemas"]["ExtraValue"][];
+      weightClass?: string | null;
+    };
+    /**
+     * @description domain-model.md §10.2.
+     * @enum {string}
+     */
+    EntryStatus: "pending_confirmation" | "registered" | "waitlisted" | "withdrawn" | "removed";
     /** @description An extra question on the registration form (BR-CMP-018). */
     ExtraFieldDefinition: {
       /** @description True when entries have a value for it (BR-CMP-018). */
@@ -1020,6 +1260,14 @@ export interface components {
     };
     ExtraFieldList: {
       items: components["schemas"]["ExtraFieldDefinition"][];
+    };
+    /**
+     * @description The value of one extra field (BR-REG-012). A `select` value is the option's Finnish label,
+     *     a `checkbox` value a boolean.
+     */
+    ExtraValue: {
+      key: string;
+      value: string | number | boolean;
     };
     FieldIssue: {
       code: string;
@@ -1207,6 +1455,29 @@ export interface components {
       name: string;
       startsOn: components["schemas"]["Date"];
     };
+    /** @description One individual entry (BR-REG-003). */
+    NewEntry: {
+      /**
+       * @description The registrant accepted this item's eligibility warnings (BR-REG-007).
+       * @default false
+       */
+      acceptWarnings: boolean;
+      categoryId: components["schemas"]["Uuid"];
+      /**
+       * Format: uuid
+       * @description One of the person's memberships that is not ended, or null for none (BR-REG-005).
+       */
+      clubId: string | null;
+      /** Format: email */
+      contactEmail: string;
+      contactPhone?: string | null;
+      extraValues?: components["schemas"]["ExtraValue"][];
+      personId: components["schemas"]["Uuid"];
+      weightClass: string;
+    };
+    NewEntryBatch: {
+      entries: components["schemas"]["NewEntry"][];
+    };
     NewStaffMember: {
       accountId: components["schemas"]["Uuid"];
       role: components["schemas"]["StaffRole"];
@@ -1268,9 +1539,97 @@ export interface components {
      * @example service_unavailable
      */
     ProblemCode: string;
+    PublicCompetitorList: {
+      categories: {
+        categoryId: components["schemas"]["Uuid"];
+        code: string;
+        /** @enum {string} */
+        entryType: "individual" | "kata" | "team";
+        name: components["schemas"]["LText"];
+        registeredCount: number;
+        waitlistedCount: number;
+        /** @description Only those with competitors. */
+        weightClasses: {
+          /** @description One item per registered entry. */
+          competitors: {
+            participants: {
+              /** @description The club at registration. */
+              club: components["schemas"]["ClubRef"] | null;
+              firstName: string;
+              lastName: string;
+              /** @description IOC code. */
+              nationality: string;
+            }[];
+          }[];
+          /** @description Null for kata and team. */
+          weightClass: string | null;
+        }[];
+      }[];
+      registeredCount: number;
+      waitlistedCount: number;
+    };
     RefereeNeed: {
       minCount: number;
       minLicenseLevel: string;
+    };
+    RegistrationOptions: components["schemas"]["PageInfo"] & {
+      /** @description The competition's individual categories, in display order. */
+      categories: components["schemas"]["Category"][];
+      extraFields: components["schemas"]["ExtraFieldDefinition"][];
+      /** @description The persons, the caller first, then by last and first name. */
+      items: components["schemas"]["RegistrationPerson"][];
+      registrationState: components["schemas"]["RegistrationState"];
+      /** @description The clubs the caller represents, to ask for with `clubId`. */
+      representedClubs: components["schemas"]["ClubRef"][];
+    };
+    RegistrationPerson: {
+      /** @description Null when the date of birth is missing (BR-REG-006). */
+      birthYear: number | null;
+      /** @description Eligible categories first, each group in display order (BR-REG-008). */
+      categories: {
+        categoryId: components["schemas"]["Uuid"];
+        /** @description Null when it can't be told without the date of birth. */
+        eligible: boolean | null;
+        warnings: components["schemas"]["Warning"][];
+        /** @description A new entry would go to the waiting list now (BR-REG-013). */
+        wouldWaitlist: boolean;
+      }[];
+      /**
+       * @description The memberships the entry may name (BR-REG-005). For a Club Representative's members,
+       *     only that club.
+       */
+      clubs: components["schemas"]["ClubRef"][];
+      /** @description Pre-filled details the caller may see (BR-REG-011, authorization.md §8). */
+      contact: components["schemas"]["ContactDetails"];
+      /** Format: uuid */
+      defaultClubId: string | null;
+      /** @description The person's entries here that are not withdrawn or removed (BR-REG-010). */
+      existingEntries: {
+        categoryId: components["schemas"]["Uuid"];
+        entryId: components["schemas"]["Uuid"];
+        status: components["schemas"]["EntryStatus"];
+        weightClass: string | null;
+      }[];
+      firstName: string;
+      lastName: string;
+      personId: components["schemas"]["Uuid"];
+      /**
+       * @description Set only when the date of birth is missing and the caller may enter it: the `If-Match`
+       *     for `updatePerson` (BR-REG-006).
+       */
+      personVersion: string | null;
+      /** Format: uuid */
+      proposedCategoryId: string | null;
+      /**
+       * @description The saved default weight class (BR-REG-009); the client uses it when the chosen
+       *     category has that label.
+       */
+      proposedWeightClass: string | null;
+      /**
+       * @description How the caller may register them; becomes `registeredBy.via`.
+       * @enum {string}
+       */
+      relationship: "self" | "guardian" | "coach" | "trusted_helper" | "club_representative";
     };
     /**
      * @description Derived (features/competitions.md §3): `open` while registration is open and places are left,
@@ -2089,6 +2448,55 @@ export interface operations {
       503: components["responses"]["ServiceUnavailable"];
     };
   };
+  createEntries: {
+    parameters: {
+      query?: {
+        /**
+         * @description Validate and report warnings and the outcome without saving anything (conventions §6).
+         *     A dry-run result is not a promise; warnings are evaluated again on the real request.
+         */
+        dryRun?: components["parameters"]["DryRun"];
+      };
+      header: {
+        /**
+         * @description Client-generated UUID. A repeat with the same key and body within 24 hours returns the
+         *     original response (BR-API-005).
+         */
+        "Idempotency-Key": components["schemas"]["Uuid"];
+      };
+      path: {
+        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        competitionId: components["parameters"]["CompetitionId"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NewEntryBatch"];
+      };
+    };
+    responses: {
+      /** @description One result per item, in request order. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EntryBatchResult"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      413: components["responses"]["PayloadTooLarge"];
+      415: components["responses"]["UnsupportedMediaType"];
+      422: components["responses"]["UnprocessableContent"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
   replaceExtraFields: {
     parameters: {
       query?: never;
@@ -2202,6 +2610,43 @@ export interface operations {
       404: components["responses"]["NotFound"];
       409: components["responses"]["Conflict"];
       412: components["responses"]["PreconditionFailed"];
+      422: components["responses"]["UnprocessableContent"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  getRegistrationOptions: {
+    parameters: {
+      query?: {
+        clubId?: components["schemas"]["Uuid"];
+        /** @description Opaque cursor from a previous page's `nextCursor`. Expires after 24 hours. */
+        cursor?: components["parameters"]["Cursor"];
+        /** @description Maximum items per page (conventions §8). */
+        limit?: components["parameters"]["Limit"];
+        personId?: components["schemas"]["Uuid"];
+      };
+      header?: never;
+      path: {
+        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        competitionId: components["parameters"]["CompetitionId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The options. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RegistrationOptions"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
       422: components["responses"]["UnprocessableContent"];
       429: components["responses"]["TooManyRequests"];
       500: components["responses"]["InternalError"];
@@ -2458,6 +2903,35 @@ export interface operations {
       503: components["responses"]["ServiceUnavailable"];
     };
   };
+  listPublicCompetitors: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The competition's ID or its slug (features/competitions.md §4). */
+        competitionKey: components["parameters"]["CompetitionKey"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The competitors. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicCompetitorList"];
+        };
+      };
+      308: components["responses"]["CompetitionRedirect"];
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
   getCompetitionVideo: {
     parameters: {
       query?: never;
@@ -2583,6 +3057,7 @@ export interface operations {
       /** @description The entry. */
       200: {
         headers: {
+          ETag: components["headers"]["ETag"];
           [name: string]: unknown;
         };
         content: {
@@ -2591,6 +3066,89 @@ export interface operations {
       };
       401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  updateEntry: {
+    parameters: {
+      query?: {
+        /**
+         * @description Validate and report warnings and the outcome without saving anything (conventions §6).
+         *     A dry-run result is not a promise; warnings are evaluated again on the real request.
+         */
+        dryRun?: components["parameters"]["DryRun"];
+      };
+      header: {
+        /** @description The `ETag` of the version being changed. A stale value gets 412 (conventions §7, BR-API-004). */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path: {
+        entryId: components["schemas"]["Uuid"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["EntryPatch"];
+      };
+    };
+    responses: {
+      /** @description Saved. */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Entry"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      412: components["responses"]["PreconditionFailed"];
+      413: components["responses"]["PayloadTooLarge"];
+      415: components["responses"]["UnsupportedMediaType"];
+      422: components["responses"]["UnprocessableContent"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  withdrawEntry: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description The `ETag` of the version being changed. A stale value gets 412 (conventions §7, BR-API-004). */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path: {
+        entryId: components["schemas"]["Uuid"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Withdrawn. */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Entry"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      412: components["responses"]["PreconditionFailed"];
       429: components["responses"]["TooManyRequests"];
       500: components["responses"]["InternalError"];
       503: components["responses"]["ServiceUnavailable"];
@@ -2687,6 +3245,39 @@ export interface operations {
       400: components["responses"]["BadRequest"];
       401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];
+    };
+  };
+  listMyEntries: {
+    parameters: {
+      query?: {
+        /** @description Opaque cursor from a previous page's `nextCursor`. Expires after 24 hours. */
+        cursor?: components["parameters"]["Cursor"];
+        /** @description Maximum items per page (conventions §8). */
+        limit?: components["parameters"]["Limit"];
+        when?: "upcoming" | "past";
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The caller's entries. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EntryList"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
+      422: components["responses"]["UnprocessableContent"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
     };
   };
   signOutEverywhere: {

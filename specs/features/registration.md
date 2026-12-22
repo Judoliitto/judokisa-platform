@@ -52,7 +52,11 @@ Retention: entries are kept as competition history. Contact email and phone are 
 
 ## 4. API
 
-Paths are under `/api/v1`. `POST` creates take an `Idempotency-Key`; state changes take an `If-Match`.
+Paths are under `/api/v1`. `POST` creates take an `Idempotency-Key`; state changes take an `If-Match`. Fields and problem codes are in [openapi.yaml](../api/openapi.yaml). In particular:
+
+- `createEntries` takes at most 100 items and answers 200 with one result per item; "the request is denied with …" in an acceptance criterion about one entry is that item's problem. A closed window or a draft competition fails the whole request.
+- `getRegistrationOptions` also answers while registration is not open, because changing an entry needs the same choices until `changes_allowed_until`.
+- `listPublicCompetitors` is one document, not paginated: the Competitors tab shows every category at once.
 
 | operationId | Method and path | Permission action | Public API (§4.19)? | Notes |
 |---|---|---|---|---|
