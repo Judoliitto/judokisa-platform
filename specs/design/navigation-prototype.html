@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Judokisa navigation prototype</title>
+<!--
+  Clickable prototype of Judokisa's navigation (Q109): the phone bottom bar (Kilpailut · Haku · Omat ·
+  Valikko), the Valikko sheet, the web header with its account menu, and the pages the navigation leads to:
+  the front page, Haku (search) and Omat (the personal home page).
+
+  Open this file from a checkout after `pnpm install` (fonts come from packages/ui's node_modules, the logo
+  from packages/ui/assets). Without a hash it shows an index of screens; each screen is #<screen>, e.g.
+  #NAV-omat-sanna, and lays itself out for the window's width like the real app (phone below 1024 px, web
+  from 1024 px). Links, the bar, Valikko, the account menu and the search field work, so you can click
+  through as one persona.
+
+  Styling rule for this file, as in F8-competition-setup-mockup.html: every colour, font, size, radius, shadow
+  and spacing value is a design token copied from packages/ui/src/tokens.css (same names).
+-->
+<style>
+  @font-face { font-family: "Barlow"; font-weight: 400; src: url("../../packages/ui/node_modules/@fontsource/barlow/files/barlow-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-weight: 500; src: url("../../packages/ui/node_modules/@fontsource/barlow/files/barlow-latin-500-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-weight: 600; src: url("../../packages/ui/node_modules/@fontsource/barlow/files/barlow-latin-600-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-weight: 700; src: url("../../packages/ui/node_modules/@fontsource/barlow/files/barlow-latin-700-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url("../../packages/ui/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-weight: 800; src: url("../../packages/ui/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-style: italic; font-weight: 700; src: url("../../packages/ui/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-italic.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-style: italic; font-weight: 800; src: url("../../packages/ui/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-italic.woff2") format("woff2"); }
+
+  :root {
+    /* Copied from packages/ui/src/tokens.css (design-system.md §4) */
+    --color-navy-600: #16447e; --color-navy-800: #0e2d55;
+    --color-sky-500: #17ace4; --color-sky-300: #7fd3f2; --color-sky-200: #bfe9f9; --color-sky-50: #e3f5fc;
+    --color-on-navy: #ffffff; --color-on-navy-muted: #c9d6e6;
+    --color-ink: #14202e; --color-muted: #4a5868; --color-disabled: #8794a3;
+    --color-border: #c5cfda; --color-border-strong: #7a8796; --color-line: #dde3ea;
+    --color-surface: #f3f6f9; --color-bg: #ffffff; --color-video-offline: #1b2836;
+    --color-success-fg: #17643f; --color-success-bg: #e6f4ec; --color-success-dot: #22b15e;
+    --color-warning-fg: #8a4b00; --color-warning-bg: #fff1d6; --color-warning-bar: #e09200;
+    --color-error-fg: #b3261e; --color-error-bg: #fde8e8;
+    --color-neutral-fg: #44515f; --color-neutral-bg: #eef1f5;
+    --color-overlay: rgba(14, 45, 85, 0.6);
+    --font-body: "Barlow", system-ui, sans-serif;
+    --font-display: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+    --tracking-wide: 0.04em;
+    --text-title: 1.875rem; --text-section: 1.625rem; --text-card-title: 1.3125rem; --text-tab: 1.0625rem;
+    --text-body: 1rem; --text-meta: 0.875rem; --text-label: 0.75rem;
+    --spacing-1: .25rem; --spacing-2: .5rem; --spacing-3: .75rem; --spacing-4: 1rem; --spacing-5: 1.25rem;
+    --spacing-6: 1.5rem; --spacing-8: 2rem; --spacing-10: 2.5rem; --spacing-11: 2.75rem; --spacing-12: 3rem;
+    --spacing-14: 3.5rem; --spacing-16: 4rem; --spacing-18: 4.5rem; --spacing-20: 5rem;
+    --container-page: 77.5rem; --container-side: 26.25rem; --container-dialog: 35rem;
+    --radius-sm: 3px; --radius-lg: 12px; --radius-full: 9999px;
+    --shadow-menu: 0 12px 32px rgba(14, 45, 85, 0.18);
+    --skew-control: -8deg; --skew-block: -10deg; --skew-band: -12deg; --border-outline: 1.5px; --focus-ring: 2px;
+  }
+  @media (min-width: 64rem) {
+    :root { --text-title: 3.375rem; --text-section: 2rem; --text-card-title: 1.6875rem; --text-tab: 1.1875rem;
+            --text-body: 1.0625rem; --text-meta: 0.9375rem; --text-label: 0.8125rem; }
+  }
+
+  * { box-sizing: border-box; }
+  html { font-family: var(--font-body); color: var(--color-ink); background: var(--color-bg); }
+  body { margin: 0; font-size: var(--text-body); line-height: 1.5; }
+  h1, h2, h3, h4 { font-family: var(--font-display); hyphens: auto; overflow-wrap: break-word; margin: 0; }
+  p { margin: 0; }
+  a { color: inherit; }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: var(--focus-ring) solid var(--color-navy-600); outline-offset: 2px; }
+  [data-surface="navy"] :focus-visible { outline-color: var(--color-sky-300); }
+  .icon { width: 1.25rem; height: 1.25rem; flex: 0 0 auto; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .meta { font-size: var(--text-meta); color: var(--color-muted); }
+  .label-caps { font-size: var(--text-label); font-weight: 700; letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--color-muted); }
+  .web-only { display: none; }
+  @media (min-width: 64rem) { .web-only { display: revert; } .phone-only { display: none !important; } }
+
+  /* ---------- PageShell: header ---------- */
+  .hdr { background: var(--color-navy-600); color: var(--color-on-navy); }
+  .hdr-in { max-width: var(--container-page); margin: 0 auto; display: flex; align-items: center; gap: var(--spacing-4); min-height: var(--spacing-14); padding: 0 var(--spacing-4); }
+  .hdr .logo { height: var(--spacing-6); display: block; }
+  .hdr nav, .hdr .acts { display: none; }
+  .back { display: inline-flex; width: var(--spacing-11); height: var(--spacing-11); align-items: center; justify-content: center; margin-left: calc(-1 * var(--spacing-3)); margin-right: calc(-1 * var(--spacing-2)); color: inherit; }
+  @media (min-width: 64rem) {
+    .hdr-in { height: var(--spacing-18); padding: 0 var(--spacing-10); gap: var(--spacing-6); }
+    .hdr .logo { height: var(--spacing-8); }
+    .back { display: none; }
+    .hdr nav { display: flex; align-self: stretch; }
+    .hdr nav a { display: flex; align-items: center; padding: 0 var(--spacing-4); font-family: var(--font-display); font-weight: 700; font-size: var(--text-tab); text-transform: uppercase; letter-spacing: .02em; color: var(--color-on-navy); text-decoration: none; border-bottom: 4px solid transparent; border-top: 4px solid transparent; }
+    .hdr nav a[aria-current] { border-bottom-color: var(--color-sky-500); }
+    .hdr .acts { margin-left: auto; display: flex; align-items: center; gap: var(--spacing-2); font-weight: 700; position: relative; }
+  }
+  .hbtn { display: inline-flex; align-items: center; gap: var(--spacing-2); min-height: var(--spacing-11); padding: 0 var(--spacing-3); background: transparent; border: 0; color: var(--color-on-navy); font-weight: 700; cursor: pointer; text-decoration: none; border-radius: var(--radius-sm); }
+  .hbtn[aria-current], .hbtn[aria-expanded="true"] { box-shadow: inset 0 -4px 0 var(--color-sky-500); }
+  /* Valikko in the phone header: only while the bottom bar is hidden (BR-UI-011) */
+  .hvalikko { display: none; margin-left: auto; margin-right: calc(-1 * var(--spacing-3)); }
+  body:not(.has-bar) .hvalikko { display: inline-flex; }
+  @media (max-height: 30rem) { .hvalikko { display: inline-flex; } }
+  @media (min-width: 64rem) { .hvalikko, body:not(.has-bar) .hvalikko { display: none; } }
+  .avatar { display: inline-flex; align-items: center; justify-content: center; width: var(--spacing-10); height: var(--spacing-10); border-radius: 50%; background: var(--color-bg); color: var(--color-navy-600); font-size: var(--text-meta); font-weight: 700; }
+  .signin { background: var(--color-sky-500); color: var(--color-navy-800); transform: skewX(var(--skew-control)); }
+  .signin > span { transform: skewX(calc(-1 * var(--skew-control))); }
+
+  /* NEW: account menu (web), React Aria Menu in a Popover */
+  .amenu { position: absolute; right: 0; top: calc(100% + var(--spacing-2)); width: 20rem; background: var(--color-bg); color: var(--color-ink); border-radius: var(--radius-sm); box-shadow: var(--shadow-menu); z-index: 20; font-weight: 400; }
+  .amenu .who { padding: var(--spacing-4) var(--spacing-5); border-bottom: 1px solid var(--color-line); display: flex; flex-direction: column; }
+  .amenu a, .amenu button { display: flex; align-items: center; gap: var(--spacing-3); width: 100%; min-height: var(--spacing-12); padding: 0 var(--spacing-5); border: 0; background: none; text-align: left; text-decoration: none; font-weight: 600; cursor: pointer; border-bottom: 1px solid var(--color-line); }
+  .amenu .h { padding: var(--spacing-3) var(--spacing-5) var(--spacing-1); }
+  .amenu [aria-current] { color: var(--color-navy-600); background: var(--color-sky-50); box-shadow: inset 4px 0 0 var(--color-sky-500); }
+
+  /* ---------- Footer ---------- */
+  .ftr { background: var(--color-navy-800); color: var(--color-on-navy-muted); font-size: var(--text-meta); }
+  .ftr-in { max-width: var(--container-page); margin: 0 auto; padding: var(--spacing-8) var(--spacing-4); display: flex; flex-direction: column; gap: var(--spacing-4); }
+  .ftr .logo { height: var(--spacing-6); }
+  .ftr-l { display: flex; gap: var(--spacing-6); align-items: center; flex-wrap: wrap; }
+  @media (min-width: 64rem) { .ftr-in { flex-direction: row; justify-content: space-between; align-items: center; padding: var(--spacing-8) var(--spacing-10); } }
+
+  /* ---------- NEW: BottomNav (phone and tablet, below 1024 px) ---------- */
+  body.has-bar { padding-bottom: calc(var(--spacing-16) + env(safe-area-inset-bottom)); }
+  .bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; background: var(--color-bg); border-top: 1px solid var(--color-line); padding-bottom: env(safe-area-inset-bottom); }
+  .bnav ul { list-style: none; margin: 0; padding: 0; display: flex; height: var(--spacing-16); }
+  .bnav li { flex: 1 1 0; display: flex; }
+  .bnav a, .bnav button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: var(--spacing-11); border: 0; background: none; cursor: pointer; text-decoration: none; color: var(--color-muted); font-size: var(--text-label); font-weight: 600; position: relative; }
+  .bnav .icon { width: 1.5rem; height: 1.5rem; }
+  .bnav [aria-current="page"], .bnav [aria-expanded="true"] { color: var(--color-navy-600); font-weight: 700; }
+  .bnav [aria-current="page"]::before, .bnav [aria-expanded="true"]::before { content: ""; position: absolute; top: -1px; left: 22%; right: 22%; height: 4px; background: var(--color-sky-500); }
+  @media (min-width: 64rem) { .bnav { display: none; } body.has-bar { padding-bottom: 0; } }
+  /* Hidden when the screen is low: landscape phones, or 200 % zoom */
+  @media (max-height: 30rem) { .bnav { display: none; } body.has-bar { padding-bottom: 0; } }
+
+  /* ---------- NEW: Valikko sheet (Dialog, phone sheet) ---------- */
+  .scrim { position: fixed; inset: 0; background: var(--color-overlay); display: flex; align-items: flex-end; z-index: 30; }
+  .sheet { background: var(--color-bg); width: 100%; max-height: 88vh; overflow: auto; border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: var(--shadow-menu); padding-bottom: env(safe-area-inset-bottom); }
+  .sheet-h { display: flex; align-items: center; justify-content: space-between; padding: var(--spacing-3) var(--spacing-2) var(--spacing-1) var(--spacing-5); }
+  .sheet-h h2 { font-size: var(--text-card-title); font-style: italic; font-weight: 800; color: var(--color-navy-600); text-transform: uppercase; }
+  .mlist { list-style: none; margin: 0; padding: 0; }
+  .mlist a, .mlist button { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-3); width: 100%; min-height: var(--spacing-12); padding: 0 var(--spacing-5); border: 0; background: none; text-align: left; text-decoration: none; font-weight: 600; cursor: pointer; border-bottom: 1px solid var(--color-line); }
+  .mlist a .chev { color: var(--color-navy-600); }
+  .mlist [aria-current] { color: var(--color-navy-600); background: var(--color-sky-50); box-shadow: inset 4px 0 0 var(--color-sky-500); }
+  .mlist .h { padding: var(--spacing-4) var(--spacing-5) var(--spacing-1); }
+  .mlist .sub { font-size: var(--text-meta); font-weight: 400; color: var(--color-muted); display: block; }
+  .langrow { display: flex; align-items: center; justify-content: space-between; padding: var(--spacing-3) var(--spacing-5); border-bottom: 1px solid var(--color-line); }
+  .seg { display: inline-flex; transform: skewX(var(--skew-control)); border: var(--border-outline) solid var(--color-navy-600); }
+  .seg a { transform: skewX(calc(-1 * var(--skew-control))); padding: var(--spacing-2) var(--spacing-4); font-weight: 700; color: var(--color-navy-600); text-decoration: none; min-height: var(--spacing-11); display: inline-flex; align-items: center; }
+  .seg a[aria-current] { background: var(--color-navy-600); color: var(--color-on-navy); }
+  .seg a:first-child { margin-left: 0; }
+  .sheet-f { display: flex; gap: var(--spacing-3); padding: var(--spacing-5); }
+  .sheet-f .btn { flex: 1; }
+
+  /* ---------- Title band and TabNav ---------- */
+  .band { background: var(--color-navy-600); color: var(--color-on-navy); }
+  .band-in { max-width: var(--container-page); margin: 0 auto; padding: var(--spacing-2) var(--spacing-4) var(--spacing-5); display: flex; flex-direction: column; gap: var(--spacing-2); }
+  .band .kicker { font-size: var(--text-label); font-weight: 700; letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--color-sky-300); }
+  .band h1 { font-size: var(--text-title); font-style: italic; font-weight: 800; line-height: 1.05; }
+  .band .sub { display: flex; flex-wrap: wrap; gap: var(--spacing-2) var(--spacing-4); align-items: center; }
+  .crumbs { display: none; font-size: var(--text-meta); color: var(--color-on-navy-muted); }
+  @media (min-width: 64rem) { .band-in { padding: var(--spacing-6) var(--spacing-10) var(--spacing-8); gap: var(--spacing-3); } .band h1 { text-transform: uppercase; } .crumbs { display: block; } }
+  .tabs { border-bottom: 1px solid var(--color-line); background: var(--color-bg); position: sticky; top: 0; z-index: 5; }
+  .tabs ul { max-width: var(--container-page); margin: 0 auto; padding: 0 var(--spacing-2); list-style: none; display: flex; flex-wrap: wrap; }
+  .tabs.scroll ul { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .tabs a { display: flex; align-items: center; height: var(--spacing-12); padding: 0 var(--spacing-3); white-space: nowrap; font-family: var(--font-display); font-weight: 700; font-size: var(--text-tab); text-transform: uppercase; color: var(--color-muted); text-decoration: none; border-bottom: 4px solid transparent; }
+  .tabs a[aria-current] { color: var(--color-navy-600); border-bottom-color: var(--color-navy-600); }
+  @media (min-width: 64rem) { .tabs ul { padding: 0 var(--spacing-8); } .tabs a { height: var(--spacing-14); padding: 0 var(--spacing-4); } }
+
+  /* ---------- Page layout ---------- */
+  .page { max-width: var(--container-page); margin: 0 auto; padding: var(--spacing-6) var(--spacing-4) var(--spacing-12); }
+  .cols { display: flex; flex-direction: column; gap: var(--spacing-8); }
+  @media (min-width: 64rem) {
+    .page { padding: var(--spacing-10) var(--spacing-10) var(--spacing-12); }
+    .cols { display: grid; grid-template-columns: minmax(0, 1fr) var(--container-side); gap: var(--spacing-12); align-items: start; }
+  }
+  .stack { display: flex; flex-direction: column; gap: var(--spacing-4); }
+  .stack-lg { display: flex; flex-direction: column; gap: var(--spacing-8); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--spacing-3); align-items: center; }
+  .page-title { font-size: var(--text-title); font-style: italic; font-weight: 800; color: var(--color-navy-600); text-transform: uppercase; line-height: 1.05; }
+  .sh { display: flex; align-items: center; gap: var(--spacing-3); font-size: var(--text-card-title); font-style: italic; font-weight: 800; color: var(--color-navy-600); text-transform: uppercase; }
+  .sh::before { content: ""; width: 6px; align-self: stretch; min-height: 1.1em; background: var(--color-sky-500); transform: skewX(var(--skew-band)); flex: 0 0 auto; }
+  .sh .count { font-family: var(--font-body); font-style: normal; font-weight: 600; font-size: var(--text-meta); color: var(--color-muted); text-transform: none; margin-left: auto; }
+
+  /* ---------- Button, Link, IconButton, badges ---------- */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-2); min-height: var(--spacing-11); padding: var(--spacing-2) var(--spacing-5); font-weight: 600; border: 0; cursor: pointer; text-decoration: none; text-align: center; white-space: nowrap; }
+  .btn > span { display: inline-flex; align-items: center; gap: var(--spacing-2); }
+  .btn-primary { background: var(--color-navy-600); color: var(--color-on-navy); transform: skewX(var(--skew-control)); }
+  .btn-primary > span { transform: skewX(calc(-1 * var(--skew-control))); }
+  .btn-accent { background: var(--color-sky-500); color: var(--color-navy-800); transform: skewX(var(--skew-control)); }
+  .btn-accent > span { transform: skewX(calc(-1 * var(--skew-control))); }
+  .btn-secondary { background: var(--color-bg); color: var(--color-navy-600); border: var(--border-outline) solid var(--color-navy-600); border-radius: var(--radius-sm); }
+  .btn-on-navy { background: transparent; color: var(--color-on-navy); border: var(--border-outline) solid var(--color-on-navy); border-radius: var(--radius-sm); }
+  .btn.small { min-height: var(--spacing-11); padding: 0 var(--spacing-4); font-size: var(--text-meta); }
+  .link { color: var(--color-navy-600); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+  .ibtn { display: inline-flex; align-items: center; justify-content: center; min-width: var(--spacing-11); min-height: var(--spacing-11); border: 0; background: transparent; color: var(--color-navy-600); cursor: pointer; }
+  .chip { display: inline-block; padding: var(--spacing-1) var(--spacing-2); border-radius: var(--radius-sm); font-size: var(--text-meta); font-weight: 700; line-height: 1.3; }
+  .chip.success { background: var(--color-success-bg); color: var(--color-success-fg); }
+  .chip.warning { background: var(--color-warning-bg); color: var(--color-warning-fg); }
+  .chip.error { background: var(--color-error-bg); color: var(--color-error-fg); }
+  .chip.neutral { background: var(--color-neutral-bg); color: var(--color-neutral-fg); }
+  .dot { display: inline-flex; align-items: baseline; gap: var(--spacing-2); font-size: var(--text-meta); font-weight: 600; }
+  .dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; align-self: center; }
+  .dot.success { color: var(--color-success-fg); } .dot.success::before { background: var(--color-success-dot); animation: pulse 1.6s ease-in-out infinite; }
+  .dot.neutral { color: var(--color-neutral-fg); } .dot.neutral::before { background: var(--color-disabled); }
+  .dot.warning { color: var(--color-warning-fg); } .dot.warning::before { background: var(--color-warning-bar); }
+  .dot.error { color: var(--color-error-fg); } .dot.error::before { background: var(--color-error-fg); }
+  @keyframes pulse { 50% { opacity: .35; transform: scale(.8); } }
+  @media (prefers-reduced-motion: reduce) { .dot.success::before { animation: none; } }
+  /* "Now" tag: sky-500 with navy-800 text (design-system.md §4.1) */
+  .now { display: inline-flex; align-items: center; padding: 0 var(--spacing-2); background: var(--color-sky-500); color: var(--color-navy-800); font-size: var(--text-label); font-weight: 700; letter-spacing: var(--tracking-wide); text-transform: uppercase; transform: skewX(var(--skew-control)); }
+  .now > span { transform: skewX(calc(-1 * var(--skew-control))); }
+  .notice { border-radius: var(--radius-sm); padding: var(--spacing-4) var(--spacing-5); display: flex; gap: var(--spacing-3); background: var(--color-surface); }
+  .empty { padding: var(--spacing-4); background: var(--color-surface); border-radius: var(--radius-sm); color: var(--color-muted); font-size: var(--text-meta); }
+
+  /* ---------- Search field ---------- */
+  .search { display: flex; align-items: center; gap: var(--spacing-2); min-height: var(--spacing-12); border: 2px solid var(--color-navy-600); border-radius: var(--radius-sm); padding: 0 var(--spacing-3); background: var(--color-bg); color: var(--color-navy-600); }
+  .search input { flex: 1; border: 0; outline: 0; min-height: var(--spacing-11); background: transparent; color: var(--color-ink); min-width: 0; }
+  .search:focus-within { outline: var(--focus-ring) solid var(--color-navy-600); outline-offset: 2px; }
+  .search .muted { color: var(--color-muted); flex: 1; }
+
+  /* ---------- CompetitionCard + DateBlock (slice 1) ---------- */
+  .cards { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-line); }
+  .ccard { display: flex; gap: var(--spacing-4); align-items: center; padding: var(--spacing-4) 0; border-bottom: 1px solid var(--color-line); }
+  .dblock { width: var(--spacing-16); height: var(--spacing-16); flex: 0 0 auto; background: var(--color-navy-600); color: var(--color-on-navy); transform: skewX(var(--skew-block)); display: flex; align-items: center; justify-content: center; }
+  .dblock > span { transform: skewX(10deg); display: flex; flex-direction: column; align-items: center; line-height: 1; }
+  .dblock b { font-family: var(--font-display); font-size: var(--text-section); font-weight: 800; }
+  .dblock small { font-size: var(--text-label); font-weight: 700; color: var(--color-sky-200); letter-spacing: var(--tracking-wide); }
+  .dblock.past { background: var(--color-muted); } .dblock.past small { color: var(--color-on-navy-muted); }
+  .ccard .main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-1); }
+  .ccard .name { font-family: var(--font-display); font-size: var(--text-card-title); font-weight: 700; color: var(--color-navy-600); text-decoration: none; line-height: 1.15; }
+  .ccard .chev { color: var(--color-navy-600); }
+  @media (min-width: 64rem) { .dblock { width: var(--spacing-20); height: var(--spacing-18); } }
+
+  /* ---------- NEW: TodayBand (front page; the same for every visitor) ---------- */
+  .today { background: var(--color-navy-600); color: var(--color-on-navy); border-radius: var(--radius-lg); padding: var(--spacing-5); display: flex; flex-direction: column; gap: var(--spacing-3); }
+  .today h2 { font-size: var(--text-card-title); font-style: italic; font-weight: 800; line-height: 1.1; }
+  .today h2 a { text-decoration: none; }
+  .today .meta { color: var(--color-on-navy-muted); }
+  .today .dot.success { color: var(--color-on-navy); }
+
+  /* ---------- NEW: Omat (personal home) ---------- */
+  .avatar-sm { width: var(--spacing-11); height: var(--spacing-11); border-radius: 50%; background: var(--color-sky-50); color: var(--color-navy-600); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: var(--text-meta); flex: 0 0 auto; border: 2px solid var(--color-sky-500); }
+  .livecard { border: 2px solid var(--color-navy-600); border-radius: var(--radius-lg); overflow: hidden; }
+  .livecard .lh { background: var(--color-navy-600); color: var(--color-on-navy); padding: var(--spacing-3) var(--spacing-4); display: flex; gap: var(--spacing-3); align-items: center; text-decoration: none; }
+  .livecard .lh b { font-family: var(--font-display); font-style: italic; font-weight: 800; font-size: var(--text-card-title); line-height: 1.1; flex: 1; }
+  .person { display: flex; gap: var(--spacing-3); align-items: center; padding: var(--spacing-3) var(--spacing-4); border-top: 1px solid var(--color-line); }
+  .person:first-of-type { border-top: 0; }
+  .person .pn { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .person .pn a { font-weight: 700; color: var(--color-navy-800); text-decoration: none; }
+  .person .st { font-size: var(--text-meta); color: var(--color-muted); }
+  .person .st strong { color: var(--color-success-fg); }
+  .close { display: flex; gap: var(--spacing-4); flex-wrap: wrap; list-style: none; margin: 0; padding: 0; }
+  .close li a { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-1); width: var(--spacing-18); text-decoration: none; font-size: var(--text-meta); font-weight: 600; }
+  .close .avatar-sm { width: var(--spacing-14); height: var(--spacing-14); font-size: var(--text-body); }
+  .close .add .avatar-sm { border-style: dashed; border-color: var(--color-border-strong); background: var(--color-bg); color: var(--color-muted); }
+  .linkrows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-line); }
+  .linkrows a { display: flex; align-items: center; gap: var(--spacing-3); min-height: var(--spacing-14); text-decoration: none; border-bottom: 1px solid var(--color-line); padding: var(--spacing-2) 0; }
+  .linkrows .t { flex: 1; display: flex; flex-direction: column; }
+  .linkrows .t b { color: var(--color-navy-800); }
+  .linkrows .chev { color: var(--color-navy-600); }
+  .pitch { border: 2px solid var(--color-navy-600); border-radius: var(--radius-lg); padding: var(--spacing-5); display: flex; flex-direction: column; gap: var(--spacing-3); }
+  .pitch h2 { font-size: var(--text-card-title); font-style: italic; font-weight: 800; color: var(--color-navy-600); }
+
+  /* ---------- Match list (F2 sketch) ---------- */
+  .filters { display: flex; gap: var(--spacing-2); flex-wrap: wrap; }
+  .pill { display: inline-flex; align-items: center; gap: var(--spacing-1); min-height: var(--spacing-11); padding: 0 var(--spacing-4); border: var(--border-outline) solid var(--color-navy-600); border-radius: var(--radius-full); color: var(--color-navy-600); font-weight: 600; background: var(--color-bg); cursor: pointer; }
+  .pill[aria-pressed="true"] { background: var(--color-navy-600); color: var(--color-on-navy); }
+  .tatami h3 { font-size: var(--text-card-title); font-style: italic; font-weight: 800; color: var(--color-navy-600); display: flex; align-items: center; gap: var(--spacing-3); margin-bottom: var(--spacing-2); }
+  .tatami h3 .dot { font-family: var(--font-body); font-style: normal; font-weight: 600; }
+  .amenu a { padding-top: var(--spacing-2); padding-bottom: var(--spacing-2); }
+  .mrows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-line); }
+  .mrows li { display: grid; grid-template-columns: var(--spacing-12) 1fr; gap: var(--spacing-2); padding: var(--spacing-2) var(--spacing-3); border-bottom: 1px solid var(--color-line); font-size: var(--text-meta); }
+  .mrows .no { font-weight: 700; color: var(--color-muted); }
+  .mrows .no.nw { color: var(--color-navy-800); }
+  .mrows .cat { font-size: var(--text-label); font-weight: 700; color: var(--color-muted); display: block; }
+  .mrows li.fol { background: var(--color-sky-50); box-shadow: inset 4px 0 0 var(--color-sky-500); }
+  .star { color: var(--color-sky-500); fill: var(--color-sky-500); width: 1rem; height: 1rem; vertical-align: -2px; }
+  .mgrid { display: grid; gap: var(--spacing-6); }
+  @media (min-width: 64rem) { .mgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  /* ---------- Search results ---------- */
+  .results { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-line); }
+  .results a { display: flex; align-items: center; gap: var(--spacing-3); min-height: var(--spacing-14); padding: var(--spacing-2) 0; border-bottom: 1px solid var(--color-line); text-decoration: none; }
+  .results .t { flex: 1; display: flex; flex-direction: column; }
+  .results .t b { color: var(--color-navy-800); }
+  .results mark { background: var(--color-sky-50); color: inherit; font-weight: 700; }
+
+  /* ---------- Video (bar hidden) ---------- */
+  .vgrid { display: grid; grid-template-columns: 1fr; gap: var(--spacing-3); }
+  @media (min-width: 48rem) { .vgrid { grid-template-columns: 1fr 1fr; } }
+  .vp { background: var(--color-video-offline); color: var(--color-on-navy); aspect-ratio: 16 / 9; border-radius: var(--radius-sm); display: flex; flex-direction: column; justify-content: space-between; padding: var(--spacing-2) var(--spacing-3); font-size: var(--text-label); }
+  .vp .tl { font-family: var(--font-display); font-weight: 800; font-style: italic; text-transform: uppercase; font-size: var(--text-meta); }
+  .vp .play { align-self: center; width: var(--spacing-12); height: var(--spacing-12); border-radius: 50%; background: var(--color-sky-500); color: var(--color-navy-800); display: inline-flex; align-items: center; justify-content: center; }
+
+  /* ---------- Task flow with its own action bar (bar hidden) ---------- */
+  .taskbar { position: sticky; bottom: 0; background: var(--color-bg); border-top: 1px solid var(--color-line); box-shadow: var(--shadow-menu); padding: var(--spacing-3) var(--spacing-4) calc(var(--spacing-3) + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: var(--spacing-3); justify-content: space-between; z-index: 6; }
+  .pick { display: flex; gap: var(--spacing-3); align-items: center; border: var(--border-outline) solid var(--color-border-strong); border-radius: var(--radius-lg); padding: var(--spacing-3) var(--spacing-4); }
+  .pick.on { border-color: var(--color-navy-600); background: var(--color-sky-50); box-shadow: inset 0 0 0 1px var(--color-navy-600); }
+  .pick .box { width: 1.5rem; height: 1.5rem; border: 2px solid var(--color-navy-600); border-radius: var(--radius-sm); display: inline-flex; align-items: center; justify-content: center; color: var(--color-on-navy); flex: 0 0 auto; }
+  .pick.on .box { background: var(--color-navy-600); }
+
+  /* ---------- Index page (not a screen) ---------- */
+  .ix { max-width: 62rem; margin: 0 auto; padding: var(--spacing-8) var(--spacing-4) var(--spacing-12); }
+  .ix h1 { font-size: var(--text-title); font-style: italic; font-weight: 800; color: var(--color-navy-600); text-transform: uppercase; }
+  .ix h2 { font-size: var(--text-card-title); font-style: italic; font-weight: 800; color: var(--color-navy-600); margin-top: var(--spacing-8); text-transform: uppercase; }
+  .ix p, .ix li { max-width: 76ch; }
+  .ix table { border-collapse: collapse; width: 100%; font-size: var(--text-meta); margin-top: var(--spacing-3); }
+  .ix th, .ix td { text-align: left; padding: var(--spacing-2); border-bottom: 1px solid var(--color-line); vertical-align: top; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* Lucide icons (ISC), the same set packages/ui re-exports from lucide-react. */
+const ICON_PATHS = {
+  "CalendarDays": "<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/>",
+  "Search": "<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>",
+  "UserRound": "<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/>",
+  "Menu": "<path d=\"M4 12h16\"/><path d=\"M4 6h16\"/><path d=\"M4 18h16\"/>",
+  "X": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>",
+  "ChevronRight": "<path d=\"m9 18 6-6-6-6\"/>",
+  "ChevronLeft": "<path d=\"m15 18-6-6 6-6\"/>",
+  "ChevronDown": "<path d=\"m6 9 6 6 6-6\"/>",
+  "Play": "<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>",
+  "Star": "<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/>",
+  "Plus": "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>",
+  "Check": "<path d=\"M20 6 9 17l-5-5\"/>",
+  "LogOut": "<path d=\"m16 17 5-5-5-5\"/><path d=\"M21 12H9\"/><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/>",
+  "TriangleAlert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>",
+  "Info": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>",
+};
+const I = (n, cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[n]}</svg>`;
+const STAR = I("Star", "star");
+const LOGO = "../../packages/ui/assets/brand/judoliitto-logo-white.svg";
+const chev = `<span class="chev">${I("ChevronRight")}</span>`;
+
+/* ================= People and data (specs/sample-data.md; "today" is su 22.11.2026 klo 11.42) ================= */
+
+const PERSONAS = {
+  out: null,
+  sanna: { name: "Sanna Lehtinen", ini: "SL", role: "Huoltaja · Videovastaava" },
+  leena: { name: "Leena Virtanen", ini: "LV", role: "Kilpailunjohtaja" },
+};
+const COMPETITIONS = [
+  { slug: "lahti", name: "Lahden Marraskuun Judo 2026", d: "22", m: "MAR", date: "su 22.11.2026", place: "Lahti", status: ["success", "Käynnissä tänään"] },
+  { slug: "tampere", name: "Tampereen Talvijudo 2026", d: "12", m: "JOU", date: "la 12.12.2026", place: "Tampere", status: ["success", "Ilmoittautuminen auki · 9 pv"] },
+  { slug: "rovaniemi", name: "Rovaniemen Joulujudo 2026", d: "19", m: "JOU", date: "la 19.12.2026", place: "Rovaniemi", status: ["error", "Peruttu"], past: true },
+  { slug: "oulu", name: "Pohjoisen Judokisat 2027", d: "30", m: "TAM", date: "la 30.1.2027", place: "Oulu", status: ["warning", "Täynnä · jonoon voi ilmoittautua"] },
+  { slug: "sm", name: "Judon SM-kilpailut 2027", d: "17", m: "HUH", date: "la–su 17.–18.4.2027", place: "Seinäjoki", status: ["neutral", "Ilmoittautuminen alkaa 1.2.2027"] },
+];
+/* Public competitor pages that the search may show (names from sample-data.md §5) */
+const COMPETITORS = [
+  ["Eetu Lehtinen", "Vantaan Jukara · P11 -30"], ["Iida Lehtinen", "Vantaan Jukara · T15 -44"],
+  ["Aino Koskinen", "Seinäjoen JS · -57"], ["Oliver Nyström", "Kirkkonummen JS · P11 -30"],
+  ["Siiri Hirvonen", "Lahden JS · T15 -44"], ["Alisa Kettunen", "Tikkurilan Judokat · T15 -44"],
+  ["Aleksi Vainio", "Lahden JS · P11 -27"], ["Juho Lampinen", "Helsingin Judosport · M -73"],
+];
+const CLUBS = ["Vantaan Jukara", "Lahden JS", "Seinäjoen JS", "Kirkkonummen JS", "Tikkurilan Judokat", "Tampereen Judo", "Helsingin Judosport", "Turun Judoseura"];
+
+/* ================= Navigation model: one list, two presentations ================= */
+/* Each page belongs to one bar section (Q110). Personal and staff pages belong to Omat. */
+const SECTION = { front: "kilpailut", competition: "kilpailut", video: "kilpailut", register: "kilpailut", search: "haku", "search-results": "haku", omat: "omat", manage: "omat", valikko: "omat" };
+const go = (page, p) => {
+  const exact = `NAV-${page}-${p}`;
+  if (SCREENS.some((s) => s[0] === exact)) return "#" + exact;
+  return `#NAV-${page}-${p === "out" ? "out" : "sanna"}`;
+};
+let state = { menu: false, account: false, query: null };
+
+function header(p, page, o = {}) {
+  const u = PERSONAS[p];
+  const sec = SECTION[page];
+  const cur = (s) => (sec === s ? ' aria-current="page"' : "");
+  return `<header class="hdr" data-surface="navy"><div class="hdr-in">
+    ${o.back ? `<a class="back phone-only" href="${o.back}" aria-label="Takaisin">${I("ChevronLeft")}</a>` : ""}
+    <a href="${go("front", p)}" aria-label="Judokisa – Suomen Judoliitto, etusivu"><img class="logo" src="${LOGO}" alt=""></a>
+    <button type="button" class="hbtn hvalikko" id="valikko-btn-h" aria-haspopup="dialog" aria-expanded="${state.menu}">${I("Menu")}<span>Valikko</span></button>
+    <nav aria-label="Päävalikko">
+      <a href="${go("front", p)}"${cur("kilpailut")}>Kilpailut</a><a>Seurat</a><a>Materiaalit</a><a href="${go("omat", p)}"${cur("omat")}>Omat</a>
+    </nav>
+    <div class="acts">
+      <a class="hbtn" href="${go("search", p)}"${cur("haku")}>${I("Search")}<span>Haku</span></a>
+      <a class="hbtn" lang="en" hreflang="en">EN</a>
+      ${u ? `<button type="button" class="hbtn" id="acct" aria-haspopup="menu" aria-expanded="${state.account}"><span class="avatar">${u.ini}</span><span>${u.name}</span>${I("ChevronDown")}</button>${state.account ? accountMenu(p, page) : ""}`
+          : `<a class="hbtn signin" href="#"><span>Kirjaudu</span></a>`}
+    </div>
+  </div></header>`;
+}
+
+/* Web: the avatar opens the personal links. Phone: the same links are in Valikko. */
+function accountMenu(p, page) {
+  const u = PERSONAS[p];
+  return `<div class="amenu" role="menu" aria-labelledby="acct">
+    <div class="who"><b>${u.name}</b><span class="meta">${u.role}</span></div>
+    ${personalLinks(p, page).map(([t, h, c]) => `<a role="menuitem" href="${h || "#"}"${c ? ' aria-current="page"' : ""}>${t}</a>`).join("")}
+    ${tasks(p).length ? `<div class="h label-caps">Tehtävät</div>${tasks(p).map(([t, s, h]) => `<a role="menuitem" href="${h}"><span>${t}<span class="meta" style="display:block;font-weight:400">${s}</span></span></a>`).join("")}` : ""}
+    <button type="button" role="menuitem">${I("LogOut")}Kirjaudu ulos</button>
+  </div>`;
+}
+function personalLinks(p, page) {
+  const list = [["Omat", go("omat", p), page === "omat"], ["Omat ilmoittautumiset"], ["Läheiset ja seuratut"]];
+  if (p === "leena") list.push(["Omat kilpailut", "#"]);
+  list.push(["Tili"]);
+  return list;
+}
+function tasks(p) {
+  if (p === "sanna") return [["Lahden Marraskuun Judo 2026", "Videovastaava", "#"]];
+  if (p === "leena") return [["Espoon Kevätjudo 2027", "Kilpailunjohtaja · luonnos", go("manage", p)], ["Lahden Marraskuun Judo 2026", "Kilpailunjohtaja", "#"]];
+  return [];
+}
+
+function bottomNav(p, page) {
+  const sec = SECTION[page];
+  const item = (s, label, icon, href) => `<li><a href="${href}"${sec === s && !state.menu ? ' aria-current="page"' : ""}>${I(icon)}<span>${label}</span></a></li>`;
+  return `<nav class="bnav" aria-label="Päävalikko"><ul>
+    ${item("kilpailut", "Kilpailut", "CalendarDays", go("front", p))}
+    ${item("haku", "Haku", "Search", go("search", p))}
+    ${item("omat", "Omat", "UserRound", go("omat", p))}
+    <li><button type="button" id="valikko-btn" aria-haspopup="dialog" aria-expanded="${state.menu}">${I("Menu")}<span>Valikko</span></button></li>
+  </ul></nav>`;
+}
+
+function valikko(p, page) {
+  const u = PERSONAS[p];
+  const pub = `<li><a href="${go("front", p)}"${page === "front" ? ' aria-current="page"' : ""}>Kilpailut${chev}</a></li><li><a>Seurat${chev}</a></li><li><a>Materiaalit${chev}</a></li>`;
+  const personal = u
+    ? `<li class="h label-caps">${u.name}</li>${personalLinks(p, page).map(([t, h, c]) => `<li><a href="${h || "#"}"${c ? ' aria-current="page"' : ""}>${t}${chev}</a></li>`).join("")}
+       ${tasks(p).length ? `<li class="h label-caps">Tehtävät</li>${tasks(p).map(([t, s, h]) => `<li><a href="${h}"><span>${t}<span class="sub">${s}</span></span>${chev}</a></li>`).join("")}` : ""}`
+    : `<li class="h label-caps">Tällä laitteella</li><li><a href="${go("omat", p)}">Seuratut (1)${chev}</a></li>`;
+  return `<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="valikko-title">
+    <div class="sheet-h"><h2 id="valikko-title">Valikko</h2><button type="button" class="ibtn" id="valikko-close" aria-label="Sulje valikko">${I("X")}</button></div>
+    <ul class="mlist">${pub}${personal}</ul>
+    <div class="langrow"><span class="label-caps" id="lang-l">Kieli</span><span class="seg" role="group" aria-labelledby="lang-l"><a aria-current="true">Suomi</a><a lang="en" hreflang="en">English</a></span></div>
+    ${u ? `<ul class="mlist"><li><button type="button">${I("LogOut")}<span style="flex:1">Kirjaudu ulos</span></button></li></ul>`
+        : `<div class="sheet-f"><a class="btn btn-primary" href="#"><span>Kirjaudu</span></a><a class="btn btn-secondary" href="#">Luo tili</a></div>`}
+  </div></div>`;
+}
+
+function shell(p, page, content, o = {}) {
+  const bar = !o.noBar;
+  document.body.className = bar ? "has-bar" : "";
+  return `<a class="sr-only" href="#main">Siirry sisältöön</a>
+    ${header(p, page, o)}
+    ${o.band || ""}${o.tabs || ""}
+    <main id="main">${content}</main>
+    ${o.taskbar || ""}
+    <footer class="ftr" data-surface="navy"><div class="ftr-in">
+      <div class="ftr-l"><img class="logo" src="${LOGO}" alt=""><span>Judokisa · Suomen Judoliitto</span></div>
+      <span>Ajat Suomen aikaa · päivämäärät p.k.vvvv</span>
+    </div></footer>
+    ${bar ? bottomNav(p, page) : ""}
+    ${state.menu ? valikko(p, page) : ""}`;
+}
+
+/* ================= Shared pieces ================= */
+
+const btn = (label, v = "primary", o = {}) => `<a class="btn btn-${v}${o.small ? " small" : ""}" href="${o.href || "#"}"><span>${o.icon ? I(o.icon) : ""}${label}</span></a>`;
+const chip = ([tone, text]) => `<span class="chip ${tone}">${text}</span>`;
+const dot = (tone, text) => `<span class="dot ${tone}">${text}</span>`;
+const nowTag = (t = "Tänään") => `<span class="now"><span>${t}</span></span>`;
+const ccard = (c, p) => `<li class="ccard">
+  <span class="dblock${c.past ? " past" : ""}" aria-hidden="true"><span><b>${c.d}</b><small>${c.m}</small></span></span>
+  <div class="main"><a class="name" href="${c.slug === "lahti" ? go("competition", p) : c.slug === "tampere" && p === "sanna" ? go("register", p) : "#"}">${c.name}</a><span class="meta">${c.date} · ${c.place}</span><div>${chip(c.status)}</div></div>
+  ${chev}</li>`;
+
+/* ================= Screens ================= */
+
+function front(p) {
+  const content = `<div class="page cols">
+    <div class="stack-lg">
+      <div class="stack">
+        <h1 class="page-title">Kilpailut</h1>
+        <a class="search" href="${go("search", p)}" style="text-decoration:none">${I("Search")}<span class="muted">Hae kilpailua, kilpailijaa tai seuraa</span></a>
+      </div>
+      <section class="today" aria-labelledby="today-h">
+        <div class="row">${nowTag()}${dot("success", "Käynnissä · 3 tatamia")}</div>
+        <h2 id="today-h"><a href="${go("competition", p)}">Lahden Marraskuun Judo 2026</a></h2>
+        <p class="meta">su 22.11.2026 · Kisapuiston urheiluhalli, Lahti</p>
+        <div class="row">${btn("Otteluvuorot", "accent", { small: true, href: go("competition", p) })}${btn("Video", "on-navy", { small: true, icon: "Play", href: go("video", p) })}${btn("Tulokset", "on-navy", { small: true })}</div>
+      </section>
+      <section class="stack">
+        <h2 class="sh">Tulevat kilpailut</h2>
+        <ul class="cards">${COMPETITIONS.slice(1).map((c) => ccard(c, p)).join("")}</ul>
+        <a class="link" href="#">Näytä menneet kilpailut</a>
+      </section>
+    </div>
+    <aside class="stack web-only">
+      <h2 class="sh">Rajaa</h2>
+      <p class="meta">Alue, taso ja kuukausi, kuten nyt (AC-CMP-002).</p>
+    </aside>
+  </div>`;
+  return shell(p, "front", content);
+}
+
+function competition(p) {
+  const fol = (name) => (p === "sanna" && (name === "Eetu" || name === "Iida")) || (p === "out" && name === "Eetu");
+  const m = (no, cat, a, b, f) => `<li class="${f ? "fol" : ""}"><span class="no${no === "NYT" ? " nw" : ""}">${no}</span><span><span class="cat">${cat}</span>${f ? STAR + " <b>" + a + "</b>" : a} – ${b}</span></li>`;
+  const tat = (n, live, rows) => `<section class="tatami"><h3>Tatami ${n} ${live ? dot("success", "Live") : dot("neutral", "Ei lähetystä")}</h3><ul class="mrows">${rows}</ul></section>`;
+  const content = `<div class="page stack-lg">
+    <div class="row" style="justify-content:space-between"><div class="filters" role="group" aria-label="Näytä"><button class="pill" aria-pressed="false">Kaikki</button><button class="pill" aria-pressed="true">${I("Star")}Seuratut</button></div><span class="meta">Päivittyy automaattisesti · 11.42</span></div>
+    <div class="mgrid">
+      ${tat(1, true, m("NYT", "P11 -30", "Eetu Lehtinen", "Oliver Nyström", fol("Eetu")) + m("2", "P11 -30", "Joona Rautio", "Max Holmberg") + m("3", "P11 -34", "Emil Kangas", "Luka Pitkänen"))}
+      ${tat(2, true, m("NYT", "T13 -40", "Lumi Väisänen", "Nella Rissanen") + m("2", "T15 -44", "Siiri Hirvonen", "Kerttu Ahonen") + m("3", "T15 -44", "Iida Lehtinen", "Alisa Kettunen", fol("Iida")))}
+      ${tat(3, false, m("NYT", "P15 -55", "Daniel Forsman", "Eino Kemppainen") + m("2", "M -73", "Juho Lampinen", "Ville Kärkkäinen"))}
+    </div>
+  </div>`;
+  const band = `<div class="band" data-surface="navy"><div class="band-in">
+    <nav class="crumbs" aria-label="Murupolku"><a class="link" style="color:inherit" href="${go("front", p)}">Kilpailut</a> / Lahden Marraskuun Judo 2026</nav>
+    <p class="kicker">Muu · Etelä-Suomi</p><h1>Lahden Marraskuun Judo 2026</h1>
+    <div class="sub"><span>su 22.11.2026 · Kisapuiston urheiluhalli, Lahti</span>${nowTag("Käynnissä")}</div></div></div>`;
+  const tabs = `<nav class="tabs" aria-label="Kilpailu"><ul>${["Yleiskatsaus", "Info", "Kilpailijat", "Otteluvuorot", "Tulokset", "Video"].map((t) => `<li><a href="${t === "Video" ? go("video", p) : "#"}"${t === "Otteluvuorot" ? ' aria-current="page"' : ""}>${t}</a></li>`).join("")}</ul></nav>`;
+  return shell(p, "competition", content, { band, tabs, back: go("front", p) });
+}
+
+function searchResults(q, p) {
+  if (!q) return `<div class="stack">
+      <p class="meta">Hae kilpailun, kilpailijan tai seuran nimellä. Kilpailija näkyy, jos hänen julkinen sivunsa on näkyvissä.</p>
+      <h2 class="sh">Tänään</h2>
+      <ul class="results"><li><a href="${go("competition", p)}"><span class="t"><b>Lahden Marraskuun Judo 2026</b><span class="meta">Kilpailu · su 22.11.2026 · Lahti</span></span>${dot("success", "Käynnissä")}${chev}</a></li></ul>
+    </div>`;
+  const ql = q.toLowerCase();
+  const hit = (s) => s.toLowerCase().includes(ql);
+  const hl = (s) => { const i = s.toLowerCase().indexOf(ql); return i < 0 ? s : s.slice(0, i) + "<mark>" + s.slice(i, i + q.length) + "</mark>" + s.slice(i + q.length); };
+  const comps = COMPETITIONS.filter((c) => hit(c.name) || hit(c.place));
+  const people = COMPETITORS.filter(([n]) => hit(n));
+  const clubs = CLUBS.filter(hit);
+  const group = (title, items) => items.length ? `<section class="stack"><h2 class="sh">${title}<span class="count">${items.length}</span></h2><ul class="results">${items.join("")}</ul></section>` : "";
+  const total = comps.length + people.length + clubs.length;
+  return `<p class="sr-only" role="status">${total} osumaa</p>
+    ${total ? "" : `<div class="empty">Ei osumia haulla ”${q}”. Kokeile osaa nimestä, esimerkiksi sukunimeä tai paikkakuntaa.</div>`}
+    ${group("Kilpailut", comps.map((c) => `<li><a href="${c.slug === "lahti" ? go("competition", p) : "#"}"><span class="t"><b>${hl(c.name)}</b><span class="meta">${c.date} · ${c.place}</span></span>${chev}</a></li>`))}
+    ${group("Kilpailijat", people.map(([n, s]) => `<li><a href="#"><span class="avatar-sm" aria-hidden="true">${n.split(" ").map((x) => x[0]).join("")}</span><span class="t"><b>${hl(n)}</b><span class="meta">${s}</span></span>${chev}</a></li>`))}
+    ${group("Seurat", clubs.map((c) => `<li><a href="#"><span class="t"><b>${hl(c)}</b><span class="meta">Seura</span></span>${chev}</a></li>`))}`;
+}
+
+function search(p, q0) {
+  const q = state.query ?? q0 ?? "";
+  const content = `<div class="page cols"><div class="stack-lg">
+    <div class="stack">
+      <h1 class="page-title">Haku</h1>
+      <div class="search" role="search">${I("Search")}<label class="sr-only" for="q">Hae kilpailua, kilpailijaa tai seuraa</label><input id="q" type="search" value="${q}" placeholder="Hae kilpailua, kilpailijaa tai seuraa" autocomplete="off"></div>
+    </div>
+    <div class="stack-lg" id="results">${searchResults(q, p)}</div>
+  </div><aside class="web-only"></aside></div>`;
+  return shell(p, q0 ? "search-results" : "search", content);
+}
+
+function omatSanna(p) {
+  const content = `<div class="page cols">
+    <div class="stack-lg">
+      <div class="stack"><h1 class="page-title">Hei Sanna</h1><p class="meta">Sunnuntai 22.11.2026</p></div>
+      <section class="livecard" aria-labelledby="live-h">
+        <a class="lh" href="${go("competition", p)}">${nowTag()}<b id="live-h">Lahden Marraskuun Judo 2026</b>${I("ChevronRight")}</a>
+        <div class="person"><span class="avatar-sm" aria-hidden="true">EL</span><div class="pn"><a href="#">Eetu Lehtinen</a><span class="st"><strong>Nyt tatamilla 1</strong> · vastassa Oliver Nyström</span></div>${btn("Katso", "primary", { small: true, icon: "Play", href: go("video", p) })}</div>
+        <div class="person"><span class="avatar-sm" aria-hidden="true">IL</span><div class="pn"><a href="#">Iida Lehtinen</a><span class="st">2 ottelun päästä · tatami 2</span></div>${btn("Katso", "secondary", { small: true, icon: "Play", href: go("video", p) })}</div>
+      </section>
+      <section class="stack">
+        <h2 class="sh">Ilmoittautuminen auki</h2>
+        <ul class="cards"><li class="ccard"><span class="dblock" aria-hidden="true"><span><b>12</b><small>JOU</small></span></span>
+          <div class="main"><a class="name" href="${go("register", p)}">Tampereen Talvijudo 2026</a><span class="meta">la 12.12.2026 · Tampere · Eetu ja Iida voivat osallistua</span><div>${chip(["success", "Sulkeutuu 1.12.2026 · 9 pv"])}</div></div>${chev}</li></ul>
+      </section>
+      <section class="stack">
+        <h2 class="sh">Tehtävät</h2>
+        <ul class="linkrows"><li><a href="#"><span class="t"><b>Lahden Marraskuun Judo 2026</b><span class="meta">Videovastaava · videoasetukset</span></span>${chev}</a></li></ul>
+      </section>
+    </div>
+    <div class="stack-lg">
+      <section class="stack">
+        <h2 class="sh">Läheiset</h2>
+        <ul class="close"><li><a href="#"><span class="avatar-sm" aria-hidden="true">EL</span>Eetu</a></li><li><a href="#"><span class="avatar-sm" aria-hidden="true">IL</span>Iida</a></li><li class="add"><a href="#"><span class="avatar-sm" aria-hidden="true">${I("Plus")}</span>Lisää</a></li></ul>
+      </section>
+      <section class="stack">
+        <h2 class="sh">Seura ja seuratut</h2>
+        <ul class="linkrows">
+          <li><a href="#"><span class="t"><b>Vantaan Jukara</b><span class="meta">Tänään 6 kilpailijaa · 1 mitali</span></span>${chev}</a></li>
+          <li><a href="#"><span class="t"><b>Seuratut kilpailijat</b><span class="meta">4 kilpailijaa · 2 kilpailee tänään</span></span>${chev}</a></li>
+        </ul>
+      </section>
+    </div>
+  </div>`;
+  return shell(p, "omat", content);
+}
+
+function omatLeena(p) {
+  const content = `<div class="page cols">
+    <div class="stack-lg">
+      <div class="stack"><h1 class="page-title">Hei Leena</h1><p class="meta">Sunnuntai 22.11.2026</p></div>
+      <section class="stack">
+        <h2 class="sh">Omat kilpailut</h2>
+        <ul class="cards">
+          <li class="ccard"><span class="dblock" aria-hidden="true"><span><b>22</b><small>MAR</small></span></span><div class="main"><a class="name" href="#">Lahden Marraskuun Judo 2026</a><span class="meta">su 22.11.2026 · Lahti · Kilpailunjohtaja</span><div class="row">${dot("success", "Julkaistu")}${nowTag()}</div></div>${chev}</li>
+          <li class="ccard"><span class="dblock" aria-hidden="true"><span><b>13</b><small>MAA</small></span></span><div class="main"><a class="name" href="${go("manage", p)}">Espoon Kevätjudo 2027</a><span class="meta">la 13.3.2027 · Espoo · Kilpailunjohtaja</span><div class="row">${dot("neutral", "Luonnos")}<span class="meta" style="color:var(--color-warning-fg);font-weight:600">${I("TriangleAlert")} 3 kohtaa puuttuu julkaisusta</span></div></div>${chev}</li>
+        </ul>
+        <a class="link" href="#">Kaikki omat kilpailut (4)</a>
+      </section>
+    </div>
+    <div class="stack-lg">
+      <section class="stack">
+        <h2 class="sh">Läheiset</h2>
+        <div class="empty">Et seuraa vielä ketään. Seuraa kilpailijaa kilpailijalistasta, tuloksista tai kilpailijan sivulta.</div>
+      </section>
+      <section class="stack">
+        <h2 class="sh">Tili</h2>
+        <ul class="linkrows"><li><a href="#"><span class="t"><b>Omat tiedot</b><span class="meta">Nimi, syntymäaika, yhteystiedot, kieli</span></span>${chev}</a></li></ul>
+      </section>
+    </div>
+  </div>`;
+  return shell(p, "omat", content);
+}
+
+function omatOut(p) {
+  const content = `<div class="page cols">
+    <div class="stack-lg">
+      <div class="stack"><h1 class="page-title">Omat</h1><p class="meta">Et ole kirjautunut sisään. Seuratut tallentuvat vain tälle laitteelle.</p></div>
+      <section class="livecard" aria-labelledby="live-h">
+        <a class="lh" href="${go("competition", p)}">${nowTag()}<b id="live-h">Lahden Marraskuun Judo 2026</b>${I("ChevronRight")}</a>
+        <div class="person"><span class="avatar-sm" aria-hidden="true">EL</span><div class="pn"><a href="#">Eetu Lehtinen</a><span class="st"><strong>Nyt tatamilla 1</strong> · vastassa Oliver Nyström</span></div>${btn("Katso", "primary", { small: true, icon: "Play", href: go("video", p) })}</div>
+      </section>
+    </div>
+    <section class="pitch" aria-labelledby="pitch-h">
+      <h2 id="pitch-h">Kirjaudu, niin seuratut säilyvät</h2>
+      <p>Näet seuratut kaikilla laitteillasi, voit ilmoittaa itsesi tai lapsesi kilpailuihin ja näet oman seurasi kilpailijat.</p>
+      <div class="row">${btn("Kirjaudu")}${btn("Luo tili", "secondary")}</div>
+    </section>
+  </div>`;
+  return shell(p, "omat", content);
+}
+
+function manage(p) {
+  const band = `<div class="band" data-surface="navy"><div class="band-in">
+    <nav class="crumbs" aria-label="Murupolku"><a class="link" style="color:inherit" href="${go("omat", p)}">Omat</a> / Espoon Kevätjudo 2027</nav>
+    <p class="kicker">Muu · Espoo</p><h1>Espoon Kevätjudo 2027</h1>
+    <div class="sub"><span>la 13.3.2027 · Tapiolan judosali, Espoo</span>${chip(["neutral", "Luonnos"])}</div></div></div>`;
+  const tabs = `<nav class="tabs scroll" aria-label="Kilpailun hallinta"><ul>${["Asetukset", "Sarjat", "Lisäkentät", "Henkilöstö", "Video"].map((t) => `<li><a${t === "Asetukset" ? ' aria-current="page"' : ""}>${t}</a></li>`).join("")}</ul></nav>`;
+  const content = `<div class="page stack-lg">
+    <div class="notice">${I("Info")}<p>Hallintasivut kuuluvat Omat-osioon: alapalkissa Omat on valittuna. Sivun sisältö on F8-mallin mukainen (<a class="link" href="F8-competition-setup-mockup.html#F8-setup-draft">F8-setup-draft</a>).</p></div>
+    <section class="stack"><h2 class="sh">Julkaisuun puuttuu</h2>
+      <ul class="linkrows"><li><a href="#"><span class="t"><b>Ilmoittautumisaika</b><span class="meta">Alkaa ja päättyy</span></span>${chev}</a></li><li><a href="#"><span class="t"><b>Osallistumismaksu</b></span>${chev}</a></li><li><a href="#"><span class="t"><b>Kutsu (PDF)</b></span>${chev}</a></li></ul>
+    </section>
+  </div>`;
+  return shell(p, "manage", content, { band, tabs, back: go("omat", p) });
+}
+
+function video(p) {
+  const band = `<div class="band" data-surface="navy"><div class="band-in"><p class="kicker">Muu · Etelä-Suomi</p><h1>Lahden Marraskuun Judo 2026</h1><div class="sub">${nowTag("Käynnissä")}</div></div></div>`;
+  const tabs = `<nav class="tabs" aria-label="Kilpailu"><ul>${["Yleiskatsaus", "Info", "Kilpailijat", "Otteluvuorot", "Tulokset", "Video"].map((t) => `<li><a href="${t === "Otteluvuorot" ? go("competition", p) : "#"}"${t === "Video" ? ' aria-current="page"' : ""}>${t}</a></li>`).join("")}</ul></nav>`;
+  const vp = (n, on) => `<div class="vp"><span class="tl">Tatami ${n}</span>${on ? `<span class="play">${I("Play")}</span>` : `<span style="align-self:center">Lähetys ei ole käytettävissä</span>`}<span>${on ? "YouTube · toisto alkaa vasta, kun painat" : ""}</span></div>`;
+  const content = `<div class="page stack"><div class="vgrid">${vp(1, true)}${vp(2, true)}${vp(3, false)}</div>
+    <p class="meta">Alapalkki on piilossa videosivulla, jotta video mahtuu ruutuun. Valikko on silloin yläpalkissa.</p></div>`;
+  return shell(p, "video", content, { band, tabs, back: go("competition", p), noBar: true });
+}
+
+function register(p) {
+  const band = `<div class="band" data-surface="navy"><div class="band-in"><p class="kicker">SC · Länsi-Suomi</p><h1>Tampereen Talvijudo 2026</h1><div class="sub">${chip(["success", "Ilmoittautuminen auki · 9 pv"])}</div></div></div>`;
+  const pick = (ini, n, s, on) => `<label class="pick${on ? " on" : ""}"><span class="box">${on ? I("Check") : ""}</span><span class="avatar-sm" aria-hidden="true">${ini}</span><span style="flex:1"><b>${n}</b><br><span class="meta">${s}</span></span></label>`;
+  const content = `<div class="page stack-lg">
+    <div class="stack"><h2 class="sh">Keitä ilmoitat?</h2>
+      ${pick("EL", "Eetu Lehtinen", "P11 U11 pojat · -30 kg", true)}${pick("IL", "Iida Lehtinen", "T15 U15 tytöt · -44 kg", true)}${pick("SL", "Sanna Lehtinen (sinä)", "Ei sopivaa sarjaa", false)}
+    </div>
+    <p class="meta">Ilmoittautumisen sisältö suunnitellaan vaiheessa 4. Tämä näkymä näyttää vain säännön: tehtävällä, jolla on oma toimintopalkki alhaalla, alapalkki on piilossa.</p>
+  </div>`;
+  const taskbar = `<div class="taskbar"><span><b>2 valittu</b><br><span class="meta">Vaihe 1/3</span></span>${btn("Jatka")}</div>`;
+  return shell(p, "register", content, { band, back: go("front", p), noBar: true, taskbar });
+}
+
+const SCREENS = [
+  ["NAV-front-out", "Front page, signed out: search field, the Tänään band (the same for every visitor) and the competition list", "out", (p) => front(p)],
+  ["NAV-front-sanna", "Front page, Sanna signed in: identical page; only the header (web) shows her name", "sanna", (p) => front(p)],
+  ["NAV-front-leena", "Front page, Leena signed in", "leena", (p) => front(p), { noRef: true }],
+  ["NAV-competition-out", "Competition on the day from a shared link, signed out: Eetu followed on this device", "out", (p) => competition(p)],
+  ["NAV-competition-sanna", "Competition on the day, Sanna: Eetu and Iida followed; the public tabs wrap", "sanna", (p) => competition(p)],
+  ["NAV-competition-leena", "Competition on the day, Leena", "leena", (p) => competition(p), { noRef: true }],
+  ["NAV-search-out", "Haku before typing, signed out", "out", (p) => search(p), { noRef: true }],
+  ["NAV-search-sanna", "Haku before typing: what can be searched, and today's competition", "sanna", (p) => search(p)],
+  ["NAV-search-leena", "Haku before typing, Leena", "leena", (p) => search(p), { noRef: true }],
+  ["NAV-search-results-sanna", "Haku for \"Lehtinen\": results grouped as competitions, competitors and clubs (type to try others, e.g. \"lah\")", "sanna", (p) => search(p, "Lehtinen")],
+  ["NAV-omat-sanna", "Omat, Sanna on competition day: her children's next matches, an open registration, her task, close people, club and follows", "sanna", (p) => omatSanna(p)],
+  ["NAV-omat-leena", "Omat, Leena: her competitions (the first build: what exists today), no follows yet, account", "leena", (p) => omatLeena(p)],
+  ["NAV-omat-out", "Omat, signed out: follows on this device and the case for signing in", "out", (p) => omatOut(p)],
+  ["NAV-valikko-sanna", "Valikko open (phone) / account menu open (web), Sanna: personal links, tasks, language, sign-out", "sanna", (p) => { state.menu = innerWidth < 1024; state.account = innerWidth >= 1024; return omatSanna(p); }],
+  ["NAV-valikko-leena", "Valikko open (phone) / account menu open (web), Leena: Omat kilpailut and her competitions as tasks", "leena", (p) => { state.menu = innerWidth < 1024; state.account = innerWidth >= 1024; return omatLeena(p); }],
+  ["NAV-valikko-out", "Valikko open, signed out (phone): public links, follows on this device, language, sign in", "out", (p) => { state.menu = innerWidth < 1024; return front(p); }],
+  ["NAV-manage-leena", "A management page: the bar shows Omat; the F8 tabs scroll under the header", "leena", (p) => manage(p)],
+  ["NAV-video-sanna", "Video page: the bar is hidden so the streams fit", "sanna", (p) => video(p)],
+  ["NAV-register-sanna", "A task with its own action bar (registration, slice 4): the bar is hidden", "sanna", (p) => register(p)],
+];
+
+const RULES = [
+  ["Bar", "Below 1024 px a fixed bar: Kilpailut · Haku · Omat · Valikko, the same signed in and signed out. 64 px plus the safe area. New links never go in the bar, only in Valikko."],
+  ["Active tab (Q110)", "The section the page belongs to: public pages (front page, a competition's public tabs) → Kilpailut; search → Haku; personal and management pages → Omat. Valikko is marked only while it is open."],
+  ["Hidden", "On the video page, in a task with its own action bar, and when the viewport is under 30rem high (landscape phones, zoom). While it is hidden, the phone header shows a Valikko button, so every link, the language and sign-out stay reachable. Modal dialogs and sheets cover it. Hiding while scrolling down: Q112."],
+  ["Phone header", "Logo and, on subpages, Back. The language switch is in Valikko. Signed out, signing in is in Omat and Valikko."],
+  ["Valikko", "A modal sheet (Dialog's phone sheet): public links; the user's personal links; their tasks (competitions they are staff of); language; sign-out, or sign-in and create account. Focus moves into it, Escape and the close button close it, focus returns to the Valikko button."],
+  ["Web (Q111)", "From 1024 px: header links Kilpailut, Seurat, Materiaalit and Omat, the same signed in and out, then Haku, language and the account button. The account button opens a menu with the same personal links and tasks as Valikko, and sign-out."],
+  ["Omat", "The personal home at /omat, rendered in the browser from private API calls. Each slice adds its block: today, the first build shows the user's competitions and account; follows, registrations, children and the club come with their slices."],
+  ["Haku", "One search page: competitions first; competitors (with a visible public page) and clubs when those features exist. Results grouped by kind, a live count for screen readers."],
+  ["Footer", "No navigation links on phones (the #190 stopgap goes). Pages get bottom padding for the bar."],
+];
+
+function index() {
+  return `<div class="ix stack">
+    <h1>Navigaatio · Kilpailut, Haku, Omat</h1>
+    <p>Clickable prototype of the navigation decided in Q109 (Markus, 22.12.2026), in the look of the prototype and the F8 mockup. Open a screen and click around: the bar, Valikko, the account menu (web) and the search field work. Resize the window to see the phone (below 1024 px) and web layouts. Reference PNGs at 390 and 1440 px are in <code>reference/NAV-*.png</code>.</p>
+    <p>People and competitions come from <a class="link" href="../sample-data.md">sample-data.md</a>: Sanna Lehtinen (guardian of Eetu and Iida, Video Operator of Lahden Marraskuun Judo 2026) and Leena Virtanen (Competition Manager). "Today" is su 22.11.2026 klo 11.42, while Lahden Marraskuun Judo 2026 is running. Content that later slices add (follows, registrations, the club) is shown in its target form so the navigation can be judged with it.</p>
+    <h2>Screens</h2>
+    <table><thead><tr><th>Screen</th><th>Shows</th></tr></thead><tbody>${SCREENS.map(([id, d, , , o]) => `<tr${o && o.noRef ? ' data-no-ref' : ""}><td><a class="link" href="#${id}">${id}</a></td><td>${d}${o && o.noRef ? " <span class=\"meta\">(no reference screenshot)</span>" : ""}</td></tr>`).join("")}</tbody></table>
+    <h2>Rules</h2>
+    <table><tbody>${RULES.map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join("")}</tbody></table>
+    <h2>New components</h2>
+    <table><tbody>
+      <tr><th>BottomNav (base)</th><td>A <code>nav</code> landmark "Päävalikko" with three links and the Valikko button; icon above label; <code>aria-current="page"</code> and a 4 px sky-500 marker on the active one; hidden from 1024 px and on low screens.</td></tr>
+      <tr><th>Valikko (domain, from Dialog)</th><td>The phone sheet of <code>Dialog</code> with grouped link rows, the language switch and the account actions.</td></tr>
+      <tr><th>AccountMenu (base Menu)</th><td>React Aria Menu in a Popover under the account button on the web.</td></tr>
+      <tr><th>TodayBand (domain)</th><td>Navy panel on the front page for competitions running today, with links to the match list, video and results. The same for every visitor.</td></tr>
+      <tr><th>Omat blocks (domain)</th><td>LiveCard (my people's next matches), close-people row, link rows; each slice adds its own block.</td></tr>
+    </tbody></table>
+    <p class="meta">No new tokens: the bar uses <code>spacing-16</code> (64 px), <code>line</code>, <code>sky-500</code> and <code>muted</code>; the sheet uses <code>overlay</code>, <code>radius-lg</code> and <code>shadow-menu</code>.</p>
+  </div>`;
+}
+
+/* ================= Rendering and interaction ================= */
+
+let lastId = null;
+let opener = "valikko-btn"; /* the button that opened Valikko gets focus back */
+function render(o = {}) {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const s = SCREENS.find((x) => x[0] === id);
+  if (id !== lastId) { state = { menu: false, account: false, query: null }; lastId = id; }
+  if (!s) { document.body.className = ""; document.getElementById("app").innerHTML = index(); document.title = "Judokisa navigation prototype"; return; }
+  const keep = { ...state };
+  document.getElementById("app").innerHTML = s[3](s[2]);
+  if (o.interactive) { state.menu = keep.menu; state.account = keep.account; document.getElementById("app").innerHTML = rerender(s); }
+  document.title = `${s[0]} · Judokisa navigation prototype`;
+  wire(s);
+  if (!o.interactive) window.scrollTo(0, 0);
+}
+/* Re-render the current page with the interactive state (menu/account) instead of the screen's preset. */
+function rerender(s) {
+  const page = s[0].replace(/^NAV-/, "").replace(/-(out|sanna|leena)$/, "");
+  const p = s[2];
+  const base = { front, competition, search: (x) => search(x), "search-results": (x) => search(x, "Lehtinen"), omat: p === "sanna" ? omatSanna : p === "leena" ? omatLeena : omatOut, valikko: p === "sanna" ? omatSanna : p === "leena" ? omatLeena : front, manage, video, register }[page];
+  return base(p);
+}
+function wire(s) {
+  const app = document.getElementById("app");
+  const vb = document.getElementById("valikko-btn");
+  const open = (id) => () => { opener = id; state.menu = true; render({ interactive: true }); document.getElementById("valikko-close").focus(); };
+  if (vb) vb.onclick = open("valikko-btn");
+  const vh = document.getElementById("valikko-btn-h");
+  if (vh) vh.onclick = open("valikko-btn-h");
+  const close = () => { state.menu = false; render({ interactive: true }); const b = document.getElementById(opener); if (b) b.focus(); };
+  const vc = document.getElementById("valikko-close");
+  if (vc) vc.onclick = close;
+  const scrim = document.getElementById("scrim");
+  if (scrim) scrim.addEventListener("click", (e) => { if (e.target === scrim) close(); });
+  const acct = document.getElementById("acct");
+  if (acct) acct.onclick = () => { state.account = !state.account; render({ interactive: true }); document.getElementById("acct").focus(); };
+  const q = document.getElementById("q");
+  if (q) q.oninput = () => { state.query = q.value; document.getElementById("results").innerHTML = searchResults(q.value.trim(), s[2]); };
+  app.querySelectorAll(".pill").forEach((b) => (b.onclick = () => { app.querySelectorAll(".pill").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }));
+  document.onkeydown = (e) => {
+    if (e.key !== "Escape") return;
+    if (state.menu) close();
+    else if (state.account) { state.account = false; render({ interactive: true }); document.getElementById("acct").focus(); }
+  };
+}
+window.addEventListener("hashchange", () => render());
+render();
+</script>
+</body>
+</html>

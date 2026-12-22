@@ -23,6 +23,7 @@
     "licence-check": "node tools/check-licences.mjs",
     "screenshots:prototype": "node tools/prototype-screenshots/capture.mjs",
     "screenshots:f8-mockup": "node tools/prototype-screenshots/capture-f8-mockup.mjs",
+    "screenshots:navigation": "node tools/prototype-screenshots/capture-navigation-prototype.mjs",
     "translations": "node tools/check-translations.mjs",
     "bootstrap": "node tools/dev/bootstrap.mjs",
     "dev": "node tools/dev/dev.mjs",
