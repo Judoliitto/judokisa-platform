@@ -355,7 +355,22 @@ export interface paths {
       };
       cookie?: never;
     };
-    get?: never;
+    /**
+     * A competition's entries for its organizers
+     * @description Every entry of the competition in every status (BR-REG-101), for its Competition Managers,
+     *     its Competition Responsibles and Administrators, with contact details, extra values, the
+     *     registrant and the flags that are always current (BR-REG-102). Findings from Analyze are
+     *     not included yet. The birth year is given, never the full date of birth.
+     *
+     *     In the order the entries were made (by ID), which does not change when an entry is edited.
+     *     To sort and filter in the browser, read every page with `limit=200` and follow
+     *     `nextCursor`; a competition has a few hundred entries. Filters combine. A cursor works only
+     *     with the filters it was made with, otherwise 400. There is no search by name here: names
+     *     are never sent in URLs (BR-API-006).
+     *
+     *     Any other signed-in caller gets 403, also for a competition that doesn't exist (Q93, Q132).
+     */
+    get: operations["listCompetitionEntries"];
     put?: never;
     /**
      * Register one or more entries
@@ -762,7 +777,8 @@ export interface paths {
      *     `errors`, each at `/categoryId` with the code and params of an EntryWarning. With `dryRun=true`
      *     nothing is saved, no warning needs accepting, and the entry is returned as it would
      *     become, with its current version. A category change may promote from the waiting list
-     *     (BR-REG-015), also the changed entry itself.
+     *     (BR-REG-015), also the changed entry itself. A caller who sees the entry but may not change
+     *     it, such as a Competition Responsible, gets 403; one who may not see it gets 404.
      */
     patch: operations["updateEntry"];
     trace?: never;
@@ -813,7 +829,8 @@ export interface paths {
      *     Competition Managers and Administrators at any time (BR-REG-103). Everyone gets 409
      *     `competition_ended` once the competition is completed or cancelled (BR-REG-020). An entry already withdrawn or
      *     removed gets 409 `invalid_status_change`. Withdrawn is final. A freed place may promote
-     *     the first of the waiting list (BR-REG-015).
+     *     the first of the waiting list (BR-REG-015). A caller who sees the entry but may not change
+     *     it gets 403; one who may not see it gets 404.
      */
     post: operations["withdrawEntry"];
     delete?: never;
@@ -1053,6 +1070,61 @@ export interface components {
        */
       status: "approved" | "pending";
     };
+    /** @description An entry as the competition's organizers see it in their list (BR-REG-101). */
+    CompetitionEntry: {
+      /**
+       * @description The caller may change category, weight class and extra values now. This and the two
+       *     below are false for a Competition Responsible (BR-REG-103).
+       */
+      canChangeCategory: boolean;
+      canChangeContact: boolean;
+      canWithdraw: boolean;
+      category: {
+        code: string;
+        /** @enum {string} */
+        entryType: "individual" | "kata" | "team";
+        id: components["schemas"]["Uuid"];
+        name: components["schemas"]["LText"];
+      };
+      /** @description The club the entry competes for. */
+      club: components["schemas"]["ClubRef"] | null;
+      contact: components["schemas"]["ContactDetails"];
+      extraValues: components["schemas"]["ExtraValue"][];
+      flags: components["schemas"]["EntryFlag"][];
+      id: components["schemas"]["Uuid"];
+      participants: {
+        /** @description Year only. */
+        birthYear: number | null;
+        /** @description The club at registration. */
+        club: components["schemas"]["ClubRef"] | null;
+        firstName: string;
+        /** @description The grade at registration. */
+        grade: string | null;
+        lastName: string;
+        /** @enum {string} */
+        licenseStatus: "unchecked" | "valid" | "invalid";
+        /** @description IOC code. */
+        nationality: string;
+        personId: components["schemas"]["Uuid"];
+        position: number;
+      }[];
+      /** @description Place on the competition's waiting list while waitlisted (BR-REG-016). */
+      queuePosition: number | null;
+      /** @description The registrant and on whose behalf they registered. */
+      registeredBy: {
+        name: string;
+        /** @enum {string} */
+        via: "self" | "guardian" | "coach" | "trusted_helper" | "club_representative" | "staff";
+      };
+      status: components["schemas"]["EntryStatus"];
+      /** @description The entry's version, for `If-Match` on updateEntry, withdrawEntry and promoteEntry. */
+      version: string;
+      /** @example -44 */
+      weightClass: string | null;
+    };
+    CompetitionEntryList: components["schemas"]["PageInfo"] & {
+      items: components["schemas"]["CompetitionEntry"][];
+    };
     /**
      * @description Competition level (requirements §5 Competition Levels).
      * @enum {string}
@@ -1272,6 +1344,22 @@ export interface components {
     EntryBatchResult: {
       results: components["schemas"]["EntryItemResult"][];
     };
+    /**
+     * @description A flag that organizers see on an entry; it never blocks anything (BR-REG-102). `age` and
+     *     `gender`: a participant is not eligible for the category. `dob_missing`: a participant has
+     *     no date of birth. `licence_invalid` and `licence_unchecked`: a participant's licence status.
+     *     `extra_missing`: a required extra field has no value. `pending_confirmation`: a kata pair
+     *     waits for the partner's side.
+     * @enum {string}
+     */
+    EntryFlag:
+      | "age"
+      | "gender"
+      | "dob_missing"
+      | "licence_invalid"
+      | "licence_unchecked"
+      | "extra_missing"
+      | "pending_confirmation";
     EntryItemResult: components["schemas"]["BatchItemResult"] & {
       queuePosition?: number | null;
       /** @enum {string} */
@@ -2523,6 +2611,47 @@ export interface operations {
       409: components["responses"]["Conflict"];
       412: components["responses"]["PreconditionFailed"];
       422: components["responses"]["UnprocessableContent"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  listCompetitionEntries: {
+    parameters: {
+      query?: {
+        /** @description ID of a category of the competition. */
+        category?: components["schemas"]["Uuid"];
+        /** @description Club ID. Entries for the club, or with a participant from it at registration. */
+        club?: components["schemas"]["Uuid"];
+        /** @description Opaque cursor from a previous page's `nextCursor`. Expires after 24 hours. */
+        cursor?: components["parameters"]["Cursor"];
+        flag?: components["schemas"]["EntryFlag"];
+        /** @description Maximum items per page (conventions §8). */
+        limit?: components["parameters"]["Limit"];
+        status?: components["schemas"]["EntryStatus"];
+      };
+      header?: never;
+      path: {
+        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        competitionId: components["parameters"]["CompetitionId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description One page of entries. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CompetitionEntryList"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
       500: components["responses"]["InternalError"];
       503: components["responses"]["ServiceUnavailable"];

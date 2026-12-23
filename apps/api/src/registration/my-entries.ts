@@ -3,17 +3,11 @@
 import type { ListFilter } from "@judokisa/authz";
 import { isUuidV7 } from "@judokisa/db";
 import { finnishDate, type When } from "../competitions/calendar.ts";
+import { badRequest, cursorParam, encodeCursor, limitParam, singleParam } from "../paging.ts";
 import { problem } from "../problem.ts";
 import type { ApiResult, Database, RequestContext } from "../route.ts";
 import { IN_CLUB_SCOPE } from "./access.ts";
 import { loadEntryViews } from "./entry-view.ts";
-
-const DEFAULT_LIMIT = 50;
-const MAX_LIMIT = 200;
-/** Cursors expire after 24 hours (api/conventions.md §8). */
-const CURSOR_LIFETIME_MS = 24 * 60 * 60 * 1000;
-
-const badRequest = () => problem(400, "malformed_request");
 
 /** An entry's place in the list. */
 interface EntryKey extends Record<string, unknown> {
@@ -28,49 +22,16 @@ interface MyEntriesQuery {
   readonly after: EntryKey | null;
 }
 
-function encodeCursor(when: When, { startsOn, id }: EntryKey, now: Date): string {
-  const json = JSON.stringify([when, startsOn, id, now.getTime()]);
-  return Buffer.from(json, "utf8").toString("base64url");
-}
-
-function decodeCursor(cursor: string, when: When, now: Date): EntryKey {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(Buffer.from(cursor, "base64url").toString("utf8"));
-  } catch {
-    throw badRequest();
-  }
-  if (!Array.isArray(parsed) || parsed.length !== 4) throw badRequest();
-  const [cursorWhen, startsOn, id, issuedAt] = parsed as unknown[];
-  if (
-    cursorWhen !== when ||
-    typeof startsOn !== "string" ||
-    !/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(startsOn) ||
-    typeof id !== "string" ||
-    !isUuidV7(id) ||
-    typeof issuedAt !== "number" ||
-    issuedAt > now.getTime() ||
-    now.getTime() - issuedAt > CURSOR_LIFETIME_MS
-  ) {
-    throw badRequest();
-  }
-  return { startsOn, id };
-}
-
 function parseQuery(query: URLSearchParams, now: Date): MyEntriesQuery {
-  const single = (name: string) => {
-    const values = query.getAll(name);
-    if (values.length > 1) throw badRequest();
-    return values[0] ?? null;
-  };
-  const when = single("when") ?? "upcoming";
+  const when = singleParam(query, "when") ?? "upcoming";
   if (when !== "upcoming" && when !== "past") throw badRequest();
-  const limitText = single("limit") ?? String(DEFAULT_LIMIT);
-  const limit = /^\d{1,3}$/.test(limitText) ? Number(limitText) : 0;
-  if (limit < 1 || limit > MAX_LIMIT) throw badRequest();
-  const cursor = single("cursor");
-  if (cursor !== null && cursor.length > 512) throw badRequest();
-  return { when, limit, after: cursor === null ? null : decodeCursor(cursor, when, now) };
+  const limit = limitParam(query);
+  const key = cursorParam(query, [when], 2, now);
+  if (key === null) return { when, limit, after: null };
+  const [startsOn = "", id = ""] = key;
+  if (!/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(startsOn) || !isUuidV7(id))
+    throw badRequest();
+  return { when, limit, after: { startsOn, id } };
 }
 
 /**
@@ -126,5 +87,6 @@ export async function listMyEntries({
     keys.map(({ id }) => id),
     now,
   );
-  return { body: { items, nextCursor: last ? encodeCursor(page.when, last, now) : null } };
+  const nextCursor = last ? encodeCursor([page.when], [last.startsOn, last.id], now) : null;
+  return { body: { items, nextCursor } };
 }
