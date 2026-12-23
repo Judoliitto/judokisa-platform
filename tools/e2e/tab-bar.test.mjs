@@ -10,6 +10,8 @@ import { setTextSize } from "./checks.mjs";
 
 const origin = `http://localhost:${String(port(localEnv(), "JUDOKISA_WEB_PORT"))}`;
 const path = "/kilpailut/tampereen-talvijudo-2026/kilpailijat";
+// Lahden Marraskuun Judo 2026 (sample-data.md §2), long enough to scroll.
+const entries = "/hallinta/kilpailut/0193a5c0-0000-7000-8000-000000000201/kilpailijat";
 let browser;
 
 before(async () => {
@@ -129,6 +131,110 @@ describe("the competition's tab bar", () => {
         () => !document.documentElement.style.getPropertyValue("--tab-nav-room"),
       );
       assert.ok((await barAfterScrolling(page)).bottom <= 0, "the bar scrolls away");
+    });
+  });
+});
+
+/**
+ * The sticky headings of a FilterTable (design-system.md §5) in the organizers' list, whose
+ * rows have controls, signed in as an Administrator, who may edit every entry.
+ */
+async function withEntries({ width, height }, run) {
+  const context = await browser.newContext({ viewport: { width, height } });
+  context.setDefaultTimeout(30_000);
+  try {
+    const page = await context.newPage();
+    await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Kaisa Nieminen" }).click();
+    await page.getByText("Kirjautuneena Kaisa Nieminen").waitFor();
+    await page.goto(origin + entries, { waitUntil: "networkidle" });
+    await page.getByRole("table", { name: "Kilpailijat" }).waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    await run(page);
+  } finally {
+    await context.close();
+  }
+}
+
+/**
+ * Focuses row controls, each time from a scroll position that has the control where the stuck
+ * headings, or the bar above them, would lie over it. Returns the focused ones that something
+ * covers, wholly or in part.
+ */
+async function coveredInRows(page) {
+  return page.evaluate(() => {
+    const bar = document.querySelector("[data-tab-nav]");
+    const table = document.querySelector("main table");
+    const controls = [...table.querySelectorAll("tbody button, tbody a[href]")].slice(20, 26);
+    const covered = [];
+    for (const control of controls) {
+      // At the top of the window, and just under the bar, where the headings stick.
+      const stuck = getComputedStyle(bar).position === "sticky" ? bar.offsetHeight : 0;
+      for (const at of [4, stuck + 4]) {
+        document.activeElement?.blur();
+        window.scrollTo(0, control.getBoundingClientRect().top + window.scrollY - at);
+        control.focus();
+        const box = control.getBoundingClientRect();
+        const over = [bar, ...table.querySelectorAll("thead th")].some((cover) => {
+          const other = cover.getBoundingClientRect();
+          return other.bottom > 0 && box.top < other.bottom && box.bottom > other.top;
+        });
+        if (over || box.top < 0 || box.bottom > window.innerHeight) {
+          covered.push(`${control.getAttribute("aria-label") ?? control.textContent} at ${at}`);
+        }
+      }
+    }
+    return { tried: controls.length, covered };
+  });
+}
+
+describe("a table's sticky headings", () => {
+  for (const { height, window } of [
+    { height: 800, window: "under the tab bar" },
+    { height: 400, window: "at the top of a low window" },
+  ]) {
+    it(`leaves a focused control in a row clear, ${window}`, async () => {
+      await withEntries({ width: 1280, height }, async (page) => {
+        const focus = await coveredInRows(page);
+        assert.ok(focus.tried > 0, "controls to focus");
+        assert.deepEqual(focus.covered, []);
+      });
+    });
+  }
+
+  it("leave a control clear that Shift+Tab moves up to them", async () => {
+    await withEntries({ width: 1280, height: 300 }, async (page) => {
+      await page.evaluate(() => [...document.querySelectorAll("main tbody button")].at(40).focus());
+      for (let step = 0; step < 20; step += 1) {
+        await page.keyboard.press("Shift+Tab");
+        const { name, top, heading } = await page.evaluate(() => ({
+          name: document.activeElement.getAttribute("aria-label"),
+          top: document.activeElement.getBoundingClientRect().top,
+          heading: document.querySelector("main thead th").getBoundingClientRect().bottom,
+        }));
+        assert.ok(top >= heading, `${name} at ${String(top)}, headings to ${String(heading)}`);
+      }
+    });
+  });
+
+  it("stick under a tab bar of two rows", async () => {
+    await withList({ width: 1280, height: 800, text: 100 }, async (page) => {
+      // These tabs fit in one row at table widths, so the row is narrowed until they wrap.
+      const height = () =>
+        page.evaluate(() => document.querySelector("[data-tab-nav]").offsetHeight);
+      const oneRow = await height();
+      await page.addStyleTag({ content: "[data-tab-nav] ul { max-width: 24rem }" });
+      assert.ok((await height()) > oneRow * 1.5, "the tabs wrap");
+      await page.evaluate(() => window.scrollTo(0, 800));
+      await page.waitForFunction(
+        () => {
+          const bar = document.querySelector("[data-tab-nav]").getBoundingClientRect();
+          const heading = document.querySelector("main thead th").getBoundingClientRect();
+          return bar.top === 0 && Math.abs(heading.top - bar.bottom) < 1;
+        },
+        null,
+        { timeout: 5_000 },
+      );
     });
   });
 });

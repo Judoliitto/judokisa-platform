@@ -103,6 +103,24 @@ export interface FilterTableProps<Row> {
 const ARROWS: Record<SortDirection, string> = { ascending: "↑", descending: "↓" };
 
 /**
+ * Tells styles.css how tall the sticky headings are, so that a focused control in a row scrolls
+ * clear of them too (WCAG 2.4.11). They wrap with long headings and large text.
+ */
+function measureHeadings(head: HTMLTableSectionElement) {
+  const table = head.parentElement;
+  const measure = () => {
+    table?.style.setProperty("--table-head-height", `${String(head.offsetHeight)}px`);
+  };
+  measure();
+  if (typeof ResizeObserver === "undefined") return;
+  const observer = new ResizeObserver(measure);
+  observer.observe(head);
+  return () => {
+    observer.disconnect();
+  };
+}
+
+/**
  * A filterable, sortable table (design-system.md §5): from lg a table whose headings sort, below
  * it a list of two lines per row, with the filters and the order behind one button. All rows are
  * in the server-rendered page; the browser filters and sorts them.
@@ -269,9 +287,9 @@ export function FilterTable<Row>({
         <p className="rounded-sm bg-surface p-6">{labels.noMatches}</p>
       ) : (
         <>
-          <table className="hidden w-full border-collapse text-meta lg:table">
+          <table data-sticky-headings className="hidden w-full border-collapse text-meta lg:table">
             <caption className="sr-only">{caption}</caption>
-            <thead>
+            <thead ref={measureHeadings}>
               <tr>
                 {columns.map((column) => {
                   const isSorted = column.key === sort.column;
@@ -280,10 +298,11 @@ export function FilterTable<Row>({
                       key={column.key}
                       scope="col"
                       {...(isSorted && { "aria-sort": sort.direction })}
-                      // Sticks under the page's tab bar (TabNav, 56 px on the web), or at the top
-                      // of a low window, where the bar scrolls away.
+                      // Sticks under the page's tab bar, however tall it is (TabNav; 56 px on
+                      // the web before it is measured), or at the top of a low window, where the
+                      // bar scrolls away.
                       className={cx(
-                        "sticky top-0 z-1 p-0 text-left align-bottom shadow-heading tall:top-14",
+                        "sticky top-0 z-1 p-0 text-left align-bottom shadow-heading tall:top-(--tab-nav-height,3.5rem)",
                         isSorted ? "bg-sky-50 text-navy-600" : "bg-bg text-muted",
                       )}
                     >

@@ -32,7 +32,7 @@ The test files run one at a time: they share one database and one API.
 | The family's registration (`registration.test.mjs`) | What Sanna registers, changes and withdraws doesn't show the same way in My registrations, in Iida's own account and in the public list |
 | My registrations (`registration.test.mjs`) | Changing or withdrawing an entry fails, more than the change is sent, a changed entry or a full category has no message, a closed one can still be withdrawn, or the list, the form or Omat overflows |
 | `AC-REG-101` to `AC-REG-103`, the organizers' Competitors tab (`entries.test.mjs`), signed in as a persona | An entry, its contact details or flags are missing, a Competition Responsible is offered an action, a change or promotion fails, the focus is lost, or the list or dialog overflows. What the sample data lacks is added to the database and removed again |
-| The competition's tab bar (`tab-bar.test.mjs`), at 320 × 640 with 200 % text and at 390 × 844 | The bar sticks over a low window or not over a tall one, or a focused control is under it |
+| The competition's tab bar (`tab-bar.test.mjs`), at 320 × 640 with 200 % text and at 390 × 844 | The bar sticks over a low window or not over a tall one, a focused control is under it or under a table's sticky headings, or the headings don't follow a bar of two rows |
 | `AC-UI-006` and the manager shell (`manage.test.mjs`), signed in as a persona | My competitions or the competition tabs don't open, a user who manages nothing sees the link, or a management page overflows |
 
 ## Adding a page
