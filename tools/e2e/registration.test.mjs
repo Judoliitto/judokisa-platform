@@ -490,7 +490,7 @@ describe("My registrations", () => {
 
 // Slice 4 from end to end (delivery-plan.md, issue #349).
 describe("The family's registration", () => {
-  it("Sanna registers, changes and withdraws; Iida and the public list follow", async () => {
+  it("AC-REG-018: Sanna registers, changes and withdraws; Iida sees only her own entry", async () => {
     const competitors = "/kilpailut/tampereen-talvijudo-2026/kilpailijat";
     const publicText = async (page) => {
       await page.goto(origin + competitors, { waitUntil: "networkidle" });
