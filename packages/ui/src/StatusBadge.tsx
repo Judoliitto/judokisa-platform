@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { cx } from "./classes.ts";
 
-/** success: open, live. warning: full, waiting list. error: cancelled. neutral: closed, completed, not open. */
-export type StatusTone = "success" | "warning" | "error" | "neutral";
+/** success: open, live. warning: full, waiting list. error: cancelled. neutral: closed, completed, not open.
+ * info: no state, a plain mark such as "Minä". */
+export type StatusTone = "success" | "warning" | "error" | "neutral" | "info";
 
 export interface StatusBadgeProps {
   tone: StatusTone;
@@ -21,16 +22,18 @@ const TONES: Record<StatusTone, { text: string; dot: string }> = {
   warning: { text: "text-warning-fg", dot: "bg-warning-bar" },
   error: { text: "text-error-fg", dot: "bg-error-fg" },
   neutral: { text: "text-neutral-fg", dot: "bg-disabled" },
+  info: { text: "text-navy-800", dot: "bg-sky-500" },
 };
 
-/** A status in a list row or card: a coloured dot and the status text (design-system.md §5). */
 const CHIPS: Record<StatusTone, string> = {
   success: "bg-success-bg text-success-fg",
   warning: "bg-warning-bg text-warning-fg",
   error: "bg-error-bg text-error-fg",
   neutral: "bg-neutral-bg text-neutral-fg",
+  info: "bg-sky-50 text-navy-800",
 };
 
+/** A status in a list row or card: a coloured dot and the status text (design-system.md §5). */
 export function StatusBadge({ tone, variant = "dot", children }: StatusBadgeProps) {
   if (variant === "chip") {
     return (

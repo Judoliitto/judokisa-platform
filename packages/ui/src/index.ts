@@ -89,6 +89,20 @@ export {
   type CategoryChooserProps,
   type CategoryOption,
 } from "./CategoryChooser.tsx";
+export {
+  PersonCard,
+  PersonCardGrid,
+  PersonCardSection,
+  type PersonCardLink,
+  type PersonCardProps,
+  type PersonCardSectionProps,
+} from "./PersonCard.tsx";
+export {
+  PeopleRow,
+  PeopleSection,
+  type PeopleRowProps,
+  type PeopleSectionProps,
+} from "./PeopleSection.tsx";
 export { PersonPicker, type PersonOption, type PersonPickerProps } from "./PersonPicker.tsx";
 export { Steps, type StepsProps } from "./Steps.tsx";
 export { RouterProvider } from "react-aria-components";

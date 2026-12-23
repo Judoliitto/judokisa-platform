@@ -23,6 +23,7 @@ import { pathInLocale } from "../i18n/locale";
 import { DevUiF2 } from "../components/DevUiF2";
 import { DevUiF4 } from "../components/DevUiF4";
 import { DevUiF8 } from "../components/DevUiF8";
+import { DevUiFamily } from "../components/DevUiFamily";
 import { webConfig } from "../lib/config.server";
 import { finnishToday } from "../lib/dates";
 import type { Route } from "./+types/dev-ui";
@@ -373,6 +374,10 @@ export default function DevUi({ loaderData }: Route.ComponentProps) {
 
       <Section title={t("devUi.f4.title")}>
         <DevUiF4 pathname={pathname} />
+      </Section>
+
+      <Section title={t("devUi.family.title")}>
+        <DevUiFamily pathname={pathname} />
       </Section>
 
       <Section title={t("devUi.f8.title")}>
