@@ -86,7 +86,12 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
         navLabel={t("common.mainNav")}
         links={navigationLinks(
           locale,
-          (key) => (key === "mine" ? t("manage.shell.nav") : t(`nav.${key}`)),
+          (key) =>
+            key === "mine"
+              ? t("manage.shell.nav")
+              : key === "registrations"
+                ? t("myRegistrations.title")
+                : t(`nav.${key}`),
           { manages: tasks.manages },
         )}
         section={page.section}

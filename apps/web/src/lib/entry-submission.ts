@@ -63,6 +63,10 @@ export type FailureReason =
   | "phoneInvalid"
   | "categoryChanged"
   | "extrasInvalid"
+  | "categoryFull"
+  | "changesClosed"
+  | "ended"
+  | "statusChanged"
   | "other";
 
 /** Why one entry was not saved, as a key of `registration.failure`. */
@@ -76,9 +80,17 @@ export function failureReason(problem: Problem | undefined): FailureReason {
       return "notAllowed";
     case "eligibility_warning":
       return "notAccepted";
+    case "category_full":
+      return "categoryFull";
+    case "changes_closed":
+      return "changesClosed";
+    case "competition_ended":
+      return "ended";
+    case "invalid_status_change":
+      return "statusChanged";
   }
   const pointers = (problem?.errors ?? []).map(({ pointer }) => pointer);
-  const names = (field: string) => pointers.some((pointer) => pointer.split("/")[3] === field);
+  const names = (field: string) => pointers.some((pointer) => pointer.split("/").includes(field));
   if (names("categoryId") || names("weightClass")) return "categoryChanged";
   if (names("contactEmail")) return "emailInvalid";
   if (names("contactPhone")) return "phoneInvalid";

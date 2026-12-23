@@ -5,6 +5,7 @@ import { ActionBar, Button, Card, CardRow, Link, StatusBadge } from "@judokisa/u
 import { useLocale, useTranslations } from "use-intl";
 import { dateAndTime } from "../../lib/competition";
 import { failureReason, type SentEntry } from "../../lib/entry-submission";
+import { myRegistrationsPath } from "../../lib/my-registrations";
 import type { RegistrationOptions } from "../../lib/registration";
 import { useEntryTexts } from "./entry-texts";
 
@@ -23,6 +24,7 @@ export function Confirmation({
   onRetry: () => void;
 }) {
   const t = useTranslations("registration");
+  const mine = useTranslations("myRegistrations");
   const locale = useLocale();
   const texts = useEntryTexts(options);
   const count = (status: string) => entries.filter(({ result }) => result.status === status).length;
@@ -71,11 +73,14 @@ export function Confirmation({
         <p className="font-bold">{t("changesUntil", dateAndTime(changesAllowedUntil, locale))}</p>
       )}
       <ActionBar>
+        <Link variant="button" href={overviewPath}>
+          {t("toCompetition")}
+        </Link>
         {failed > 0 ? (
           <Button onPress={onRetry}>{t("retryFailed")}</Button>
         ) : (
-          <Link variant="primary" href={overviewPath}>
-            <span className="unskew-control">{t("toCompetition")}</span>
+          <Link variant="primary" href={myRegistrationsPath(locale)}>
+            <span className="unskew-control">{mine("title")}</span>
           </Link>
         )}
       </ActionBar>

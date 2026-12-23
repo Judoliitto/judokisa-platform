@@ -86,12 +86,12 @@ export function ReviewStep({
         body: { entries: JSON.parse(checked) as NewEntry[] },
       }),
     )
-      .then(({ data, response }) => {
+      .then(({ data, error, response }) => {
         if (!active) return;
         if (data) setPreview(data.results);
         else {
           setPreview("failed");
-          setFailure(wholeFailure(response.status));
+          setFailure(wholeFailure(response.status, error?.code));
         }
       })
       .catch(() => {
@@ -151,7 +151,7 @@ export function ReviewStep({
     }
     const { key } = sent.current;
     try {
-      const { data, response } = await call((headers) =>
+      const { data, error, response } = await call((headers) =>
         browserApi.POST("/competitions/{competitionId}/entries", {
           headers,
           params: { path: { competitionId }, header: { "Idempotency-Key": key } },
@@ -169,7 +169,7 @@ export function ReviewStep({
         );
         return;
       }
-      setFailure(wholeFailure(response.status));
+      setFailure(wholeFailure(response.status, error?.code));
     } catch {
       setFailure("sendFailed");
     } finally {
@@ -304,8 +304,8 @@ export function ReviewStep({
 }
 
 /** Why the whole request was refused. */
-function wholeFailure(status: number): Failure {
-  return status === 409 ? "closed" : status === 404 ? "denied" : "sendFailed";
+function wholeFailure(status: number, code: string | undefined): Failure {
+  return code === "registration_not_open" ? "closed" : status === 404 ? "denied" : "sendFailed";
 }
 
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {

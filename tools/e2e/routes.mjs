@@ -16,6 +16,8 @@ export const publicRoutes = [
   { path: "/en/tervetuloa", locale: "en", shows: ["Welcome to Judokisa", "Start by signing in"] },
   { path: "/syntymaaika", locale: "fi", shows: ["Syntymäaika puuttuu", "Kirjaudu ensin sisään."] },
   { path: "/en/syntymaaika", locale: "en", shows: ["Date of birth missing", "Sign in first."] },
+  { path: "/omat/ilmoittautumiset", locale: "fi", shows: ["Kirjaudu ensin sisään."] },
+  { path: "/en/omat/ilmoittautumiset", locale: "en", shows: ["Sign in first."] },
   { path: "/", locale: "fi", shows: ["Judokilpailut", "Tampereen Talvijudo 2026"] },
   { path: "/en", locale: "en", shows: ["Tampereen Talvijudo 2026"] },
   { path: "/?menneet=1", locale: "fi", shows: ["Menneet kilpailut", "Savon Judo 2026"] },

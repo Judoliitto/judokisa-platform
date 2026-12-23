@@ -1,11 +1,21 @@
-// Omat, the personal home page (ux-brief.md §3b, design-system.md §5.3): the user's upcoming
-// competitions as staff and their account. Signed out, an invitation to sign in. Rendered in
+// Omat, the personal home page (ux-brief.md §3b, design-system.md §5.3): the user's next
+// registrations, their upcoming competitions as staff and their account. Signed out, an invitation to sign in. Rendered in
 // the browser: everything on it depends on the session, and the server sends the same page to
 // everyone.
-import { useContext } from "react";
-import { ChevronRight, CompetitionCard, Link, Skeleton } from "@judokisa/ui";
+import { useContext, useEffect, useState } from "react";
+import { Card, CardRow, ChevronRight, CompetitionCard, Link, Skeleton } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
+import { EntryBadge } from "../components/my-registrations/EntryBadge";
+import { browserApi } from "../lib/api";
+import { useAuthorized } from "../lib/authorized";
 import { webConfig } from "../lib/config.server";
+import { formatDateRange } from "../lib/dates";
+import {
+  isInForce,
+  myRegistrationsPath,
+  participantNames,
+  type Entry,
+} from "../lib/my-registrations";
 import { managedCard, myCompetitionsPath } from "../lib/manage";
 import { useManagedCardTexts } from "../lib/managed-card-texts";
 import { MyTasksContext } from "../lib/my-tasks";
@@ -78,7 +88,10 @@ export default function Omat({ loaderData }: Route.ComponentProps) {
       <title>{t("title")}</title>
       <h1 className={HEADING}>{t("greeting", { name: person.firstName })}</h1>
       <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10">
-        <MyCompetitionsBlock />
+        <div className="flex min-w-0 flex-col gap-8 lg:w-3/5">
+          <MyRegistrationsBlock key={context.session?.account.accountId} />
+          <MyCompetitionsBlock />
+        </div>
         <section aria-labelledby="account-heading" className="flex flex-col gap-2 lg:flex-1">
           <h2 id="account-heading" className={SECTION_HEADING}>
             {t("accountHeading")}
@@ -102,6 +115,71 @@ export default function Omat({ loaderData }: Route.ComponentProps) {
   );
 }
 
+/** How many of the next entries Omat shows, of the first page without those no longer in force. */
+const NEXT_ENTRIES = 3;
+
+function MyRegistrationsBlock() {
+  const t = useTranslations("myRegistrations");
+  const locale = useLocale() === "en" ? "en" : "fi";
+  const call = useAuthorized();
+  const [entries, setEntries] = useState<readonly Entry[] | "failed" | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    call((headers) =>
+      browserApi.GET("/me/entries", {
+        headers,
+        params: { query: { when: "upcoming" } },
+      }),
+    ).then(
+      ({ data }) => {
+        if (active) setEntries(data?.items.filter(isInForce).slice(0, NEXT_ENTRIES) ?? "failed");
+      },
+      () => {
+        if (active) setEntries("failed");
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [call]);
+
+  return (
+    <section aria-labelledby="registrations-heading" className="flex flex-col gap-2">
+      <h2 id="registrations-heading" className={SECTION_HEADING}>
+        {t("title")}
+      </h2>
+      {entries === null ? (
+        <Skeleton label={t("loading")} />
+      ) : entries === "failed" ? (
+        <p role="alert">{t("loadFailed")}</p>
+      ) : entries.length === 0 ? (
+        <p className="py-5 text-muted">{t("noUpcoming")}</p>
+      ) : (
+        <Card>
+          {entries.map((entry) => (
+            <CardRow
+              key={entry.id}
+              title={participantNames(entry)}
+              details={`${entry.competition.name} · ${formatDateRange(
+                entry.competition.startsOn,
+                entry.competition.endsOn,
+                locale,
+              )}`}
+              badge={<EntryBadge entry={entry} />}
+            />
+          ))}
+        </Card>
+      )}
+      <p className="pt-2">
+        <Link variant="standalone" href={myRegistrationsPath(locale)}>
+          {t("all")}
+        </Link>
+      </p>
+    </section>
+  );
+}
+
 function MyCompetitionsBlock() {
   const t = useTranslations("omat");
   const shell = useTranslations("manage.shell");
@@ -110,7 +188,7 @@ function MyCompetitionsBlock() {
   const tasks = useContext(MyTasksContext);
 
   return (
-    <section aria-labelledby="competitions-heading" className="flex flex-col gap-2 lg:w-3/5">
+    <section aria-labelledby="competitions-heading" className="flex flex-col gap-2">
       <h2 id="competitions-heading" className={SECTION_HEADING}>
         {t("competitionsHeading")}
       </h2>

@@ -108,7 +108,9 @@ async function sending(page, run) {
     for (const { results } of await Promise.all(made)) {
       for (const { id } of results.filter((result) => result.id)) {
         const address = `${origin}/api/v1/entries/${id}`;
-        const { version } = await (await fetch(address, { headers })).json();
+        const { version, canWithdraw } = await (await fetch(address, { headers })).json();
+        // The test has withdrawn it itself.
+        if (!canWithdraw) continue;
         const withdrawn = await fetch(`${address}/withdraw`, {
           method: "POST",
           headers: { ...headers, "if-match": version },
@@ -220,6 +222,14 @@ describe("AC-REG-003 — Review, sending and confirmation", () => {
         await page.goBack();
         await persons(page).getByText("Jo ilmoitettu").first().waitFor();
         assert.equal(await checkbox(page, "Eetu").isChecked(), false);
+        // Another round doesn't count the ones confirmed before it (#388).
+        await choose(page, "Sanna");
+        const sanna = card(page, "Sanna");
+        await sanna.getByLabel("Sarja", { exact: true }).selectOption({ label: "N · Naiset – Ehdotettu" });
+        await sanna.getByLabel("Painoluokka").selectOption({ index: 1 });
+        await toReview(page);
+        await page.getByRole("button", { name: "Vahvista ilmoittautuminen" }).click();
+        await page.getByRole("heading", { name: "1 ilmoittautuminen vahvistettu" }).waitFor();
       });
     });
   });
@@ -321,6 +331,133 @@ describe("AC-REG-003 — Review, sending and confirmation", () => {
       assert.equal(new URL(page.url()).search, "");
     });
   });
+});
+
+describe("My registrations", () => {
+  const mine = (page) => page.getByRole("main");
+  const group = (page, name) =>
+    page.locator("section section").filter({ has: page.getByRole("heading", { name }) });
+  const openMine = async (page) => {
+    await page.goto(origin + "/omat/ilmoittautumiset", { waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "Tulevat kilpailut" }).waitFor();
+  };
+
+  it("BR-REG-017, BR-REG-019: Sanna changes Eetu's entry and then withdraws it", async () => {
+    await withSanna({}, async (page) => {
+      await sending(page, async () => {
+        await openForm(page, talvijudo);
+        await choose(page, "Eetu");
+        await toReview(page);
+        await page.getByRole("button", { name: "Vahvista ilmoittautuminen" }).click();
+        await mine(page).getByRole("link", { name: "Omat ilmoittautumiset" }).click();
+
+        const card = group(page, talvijudo);
+        await card.getByText("Muutokset ja peruutukset 5.12.2026").waitFor();
+        // Entries withdrawn by earlier runs stay in the list.
+        await card.getByText("P11 · U11 pojat -30 kg").first().waitFor();
+        await card.getByText("Ilmoittaja: Sanna Lehtinen").first().waitFor();
+        await card.getByRole("link", { name: "Muuta: Eetu Lehtinen" }).click();
+        await page.getByLabel("Painoluokka").selectOption("-34");
+        await page.getByLabel("Puhelin").fill("");
+        const patched = page.waitForRequest((request) => request.method() === "PATCH");
+        await page.getByRole("button", { name: "Tallenna" }).click();
+        assert.deepEqual((await patched).postDataJSON(), {
+          weightClass: "-34",
+          contactPhone: null,
+          acceptWarnings: false,
+        });
+        await page.getByText("Muutokset on tallennettu.").waitFor();
+        await card.getByText("P11 · U11 pojat -34 kg").first().waitFor();
+
+        await card.getByRole("button", { name: "Peru: Eetu Lehtinen" }).click();
+        const dialog = page.getByRole("alertdialog");
+        await dialog.getByRole("button", { name: "Älä peru" }).click();
+        assert.equal(await dialog.count(), 0);
+        await card.getByRole("button", { name: "Peru: Eetu Lehtinen" }).click();
+        await dialog.getByRole("button", { name: "Kyllä, peru" }).click();
+        await page.getByText("Ilmoittautuminen on peruttu.").waitFor();
+        await card.getByText("Peruttu", { exact: true }).first().waitFor();
+        assert.doesNotMatch(await mine(page).innerText(), /lähetet|sähköposti/i);
+      });
+    });
+  });
+
+  it("BR-REG-022: shows the place in the queue and what is closed", async () => {
+    await withSanna({}, async (page) => {
+      await openMine(page);
+      await group(page, pohjoinen).getByText("Jonotuslistalla 3.").waitFor();
+      const lahti = group(page, "Lahden Marraskuun Judo 2026");
+      await lahti.getByText("Muutosaika on päättynyt. Ota yhteyttä järjestäjään.").waitFor();
+      assert.equal(await lahti.getByRole("button", { name: /^Peru/ }).count(), 0);
+      // Omat shows the next ones and the way here (BR-UI-012).
+      await page.goto(origin + "/omat", { waitUntil: "networkidle" });
+      await mine(page).getByText("Jonotuslistalla 3.").waitFor();
+      await mine(page).getByRole("link", { name: "Kaikki ilmoittautumiset" }).click();
+      await page.getByRole("heading", { name: "Tulevat kilpailut" }).waitFor();
+    });
+  });
+
+  it("says when the entry has changed meanwhile, and when the new category is full", async () => {
+    let answer = { status: 412, code: "version_mismatch" };
+    const refuse = (route) =>
+      route.fulfill({
+        status: answer.status,
+        contentType: "application/problem+json",
+        body: JSON.stringify({ type: "about:blank", title: "", ...answer }),
+      });
+    const prepare = async (page) => {
+      await page.route("**/withdraw", refuse);
+      await page.route(/\/api\/v1\/entries\/[^/]+$/, (route) =>
+        route.request().method() === "PATCH" ? refuse(route) : route.fallback(),
+      );
+    };
+    await withSanna({ prepare }, async (page) => {
+      await openMine(page);
+      await page.getByRole("button", { name: "Peru: Iida Lehtinen" }).click();
+      await page.getByRole("button", { name: "Kyllä, peru" }).click();
+      await page.getByText("Ilmoittautuminen oli muuttunut").waitFor();
+
+      await group(page, pohjoinen).getByRole("link", { name: "Muuta: Iida Lehtinen" }).click();
+      await page.getByLabel("Puhelin").fill("040 000 0001");
+      await page.getByRole("button", { name: "Tallenna" }).click();
+      await page.getByText("Joku muu tallensi ensin").waitFor();
+      answer = { status: 409, code: "category_full" };
+      await page.getByRole("button", { name: "Tallenna" }).click();
+      await page.getByText("Sarja on täynnä. Valitse toinen sarja.").waitFor();
+    });
+  });
+
+  it("points to the calendar when there are none, and hides someone else's entry", async () => {
+    const prepare = (page) =>
+      page.route("**/me/entries*", (route) =>
+        route.fulfill({ json: { items: [], nextCursor: null } }),
+      );
+    await withSanna({ prepare }, async (page) => {
+      await page.goto(origin + "/omat/ilmoittautumiset", { waitUntil: "networkidle" });
+      await page.getByText("Ei vielä ilmoittautumisia.").waitFor();
+      await page.getByRole("link", { name: "Etsi kilpailu" }).waitFor();
+      // Sofia Lindqvist's, made by her club.
+      await page.goto(origin + "/omat/ilmoittautumiset/0193a5c0-0000-7000-8000-000000004710");
+      await page.getByText("Ilmoittautumista ei löytynyt.").waitFor();
+    });
+  });
+
+  for (const { width, height, text } of [
+    { width: 390, height: 844, text: 100 },
+    { width: 320, height: 640, text: 200 },
+  ]) {
+    it(`AC-UI-006: the list and the form fit at ${String(width)} px, text at ${String(text)} %`, async () => {
+      await withSanna({ width, height, text }, async (page) => {
+        await openMine(page);
+        await fits(page);
+        await group(page, pohjoinen).getByRole("link", { name: "Muuta: Iida Lehtinen" }).click();
+        await page.getByLabel("Painoluokka").waitFor();
+        await fits(page);
+        await page.goto(origin + "/omat", { waitUntil: "networkidle" });
+        await fits(page);
+      });
+    });
+  }
 });
 
 describe("registration states", () => {

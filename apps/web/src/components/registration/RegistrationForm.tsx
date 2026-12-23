@@ -166,8 +166,12 @@ function FormSteps({
   const [search, setSearch] = useSearchParams();
 
   // The answers to what was sent last, while the confirmation shows them, and what was saved
-  // before that: those that failed can be corrected and sent again.
-  const [answered, setAnswered] = useState<{ entries: SentEntry[]; isShown: boolean } | null>(null);
+  // before that in the same round: those that failed can be corrected and sent again.
+  const [answered, setAnswered] = useState<{
+    entries: SentEntry[];
+    isShown: boolean;
+    isRetried: boolean;
+  } | null>(null);
   const [saved, setSaved] = useState<SentEntry[]>([]);
   const [showMissing, setShowMissing] = useState(false);
   const sent = useRef<SentRequest | null>(null);
@@ -207,7 +211,7 @@ function FormSteps({
     setAnswered({ ...answered, isShown: true });
   }
   if (answered?.isShown && asked !== STEPS[3]) {
-    setSaved([...saved, ...answered.entries.filter(isSaved)]);
+    setSaved(answered.isRetried ? [...saved, ...answered.entries.filter(isSaved)] : []);
     setAnswered(null);
   }
 
@@ -231,7 +235,7 @@ function FormSteps({
   }
 
   function confirm(entries: SentEntry[]) {
-    setAnswered({ entries, isShown: false });
+    setAnswered({ entries, isShown: false, isRetried: false });
     const failed = entries.filter((entry) => !isSaved(entry)).map(({ person }) => person.personId);
     setChosen(failed);
     setEdits((before) =>
@@ -278,6 +282,7 @@ function FormSteps({
             changesAllowedUntil={competition.changesAllowedUntil}
             overviewPath={overviewPath}
             onRetry={() => {
+              setAnswered({ ...answered, isRetried: true });
               goTo(1);
             }}
           />
