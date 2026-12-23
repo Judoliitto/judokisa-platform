@@ -1484,6 +1484,8 @@ describe("changing, withdrawing and promoting entries", () => {
         const phone = { contactPhone: "040 000 0001" };
         at(PASSED);
         await saved(await update(account.sanna, entryId, phone));
+        // Audit entries of one instant have no order.
+        at("2026-12-06T00:00:01+02:00");
         await saved(await update(account.sanna, entryId, { ...phone, weightClass: "-34" }));
         at("2026-12-13T00:00:00+02:00");
         await saved(await update(account.sanna, entryId, phone));
