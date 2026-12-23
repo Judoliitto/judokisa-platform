@@ -153,7 +153,7 @@ Changing the table above is a change to this spec and goes through a pull reques
 
 ### 5.8 Email
 
-Proposed in [ADR-0012](adr/0012-email-outbox-and-secret-links.md); the rules are in [notifications.md](features/notifications.md).
+Decided in [ADR-0012](adr/0012-email-outbox-and-secret-links.md); the rules are in [notifications.md](features/notifications.md).
 
 - Messages appear in Mailpit, at the address that `pnpm dev` prints (http://localhost:8025), about a second after the change. Links in them open the local site.
 - The setting is `JUDOKISA_MAILPIT_URL`. `pnpm bootstrap` writes it to `.env.local`. It is a development feature, refused at start-up everywhere but locally (BR-DEV-005). Without it no message is stored or sent.

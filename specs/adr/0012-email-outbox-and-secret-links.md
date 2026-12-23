@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Proposed |
+| **Status** | Accepted (23.12.2026): a small outbox, Mailpit locally, and secret links made when the message is sent. The AWS part is decided in #212 |
 | **Date** | 23.12.2026 |
 | **Decider** | Markus Paasovaara |
 | **Affects** | features/notifications.md, domain-model.md §8, developer-experience.md §4–§5, #212 |
@@ -59,7 +59,7 @@ Two senders can't claim the same row, because the second one gets a transaction 
 | Encrypted token in the outbox row | Nothing without the key. But the key must be stored, rotated and guarded, and ciphertext stays in backups | Works, more to look after |
 | Token calculated from a server key and the invitation ID | Nothing in the database. But **the key alone opens every pending invitation**, also later ones | Works, one very valuable secret |
 | Send inside the request, before the token is forgotten | Nothing stored. But a failed sending can't be retried, and this message would bypass the outbox | Rejected |
-| **Make the token when the message is sent** | Nothing stored except the hash. The token is in the memory of the sending process and in the message | **Recommended** |
+| **Make the token when the message is sent** | Nothing stored except the hash. The token is in the memory of the sending process and in the message | **Chosen** |
 
 **The token is made in step 1, just before sending.** Creating an invitation saves the invitation and an ActionToken row without a hash. Until the message leaves, no link exists that anyone could use. When the row is claimed, the sender makes a random token, saves its hash, and puts the plain token only in the message.
 

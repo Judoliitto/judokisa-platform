@@ -17,7 +17,7 @@ Every feature tells people what happened through one service, so that who is tol
 
 **In scope**
 - The notification service, its delivery port and the texts
-- The outbox, sending, and the local inbox in Mailpit ([ADR-0012](../adr/0012-email-outbox-and-secret-links.md), Proposed; built in slice 5)
+- The outbox, sending, and the local inbox in Mailpit ([ADR-0012](../adr/0012-email-outbox-and-secret-links.md); built in slice 5)
 - `NTF-CMP-001`, `NTF-REG-001` to `NTF-REG-004`
 
 **Out of scope** (with where it is handled, or why it is left out)
