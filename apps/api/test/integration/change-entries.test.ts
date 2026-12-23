@@ -143,9 +143,13 @@ async function withdraw(accountId: string, entryId: string, options: Send = {}) 
     ...options,
   });
 }
-async function changeSettings(patch: Record<string, unknown>, options: Send = {}) {
+/** By the Administrator, unless another caller is given. */
+async function changeSettings(
+  patch: Record<string, unknown>,
+  { accountId = account.kaisa, ...options }: Send & { accountId?: string } = {},
+) {
   const ifMatch = await versionOf("competitions", POHJOINEN);
-  return send(account.kaisa, "PATCH", `/competitions/${POHJOINEN}/settings`, patch, {
+  return send(accountId, "PATCH", `/competitions/${POHJOINEN}/settings`, patch, {
     ifMatch,
     ...options,
   });
@@ -504,7 +508,10 @@ describe("changing, withdrawing and promoting entries", () => {
     const CHANGES_PASSED = `registration_closes_at = '${PASSED}', changes_allowed_until = '${PASSED}'`;
     const CLOSED = `registration_closes_at = '${PASSED}', changes_allowed_until = NULL`;
 
-    async function changed(patch: Record<string, unknown>, options?: Send) {
+    async function changed(
+      patch: Record<string, unknown>,
+      options?: Send & { accountId?: string },
+    ) {
       const response = await changeSettings(patch, options);
       const text = await response.text();
       assert.equal(response.status, 200, text);
@@ -566,6 +573,21 @@ describe("changing, withdrawing and promoting entries", () => {
       await changed({ waitlistPromotion: "automatic" });
       assert.deepEqual(await promoted(), [queue.anni, queue.iida]);
       assert.equal(await count("categories", north.M), 14);
+    });
+
+    it("BR-REG-015: the free places are filled also when a Competition Manager makes the change", async () => {
+      await withRoom(1, MANUAL);
+      await query(
+        `INSERT INTO competition_staff (id, account_id, competition_id, role, is_primary_contact)
+         VALUES ($1, $2, $3, 'competition_manager', false)`,
+        [randomUUID(), account.heidi, POHJOINEN],
+      );
+      await changed({ waitlistPromotion: "automatic" }, { accountId: account.heidi });
+      assert.deepEqual(await promoted(), [queue.riku]);
+      assert.deepEqual(
+        (await audits("entry_promoted")).map(({ entityId, actor }) => [entityId, actor]),
+        [[queue.riku, account.heidi]],
+      );
     });
 
     it("BR-REG-015: a full competition promotes nobody", async () => {
