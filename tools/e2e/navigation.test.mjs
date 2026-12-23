@@ -100,6 +100,7 @@ describe("AC-UI-009 — Valikko by keyboard", () => {
       const personal = sheet.getByRole("list", { name: "Sanna Lehtinen" });
       assert.deepEqual(await personal.getByRole("link").allTextContents(), [
         "Omat",
+        "Omat ilmoittautumiset",
         "Omat kilpailut",
         "Tili",
       ]);

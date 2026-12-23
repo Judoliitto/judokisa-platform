@@ -91,7 +91,7 @@ export function ReviewStep({
         if (data) setPreview(data.results);
         else {
           setPreview("failed");
-          setFailure(wholeFailure(response.status, error?.code));
+          setFailure(wholeFailure(response.status, error));
         }
       })
       .catch(() => {
@@ -169,7 +169,7 @@ export function ReviewStep({
         );
         return;
       }
-      setFailure(wholeFailure(response.status, error?.code));
+      setFailure(wholeFailure(response.status, error));
     } catch {
       setFailure("sendFailed");
     } finally {
@@ -304,8 +304,13 @@ export function ReviewStep({
 }
 
 /** Why the whole request was refused. */
-function wholeFailure(status: number, code: string | undefined): Failure {
-  return code === "registration_not_open" ? "closed" : status === 404 ? "denied" : "sendFailed";
+function wholeFailure(status: number, problem: { code: string } | undefined): Failure {
+  // An answer from outside the API, such as a gateway's, has no problem.
+  return problem?.code === "registration_not_open"
+    ? "closed"
+    : status === 404
+      ? "denied"
+      : "sendFailed";
 }
 
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {

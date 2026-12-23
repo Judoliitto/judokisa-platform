@@ -119,7 +119,7 @@ export default function Omat({ loaderData }: Route.ComponentProps) {
 const NEXT_ENTRIES = 3;
 
 function MyRegistrationsBlock() {
-  const t = useTranslations("myRegistrations");
+  const mine = useTranslations("myRegistrations");
   const locale = useLocale() === "en" ? "en" : "fi";
   const call = useAuthorized();
   const [entries, setEntries] = useState<readonly Entry[] | "failed" | null>(null);
@@ -147,14 +147,14 @@ function MyRegistrationsBlock() {
   return (
     <section aria-labelledby="registrations-heading" className="flex flex-col gap-2">
       <h2 id="registrations-heading" className={SECTION_HEADING}>
-        {t("title")}
+        {mine("title")}
       </h2>
       {entries === null ? (
-        <Skeleton label={t("loading")} />
+        <Skeleton label={mine("loading")} />
       ) : entries === "failed" ? (
-        <p role="alert">{t("loadFailed")}</p>
+        <p role="alert">{mine("loadFailed")}</p>
       ) : entries.length === 0 ? (
-        <p className="py-5 text-muted">{t("noUpcoming")}</p>
+        <p className="py-5 text-muted">{mine("noUpcoming")}</p>
       ) : (
         <Card>
           {entries.map((entry) => (
@@ -173,7 +173,7 @@ function MyRegistrationsBlock() {
       )}
       <p className="pt-2">
         <Link variant="standalone" href={myRegistrationsPath(locale)}>
-          {t("all")}
+          {mine("all")}
         </Link>
       </p>
     </section>
