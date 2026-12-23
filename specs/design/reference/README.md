@@ -128,6 +128,24 @@ Not drawn: loading, error and permission-denied states (the existing skeleton an
 
 Re-run: `pnpm screenshots:f8-mockup` (all) or `node tools/prototype-screenshots/capture-f8-mockup.mjs F8-staff` (some). The new components and tokens the screens need are listed on the mockup's index page.
 
+## Own-login invitation and family states (slice 5, #435)
+
+Source: the mockup [family-invitation-mockup.html](../family-invitation-mockup.html), not yet approved. Finnish, phone 390 px and web 1440 px. Each name below has `-390.png` and `-1440.png`.
+
+| State | Screenshots |
+|---|---|
+| My people: invite a child, the email form, `email_in_use` | `F4-people`, `F4-invite-form`, `F4-invite-email-in-use` |
+| My people: pending invitation, new invitation made, revoke | `F4-invite-pending`, `F4-invite-renewed`, `F4-invite-revoke` |
+| Invitation landing page | `F4-landing-valid`, `F4-landing-expired`, `F4-landing-used`, `F4-landing-revoked` |
+| Guardian request: pending, rejected, expired | `F4-request-pending`, `F4-request-rejected`, `F4-request-expired` |
+| Who can act for me, under 13 with own login | `F6-who-under-13` |
+
+The account email on the card of a child with their own account is shown only to viewers with `view_contact` for the child (authorization.md §4: guardians and trusted helpers), so a coach never sees it. A guardian stops seeing it when the guardian link ends.
+
+Not drawn: loading and other errors (the existing skeleton and Notice patterns), and the navigation's bottom bar, language switch and Haku (design-system.md §5.3 applies).
+
+Re-run: `node tools/prototype-screenshots/capture-family-invitation-mockup.mjs` (all), or add state names.
+
 ## Re-running
 
 From the repository root, after `pnpm install`:
