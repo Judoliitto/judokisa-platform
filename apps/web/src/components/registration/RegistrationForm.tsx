@@ -1,6 +1,7 @@
 // The registration form (ux-brief.md F4; features/registration.md §5): who is registered, then
 // each one's category, weight class, extra fields and contact details, then the review and the
-// confirmation. What the user has chosen is held here, over all the steps.
+// confirmation. What the user has chosen is held here, over all the steps. A user who can
+// register only themselves has no step for choosing persons.
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActingFor,
@@ -17,10 +18,12 @@ import { useLocale, useTranslations } from "use-intl";
 import { browserApi } from "../../lib/api";
 import { useAuthorized } from "../../lib/authorized";
 import { dateAndTime, inLocale, type CompetitionOverview } from "../../lib/competition";
+import { myRegistrationsPath } from "../../lib/my-registrations";
 import {
   draftProblems,
   initialDraft,
-  openCategories,
+  nothingLeft,
+  onlySelf,
   type Draft,
   type RegistrationOptions,
   type RegistrationPerson,
@@ -157,6 +160,7 @@ function FormSteps({
   reload: () => Promise<void>;
 }) {
   const t = useTranslations("registration");
+  const mine = useTranslations("myRegistrations");
   const locale = useLocale();
   useTaskActionBar();
   const [chosen, setChosen] = useState<string[]>([]);
@@ -176,7 +180,14 @@ function FormSteps({
   const [showMissing, setShowMissing] = useState(false);
   const sent = useRef<SentRequest | null>(null);
 
-  const persons = options.items.filter((person) => chosen.includes(person.personId));
+  // With only themselves to register there is nothing to choose: they are the person, and the
+  // details are the first step. `chosen` then holds them once they have changed or reviewed
+  // something, so that a reload or a sent registration doesn't lead straight to the review.
+  const only = onlySelf(options.items);
+  const persons = only
+    ? [only]
+    : options.items.filter((person) => chosen.includes(person.personId));
+  const first = only ? 1 : 0;
 
   const drafts = persons.map((person) => ({
     person,
@@ -194,14 +205,16 @@ function FormSteps({
   // after a reload, gives way to the first one that can.
   const asked = search.get(STEP_PARAM);
   const isConfirmed = answered !== null && (!answered.isShown || asked === STEPS[3]);
+  const canReview = persons.length > 0 && chosen.length > 0 && unfinished.length === 0;
   const step = isConfirmed
     ? 3
-    : persons.length === 0 || (asked !== STEPS[1] && asked !== STEPS[2])
-      ? 0
-      : asked === STEPS[2] && unfinished.length === 0
-        ? 2
-        : 1;
-  const address = STEPS[step] ?? null;
+    : asked === STEPS[2] && canReview
+      ? 2
+      : only || (persons.length > 0 && (asked === STEPS[1] || asked === STEPS[2]))
+        ? 1
+        : 0;
+  // The first step is at the tab's own address.
+  const address = step === first ? null : (STEPS[step] ?? null);
   useEffect(() => {
     if (asked === address) return;
     setSearch(address === null ? {} : { [STEP_PARAM]: address }, { replace: true });
@@ -230,7 +243,7 @@ function FormSteps({
   const fee = competition.entryFee && inLocale(competition.entryFee, locale);
 
   function goTo(next: 0 | 1 | 2) {
-    const value = STEPS[next];
+    const value = next === first ? null : STEPS[next];
     setSearch(value ? { [STEP_PARAM]: value } : {}, { preventScrollReset: false });
   }
 
@@ -238,9 +251,20 @@ function FormSteps({
     setAnswered({ entries, isShown: false, isRetried: false });
     const failed = entries.filter((entry) => !isSaved(entry)).map(({ person }) => person.personId);
     setChosen(failed);
-    setEdits((before) =>
-      Object.fromEntries(Object.entries(before).filter(([personId]) => failed.includes(personId))),
-    );
+    setEdits((before) => {
+      const kept = Object.fromEntries(
+        Object.entries(before).filter(([personId]) => failed.includes(personId)),
+      );
+      // Back from the confirmation shows the only person's details again: with no category
+      // proposed, so that a second entry is made only on purpose.
+      return only && failed.length === 0
+        ? { [only.personId]: { categoryId: "", weightClass: "" } }
+        : kept;
+    });
+  }
+
+  function chooseOnly() {
+    if (only) setChosen([only.personId]);
   }
 
   function next() {
@@ -257,20 +281,24 @@ function FormSteps({
       return;
     }
     setShowMissing(false);
+    chooseOnly();
     goTo(2);
   }
+
+  const stepNames = [t("stepWho"), t("stepCategories"), t("stepConfirm")];
+  const isNothingLeft = only !== null && step === 1 && nothingLeft(only);
 
   return (
     <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-12">
       <div ref={top} tabIndex={-1} className="flex min-w-0 flex-1 flex-col gap-4">
         <Steps
           label={t("stepsLabel")}
-          steps={[t("stepWho"), t("stepCategories"), t("stepConfirm")]}
-          current={step}
+          steps={stepNames.slice(first)}
+          current={step - first}
           doneLabel={t("done")}
         />
         <ActingFor label={t("registrant")} name={registrant} />
-        {options.registrationState === "full" && step !== 3 && (
+        {options.registrationState === "full" && step !== 3 && !isNothingLeft && (
           <Notice tone="warning" size="compact" title={t("competitionFull")}>
             {t("competitionFullText")}
           </Notice>
@@ -300,6 +328,18 @@ function FormSteps({
             }}
             onSent={confirm}
           />
+        ) : isNothingLeft ? (
+          <>
+            <Notice tone="info" size="compact" title={t("nothingLeft")} />
+            <ActionBar>
+              <Link variant="button" href={overviewPath}>
+                {t("toCompetition")}
+              </Link>
+              <Link variant="primary" href={myRegistrationsPath(locale)}>
+                <span className="unskew-control">{mine("title")}</span>
+              </Link>
+            </ActionBar>
+          </>
         ) : step === 0 ? (
           <>
             <PersonPicker
@@ -318,8 +358,7 @@ function FormSteps({
                   .filter(Boolean)
                   .join(" · "),
                 mark: person.existingEntries.length > 0 ? t("alreadyRegistered") : undefined,
-                // Nothing left to enter (BR-REG-010).
-                isDisabled: person.categories.length > 0 && openCategories(person).length === 0,
+                isDisabled: nothingLeft(person),
               }))}
               value={chosen}
               onChange={(ids) => {
@@ -347,6 +386,7 @@ function FormSteps({
                 today={today}
                 showMissing={showMissing}
                 onChange={(change) => {
+                  chooseOnly();
                   setEdits((before) => ({
                     ...before,
                     [person.personId]: { ...before[person.personId], ...change },
@@ -364,14 +404,16 @@ function FormSteps({
                 </span>
               }
             >
-              <Button
-                variant="secondary"
-                onPress={() => {
-                  goTo(0);
-                }}
-              >
-                {t("back")}
-              </Button>
+              {!only && (
+                <Button
+                  variant="secondary"
+                  onPress={() => {
+                    goTo(0);
+                  }}
+                >
+                  {t("back")}
+                </Button>
+              )}
               <Button onPress={review}>{t("review")}</Button>
             </ActionBar>
           </>

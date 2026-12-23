@@ -133,7 +133,7 @@ Each flow lists the goal, the steps, the screens involved and the states the des
 **Goal:** Get her children into a competition with the right category.
 1. **My people** → "Add child": create a new child, or request a link to an existing child (e.g. already in the club's members)
 2. Link request waits for verification (child 13+ approves, club rep vouches, existing guardian invites, or admin) — pending state visible
-3. Competition → **Register** → choose who to register: herself, or one or more of her children
+3. Competition → **Register** → choose who to register: herself, or one or more of her children. Someone who can register only themselves skips this step
 4. For each child: the category is **proposed** from date of birth and gender (saved default first, otherwise youngest eligible); weight class pre-filled if saved; extra competition fields
 5. Ineligible category chosen → clear warning explaining why, still allowed
 6. Contact details default to Sanna's

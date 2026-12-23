@@ -75,6 +75,8 @@ Paths are under `/api/v1`. `POST` creates take an `Idempotency-Key`; state chang
 | Registration tab | Not open yet / closed / cancelled | "Registration opens 1.1.2027 at 00:00." / "Registration closed. Contact the organizer." / the cancelled banner | F4 |
 | Registration tab | Not signed in | Short explanation and "Sign in to register" | F4 |
 | Registration form | Choose persons | Checkboxes: myself, my children and others I act for, with "already registered" marks; "Add a child" link | F4 |
+| Registration form | Only myself to register | No "Choose persons" step: the form starts from my categories and has two steps, without "Back" on the first | F4 |
+| Registration form | Only myself, nothing left to enter | "You are already registered in every category you can register in." Link to My registrations | F4 |
 | Registration form | Per person | Category list, eligible first, proposal pre-selected; weight class; extra fields; contact email and phone pre-filled | F4 |
 | Registration form | Ineligible category chosen | Warning under the choice: the category's age limits, never "too young" or "too old" (Q126): "U21 men: minimum age 18 in 2026. You can still register; the organizer will see a warning." | F4, F5 |
 | Registration form | Missing date of birth | "Add Eetu's date of birth first" with a field, or for a coach: "Date of birth missing; categories can't be checked" | F4 |
