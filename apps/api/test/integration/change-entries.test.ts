@@ -1386,11 +1386,11 @@ describe("changing, withdrawing and promoting entries", () => {
   });
 
   describe("AC-REG-102 — Staff change entries after the deadlines", () => {
-    const staff = (accountId: string, role: string) =>
+    const staff = (accountId: string, role: string, competitionId = TALVIJUDO) =>
       query(
         `INSERT INTO competition_staff (id, account_id, competition_id, role, is_primary_contact)
          VALUES ($1, $2, $3, $4, false)`,
-        [randomUUID(), accountId, TALVIJUDO, role],
+        [randomUUID(), accountId, competitionId, role],
       );
 
     it("AC-REG-102: on 8.12. Leena moves Eetu to -34 and Sanna is told", async () => {
@@ -1449,6 +1449,207 @@ describe("changing, withdrawing and promoting entries", () => {
       ]);
       await set(TALVIJUDO, "status = 'published'");
       assert.equal((await saved(await withdraw(account.leena, entryId))).status, "withdrawn");
+    });
+
+    describe("BR-REG-103: staff changing an entry of their own family", () => {
+      const roles = async (action: string) =>
+        (await audits(action)).map(({ actor, via, onBehalfOf }) => [actor, via, onBehalfOf]);
+      const at = (time: string) => {
+        clock.set(new Date(time));
+      };
+      /** The changes deadline of Tampereen Talvijudo is 5.12. at 23.59. */
+      const LAST_MOMENT = "2026-12-05T23:59:59.5+02:00";
+      const PASSED = "2026-12-06T00:00:00+02:00";
+
+      it("a manager changes their child's entry as the guardian until the deadline, then as staff", async () => {
+        await staff(account.sanna, "competition_manager");
+        const entryId = await registerEetu();
+        at(LAST_MOMENT);
+        await saved(await update(account.sanna, entryId, { weightClass: "-34" }));
+        at(PASSED);
+        const entry = await saved(await update(account.sanna, entryId, { weightClass: "-30" }));
+        assert.deepEqual(
+          [entry.canChangeCategory, entry.canChangeContact, entry.canWithdraw],
+          [true, true, true],
+        );
+        assert.deepEqual(await roles("entry_changed"), [
+          [account.sanna, "guardian", person.eetu],
+          [account.sanna, "staff", person.eetu],
+        ]);
+      });
+
+      it("contact details have their own deadline, and a combined change is one change as staff", async () => {
+        await staff(account.sanna, "competition_manager");
+        const entryId = await registerEetu();
+        const phone = { contactPhone: "040 000 0001" };
+        at(PASSED);
+        await saved(await update(account.sanna, entryId, phone));
+        // Audit entries of one instant have no order.
+        at("2026-12-06T00:00:01+02:00");
+        await saved(await update(account.sanna, entryId, { ...phone, weightClass: "-34" }));
+        at("2026-12-13T00:00:00+02:00");
+        await saved(await update(account.sanna, entryId, phone));
+        assert.deepEqual(await roles("entry_changed"), [
+          [account.sanna, "guardian", person.eetu],
+          [account.sanna, "staff", person.eetu],
+          [account.sanna, "staff", person.eetu],
+        ]);
+      });
+
+      for (const [name, time, via, isTold] of [
+        ["before registration closes: as the guardian", TODAY.toISOString(), "guardian", false],
+        ["after it closes: as the guardian, managers are told", LAST_MOMENT, "guardian", true],
+        ["after the changes deadline: as staff, managers are not told", PASSED, "staff", false],
+      ] as const)
+        it(`a manager withdraws their child's entry ${name}`, async () => {
+          await staff(account.sanna, "competition_manager");
+          const entryId = await registerEetu();
+          at(time);
+          await saved(await withdraw(account.sanna, entryId));
+          assert.deepEqual(await roles("entry_withdrawn"), [[account.sanna, via, person.eetu]]);
+          assert.deepEqual(
+            messages("NTF-REG-004"),
+            isTold ? { [`account:${account.sanna}`]: { entryId: [entryId] } } : {},
+          );
+          assert.deepEqual(messages("NTF-REG-001")[`account:${account.sanna}`], {
+            withdrawnEntryId: [entryId],
+          });
+        });
+
+      it("a manager who competes acts as themselves until the deadline, then as staff", async () => {
+        await staff(account.noora, "competition_manager", POHJOINEN);
+        const noora = id(4031);
+        const change = { weightClass: "-57" };
+        // Registration closes on 15.1. and there is no separate changes deadline.
+        at("2027-01-15T23:59:59.5+02:00");
+        await saved(await update(account.noora, entries.noora, change));
+        at("2027-01-16T00:00:00+02:00");
+        await saved(await update(account.noora, entries.noora, change));
+        await saved(await withdraw(account.noora, entries.noora));
+        assert.deepEqual(await roles("entry_changed"), [
+          [account.noora, "self", null],
+          [account.noora, "staff", noora],
+        ]);
+        assert.deepEqual(await roles("entry_withdrawn"), [[account.noora, "staff", noora]]);
+        assert.deepEqual(messages("NTF-REG-004"), {});
+      });
+
+      it("a manager who competes withdraws as themselves before the deadline", async () => {
+        await staff(account.noora, "competition_manager", POHJOINEN);
+        await saved(await withdraw(account.noora, entries.noora));
+        assert.deepEqual(await roles("entry_withdrawn"), [[account.noora, "self", null]]);
+      });
+
+      it("a waitlisted entry is withdrawn as the registrant until the competition starts", async () => {
+        await staff(account.sanna, "competition_manager", POHJOINEN);
+        await staff(account.riku, "competition_manager", POHJOINEN);
+        at("2027-01-29T23:59:59+02:00");
+        await saved(await withdraw(account.sanna, queue.iida));
+        at("2027-01-30T00:00:00+02:00");
+        await saved(await withdraw(account.riku, queue.riku));
+        assert.deepEqual(
+          (await roles("entry_withdrawn")).map(([actor, via]) => [actor, via]),
+          [
+            [account.sanna, "guardian"],
+            [account.riku, "staff"],
+          ],
+        );
+      });
+
+      it("an Administrator who is the guardian is treated like the manager", async () => {
+        await query("INSERT INTO guardian_delegations VALUES ($1, $2, $3, 'active')", [
+          id(4690),
+          id(4008),
+          person.eetu,
+        ]);
+        const entryId = await registerEetu();
+        at(LAST_MOMENT);
+        await saved(await update(account.kaisa, entryId, { weightClass: "-34" }));
+        at(PASSED);
+        await saved(await withdraw(account.kaisa, entryId));
+        assert.deepEqual(await roles("entry_changed"), [[account.kaisa, "guardian", person.eetu]]);
+        assert.deepEqual(await roles("entry_withdrawn"), [[account.kaisa, "staff", person.eetu]]);
+      });
+
+      it("BR-REG-012: required extra fields bind them only while they act as the guardian", async () => {
+        await query(
+          `INSERT INTO extra_field_definitions
+             (id, competition_id, key, label_fi, label_en, type, options, required, position,
+              created_at, updated_at)
+           VALUES ($1, $2, 'training_camp', 'Training camp', NULL, 'checkbox', NULL, true, 1, $3, $3)`,
+          [id(4890), TALVIJUDO, TODAY],
+        );
+        await staff(account.sanna, "competition_manager");
+        const { id: entryId } = await register(account.sanna, TALVIJUDO, {
+          ...eetu,
+          categoryId: category.P11,
+          weightClass: "-30",
+          extraValues: [{ key: "training_camp", value: true }],
+        });
+        at(LAST_MOMENT);
+        const [status] = await refused(await update(account.sanna, entryId, { extraValues: [] }));
+        assert.equal(status, 422);
+        at(PASSED);
+        await saved(await update(account.sanna, entryId, { extraValues: [] }));
+        assert.deepEqual(await roles("entry_changed"), [[account.sanna, "staff", person.eetu]]);
+      });
+
+      it("a guardian who is not staff is refused after the deadline", async () => {
+        const entryId = await registerEetu();
+        at(LAST_MOMENT);
+        await saved(await update(account.sanna, entryId, { weightClass: "-34" }));
+        at(PASSED);
+        for (const response of [
+          await update(account.sanna, entryId, { weightClass: "-30" }),
+          await withdraw(account.sanna, entryId),
+        ])
+          assert.deepEqual(await refused(response), [409, "changes_closed"]);
+        assert.deepEqual(await roles("entry_changed"), [[account.sanna, "guardian", person.eetu]]);
+        assert.deepEqual(await audits("entry_withdrawn"), []);
+      });
+
+      it("a manager who is not family acts as staff before and after the deadline", async () => {
+        await staff(account.leena, "competition_manager");
+        const entryId = await registerEetu();
+        const asStaff = [account.leena, "staff", person.eetu];
+        at(LAST_MOMENT);
+        await saved(await update(account.leena, entryId, { weightClass: "-34" }));
+        const other = await saved(await withdraw(account.leena, entries.sofia));
+        assert.equal(other.status, "withdrawn");
+        at(PASSED);
+        await saved(await update(account.leena, entryId, { weightClass: "-30" }));
+        await saved(await withdraw(account.leena, entryId));
+        assert.deepEqual(await roles("entry_changed"), [asStaff, asStaff]);
+        assert.deepEqual(await roles("entry_withdrawn"), [
+          [account.leena, "staff", person.sofia],
+          asStaff,
+        ]);
+        assert.deepEqual(messages("NTF-REG-004"), {});
+      });
+
+      it("BR-AUTH-008: a manager whose guardian rights have ended acts only as staff", async () => {
+        await query("INSERT INTO guardian_delegations VALUES ($1, $2, $3, 'active')", [
+          id(4690),
+          id(4011),
+          person.aatu,
+        ]);
+        await staff(account.ville, "competition_manager", POHJOINEN);
+        const { id: entryId } = await register(account.ville, POHJOINEN, {
+          personId: person.aatu,
+          clubId: club.tampere,
+          categoryId: id(40402),
+          weightClass: "-73",
+        });
+        // Aatu's 18th birthday is 12.12., well before the deadline.
+        at("2026-12-11T23:59:59+02:00");
+        await saved(await update(account.ville, entryId, { contactPhone: null }));
+        at("2026-12-12T00:00:00+02:00");
+        await saved(await update(account.ville, entryId, { contactPhone: null }));
+        assert.deepEqual(await roles("entry_changed"), [
+          [account.ville, "guardian", person.aatu],
+          [account.ville, "staff", person.aatu],
+        ]);
+      });
     });
   });
 

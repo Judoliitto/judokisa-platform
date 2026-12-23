@@ -8,7 +8,7 @@ import { nextUpdatedAt } from "../competitions/version.ts";
 import { problem } from "../problem.ts";
 import type { ApiResult, RequestContext, Services } from "../route.ts";
 import { changeCounts } from "./counts.ts";
-import { EntryRefused, entryIdOf, loadEditableEntry, refusalProblem } from "./entry-access.ts";
+import { entryIdOf, loadEditableEntry, refusalProblem } from "./entry-access.ts";
 import { withdrawalRefusal } from "./entry-rules.ts";
 import { loadEntryView, type EntryView } from "./entry-view.ts";
 import { promoteWaitlisted } from "./promotion.ts";
@@ -21,14 +21,13 @@ function withdraw(
 ): Promise<EntryView> {
   return transactions.write("entry.withdraw", async (tx) => {
     const now = clock.now();
-    const { entry, personId, via, staff } = await loadEditableEntry(
+    const { entry, personId, via } = await loadEditableEntry(
       tx,
       principal,
       entryId,
       ifMatch,
+      (facts, staff) => withdrawalRefusal(facts, staff, now),
     );
-    const refusal = withdrawalRefusal(entry, staff, now);
-    if (refusal) throw new EntryRefused(refusal);
 
     const { competitionId, categoryId, status, registrationClosesAt } = entry;
     const actorAccountId = principal.accountId;
