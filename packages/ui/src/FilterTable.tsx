@@ -280,9 +280,10 @@ export function FilterTable<Row>({
                       key={column.key}
                       scope="col"
                       {...(isSorted && { "aria-sort": sort.direction })}
-                      // Sticks under the page's tab bar (TabNav, 56 px on the web).
+                      // Sticks under the page's tab bar (TabNav, 56 px on the web), or at the top
+                      // of a low window, where the bar scrolls away.
                       className={cx(
-                        "sticky top-14 z-1 p-0 text-left align-bottom shadow-heading",
+                        "sticky top-0 z-1 p-0 text-left align-bottom shadow-heading tall:top-14",
                         isSorted ? "bg-sky-50 text-navy-600" : "bg-bg text-muted",
                       )}
                     >

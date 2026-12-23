@@ -182,6 +182,13 @@ describe("SectionNav, ReadOnlyField, Avatar", () => {
 });
 
 describe("TabNav", () => {
+  it("sticks only in a window at least 30rem high", () => {
+    render(h(ui.TabNav, { label: "Kilpailun sivut", items: [{ href: "/a", label: "Video" }] }));
+    const classes = screen.getByRole("navigation").className.split(" ");
+    assert.ok(classes.includes("tall:sticky"));
+    assert.ok(!classes.includes("sticky"));
+  });
+
   it("is a navigation of links in both overflow modes", async () => {
     for (const overflow of ["wrap", "scroll"] as const) {
       const { unmount } = render(

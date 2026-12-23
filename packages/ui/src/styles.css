@@ -27,6 +27,10 @@
       scroll-padding-bottom: calc(var(--spacing-16) + env(safe-area-inset-bottom));
     }
   }
+  /* Likewise clear of the tab bar while it sticks; TabNav sets the room. */
+  :where([data-tab-nav] ~ *, [data-tab-nav] ~ * *) {
+    scroll-margin-top: var(--tab-nav-room, 0px);
+  }
   /* Long Finnish words wrap with hyphens instead of being clipped (design-system.md §11). */
   h1,
   h2,
