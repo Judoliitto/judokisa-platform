@@ -187,7 +187,7 @@ where `app_allowed` checks the app's approved level and, for a user-delegated ap
 - **401** — no valid credential where one is needed, or the credential is expired, revoked, blacklisted or deactivated.
 - **404** — the caller may not even see the resource (e.g. another person's registration, a draft competition). Same response as for an ID that does not exist, so IDs cannot be probed.
 - **Order:** an anonymous caller of an action that needs sign-in gets 401 before any record is looked up. For every other caller, an ID that does not exist gets the same response as an existing record the caller is not covered for, including 403 on operations that answer 403; only a caller covered for every record (scope `all`) gets 404 for it on such an operation (Q93).
-- **403** — the caller can see the resource but may not do this action (e.g. a coach viewing an entry tries to change the athlete's email).
+- **403** — the caller can see the resource but may not do this action (e.g. a coach viewing an entry tries to change the athlete's email). On `updateEntry` and `withdrawEntry` the record decides: a caller whom `registration.view` covers for the entry gets 403, and everyone else 404, as for an ID that does not exist.
 - **Conditions** (window closed, capacity full…) return the feature's own error with a reason code, so the UI can explain; exact codes are in `api/conventions.md`.
 
 Lists are filtered **in the query** by the caller's scope, not by loading everything and dropping rows. A list never contains an item that the matching single-item request would answer with 404.
@@ -414,3 +414,4 @@ Answered while writing this spec: Q46 (section 5.1, BR-AUTH-021), Q47 (permissio
 | Q93 — Missing ID on a 403 operation (answered) | Answered like an existing record the caller is not covered for | Section 10 |
 | Q25 | Every kata/team participant must be covered, otherwise the other side confirms | BR-AUTH-013 |
 | Q40 — Second factor for federation roles | Not required in the first version | Section 3 |
+| Q132 — 403 or 404 on the organizers' entry list (open) | 403 for every signed-in caller without `registration.view_all` there, also for a competition that does not exist | `AC-AUTH-006`, `AC-REG-101` |

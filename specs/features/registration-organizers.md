@@ -43,7 +43,7 @@ Give the people running a competition one place to see every entry with its prob
 
 | operationId | Method and path | Permission action | Public API (§4.19)? | Notes |
 |---|---|---|---|---|
-| `listCompetitionEntries` | `GET /competitions/{competitionId}/entries` | `registration.view_all` | No | All statuses, every field, flags. Query: `category`, `status`, `club`, `flag`, `q`, `cursor` |
+| `listCompetitionEntries` | `GET /competitions/{competitionId}/entries` | `registration.view_all` | No | All statuses, every field, always-current flags (findings from Analyze come with AC-REG-110). Query: `category`, `status`, `club`, `flag`, `limit`, `cursor`. The screen reads every page and searches names and sorts in the browser: names are never sent in URLs (BR-API-006) |
 | `exportCompetitionEntries` | `GET /competitions/{competitionId}/entries/export` | `registration.view_all` | No | Excel file (BR-REG-113) |
 | `exportJudoShiaiFile` | `GET /competitions/{competitionId}/judoshiai-import` | `registration.view_all` | No | CSV (BR-REG-114); Q70 |
 | `setLicenseStatuses` | `POST /competitions/{competitionId}/license-checks` | `competitor_license.mark_checked` | No | Batch of participant IDs with `valid`, `invalid` or `unchecked` |
@@ -270,3 +270,4 @@ Promotions by staff send NTF-REG-003; staff changes send NTF-REG-001.
 | Q131 — Free place left while promotion is automatic (open) | 409 `automatic_promotion`; the manager switches to manual first | BR-REG-104 |
 | Q87 — May staff register over capacity? (answered) | Yes, explicitly, marked on the entry | BR-REG-107 |
 | Q89 — Who adds competitors not in Judokisa (answered) | Includes competition staff for their competition | BR-REG-106 |
+| Q132 — 403 or 404 on the entry list (open) | 403 for everyone without `registration.view_all` there | AC-REG-101 |

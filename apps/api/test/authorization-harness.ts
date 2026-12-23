@@ -6,7 +6,8 @@
 //   - a missing record is answered exactly like one outside the caller's scope, so IDs cannot
 //     be probed (BR-AUTH-015);
 //   - the handler runs only when the layer allows;
-//   - a denial answers 401 (signing in could help), 403 or 404, never anything else.
+//   - a denial answers 401 (signing in could help), 403 or 404, never anything else; with a
+//     `viewPermission`, 403 exactly when that action covers the caller for the record.
 // A list route (`list`) has no resource: for every principal, the handler runs exactly when the
 // layer's list decision allows, and gets that decision's filter (authorization.md §10).
 // The layer's decisions themselves are checked against permissions.yaml in packages/authz.
@@ -201,8 +202,15 @@ export function describeRouteAuthorization(routes: readonly Route[]): void {
           );
           assert.equal(got.lookups, signInNeeded ? 0 : 1, "no lookup before sign-in");
           const expected = authorize(principal, route.permission, facts ?? {});
+          const seesRecord =
+            !signInNeeded &&
+            route.viewPermission !== undefined &&
+            facts !== null &&
+            authorize(principal, route.viewPermission, facts).allowed;
           const wanted = !expected.allowed
-            ? deniedWith
+            ? seesRecord
+              ? 403
+              : deniedWith
             : facts === null && !signInNeeded
               ? 404
               : 200;
