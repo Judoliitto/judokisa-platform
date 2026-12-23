@@ -304,6 +304,37 @@ describe("the organizers' competitors", () => {
     });
   });
 
+  it("BR-REG-101: a failed read of the staff list keeps the tab, with a retry", async () => {
+    const context = await browser.newContext();
+    context.setDefaultTimeout(30_000);
+    try {
+      const page = await context.newPage();
+      const staff = `**/competitions/${TAMPERE}/staff`;
+      await page.route(staff, (route) => route.abort());
+      await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
+      await page.getByRole("button", { name: "Leena Virtanen" }).click();
+      await page.getByText("Kirjautuneena Leena Virtanen").waitFor();
+      await page.goto(`${origin}/hallinta/kilpailut/${TAMPERE}/kilpailijat`, {
+        waitUntil: "networkidle",
+      });
+      const failure = page
+        .getByRole("alert")
+        .filter({ hasText: "Kilpailijoiden lataaminen ei onnistunut" });
+      await failure.waitFor();
+      const tab = page
+        .getByRole("navigation", { name: "Kilpailun hallinta" })
+        .getByRole("link", { name: "Kilpailijat" });
+      assert.equal(await tab.getAttribute("aria-current"), "page");
+      assert.equal(await page.getByRole("table").count(), 0);
+
+      await page.unroute(staff);
+      await failure.getByRole("button", { name: "Yritä uudelleen" }).click();
+      await shown(page, "231 kilpailijaa");
+    } finally {
+      await context.close();
+    }
+  });
+
   it("AC-UI-006: the list and the dialog fit at 320 px, text at 200 %", async () => {
     const context = { viewport: { width: 320, height: 844 } };
     await onTab(

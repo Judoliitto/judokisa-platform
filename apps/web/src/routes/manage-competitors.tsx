@@ -33,13 +33,20 @@ export function loader() {
 
 export default function ManageCompetitors({ loaderData }: Route.ComponentProps) {
   const t = useTranslations("manage.competitors");
-  const { entryRights } = useManagedCompetition();
+  const { entryRights, retryEntryRights } = useManagedCompetition();
   const signedIn = useContext(SessionContext)?.session?.account.accountId;
 
   if (entryRights === null || !signedIn) {
     return (
       <Page>
         <Skeleton label={t("loading")} />
+      </Page>
+    );
+  }
+  if (entryRights === "failed") {
+    return (
+      <Page>
+        <LoadFailed onRetry={retryEntryRights} />
       </Page>
     );
   }
@@ -57,6 +64,18 @@ function Page({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto flex max-w-page min-w-0 flex-col gap-4 px-4 py-6 lg:px-10 lg:py-8">
       {children}
+    </div>
+  );
+}
+
+function LoadFailed({ onRetry }: { onRetry: () => void }) {
+  const t = useTranslations("manage.competitors");
+  return (
+    <div role="alert" className="flex flex-col items-start gap-3">
+      <p>{t("loadFailed")}</p>
+      <Button variant="secondary" onPress={onRetry}>
+        {t("retry")}
+      </Button>
     </div>
   );
 }
@@ -196,18 +215,12 @@ function Entries({ canEdit, now }: { canEdit: boolean; now: string }) {
   if (entries === "failed") {
     return (
       <Page>
-        <div role="alert" className="flex flex-col items-start gap-3">
-          <p>{t("loadFailed")}</p>
-          <Button
-            variant="secondary"
-            onPress={() => {
-              setEntries(null);
-              void read();
-            }}
-          >
-            {t("retry")}
-          </Button>
-        </div>
+        <LoadFailed
+          onRetry={() => {
+            setEntries(null);
+            void read();
+          }}
+        />
       </Page>
     );
   }
