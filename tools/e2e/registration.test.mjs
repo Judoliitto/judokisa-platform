@@ -490,7 +490,7 @@ describe("My registrations", () => {
 
 // Slice 4 from end to end (delivery-plan.md, issue #349).
 describe("The family's registration", () => {
-  it("AC-REG-018: Sanna registers, changes and withdraws; Iida sees only her own entry", async () => {
+  it("BR-REG-021, BR-REG-023: Sanna registers, changes and withdraws; Iida sees only her own entry", async () => {
     const competitors = "/kilpailut/tampereen-talvijudo-2026/kilpailijat";
     const publicText = async (page) => {
       await page.goto(origin + competitors, { waitUntil: "networkidle" });
@@ -527,7 +527,7 @@ describe("The family's registration", () => {
           assert.doesNotMatch(list, /Lehtinen Eetu/);
           assert.match(list, /Lehtinen Iida/);
 
-          // Her own entry, made by her guardian, and not her brother's (AC-REG-018).
+          // Her own entry, made by her guardian, and not her brother's (BR-REG-021, BR-REG-023).
           await iidas.goto(origin + "/omat/ilmoittautumiset", { waitUntil: "networkidle" });
           await iidas.getByRole("heading", { name: talvijudo }).waitFor();
           const hers = await iidas.getByRole("main").innerText();
