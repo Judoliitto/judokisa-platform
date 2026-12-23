@@ -9,7 +9,12 @@ import { isUuidV7, type Tx } from "@judokisa/db";
 import { version } from "../competitions/version.ts";
 import { problem, type FieldIssue } from "../problem.ts";
 import type { RequestContext } from "../route.ts";
-import { loadRegistrants, registeredVia, type RegisteredVia } from "./access.ts";
+import {
+  loadRegistrants,
+  registeredVia,
+  type RegisteredVia,
+  type RegistrantFacts,
+} from "./access.ts";
 import type { DeadlineFacts, Refusal } from "./entry-rules.ts";
 
 export interface EntryFacts extends DeadlineFacts {
@@ -20,40 +25,54 @@ export interface EntryFacts extends DeadlineFacts {
   readonly registeredByAccountId: string;
   readonly updatedAt: Date;
   readonly registrationClosesAt: Date | null;
+  /** As stored. The rules use `changesCloseAt`. */
+  readonly changesAllowedUntil: Date | null;
   /** The participants, in their order. */
   readonly personIds: readonly string[];
 }
 
-/** Null when the entry doesn't exist. A missing changes deadline is the closing time (Q129). */
-export async function loadEntryFacts(db: Tx, entryId: string): Promise<EntryFacts | null> {
+/** The entries that exist, by ID. */
+export async function loadEntriesFacts(
+  db: Tx,
+  entryIds: readonly string[],
+): Promise<Map<string, EntryFacts>> {
   const { rows } = await db.query<{ [Key in keyof EntryFacts]: EntryFacts[Key] }>(
     `SELECT e.id, e.status, e.competition_id AS "competitionId", e.category_id AS "categoryId",
             e.weight_class AS "weightClass", e.registered_by_account_id AS "registeredByAccountId",
             e.updated_at AS "updatedAt", c.status AS "competitionStatus",
             c.starts_on::text AS "startsOn", c.ends_on::text AS "endsOn",
             c.registration_closes_at AS "registrationClosesAt",
-            COALESCE(c.changes_allowed_until, c.registration_closes_at) AS "changesAllowedUntil",
+            c.changes_allowed_until AS "changesAllowedUntil",
+            COALESCE(c.changes_allowed_until, c.registration_closes_at) AS "changesCloseAt",
             ARRAY(SELECT p.person_id::text FROM entry_participants p
                    WHERE p.entry_id = e.id ORDER BY p.position) AS "personIds"
        FROM entries e JOIN competitions c ON c.id = e.competition_id
-      WHERE e.id = $1`,
-    [entryId],
+      WHERE e.id = ANY($1::uuid[])`,
+    [entryIds],
   );
-  return rows[0] ?? null;
+  return new Map(rows.map((entry) => [entry.id, entry]));
 }
 
-/** The entry for the authorization layer (authorization.md §5.1). */
+const loadEntryFacts = async (db: Tx, entryId: string): Promise<EntryFacts | null> =>
+  (await loadEntriesFacts(db, [entryId])).get(entryId) ?? null;
+
+/** An entry as the authorization layer sees it (authorization.md §5.1). */
+export function entryResource(
+  { competitionId, personIds }: EntryFacts,
+  registrants: ReadonlyMap<string, RegistrantFacts>,
+): ResourceFacts {
+  const clubIds = new Set(personIds.flatMap((id) => registrants.get(id)?.clubIds ?? []));
+  return { competitionId, personIds, clubIds: [...clubIds] };
+}
+
+/** The scope facts of the entry in the path. */
 export async function entryScope({
   params,
   services: { db },
 }: RequestContext): Promise<ResourceFacts | null> {
   const entryId = params["entryId"] ?? "";
   const entry = isUuidV7(entryId) ? await loadEntryFacts(db, entryId) : null;
-  if (!entry) return null;
-  const { competitionId, personIds } = entry;
-  const registrants = await loadRegistrants(db, personIds);
-  const clubIds = [...new Set([...registrants.values()].flatMap((person) => person.clubIds))];
-  return { competitionId, personIds, clubIds };
+  return entry && entryResource(entry, await loadRegistrants(db, entry.personIds));
 }
 
 /** The competition's managers and Administrators: the deadlines don't bind them (BR-REG-103). */

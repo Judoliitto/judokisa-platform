@@ -103,22 +103,22 @@ type Capability =
  * afterwards. `club_membership.manage` needs `manage_helpers` on the person side only; with
  * `club` scope it is the club's own action and needs no person capability.
  */
-const PERSON_CAPABILITY: Partial<Record<ActionId, Capability>> = {
+export const PERSON_CAPABILITY: Partial<Record<ActionId, Capability>> = {
   "registration.create": "register",
   "registration.edit": "register",
   "profile.edit": "edit_contact",
   "competitor_record.view_full": "view_full_record",
 };
-const OWN_CAPABILITY: Partial<Record<ActionId, Capability>> = {
+export const OWN_CAPABILITY: Partial<Record<ActionId, Capability>> = {
   ...PERSON_CAPABILITY,
   "club_membership.manage": "manage_helpers",
 };
 
 /** §6.2, Club Representative column. */
-const CLUB_CAPABILITIES: ReadonlySet<Capability> = new Set(["register", "view_full_record"]);
+export const CLUB_CAPABILITIES: ReadonlySet<Capability> = new Set(["register", "view_full_record"]);
 
 /** §6.2 "Athlete themselves" with the age limits of §7. Unknown age counts as a minor. */
-function selfHasCapability(capability: Capability, age: number | null): boolean {
+export function selfHasCapability(capability: Capability, age: number | null): boolean {
   const years = age ?? 0;
   switch (capability) {
     case "register":

@@ -780,6 +780,20 @@ describe("changing, withdrawing and promoting entries", () => {
     ]);
   });
 
+  it("BR-REG-017: a request that changes nothing saves, audits and tells nothing, also after the deadline", async () => {
+    clock.set(new Date("2026-12-06T10:00:00+02:00"));
+    const before = await versionOf("entries", entries.sofia);
+    const patch = { acceptWarnings: true };
+    assert.equal((await saved(await update(account.mikko, entries.sofia, patch))).version, before);
+    assert.equal(await versionOf("entries", entries.sofia), before);
+    assert.deepEqual(await audits("entry_changed"), []);
+    assert.deepEqual(sent, []);
+    assert.deepEqual(await refused(await update(account.jari, entries.sofia, patch)), [
+      404,
+      "not_found",
+    ]);
+  });
+
   describe("AC-REG-016 — Withdrawing", () => {
     it("AC-REG-016: Sanna withdraws Eetu on 3.12. and can't register him again", async () => {
       const entryId = await registerEetu();

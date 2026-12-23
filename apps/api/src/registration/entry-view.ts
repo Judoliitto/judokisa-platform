@@ -1,15 +1,16 @@
-// One entry as openapi `Entry`: the answer of updateEntry and withdrawEntry, and for getEntry.
+// Entries as openapi `Entry`: what getEntry, listMyEntries, updateEntry and withdrawEntry answer.
 import { authorize, canViewContact, type AccountPrincipal } from "@judokisa/authz";
 import type { Tx } from "@judokisa/db";
-import { loadExtraFieldRows } from "../competitions/extra-field-repository.ts";
 import { ltext } from "../competitions/overview.ts";
 import { version } from "../competitions/version.ts";
+import { loadRegistrants } from "./access.ts";
 import { eligibility } from "./eligibility.ts";
-import { isEntryStaff, loadEntryFacts } from "./entry-access.ts";
+import { entryResource, isEntryStaff, loadEntriesFacts, type EntryFacts } from "./entry-access.ts";
 import { changeRefusal, withdrawalRefusal } from "./entry-rules.ts";
 import { missingExtraFields, type ExtraValue } from "./extra-values.ts";
 
 interface DetailRow extends Record<string, unknown> {
+  entryId: string;
   slug: string;
   name: string;
   city: string | null;
@@ -30,6 +31,7 @@ interface DetailRow extends Record<string, unknown> {
 }
 
 interface ParticipantRow extends Record<string, unknown> {
+  entryId: string;
   personId: string;
   position: number;
   clubId: string | null;
@@ -40,29 +42,43 @@ interface ParticipantRow extends Record<string, unknown> {
   gender: string;
 }
 
+/** A field of the entry's competition, with the entry's value if it has one. */
+interface FieldRow extends Record<string, unknown> {
+  entryId: string;
+  key: string;
+  type: string;
+  required: boolean;
+  value: string | null;
+}
+
 /** The stored text as its field's type. */
 const typed = (type: string, value: string): ExtraValue["value"] =>
   type === "number" ? Number(value) : type === "checkbox" ? value === "true" : value;
 
+interface StoredEntry {
+  readonly entry: EntryFacts;
+  readonly details: DetailRow;
+  readonly participants: readonly ParticipantRow[];
+  readonly fields: readonly FieldRow[];
+}
+
 /**
- * The entry as this caller sees it, or null when it doesn't exist. The caller must already be
- * authorized to view or edit it. Runs its queries one at a time, so a transaction works as `db`.
+ * The entries as this caller sees them, in the order of the IDs; one that doesn't exist is left
+ * out. The caller must already be authorized to view or edit them. Takes the same few queries for
+ * any number of entries, one at a time, so a transaction works as `db`.
  */
-export async function loadEntryView(
+export async function loadEntryViews(
   db: Tx,
   principal: AccountPrincipal,
-  entryId: string,
+  entryIds: readonly string[],
   now: Date,
 ) {
-  const entry = await loadEntryFacts(db, entryId);
-  if (!entry) return null;
-  const { competitionId, categoryId, startsOn, endsOn } = entry;
-  const {
-    rows: [details],
-  } = await db.query<DetailRow>(
-    `SELECT c.slug, c.name, c.city, k.code, k.name_fi AS "nameFi", k.name_en AS "nameEn",
-            k.entry_type AS "entryType", k.min_age AS "minAge", k.max_age AS "maxAge", k.gender,
-            b.id AS "clubId", b.display_name AS "clubName",
+  if (!entryIds.length) return [];
+  const facts = await loadEntriesFacts(db, entryIds);
+  const { rows: details } = await db.query<DetailRow>(
+    `SELECT e.id AS "entryId", c.slug, c.name, c.city, k.code, k.name_fi AS "nameFi",
+            k.name_en AS "nameEn", k.entry_type AS "entryType", k.min_age AS "minAge",
+            k.max_age AS "maxAge", k.gender, b.id AS "clubId", b.display_name AS "clubName",
             r.first_name || ' ' || r.last_name AS "registrantName", e.registered_via AS via,
             e.contact_email AS "contactEmail", e.contact_phone AS "contactPhone",
             (SELECT count(*)::int FROM entries w
@@ -74,30 +90,75 @@ export async function loadEntryView(
        JOIN accounts a ON a.id = e.registered_by_account_id
        JOIN persons r ON r.id = a.person_id
        LEFT JOIN clubs b ON b.id = e.club_id
-      WHERE e.id = $1`,
-    [entryId],
+      WHERE e.id = ANY($1::uuid[])`,
+    [entryIds],
   );
-  if (!details) return null;
   const { rows: participants } = await db.query<ParticipantRow>(
-    `SELECT p.person_id AS "personId", p.position, p.club_id_snapshot AS "clubId",
-            s.first_name AS "firstName", s.last_name AS "lastName",
+    `SELECT p.entry_id AS "entryId", p.person_id AS "personId", p.position,
+            p.club_id_snapshot AS "clubId", s.first_name AS "firstName", s.last_name AS "lastName",
             COALESCE(s.nationality, 'FIN') AS nationality,
             s.date_of_birth::text AS "dateOfBirth", COALESCE(s.gender, 'unspecified') AS gender
        FROM entry_participants p JOIN persons s ON s.id = p.person_id
-      WHERE p.entry_id = $1 ORDER BY p.position`,
-    [entryId],
+      WHERE p.entry_id = ANY($1::uuid[]) ORDER BY p.entry_id, p.position`,
+    [entryIds],
   );
-  const fields = await loadExtraFieldRows(db, competitionId);
-  const { rows: stored } = await db.query<{ fieldId: string; value: string }>(
-    `SELECT extra_field_definition_id AS "fieldId", value
-       FROM entry_extra_values WHERE entry_id = $1`,
-    [entryId],
+  const { rows: fields } = await db.query<FieldRow>(
+    `SELECT e.id AS "entryId", f.key, f.type, f.required, v.value
+       FROM entries e
+       JOIN extra_field_definitions f ON f.competition_id = e.competition_id
+       LEFT JOIN entry_extra_values v
+         ON v.entry_id = e.id AND v.extra_field_definition_id = f.id
+      WHERE e.id = ANY($1::uuid[]) ORDER BY e.id, f.position, f.id`,
+    [entryIds],
   );
-  const values = new Map(stored.map(({ fieldId, value }) => [fieldId, value]));
-  const extraValues = fields.flatMap(({ id, field }): ExtraValue[] => {
-    const value = values.get(id);
-    return value === undefined ? [] : [{ key: field.key, value: typed(field.type, value) }];
+  const registrants = await loadRegistrants(db, [
+    ...new Set(participants.map(({ personId }) => personId)),
+  ]);
+
+  const detailsById = new Map(details.map((row) => [row.entryId, row]));
+  const participantsById = Map.groupBy(participants, ({ entryId }) => entryId);
+  const fieldsById = Map.groupBy(fields, ({ entryId }) => entryId);
+  return entryIds.flatMap((entryId) => {
+    const entry = facts.get(entryId);
+    const row = detailsById.get(entryId);
+    if (!entry || !row) return [];
+    // canChange* and canWithdraw are for those who may edit the entry at all: a Competition
+    // Responsible only sees it (Q47).
+    const mayEdit = authorize(
+      principal,
+      "registration.edit",
+      entryResource(entry, registrants),
+    ).allowed;
+    const stored: StoredEntry = {
+      entry,
+      details: row,
+      participants: participantsById.get(entryId) ?? [],
+      fields: fieldsById.get(entryId) ?? [],
+    };
+    return [entryView(stored, principal, mayEdit, now)];
   });
+}
+
+/** One entry of `loadEntryViews`, or null when it doesn't exist. */
+export async function loadEntryView(
+  db: Tx,
+  principal: AccountPrincipal,
+  entryId: string,
+  now: Date,
+): Promise<EntryView | null> {
+  return (await loadEntryViews(db, principal, [entryId], now))[0] ?? null;
+}
+
+function entryView(
+  { entry, details, participants, fields }: StoredEntry,
+  principal: AccountPrincipal,
+  mayEdit: boolean,
+  now: Date,
+) {
+  const { competitionId, categoryId, startsOn, endsOn } = entry;
+  const extraValues = fields.flatMap(({ key, type, value }): ExtraValue[] =>
+    value === null ? [] : [{ key, value: typed(type, value) }],
+  );
 
   const { code, minAge, maxAge, gender } = details;
   const year = Number(startsOn.slice(0, 4));
@@ -106,10 +167,10 @@ export async function loadEntryView(
       (person) =>
         eligibility(person, { id: categoryId, code, minAge, maxAge, gender }, year).warnings,
     ),
-    ...missingExtraFields(
-      fields.map(({ field }) => field),
-      extraValues,
-    ).map((field) => ({ code: "extra_missing", params: { field } })),
+    ...missingExtraFields(fields, extraValues).map((field) => ({
+      code: "extra_missing",
+      params: { field },
+    })),
   ];
   // authorization.md §8, "Entry contact".
   const seesContact =
@@ -156,9 +217,9 @@ export async function loadEntryView(
     queuePosition: entry.status === "waitlisted" ? details.queuePosition : null,
     registeredBy: { name: details.registrantName, via: details.via },
     warnings,
-    canChangeCategory: changeRefusal(entry, staff, false, now) === null,
-    canChangeContact: changeRefusal(entry, staff, true, now) === null,
-    canWithdraw: withdrawalRefusal(entry, staff, now) === null,
+    canChangeCategory: mayEdit && changeRefusal(entry, staff, false, now) === null,
+    canChangeContact: mayEdit && changeRefusal(entry, staff, true, now) === null,
+    canWithdraw: mayEdit && withdrawalRefusal(entry, staff, now) === null,
     ...(seesContact
       ? { contact: { email: details.contactEmail, phone: details.contactPhone } }
       : {}),
@@ -166,4 +227,4 @@ export async function loadEntryView(
   };
 }
 
-export type EntryView = NonNullable<Awaited<ReturnType<typeof loadEntryView>>>;
+export type EntryView = ReturnType<typeof entryView>;

@@ -181,7 +181,8 @@ export function describeRouteAuthorization(routes: readonly Route[]): void {
         void it(`${route.operationId} (${route.permission}): ${principalName}, list`, async () => {
           const got = await callRoute(route, principal, null);
           assert.deepEqual(got.decisions, [route.permission], "asked the layer once");
-          const expected = authorizeList(principal, route.permission);
+          const scopes = route.list === true ? undefined : route.list;
+          const expected = authorizeList(principal, route.permission, scopes);
           assert.equal(got.status, expected.allowed ? 200 : deniedWith);
           assert.equal(got.handlerRuns, expected.allowed ? 1 : 0, "handler runs only when allowed");
           if (expected.allowed) assert.deepEqual(got.filter, expected.filter);

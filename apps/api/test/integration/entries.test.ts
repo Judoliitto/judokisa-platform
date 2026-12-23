@@ -116,7 +116,6 @@ describe("entries", () => {
       ]),
       [[iidaPerson, "Iida", "Lehtinen"]],
     );
-    assert.ok(!("contactEmail" in entry), "no entry contact details in this version");
 
     // Nothing carries across: Jari's signed-out session no longer reads anything.
     const after = await api.request(`/api/v1/entries/${iidaEntry}`, bearer(jari.accessToken));
