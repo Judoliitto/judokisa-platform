@@ -31,11 +31,11 @@ export async function saveRedirect(tx: Tx, id: string, oldSlug: string) {
   ]);
 }
 
-export async function redirectTarget(db: Database, slug: string, video: boolean) {
+export async function redirectTarget(db: Database, slug: string, hideCancelled: boolean) {
   const { rows } = await db.query<{ slug: string }>(
     `SELECT c.slug FROM competition_slug_redirects r JOIN competitions c ON c.id = r.competition_id
      WHERE r.slug = $1 AND ${publicCondition("c")} AND ($2 = false OR c.status <> 'cancelled')`,
-    [slug, video],
+    [slug, hideCancelled],
   );
   return rows[0]?.slug;
 }

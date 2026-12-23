@@ -655,8 +655,8 @@ export interface paths {
      *     IDs. Waitlisted entries are counted, not named (BR-REG-016). The counts are those of the
      *     competition and its categories. Categories are in display order, weight classes in the
      *     category's order, competitors by last and first name. One document, not paginated: the
-     *     Competitors tab shows every category at once. A competition that is not public, or does
-     *     not exist, gets 404. The same for every caller (BR-API-007).
+     *     Competitors tab shows every category at once. A competition that is not public, is
+     *     cancelled, or does not exist, gets 404 (BR-CMP-005). The same for every caller (BR-API-007).
      */
     get: operations["listPublicCompetitors"];
     put?: never;
