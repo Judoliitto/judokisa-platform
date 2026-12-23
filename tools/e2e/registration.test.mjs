@@ -263,10 +263,10 @@ describe("AC-REG-003 — Review, sending and confirmation", () => {
         await openForm(page, pohjoinen);
         await choose(page, "Eetu");
         await toReview(page);
-        await page.getByText("Jonotuslistalle", { exact: true }).waitFor();
+        await page.getByText("Jonoon", { exact: true }).waitFor();
         await page.getByRole("button", { name: "Vahvista ilmoittautuminen" }).click();
-        await page.getByRole("heading", { name: "1 jonotuslistalla" }).waitFor();
-        await page.getByText("Jonotuslistalla 7.").waitFor();
+        await page.getByRole("heading", { name: "1 jonossa" }).waitFor();
+        await page.getByText("Jonossa 7.").waitFor();
       });
     });
   });
@@ -410,7 +410,7 @@ describe("My registrations", () => {
   it("AC-REG-014, AC-REG-019: shows the place in the queue and what is closed", async () => {
     await withSanna({}, async (page) => {
       await openMine(page);
-      await group(page, pohjoinen).getByText("Jonotuslistalla 3.").waitFor();
+      await group(page, pohjoinen).getByText("Jonossa 3.").waitFor();
       const lahti = group(page, "Lahden Marraskuun Judo 2026");
       await lahti.getByText("Muutosaika on päättynyt. Muissa muutoksissa").waitFor();
       assert.equal(await lahti.getByRole("button", { name: /^Peru/ }).count(), 0);
@@ -419,7 +419,7 @@ describe("My registrations", () => {
       assert.equal(await page.getByLabel("Sarja", { exact: true }).count(), 0);
       // Omat shows the next ones and the way here (BR-UI-012).
       await page.goto(origin + "/omat", { waitUntil: "networkidle" });
-      await mine(page).getByText("Jonotuslistalla 3.").waitFor();
+      await mine(page).getByText("Jonossa 3.").waitFor();
       await mine(page).getByRole("link", { name: "Kaikki ilmoittautumiset" }).click();
       await page.getByRole("heading", { name: "Tulevat kilpailut" }).waitFor();
     });

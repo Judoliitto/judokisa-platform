@@ -78,7 +78,7 @@ async function facts(tx: Tx, records: RecordRefs): Promise<RegistrationFacts> {
 const statuses: Readonly<Record<Language, Readonly<Record<string, string>>>> = {
   fi: {
     registered: "ilmoitettu",
-    waitlisted: "jonotuslistalla",
+    waitlisted: "jonossa",
     pending_confirmation: "odottaa vahvistusta",
     withdrawn: "peruttu",
     removed: "poistettu",

@@ -86,7 +86,7 @@ describe("registration texts", () => {
     const batch = facts({ createdEntryId: [eetu, entry], withdrawnEntryId: [entry] });
     assert.deepEqual(templates.fi(batch), {
       subject: "Ilmoittautumiset: Tampereen Talvijudo 2026",
-      text: "Kilpailu Tampereen Talvijudo 2026 (12.12.2026)\n\nUudet ilmoittautumiset:\n- Eetu Lehtinen, P11 U11 pojat: ilmoitettu\n- Iida Lehtinen, T15 U15 tytöt, -44 kg: jonotuslistalla\n\nPerutut ilmoittautumiset:\n- Iida Lehtinen, T15 U15 tytöt, -44 kg",
+      text: "Kilpailu Tampereen Talvijudo 2026 (12.12.2026)\n\nUudet ilmoittautumiset:\n- Eetu Lehtinen, P11 U11 pojat: ilmoitettu\n- Iida Lehtinen, T15 U15 tytöt, -44 kg: jonossa\n\nPerutut ilmoittautumiset:\n- Iida Lehtinen, T15 U15 tytöt, -44 kg",
     });
     assert.deepEqual(templates.en(facts({ changedEntryId: [entry] })), {
       subject: "Registrations: Tampereen Talvijudo 2026",

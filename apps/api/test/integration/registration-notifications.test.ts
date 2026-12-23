@@ -333,7 +333,7 @@ describe("registration notifications", () => {
         assert.equal(text.subject, "Ilmoittautumiset: Tampereen Talvijudo 2026");
         assert.equal(
           text.text,
-          "Kilpailu Tampereen Talvijudo 2026 (12.12.2026)\n\nUudet ilmoittautumiset:\n- Eetu Lehtinen, P11 U11 pojat, -30 kg: ilmoitettu\n- Iida Lehtinen, T15 U15 tytöt, -44 kg: jonotuslistalla",
+          "Kilpailu Tampereen Talvijudo 2026 (12.12.2026)\n\nUudet ilmoittautumiset:\n- Eetu Lehtinen, P11 U11 pojat, -30 kg: ilmoitettu\n- Iida Lehtinen, T15 U15 tytöt, -44 kg: jonossa",
         );
         throw new Error("roll back the test");
       }),

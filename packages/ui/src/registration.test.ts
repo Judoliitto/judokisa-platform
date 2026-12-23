@@ -22,7 +22,7 @@ const labels = {
 };
 const categories = [
   { id: "p11", label: "P11", eligible: true },
-  { id: "p13", label: "P13", eligible: true, waitlistNote: "Eetu siirtyy jonotuslistalle." },
+  { id: "p13", label: "P13", eligible: true, waitlistNote: "Eetu siirtyy jonoon." },
   { id: "m21", label: "M21", eligible: false, warnings: ["Eetu on liian nuori."] },
 ];
 const select = () => screen.getByRole<HTMLSelectElement>("combobox", { name: "Sarja" });
@@ -118,7 +118,7 @@ describe("CategoryChooser", () => {
 
   it("says when the chosen category is full", () => {
     render(h(ui.CategoryChooser, { ...props, value: "p13" }));
-    assert.ok(description(select()).includes("Eetu siirtyy jonotuslistalle."));
+    assert.ok(description(select()).includes("Eetu siirtyy jonoon."));
   });
 
   it("doesn't group when eligibility is unknown", () => {
