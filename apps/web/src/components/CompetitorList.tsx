@@ -1,17 +1,18 @@
 import type { components } from "@judokisa/api-client";
 import { Table } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
-import { inLocale } from "../lib/competition";
+import { inLocale, type CompetitionOverview } from "../lib/competition";
 
 // The public competitor list (BR-REG-024): every category with its counts, and in it the
 // weight classes that have competitors. Waitlisted entries are a number, never names.
 
 type List = components["schemas"]["PublicCompetitorList"];
+type Level = CompetitionOverview["level"];
 type Category = List["categories"][number];
 type WeightClass = Category["weightClasses"][number];
 type Participant = WeightClass["competitors"][number]["participants"][number];
 
-export function CompetitorList({ list }: { list: List }) {
+export function CompetitorList({ list, level }: { list: List; level: Level }) {
   const t = useTranslations("competitors");
 
   if (list.registeredCount === 0 && list.waitlistedCount === 0) {
@@ -22,7 +23,11 @@ export function CompetitorList({ list }: { list: List }) {
       <Counts registered={list.registeredCount} waitlisted={list.waitlistedCount} />
       <div className="flex flex-col divide-y divide-line border-t border-line">
         {list.categories.map((category) => (
-          <CategorySection key={category.categoryId} category={category} />
+          <CategorySection
+            key={category.categoryId}
+            category={category}
+            international={level === "KV"}
+          />
         ))}
       </div>
     </>
@@ -43,7 +48,13 @@ function Counts({ registered, waitlisted }: { registered: number; waitlisted: nu
   );
 }
 
-function CategorySection({ category }: { category: Category }) {
+function CategorySection({
+  category,
+  international,
+}: {
+  category: Category;
+  international: boolean;
+}) {
   const t = useTranslations("competitors");
   const locale = useLocale();
   const name = inLocale(category.name, locale);
@@ -83,7 +94,7 @@ function CategorySection({ category }: { category: Category }) {
                   rows={competitors.map(({ participants }, index) => ({
                     id: String(index),
                     cells: {
-                      name: <Names participants={participants} />,
+                      name: <Names participants={participants} international={international} />,
                       club: <Clubs participants={participants} />,
                     },
                   }))}
@@ -97,12 +108,21 @@ function CategorySection({ category }: { category: Category }) {
   );
 }
 
-/** One line per participant: a kata pair has two names. A nationality other than FIN shows. */
-function Names({ participants }: { participants: Participant[] }) {
+/**
+ * One line per participant: a kata pair has two names. The country code shows for everyone in an
+ * international competition (level KV), otherwise only when it is not FIN (BR-REG-024).
+ */
+function Names({
+  participants,
+  international,
+}: {
+  participants: Participant[];
+  international: boolean;
+}) {
   return participants.map(({ firstName, lastName, nationality }, index) => (
     <span key={index} className="block wrap-anywhere hyphens-auto">
       {firstName} {lastName}
-      {nationality !== "FIN" && ` (${nationality})`}
+      {(international || nationality !== "FIN") && ` (${nationality})`}
     </span>
   ));
 }

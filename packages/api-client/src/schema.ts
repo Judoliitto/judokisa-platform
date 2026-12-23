@@ -505,7 +505,8 @@ export interface paths {
      *     Also answered while registration is not open (`registrationState`), because changing an
      *     entry needs the same choices after it closes; `createEntries` enforces the window. A draft
      *     or unknown competition gets 404. Contact details follow
-     *     authorization.md §8.
+     *     authorization.md §8: a caller who may not see a minor's gets their own instead, whether or
+     *     not the minor's exist (Q121).
      */
     get: operations["getRegistrationOptions"];
     put?: never;
@@ -665,12 +666,12 @@ export interface paths {
     /**
      * The public competitor list
      * @description Registered entries of a public competition by category and weight class (BR-REG-024):
-     *     names, club and nationality, never a date of birth, contact details or account or person
-     *     IDs. Waitlisted entries are counted, not named (BR-REG-016). The counts are those of the
+     *     names, club, nationality, grade and year of birth (Q130, working assumption), never the full
+     *     date of birth, contact details or account or person IDs. Waitlisted entries are counted, not named (BR-REG-016). The counts are those of the
      *     competition and its categories. Categories are in display order, weight classes in the
      *     category's order, competitors by last and first name. One document, not paginated: the
-     *     Competitors tab shows every category at once. A competition that is not public, or does
-     *     not exist, gets 404. The same for every caller (BR-API-007).
+     *     Competitors tab shows every category at once. A competition that is not public, is
+     *     cancelled, or does not exist, gets 404 (BR-CMP-005). The same for every caller (BR-API-007).
      */
     get: operations["listPublicCompetitors"];
     put?: never;
@@ -1708,9 +1709,13 @@ export interface components {
           /** @description One item per registered entry. */
           competitors: {
             participants: {
+              /** @description Year only. Public for everyone, minors included, as a working assumption (Q130). */
+              birthYear: number | null;
               /** @description The club at registration. */
               club: components["schemas"]["ClubRef"] | null;
               firstName: string;
+              /** @description The grade at registration. */
+              grade: string | null;
               lastName: string;
               /** @description IOC code. */
               nationality: string;
@@ -1754,7 +1759,10 @@ export interface components {
        *     or only the caller's own clubs when `relationship` is `club_representative`.
        */
       clubs: components["schemas"]["ClubRef"][];
-      /** @description Pre-filled details the caller may see (BR-REG-011, authorization.md §8). */
+      /**
+       * @description Pre-filled details the caller may see (BR-REG-011, authorization.md §8). The caller's
+       *     own when the person's are hidden from them.
+       */
       contact: components["schemas"]["ContactDetails"];
       /**
        * Format: uuid

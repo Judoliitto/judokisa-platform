@@ -131,7 +131,13 @@ describe("prefilledContact", () => {
   const today = "2026-11-22";
 
   it("AC-REG-010: a minor's own email comes first", () => {
-    const facts = { dateOfBirth: "2011-05-21", own: aino, guardians: [], registrant: aino };
+    const facts = {
+      dateOfBirth: "2011-05-21",
+      mayViewContact: true,
+      own: aino,
+      guardians: [],
+      registrant: aino,
+    };
     assert.deepEqual(prefilledContact(facts, today), aino);
     assert.deepEqual(prefilledContact({ ...facts, guardians: [sanna] }, today), aino);
   });
@@ -139,6 +145,7 @@ describe("prefilledContact", () => {
   it("BR-REG-011: then a guardian's email and phone together", () => {
     const facts: ContactFacts = {
       dateOfBirth: "2017-01-01",
+      mayViewContact: true,
       own: { email: null, phone: "040 000 0002" },
       guardians: [sanna, aino],
       registrant: mikko,
@@ -146,13 +153,36 @@ describe("prefilledContact", () => {
     assert.deepEqual(prefilledContact(facts, today), sanna);
   });
 
-  it("AC-REG-010: nothing for Onni, whose unknown age counts as a minor's", () => {
-    const facts = { dateOfBirth: null, own: none, guardians: [], registrant: mikko };
+  it("BR-REG-011: nothing when the details may be seen but are missing, also at an unknown age", () => {
+    const facts = {
+      dateOfBirth: null,
+      mayViewContact: true,
+      own: none,
+      guardians: [],
+      registrant: mikko,
+    };
     assert.deepEqual(prefilledContact(facts, today), none);
   });
 
+  it("AC-REG-010: the registrant's own when the details are hidden, whether or not they exist", () => {
+    for (const dateOfBirth of [null, "2017-01-01", "1990-01-01"]) {
+      for (const own of [none, aino]) {
+        for (const guardians of [[], [none], [sanna]]) {
+          const facts = { dateOfBirth, mayViewContact: false, own, guardians, registrant: mikko };
+          assert.deepEqual(prefilledContact(facts, today), mikko);
+        }
+      }
+    }
+  });
+
   it("BR-REG-011: the registrant's details from the 18th birthday, in Finnish time", () => {
-    const aatu = { dateOfBirth: "2008-12-12", own: none, guardians: [sanna], registrant: mikko };
+    const aatu = {
+      dateOfBirth: "2008-12-12",
+      mayViewContact: true,
+      own: none,
+      guardians: [sanna],
+      registrant: mikko,
+    };
     assert.deepEqual(prefilledContact(aatu, "2026-12-11"), sanna);
     assert.deepEqual(prefilledContact(aatu, "2026-12-12"), mikko);
     // Midnight in Finland is 22:00 UTC the day before.

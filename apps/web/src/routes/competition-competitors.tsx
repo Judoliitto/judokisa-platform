@@ -34,12 +34,13 @@ export async function loader({ params }: Route.LoaderArgs) {
   if (!competitors.data) {
     throw new Error(`listPublicCompetitors answered ${String(competitors.response.status)}`);
   }
-  return { name: competition.data.name, list: competitors.data };
+  const { name, level } = competition.data;
+  return { name, level, list: competitors.data };
 }
 
 export default function CompetitionCompetitors({ loaderData }: Route.ComponentProps) {
   const t = useTranslations("competitors");
-  const { name, list } = loaderData;
+  const { name, level, list } = loaderData;
 
   return (
     <div className="mx-auto flex max-w-page flex-col gap-6 px-4 py-6 lg:px-10 lg:py-8">
@@ -48,7 +49,7 @@ export default function CompetitionCompetitors({ loaderData }: Route.ComponentPr
       <h2 className="font-display text-section font-extrabold text-navy-600 uppercase italic">
         {t("heading")}
       </h2>
-      <CompetitorList list={list} />
+      <CompetitorList list={list} level={level} />
     </div>
   );
 }
