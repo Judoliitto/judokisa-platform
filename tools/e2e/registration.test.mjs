@@ -227,7 +227,9 @@ describe("AC-REG-003 — Review, sending and confirmation", () => {
         // Another round doesn't count the ones confirmed before it (#388).
         await choose(page, "Sanna");
         const sanna = card(page, "Sanna");
-        await sanna.getByLabel("Sarja", { exact: true }).selectOption({ label: "N · Naiset – Ehdotettu" });
+        await sanna
+          .getByLabel("Sarja", { exact: true })
+          .selectOption({ label: "N · Naiset – Ehdotettu" });
         await sanna.getByLabel("Painoluokka").selectOption({ index: 1 });
         await toReview(page);
         await page.getByRole("button", { name: "Vahvista ilmoittautuminen" }).click();
@@ -391,6 +393,9 @@ describe("My registrations", () => {
       const lahti = group(page, "Lahden Marraskuun Judo 2026");
       await lahti.getByText("Muutosaika on päättynyt. Ota yhteyttä järjestäjään.").waitFor();
       assert.equal(await lahti.getByRole("button", { name: /^Peru/ }).count(), 0);
+      await lahti.getByRole("link", { name: "Muuta yhteystietoja: Iida Lehtinen" }).click();
+      await page.getByText("Voit muuttaa vain yhteystietoja.").waitFor();
+      assert.equal(await page.getByLabel("Sarja", { exact: true }).count(), 0);
       // Omat shows the next ones and the way here (BR-UI-012).
       await page.goto(origin + "/omat", { waitUntil: "networkidle" });
       await mine(page).getByText("Jonotuslistalla 3.").waitFor();

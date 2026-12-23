@@ -1220,6 +1220,8 @@
     "notFound": "Ilmoittautumista ei löytynyt.",
     "onlyContact": "Muutosaika on päättynyt. Voit muuttaa vain yhteystietoja.",
     "save": "Tallenna",
-    "saveFailed": "Muutoksia ei tallennettu"
+    "saveFailed": "Muutoksia ei tallennettu",
+    "changeContact": "Muuta yhteystietoja",
+    "changeContactOf": "Muuta yhteystietoja: {name}"
   }
 }

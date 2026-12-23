@@ -314,9 +314,11 @@ function CompetitionEntries({
                     <Link
                       variant="button"
                       href={`${myRegistrationsPath(locale)}/${entry.id}`}
-                      aria-label={t("changeOf", { name })}
+                      aria-label={t(entry.canChangeCategory ? "changeOf" : "changeContactOf", {
+                        name,
+                      })}
                     >
-                      {t("change")}
+                      {t(entry.canChangeCategory ? "change" : "changeContact")}
                     </Link>
                   )}
                   {entry.canWithdraw && (

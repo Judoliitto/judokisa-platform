@@ -1220,6 +1220,8 @@
     "notFound": "The registration was not found.",
     "onlyContact": "Changes are closed. You can change only the contact details.",
     "save": "Save",
-    "saveFailed": "The changes were not saved"
+    "saveFailed": "The changes were not saved",
+    "changeContact": "Change contact details",
+    "changeContactOf": "Change contact details: {name}"
   }
 }
