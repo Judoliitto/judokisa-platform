@@ -77,6 +77,58 @@ const registeredAndOpenMine = [
 ];
 
 /**
+ * Family screens (F4 and F6): the account menu, sign-in as a persona and the add-child flow.
+ * Sanna (adult, guardian) is signed in by default; Aino (15, own login) signs in by code.
+ */
+const menuItem = (name) => async (frame) => {
+  await frame.getByRole("button", { name: "Oma tili" }).click();
+  await frame.getByRole("button", { name, exact: true }).first().click();
+};
+const signInAs = (persona) => async (frame) => {
+  if (await frame.getByRole("button", { name: "Oma tili" }).count()) {
+    await frame.getByRole("button", { name: "Oma tili" }).click();
+    await frame.getByText("Kirjaudu ulos").click();
+  }
+  await frame.getByRole("button", { name: "Kirjaudu", exact: true }).click();
+  await frame
+    .locator("button")
+    .filter({ hasText: new RegExp(`^${persona}`) })
+    .first()
+    .click();
+  await frame.getByRole("button", { name: "Lähetä koodi" }).click();
+  await frame.locator("input").first().fill("123456"); // prototype's valid test code
+  await frame.getByRole("button", { name: "Kirjaudu", exact: true }).last().click();
+  await frame.getByRole("button", { name: "Oma tili" }).waitFor();
+};
+const openMyPeople = menuItem("Omat henkilöt");
+const openAddChild = [
+  openMyPeople,
+  (frame) => frame.getByRole("button", { name: "Lisää lapsi" }).click(),
+];
+const openLinkForm = [
+  ...openAddChild,
+  (frame) => frame.getByText("Linkitä olemassa oleva lapsi").first().click(),
+];
+/** The prototype's existing child record that a link request can find (not in sample-data.md). */
+const findChild = [
+  (frame) => frame.locator("input").nth(0).fill("Oona Lehtinen"),
+  (frame) => frame.locator("input").nth(1).fill("2019"),
+  (frame) => frame.getByRole("button", { name: "Hae", exact: true }).click(),
+];
+const sendLinkRequest = (frame) =>
+  frame.getByRole("button", { name: "Lähetä linkityspyyntö" }).click();
+const createChild = [
+  (frame) => frame.getByRole("button", { name: "Luo uusi lapsi" }).click(),
+  (frame) => frame.locator("input").nth(0).fill("Oona"),
+  (frame) => frame.locator("input").nth(1).fill("Lehtinen"),
+  (frame) => frame.locator("input").nth(2).fill("9"),
+  (frame) => frame.locator("input").nth(3).fill("5"),
+  (frame) => frame.locator("input").nth(4).fill("2019"),
+  (frame) => frame.getByRole("button", { name: "Tallenna lapsi" }).click(),
+];
+const whoCanActForAino = [signInAs("Aino"), menuItem("Kuka voi toimia puolestani")];
+
+/**
  * F1 screens (ux-brief.md F1) and the steps that reach each from the front page.
  * `widths` limits a screen to the frames where it differs.
  */
@@ -147,6 +199,37 @@ const SCREENS = [
     steps: [
       ...registeredAndOpenMine,
       async (frame) => frame.getByRole("button", { name: "Peru", exact: true }).first().click(),
+    ],
+  },
+  // Family (F4): My people, add a child and own profile. Sanna is the adult guardian,
+  // Aino the 15-year-old with her own login.
+  { name: "F4-family-my-people", steps: [openMyPeople] },
+  {
+    name: "F4-family-my-people-pending",
+    steps: [...openLinkForm, ...findChild, sendLinkRequest],
+  },
+  { name: "F4-family-add-child-choice", steps: [...openAddChild] },
+  {
+    name: "F4-family-add-child-form",
+    steps: [
+      ...openAddChild,
+      (frame) => frame.getByRole("button", { name: "Luo uusi lapsi" }).click(),
+    ],
+  },
+  { name: "F4-family-add-child-created", steps: [...openAddChild, ...createChild] },
+  { name: "F4-family-add-child-link-request", steps: [...openLinkForm, ...findChild] },
+  { name: "F4-family-own-profile-adult", steps: [menuItem("Omat tiedot")] },
+  {
+    name: "F4-family-own-profile-teen",
+    steps: [signInAs("Aino"), menuItem("Omat tiedot")],
+  },
+  // Who can act for me (F6): Aino has a guardian request from Tiina Koskinen, then approves it.
+  { name: "F6-who-can-act-request-waiting", steps: [...whoCanActForAino] },
+  {
+    name: "F6-who-can-act-approved",
+    steps: [
+      ...whoCanActForAino,
+      (frame) => frame.getByRole("button", { name: "Hyväksy", exact: true }).first().click(),
     ],
   },
 ];
