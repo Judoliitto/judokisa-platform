@@ -45,6 +45,21 @@ export interface FilterTableFilter<Row> {
 }
 
 /**
+ * Which rows the table is about, e.g. the registered or the waiting ones. The screen gives the
+ * rows and columns of the chosen value.
+ */
+export interface FilterTableView {
+  label: string;
+  value: string;
+  options: readonly SelectOption[];
+  /**
+   * Another value was chosen. The filters are cleared and the order starts from the one returned;
+   * the typed search stays.
+   */
+  onChange: (value: string) => FilterTableSort;
+}
+
+/**
  * A row below lg: a first line with `title` and `titleEnd`, a second with `detail` and
  * `detailEnd`, and under them `extra`, e.g. chips and row actions.
  */
@@ -61,6 +76,10 @@ export interface FilterTableProps<Row> {
   caption: string;
   rows: readonly Row[];
   rowKey: (row: Row) => string;
+  /** The first choice: on the phone above the search, not behind the filter button. */
+  view?: FilterTableView;
+  /** Narrower cells, for a table with many columns. */
+  isDense?: boolean;
   columns: readonly FilterTableColumn<Row>[];
   item: (row: Row) => FilterTableItem;
   filters: readonly FilterTableFilter<Row>[];
@@ -92,6 +111,8 @@ export function FilterTable<Row>({
   caption,
   rows,
   rowKey,
+  view,
+  isDense = false,
   columns,
   item,
   filters,
@@ -157,6 +178,19 @@ export function FilterTable<Row>({
   const searchField = (
     <TextField label={search.label} type="search" value={query} onChange={setQuery} />
   );
+  const viewField = view && (
+    <Select
+      name="view"
+      label={view.label}
+      value={view.value}
+      onChange={(value) => {
+        setChosen({});
+        setSort(view.onChange(value));
+      }}
+      options={view.options}
+    />
+  );
+  const padding = isDense ? "px-2 max-xl:px-1" : "px-3";
   const sortOptions = columns.flatMap((column) =>
     column.compare
       ? (["ascending", "descending"] as const).map((direction) => ({
@@ -168,6 +202,7 @@ export function FilterTable<Row>({
 
   return (
     <div className="flex flex-col gap-3">
+      {viewField && <div className="lg:hidden">{viewField}</div>}
       <div className="flex flex-wrap items-end gap-3 lg:hidden">
         <div className="min-w-0 grow basis-line-part">{searchField}</div>
         <Button
@@ -183,8 +218,14 @@ export function FilterTable<Row>({
       </div>
       <div
         id={panelId}
-        className={cx("gap-3 lg:grid lg:auto-cols-fr lg:grid-flow-col", isOpen ? "grid" : "hidden")}
+        className={cx(
+          "gap-3 lg:grid",
+          // With the view and many filters one row is too narrow for the choices' texts.
+          view ? "lg:grid-cols-3" : "lg:auto-cols-fr lg:grid-flow-col",
+          isOpen ? "grid" : "hidden",
+        )}
       >
+        {viewField && <div className="hidden lg:block">{viewField}</div>}
         {fields.map(({ filter, options }) => (
           <Select
             key={filter.key}
@@ -256,7 +297,10 @@ export function FilterTable<Row>({
                                   : "ascending",
                             });
                           }}
-                          className="flex min-h-11 w-full cursor-pointer items-center gap-1 px-3 text-left text-label font-bold tracking-wide uppercase data-hovered:text-navy-600"
+                          className={cx(
+                            "flex min-h-11 w-full cursor-pointer items-center gap-1 text-left text-label font-bold tracking-wide uppercase data-hovered:text-navy-600",
+                            padding,
+                          )}
                         >
                           <span className={cx(column.isHeaderHidden && "sr-only")}>
                             {column.header}
@@ -268,7 +312,8 @@ export function FilterTable<Row>({
                       ) : (
                         <span
                           className={cx(
-                            "flex min-h-11 items-center px-3 text-label font-bold tracking-wide uppercase",
+                            "flex min-h-11 items-center text-label font-bold tracking-wide uppercase",
+                            padding,
                             column.isHeaderHidden && "sr-only",
                           )}
                         >
@@ -290,7 +335,8 @@ export function FilterTable<Row>({
                         key={column.key}
                         {...(column.isRowHeader && { scope: "row" })}
                         className={cx(
-                          "border-b border-line px-3 py-2 text-left align-middle",
+                          "border-b border-line py-2 text-left align-middle",
+                          padding,
                           column.isRowHeader ? "font-bold" : "font-regular",
                           column.noWrap && "whitespace-nowrap",
                         )}

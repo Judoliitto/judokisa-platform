@@ -31,6 +31,7 @@ export default [
       index("routes/manage-settings.tsx"),
       route("sarjat", "routes/manage-categories.tsx"),
       route("lisakentat", "routes/manage-extra-fields.tsx"),
+      route("kilpailijat", "routes/manage-competitors.tsx"),
       route("henkilosto", "routes/manage-staff.tsx"),
       route("video", "routes/manage-video.tsx"),
     ]),

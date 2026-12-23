@@ -477,6 +477,7 @@
         "settings": "Settings",
         "categories": "Categories",
         "extraFields": "Extra fields",
+        "competitors": "Competitors",
         "staff": "Staff",
         "video": "Video"
       },
@@ -1006,6 +1007,103 @@
         "denied": "You aren't allowed to make this change.",
         "failed": "Saving failed. Try again."
       }
+    },
+    "competitors": {
+      "heading": "Competitors",
+      "loading": "Loading competitors",
+      "loadFailed": "Loading the competitors failed. Try again.",
+      "retry": "Try again",
+      "denied": "You don't manage registrations for this competition.",
+      "places": "{registered} / {max} places in use",
+      "none": "No registrations yet.",
+      "noneOpens": "No registrations yet. Registration opens {date}.",
+      "free": "{count, plural, one {# place free.} other {# places free.}}",
+      "full": "The competition is full. You can promote from the waiting list when a place frees up.",
+      "automatic": "The waiting list is promoted automatically until the deadline for changes.",
+      "categoryFull": "The category is full",
+      "status": "Status",
+      "statusOption": {
+        "registered": "Registered ({count})",
+        "waitlisted": "Waiting list ({count})",
+        "withdrawn": "Withdrawn ({count})",
+        "pending_confirmation": "Waiting for confirmation ({count})",
+        "removed": "Removed ({count})"
+      },
+      "statusName": {
+        "registered": "Registered",
+        "waitlisted": "Waiting list",
+        "withdrawn": "Withdrawn",
+        "pending_confirmation": "Waiting for confirmation",
+        "removed": "Removed"
+      },
+      "queuedAt": "Waiting list, {position}.",
+      "queue": "Queue",
+      "queuePosition": "{position}.",
+      "flags": "Flags",
+      "allFlags": "All",
+      "anyFlag": "Any flag",
+      "flagOption": "{flag} ({count})",
+      "flag": {
+        "age": "Age",
+        "gender": "Gender",
+        "dob_missing": "Date of birth missing",
+        "licence_invalid": "Licence not valid",
+        "licence_unchecked": "Licence unchecked",
+        "extra_missing": "Details missing",
+        "pending_confirmation": "Confirmation missing"
+      },
+      "contact": "Contact",
+      "registeredBy": "Registered by: {name} ({via})",
+      "via": {
+        "self": "self",
+        "guardian": "guardian",
+        "coach": "coach",
+        "trusted_helper": "trusted helper",
+        "club_representative": "club representative",
+        "staff": "organizer"
+      },
+      "extraValue": "{label}: {value}",
+      "actions": "Actions",
+      "edit": "Edit",
+      "editOf": "Edit: {name}",
+      "promoteAction": "Promote",
+      "promoteOf": "Promote into the competition: {name}",
+      "promote": {
+        "done": "Promoted from the waiting list: {name}",
+        "noFreePlace": "There is no free place in the competition or the category.",
+        "automatic": "The waiting list is now promoted automatically, so you can't promote by hand.",
+        "conflict": "The entry had changed, so it was not promoted. Check the details and try again.",
+        "statusChanged": "The entry is no longer on the waiting list.",
+        "ended": "The competition has ended or been cancelled.",
+        "failed": "Promoting failed. Try again.",
+        "title": "Not promoted"
+      },
+      "dialog": {
+        "close": "Close",
+        "cancel": "Cancel",
+        "save": "Save",
+        "registeredBy": "{club} · registered by {name} ({via})",
+        "identity": "The name, club and date of birth come from the person's details and are not changed here.",
+        "category": "Category",
+        "weightClass": "Weight",
+        "email": "Contact email",
+        "phone": "Phone",
+        "optional": "optional",
+        "withdraw": "Withdraw entry",
+        "saved": "Changes saved: {name}",
+        "saveFailed": "Changes were not saved",
+        "conflict": "Someone else changed the entry, so your changes were not saved.",
+        "reload": "Load the saved details"
+      },
+      "withdraw": {
+        "title": "Withdraw the entry: {name}?",
+        "text": "A withdrawn entry can't be restored.",
+        "confirm": "Yes, withdraw",
+        "keep": "Don't withdraw",
+        "done": "Entry withdrawn: {name}",
+        "conflict": "The entry had changed, so it was not withdrawn. Close and check the details.",
+        "failed": "Withdrawing failed. Try again."
+      }
     }
   },
   "omat": {
@@ -1200,7 +1298,9 @@
     "waitlistNote": "{count} on the waiting list. Their names are not shown.",
     "kyu": "{number, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} kyu",
     "dan": "{number, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} dan",
-    "born": "b. {year}"
+    "born": "b. {year}",
+    "yes": "Yes",
+    "no": "No"
   },
   "myRegistrations": {
     "title": "My registrations",
