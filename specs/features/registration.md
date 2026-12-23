@@ -86,7 +86,7 @@ Paths are under `/api/v1`. `POST` creates take an `Idempotency-Key`; state chang
 | My registrations | After the changes deadline | Read-only: "Changes are closed. Contact the organizer." | F4 |
 | My registrations | Empty | "No registrations yet. Find a competition." | F4 |
 | Withdraw | Confirm | "Withdraw Eetu from Tampereen Talvijudo 2026? You can register again while registration is open." | F4 |
-| Competitors tab | Normal | One table of all competitors: name, club, category, weight class, and the country code by BR-REG-024. Filters: category, weight class, club, and a search by name; the number of matches is shown. Registered and waitlisted count per category, no waitlisted names. On a phone the rows are a list and the filters stay usable (Markus, 23.12.2026; slice 4b) | F2 |
+| Competitors tab | Normal | One table of all competitors: name, club, category, weight class, and the country code by BR-REG-024. Filters: category, weight class, club, and a search by name; the number of matches is shown. Every column sorts from its heading; on a phone from a "Sort" choice. Mockup: design/competitor-list-mockup.html. Registered and waitlisted count per category, no waitlisted names. On a phone the rows are a list and the filters stay usable (Markus, 23.12.2026; slice 4b) | F2 |
 | Competitors tab | No matches | "No competitors match the filters." with "Clear filters" | F2 |
 | Competitors tab | Empty | "No competitors yet." | F2 |
 | Any | Permission denied / error | "You can't register this person." / "Couldn't save. Try again." | — |
@@ -118,7 +118,7 @@ Paths are under `/api/v1`. `POST` creates take an `Idempotency-Key`; state chang
 | ID | Rule | Source |
 |---|---|---|
 | `BR-REG-011` | The contact email is required, the phone optional. For an adult registering themselves both are pre-filled from their own profile. For a minor they are pre-filled in this order: the minor's own (their account's email, or the email on their Person), then an effective guardian's; if neither exists the registrant types a parent's email. With several guardians, the registrant's own when they are one of them, otherwise the one whose link became effective first (Q119). A registrant who may not see the minor's or guardian's details (authorization.md §8: a Club Representative, competition staff) gets their own details pre-filled instead, whether or not the hidden ones exist (Q121). The registrant may change the pre-filled details, e.g. a Club Representative to their own. For an adult registered by someone else, the registrant's details are pre-filled. Notifications to a minor's guardians are not affected (BR-REG-025) | §3 Competitor, Q45, Q88 |
-| `BR-REG-012` | Required extra fields must be filled when the entry is created by the registrant side; values are checked against the field type and options | §3 Competition |
+| `BR-REG-012` | Required extra fields must be filled when the entry is created by the registrant side; values are checked against the field type and options. An unticked checkbox is an answer ("no"), so a required one need not be ticked (Q118) | §3 Competition |
 
 ### Capacity and waiting list
 
@@ -145,7 +145,7 @@ Paths are under `/api/v1`. `POST` creates take an `Idempotency-Key`; state chang
 | `BR-REG-021` | An entry is visible to its registrant side, to the competition's staff and to Administrators; fields follow authorization.md §8 (entry contacts only to the registrant, those with `view_contact` for a participant, and `registration.view_all`) | §2.7, Q48 |
 | `BR-REG-022` | My registrations lists every entry the caller may see as registrant side, upcoming first by competition date, with status, queue position, deadlines and what the caller may still do | §4.3 |
 | `BR-REG-023` | A person's guardians and the person (with an account) see entries made for them by anyone, including a Club Representative; the registrant name is shown | §2.6, §2.8 |
-| `BR-REG-024` | The public competitor list shows registered entries only, by category and weight class with counts: name, club snapshot, nationality; kata pairs both names; teams the team name, club and member names. The nationality is a three-letter country code: shown for everyone in an international competition (level KV), otherwise only when it is not FIN (Q125). A cancelled competition has no public list: the page and the API answer 404 (Q124). A hidden public page doesn't hide the name here (privacy-and-data.md §11) | §4.3, §8, Q14 |
+| `BR-REG-024` | The public competitor list is one table of the registered entries, with the registered and waitlisted count of every category. It can be filtered by category, weight class and club, searched by name and sorted by any column in both directions; the default order is category, weight class, last name. The number of matches is shown. Each entry has its category, weight class, name, club snapshot, nationality; kata pairs both names; teams the team name, club and member names. The nationality is a three-letter country code: shown for everyone in an international competition (level KV), otherwise only when it is not FIN (Q125). A cancelled competition has no public list: the page and the API answer 404 (Q124). A hidden public page doesn't hide the name here (privacy-and-data.md §11) | §4.3, §8, Q14 |
 
 ### Confirmations
 
@@ -387,7 +387,7 @@ And the T15 count of waitlisted entries, without names
 And no date of birth or contact details
 ```
 
-### `AC-REG-024` — Filtering the public competitor list
+### `AC-REG-024` — Filtering and sorting the public competitor list
 
 Verifies: `BR-REG-024`
 
@@ -397,6 +397,8 @@ When they filter by category T15 and club Tampereen Judo
 Then the table shows only the competitors of that club in T15, Sofia Lindqvist among them, and how many there are
 When they clear the filters and search for "lindqvist"
 Then Sofia Lindqvist is shown with her club, category and weight class
+When they clear the search and sort by club, and then by club again
+Then the competitors are in the order of their clubs' names, first ascending and then descending
 ```
 
 ### `AC-REG-021` — Confirmations reach the right people
@@ -470,7 +472,7 @@ Then the competition's managers receive NTF-REG-004
 | Q24 — Kata and team follow the individual rules (open) | Same statuses and rules; a pair or team is one entry | BR-REG-013 |
 | Q28 — Individual and team or kata in one competition (open) | Allowed | BR-REG-010 |
 | Q117 — Which relationship is recorded when several apply (open) | The most personal one; the server decides | BR-REG-001, BR-REG-005 |
-| Q118 — Must a required checkbox be ticked (open) | No: an unticked one is an answer too | BR-REG-012 |
+| Q118 — Must a required checkbox be ticked (answered) | No: an unticked one is an answer too | BR-REG-012 |
 | Q119 — Which guardian's contact when there are several (answered) | The registrant's if a guardian, otherwise the earliest effective link | BR-REG-011 |
 | Q121 — Pre-filled contact details the registrant may not see (answered) | The registrant's own are pre-filled, whether or not the hidden ones exist | BR-REG-011 |
 | Q122 — Competition Managers listing a club (open) | One person at a time, not a club's whole list | BR-REG-001 |

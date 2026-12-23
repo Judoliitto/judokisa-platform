@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Judokisa – kilpailijalistan malli</title>
+<!--
+  Clickable mockup of the competitor list for slices 4b (public tab) and 4c (organizer's tab), for
+  approval before the UI work (#399, #402). Open it from a checkout after `pnpm install` (fonts come
+  from packages/ui's node_modules, the logo from packages/ui/assets). Screens: #public-164,
+  #public-30, #public-full, #organizer, #organizer-readonly. Phone layout below 1024 px.
+  Colours, fonts and sizes are the tokens of packages/ui/src/tokens.css. Real clubs, made-up people.
+  The dashed bar at the top belongs to the mockup, not to the design.
+-->
+<style>
+@font-face{font-family:"Barlow";font-weight:400;src:url("../../packages/ui/node_modules/@fontsource/barlow/files/barlow-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;src:url("../../packages/ui/node_modules/@fontsource/barlow/files/barlow-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-weight:700;src:url("../../packages/ui/node_modules/@fontsource/barlow/files/barlow-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url("../../packages/ui/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:800;src:url("../../packages/ui/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-italic.woff2") format("woff2")}
+:root{--navy:#16447e;--navy8:#0e2d55;--sky:#17ace4;--sky3:#7fd3f2;--sky50:#e3f5fc;--onmuted:#c9d6e6;--ink:#14202e;--muted:#4a5868;--strong:#7a8796;--line:#dde3ea;--surface:#f3f6f9;
+--ok:#17643f;--okbg:#e6f4ec;--warn:#8a4b00;--warnbg:#fff1d6;--warnbar:#e09200;--err:#b3261e;--neu:#44515f;--neubg:#eef1f5;
+--body:"Barlow",system-ui,sans-serif;--disp:"Barlow Condensed","Barlow",system-ui,sans-serif;--title:1.875rem;--section:1.625rem;--tab:1.0625rem;--text:1rem;--meta:.875rem;--label:.75rem}
+@media(min-width:64rem){:root{--title:3.375rem;--section:2rem;--tab:1.1875rem;--text:1.0625rem;--meta:.9375rem;--label:.8125rem}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:400 var(--text)/1.5 var(--body);color:var(--ink);background:#fff}
+h1,h2,h3,p{margin:0}button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mock{display:flex;flex-wrap:wrap;gap:.25rem .75rem;align-items:center;padding:.5rem 1rem;border-bottom:2px dashed var(--strong);background:var(--warnbg);font-size:.875rem}
+.mock a{color:var(--navy);font-weight:600;padding:.25rem 0}.mock a[aria-current]{color:var(--ink);text-decoration:none;font-weight:700}
+.in{max-width:77.5rem;margin:0 auto;padding-inline:1rem}
+.hdr,.band{background:var(--navy);color:#fff}.hdr .in{display:flex;align-items:center;min-height:3.5rem;gap:1.5rem}.hdr img{height:1.5rem}
+.hdr nav{display:none}.who{margin-left:auto;font-weight:700}
+.band .in{padding-block:.5rem 1.25rem}.kick{font-size:var(--label);font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--sky3)}
+.band h1{font:italic 800 var(--title)/1.05 var(--disp);margin-block:.25rem .5rem}
+.tabs{border-bottom:1px solid var(--line)}.tabs .in{display:flex;overflow-x:auto;scrollbar-width:none;padding-inline:.5rem}
+.tabs span{display:flex;align-items:center;height:3rem;padding:0 .75rem;font:700 var(--tab) var(--disp);text-transform:uppercase;color:var(--muted);white-space:nowrap;border-bottom:4px solid transparent}
+.tabs .on{color:var(--navy);border-color:var(--navy)}
+main.in{padding-block:1.5rem 3rem;display:flex;flex-direction:column;gap:1rem}
+h2{font:italic 800 var(--section)/1.1 var(--disp);color:var(--navy);text-transform:uppercase}
+.head{display:flex;flex-wrap:wrap;gap:.25rem 1rem;align-items:baseline}.muted{color:var(--muted);font-size:var(--meta)}
+.seg{display:flex;flex-wrap:wrap;gap:.5rem}
+.pill{display:inline-flex;align-items:center;gap:.375rem;min-height:2.75rem;padding:0 .75rem;border:1.5px solid var(--strong);border-radius:3px;background:#fff;cursor:pointer;font-size:var(--meta)}
+.pill b{font-weight:700}.pill[aria-pressed=true]{border-color:var(--navy);background:var(--sky50);box-shadow:inset 0 0 0 1px var(--navy)}
+.pill i{font-style:normal;color:var(--warn);font-weight:600}
+.fields{display:grid;gap:.75rem}.f{display:flex;flex-direction:column;gap:.25rem;min-width:0}
+.f>span,legend{font-size:var(--label);font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.f input,.f select{width:100%;min-height:2.75rem;padding:0 .75rem;border:1.5px solid var(--strong);border-radius:3px;background:#fff;font-size:1rem}
+fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin-bottom:.25rem}
+.panel{display:none;flex-direction:column;gap:1rem;padding:1rem;background:var(--surface);border-radius:3px}.panel.open{display:flex}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:0 1rem;border:1.5px solid var(--navy);border-radius:3px;background:#fff;color:var(--navy);font-weight:600;cursor:pointer;font-size:var(--meta)}
+.btn.p{background:var(--navy);color:#fff}.btn.d{border-color:var(--err);color:var(--err)}.btn[disabled]{background:var(--neubg);border-color:var(--line);color:#6b7785;cursor:not-allowed}
+.lnk{border:0;background:none;color:var(--navy);font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer;min-height:2.75rem;padding:0;font-size:var(--meta)}
+.res{display:flex;flex-wrap:wrap;gap:0 1rem;align-items:center;min-height:2.75rem;font-size:var(--meta)}
+.note{padding:.75rem 1rem;background:var(--surface);border-left:4px solid var(--sky);border-radius:3px;font-size:var(--meta)}
+table{display:none}
+.list{list-style:none;margin:0;padding:0;border-top:2px solid var(--line)}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.125rem .75rem;padding:.625rem 0;border-bottom:1px solid var(--line);font-size:var(--meta)}
+.list .n{font-size:1rem;font-weight:700}.list .c{font-weight:700;color:var(--navy);text-align:right;white-space:nowrap}
+.list .x{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.375rem .75rem;align-items:center;overflow-wrap:anywhere}
+.chip{display:inline-block;padding:0 .5rem;border-radius:3px;font-size:var(--label);font-weight:700;line-height:1.7;white-space:nowrap}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.w{background:var(--warnbg);color:var(--warn)}.chip.n0{background:var(--neubg);color:var(--neu)}
+.empty{padding:1.5rem;background:var(--surface);border-radius:3px}
+.acts{display:flex;gap:.5rem;align-items:center}
+dialog{border:0;border-radius:12px;padding:1.25rem;width:min(35rem,calc(100vw - 2rem));color:var(--ink)}dialog::backdrop{background:rgba(14,45,85,.6)}
+dialog form{display:flex;flex-direction:column;gap:1rem}dialog h3{font:italic 800 1.625rem/1.1 var(--disp);color:var(--navy)}
+.two{display:grid;gap:1rem}
+@media(max-width:63.99rem){.webq{display:none}}
+@media(min-width:48rem){.two{grid-template-columns:1fr 1fr}}
+@media(min-width:64rem){
+.in{padding-inline:2.5rem}.hdr .in{height:4.5rem;gap:2rem}.hdr img{height:2rem}
+.hdr nav{display:flex;align-self:stretch;gap:2rem}.hdr nav span{display:flex;align-items:center;font:700 var(--tab) var(--disp);text-transform:uppercase;border-block:4px solid transparent}.hdr nav .on{border-bottom-color:var(--sky)}
+.band .in{padding-block:1.5rem 2rem}.band h1{text-transform:uppercase}.tabs .in{padding-inline:2rem}.tabs span{height:3.5rem;padding:0 1rem}
+main.in{padding-block:2.5rem 3rem}
+.ponly{display:none!important}.panel{display:flex;padding:1.25rem}
+.panel .fields{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}
+.list{display:none}table{display:table;width:100%;border-collapse:collapse;font-size:var(--meta)}
+thead th{position:sticky;top:0;background:#fff;text-align:left;padding:0;box-shadow:inset 0 -2px var(--line);z-index:1}
+thead button{display:flex;align-items:center;gap:.25rem;width:100%;min-height:2.75rem;padding:0 .75rem;border:0;background:none;font-size:var(--label);font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);cursor:pointer;white-space:nowrap}
+thead button:hover,thead [aria-sort] button{color:var(--navy)}thead [aria-sort]{background:var(--sky50)}
+tbody th,tbody td{text-align:left;padding:.5rem .75rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}tbody th{font-weight:700}
+td:has(.acts){width:1%;white-space:nowrap}tbody tr:hover>*{background:var(--surface)}td.nw{white-space:nowrap}.org tbody th,.org tbody td{padding-inline:.5rem}.org thead button{padding-inline:.5rem}
+td .btn{padding-inline:.75rem}}
+</style>
+</head>
+<body>
+<div class="mock"><strong>Malli:</strong>
+<a href="#public-164">Julkinen, 164</a><a href="#public-30">Julkinen, 30</a><a href="#public-full">Julkinen, jonoa</a><a href="#organizer">Järjestäjä</a><a href="#organizer-readonly">Järjestäjä, vain luku</a></div>
+<header class="hdr"><div class="in"><img src="../../packages/ui/assets/brand/judoliitto-logo-white.svg" alt="Suomen Judoliitto"><nav aria-label="Päävalikko"><span data-n="0">Kilpailut</span><span>Seurat</span><span>Materiaalit</span><span data-n="1">Omat</span></nav><span class="who" id="who"></span></div></header>
+<div class="band"><div class="in"><p class="kick" id="kick"></p><h1 id="name"></h1><p id="sub"></p></div></div>
+<div class="tabs"><div class="in" id="tabs"></div></div>
+<main class="in" id="main"></main>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const CATS=[["M","Miehet","-60 -66 -73 -81 -90 -100 +100"],["M21","U21 miehet","-55 -60 -66 -73 -81 -90 +90"],["P18","U18 pojat","-45 -50 -60 -66 -73 -81 +81"],["P15","U15 pojat","-34 -38 -42 -46 -50 -55 -60 -66 +66"],["P13","U13 pojat","-30 -34 -38 -42 -46 -50 -55 +55"],["P11","U11 pojat","-27 -30 -34 -38 -42 -46 -50 -55 +55"],["N","Naiset","-48 -52 -57 -63 -70 -78 +78"],["N21","U21 naiset","-48 -52 -57 -63 -70 +70"],["T18","U18 tytöt","-44 -48 -52 -57 -63 +63"],["T15","U15 tytöt","-32 -36 -40 -44 -48 -52 -57 -63 +63"],["T13","U13 tytöt","-28 -32 -36 -40 -44 -48 -52 +52"],["T11","U11 tytöt","-25 -28 -32 -36 -40 -44 -48 -52 +52"]].map(([code,name,w])=>({code,name,w:w.split(" ")}));
+const CLUBS="Espoon JK|Heinolan Judo|Helsingin Judosport|Hyvinkään Judoseura|Hämeenlinnan JS|Judo-Kan, Espoo|Kirkkonummen JS|Kouvolan JS|Lahden JS|Nokian Judo|Orimattilan JS|Oulun JK|Riihimäen JS|Seinäjoen JS|Shogun, Espoo|Tampereen Judo|Tikkurilan Judokat|Turun Judoseura|Vantaan Jukara".split("|");
+const LAST="Aalto Ahola Eskola Hakkarainen Halonen Harju Heikkilä Hiltunen Huhtala Jokinen Kallio Karppinen Kettula Koskela Laaksonen Lahtinen Leino Lindholm Manninen Mustonen Niemelä Nurmi Ollila Paananen Pesonen Rantala Rinne Saarela Salmi Sundström Toivonen Tuomi Uusitalo Vainikka Vuori Ylönen".split(" ");
+const BOYS="Aapo Anton Arttu Benjamin Elmeri Eemil Hugo Joel Kaapo Lenni Matias Niko Oiva Onni Paavo Rasmus Samuel Toivo Urho Viljami".split(" "),GIRLS="Aada Alma Elsa Enni Helmi Hilla Inka Kerttu Lilja Linnea Mila Nea Oona Pihla Ronja Seela Stella Tilda Vilma Viola".split(" ");
+const KNOWN={big:["Lehtinen Eetu P11 -30 Vantaan Jukara","Nyström Oliver P11 -30 Kirkkonummen JS","Rautio Joona P11 -30 Lahden JS","Holmberg Max P11 -30 Shogun, Espoo","Kangas Emil P11 -34 Hyvinkään Judoseura","Pitkänen Luka P11 -34 Lahden JS","Lehtinen Iida T15 -44 Vantaan Jukara","Hirvonen Siiri T15 -44 Lahden JS","Ahonen Kerttu T15 -44 Riihimäen JS","Kettunen Alisa T15 -44 Tikkurilan Judokat","Väisänen Lumi T13 -40 Orimattilan JS","Rissanen Nella T13 -40 Kouvolan JS","Lampinen Juho M -73 Helsingin Judosport","Kärkkäinen Ville M -73 Hämeenlinnan JS"],small:["Rantanen Mikko M -81 Tampereen Judo","Mäkelä Jari M -90 Turun Judoseura","Virtanen Leena N -63 Espoon JK","Laine Heidi N -57 Espoon JK"],org:[]};
+function make(key,counts,seed){let s=seed;const r=n=>{s=(s*48271)%2147483647;return s%n};const used=new Set(),out=[];
+ const add=(last,first,cat,w,club,nat="FIN")=>{used.add(last+first);out.push({id:out.length,last,first,cat,w,club,nat,st:"reg",q:0,flags:[],mail:(first+"."+last).toLowerCase().replace(/ä/g,"a").replace(/ö/g,"o")+"@example.com",tel:""})};
+ for(const k of KNOWN[key]){const [l,f,c,w,...cl]=k.split(" ");add(l,f,CATS.findIndex(x=>x.code===c),w,cl.join(" "))}
+ if(key!=="small")add("Andersson","Erik",3,"-46","Stockholms Judoklubb","SWE");
+ CATS.forEach((c,i)=>{while(out.filter(e=>e.cat===i).length<counts[i]){const names=i<6?BOYS:GIRLS;let l,f;do{l=LAST[r(LAST.length)];f=names[r(names.length)]}while(used.has(l+f));add(l,f,i,c.w[Math.min(c.w.length-1,(r(c.w.length)+r(c.w.length))>>1)],CLUBS[r(CLUBS.length)])}});return out}
+const BIG=make("big",[12,10,18,22,24,26,6,5,9,14,10,8],7),SMALL=make("small",[4,2,3,4,4,4,3,1,1,2,1,1],11),ORG=make("org",[14,12,20,28,26,24,8,6,10,17,12,12],23);
+{const pick=[8,30,61,95,120,150];pick.forEach((n,i)=>{ORG[n].st="wait";ORG[n].q=i+1});[20,77,133,170].forEach(n=>ORG[n].st="out");
+ ORG.forEach((e,i)=>{if(i%9===4)e.flags.push("Lisenssi tarkistamatta");if(i%47===13)e.flags.push("Ikä");if(i%83===40)e.flags.push("Syntymäaika puuttuu");if(i%3===0)e.tel="040 000 0"+String(100+i)})}
+const MAX=180,ST={reg:"Ilmoittautunut",wait:"Jonossa",out:"Peruutettu"};
+const SCREENS={"public-164":{data:BIG,kick:"Muu · Etelä-Suomi",name:"Lahden Marraskuun Judo 2026",sub:"su 22.11.2026 · Kisapuiston urheiluhalli, Lahti"},"public-30":{data:SMALL,kick:"Muu · Etelä-Suomi",name:"Vantaan Kesäjudo 2027",sub:"la 5.6.2027 · Korson judosali, Vantaa"},"public-full":{data:ORG,kick:"Muu · Pohjois-Suomi",name:"Pohjoisen Judokisat 2027",sub:"la 30.1.2027 · Oulu"},organizer:{org:1,edit:1,data:ORG},"organizer-readonly":{org:1,data:ORG}};
+const col=new Intl.Collator("fi"),weight=w=>(w[0]==="+"?1000:0)+Number(w.slice(1));
+const byName=(a,b)=>col.compare(a.last,b.last)||col.compare(a.first,b.first),byDefault=(a,b)=>a.cat-b.cat||weight(a.w)-weight(b.w)||byName(a,b);
+const COLS={name:["Nimi",byName],club:["Seura",(a,b)=>col.compare(a.club,b.club)],cat:["Sarja",(a,b)=>a.cat-b.cat],w:["Paino",(a,b)=>weight(a.w)-weight(b.w)],st:["Jonosija",(a,b)=>a.q-b.q],flags:["Huomiot",(a,b)=>b.flags.length-a.flags.length||col.compare(a.flags[0]||"",b.flags[0]||"")],mail:["Yhteystiedot",(a,b)=>col.compare(a.mail,b.mail)]};
+let S,scr,f;
+const reset=()=>({cat:"",w:"",club:"",q:"",flag:"",st:f?.st||"reg",sort:f?.sort||"cat",dir:f?.dir||1,open:f?.open||false});
+const kg=w=>w.replace("-","−")+" kg",nm=e=>e.last+" "+e.first+(e.nat!=="FIN"?` (${e.nat})`:"");
+const opts=(list,v,all)=>`<option value="">${all}</option>`+list.map(([k,t])=>`<option value="${k}"${k===v?" selected":""}>${t}</option>`).join("");
+const pool=()=>scr.org?scr.data.filter(e=>e.st===f.st):scr.data.filter(e=>e.st==="reg");
+const cnt=st=>scr.data.filter(e=>e.st===st).length;
+function rows(){const q=f.q.trim().toLowerCase().split(/\s+/);return pool().filter(e=>(f.cat===""||e.cat===+f.cat)&&(!f.w||e.w===f.w)&&(!f.club||e.club===f.club)&&(!f.flag||(f.flag==="any"?e.flags.length:e.flags.includes(f.flag)))&&q.every(t=>(e.last+" "+e.first).toLowerCase().includes(t))).sort((a,b)=>f.dir*COLS[f.sort][1](a,b)||byDefault(a,b))}
+const active=()=>[f.cat,f.w,f.club,f.flag].filter(x=>x!=="").length;
+function shell(){const o=scr.org,c=o?{kick:"Muu · Oulu",name:"Pohjoisen Judokisat 2027",sub:"la 30.1.2027 · Oulu"}:scr;
+ $("#kick").textContent=c.kick;$("#name").textContent=c.name;$("#sub").textContent=c.sub;$("#who").textContent=o?(scr.edit?"Leena Virtanen":"Heidi Laine"):"Kirjaudu";
+ document.querySelectorAll("[data-n]").forEach(x=>x.classList.toggle("on",x.dataset.n===(o?"1":"0")));
+ $("#tabs").innerHTML=(o?["Asetukset","Sarjat","Lisäkentät","Kilpailijat","Henkilöstö","Video"]:["Yleiskatsaus","Kilpailijat","Ilmoittautuminen","Video"]).map(t=>`<span${t==="Kilpailijat"?' class="on"':""}>${t}</span>`).join("");
+ document.querySelectorAll(".mock a").forEach(a=>a.hash==="#"+S?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"))}
+function draw(){const p=pool(),o=scr.org,sorts=Object.entries(COLS).filter(([k])=>k==="st"?o&&f.st==="wait":o||["name","club","cat","w"].includes(k)),free=MAX-cnt("reg"),wt=o?0:cnt("wait");
+ const ws=[...new Set((f.cat===""?CATS:[CATS[f.cat]]).flatMap(c=>c.w))].sort((a,b)=>weight(a)-weight(b));
+ const clubs=[...new Set(p.map(e=>e.club))].sort(col.compare).map(c=>[c,`${c} (${p.filter(e=>e.club===c).length})`]);
+ $("#main").innerHTML=`<div class="head"><h2>Kilpailijat</h2>${o?`<span class="muted">${cnt("reg")} / ${MAX} paikkaa käytössä</span>`:wt?`<span class="muted">${wt} jonossa. Jonossa olevien nimiä ei näytetä.</span>`:""}</div>
+ ${o?`<div class="seg" role="group" aria-label="Tila">${[["reg","Ilmoittautuneet"],["wait","Jonossa"],["out","Peruutetut"]].map(([k,t])=>`<button class="pill" data-st="${k}" aria-pressed="${f.st===k}"><b>${t}</b> ${cnt(k)}</button>`).join("")}</div>`:""}
+ ${o&&f.st==="wait"?`<p class="note">${free>0?`${free} ${free===1?"paikka":"paikkaa"} vapaana.`:"Kilpailu on täynnä. Jonosta voi nostaa, kun paikka vapautuu."}</p>`:""}
+ <div class="ponly" style="display:grid;gap:.75rem"><label class="f"><span>Hae nimellä</span><input type="search" data-q value="${f.q}"></label>
+ <button class="btn" data-open aria-expanded="${f.open}">Suodata ja järjestä${active()?` (${active()})`:""}</button></div>
+ <div class="panel${f.open?" open":""}" style="--cols:${o?4:3}"><fieldset><legend>Sarja</legend><div class="seg"><button class="pill" data-cat="" aria-pressed="${f.cat===""}"><b>Kaikki</b> ${p.length}</button>${CATS.map((c,i)=>`<button class="pill" data-cat="${i}" aria-pressed="${f.cat===String(i)}" title="${c.name}"><b>${c.code}</b> ${p.filter(e=>e.cat===i).length}<span class="sr"> ${c.name}</span>${wt&&scr.data.some(e=>e.cat===i&&e.st==="wait")?` <i>+${scr.data.filter(e=>e.cat===i&&e.st==="wait").length} jonossa</i>`:""}</button>`).join("")}</div></fieldset>
+ <div class="fields"><label class="f"><span>Paino</span><select data-f="w">${opts(ws.map(w=>[w,kg(w)]),f.w,"Kaikki painot")}</select></label>
+ <label class="f"><span>Seura</span><select data-f="club">${opts(clubs,f.club,"Kaikki seurat")}</select></label>
+ ${o?`<label class="f"><span>Huomiot</span><select data-f="flag">${opts([["any","Mikä tahansa huomio"],...["Lisenssi tarkistamatta","Ikä","Syntymäaika puuttuu"].map(x=>[x,`${x} (${p.filter(e=>e.flags.includes(x)).length})`])],f.flag,"Kaikki")}</select></label>`:""}
+ <label class="f webq"><span>Hae nimellä</span><input type="search" data-q value="${f.q}"></label>
+ <label class="f ponly"><span>Järjestä</span><select data-sort>${sorts.flatMap(([k,[t]])=>[1,-1].map(d=>`<option value="${k},${d}"${f.sort===k&&f.dir===d?" selected":""}>${t} ${d>0?"↑":"↓"}</option>`)).join("")}</select></label></div></div>
+ <div id="out"></div>`;
+ out()}
+const chip=e=>`<span class="chip ${e.st==="reg"?"ok":e.st==="wait"?"w":"n0"}">${ST[e.st]}${e.q&&e.st==="wait"?` ${e.q}.`:""}</span>`;
+const flags=e=>e.flags.map(x=>`<span class="chip w">${x}</span>`).join(" ");
+const act=e=>!scr.edit||e.st==="out"?"":`<span class="acts">${e.st==="wait"?`<button class="btn p" data-up="${e.id}"${cnt("reg")>=MAX?" disabled":""}>Nosta kilpailuun</button>`:""}<button class="btn" data-edit="${e.id}">Muokkaa<span class="sr"> ${nm(e)}</span></button></span>`;
+function out(){const r=rows(),n=pool().length,o=scr.org,keys=o?[...(f.st==="wait"?["st"]:[]),"name","club","cat","w","flags","mail"]:["name","club","cat","w"],any=active()||f.q.trim();
+ $("#out").innerHTML=`<div class="res"><span role="status">${any?`<b>${r.length}</b> / ${n} kilpailijaa`:`<b>${n}</b> kilpailijaa`}</span>${any?'<button class="lnk" data-clear>Tyhjennä suodattimet</button>':""}</div>`+(r.length?`<table class="${o?"org":""}"><caption class="sr">Kilpailijat</caption><thead><tr>${keys.map(k=>`<th scope="col"${f.sort===k?` aria-sort="${f.dir>0?"ascending":"descending"}"`:""}><button data-s="${k}">${COLS[k][0]} <span aria-hidden="true">${f.sort===k?(f.dir>0?"▲":"▼"):"↕"}</span></button></th>`).join("")}${scr.edit?'<th><span class="sr">Toiminnot</span></th>':""}</tr></thead><tbody>${r.map(e=>`<tr>${o&&f.st==="wait"?`<td>${e.q}.</td>`:""}<th scope="row">${nm(e)}</th><td>${e.club}</td><td><b>${CATS[e.cat].code}</b>${o?"":` <span class="muted">${CATS[e.cat].name}</span>`}</td><td class="nw">${kg(e.w)}</td>${o?`<td>${flags(e)}</td><td>${e.mail}${e.tel?`<br><span class="muted">${e.tel}</span>`:""}</td>`:""}${scr.edit?`<td>${act(e)}</td>`:""}</tr>`).join("")}</tbody></table>
+ <ul class="list">${r.map(e=>`<li><span class="n">${nm(e)}</span><span class="c">${CATS[e.cat].code} ${kg(e.w)}</span><span class="muted" style="grid-column:1/-1">${e.club}</span>${o?`${e.st==="wait"||e.flags.length?`<span class="x">${e.st==="wait"?chip(e):""}${flags(e)}</span>`:""}<span class="x muted">${e.mail}${e.tel?" · "+e.tel:""}</span>${act(e)?`<span class="x">${act(e)}</span>`:""}`:""}</li>`).join("")}</ul>`:`<p class="empty">${n?"Yksikään kilpailija ei vastaa suodattimia.":"Ei kilpailijoita."}</p>`)}
+function edit(e){const d=$("#dlg"),w=c=>CATS[c].w.map(x=>`<option value="${x}"${x===e.w?" selected":""}>${kg(x)}</option>`).join("");
+ d.innerHTML=`<form method="dialog"><div><h3 id="dt">${nm(e)}</h3><p class="muted">${e.club} · ilmoittanut ${e.id%2?"huoltaja":"seuran edustaja"}</p></div><div>${chip(e)} ${flags(e)}</div>
+ <div class="two"><label class="f"><span>Sarja</span><select name="cat">${CATS.map((c,i)=>`<option value="${i}"${i===e.cat?" selected":""}>${c.code} · ${c.name}</option>`).join("")}</select></label><label class="f"><span>Paino</span><select name="w">${w(e.cat)}</select></label>
+ <label class="f"><span>Yhteyssähköposti</span><input name="mail" type="email" required value="${e.mail}"></label><label class="f"><span>Puhelin (valinnainen)</span><input name="tel" value="${e.tel}"></label></div>
+ <p class="muted">Nimi, seura ja syntymäaika tulevat henkilön tiedoista, eikä niitä muuteta tässä. Kilpailun lisäkentät näkyvät tässä lomakkeessa, jos niitä on.</p>
+ <div class="seg"><button class="btn p" value="save">Tallenna</button><button class="btn" value="no" formnovalidate>Kumoa</button><button class="btn d" value="out" formnovalidate style="margin-left:auto">Peruuta ilmoittautuminen</button></div></form>`;
+ d.querySelector("[name=cat]").onchange=x=>{d.querySelector("[name=w]").innerHTML=w(+x.target.value)};
+ d.returnValue="";d.onclose=()=>{const g=n=>d.querySelector(`[name=${n}]`).value;if(d.returnValue==="save"){e.cat=+g("cat");e.w=g("w");e.mail=g("mail");e.tel=g("tel")}
+  if(d.returnValue==="out"){e.st="out";e.q=0;requeue()}draw()};d.showModal()}
+const requeue=()=>ORG.filter(e=>e.st==="wait").sort((a,b)=>a.q-b.q).forEach((e,i)=>e.q=i+1);
+document.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const d=b.dataset;
+ if("s" in d){f.dir=f.sort===d.s?-f.dir:1;f.sort=d.s;out();$(`[data-s="${d.s}"]`).focus()}
+ else if("cat" in d){f.cat=d.cat;f.w="";draw();$(`[data-cat="${d.cat}"]`).focus()}
+ else if("st" in d){f.st=d.st;f.sort=d.st==="wait"?"st":"cat";f.dir=1;draw()}
+ else if("open" in d){f.open=!f.open;draw();$("[data-open]").focus()}
+ else if("clear" in d){f=reset();draw()}
+ else if("edit" in d)edit(ORG[d.edit]);
+ else if("up" in d){const e=ORG[d.up];e.st="reg";e.q=0;requeue();draw()}});
+document.addEventListener("input",ev=>{const t=ev.target;if("q" in t.dataset){f.q=t.value;document.querySelectorAll("[data-q]").forEach(x=>{if(x!==t)x.value=t.value});out()}});
+document.addEventListener("change",ev=>{const t=ev.target,d=t.dataset;if(d.f){f[d.f]=t.value;draw();$(`[data-f="${d.f}"]`).focus()}if("sort" in d){[f.sort,f.dir]=t.value.split(",");f.dir=+f.dir;out()}});
+function go(){S=location.hash.slice(1);if(!SCREENS[S])S="public-164";scr=SCREENS[S];f=undefined;f=reset();shell();draw();scrollTo(0,0)}
+addEventListener("hashchange",go);go();
+</script>
+</body>
+</html>
