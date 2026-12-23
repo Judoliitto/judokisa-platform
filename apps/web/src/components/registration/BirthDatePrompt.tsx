@@ -12,10 +12,13 @@ type BirthError = "birthRequired" | "birthInvalid" | "birthFuture";
 export function BirthDatePrompt({
   person,
   today,
+  showMissing,
   reload,
 }: {
   person: RegistrationPerson;
   today: string;
+  /** The user tried to go on without it: the field says that it is missing. */
+  showMissing: boolean;
   /** Reads the options again, with categories proposed from the saved date. */
   reload: () => Promise<void>;
 }) {
@@ -28,6 +31,7 @@ export function BirthDatePrompt({
   const [failed, setFailed] = useState<"birthFailed" | "birthChanged" | null>(null);
   const [pending, setPending] = useState(false);
   const name = `${person.firstName} ${person.lastName}`;
+  const shownError = error ?? (showMissing ? "birthRequired" : null);
 
   async function save(values: FormData) {
     const version = person.personVersion;
@@ -89,7 +93,7 @@ export function BirthDatePrompt({
           nextMonth: dateField("nextMonth"),
         }}
         description={t("birthHint")}
-        {...(error ? { errorMessage: t(error) } : {})}
+        {...(shownError ? { errorMessage: t(shownError) } : {})}
       />
       <Button type="submit" variant="secondary" isDisabled={pending}>
         {t("saveBirth")}

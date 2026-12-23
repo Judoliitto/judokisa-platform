@@ -3,7 +3,7 @@
 // (README.md). The acceptance criteria name Tampereen Talvijudo and Pohjoisen Judokisat, which the
 // sample data gives no manager and no promotion by hand, so the tests arrange that in the database
 // and put everything back.
-/* global fetch, AbortSignal, document -- Node.js 24 globals; document in the browser */
+/* global fetch, AbortSignal, document, getComputedStyle -- Node.js 24 globals; the last two in the browser */
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -278,6 +278,50 @@ describe("the organizers' competitors", () => {
     }
   });
 
+  // At high zoom the three actions leave no room between them and the heading (WCAG 1.4.10, #459).
+  for (const { width, height, text } of [
+    { width: 640, height: 360, text: 100 },
+    { width: 320, height: 640, text: 200 },
+  ]) {
+    it(`BR-UI-008: the whole dialog scrolls at ${String(width)} × ${String(height)}, text at ${String(text)} %`, async () => {
+      await addEetu();
+      try {
+        await onTab(
+          "Leena Virtanen",
+          TAMPERE,
+          async (page) => {
+            await page.getByRole("button", { name: "Muokkaa: Lehtinen Eetu" }).press("Enter");
+            const dialog = page.getByRole("dialog", { name: "Lehtinen Eetu" });
+            await dialog.waitFor();
+            // Which parts scroll on their own, and whether a button's text is wider than it.
+            const found = await dialog.evaluate((element) => ({
+              scrolling: [element.parentElement, ...element.querySelectorAll("div")]
+                .filter(
+                  (box) =>
+                    getComputedStyle(box).overflowY === "auto" &&
+                    box.scrollHeight > box.clientHeight,
+                )
+                .map((box) => (box === element.parentElement ? "dialog" : "content")),
+              overflowing: [...element.querySelectorAll("button")]
+                .filter((button) => button.scrollWidth > button.clientWidth + 1)
+                .map((button) => button.textContent),
+              sideways: element.parentElement.scrollWidth > element.parentElement.clientWidth,
+            }));
+            assert.deepEqual(found, { scrolling: ["dialog"], overflowing: [], sideways: false });
+            // The last action is reached by scrolling.
+            const save = dialog.getByRole("button", { name: "Tallenna" });
+            await save.scrollIntoViewIfNeeded();
+            const box = await save.boundingBox();
+            assert.ok(box.y >= 0 && box.y + box.height <= height, "Tallenna comes into view");
+          },
+          { context: { viewport: { width, height } }, text },
+        );
+      } finally {
+        await removeEetu();
+      }
+    });
+  }
+
   it("AC-REG-102: a Competition Responsible only reads", async () => {
     // Heidi Laine is Competition Responsible of Lahden Marraskuun Judo.
     await onTab("Heidi Laine", LAHTI, async (page) => {
@@ -307,7 +351,7 @@ describe("the organizers' competitors", () => {
       const buttons = table(page).getByRole("button", { name: /^Muokkaa: / });
       const next = await buttons.nth(1).getAttribute("aria-label");
       await buttons.first().click();
-      await page.getByRole("button", { name: "Peruuta ilmoittautuminen" }).click();
+      await page.getByRole("button", { name: "Peru ilmoittautuminen" }).click();
       const confirm = page.getByRole("alertdialog", {
         name: /^Perutaanko ilmoittautuminen: .+, \S+ · .+\?$/,
       });

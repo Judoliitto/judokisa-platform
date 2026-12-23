@@ -52,11 +52,14 @@ export function Dialog({
     >
       <Modal
         className={cx(
-          "flex max-h-dialog w-full flex-col rounded-t-lg bg-bg font-body text-body text-ink shadow-menu lg:w-dialog lg:rounded-sm lg:border-t-4",
+          "flex max-h-dialog w-full flex-col overflow-auto rounded-t-lg bg-bg font-body text-body text-ink shadow-menu lg:w-dialog lg:rounded-sm lg:border-t-4",
           tone === "danger" ? "lg:border-error-fg" : "lg:border-navy-600",
         )}
       >
-        <AriaDialog role={role} className="flex min-h-0 flex-col outline-hidden">
+        {/* In a window at least 30rem high the content scrolls between the heading and the
+            actions. In a lower one they would leave it almost no room, so the whole dialog
+            scrolls (WCAG 1.4.10). */}
+        <AriaDialog role={role} className="flex flex-col outline-hidden tall:min-h-0">
           <div className="flex items-start justify-between gap-3 px-5 pt-5 lg:px-6 lg:pt-6">
             <Heading
               slot="title"
@@ -76,11 +79,12 @@ export function Dialog({
               }}
             />
           </div>
-          <div className="flex min-h-0 flex-col gap-4 overflow-auto px-5 py-4 lg:px-6">
+          <div className="flex flex-col gap-4 px-5 py-4 tall:min-h-0 tall:overflow-auto lg:px-6">
             {children}
           </div>
           {actions && (
-            <div className="flex flex-col-reverse gap-3 border-t border-line px-5 pt-4 pb-6 lg:flex-row lg:justify-end lg:px-6">
+            // A long word breaks inside its button with large text (BR-UI-008).
+            <div className="flex flex-col-reverse gap-3 border-t border-line px-5 pt-4 pb-6 wrap-anywhere hyphens-auto lg:flex-row lg:justify-end lg:px-6">
               {actions}
             </div>
           )}

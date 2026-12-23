@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   NO_CLUB,
+  currentDraft,
   draftProblems,
   emailProblem,
   initialDraft,
@@ -204,5 +205,33 @@ describe("BR-REG-010 — Nothing left to enter", () => {
 
   it("is not so for a person with no categories at all", () => {
     assert.equal(nothingLeft({ ...veeti, categories: [], personVersion: '"1"' }), false);
+  });
+});
+
+describe("BR-REG-005 — a club that no longer counts", () => {
+  const jukara = { id: "jukara", name: "Vantaan Jukara" };
+  const tampere = { id: "club", name: "Tampereen Judo" };
+  const two: RegistrationPerson = { ...veeti, clubs: [tampere, jukara], defaultClubId: null };
+  const club = (person: RegistrationPerson, clubId: string) =>
+    currentDraft(person, categories, { clubId }).clubId;
+
+  it("keeps a choice that still counts", () => {
+    assert.equal(club(two, "jukara"), "jukara");
+    assert.equal(club(two, NO_CLUB), NO_CLUB);
+  });
+
+  it("gives way to the only club left, and keeps the other changes", () => {
+    const changes = { clubId: "jukara", phone: "040 000 0001" };
+    const draft = currentDraft(veeti, categories, changes);
+    assert.deepEqual([draft.clubId, draft.phone], ["club", "040 000 0001"]);
+    // With one club there is no list, so "no club" could not be changed back either.
+    assert.equal(club(veeti, NO_CLUB), "club");
+  });
+
+  it("asks again when several are left, and leaves none when all have ended", () => {
+    assert.equal(club(two, "ended"), "");
+    assert.equal(club({ ...veeti, clubs: [], defaultClubId: null }, "club"), NO_CLUB);
+    const representative = { ...two, relationship: "club_representative" as const };
+    assert.equal(club(representative, NO_CLUB), "");
   });
 });
