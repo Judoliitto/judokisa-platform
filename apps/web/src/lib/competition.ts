@@ -2,6 +2,7 @@
 // BR-CMP-005): its tabs, the registration panel and the header's state chip, from a
 // getCompetition answer. Pure functions, so they can be tested without rendering.
 import type { components } from "@judokisa/api-client";
+import { deadlineEnd } from "@judokisa/format";
 import type { RegistrationPanelTone, StatusTone } from "@judokisa/ui";
 import type { Locale } from "../i18n/locale.ts";
 import { openUntil } from "./calendar.ts";
@@ -60,11 +61,11 @@ const HOUR = 60 * 60 * 1000;
 const COUNTDOWN_FROM = 7 * 24 * HOUR;
 
 /**
- * Time left until `closesAt`, in whole days and hours, during the last 7 days only
+ * Time left until registration closes, in whole days and hours, during the last 7 days only
  * (features/competitions.md §5 "Registration open"); null otherwise.
  */
 export function countdown(closesAt: string, now: Date): { days: number; hours: number } | null {
-  const left = new Date(closesAt).getTime() - now.getTime();
+  const left = deadlineEnd(new Date(closesAt)).getTime() - now.getTime();
   if (Number.isNaN(left) || left <= 0 || left > COUNTDOWN_FROM) return null;
   const hours = Math.floor(left / HOUR);
   return { days: Math.floor(hours / 24), hours: hours % 24 };

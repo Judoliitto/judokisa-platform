@@ -378,7 +378,10 @@ describe("changing, withdrawing and promoting entries", () => {
 
     for (const [name, assignments] of [
       ["in manual mode", "waitlist_promotion = 'manual'"],
-      ["from the changes deadline on", `changes_allowed_until = '${TODAY.toISOString()}'`],
+      [
+        "from the minute after the changes deadline on",
+        "changes_allowed_until = '2026-11-22T07:59:00Z'",
+      ],
     ] as const)
       it(`BR-REG-015: nobody is promoted ${name}`, async () => {
         await set(POHJOINEN, assignments);
@@ -386,6 +389,13 @@ describe("changing, withdrawing and promoting entries", () => {
         assert.deepEqual(await promoted(), []);
         assert.equal(await count("competitions", POHJOINEN), 179);
       });
+
+    it("BR-REG-015: a place freed in the deadline's own minute is filled", async () => {
+      await set(POHJOINEN, "changes_allowed_until = '2026-12-05T23:59:00+02:00'");
+      clock.set(new Date("2026-12-05T23:59:59.5+02:00"));
+      await saved(await withdraw(account.noora, entries.noora));
+      assert.deepEqual(await promoted(), [queue.riku]);
+    });
 
     it("BR-REG-015: leaving the waiting list frees no place", async () => {
       const entry = await saved(await withdraw(account.riku, queue.riku));
@@ -566,6 +576,21 @@ describe("changing, withdrawing and promoting entries", () => {
         const [audit, ...others] = await audits("competition_settings_changed");
         assert.deepEqual([audit?.entityId, audit?.after, others], [POHJOINEN, patch, []]);
       });
+
+    it("BR-REG-015: a deadline moved later counts as passed only after its own minute", async () => {
+      const deadline = "'2026-11-28T23:59:00+02:00'";
+      const closing = `registration_closes_at = ${deadline}, changes_allowed_until = ${deadline}`;
+      await withRoom(2, closing);
+      // Promotion was automatic already, so the change doesn't make it so.
+      clock.set(new Date("2026-11-28T23:59:59.5+02:00"));
+      await changed({ changesAllowedUntil: LATER });
+      assert.deepEqual(await promoted(), []);
+
+      await set(POHJOINEN, closing);
+      clock.set(new Date("2026-11-29T00:00:00+02:00"));
+      await changed({ changesAllowedUntil: LATER });
+      assert.deepEqual(await promoted(), [queue.riku, queue.anni]);
+    });
 
     it("BR-REG-015: an entry whose category is full is passed over", async () => {
       await withRoom(2, MANUAL);
@@ -749,12 +774,12 @@ describe("changing, withdrawing and promoting entries", () => {
       ]);
     });
 
-    it("BR-REG-017: the deadline itself is closed, a second before is open", async () => {
+    it("BR-REG-017: the deadline's own minute is open, the next is closed", async () => {
       const entryId = await registerEetu();
-      clock.set(new Date("2026-12-05T23:58:59+02:00"));
+      clock.set(new Date("2026-12-05T23:59:59.5+02:00"));
       const entry = await saved(await update(account.sanna, entryId, { weightClass: "-34" }));
       assert.equal(entry.weightClass, "-34");
-      clock.set(new Date("2026-12-05T23:59:00+02:00"));
+      clock.set(new Date("2026-12-06T00:00:00+02:00"));
       assert.deepEqual(
         await refused(await update(account.sanna, entryId, { weightClass: "-30" })),
         [409, "changes_closed"],
@@ -1091,6 +1116,36 @@ describe("changing, withdrawing and promoting entries", () => {
       assert.notEqual(await registerEetu(), entryId);
     });
 
+    it("BR-REG-019: withdrawing in the closing minute is not late, in the next it is", async () => {
+      await query(
+        `INSERT INTO competition_staff (id, account_id, competition_id, role, is_primary_contact)
+         VALUES ($1, $2, $3, 'competition_manager', true)`,
+        [id(4590), account.leena, TALVIJUDO],
+      );
+      const inTime = await registerEetu();
+      clock.set(new Date("2026-12-01T23:59:59.5+02:00"));
+      await saved(await withdraw(account.sanna, inTime));
+      assert.deepEqual(messages("NTF-REG-004"), {});
+
+      const late = await registerEetu();
+      clock.set(new Date("2026-12-02T00:00:00+02:00"));
+      await saved(await withdraw(account.sanna, late));
+      assert.deepEqual(messages("NTF-REG-004"), {
+        [`account:${account.leena}`]: { entryId: [late] },
+      });
+    });
+
+    it("BR-REG-019: a registered entry can be withdrawn through the deadline's own minute", async () => {
+      const [first, second] = [await registerEetu(), entries.sofia];
+      clock.set(new Date("2026-12-05T23:59:59.5+02:00"));
+      await saved(await withdraw(account.sanna, first));
+      clock.set(new Date("2026-12-06T00:00:00+02:00"));
+      assert.deepEqual(await refused(await withdraw(account.mikko, second)), [
+        409,
+        "changes_closed",
+      ]);
+    });
+
     it("BR-REG-019: a registered entry until the changes deadline, a waitlisted one until the competition starts", async () => {
       clock.set(new Date("2027-01-29T23:59:59+02:00"));
       assert.deepEqual(await refused(await withdraw(account.noora, entries.noora)), [
@@ -1219,19 +1274,19 @@ describe("changing, withdrawing and promoting entries", () => {
       await saved(await promote(account.heidi, queue.anni));
     });
 
-    it("BR-REG-104: in automatic mode only from the changes deadline on", async () => {
+    it("BR-REG-104: in automatic mode only from the minute after the changes deadline on", async () => {
       await staff(account.heidi, "competition_manager");
       const deadline = new Date("2026-12-01T10:00:00+02:00");
       await set(
         POHJOINEN,
         `changes_allowed_until = '${deadline.toISOString()}', max_entries = registered_count + 1`,
       );
-      clock.set(new Date(deadline.getTime() - 1));
+      clock.set(new Date(deadline.getTime() + 59_500));
       assert.deepEqual(await refused(await promote(account.heidi, queue.iida)), [
         409,
         "automatic_promotion",
       ]);
-      clock.set(deadline);
+      clock.set(new Date(deadline.getTime() + 60_000));
       await saved(await promote(account.heidi, queue.iida));
       assert.deepEqual(await promoted(), [queue.iida]);
     });

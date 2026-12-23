@@ -2,6 +2,7 @@
 // entries of listCompetitionEntries as rows of the competitor table, what the statuses and the
 // free places mean for them, and an edit as what changed. Pure functions.
 import type { components } from "@judokisa/api-client";
+import { deadlinePassed } from "@judokisa/format";
 import { byDefault, type CompetitorRow } from "./competitors.ts";
 import { newEntry } from "./entry-submission.ts";
 import { NO_CLUB, type Draft, type ExtraField } from "./registration.ts";
@@ -93,7 +94,7 @@ export function promotesByHand(competition: Promotion, now: string): boolean {
   if (competition.status !== "published") return false;
   if (competition.waitlistPromotion === "manual") return true;
   const closes = competition.changesAllowedUntil ?? competition.registrationClosesAt;
-  return closes === null || Date.parse(closes) <= Date.parse(now);
+  return closes === null || deadlinePassed(new Date(closes), new Date(now));
 }
 
 /** The places in use and whether the competition, or an entry's category, has none left. */

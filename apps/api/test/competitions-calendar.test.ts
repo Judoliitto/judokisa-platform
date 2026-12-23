@@ -141,12 +141,13 @@ describe("registration state", () => {
     assert.equal(registrationState(facts({ opensAt }), now), "not_open_yet");
   });
 
-  it("opens at the opening instant and closes at the closing instant", () => {
+  it("opens at the opening instant and closes when the closing minute is over", () => {
     const justAfter = new Date(now.getTime() + 1);
+    const at = (time: string) => registrationState(facts({}), new Date(time));
     assert.equal(registrationState(facts({ opensAt: now }), now), "open");
     assert.equal(registrationState(facts({ opensAt: justAfter }), now), "not_open_yet");
-    assert.equal(registrationState(facts({ closesAt: now }), now), "closed");
-    assert.equal(registrationState(facts({ closesAt: justAfter }), now), "open");
+    assert.equal(at("2026-12-01T23:59:59.5+02:00"), "open");
+    assert.equal(at("2026-12-02T00:00:00+02:00"), "closed");
   });
 
   it("is closed after the closing time, when cancelled or completed, or closed by hand", () => {

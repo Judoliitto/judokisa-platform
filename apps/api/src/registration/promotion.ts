@@ -4,6 +4,7 @@ import type { Tx } from "@judokisa/db";
 import { appendAudits } from "../audit.ts";
 import type { Services } from "../route.ts";
 import { changeCounts } from "./counts.ts";
+import { changesOpen } from "./entry-rules.ts";
 
 interface Promotion {
   readonly competitionId: string;
@@ -36,16 +37,19 @@ export async function loadWaitlist(
   const { rows } = await tx.query<{
     max: number | null;
     registered: number;
-    automatic: boolean;
+    promotes: boolean;
+    changesCloseAt: Date | null;
   }>(
     `SELECT max_entries AS max, registered_count AS registered,
-            status = 'published' AND waitlist_promotion = 'automatic'
-              AND COALESCE(COALESCE(changes_allowed_until, registration_closes_at) > $2, false)
-              AS automatic
+            status = 'published' AND waitlist_promotion = 'automatic' AS promotes,
+            COALESCE(changes_allowed_until, registration_closes_at) AS "changesCloseAt"
        FROM competitions WHERE id = $1`,
-    [competitionId, now],
+    [competitionId],
   );
-  return rows[0];
+  const [row] = rows;
+  if (!row) return undefined;
+  const { max, registered, promotes } = row;
+  return { max, registered, automatic: promotes && changesOpen(row, now) };
 }
 
 /**
