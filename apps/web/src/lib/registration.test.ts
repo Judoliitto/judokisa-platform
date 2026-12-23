@@ -110,6 +110,16 @@ describe("AC-REG-010 — Contact details", () => {
     );
   });
 
+  it("AC-REG-010: a Club Representative's own details are filled in and can be changed", () => {
+    const contact = { email: "mikko.rantanen@example.com", phone: "040 000 0003" };
+    const person = { ...veeti, relationship: "club_representative" as const, contact };
+    const draft = initialDraft(person, categories);
+    assert.deepEqual({ email: draft.email, phone: draft.phone }, contact);
+    assert.deepEqual(draftProblems(person, draft, categories, []), []);
+    const changed = { ...draft, email: "parent@example.com", phone: "" };
+    assert.deepEqual(draftProblems(person, changed, categories, []), []);
+  });
+
   it("checks the shape of an address", () => {
     assert.equal(emailProblem("  "), "required");
     assert.equal(emailProblem("sanna.lehtinen"), "invalid");
