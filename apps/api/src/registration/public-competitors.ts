@@ -144,17 +144,17 @@ export async function listPublicCompetitors({
   params,
   services,
 }: RequestContext): Promise<ApiResult> {
-  // Not public and unknown get the same 404 (BR-CMP-001).
+  // Not public, cancelled and unknown get the same 404 (BR-CMP-001, BR-CMP-005).
   const key = competitionKey(params["competitionKey"] ?? "");
   if (key === null) throw problem(404, "not_found");
   const { rows } = await services.db.query<{ id: string; registered_count: number }>(
     `SELECT c.id, c.registered_count FROM competitions c
-      WHERE c.${key.column} = $1 AND ${publicCondition("c")}`,
+      WHERE c.${key.column} = $1 AND ${publicCondition("c")} AND c.status <> 'cancelled'`,
     [key.value],
   );
   const competition = rows[0];
   if (!competition) {
-    const slug = await redirectTarget(services.db, key.value, false);
+    const slug = await redirectTarget(services.db, key.value, true);
     if (!slug) throw problem(404, "not_found");
     return {
       status: 308,

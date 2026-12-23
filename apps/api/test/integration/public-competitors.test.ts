@@ -255,6 +255,25 @@ describe("listPublicCompetitors on the seeded database", () => {
     });
   });
 
+  describe("BR-CMP-005 — A cancelled competition has no public list", () => {
+    it("BR-CMP-005: answers 404 for a cancelled competition that was public, also by a former slug", async () => {
+      await db.pool().query(
+        `INSERT INTO competition_slug_redirects (slug, competition_id)
+           SELECT 'joulu-2026', id FROM competitions WHERE slug = 'rovaniemen-joulujudo-2026'`,
+      );
+      const { rows } = await db.pool().query<{ id: string }>(
+        `SELECT id FROM competitions
+            WHERE slug = 'rovaniemen-joulujudo-2026' AND status = 'cancelled'
+              AND published_at IS NOT NULL`,
+      );
+      const id = rows[0]?.id;
+      assert.ok(id);
+      for (const key of ["rovaniemen-joulujudo-2026", id, "joulu-2026"]) {
+        assert.equal((await get(key)).status, 404, key);
+      }
+    });
+  });
+
   describe("BR-CMP-001 — Public competitions only", () => {
     it("gives a draft, a cancelled draft and an unknown key the same 404", async () => {
       await db.pool().query(
