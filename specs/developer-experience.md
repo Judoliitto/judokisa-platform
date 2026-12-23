@@ -44,7 +44,7 @@ Planned, to be confirmed in slice 0 (ADR-0007, ADR-0008).
 | Web (server rendering) | CloudFront + Lambda, assets on S3 | Framework dev server with hot reload; proxies `/api` so it stays on the same origin | Same code | CloudFront caching and routing |
 | Database | Aurora DSQL | PostgreSQL 16 in a container (`compose.yaml`), the major version DSQL is compatible with | Close: only the ADR-0003 SQL subset is used, and the subset lint runs locally. Transactions run at `REPEATABLE READ`, so concurrent writes fail with serialization errors like DSQL's optimistic conflicts | DSQL's exact conflict behaviour, IAM-token connections, limits |
 | Sign-in | Cognito | Mock sign-in (section 5.4): a local token issuer (our own small service) that signs tokens with a local key and publishes its keys at a local JWKS address | Same token verification, sessions and authorization code. Token claims have the same shape as Cognito's | Email codes, Cognito's flows, limits and Lambda triggers |
-| Email | SES | Mailpit (MIT): SMTP server with an inbox in the browser | Same message content | SES delivery, bounces, DKIM |
+| Email | Outbox table, SES | The same outbox, sent by the API process to Mailpit (MIT), an inbox in the browser (section 5.8) | Same messages, recipient checks and links | SES delivery, bounces, DKIM, what starts the sending |
 | Files | S3 | Folder on disk behind the storage interface; the API serves upload and download addresses locally | Good | Pre-signed addresses, bucket policies |
 | Scheduled jobs | EventBridge Scheduler, Lambda | Started by hand with `pnpm job <name>` ([ADR-0011](adr/0011-scheduled-jobs.md)) | Same handlers | The schedule, retries, dead-letter queue and alerts |
 | Queues | SQS | In-process queue calling the same handlers | Same handlers | Dead-letter queues, retries by SQS |
@@ -150,6 +150,20 @@ The rule is decided once, by licence category and by whether the code ships to u
 3. raise it with the product owner. An agreed exception is recorded in [tools/licence-exceptions.json](../tools/licence-exceptions.json) as `"package-name": "reason and date"`.
 
 Changing the table above is a change to this spec and goes through a pull request that the product owner reviews.
+
+### 5.8 Email
+
+Decided in [ADR-0012](adr/0012-email-outbox-and-secret-links.md); the rules are in [notifications.md](features/notifications.md).
+
+- Messages appear in Mailpit, at the address that `pnpm dev` prints (http://localhost:8025), about a second after the change. Links in them open the local site.
+- The setting is `JUDOKISA_MAILPIT_URL`. `pnpm bootstrap` writes it to `.env.local`. It is a development feature, refused at start-up everywhere but locally (BR-DEV-005). Without it no message is stored or sent.
+- If Mailpit is not running, everything else works. The log says that messages are waiting, and they are sent when it is back.
+- Mailpit keeps the newest 500 messages and is emptied when its container is recreated. `pnpm db:reset` removes waiting messages but doesn't empty Mailpit.
+- A message whose sending failed waits by the injected clock. If `JUDOKISA_CLOCK` is then moved back, it waits until that time comes again, or until `pnpm db:reset`.
+- **Shared by all checkouts:** every checkout on the machine uses the same database and Mailpit. An API sends only the messages stored under its own web address, so checkouts that run at the same time, on different ports, don't send each other's.
+- **Tests:**
+  - Integration tests call the sender directly with a recording email adapter. They don't need Mailpit.
+  - Browser tests read Mailpit's API. They search for an address that only that run uses, such as `iida.<run>@example.com`, and wait for the message. They never read "the latest message" and never empty the inbox.
 
 ## 6. Tests: where each runs
 
