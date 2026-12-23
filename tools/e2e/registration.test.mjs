@@ -217,6 +217,8 @@ describe("AC-REG-003 — Review, sending and confirmation", () => {
         // No email is delivered yet (#212), so nothing here may say that one was sent.
         assert.doesNotMatch(await page.getByRole("main").innerText(), /lähetet|sähköposti/i);
         // Back doesn't return to a form that could send the same again.
+        // Pressed before the address has changed, it leaves the confirmation in view.
+        await page.waitForURL(/vaihe=valmis/);
         await page.goBack();
         await persons(page).getByText("Jo ilmoitettu").first().waitFor();
         assert.equal(await checkbox(page, "Eetu").isChecked(), false);
