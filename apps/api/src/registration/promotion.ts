@@ -1,4 +1,5 @@
-// Automatic promotion from the waiting list (features/registration.md BR-REG-015).
+// Promotion from the waiting list: automatic (features/registration.md BR-REG-015), and what it
+// shares with promoting by hand (promote-entry.ts).
 import type { Tx } from "@judokisa/db";
 import { appendAudits } from "../audit.ts";
 import type { Services } from "../route.ts";
@@ -11,17 +12,40 @@ interface Promotion {
   readonly now: Date;
 }
 
-interface Capacity {
+export interface Capacity {
   /** Null is no limit. */
   max: number | null;
   registered: number;
 }
 
-const places = ({ max, registered }: Capacity) => (max === null ? Infinity : max - registered);
+/** Free places. Zero or less is full: a lowered capacity can be below the registered count. */
+export const places = ({ max, registered }: Capacity) =>
+  max === null ? Infinity : max - registered;
 
 /** Whether a changed `max_entries` may give room to someone. */
 export function capacityRaised(before: number | null, after: number | null): boolean {
   return before !== null && (after === null || after > before);
+}
+
+/** The competition's capacity, and whether its waiting list is promoted automatically now. */
+export async function loadWaitlist(
+  tx: Tx,
+  competitionId: string,
+  now: Date,
+): Promise<(Capacity & { readonly automatic: boolean }) | undefined> {
+  const { rows } = await tx.query<{
+    max: number | null;
+    registered: number;
+    automatic: boolean;
+  }>(
+    `SELECT max_entries AS max, registered_count AS registered,
+            status = 'published' AND waitlist_promotion = 'automatic'
+              AND COALESCE(COALESCE(changes_allowed_until, registration_closes_at) > $2, false)
+              AS automatic
+       FROM competitions WHERE id = $1`,
+    [competitionId, now],
+  );
+  return rows[0];
 }
 
 /**
@@ -35,15 +59,8 @@ export async function promoteWaitlisted(
   notifications: Services["notifications"],
   { competitionId, actorAccountId, now }: Promotion,
 ): Promise<void> {
-  const {
-    rows: [competition],
-  } = await tx.query<{ max: number | null; registered: number }>(
-    `SELECT max_entries AS max, registered_count AS registered FROM competitions
-      WHERE id = $1 AND status = 'published' AND waitlist_promotion = 'automatic'
-        AND COALESCE(changes_allowed_until, registration_closes_at) > $2`,
-    [competitionId, now],
-  );
-  if (!competition) return;
+  const competition = await loadWaitlist(tx, competitionId, now);
+  if (!competition?.automatic) return;
   const { rows: waitlisted } = await tx.query<{
     id: string;
     categoryId: string;
@@ -67,8 +84,21 @@ export async function promoteWaitlisted(
     freeIn.set(categoryId, inCategory - 1);
     return true;
   });
-  if (!promoted.length) return;
+  if (promoted.length)
+    await registerWaitlisted(tx, notifications, promoted, { competitionId, actorAccountId, now });
+}
 
+/**
+ * Registers these waitlisted entries, at least one, and tells the registrant side. The caller has
+ * checked in the same transaction that there is room. The counts are written, so of two
+ * simultaneous promotions one conflicts, is retried and checks again (BR-REG-014).
+ */
+export async function registerWaitlisted(
+  tx: Tx,
+  notifications: Services["notifications"],
+  promoted: readonly { readonly id: string; readonly categoryId: string }[],
+  { competitionId, actorAccountId, now, via }: Promotion & { readonly via?: "staff" },
+): Promise<void> {
   const entryIds = promoted.map(({ id }) => id);
   await changeCounts(
     tx,
@@ -87,6 +117,7 @@ export async function promoteWaitlisted(
     entryIds.map((entityId) => ({
       occurredAt: now,
       actorAccountId,
+      ...(via === undefined ? {} : { via }),
       action: "entry_promoted",
       entityType: "entry",
       entityId,

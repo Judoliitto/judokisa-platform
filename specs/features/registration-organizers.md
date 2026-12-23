@@ -51,7 +51,7 @@ Give the people running a competition one place to see every entry with its prob
 | `getLatestAnalyze` | `GET /competitions/{competitionId}/analyze` | `registration.view_all` | No | |
 | `dismissEntryFlag` | `POST /entries/{entryId}/flag-dismissals` | `registration.analyze` | No | Body: `kind` |
 | `setRegistrationOpenState` | `PUT /competitions/{competitionId}/registration-state` | `registration.set_open_state` | No | Body: `none`, `open` or `closed` |
-| `promoteEntry` | `POST /entries/{entryId}/promote` | `registration.manage_waitlist` | No | Optional `overCapacity` |
+| `promoteEntry` | `POST /entries/{entryId}/promote` | `registration.manage_waitlist` | No | `If-Match`. 409 `no_free_place` when the competition or the category is full, `automatic_promotion` while BR-REG-015 promotes automatically (Q131). Optional `overCapacity` (BR-REG-107) comes with AC-REG-106 |
 | `removeEntry` | `POST /entries/{entryId}/remove` | `registration.remove` | No | |
 | `createCompetitionPerson` | `POST /competitions/{competitionId}/persons` | `registration.create_person` | No | BR-REG-106 |
 
@@ -267,5 +267,6 @@ Promotions by staff send NTF-REG-003; staff changes send NTF-REG-001.
 | Q67 — Hidden names in JudoShiai (answered) | Judokisa decides; the file carries names | BR-REG-114 |
 | Q70 — Who downloads the JudoShiai file (answered) | Same as `registration.view_all` | BR-REG-114 |
 | Q86 — Waiting list (answered) | Manual promotion after the changes deadline | BR-REG-104 |
+| Q131 — Free place left while promotion is automatic (open) | 409 `automatic_promotion`; the manager switches to manual first | BR-REG-104 |
 | Q87 — May staff register over capacity? (answered) | Yes, explicitly, marked on the entry | BR-REG-107 |
 | Q89 — Who adds competitors not in Judokisa (answered) | Includes competition staff for their competition | BR-REG-106 |

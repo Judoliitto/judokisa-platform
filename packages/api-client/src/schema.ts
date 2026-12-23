@@ -767,6 +767,34 @@ export interface paths {
     patch: operations["updateEntry"];
     trace?: never;
   };
+  "/entries/{entryId}/promote": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        entryId: components["schemas"]["Uuid"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Promote an entry from the waiting list
+     * @description A Competition Manager of the entry's competition or an Administrator registers a waitlisted
+     *     entry, in any order, while both the competition and the category have a free place
+     *     (BR-REG-104). Otherwise 409 `no_free_place`; registering over capacity is not offered yet.
+     *     While the competition promotes automatically and changes are open, 409
+     *     `automatic_promotion`: the list's order decides (BR-REG-015). An entry that isn't
+     *     waitlisted gets 409 `invalid_status_change`, and one of a completed or cancelled
+     *     competition 409 `competition_ended`. The registrant side is told (NTF-REG-003).
+     */
+    post: operations["promoteEntry"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/entries/{entryId}/withdraw": {
     parameters: {
       query?: never;
@@ -1235,7 +1263,7 @@ export interface components {
         via: "self" | "guardian" | "coach" | "trusted_helper" | "club_representative" | "staff";
       };
       status: components["schemas"]["EntryStatus"];
-      /** @description The entry's version, for `If-Match` on updateEntry and withdrawEntry. */
+      /** @description The entry's version, for `If-Match` on updateEntry, withdrawEntry and promoteEntry. */
       version: string;
       warnings: components["schemas"]["EntryWarning"][];
       /** @example -44 */
@@ -3166,6 +3194,41 @@ export interface operations {
       413: components["responses"]["PayloadTooLarge"];
       415: components["responses"]["UnsupportedMediaType"];
       422: components["responses"]["UnprocessableContent"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  promoteEntry: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description The `ETag` of the version being changed. A stale value gets 412 (conventions §7, BR-API-004). */
+        "If-Match": components["parameters"]["IfMatch"];
+      };
+      path: {
+        entryId: components["schemas"]["Uuid"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Promoted. The entry is now registered. */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Entry"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      412: components["responses"]["PreconditionFailed"];
       429: components["responses"]["TooManyRequests"];
       500: components["responses"]["InternalError"];
       503: components["responses"]["ServiceUnavailable"];

@@ -6,6 +6,7 @@ import { entryScope } from "../registration/entry-access.ts";
 import { getEntry } from "../registration/get-entry.ts";
 import { listMyEntries } from "../registration/my-entries.ts";
 import { registrationOptions, registrationOptionsScope } from "../registration/options.ts";
+import { promoteEntry } from "../registration/promote-entry.ts";
 import { updateEntry } from "../registration/update-entry.ts";
 import { withdrawEntry } from "../registration/withdraw-entry.ts";
 import { defineRoute } from "../route.ts";
@@ -62,5 +63,15 @@ export const entryRoutes = [
     permission: "registration.edit",
     scope: entryScope,
     handler: withdrawEntry,
+  }),
+  defineRoute({
+    operationId: "promoteEntry",
+    method: "post",
+    path: "/entries/{entryId}/promote",
+    permission: "registration.manage_waitlist",
+    // Staff only, and a Competition Responsible sees the entry (authorization.md §10, Q93).
+    deniedStatus: 403,
+    scope: entryScope,
+    handler: promoteEntry,
   }),
 ];
