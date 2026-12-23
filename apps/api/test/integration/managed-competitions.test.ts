@@ -12,7 +12,7 @@ import {
   seed,
   testClock,
 } from "@judokisa/db";
-import { throwAwayDatabase } from "@judokisa/db/testing";
+import { removeGeneratedEntries, throwAwayDatabase } from "@judokisa/db/testing";
 import type { ManagedCompetition } from "../../src/competitions/management.ts";
 import { createApp } from "../../src/app.ts";
 import { testIntegrations } from "../services.ts";
@@ -71,6 +71,8 @@ describe("management reads on the seeded database", () => {
     transactions = createTransactionRunner(db.pool());
     await migrate(transactions, clock, join(root, "packages/db/migrations"));
     await seed(transactions, join(root, "packages/db/seed"), await readSeedSources(root));
+    // Which categories have entries is compared below: keep to the named sample entries.
+    await removeGeneratedEntries(db.pool());
     identity = await localIdentity(clock, transactions);
   });
 

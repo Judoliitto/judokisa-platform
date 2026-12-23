@@ -7,11 +7,14 @@
 // Rows are inserted in batches with ON CONFLICT DO NOTHING, each batch in its own write
 // transaction through the retry wrapper, so seeding again changes nothing. Give rows fixed IDs.
 //
+// Competitors that the files count but don't list are generated (seed-entries.ts).
+//
 // Before loading, personal data is checked against the source specs (see checkSeedData). That
 // stops made-up or real people's data from slipping into a seed (operations.md §6 "Test data
 // check").
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { generateEntries } from "./seed-entries.ts";
 import type { TransactionRunner } from "./transaction.ts";
 
 export type SeedValue = string | number | boolean | null;
@@ -191,8 +194,10 @@ export async function seed(
       `Seed data must be copied from ${seedSources.join(" or ")} (hard rule 3):\n${list.join("\n")}`,
     );
   }
+  // The competitors the files only count (sample-data.md §2.7).
+  const generated = generateEntries(files);
   let rows = 0;
-  for (const { table, rows: tableRows } of files) {
+  for (const { table, rows: tableRows } of [...files, ...generated]) {
     const first = tableRows[0];
     if (first === undefined) continue;
     const columns = Object.keys(first);

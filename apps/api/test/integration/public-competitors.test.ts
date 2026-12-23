@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import { before, describe, it } from "node:test";
 import { createTransactionRunner, migrate, readSeedSources, seed, testClock } from "@judokisa/db";
-import { throwAwayDatabase } from "@judokisa/db/testing";
+import { removeGeneratedEntries, throwAwayDatabase } from "@judokisa/db/testing";
 import { createApp } from "../../src/app.ts";
 import { testIntegrations } from "../services.ts";
 import { routes } from "../../src/routes/index.ts";
@@ -114,6 +114,8 @@ describe("listPublicCompetitors on the seeded database", () => {
     const runner = createTransactionRunner(db.pool());
     await migrate(runner, clock, join(dbPackage, "migrations"));
     await seed(runner, join(dbPackage, "seed"), await readSeedSources(repositoryRoot));
+    // The lists here are compared entry by entry: keep to the named sample entries.
+    await removeGeneratedEntries(db.pool());
   });
 
   describe("AC-REG-020 — Public competitor list", () => {
