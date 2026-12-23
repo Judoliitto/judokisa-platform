@@ -115,7 +115,7 @@ export default function Omat({ loaderData }: Route.ComponentProps) {
   );
 }
 
-/** How many of the next entries Omat shows, of the first page without those no longer in force. */
+/** How many of the next entries in force Omat shows. */
 const NEXT_ENTRIES = 3;
 
 function MyRegistrationsBlock() {
@@ -126,14 +126,26 @@ function MyRegistrationsBlock() {
 
   useEffect(() => {
     let active = true;
-    call((headers) =>
-      browserApi.GET("/me/entries", {
-        headers,
-        params: { query: { when: "upcoming" } },
-      }),
-    ).then(
-      ({ data }) => {
-        if (active) setEntries(data?.items.filter(isInForce).slice(0, NEXT_ENTRIES) ?? "failed");
+    async function read(): Promise<readonly Entry[] | "failed"> {
+      const found: Entry[] = [];
+      let cursor: string | null = null;
+      do {
+        const query: { when: "upcoming"; cursor?: string } = {
+          when: "upcoming",
+          ...(cursor ? { cursor } : {}),
+        };
+        const { data } = await call((headers) =>
+          browserApi.GET("/me/entries", { headers, params: { query } }),
+        );
+        if (!data) return "failed";
+        found.push(...data.items.filter(isInForce));
+        cursor = data.nextCursor;
+      } while (cursor && found.length < NEXT_ENTRIES);
+      return found.slice(0, NEXT_ENTRIES);
+    }
+    read().then(
+      (next) => {
+        if (active) setEntries(next);
       },
       () => {
         if (active) setEntries("failed");

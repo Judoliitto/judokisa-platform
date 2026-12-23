@@ -1222,6 +1222,7 @@
     "save": "Tallenna",
     "saveFailed": "Muutoksia ei tallennettu",
     "changeContact": "Muuta yhteystietoja",
-    "changeContactOf": "Muuta yhteystietoja: {name}"
+    "changeContactOf": "Muuta yhteystietoja: {name}",
+    "otherChangesClosed": "Muutosaika on päättynyt. Muissa muutoksissa ota yhteyttä järjestäjään."
   }
 }
