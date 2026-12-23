@@ -34,7 +34,7 @@ const bearer = (token: string) => ({ authorization: "Bearer " + token });
 describe("missing date of birth (S2-4)", () => {
   before(async () => {
     transactions = createTransactionRunner(db.pool(), {
-      forcedConflicts: ["person.enter_date_of_birth"],
+      forcedConflicts: ["person.update"],
     });
     await migrate(transactions, clock, join(root, "packages/db/migrations"));
     await seed(transactions, join(root, "packages/db/seed"), await readSeedSources(root));
@@ -110,7 +110,7 @@ describe("missing date of birth (S2-4)", () => {
 
     // He enters it; then the other operations are open to him.
     const saved = await enter(token, { dateOfBirth: "1979-04-03" }, account.personVersion);
-    assert.equal(saved.status, 204);
+    assert.equal(saved.status, 200);
     assert.notEqual(saved.headers.get("etag"), account.personVersion);
     assert.equal((await me(token)).accountState, "active");
     assert.notEqual((await managed(token)).status, 409);
@@ -122,16 +122,17 @@ describe("missing date of birth (S2-4)", () => {
       ]);
     assert.equal(stored.rows[0]?.birth, "1979-04-03");
 
-    // Once set, it is not changed here (BR-ID-025, F6): the whole request is refused.
+    // Once set, a date that would make him a minor again needs an Administrator (BR-ID-025).
     const again = await enter(
       token,
-      { dateOfBirth: "1980-01-01" },
+      { dateOfBirth: "2010-01-01" },
       saved.headers.get("etag") ?? "",
     );
     assert.equal(again.status, 403);
+    assert.equal(((await again.json()) as { code: string }).code, "admin_required");
   });
 
-  it("refuses a missing If-Match, a stale version, other fields and bad dates", async () => {
+  it("refuses a missing If-Match, a stale version, his other identity fields and bad dates", async () => {
     await db.pool().query("UPDATE persons SET date_of_birth=NULL WHERE id=$1", [samiPerson]);
     const { accessToken } = (await signInSami()).body;
     const { personVersion } = await me(accessToken);
@@ -144,8 +145,11 @@ describe("missing date of birth (S2-4)", () => {
       { dateOfBirth: "1979-04-03", firstName: "X" },
       personVersion,
     );
-    assert.equal(other.status, 422);
-    assert.equal(((await other.json()) as { code: string }).code, "unknown_field");
+    // Without a date of birth he counts as a minor, so only the date itself is his to enter.
+    assert.equal(other.status, 403);
+    assert.deepEqual(((await other.json()) as { errors: unknown }).errors, [
+      { pointer: "/firstName", code: "guardian_only" },
+    ]);
     for (const dateOfBirth of ["2026-11-23", "1979-02-29", "3.4.1979", ""]) {
       const refused = await enter(accessToken, { dateOfBirth }, personVersion);
       assert.equal(refused.status, 422, dateOfBirth);
@@ -177,6 +181,6 @@ describe("missing date of birth (S2-4)", () => {
     await db.pool().query("UPDATE persons SET date_of_birth=NULL WHERE id=$1", [iida]);
     const { accessToken } = await identity.signIn(sannaAccount);
     const saved = await enter(accessToken, { dateOfBirth: rows[0]?.birth }, '"0"', iida);
-    assert.equal(saved.status, 204);
+    assert.equal(saved.status, 200);
   });
 });
