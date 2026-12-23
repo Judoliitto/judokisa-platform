@@ -112,11 +112,11 @@ function measureHeadings(head: HTMLTableSectionElement) {
     table?.style.setProperty("--table-head-height", `${String(head.offsetHeight)}px`);
   };
   measure();
-  if (typeof ResizeObserver === "undefined") return;
-  const observer = new ResizeObserver(measure);
-  observer.observe(head);
+  const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+  observer?.observe(head);
+  // Always a cleanup: without one React would call this again with null.
   return () => {
-    observer.disconnect();
+    observer?.disconnect();
   };
 }
 

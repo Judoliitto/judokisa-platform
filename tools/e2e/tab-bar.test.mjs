@@ -1,6 +1,6 @@
 // The sticky tab bar of a competition (design-system.md §5, `TabNav`; WCAG 2.2 1.4.10 and
 // 2.4.11), against the running local stack started with the sample data's "today" (README.md).
-/* global fetch, AbortSignal, document, window -- Node.js 24 globals; document in the browser */
+/* global fetch, AbortSignal, document, window, getComputedStyle -- Node.js 24 globals; document in the browser */
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
