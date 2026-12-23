@@ -680,7 +680,7 @@ describe("registration states", () => {
   it("says that a full competition has a waiting list and marks who is entered", async () => {
     await withSanna({}, async (page) => {
       await openForm(page, pohjoinen);
-      await page.getByText("Uudet ilmoittautumiset menevät jonotuslistalle").waitFor();
+      await page.getByText("Uudet ilmoittautumiset menevät jonoon").waitFor();
       await persons(page).getByText("Jo ilmoitettu").waitFor();
     });
   });
