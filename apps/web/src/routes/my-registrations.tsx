@@ -3,7 +3,7 @@
 // until when it can be changed, and the ways to change and withdraw it.
 import { useCallback, useContext, useEffect, useState } from "react";
 import { Button, Card, CardRow, Link, Notice, Skeleton } from "@judokisa/ui";
-import { data, useLocation } from "react-router";
+import { data, useLocation, useNavigate } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
 import { EntryBadge } from "../components/my-registrations/EntryBadge";
 import { WithdrawDialog } from "../components/my-registrations/WithdrawDialog";
@@ -79,6 +79,13 @@ function EntryLists() {
     state?.saved ? "saved" : null,
   );
   const [withdrawing, setWithdrawing] = useState<Entry | null>(null);
+
+  // Shown once: not again after a reload or Back.
+  const navigate = useNavigate();
+  const isSaved = state?.saved === true;
+  useEffect(() => {
+    if (isSaved) void navigate(".", { replace: true, state: null, preventScrollReset: true });
+  }, [isSaved, navigate]);
 
   const read = useCallback(
     async (when: When, cursor?: string): Promise<Page> => {
@@ -291,7 +298,11 @@ function CompetitionEntries({
         state === "open" && until
           ? registration("changesUntil", dateAndTime(until, locale))
           : state === "closed"
-            ? t("changesClosed")
+            ? t(
+                entries.some((entry) => entry.canWithdraw || mayChange(entry))
+                  ? "otherChangesClosed"
+                  : "changesClosed",
+              )
             : state === "cancelled"
               ? t("cancelled")
               : undefined

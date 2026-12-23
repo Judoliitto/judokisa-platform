@@ -349,7 +349,7 @@ describe("My registrations", () => {
     await page.getByRole("heading", { name: "Tulevat kilpailut" }).waitFor();
   };
 
-  it("BR-REG-017, BR-REG-019: Sanna changes Eetu's entry and then withdraws it", async () => {
+  it("AC-REG-016: Sanna changes Eetu's entry and then withdraws it", async () => {
     await withSanna({}, async (page) => {
       await sending(page, async () => {
         await openForm(page, talvijudo);
@@ -375,6 +375,8 @@ describe("My registrations", () => {
         });
         await page.getByText("Muutokset on tallennettu.").waitFor();
         await card.getByText("P11 · U11 pojat -34 kg").first().waitFor();
+        // The message isn't kept in the page's history.
+        assert.equal(await page.evaluate(() => globalThis.history.state?.usr ?? null), null);
 
         await card.getByRole("button", { name: "Peru: Eetu Lehtinen" }).click();
         const dialog = page.getByRole("alertdialog");
@@ -389,12 +391,12 @@ describe("My registrations", () => {
     });
   });
 
-  it("BR-REG-022: shows the place in the queue and what is closed", async () => {
+  it("AC-REG-014, AC-REG-019: shows the place in the queue and what is closed", async () => {
     await withSanna({}, async (page) => {
       await openMine(page);
       await group(page, pohjoinen).getByText("Jonotuslistalla 3.").waitFor();
       const lahti = group(page, "Lahden Marraskuun Judo 2026");
-      await lahti.getByText("Muutosaika on päättynyt. Ota yhteyttä järjestäjään.").waitFor();
+      await lahti.getByText("Muutosaika on päättynyt. Muissa muutoksissa").waitFor();
       assert.equal(await lahti.getByRole("button", { name: /^Peru/ }).count(), 0);
       await lahti.getByRole("link", { name: "Muuta yhteystietoja: Iida Lehtinen" }).click();
       await page.getByText("Voit muuttaa vain yhteystietoja.").waitFor();

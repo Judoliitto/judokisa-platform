@@ -1222,6 +1222,7 @@
     "save": "Save",
     "saveFailed": "The changes were not saved",
     "changeContact": "Change contact details",
-    "changeContactOf": "Change contact details: {name}"
+    "changeContactOf": "Change contact details: {name}",
+    "otherChangesClosed": "Changes are closed. For other changes, contact the organizer."
   }
 }
