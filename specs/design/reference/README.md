@@ -74,7 +74,7 @@ The three My registrations states are rows on one page, so they share one file. 
 | Who can act for me | `F6-who-can-act-request-waiting` | Aino as a teen: Tiina Koskinen's guardian request, "Odottaa hyväksyntääsi", "Hyväksy" / "Hylkää"; the under-18 notice; trusted helpers locked until 18 |
 | | `F6-who-can-act-approved` | After "Hyväksy": Tiina Koskinen "Voimassa 21.5.2029 asti", toast "Huoltajalinkki hyväksytty." |
 
-The child in the link screens (`F4-family-my-people-pending`, `F4-family-add-child-link-request`) is Oona Lehtinen, the child record of [sample-data.md](../../sample-data.md) §1 (born 9.5.2019, Vantaan Jukara, not yet Sanna's child). The child in the create screen (`F4-family-add-child-created`) is Elsa Lehtinen (born 9.5.2019), a made-up child who is not in sample-data.md, so the create flow does not duplicate a known record.
+The child in the link screens (`F4-family-my-people-pending`, `F4-family-add-child-link-request`) is Oona Lehtinen, the child record of [sample-data.md](../../sample-data.md) §1 (born 9.5.2019, Vantaan Jukara, not yet Sanna's child). The child in the create screen (`F4-family-add-child-created`) is Elsa Lehtinen (born 9.5.2019), the made-up child of the Elsa row in [sample-data.md](../../sample-data.md) §1, typed into the form only: no record, no seed row, so the create flow does not duplicate a known record.
 
 **Conflict with the spec (the spec wins):** `F4-family-add-child-link-request` shows the matched record's name, date of birth and club, and the list "Kuka vahvistaa linkin?". [Delegations §5](../../features/delegations.md#5-ui-states) ("Possible existing record": no details of the record, and not who can confirm it) and BR-ID-031 forbid both. Build the screen without them; the reference is not the target for this part.
 
@@ -132,7 +132,7 @@ Re-run: `pnpm screenshots:f8-mockup` (all) or `node tools/prototype-screenshots/
 
 ## Own-login invitation and family states (slice 5, #435)
 
-Source: the mockup [family-invitation-mockup.html](../family-invitation-mockup.html), approved by Markus on 24.12.2026. Finnish, phone 390 px and web 1440 px. Each name below has `-390.png` and `-1440.png`.
+Source: the mockup [family-invitation-mockup.html](../family-invitation-mockup.html), not yet approved. Finnish, phone 390 px and web 1440 px. Each name below has `-390.png` and `-1440.png`.
 
 | State | Screenshots |
 |---|---|

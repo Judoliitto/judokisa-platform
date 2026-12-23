@@ -117,6 +117,7 @@ const findChild = [
 ];
 const sendLinkRequest = (frame) =>
   frame.getByRole("button", { name: "Lähetä linkityspyyntö" }).click();
+/** Typed into the "Add child" form: Elsa Lehtinen, the made-up child of sample-data.md §1 (the Elsa row), not a record. */
 const createChild = [
   (frame) => frame.getByRole("button", { name: "Luo uusi lapsi" }).click(),
   (frame) => frame.locator("input").nth(0).fill("Elsa"),
