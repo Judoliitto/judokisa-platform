@@ -108,8 +108,9 @@ export type Capability =
  * `club` scope it is the club's own action and needs no person capability.
  *
  * `delegation.manage` is not here: what it needs depends on the operation and the delegation's
- * type. `delegationActions` (delegations.ts) decides on an existing link or request. Anything else,
- * such as inviting a coach or blocking a club, checks `hasPersonCapability` for `manage_helpers`.
+ * type. `delegationActions` (delegations.ts) decides on an existing link or request. Invitations to
+ * act for a person and club blocks have no rule yet: each needs a decision per type there when it
+ * is built (BR-ID-037, BR-ID-046). Not `hasPersonCapability`, which is also true for Administrators.
  */
 export const PERSON_CAPABILITY: Partial<Record<ActionId, Capability>> = {
   "registration.create": "register",
@@ -146,9 +147,10 @@ export function selfHasCapability(capability: Capability, age: number | null): b
 
 /**
  * Whether the caller has the capability over the person as themselves (with the age limits of §7),
- * as their guardian, who has every one, or as an Administrator. For rules finer than one action,
- * such as which profile fields may be changed. A Club Representative's or competition staff's
- * rights are not counted: `authorize` decides those.
+ * as their guardian, who has every one, or as an Administrator. Only for which fields of a profile
+ * the caller sees or may change (§6.3, §8). It doesn't decide who may invite a delegate or block a
+ * club: §6.3 gives those to fewer callers. A Club Representative's or competition staff's rights
+ * are not counted: `authorize` decides those.
  */
 export function hasPersonCapability(
   principal: Principal,
