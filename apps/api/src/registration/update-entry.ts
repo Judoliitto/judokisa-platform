@@ -100,14 +100,14 @@ async function change(
   tx: Tx,
 ): Promise<EntryView> {
   const now = clock.now();
-  const editable = await loadEditableEntry(tx, principal, entryId, ifMatch);
-  const { entry, personId, via, staff } = editable;
-  const { competitionId } = entry;
   const { categoryId, weightClass, contactEmail, contactPhone, extraValues } = patch;
   const choosesClass = categoryId !== undefined || weightClass !== undefined;
   const contactOnly = !choosesClass && extraValues === undefined;
-  const refusal = changeRefusal(entry, staff, contactOnly, now);
-  if (refusal) throw new EntryRefused(refusal);
+  const editable = await loadEditableEntry(tx, principal, entryId, ifMatch, (facts, staff) =>
+    changeRefusal(facts, staff, contactOnly, now),
+  );
+  const { entry, personId, via } = editable;
+  const { competitionId } = entry;
   // Only `acceptWarnings` was sent: nothing changes, so nothing is saved, audited or told.
   if (contactOnly && contactEmail === undefined && contactPhone === undefined)
     return viewOf(tx, principal, entryId, now);

@@ -136,28 +136,38 @@ export interface EditableEntry {
   readonly entry: EntryFacts;
   /** The participant of an individual entry. */
   readonly personId: string;
+  /** The role the caller makes this change in; everything that depends on the role follows it. */
   readonly via: RegisteredVia;
-  readonly staff: boolean;
 }
 
 /**
  * The entry as the transaction sees it, after checking the version and, again, that the caller
- * still acts for the participant (BR-AUTH-021).
+ * still acts for the participant (BR-AUTH-021). `refusal` is the operation's own rule in
+ * entry-rules.ts. A caller who is both the registrant side and staff acts as the registrant side
+ * while that side may make the change, and as staff when only staff may (BR-REG-103).
  */
 export async function loadEditableEntry(
   tx: Tx,
   principal: AccountPrincipal,
   entryId: string,
   ifMatch: string,
+  refusal: (entry: EntryFacts, staff: boolean) => Refusal | null,
 ): Promise<EditableEntry> {
   const entry = await loadEntryFacts(tx, entryId);
   const personId = entry?.personIds[0];
   if (!entry || personId === undefined) throw new EntryRefused("not_found");
   const { competitionId } = entry;
   const person = (await loadRegistrants(tx, [personId])).get(personId);
-  const via = person && registeredVia(principal, competitionId, person, "registration.edit");
-  if (!via) throw new EntryRefused("not_found");
+  const relationship =
+    person && registeredVia(principal, competitionId, person, "registration.edit");
+  if (!relationship) throw new EntryRefused("not_found");
   const etag = version(entry.updatedAt);
   if (etag !== ifMatch) throw new EntryRefused("version_mismatch", { etag });
-  return { entry, personId, via, staff: isEntryStaff(principal, competitionId) };
+  const refusedAsRegistrant = refusal(entry, false);
+  if (!refusedAsRegistrant) return { entry, personId, via: relationship };
+  const refused = isEntryStaff(principal, competitionId)
+    ? refusal(entry, true)
+    : refusedAsRegistrant;
+  if (refused) throw new EntryRefused(refused);
+  return { entry, personId, via: "staff" };
 }
