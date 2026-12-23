@@ -104,6 +104,7 @@ export async function patchCompetition(
   const patch = parsePatch(body, section);
   try {
     return managedResponse(
+      principal,
       await applyPatch(
         transactions,
         clock,

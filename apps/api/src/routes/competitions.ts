@@ -257,13 +257,13 @@ export const competitionRoutes = [
     permission: "competition.view_manage",
     cache: "private",
     scope: managedScope,
-    handler: async ({ params, services }) => {
+    handler: async ({ principal, params, services }) => {
       const result = await readCompetition(
         services.transactions,
         services.clock,
         params.competitionId ?? "",
       );
-      return managedResponse(result);
+      return managedResponse(principal, result);
     },
   }),
   defineRoute({

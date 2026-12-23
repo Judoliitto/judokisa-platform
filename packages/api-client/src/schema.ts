@@ -886,7 +886,8 @@ export interface paths {
      * Get a competition for its managers
      * @description Every field of a competition of any status, its categories (with each category's version),
      *     extra field definitions, referee need, video settings and the setup checklist: the publish
-     *     requirements of BR-CMP-020 that are not met. The ETag is the competition's version, which every
+     *     requirements of BR-CMP-020 that are not met, and what the caller may do with the entries
+     *     (`entryRights`). The ETag is the competition's version, which every
      *     setup edit except a category's own changes (conventions §7). A competition the caller may not
      *     manage gets 404 (BR-CMP-001).
      */
@@ -1382,6 +1383,20 @@ export interface components {
       weightClass?: string;
     };
     /**
+     * @description What the caller may do with every entry of the competition, by the permission matrix alone:
+     *     to show or leave out the entries and their actions. Not part of the competition's `version`.
+     *     An entry's own state and the competition's can still refuse an action, and every operation
+     *     checks its own permission.
+     */
+    EntryRights: {
+      /** @description Change and withdraw entries (BR-REG-103). */
+      canEdit: boolean;
+      /** @description Promote from the waiting list by hand (BR-REG-104). */
+      canPromote: boolean;
+      /** @description See every entry (BR-REG-101). */
+      canView: boolean;
+    };
+    /**
      * @description domain-model.md §10.2.
      * @enum {string}
      */
@@ -1526,6 +1541,7 @@ export interface components {
       completedAt: components["schemas"]["Timestamp"] | null;
       endsOn: components["schemas"]["Date"];
       entryFee: components["schemas"]["NullableLText"];
+      entryRights: components["schemas"]["EntryRights"];
       extraFields: components["schemas"]["ExtraFieldDefinition"][];
       id: components["schemas"]["Uuid"];
       level: components["schemas"]["CompetitionLevel"];

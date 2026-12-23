@@ -149,6 +149,8 @@ describe("versioned and audited competition edits", () => {
     const edited = await heidi.read();
     assert.equal(edited.venueName, "Hervannan liikuntahalli");
     assert.equal(edited.tatamiCount, 3);
+    // An edit answers with the whole competition, the caller's rights over the entries included.
+    assert.deepEqual(await saved.json(), edited);
     await transactions.write("test.video", (tx) =>
       tx.query(
         "INSERT INTO competition_staff (id, account_id, competition_id, role) VALUES ($1, $2, $3, 'video_operator')",
@@ -160,7 +162,11 @@ describe("versioned and audited competition edits", () => {
       (await operator.patch("logistics", { tatamiCount: 4 }, edited.version)).status,
       403,
     );
-    assert.deepEqual(await operator.read(), edited);
+    // The same competition; only the caller's own rights over the entries differ.
+    assert.deepEqual(await operator.read(), {
+      ...edited,
+      entryRights: { canView: false, canEdit: false, canPromote: false },
+    });
   });
 
   it("AC-API-002: two managers open settings and the stale PATCH returns the new version", async () => {
@@ -289,7 +295,10 @@ describe("versioned and audited competition edits", () => {
       assert.notEqual(final.version, original.version);
       for (const result of results) {
         if (result.outcome === "version_mismatch") assert.equal(result.etag, final.version);
-        if (result.outcome === "ok") assert.deepEqual(result.competition, final);
+        // The API adds Leena's rights over the entries when it answers.
+        const entryRights = { canView: true, canEdit: true, canPromote: true };
+        if (result.outcome === "ok")
+          assert.deepEqual({ ...result.competition, entryRights }, final);
       }
       const entries = await audits();
       assert.equal(entries.length, previousAudits.length + 1);

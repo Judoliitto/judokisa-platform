@@ -62,7 +62,7 @@ export async function categoryEdit(
         );
         if (result.outcome === "idempotency_key_reused")
           throw problem(409, "idempotency_key_reused");
-        if (result.outcome !== "created") return managedResponse(result);
+        if (result.outcome !== "created") return managedResponse(principal, result);
         return {
           status: 201 as const,
           headers: {
@@ -83,7 +83,7 @@ export async function categoryEdit(
           patch,
           notifications,
         );
-        if (result.outcome !== "ok") return managedResponse(result);
+        if (result.outcome !== "ok") return managedResponse(principal, result);
         if (operation === "delete") return { status: 204 as const };
         const category = result.competition.categories.find(({ id }) => id === categoryId);
         if (!category) throw new Error("Edited category missing");
@@ -91,10 +91,12 @@ export async function categoryEdit(
       }
       case "reorder":
         return managedResponse(
+          principal,
           await reorderCategories(transactions, clock, parentEdit, parseCategoryOrder(body)),
         );
       case "replaceExtraFields":
         return managedResponse(
+          principal,
           await replaceExtraFields(transactions, clock, parentEdit, parseExtraFields(body)),
         );
     }

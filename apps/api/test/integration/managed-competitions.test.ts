@@ -28,6 +28,7 @@ const HEIDI = "0193a5c0-0000-7000-8000-000000004110"; // Competition Responsible
 const ADMIN = "0193a5c0-0000-7000-8000-000000004108"; // Administrator
 const SANNA = "0193a5c0-0000-7000-8000-000000004100"; // Video Operator of Lahden Marraskuun Judo 2026
 const JARI = "0193a5c0-0000-7000-8000-000000004105"; // referee, no competition role
+const LAHTI = "0193a5c0-0000-7000-8000-000000000201";
 const ESPOO = "0193a5c0-0000-7000-8000-000000000205";
 
 interface Item {
@@ -224,6 +225,28 @@ describe("management reads on the seeded database", () => {
     for (const key of ["espoon-kevatjudo-2027", LEENA]) {
       assert.equal((await get(path + key, admin)).status, 404);
     }
+  });
+
+  it("getManagedCompetition gives the caller's rights over the entries (BR-REG-101, BR-REG-103, BR-REG-104)", async () => {
+    const rights = async (accountId: string, id: string) => {
+      const response = await get("/manage/competitions/" + id, await tokenFor(accountId));
+      assert.equal(response.status, 200);
+      return ((await response.json()) as { entryRights: unknown }).entryRights;
+    };
+    const every = { canView: true, canEdit: true, canPromote: true };
+    assert.deepEqual(await rights(ADMIN, LAHTI), every);
+    assert.deepEqual(await rights(LEENA, LAHTI), every);
+    assert.deepEqual(await rights(HEIDI, LAHTI), {
+      canView: true,
+      canEdit: false,
+      canPromote: false,
+    });
+    // A Video Operator opens the management pages, but has no rights over the entries.
+    assert.deepEqual(await rights(SANNA, LAHTI), {
+      canView: false,
+      canEdit: false,
+      canPromote: false,
+    });
   });
 
   it("returns a private, versioned draft with its ordered setup and missing requirements", async () => {
