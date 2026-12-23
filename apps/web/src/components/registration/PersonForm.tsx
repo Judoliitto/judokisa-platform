@@ -33,6 +33,7 @@ export function PersonForm({
   options,
   today,
   showMissing,
+  only,
   onChange,
   reload,
 }: {
@@ -42,6 +43,8 @@ export function PersonForm({
   today: string;
   /** The user tried to go on: every field that is missing says so. */
   showMissing: boolean;
+  /** An existing entry of which only this part may be changed (BR-REG-017). */
+  only?: "choices" | "contact" | undefined;
   onChange: (change: Partial<Draft>) => void;
   reload: () => Promise<void>;
 }) {
@@ -120,90 +123,102 @@ export function PersonForm({
               {...(missing.has("club") ? { errorMessage: t("clubRequired") } : {})}
             />
           )}
-          <CategoryChooser
-            labels={{
-              label: t("category"),
-              placeholder: t("chooseCategory"),
-              eligibleGroup: t("eligibleGroup"),
-              otherGroup: t("otherGroup"),
-              proposed: t("proposed"),
-              warningTitle: t("warningTitle"),
-              waitlistTitle: t("categoryFull"),
-            }}
-            name={`category-${person.personId}`}
-            categories={categories}
-            value={draft.categoryId}
-            proposedId={person.proposedCategoryId}
-            errorMessage={missing.has("category") ? t("categoryRequired") : undefined}
-            onChange={(categoryId) => {
-              onChange({
-                categoryId,
-                weightClass: weightFor(person, options.categories, categoryId),
-              });
-            }}
-          />
-          {weightClasses.length > 0 && (
-            <Select
-              label={t("weightClass")}
-              name={`weight-${person.personId}`}
-              value={draft.weightClass}
-              onChange={(weightClass) => {
-                onChange({ weightClass });
-              }}
-              options={[
-                ...(draft.weightClass === "" ? [{ value: "", label: t("chooseWeightClass") }] : []),
-                ...weightClasses.map((label) => ({ value: label, label: weightName(label) })),
-              ]}
-              {...(missing.has("weightClass") ? { errorMessage: t("weightRequired") } : {})}
-            />
+          {only !== "contact" && (
+            <>
+              <CategoryChooser
+                labels={{
+                  label: t("category"),
+                  placeholder: t("chooseCategory"),
+                  eligibleGroup: t("eligibleGroup"),
+                  otherGroup: t("otherGroup"),
+                  proposed: t("proposed"),
+                  warningTitle: t("warningTitle"),
+                  waitlistTitle: t("categoryFull"),
+                }}
+                name={`category-${person.personId}`}
+                categories={categories}
+                value={draft.categoryId}
+                proposedId={person.proposedCategoryId}
+                errorMessage={missing.has("category") ? t("categoryRequired") : undefined}
+                onChange={(categoryId) => {
+                  onChange({
+                    categoryId,
+                    weightClass: weightFor(person, options.categories, categoryId),
+                  });
+                }}
+              />
+              {weightClasses.length > 0 && (
+                <Select
+                  label={t("weightClass")}
+                  name={`weight-${person.personId}`}
+                  value={draft.weightClass}
+                  onChange={(weightClass) => {
+                    onChange({ weightClass });
+                  }}
+                  options={[
+                    ...(draft.weightClass === ""
+                      ? [{ value: "", label: t("chooseWeightClass") }]
+                      : []),
+                    ...weightClasses.map((label) => ({ value: label, label: weightName(label) })),
+                  ]}
+                  {...(missing.has("weightClass") ? { errorMessage: t("weightRequired") } : {})}
+                />
+              )}
+              {options.extraFields.map((field) => (
+                <ExtraInput
+                  key={field.key}
+                  id={`${person.personId}-${field.key}`}
+                  field={field}
+                  value={draft.extras[field.key]}
+                  isMissing={missing.has(`extra:${field.key}`)}
+                  onChange={(value) => {
+                    onChange({ extras: { ...draft.extras, [field.key]: value } });
+                  }}
+                />
+              ))}
+            </>
           )}
-          {options.extraFields.map((field) => (
-            <ExtraInput
-              key={field.key}
-              id={`${person.personId}-${field.key}`}
-              field={field}
-              value={draft.extras[field.key]}
-              isMissing={missing.has(`extra:${field.key}`)}
-              onChange={(value) => {
-                onChange({ extras: { ...draft.extras, [field.key]: value } });
-              }}
-            />
-          ))}
-          <fieldset className="flex min-w-0 flex-col gap-4">
-            {/* The name tells the persons' fields apart for a screen reader. */}
-            <legend className="pb-2 font-bold text-ink">
-              {t("contactHeading")}
-              <span className="sr-only">: {name}</span>
-            </legend>
-            <TextField
-              label={t("email")}
-              name={`email-${person.personId}`}
-              type="email"
-              isRequired
-              validationBehavior="aria"
-              value={draft.email}
-              onChange={(email) => {
-                onChange({ email });
-              }}
-              onBlur={() => {
-                setEmailLeft(true);
-              }}
-              {...(person.contact.email === null ? { description: t("emailHint", { name }) } : {})}
-              {...(emailError
-                ? { errorMessage: t(emailError === "required" ? "emailRequired" : "emailInvalid") }
-                : {})}
-            />
-            <TextField
-              label={t("phone")}
-              note={t("optional")}
-              name={`phone-${person.personId}`}
-              type="tel"
-              value={draft.phone}
-              onChange={(phone) => {
-                onChange({ phone });
-              }}
-            />
-          </fieldset>
+          {only !== "choices" && (
+            <fieldset className="flex min-w-0 flex-col gap-4">
+              {/* The name tells the persons' fields apart for a screen reader. */}
+              <legend className="pb-2 font-bold text-ink">
+                {t("contactHeading")}
+                <span className="sr-only">: {name}</span>
+              </legend>
+              <TextField
+                label={t("email")}
+                name={`email-${person.personId}`}
+                type="email"
+                isRequired
+                validationBehavior="aria"
+                value={draft.email}
+                onChange={(email) => {
+                  onChange({ email });
+                }}
+                onBlur={() => {
+                  setEmailLeft(true);
+                }}
+                {...(person.contact.email === null
+                  ? { description: t("emailHint", { name }) }
+                  : {})}
+                {...(emailError
+                  ? {
+                      errorMessage: t(emailError === "required" ? "emailRequired" : "emailInvalid"),
+                    }
+                  : {})}
+              />
+              <TextField
+                label={t("phone")}
+                note={t("optional")}
+                name={`phone-${person.personId}`}
+                type="tel"
+                value={draft.phone}
+                onChange={(phone) => {
+                  onChange({ phone });
+                }}
+              />
+            </fieldset>
+          )}
         </div>
       )}
     </Card>

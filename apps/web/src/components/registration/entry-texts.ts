@@ -2,9 +2,13 @@
 import { useLocale, useTranslations } from "use-intl";
 import { inLocale } from "../../lib/competition";
 import type { EntryWarning } from "../../lib/entry-submission";
-import type { RegistrationOptions } from "../../lib/registration";
+import type { Category, RegistrationOptions } from "../../lib/registration";
 
-export function useEntryTexts(options: RegistrationOptions) {
+export function useEntryTexts(
+  options: Pick<RegistrationOptions, "extraFields"> & {
+    categories: readonly Pick<Category, "id" | "code" | "name">[];
+  },
+) {
   const t = useTranslations("registration");
   const locale = useLocale();
 
@@ -29,7 +33,9 @@ export function useEntryTexts(options: RegistrationOptions) {
     }
     if (code === "extra_missing") {
       const field = options.extraFields.find(({ key }) => key === params?.["field"]);
-      return field ? t("extraMissing", { field: inLocale(field.label, locale).text }) : null;
+      return field
+        ? t("extraMissing", { field: inLocale(field.label, locale).text })
+        : t("someExtraMissing");
     }
     if (code !== "age_ineligible") return null;
     const [min, max] = [params?.["minAge"], params?.["maxAge"]];

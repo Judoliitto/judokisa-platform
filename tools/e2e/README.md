@@ -29,6 +29,7 @@ The test files run one at a time: they share one database and one API.
 | `AC-CMP-002`, the calendar search form (`calendar.test.mjs`), with and without JavaScript | Filtering by month 2027-04 doesn't show only Judon SM-kilpailut 2027, or searching "pohjoisen" doesn't find Pohjoisen Judokisat 2027 |
 | `AC-REG-001`, `AC-REG-008`, `AC-REG-010`, the registration form (`registration.test.mjs`), signed in as Sanna Lehtinen | The persons, the pre-selected category, the warnings, the missing date of birth or an email don't behave as the form should, or a step overflows |
 | `AC-REG-003`, `AC-REG-007`, `AC-REG-012`, sending the form (`registration.test.mjs`) | A double press sends twice, a warning is sent unaccepted, the place on the waiting list is missing, or a retry sends more than the failed row. The entries made are withdrawn again |
+| My registrations (`registration.test.mjs`) | Changing or withdrawing an entry fails, more than the change is sent, a changed entry or a full category has no message, a closed one can still be withdrawn, or the list, the form or Omat overflows |
 | `AC-UI-006` and the manager shell (`manage.test.mjs`), signed in as a persona | My competitions or the competition tabs don't open, a user who manages nothing sees the link, or a management page overflows |
 
 ## Adding a page

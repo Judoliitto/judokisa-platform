@@ -3,6 +3,7 @@
 // and the account menu: a feature adds its link here, never to the bar.
 import type { NavigationLink, NavigationSection, NavigationTask } from "@judokisa/ui";
 import { pathInLocale, type Locale } from "../i18n/locale.ts";
+import { myRegistrationsPath } from "./my-registrations.ts";
 import { myCompetitionsPath, type CompetitionStatus, type StaffRole } from "./manage.ts";
 
 /** A route module's `handle`: the page's section (Q110) and how the frame shows it. */
@@ -40,7 +41,8 @@ export function accountPath(locale: Locale): string {
   return pathInLocale("/kirjaudu", locale);
 }
 
-export type NavigationLabel = "competitions" | "clubs" | "search" | "omat" | "mine" | "account";
+export type NavigationLabel =
+  "competitions" | "clubs" | "search" | "omat" | "registrations" | "mine" | "account";
 
 /** The links in the order shown. `manages`: the user may manage some competition (Q101). */
 export function navigationLinks(
@@ -66,6 +68,7 @@ export function navigationLinks(
     link("clubs", pathInLocale("/seurat", locale), "competitions", "everyone"),
     link("search", searchPath(locale), "search", "everyone", true),
     link("omat", omatPath(locale), "personal", "everyone", true),
+    link("registrations", myRegistrationsPath(locale), "personal", "signedIn"),
     ...(manages ? [link("mine", myCompetitionsPath(locale), "personal", "signedIn")] : []),
     link("account", accountPath(locale), "personal", "signedIn"),
   ];
