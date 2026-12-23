@@ -192,7 +192,7 @@ It comes before slice 4 because slice 4's registration action bar and My registr
 - The organizer tools, the bulk registration screen, kata and team entries.
 - Erasing contact details after 3 months, which needs the job runner (#214).
 
-**Changed after the build** (Markus, 23.12.2026): the second half of `AC-REG-010` (Q121, #396), and no public list for a cancelled competition and the country codes of `BR-REG-024` (Q124, Q125, #397).
+**Changed after the build** (Markus, 23.12.2026): the second half of `AC-REG-010` (Q121, #396), and no public list for a cancelled competition and the country codes of `BR-REG-024` (Q124, Q125, #397). Still to build: filling free places when promotion becomes automatic (`BR-REG-015`, Q131, #421).
 
 ### Slice 4b — F2 Public competitor list
 
