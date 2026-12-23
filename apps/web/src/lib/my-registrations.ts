@@ -28,6 +28,15 @@ export function mayChange(entry: Entry): boolean {
   return entry.canChangeCategory || (entry.canChangeContact && entry.contact !== undefined);
 }
 
+/** Why the change page has nothing to change, as a key of `myRegistrations`. */
+export function noChangeReason({ status, competition }: Entry) {
+  if (status === "withdrawn") return "entryWithdrawn";
+  if (status === "removed") return "entryRemoved";
+  if (competition.status === "cancelled") return "cancelled";
+  if (competition.status === "completed") return "competitionEnded";
+  return "changesClosed";
+}
+
 /** Neither withdrawn nor removed. */
 export function isInForce({ status }: Entry): boolean {
   return status !== "withdrawn" && status !== "removed";
