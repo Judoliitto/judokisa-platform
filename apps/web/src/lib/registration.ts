@@ -32,6 +32,23 @@ export function openCategories(person: RegistrationPerson) {
   return person.categories.filter((choice) => !entered.has(choice.categoryId));
 }
 
+/**
+ * Nothing left to enter (BR-REG-010). A person with no categories at all, as when the date of
+ * birth is missing, is not such a person.
+ */
+export function nothingLeft(person: RegistrationPerson): boolean {
+  return person.categories.length > 0 && openCategories(person).length === 0;
+}
+
+/**
+ * The caller when there is nobody else to register: the form then has no step for choosing
+ * persons. `persons` is every page of the options.
+ */
+export function onlySelf(persons: readonly RegistrationPerson[]): RegistrationPerson | null {
+  const [first] = persons;
+  return persons.length === 1 && first?.relationship === "self" ? first : null;
+}
+
 /** The saved default weight class when the category has that label (BR-REG-009), else none. */
 export function weightFor(
   person: RegistrationPerson,

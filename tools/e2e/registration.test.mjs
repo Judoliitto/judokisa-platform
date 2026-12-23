@@ -58,16 +58,27 @@ async function signedIn(name, { width = 390, height = 844, text = 100, prepare }
 }
 
 /** To the form as a user goes, by links: the session stays in the page. */
-async function openForm(page, competition) {
+async function openForm(page, competition, ready = persons(page)) {
   await page.getByRole("main").getByRole("link", { name: "Kilpailukalenteriin" }).click();
   await page.getByRole("link", { name: competition }).first().click();
   await page.getByRole("main").getByRole("link", { name: "Ilmoittaudu", exact: true }).click();
-  await persons(page).waitFor();
+  await ready.waitFor();
 }
 
 const persons = (page) => page.getByRole("group", { name: "Kenet ilmoitat?" });
 const checkbox = (page, first) => page.getByRole("checkbox", { name: `${first} Lehtinen` });
 const next = (page) => page.getByRole("button", { name: "Seuraava" });
+const back = (page) => page.getByRole("button", { name: "Takaisin" });
+const detailsHeading = (page) => page.getByRole("heading", { name: "Sarjat ja yhteystiedot" });
+
+/** The step indicator: each step's text, a done one with "valmis", and the current one marked. */
+const steps = (page) =>
+  page
+    .getByRole("navigation", { name: "Ilmoittautumisen vaiheet" })
+    .getByRole("listitem")
+    .evaluateAll((items) =>
+      items.map((item) => (item.ariaCurrent === "step" ? "> " : "") + item.textContent),
+    );
 /** One person's card. */
 const card = (page, first) =>
   page.locator("section").filter({ has: page.getByRole("heading", { name: `${first} Lehtinen` }) });
@@ -143,6 +154,8 @@ describe("AC-REG-001 — Who can be registered", () => {
     await withSanna({}, async (page) => {
       await openForm(page, talvijudo);
       assert.equal(await persons(page).getByRole("checkbox").count(), 3);
+      // A guardian has the three steps, this being the first.
+      assert.deepEqual(await steps(page), ["> 1Kuka", "2Sarjat", "3Vahvistus"]);
       for (const name of ["Sanna", "Eetu", "Iida"]) await checkbox(page, name).waitFor();
       await next(page).click();
       await page.getByText("Valitse vähintään yksi henkilö.").waitFor();
@@ -525,6 +538,142 @@ describe("The family's registration", () => {
       });
     });
   });
+});
+
+describe("Someone who can register only themselves (#426)", () => {
+  const withAino = (options, run) => signedIn("Aino Koskinen", options, run);
+  const openOwn = (page) => openForm(page, talvijudo, detailsHeading(page));
+  const isSend = (request) => request.method() === "POST" && !new URL(request.url()).search;
+  const address = (page) => new URL(page.url()).pathname + new URL(page.url()).search;
+  const formPath = "/kilpailut/tampereen-talvijudo-2026/ilmoittautuminen";
+
+  it("starts from the categories in two steps, and Back leaves the form", async () => {
+    await withAino({}, async (page) => {
+      await openOwn(page);
+      assert.equal(address(page), formPath);
+      assert.equal(await persons(page).count(), 0);
+      assert.equal(await back(page).count(), 0);
+      assert.deepEqual(await steps(page), ["> 1Sarjat", "2Vahvistus"]);
+      await page.getByText("Ilmoittaja: Aino Koskinen").waitFor();
+      await page.goBack();
+      await page.getByRole("main").getByRole("link", { name: "Ilmoittaudu" }).waitFor();
+      assert.doesNotMatch(address(page), /ilmoittautuminen/);
+    });
+  });
+
+  it("registers from start to finish, and proposes no second entry after it", async () => {
+    await signedIn("Iida Lehtinen", {}, async (page) => {
+      await sending(page, async (sent) => {
+        await openOwn(page);
+        await toReview(page);
+        assert.equal(address(page), `${formPath}?vaihe=3`);
+        assert.deepEqual(await steps(page), ["1Sarjat, valmis", "> 2Vahvistus"]);
+        await back(page).click();
+        await detailsHeading(page).waitFor();
+        assert.equal(address(page), formPath);
+        await toReview(page);
+        await page.getByRole("button", { name: "Vahvista ilmoittautuminen" }).click();
+        await page.getByRole("heading", { name: "1 ilmoittautuminen vahvistettu" }).waitFor();
+        await page.waitForURL(/vaihe=valmis/);
+        assert.deepEqual(await steps(page), ["1Sarjat, valmis", "2Vahvistus, valmis"]);
+        assert.equal(sent.length, 1);
+
+        await page.goBack();
+        await detailsHeading(page).waitFor();
+        await page.getByText("Jo ilmoitettu: T15").waitFor();
+        assert.equal(await selected(page.getByLabel("Sarja", { exact: true })), "Valitse sarja");
+        await review(page).click();
+        await page.getByText("Valitse sarja.").waitFor();
+        assert.equal(address(page), formPath);
+      });
+    });
+  });
+
+  it("shows the first step when a later step's address is opened or reloaded", async () => {
+    await withAino({}, async (page) => {
+      await openOwn(page);
+      await toReview(page);
+      for (const open of [
+        () => page.reload(),
+        () => page.goto(`${origin}${formPath}?vaihe=2`),
+        () => page.goto(`${origin}${formPath}?vaihe=3`),
+      ]) {
+        await open();
+        await detailsHeading(page).waitFor();
+        await page.waitForURL((url) => url.search === "");
+        assert.equal(await persons(page).count(), 0);
+        assert.deepEqual(await steps(page), ["> 1Sarjat", "2Vahvistus"]);
+      }
+    });
+  });
+
+  it("keeps the choices for another try when the entry was not saved", async () => {
+    let refused = false;
+    const prepare = (page) =>
+      page.route(/\/entries$/, async (route) => {
+        if (refused || !isSend(route.request())) return route.fallback();
+        refused = true;
+        const problem = { type: "about:blank", title: "", status: 409, code: "category_full" };
+        await route.fulfill({ json: { results: [{ index: 0, outcome: "failed", problem }] } });
+      });
+    await withAino({ prepare }, async (page) => {
+      await sending(page, async (sent) => {
+        await openOwn(page);
+        await page.getByLabel("Puhelin").fill("040 000 0001");
+        await toReview(page);
+        const confirm = page.getByRole("button", { name: "Vahvista ilmoittautuminen" });
+        await confirm.click();
+        await page.getByText("1 ilmoittautumista ei tallennettu").waitFor();
+        await page.getByRole("button", { name: "Korjaa ja yritä uudelleen" }).click();
+        await detailsHeading(page).waitFor();
+        assert.equal(await page.getByLabel("Puhelin").inputValue(), "040 000 0001");
+        assert.equal(address(page), formPath);
+        await toReview(page);
+        await confirm.click();
+        await page.getByRole("heading", { name: "1 ilmoittautuminen vahvistettu" }).waitFor();
+        assert.equal(sent.length, 2);
+      });
+    });
+  });
+
+  for (const { width, height, text } of [
+    { width: 390, height: 844, text: 100 },
+    { width: 320, height: 640, text: 200 },
+  ]) {
+    it(`says when nothing is left to enter, at ${String(width)} px, text at ${String(text)} %`, async () => {
+      const prepare = (page) =>
+        page.route("**/registration-options*", async (route) => {
+          const response = await route.fetch();
+          const body = await response.json();
+          const [aino] = body.items;
+          aino.existingEntries = aino.categories.map(({ categoryId }, index) => ({
+            entryId: `0193a5c0-0000-7000-8000-${String(index).padStart(12, "0")}`,
+            categoryId,
+            weightClass: null,
+            status: "registered",
+          }));
+          await route.fulfill({ response, json: body });
+        });
+      await withAino({ prepare, width, height, text }, async (page) => {
+        const message = page.getByText("Olet jo ilmoittautunut kaikkiin sarjoihin");
+        await openForm(page, talvijudo, message);
+        assert.equal(await review(page).count(), 0);
+        assert.equal(await persons(page).count(), 0);
+        await fits(page);
+        await page.getByRole("main").getByRole("link", { name: "Omat ilmoittautumiset" }).click();
+        await page.getByRole("heading", { name: "Tulevat kilpailut" }).waitFor();
+      });
+    });
+
+    it(`fits the two steps at ${String(width)} px, text at ${String(text)} %`, async () => {
+      await withAino({ width, height, text }, async (page) => {
+        await openOwn(page);
+        await fits(page);
+        await toReview(page);
+        await fits(page);
+      });
+    });
+  }
 });
 
 describe("registration states", () => {

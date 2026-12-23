@@ -1158,6 +1158,7 @@
     "whoHint": "Voit valita useamman henkilön.",
     "chooseOne": "Valitse vähintään yksi henkilö.",
     "alreadyRegistered": "Jo ilmoitettu",
+    "nothingLeft": "Olet jo ilmoittautunut kaikkiin sarjoihin, joihin voit ilmoittautua.",
     "relationship": {
       "self": "Minä",
       "guardian": "Huoltaja",

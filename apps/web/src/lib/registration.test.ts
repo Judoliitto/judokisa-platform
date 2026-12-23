@@ -6,6 +6,8 @@ import {
   draftProblems,
   emailProblem,
   initialDraft,
+  nothingLeft,
+  onlySelf,
   openCategories,
   weightFor,
   type Category,
@@ -177,5 +179,30 @@ describe("what is still needed", () => {
       draftProblems(veeti, { ...filled, extras: { camp: "kyllä" } }, categories, fields),
       [],
     );
+  });
+});
+
+describe("A user who can register only themselves", () => {
+  const self: RegistrationPerson = { ...veeti, relationship: "self" };
+
+  it("is the one person when nobody else is there", () => {
+    assert.equal(onlySelf([self]), self);
+  });
+
+  it("is not told apart when there are others, or when the one person is not the caller", () => {
+    assert.equal(onlySelf([self, veeti]), null);
+    assert.equal(onlySelf([veeti]), null);
+    assert.equal(onlySelf([]), null);
+  });
+});
+
+describe("BR-REG-010 — Nothing left to enter", () => {
+  it("is so when every category has an entry", () => {
+    assert.equal(nothingLeft({ ...veeti, existingEntries: [entry("p13")] }), false);
+    assert.equal(nothingLeft({ ...veeti, existingEntries: [entry("p13"), entry("p11")] }), true);
+  });
+
+  it("is not so for a person with no categories at all", () => {
+    assert.equal(nothingLeft({ ...veeti, categories: [], personVersion: '"1"' }), false);
   });
 });

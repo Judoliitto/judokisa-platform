@@ -1158,6 +1158,7 @@
     "whoHint": "You can choose more than one person.",
     "chooseOne": "Choose at least one person.",
     "alreadyRegistered": "Already registered",
+    "nothingLeft": "You are already registered in every category you can register in.",
     "relationship": {
       "self": "Me",
       "guardian": "Guardian",
