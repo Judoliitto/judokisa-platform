@@ -47,6 +47,8 @@ This ADR decides both once, so that Amazon SES (#212) can be added later without
 2. **Send,** outside any transaction, with a time limit of 30 seconds per message. A claim takes only as many rows as fit well inside the hold, so no other sender takes a message that is still being sent.
 3. **Record** the result: sent, or the time of the next attempt (`BR-NTF-008`), which replaces the hold.
 
+Each row holds the site address of the API that stored it. Links use that address, and a sender claims only rows of its own address. Checkouts that share one local database therefore don't send each other's messages. On AWS each environment has one address.
+
 Two senders can't claim the same row, because the second one gets a transaction conflict. If the process dies between steps 2 and 3, the message is sent again. A message can therefore arrive twice, but it is not lost.
 
 ## 3. The secret link

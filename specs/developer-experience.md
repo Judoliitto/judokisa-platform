@@ -160,7 +160,7 @@ Proposed in [ADR-0012](adr/0012-email-outbox-and-secret-links.md); the rules are
 - If Mailpit is not running, everything else works. The log says that messages are waiting, and they are sent when it is back.
 - Mailpit keeps the newest 500 messages and is emptied when its container is recreated. `pnpm db:reset` removes waiting messages but doesn't empty Mailpit.
 - A message whose sending failed waits by the injected clock. If `JUDOKISA_CLOCK` is then moved back, it waits until that time comes again, or until `pnpm db:reset`.
-- **Shared by all checkouts:** every checkout on the machine uses the same database and Mailpit, so a message may be sent by another checkout's running API.
+- **Shared by all checkouts:** every checkout on the machine uses the same database and Mailpit. An API sends only the messages stored under its own web address, so checkouts that run at the same time, on different ports, don't send each other's.
 - **Tests:**
   - Integration tests call the sender directly with a recording email adapter. They don't need Mailpit.
   - Browser tests read Mailpit's API. They search for an address that only that run uses, such as `iida.<run>@example.com`, and wait for the message. They never read "the latest message" and never empty the inbox.
