@@ -541,7 +541,9 @@ export interface paths {
      *     `competition.create_kv` (BR-CMP-007; 403). In a draft the slug follows the name (422 on a manual
      *     change, Q105). After publishing it changes only when `slug` is sent, and the old address redirects (BR-CMP-015). A slug that is
      *     taken, or the reserved `kv`, gets 422. Allowed after completion and cancellation, audit-logged
-     *     (BR-CMP-023).
+     *     (BR-CMP-023). Raising `maxEntries` in automatic promotion, or a change that makes promotion
+     *     automatic (`waitlistPromotion` from manual to automatic, or a passed changes deadline moved
+     *     later), registers the first of the waiting list in the free places at once (BR-REG-015).
      */
     patch: operations["updateCompetitionSettings"];
     trace?: never;

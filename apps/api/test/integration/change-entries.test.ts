@@ -15,6 +15,7 @@ import {
 } from "@judokisa/db";
 import { throwAwayDatabase } from "@judokisa/db/testing";
 import { createApp } from "../../src/app.ts";
+import type { ManagedCompetition } from "../../src/competitions/management.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
 import type { NotificationMessage } from "../../src/notifications/message.ts";
 import { createNotifications } from "../../src/notifications/service.ts";
@@ -138,6 +139,13 @@ async function update(accountId: string, entryId: string, patch: unknown, option
 async function withdraw(accountId: string, entryId: string, options: Send = {}) {
   const ifMatch = await versionOf("entries", entryId);
   return send(accountId, "POST", `/entries/${entryId}/withdraw`, undefined, {
+    ifMatch,
+    ...options,
+  });
+}
+async function changeSettings(patch: Record<string, unknown>, options: Send = {}) {
+  const ifMatch = await versionOf("competitions", POHJOINEN);
+  return send(account.kaisa, "PATCH", `/competitions/${POHJOINEN}/settings`, patch, {
     ifMatch,
     ...options,
   });
@@ -483,6 +491,197 @@ describe("changing, withdrawing and promoting entries", () => {
         assert.deepEqual(await promoted(), [queue.riku]);
       }
       assert.equal(await count("competitions", POHJOINEN), 180);
+    });
+  });
+
+  describe("BR-REG-015 — A settings change makes promotion automatic", () => {
+    const PASSED = "2026-11-22T07:00:00.000Z";
+    const LATER = "2026-11-30T21:59:00.000Z";
+    /** Pohjoisen Judokisat with free places that nobody was promoted to. */
+    const withRoom = (free: number, assignments: string) =>
+      set(POHJOINEN, `max_entries = registered_count + ${String(free)}, ${assignments}`);
+    const MANUAL = "waitlist_promotion = 'manual'";
+    const CHANGES_PASSED = `registration_closes_at = '${PASSED}', changes_allowed_until = '${PASSED}'`;
+    const CLOSED = `registration_closes_at = '${PASSED}', changes_allowed_until = NULL`;
+
+    async function changed(patch: Record<string, unknown>, options?: Send) {
+      const response = await changeSettings(patch, options);
+      const text = await response.text();
+      assert.equal(response.status, 200, text);
+      const competition = JSON.parse(text) as ManagedCompetition;
+      // The answer is the competition after the promotion, at its saved version.
+      assert.equal(response.headers.get("etag"), competition.version);
+      assert.equal(competition.version, await versionOf("competitions", POHJOINEN));
+      for (const each of competition.categories)
+        assert.equal(each.registeredCount, await count("categories", each.id));
+      return competition;
+    }
+
+    for (const [name, assignments, patch] of [
+      ["manual mode is switched to automatic", MANUAL, { waitlistPromotion: "automatic" }],
+      ["a passed changes deadline moves later", CHANGES_PASSED, { changesAllowedUntil: LATER }],
+      [
+        "registration closes later and there is no changes deadline",
+        CLOSED,
+        { registrationClosesAt: LATER },
+      ],
+      [
+        "both the mode and the passed deadline change",
+        `${MANUAL}, ${CHANGES_PASSED}`,
+        { waitlistPromotion: "automatic", changesAllowedUntil: LATER },
+      ],
+    ] as const)
+      it(`BR-REG-015: free places are filled in queue order when ${name}`, async () => {
+        await withRoom(2, assignments);
+        await changed(patch);
+        assert.deepEqual(await promoted(), [queue.riku, queue.anni]);
+        assert.equal(await count("competitions", POHJOINEN), 182);
+
+        const told = messages("NTF-REG-003");
+        assert.deepEqual(told[`account:${account.riku}`], { entryId: [queue.riku] });
+        assert.deepEqual(
+          Object.values(told)
+            .flatMap(({ entryId }) => entryId ?? [])
+            .filter((entryId) => entryId !== queue.riku && entryId !== queue.anni),
+          [],
+        );
+        assert.deepEqual(
+          (await audits("entry_promoted")).toSorted((a, b) => a.entityId.localeCompare(b.entityId)),
+          [queue.riku, queue.anni].map((entityId) => ({
+            entityId,
+            actor: account.kaisa,
+            onBehalfOf: null,
+            via: null,
+            before: { status: "waitlisted" },
+            after: { status: "registered" },
+          })),
+        );
+        const [audit, ...others] = await audits("competition_settings_changed");
+        assert.deepEqual([audit?.entityId, audit?.after, others], [POHJOINEN, patch, []]);
+      });
+
+    it("BR-REG-015: an entry whose category is full is passed over", async () => {
+      await withRoom(2, MANUAL);
+      await limitCategory(north.M, 14);
+      await changed({ waitlistPromotion: "automatic" });
+      assert.deepEqual(await promoted(), [queue.anni, queue.iida]);
+      assert.equal(await count("categories", north.M), 14);
+    });
+
+    it("BR-REG-015: a full competition promotes nobody", async () => {
+      await withRoom(0, MANUAL);
+      await changed({ waitlistPromotion: "automatic" });
+      assert.deepEqual(await promoted(), []);
+    });
+
+    for (const [name, assignments, patch] of [
+      [
+        "the deadline moves later in manual mode",
+        `${MANUAL}, ${CHANGES_PASSED}`,
+        { changesAllowedUntil: LATER },
+      ],
+      ["the capacity is raised in manual mode", MANUAL, { maxEntries: 190 }],
+      [
+        "the mode is switched after the deadline",
+        `${MANUAL}, ${CHANGES_PASSED}`,
+        { waitlistPromotion: "automatic" },
+      ],
+      [
+        "the deadline moves but is still in the past",
+        CHANGES_PASSED,
+        { changesAllowedUntil: "2026-11-22T07:30:00.000Z" },
+      ],
+      [
+        "registration closes later but the changes deadline has passed",
+        `registration_closes_at = '2026-11-22T06:00:00Z', changes_allowed_until = '${PASSED}'`,
+        { registrationClosesAt: PASSED },
+      ],
+      [
+        "automatic promotion is switched to manual",
+        "waitlist_promotion = 'automatic'",
+        { waitlistPromotion: "manual" },
+      ],
+      [
+        "only the name changes in automatic mode",
+        "waitlist_promotion = 'automatic'",
+        { name: "Pohjoisen Judokisat" },
+      ],
+      ["only the name changes in manual mode", MANUAL, { name: "Pohjoisen Judokisat" }],
+      ["only the name changes after the deadline", CHANGES_PASSED, { name: "Pohjoisen Judokisat" }],
+      [
+        "the competition is cancelled",
+        `${MANUAL}, status = 'cancelled'`,
+        { waitlistPromotion: "automatic" },
+      ],
+    ] as const)
+      it(`BR-REG-015: nobody is promoted when ${name}`, async () => {
+        await withRoom(2, assignments);
+        await changed(patch);
+        assert.deepEqual(await promoted(), []);
+        assert.equal(await count("competitions", POHJOINEN), 180);
+        assert.deepEqual(messages("NTF-REG-003"), {});
+        assert.deepEqual(await audits("entry_promoted"), []);
+      });
+
+    it("BR-REG-014: a new entry and the switch to automatic can't both take the last place", async () => {
+      await withRoom(1, MANUAL);
+      const retries: RetryInfo[] = [];
+      const runner = race(POHJOINEN, retries);
+      const [, added] = await Promise.all([
+        changed({ waitlistPromotion: "automatic" }, { runner }),
+        register(
+          account.sanna,
+          POHJOINEN,
+          { ...eetu, categoryId: id(40406), weightClass: "-30" },
+          runner,
+        ),
+      ]);
+      // Whoever commits first gets the place (Q128).
+      assert.deepEqual(await promoted(), added.status === "waitlisted" ? [queue.riku] : []);
+      assert.equal(await count("competitions", POHJOINEN), 181);
+      assert.equal(retries.length, 1);
+    });
+
+    it("BR-REG-014: a promotion by hand and the switch to automatic can't both take the last place", async () => {
+      await withRoom(1, MANUAL);
+      const retries: RetryInfo[] = [];
+      const runner = race(POHJOINEN, retries);
+      const [, byHand] = await Promise.all([
+        changed({ waitlistPromotion: "automatic" }, { runner }),
+        promote(account.kaisa, queue.iida, { runner }),
+      ]);
+      if (byHand.status === 200) assert.deepEqual(await promoted(), [queue.iida]);
+      else {
+        assert.equal(byHand.status, 409);
+        assert.deepEqual(await promoted(), [queue.riku]);
+      }
+      assert.equal(await count("competitions", POHJOINEN), 181);
+      assert.equal((await audits("entry_promoted")).length, 1);
+      assert.equal(retries.length, 1);
+    });
+
+    it("BR-REG-014: a place freed while the mode is switched is filled as well", async () => {
+      await withRoom(1, MANUAL);
+      const retries: RetryInfo[] = [];
+      const runner = race(POHJOINEN, retries);
+      const [, withdrawal] = await Promise.all([
+        changed({ waitlistPromotion: "automatic" }, { runner }),
+        withdraw(account.noora, entries.noora, { runner }),
+      ]);
+      await saved(withdrawal);
+      assert.deepEqual(await promoted(), [queue.riku, queue.anni]);
+      assert.equal(await count("competitions", POHJOINEN), 181);
+      assert.equal(retries.length, 1);
+    });
+
+    it("AC-DEV-005: a forced conflict is retried, and each place is filled once", async () => {
+      await withRoom(1, MANUAL);
+      const runner = createTransactionRunner(db.pool(), {
+        forcedConflicts: ["competition.edit_settings"],
+      });
+      await changed({ waitlistPromotion: "automatic" }, { runner });
+      assert.deepEqual(await promoted(), [queue.riku]);
+      assert.equal((await audits("entry_promoted")).length, 1);
     });
   });
 

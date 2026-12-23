@@ -623,6 +623,7 @@
       "maxEntriesHint": "Empty = no limit. Category limits are set on the categories.",
       "promotion": "When a place frees up",
       "automatic": "The next on the waiting list moves in automatically",
+      "automaticHint": "Before the deadline for changes, free places are filled from the waiting list as soon as you save.",
       "manual": "The competition manager moves people from the list",
       "weighIn": "Weigh-in",
       "entryFee": "Entry fee",

@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import type { AccountPrincipal } from "@judokisa/authz";
 import type { Clock, TransactionRunner, Tx } from "@judokisa/db";
-import { capacityRaised, promoteWaitlisted } from "../registration/promotion.ts";
+import { capacityRaised, loadWaitlist, promoteWaitlisted } from "../registration/promotion.ts";
 import type { Services } from "../route.ts";
 import { loadManagedCompetition } from "./managed-repository.ts";
 import { editCompetition, type ManagedCompetition } from "./management.ts";
@@ -115,8 +115,11 @@ export function applyPatch(
       if (!current) throw new Error("Competition missing during edit");
       const next = { ...current, ...patch };
       if (section === "settings") {
+        const before = await loadWaitlist(tx, competitionId, now);
         await settings(tx, current, next);
-        if (capacityRaised(current.maxEntries, next.maxEntries))
+        // BR-REG-015. promoteWaitlisted reads the saved settings, and does nothing unless
+        // promotion is automatic now.
+        if (!before?.automatic || capacityRaised(current.maxEntries, next.maxEntries))
           await promoteWaitlisted(tx, notifications, {
             competitionId,
             actorAccountId: actor.accountId,
