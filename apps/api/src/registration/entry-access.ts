@@ -66,12 +66,16 @@ export function entryResource(
   return { competitionId, personIds, clubIds: [...clubIds] };
 }
 
+/** The entry ID in the path as the database spells it; a UUID may be sent in upper case. */
+export const entryIdOf = ({ params }: Pick<RequestContext, "params">): string =>
+  params["entryId"]?.toLowerCase() ?? "";
+
 /** The scope facts of the entry in the path. */
 export async function entryScope({
   params,
   services: { db },
 }: RequestContext): Promise<ResourceFacts | null> {
-  const entryId = params["entryId"] ?? "";
+  const entryId = entryIdOf({ params });
   const entry = isUuidV7(entryId) ? await loadEntryFacts(db, entryId) : null;
   return entry && entryResource(entry, await loadRegistrants(db, entry.personIds));
 }

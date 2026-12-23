@@ -7,7 +7,7 @@ import { requireIfMatch } from "../competitions/managed-http.ts";
 import { version } from "../competitions/version.ts";
 import { problem } from "../problem.ts";
 import type { ApiResult, RequestContext, Services } from "../route.ts";
-import { EntryRefused, loadEntryFacts, refusalProblem } from "./entry-access.ts";
+import { EntryRefused, entryIdOf, loadEntryFacts, refusalProblem } from "./entry-access.ts";
 import { loadEntryView, type EntryView } from "./entry-view.ts";
 import { loadWaitlist, places, registerWaitlisted, type Capacity } from "./promotion.ts";
 
@@ -56,10 +56,10 @@ function promote(
 }
 
 export async function promoteEntry(context: RequestContext): Promise<ApiResult> {
-  const { principal, params, services, ifMatch } = context;
+  const { principal, services, ifMatch } = context;
   if (principal.kind !== "account") throw problem(404, "not_found");
   try {
-    const entryId = params["entryId"] ?? "";
+    const entryId = entryIdOf(context);
     const entry = await promote(services, principal, entryId, requireIfMatch(ifMatch));
     return { body: entry, headers: { etag: entry.version } };
   } catch (error) {

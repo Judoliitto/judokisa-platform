@@ -1534,6 +1534,23 @@ describe("changing, withdrawing and promoting entries", () => {
     });
   });
 
+  it("an entry ID in upper case is the same entry, also in the audit log", async () => {
+    const upper = queue.iida.toUpperCase();
+    const read = await saved(await send(account.sanna, "GET", `/entries/${upper}`, undefined));
+    assert.equal(read.id, queue.iida);
+    await saved(await update(account.sanna, upper, { contactPhone: null }));
+    // Manual mode with one free place, for the promotion.
+    await set(POHJOINEN, "waitlist_promotion = 'manual', max_entries = registered_count + 1");
+    assert.equal((await saved(await promote(account.kaisa, upper))).status, "registered");
+    assert.equal((await saved(await withdraw(account.sanna, upper))).status, "withdrawn");
+    for (const action of ["entry_changed", "entry_promoted", "entry_withdrawn"])
+      assert.deepEqual(
+        (await audits(action)).map(({ entityId }) => entityId),
+        [queue.iida],
+        action,
+      );
+  });
+
   describe("BR-API-004 — If-Match", () => {
     it("is required, and an old version is 412 with the current one", async () => {
       const current = await versionOf("entries", entries.sofia);

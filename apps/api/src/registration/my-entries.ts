@@ -3,6 +3,7 @@
 import type { ListFilter } from "@judokisa/authz";
 import { isUuidV7 } from "@judokisa/db";
 import { finnishDate, type When } from "../competitions/calendar.ts";
+import { isDate } from "../competitions/creation-http.ts";
 import { badRequest, cursorParam, encodeCursor, limitParam, singleParam } from "../paging.ts";
 import { problem } from "../problem.ts";
 import type { ApiResult, Database, RequestContext } from "../route.ts";
@@ -29,8 +30,7 @@ function parseQuery(query: URLSearchParams, now: Date): MyEntriesQuery {
   const key = cursorParam(query, [when], 2, now);
   if (key === null) return { when, limit, after: null };
   const [startsOn = "", id = ""] = key;
-  if (!/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(startsOn) || !isUuidV7(id))
-    throw badRequest();
+  if (!isDate(startsOn) || !isUuidV7(id)) throw badRequest();
   return { when, limit, after: { startsOn, id } };
 }
 
