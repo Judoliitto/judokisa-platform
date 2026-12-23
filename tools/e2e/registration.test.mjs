@@ -2,7 +2,7 @@
 // persona, against the running local stack started with the sample data's "today" (README.md).
 // The entries made here are withdrawn at the end of each test. What the seed has no example of
 // (a missing date of birth, extra fields, a failed row) is put into the API's answer on its way.
-/* global fetch, AbortSignal -- Node.js 24 globals */
+/* global fetch, AbortSignal, document -- Node.js 24 globals; document in the browser */
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -472,6 +472,133 @@ describe("My registrations", () => {
       await page.getByText("Ilmoittautumista ei löytynyt.").waitFor();
     });
   });
+
+  // Iida's entry on Pohjoinen's waiting list twice over, the second in another category, made
+  // up in the API's answers: nothing is written.
+  const first = "Iida Lehtinen, T15 · U15 tytöt";
+  const second = "Iida Lehtinen, T18 · U18 tytöt −52 kg";
+  const twoEntries = (withdrawal) => {
+    const left = { items: null };
+    const prepare = async (page) => {
+      await page.route("**/me/entries*", async (route) => {
+        if (new URL(route.request().url()).searchParams.get("when") === "past") {
+          return route.fulfill({ json: { items: [], nextCursor: null } });
+        }
+        if (!left.items) {
+          const { items } = await (await route.fetch()).json();
+          const entry = items.find(
+            (each) => each.canWithdraw && each.participants[0].firstName === "Iida",
+          );
+          const category = {
+            ...entry.category,
+            id: "other",
+            code: "T18",
+            name: { fi: "U18 tytöt" },
+          };
+          left.items = [
+            entry,
+            { ...entry, id: "other", categoryId: "other", category, weightClass: "-52" },
+          ];
+        }
+        return route.fulfill({ json: { items: left.items, nextCursor: null } });
+      });
+      await page.route("**/withdraw", (route) => withdrawal(route, left));
+    };
+    return prepare;
+  };
+  const focusedText = (page, text) =>
+    page.waitForFunction((wanted) => document.activeElement?.textContent === wanted, text);
+
+  it("tells two entries of one person apart, and keeps the focus after withdrawing", async () => {
+    const prepare = twoEntries((route, left) => {
+      const id = new URL(route.request().url()).pathname.split("/").at(-2);
+      const entry = left.items.find((each) => each.id === id);
+      left.items = left.items.filter((each) => each !== entry);
+      return route.fulfill({ json: entry });
+    });
+    await withSanna({ prepare }, async (page) => {
+      await openMine(page);
+      const withdraw = (name) => page.getByRole("button", { name: new RegExp(`^Peru: ${name}`) });
+      await page.getByRole("link", { name: `Muuta: ${second}`, exact: true }).waitFor();
+      assert.equal(await withdraw(first).count(), 1);
+      assert.equal(await withdraw(second).innerText(), "Peru");
+      for (const name of [second, first]) {
+        await withdraw(name).press("Enter");
+        const dialog = page.getByRole("alertdialog", {
+          name: new RegExp(`^Perutaanko ilmoittautuminen: ${name}`),
+        });
+        await dialog.getByRole("button", { name: "Kyllä, peru" }).press("Enter");
+        await withdraw(name).waitFor({ state: "detached" });
+        await focusedText(page, "Ilmoittautuminen on peruttu.");
+      }
+      // Also when nothing is left.
+      await page.getByText("Ei vielä ilmoittautumisia.").waitFor();
+    });
+  });
+
+  it("says that a withdrawal was refused, and reads the list again", async () => {
+    const prepare = twoEntries((route, left) => {
+      left.items = [];
+      return route.fulfill({
+        status: 404,
+        contentType: "application/problem+json",
+        body: JSON.stringify({
+          type: "about:blank",
+          title: "",
+          status: 404,
+          code: "not_found",
+        }),
+      });
+    });
+    await withSanna({ prepare }, async (page) => {
+      await openMine(page);
+      await page.getByRole("button", { name: `Peru: ${second}` }).click();
+      await page.getByRole("button", { name: "Kyllä, peru" }).click();
+      await page.getByText("Et voi enää perua tätä ilmoittautumista.").waitFor();
+      await page.getByText("Ei vielä ilmoittautumisia.").waitFor();
+      assert.equal(await page.getByRole("alertdialog").count(), 0);
+      await focusedText(
+        page,
+        "Ilmoittautumista ei peruttuEt voi enää perua tätä ilmoittautumista.",
+      );
+    });
+  });
+
+  for (const [what, changes, says] of [
+    ["a withdrawn entry", { status: "withdrawn" }, "Ilmoittautuminen on peruttu."],
+    ["a removed entry", { status: "removed" }, "Ilmoittautuminen on poistettu."],
+    ["a cancelled competition", { competition: "cancelled" }, "Kilpailu on peruttu"],
+  ]) {
+    it(`says why there is nothing to change: ${what}`, async () => {
+      const prepare = (page) =>
+        page.route(/\/api\/v1\/entries\/[^/]+$/, async (route) => {
+          const response = await route.fetch();
+          const entry = await response.json();
+          await route.fulfill({
+            response,
+            json: {
+              ...entry,
+              status: changes.status ?? entry.status,
+              competition: {
+                ...entry.competition,
+                status: changes.competition ?? entry.competition.status,
+              },
+              canChangeCategory: false,
+              canChangeContact: false,
+              canWithdraw: false,
+            },
+          });
+        });
+      await withSanna({ prepare }, async (page) => {
+        await openMine(page);
+        await group(page, pohjoinen)
+          .getByRole("link", { name: /^Muuta: Iida/ })
+          .click();
+        await page.getByText(says, { exact: true }).waitFor();
+        assert.equal(await page.getByText("Muutosaika on päättynyt.").count(), 0);
+      });
+    });
+  }
 
   for (const { width, height, text } of [
     { width: 390, height: 844, text: 100 },

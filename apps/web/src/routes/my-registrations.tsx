@@ -1,7 +1,7 @@
 // My registrations (F4; features/registration.md §5, BR-REG-022, 023): the user's own and their
 // children's entries, and those they made for others, by competition: what each one's status is,
 // until when it can be changed, and the ways to change and withdraw it.
-import { useCallback, useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Button, Card, CardRow, Link, Notice, Skeleton } from "@judokisa/ui";
 import { data, useLocation, useNavigate } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
@@ -13,6 +13,7 @@ import { useAuthorized } from "../lib/authorized";
 import { competitionPath, dateAndTime } from "../lib/competition";
 import { webConfig } from "../lib/config.server";
 import { formatDateRange } from "../lib/dates";
+import type { FailureReason } from "../lib/entry-submission";
 import {
   byCompetition,
   changeState,
@@ -68,16 +69,17 @@ export default function MyRegistrations() {
   );
 }
 
+type Message = "saved" | "withdrawn" | "stale" | { refused: FailureReason };
+
 function EntryLists() {
   const t = useTranslations("myRegistrations");
+  const registration = useTranslations("registration");
   const locale = useLocale();
   const call = useAuthorized();
   const { state } = useLocation() as { state: { saved?: boolean } | null };
   const [lists, setLists] = useState<Record<When, Page> | "failed" | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const [message, setMessage] = useState<"saved" | "withdrawn" | "stale" | null>(
-    state?.saved ? "saved" : null,
-  );
+  const [message, setMessage] = useState<Message | null>(state?.saved ? "saved" : null);
   const [withdrawing, setWithdrawing] = useState<Entry | null>(null);
 
   // Shown once: not again after a reload or Back.
@@ -116,21 +118,66 @@ function EntryLists() {
     };
   }, [attempt, read]);
 
+  // After a withdrawal, done or not, the list is read again and the row's buttons may be gone:
+  // the focus goes to what says how it went.
+  const messageElement = useRef<HTMLDivElement>(null);
+  const focusMessage = useRef(false);
+  useEffect(() => {
+    if (!focusMessage.current) return;
+    focusMessage.current = false;
+    // After the dialog has given the focus back.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        messageElement.current?.focus();
+      });
+    });
+  }, [lists]);
+  const readAgain = (next: Message) => {
+    setWithdrawing(null);
+    setMessage(next);
+    focusMessage.current = true;
+    // Also the others' places on a waiting list may have changed.
+    setAttempt(attempt + 1);
+  };
+
+  const notice = message && (
+    <div ref={messageElement} tabIndex={-1}>
+      {typeof message === "string" ? (
+        <Notice
+          key={message}
+          tone={message === "stale" ? "error" : "info"}
+          size="compact"
+          isLive
+          title={t(message)}
+        />
+      ) : (
+        <Notice tone="error" size="compact" isLive title={t("withdrawRefused")}>
+          {message.refused === "notAllowed"
+            ? t("withdrawNotAllowed")
+            : registration(`failure.${message.refused}`)}
+        </Notice>
+      )}
+    </div>
+  );
+
   if (lists === null) return <Skeleton label={t("loading")} />;
   if (lists === "failed") {
     return (
-      <div role="alert" className="flex flex-col items-start gap-3">
-        <p>{t("loadFailed")}</p>
-        <Button
-          variant="secondary"
-          onPress={() => {
-            setLists(null);
-            setAttempt(attempt + 1);
-          }}
-        >
-          {t("retry")}
-        </Button>
-      </div>
+      <>
+        {notice}
+        <div role="alert" className="flex flex-col items-start gap-3">
+          <p>{t("loadFailed")}</p>
+          <Button
+            variant="secondary"
+            onPress={() => {
+              setLists(null);
+              setAttempt(attempt + 1);
+            }}
+          >
+            {t("retry")}
+          </Button>
+        </div>
+      </>
     );
   }
 
@@ -157,15 +204,7 @@ function EntryLists() {
   return (
     <>
       <p className="text-muted">{t("intro")}</p>
-      {message && (
-        <Notice
-          key={message}
-          tone={message === "stale" ? "error" : "info"}
-          size="compact"
-          isLive
-          title={t(message)}
-        />
-      )}
+      {notice}
       {isEmpty ? (
         <p>
           {t("none")} <Link href={homePath(locale)}>{t("findCompetition")}</Link>
@@ -183,15 +222,13 @@ function EntryLists() {
             setWithdrawing(null);
           }}
           onWithdrawn={() => {
-            setWithdrawing(null);
-            setMessage("withdrawn");
-            // Read again: the others' places on a waiting list may have changed as well.
-            setAttempt(attempt + 1);
+            readAgain("withdrawn");
           }}
           onStale={() => {
-            setWithdrawing(null);
-            setMessage("stale");
-            setAttempt(attempt + 1);
+            readAgain("stale");
+          }}
+          onRefused={(refused) => {
+            readAgain({ refused });
           }}
         />
       )}
@@ -310,13 +347,16 @@ function CompetitionEntries({
     >
       {entries.map((entry) => {
         const name = participantNames(entry);
+        const entryText = texts.entryName(entry.categoryId, entry.weightClass);
+        // In the buttons' names: one person can have entries in several categories.
+        const named = `${name}, ${entryText}`;
         const warnings = isPast || !isInForce(entry) ? [] : entry.warnings.map(texts.warningText);
         const canChange = mayChange(entry);
         return (
           <CardRow
             key={entry.id}
             title={name}
-            details={texts.entryName(entry.categoryId, entry.weightClass)}
+            details={entryText}
             badge={<EntryBadge entry={entry} />}
             actions={
               canChange || entry.canWithdraw ? (
@@ -326,7 +366,7 @@ function CompetitionEntries({
                       variant="button"
                       href={`${myRegistrationsPath(locale)}/${entry.id}`}
                       aria-label={t(entry.canChangeCategory ? "changeOf" : "changeContactOf", {
-                        name,
+                        name: named,
                       })}
                     >
                       {t(entry.canChangeCategory ? "change" : "changeContact")}
@@ -335,7 +375,7 @@ function CompetitionEntries({
                   {entry.canWithdraw && (
                     <Button
                       variant="danger-outline"
-                      aria-label={t("withdrawOf", { name })}
+                      aria-label={t("withdrawOf", { name: named })}
                       onPress={() => {
                         onWithdraw(entry);
                       }}

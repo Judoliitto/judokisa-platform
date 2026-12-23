@@ -1348,6 +1348,11 @@
     "saveFailed": "The changes were not saved",
     "changeContact": "Change contact details",
     "changeContactOf": "Change contact details: {name}",
-    "otherChangesClosed": "Changes are closed. For other changes, contact the organizer."
+    "otherChangesClosed": "Changes are closed. For other changes, contact the organizer.",
+    "entryWithdrawn": "The registration is withdrawn.",
+    "entryRemoved": "The registration has been removed.",
+    "competitionEnded": "The competition has ended.",
+    "withdrawRefused": "The registration was not withdrawn",
+    "withdrawNotAllowed": "You can no longer withdraw this registration."
   }
 }
