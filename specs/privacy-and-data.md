@@ -6,7 +6,7 @@
 | **Area code** | `PRV` |
 | **Requirements** | [§2.8](requirements/2-roles-and-permissions.md#28-audit-log), [§4.14 Privacy & GDPR](requirements/4.14-accounts-and-sign-in.md), [§4.17](requirements/4.17-competitor-record.md), [§7 Privacy by Design, Monitoring, Data Integrity](requirements/7-non-functional.md) |
 | **Depends on** | [domain-model.md](domain-model.md), [authorization.md](authorization.md), [architecture.md](architecture.md) |
-| **Last updated** | 21.12.2026 |
+| **Last updated** | 23.12.2026 |
 
 What personal data Judokisa holds, how long it is kept, how people get it out or erased, what the audit log records, and what may appear in logs. Feature specs refer here for retention, erasure and logging instead of defining their own.
 
@@ -71,7 +71,7 @@ Every PD field is marked in domain-model.md. A new PD field must be added there,
 
 ### 4.1 Retention jobs
 
-- One scheduled job runs nightly and applies every row of the table above whose deadline has passed.
+- One job in the nightly run ([ADR-0011](adr/0011-scheduled-jobs.md)) applies every row of the table above whose deadline has passed.
 - It works in batches under 10,000 changed rows per transaction, is idempotent and safe to re-run (ADR-0003).
 - It writes one audit entry per run with counts per data type — never the erased values.
 - A failed run alerts the operator (§7 Monitoring); the next run catches up.

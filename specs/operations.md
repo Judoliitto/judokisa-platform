@@ -6,7 +6,7 @@
 | **Area code** | `OPS` |
 | **Requirements** | [§7 Availability, Security, Monitoring & Operations, Cost, Maintainability](requirements/7-non-functional.md), [§4.20](requirements/4.20-status-page.md) (on hold) |
 | **Depends on** | [architecture.md](architecture.md), [privacy-and-data.md](privacy-and-data.md), [authorization.md](authorization.md), ADR-0002, ADR-0003, ADR-0004; ADR-0008 (planned) decides tools |
-| **Last updated** | 12.12.2026 |
+| **Last updated** | 23.12.2026 |
 
 How Judokisa is built, deployed, watched, backed up and recovered by a small volunteer team. Tool choices (IaC, CI service) are made in ADR-0008; this spec states what they must do.
 
@@ -107,7 +107,7 @@ Alerts go to the operator contact (Q18) by email; the competition-day alerts als
 | Error rate | Server errors over 2 % of requests in 5 minutes, at least 20 errors | High |
 | Slow API | 95th percentile latency over 2 s for 10 minutes | Medium |
 | Failed jobs | Any message in a dead-letter queue | High |
-| Retention or expiry job failed | The nightly job did not finish | High |
+| Retention or expiry job failed | No nightly run has finished in 26 hours, also when none was started (ADR-0011) | High |
 | Backup | No successful backup or copy in the last 26 hours | High |
 | Results upload failing | A results client of a live competition gets errors for 5 minutes, or a live competition receives no upload for 15 minutes | Critical (competition day) |
 | Email | Bounce rate over 4 % or complaint rate over 0.08 % (below the levels where Amazon SES suspends sending) | High |
