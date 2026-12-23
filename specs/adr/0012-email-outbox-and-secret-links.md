@@ -43,9 +43,9 @@ This ADR decides both once, so that Amazon SES (#212) can be added later without
 
 `sendDue` works in three steps:
 
-1. **Claim,** in one transaction: take waiting rows, move their next attempt forward, check the recipients again, make the text, and make the secret link if there is one.
-2. **Send,** outside any transaction.
-3. **Record** the result: sent, or waiting for the next attempt.
+1. **Claim,** in one transaction: take waiting rows, hold them for 5 minutes, check the recipients again, make the text, and make the secret link if there is one.
+2. **Send,** outside any transaction, with a time limit of 30 seconds per message. A claim takes only as many rows as fit well inside the hold, so no other sender takes a message that is still being sent.
+3. **Record** the result: sent, or the time of the next attempt (`BR-NTF-008`), which replaces the hold.
 
 Two senders can't claim the same row, because the second one gets a transaction conflict. If the process dies between steps 2 and 3, the message is sent again. A message can therefore arrive twice, but it is not lost.
 
@@ -60,6 +60,8 @@ Two senders can't claim the same row, because the second one gets a transaction 
 | **Make the token when the message is sent** | Nothing stored except the hash. The token is in the memory of the sending process and in the message | **Recommended** |
 
 **The token is made in step 1, just before sending.** Creating an invitation saves the invitation and an ActionToken row without a hash. Until the message leaves, no link exists that anyone could use. When the row is claimed, the sender makes a random token, saves its hash, and puts the plain token only in the message.
+
+**The 14 days start when the message is sent** (BR-ID-019): the sender sets the expiry together with the hash, and a retry sets both again. Creating the invitation also sets an expiry of 14 days, so that an invitation whose message never left ends too.
 
 What remains exposed, whichever option is chosen: the link is readable in the recipient's inbox, by the email provider, and locally in Mailpit. That is the nature of a link sent by email. The invitation is therefore single-use, ends after 14 days and can be revoked.
 

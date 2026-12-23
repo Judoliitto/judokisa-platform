@@ -205,7 +205,7 @@ The registration notifications are defined in [registration.md](registration.md)
 - `NTF-REG-003` lists the promoted entries. Recipients: `BR-NTF-007`.
 - `NTF-REG-004` lists the entries that the registrant side withdrew after `registration_closes_at`. `NTF-REG-001` is raised too. Recipients: the competition's Competition Managers.
 
-The three `NTF-REG` events hold entry IDs of one competition only. Their recipients are covered by `AC-REG-021` to `AC-REG-023`, which stay open until delivery works (#212).
+The three `NTF-REG` events hold entry IDs of one competition only. Their recipients are covered by `AC-REG-021` to `AC-REG-023`, which stay open until SES delivers on AWS (#212). The outbox and the local sending are built in slice 5 (ADR-0012).
 
 ## 9. Audit, privacy and logging
 

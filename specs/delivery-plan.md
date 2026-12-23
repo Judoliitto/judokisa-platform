@@ -41,7 +41,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 
 Later, in an order decided when slice 5 ends:
 
-- the email outbox on AWS, with retries and dead letters (#212), and the cancellation notices it sends (`AC-CMP-023`). It needs slice 0b and slice 4;
+- email delivery on AWS with SES, dead letters and bounces (#212), and the cancellation notices it sends (`AC-CMP-023`). It needs slice 0b and slice 4;
 - following, in two tiers, and public competitor pages (F9) with competitor search in Haku. This is the first candidate after slice 5: Omat gets most of its value from it, and the close tier can build on the delegations slice 5 creates. It needs a requirements change first (the two tiers are not yet in §4.18) and feature specs for following and the competitor record;
 - the club page: a public page edited by the club's representatives, and a member list shown only within the club. It needs a requirements change first, with two-tier following;
 - moving an entry into a full category (`AC-REG-015`);
@@ -139,7 +139,7 @@ Later, in an order decided when slice 5 ends:
 - Copying the previous edition (`AC-CMP-007`); rules that need entries (`AC-CMP-011`, `AC-CMP-012`, slice 4); the full-registration-list check `AC-AUTH-006` (organizer tools).
 - Cancellation notices to referees (`AC-CMP-020`, referee slice) and ending JudoShiai credentials when a competition is completed or cancelled (`AC-CMP-021`, results interface).
 - Video page blocks (they need info page blocks), referee setup, the info page editor, NTF-CMP-002 and NTF-CMP-003.
-- Cancellation notices to entries and staff (`AC-CMP-023`): they need the email outbox on AWS (#212) and registered entries. Markus, 22.12.2026.
+- Cancellation notices to entries and staff (`AC-CMP-023`): they need email delivery on AWS (#212) and registered entries. Markus, 22.12.2026.
 - The scheduled completion job and job runner (`AC-CMP-022`, `AC-DEV-006`, NTF-CMP-004): parked until the infrastructure architecture is planned, with the email outbox (#212, #214). Markus, 21.12.2026.
 
 ### Slice 3b — Phone navigation and Omat
@@ -180,14 +180,14 @@ It comes before slice 4 because slice 4's registration action bar and My registr
 - `AC-API-001`, `AC-API-003`
 - `AC-DEV-005`
 
-**Builds** (shared foundation first used here): the notification service. Every feature sends notifications through it. Recipients, grouping and texts are built and tested above a delivery port. The port has only a stub that sends and stores nothing until the architecture is decided (#212). The cancellation hook from slice 3 moves onto the service.
+**Builds** (shared foundation first used here): the notification service. Every feature sends notifications through it. Recipients, grouping and texts are built and tested above a delivery port. The port has only a stub that sends and stores nothing until slice 5 adds the outbox and local sending (ADR-0012). The cancellation hook from slice 3 moves onto the service.
 
 **How the work is split** (Markus, 22.12.2026): API and UI issues are separate, as in slice 3, so that each can run on the agent tier it needs. Tests also cover that a guardian can no longer register or change entries from the child's 18th birthday (hard rule 4).
 
 **Navigation:** My registrations is a block on Omat and a link in Valikko and the account menu, not a header link (BR-UI-012). The registration form's action bar hides the bottom bar while it is shown (BR-UI-011).
 
 **Not in this slice:**
-- Delivering notifications (`AC-REG-021`, `AC-REG-022`, `AC-REG-023`): after slice 0b, with the email outbox (#212). Until then no screen says that an email was sent.
+- Delivering notifications (`AC-REG-021`, `AC-REG-022`, `AC-REG-023`): after slice 0b, with email delivery on AWS (#212). Until then no screen says that an email was sent.
 - Moving into a full category (`AC-REG-015`): the change is refused with 409 `category_full`.
 - The organizer tools, the bulk registration screen, kata and team entries.
 - Erasing contact details after 3 months, which needs the job runner (#214).
