@@ -7,7 +7,7 @@
 | **Requirements** | [§2.6](../requirements/2-roles-and-permissions.md#26-acting-on-behalf-of-others-delegations), [§4.16](../requirements/4.16-identity-and-delegation.md) (children and guardians, coaches and clubs, turning 18, transparency), [§5 Delegation Rules](../requirements/5-business-rules.md#delegation-rules), [§5 Age Rules](../requirements/5-business-rules.md#age-rules) |
 | **UX flows** | F4 steps 1–2; F6 steps 3–4 |
 | **Depends on** | [authorization.md](../authorization.md) §6–§7, [domain-model.md](../domain-model.md) §3, §10.3, [features/identity-accounts.md](identity-accounts.md), [privacy-and-data.md](../privacy-and-data.md) |
-| **Last updated** | 23.12.2026 |
+| **Last updated** | 24.12.2026 |
 
 ## 1. Goal
 
@@ -39,6 +39,7 @@ Entities are defined in domain-model.md §3. Specific to this feature:
 |---|---|---|
 | Delegation | `verification_method` gains `created_person` | A guardian who creates a new child Person is its guardian from the start (BR-ID-032) |
 | Delegation | `end_reason` *(new)* enum(rejected, revoked, stepped_down, turned_18, request_expired, erased, merged) | Why a delegation is no longer requested or active. `status` stays as in domain-model.md §10.3; an expired request gets `status = rejected`, `end_reason = request_expired` |
+| Delegation | `requested_first_name`, `requested_last_name` *(new)* | What the requester typed in "Add child", so that their own request can be shown without the matched Person's data (BR-ID-031). Only for a request; cleared when it is approved or cancelled, and 30 days after it was rejected or expired |
 | DelegationInvitation *(new)* | `subject_person_id`, `type` enum(guardian, coach, trusted_helper), `email`, `invited_by_account_id`, `token_id`, `status` enum(pending, accepted, declined, expired, revoked), `delegation_id` | An invitation to act for a person; accepted by the invitee's account. Expires 14 days after sending. `email` (PD) cleared when it ends |
 | ActionToken | `purpose` gains `delegation_invitation` | |
 | Derived: **acts-for set** | Effective delegations where the caller's Person is the delegate | authorization.md §6.1 |
@@ -52,7 +53,7 @@ Paths under `/api/v1`. All `first-party`; all `GET`s `private`.
 
 | operationId | Method and path | Permission action | Notes |
 |---|---|---|---|
-| `listMyPeople` | `GET /me/people` | `delegation.manage` | Persons the caller acts for, and the caller's own pending requests |
+| `listMyPeople` | `GET /me/people` | `delegation.manage` | The caller, the persons they act for (with the child's account email under `view_contact`, and the pending own-login invitation for a guardian), and the caller's own requests: pending, and rejected or expired in the last 30 days. A request shows only what the requester typed |
 | `addChild` | `POST /me/people` | `delegation.request` | Body: first and last name, date of birth, gender, club (optional). Creates a new Person with an active guardian link, or a guardian request on a matched Person (BR-ID-031). `Idempotency-Key` |
 | `listPersonDelegations` | `GET /persons/{personId}/delegations` | `delegation.manage` | "Who can act for me": guardians, coaches, trusted helpers, club representatives, blocks, pending requests and invitations |
 | `inviteDelegate` | `POST /persons/{personId}/delegation-invitations` | `delegation.manage` | Body: type, email. `Idempotency-Key` |
@@ -118,7 +119,7 @@ Added to `api/openapi.yaml` when this spec is approved.
 | ID | Rule | Source |
 |---|---|---|
 | `BR-ID-039` | Revoking: a guardian is revoked only by an Administrator — never by another guardian, and not by the athlete before 18. A coach is revoked by a guardian or the athlete if 13+. A trusted helper by the athlete. Any delegate may step down from their own link at any time | §5 Delegation Rules, authorization.md §6.3 |
-| `BR-ID-040` | The requester may cancel their own pending request. Nobody approves or vouches for a request they made themselves | authorization.md §6.3 |
+| `BR-ID-040` | The requester may cancel their own pending request (`status = revoked`, `end_reason = stepped_down`). Nobody approves or vouches for a request they made themselves | authorization.md §6.3 |
 | `BR-ID-041` | A guardian link stops giving access at 00:00 Finnish time on the subject's 18th birthday, whatever the stored status (authorization.md §6.1). The nightly job then sets `status = expired`, `end_reason = turned_18`, writes the audit entry and sends the notices | §4.16, hard rule 4 |
 | `BR-ID-042` | At 18, coach delegations stay and are now managed by the person; trusted helpers do not exist before 18 | §4.16 |
 | `BR-ID-043` | A person turning 18 without an account gets a `turned_18` claim invitation only at their own recorded email, and never at an address that belongs to one of their former guardians' accounts (Q73). Otherwise no invitation is sent; the person can still sign up and claim their record (BR-ID-013) | §4.16 |
@@ -310,7 +311,7 @@ Then only a guardian request is created, and the child's memberships don't chang
 
 **Audit entries** (§2.8): delegation requested, approved (with verification method), vouched, rejected, request expired, revoked, stepped down, expired at 18; invitation sent, accepted, declined, revoked; club block and unblock. Each names the account that acted and, for Administrator actions, that it was an Administrator.
 
-**Personal data:** names, dates of birth and gender entered in "Add child" (Person); invited email (DelegationInvitation, cleared when it ends). Ended delegations keep only IDs, type, dates and reasons.
+**Personal data:** names, dates of birth and gender entered in "Add child" (Person); invited email (DelegationInvitation, cleared when it ends). The typed name stays on a request as section 3 says. Otherwise ended delegations keep only IDs, type, dates and reasons.
 
 **Never logged:** names, dates of birth or emails from "Add child" and invitations; only person, delegation and invitation IDs.
 

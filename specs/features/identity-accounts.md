@@ -7,7 +7,7 @@
 | **Requirements** | [§4.14](../requirements/4.14-accounts-and-sign-in.md), [§4.16](../requirements/4.16-identity-and-delegation.md) (sign-up, claims, child logins), [§3 Person, Account](../requirements/3-core-entities.md), [§5 Age Rules](../requirements/5-business-rules.md#age-rules) |
 | **UX flows** | F3; F6 step 1; F4 (guardian invite to a child) |
 | **Depends on** | [ADR-0004](../adr/0004-identity-service.md), [domain-model.md](../domain-model.md) §3, [authorization.md](../authorization.md) §3, §6–§8, [privacy-and-data.md](../privacy-and-data.md), [api/conventions.md](../api/conventions.md) |
-| **Last updated** | 23.12.2026 |
+| **Last updated** | 24.12.2026 |
 
 ## 1. Goal
 
@@ -349,6 +349,7 @@ Defined in `features/notifications.md`.
 - **Provisional Person registered for a competition before approval:** the merge moves the registration to the claimed Person; a resulting duplicate entry in the same category is flagged to the organizers, not removed.
 - **Guardian's delegation ends (child turns 18) while a claim is pending:** the guardian can no longer decide it; the other approvers still can.
 - **Invited address is taken by another sign-up before the invitation is redeemed:** redemption with that address fails with 409; the guardian can invite another address.
+- **The inviting guardian can no longer act for the person** (the link ended, or the person turned 18) while the invitation is pending: the invitation no longer works, as if revoked. Otherwise a former guardian could take an adult's account.
 - **Social provider email changes later:** the link is by provider subject, not email, so sign-in keeps working; the account email is unchanged.
 - **Deactivated or blacklisted minor:** guardians keep acting for the Person (BR-ID-029).
 - **Lost access to the sign-in email and no other method:** Administrator recovery (BR-ID-030, Q56).
