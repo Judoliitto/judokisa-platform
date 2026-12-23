@@ -22,11 +22,24 @@ export interface TabNavProps {
 }
 
 /**
+ * While the bar sticks, what takes focus scrolls clear of it (WCAG 2.4.11). Its height varies:
+ * the tabs wrap with long names and large text.
+ */
+function reserveSpace(bar: HTMLElement | null) {
+  document.documentElement.style.scrollPaddingTop =
+    bar && getComputedStyle(bar).position === "sticky"
+      ? `calc(${String(bar.offsetHeight)}px + 2 * var(--focus-ring))`
+      : "";
+}
+
+/**
  * The sticky tab bar of a page with several subpages, such as a competition (design-system.md
  * §5 "Tabs"). Each tab is a page of its own with its own address, so the tabs are links in a
- * navigation landmark, not an ARIA tab list.
+ * navigation landmark, not an ARIA tab list. In a window under 30rem high (`tall:`) the bar
+ * scrolls away with the page, as it would cover much of the window (WCAG 1.4.10, 2.4.11).
  */
 export function TabNav({ label, items, overflow = "wrap" }: TabNavProps) {
+  const bar = useRef<HTMLElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const current = items.find((item) => item.current)?.href;
 
@@ -41,8 +54,30 @@ export function TabNav({ label, items, overflow = "wrap" }: TabNavProps) {
     }
   }, [current]);
 
+  useEffect(() => {
+    const nav = bar.current;
+    if (!nav) return;
+    const reserve = () => {
+      reserveSpace(nav);
+    };
+    reserve();
+    window.addEventListener("resize", reserve);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(reserve);
+    observer?.observe(nav);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", reserve);
+      reserveSpace(null);
+    };
+  }, []);
+
   return (
-    <nav aria-label={label} data-tab-nav className="sticky top-0 z-10 border-b border-line bg-bg">
+    <nav
+      ref={bar}
+      aria-label={label}
+      data-tab-nav
+      className="top-0 z-10 border-b border-line bg-bg tall:sticky"
+    >
       <ul
         ref={list}
         className={cx(
