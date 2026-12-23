@@ -481,7 +481,7 @@ describe("The family's registration", () => {
     const competitors = "/kilpailut/tampereen-talvijudo-2026/kilpailijat";
     const publicText = async (page) => {
       await page.goto(origin + competitors, { waitUntil: "networkidle" });
-      // The categories are closed until opened, and their text is still in the page.
+      // The table and the phone's list are both in the page's text.
       return page.getByRole("main").textContent();
     };
     await withSanna({}, async (page) => {
@@ -504,15 +504,15 @@ describe("The family's registration", () => {
 
         await signedIn("Iida Lehtinen", {}, async (iidas) => {
           let list = await publicText(iidas);
-          assert.match(list, /Eetu Lehtinen/);
-          assert.match(list, /Iida Lehtinen/);
+          assert.match(list, /Lehtinen Eetu/);
+          assert.match(list, /Lehtinen Iida/);
 
           await page.getByRole("button", { name: "Peru: Eetu Lehtinen" }).click();
           await page.getByRole("button", { name: "Kyllä, peru" }).click();
           await page.getByText("Ilmoittautuminen on peruttu.").waitFor();
           list = await publicText(iidas);
-          assert.doesNotMatch(list, /Eetu Lehtinen/);
-          assert.match(list, /Iida Lehtinen/);
+          assert.doesNotMatch(list, /Lehtinen Eetu/);
+          assert.match(list, /Lehtinen Iida/);
 
           // Her own entry, made by her guardian, and not her brother's (AC-REG-018).
           await iidas.goto(origin + "/omat/ilmoittautumiset", { waitUntil: "networkidle" });

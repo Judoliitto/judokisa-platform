@@ -20,6 +20,7 @@ import {
 } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
 import { pathInLocale } from "../i18n/locale";
+import { DevUiF2 } from "../components/DevUiF2";
 import { DevUiF4 } from "../components/DevUiF4";
 import { DevUiF8 } from "../components/DevUiF8";
 import { webConfig } from "../lib/config.server";
@@ -364,6 +365,10 @@ export default function DevUi({ loaderData }: Route.ComponentProps) {
             />
           </li>
         </ul>
+      </Section>
+
+      <Section title={t("devUi.filterTable")}>
+        <DevUiF2 />
       </Section>
 
       <Section title={t("devUi.f4.title")}>

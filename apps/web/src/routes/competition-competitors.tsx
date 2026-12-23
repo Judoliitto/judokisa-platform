@@ -43,12 +43,19 @@ export default function CompetitionCompetitors({ loaderData }: Route.ComponentPr
   const { name, level, list } = loaderData;
 
   return (
-    <div className="mx-auto flex max-w-page flex-col gap-6 px-4 py-6 lg:px-10 lg:py-8">
+    <div className="mx-auto flex max-w-page flex-col gap-4 px-4 py-6 lg:px-10 lg:py-8">
       <LinkPreview title={t("title", { name })} description={t("description", { name })} />
-      {/* The competition's name is the h1 of the page layout (routes/competition.tsx). */}
-      <h2 className="font-display text-section font-extrabold text-navy-600 uppercase italic">
-        {t("heading")}
-      </h2>
+      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        {/* The competition's name is the h1 of the page layout (routes/competition.tsx). */}
+        <h2 className="font-display text-section font-extrabold text-navy-600 uppercase italic">
+          {t("heading")}
+        </h2>
+        {list.waitlistedCount > 0 && (
+          <p className="text-meta text-muted">
+            {t("waitlistNote", { count: list.waitlistedCount })}
+          </p>
+        )}
+      </div>
       <CompetitorList list={list} level={level} />
     </div>
   );

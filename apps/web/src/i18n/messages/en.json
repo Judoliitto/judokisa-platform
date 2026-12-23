@@ -251,7 +251,8 @@
       "tab": "Tab {number}",
       "draft": "Draft",
       "loading": "Loading"
-    }
+    },
+    "filterTable": "Filterable table"
   },
   "video": {
     "title": "Video – {name}",
@@ -1172,12 +1173,34 @@
     "description": "{name}: registered competitors by category and weight class.",
     "heading": "Competitors",
     "empty": "No competitors yet.",
-    "registered": "{count} registered",
-    "waitlisted": "{count} on the waiting list",
     "weightClass": "{weight} kg",
     "openWeight": "Open weight",
     "name": "Name",
-    "club": "Club"
+    "country": "Country",
+    "club": "Club",
+    "grade": "Grade",
+    "birthYear": "Year of birth",
+    "categoryAndWeight": "Category and weight",
+    "category": "Category",
+    "weight": "Weight",
+    "search": "Search by name",
+    "allCategories": "All categories ({count})",
+    "categoryOption": "{code} · {name} ({count})",
+    "categoryOptionWaitlisted": "{code} · {name} ({count}, {waitlisted} on the waiting list)",
+    "allWeights": "All weights",
+    "allClubs": "All clubs",
+    "clubOption": "{club} ({count})",
+    "sort": "Sort",
+    "filterAndSort": "Filter and sort",
+    "clearFilters": "Clear filters",
+    "noMatches": "No competitors match the filters.",
+    "count": "{count, plural, one {<b>#</b> competitor} other {<b>#</b> competitors}}",
+    "countFiltered": "<b>{shown}</b> / {count, plural, one {# competitor} other {# competitors}}",
+    "categoryWaitlisted": "{count} on the waiting list in this category",
+    "waitlistNote": "{count} on the waiting list. Their names are not shown.",
+    "kyu": "{number, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} kyu",
+    "dan": "{number, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} dan",
+    "born": "b. {year}"
   },
   "myRegistrations": {
     "title": "My registrations",

@@ -251,7 +251,8 @@
       "tab": "Välilehti {number}",
       "draft": "Luonnos",
       "loading": "Ladataan"
-    }
+    },
+    "filterTable": "Suodatettava taulukko"
   },
   "video": {
     "title": "Video – {name}",
@@ -1172,12 +1173,34 @@
     "description": "{name}: ilmoittautuneet kilpailijat sarjoittain ja painoluokittain.",
     "heading": "Kilpailijat",
     "empty": "Ei vielä kilpailijoita.",
-    "registered": "{count, plural, one {# ilmoittautunut} other {# ilmoittautunutta}}",
-    "waitlisted": "{count} jonotuslistalla",
     "weightClass": "{weight} kg",
     "openWeight": "Avoin paino",
     "name": "Nimi",
-    "club": "Seura"
+    "country": "Maa",
+    "club": "Seura",
+    "grade": "Vyöarvo",
+    "birthYear": "Synt.vuosi",
+    "categoryAndWeight": "Sarja ja paino",
+    "category": "Sarja",
+    "weight": "Paino",
+    "search": "Hae nimellä",
+    "allCategories": "Kaikki sarjat ({count})",
+    "categoryOption": "{code} · {name} ({count})",
+    "categoryOptionWaitlisted": "{code} · {name} ({count}, jonossa {waitlisted})",
+    "allWeights": "Kaikki painot",
+    "allClubs": "Kaikki seurat",
+    "clubOption": "{club} ({count})",
+    "sort": "Järjestä",
+    "filterAndSort": "Suodata ja järjestä",
+    "clearFilters": "Tyhjennä suodattimet",
+    "noMatches": "Yksikään kilpailija ei vastaa suodattimia.",
+    "count": "{count, plural, one {<b>#</b> kilpailija} other {<b>#</b> kilpailijaa}}",
+    "countFiltered": "<b>{shown}</b> / {count, plural, one {# kilpailija} other {# kilpailijaa}}",
+    "categoryWaitlisted": "sarjassa {count} jonossa",
+    "waitlistNote": "{count} jonossa. Jonossa olevien nimiä ei näytetä.",
+    "kyu": "{number}. kyu",
+    "dan": "{number}. dan",
+    "born": "s. {year}"
   },
   "myRegistrations": {
     "title": "Omat ilmoittautumiset",

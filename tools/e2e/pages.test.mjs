@@ -1,6 +1,6 @@
 // AC-UI-004 and AC-UI-006 (design-system.md §8) for every public page of routes.mjs, and
 // AC-PRV-008 (privacy-and-data.md §14) on the video page, against the running local stack: run `pnpm dev`, then `pnpm test:e2e`. CI's local-stack job does this.
-/* global fetch, AbortSignal, document -- Node.js 24 globals; document in the browser */
+/* global fetch, AbortSignal, document, window -- Node.js 24 globals; document in the browser */
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -164,26 +164,116 @@ describe("AC-CMP-004 — Tabs follow the content", () => {
 });
 
 describe("AC-REG-020 — Public competitor list", () => {
-  it("AC-REG-020: counts of every category, competitors by weight class, waitlisted unnamed", async () => {
-    await withContext({}, async (context) => {
+  it("AC-REG-020: counts of every category, competitors by category and weight, waitlisted unnamed", async () => {
+    await withContext({ viewport: { width: 1440, height: 900 } }, async (context) => {
       const page = await context.newPage();
       await open(page, {
         path: "/kilpailut/pohjoisen-judokisat-2027/kilpailijat",
-        shows: ["180 ilmoittautunutta · 6 jonotuslistalla"],
+        shows: ["180 kilpailijaa", "6 jonossa. Jonossa olevien nimiä ei näytetä."],
       });
       const main = page.getByRole("main");
-      assert.equal(await main.getByRole("heading", { level: 3 }).count(), 12, "every category");
-      const t15 = main.getByRole("region", { name: /^T15 / });
-      await t15.getByText("1 jonotuslistalla").waitFor();
-      const women = main.getByRole("region", { name: /^N · / });
-      await women.getByRole("heading", { level: 4, name: "-63 kg" }).waitFor();
-      const row = women.getByRole("row", { name: /Noora Kinnunen/ });
-      assert.match(await row.innerText(), /Oulun/);
+      const category = main.getByLabel("Sarja", { exact: true });
+      const options = await category.locator("option").allInnerTexts();
+      const counts = options
+        .slice(1)
+        .map((text) => Number(/\((\d+)(?:, jonossa \d+)?\)$/.exec(text)?.[1]));
+      assert.equal(counts.length, 12, "every category");
+      assert.equal(
+        counts.reduce((sum, count) => sum + count, 0),
+        180,
+      );
+      assert.match(options.find((text) => text.startsWith("T15 ")) ?? "", /, jonossa 1\)$/);
+
+      const table = main.getByRole("table", { name: "Kilpailijat" });
+      assert.equal(await table.getByRole("rowheader").count(), 180);
+      const row = await table.getByRole("row", { name: /Kinnunen Noora/ }).innerText();
+      // She has no grade in the sample data, which the table shows as a dash.
+      for (const part of [/Oulun/, /–/, /\b(19|20)\d\d\b/, /N −63 kg/]) assert.match(row, part);
+      const all = await table.innerText();
+      assert.match(all, /\d\. kyu/, "grades");
+      assert.match(all, /\d\. dan/, "grades");
       // Iida is on the T15 waiting list: counted, not named, and nobody's date of birth shows.
-      // The categories only: the page's header has the competition's own date.
-      const text = (await main.getByRole("region").allInnerTexts()).join("\n");
-      assert.ok(!text.includes("Iida"), "no waitlisted name");
-      assert.doesNotMatch(text, /\d{1,2}\.\d{1,2}\.\d{4}|@/, "no dates of birth or addresses");
+      assert.ok(!all.includes("Iida"), "no waitlisted name");
+      assert.doesNotMatch(all, /\d{1,2}\.\d{1,2}\.\d{4}|@/, "no dates of birth or addresses");
+    });
+  });
+});
+
+describe("AC-REG-024 — Filtering and sorting the public competitor list", () => {
+  const path = "/kilpailut/tampereen-talvijudo-2026/kilpailijat";
+  const collator = new Intl.Collator("fi");
+
+  it("AC-REG-024: filters by category and club, searches by name and sorts by club", async () => {
+    await withContext({ viewport: { width: 1440, height: 900 } }, async (context) => {
+      const page = await context.newPage();
+      await open(page, { path, shows: ["Kilpailijat"] });
+      const main = page.getByRole("main");
+      const table = main.getByRole("table", { name: "Kilpailijat" });
+      const rows = table.locator("tbody tr");
+      const column = (index) =>
+        table.locator(`tbody tr > :nth-child(${String(index)})`).allInnerTexts();
+      const count = main.getByRole("status");
+      const total = await rows.count();
+
+      const category = main.getByLabel("Sarja", { exact: true });
+      const t15 = category.locator("option", { hasText: /^T15 / });
+      await category.selectOption(await t15.getAttribute("value"));
+      await main.getByLabel("Seura", { exact: true }).selectOption("Tampereen Judo");
+      const shown = await rows.count();
+      assert.ok(shown > 0 && shown < total);
+      assert.deepEqual([...new Set(await column(2))], ["Tampereen Judo"]);
+      for (const text of await column(5)) assert.match(text, /^T15 /);
+      await table.getByRole("row", { name: /Lindqvist Sofia/ }).waitFor();
+      assert.ok((await count.innerText()).startsWith(`${String(shown)} / ${String(total)} `));
+
+      await main.getByRole("button", { name: "Tyhjennä suodattimet" }).click();
+      assert.equal(await rows.count(), total);
+      const search = main.getByRole("searchbox", { name: "Hae nimellä" });
+      await search.fill("lindqvist");
+      const sofia = await table.getByRole("row", { name: /Lindqvist Sofia/ }).innerText();
+      for (const part of ["Tampereen Judo", "2011", "T15 −48 kg"]) {
+        assert.ok(sofia.includes(part), part);
+      }
+
+      await search.fill("");
+      const heading = table.getByRole("columnheader", { name: /^Seura/ });
+      for (const [direction, sign] of [
+        ["ascending", 1],
+        ["descending", -1],
+      ]) {
+        await heading.getByRole("button").click();
+        assert.equal(await heading.getAttribute("aria-sort"), direction);
+        const clubs = await column(2);
+        assert.equal(clubs.length, total);
+        assert.deepEqual(
+          clubs,
+          [...clubs].sort((a, b) => sign * collator.compare(a, b)),
+        );
+      }
+    });
+  });
+
+  it("AC-REG-024: on a phone the filters and the order are behind one button", async () => {
+    await withContext({ viewport: { width: 390, height: 844 } }, async (context) => {
+      const page = await context.newPage();
+      await open(page, { path, shows: ["Kilpailijat"] });
+      const main = page.getByRole("main");
+      const list = main.getByRole("list", { name: "Kilpailijat" });
+      assert.equal(await main.getByLabel("Seura", { exact: true }).isVisible(), false);
+      await main.getByRole("button", { name: "Suodata ja järjestä" }).click();
+      await main.getByLabel("Seura", { exact: true }).selectOption("Tampereen Judo");
+      await main.getByLabel("Järjestä").selectOption("name:descending");
+      const items = await list.getByRole("listitem").allInnerTexts();
+      assert.ok(items.length > 0);
+      for (const item of items) assert.match(item, /Tampereen Judo/);
+      const names = items.map((item) => item.split("\n")[0]);
+      assert.deepEqual(
+        names,
+        [...names].sort((a, b) => collator.compare(b, a)),
+      );
+      await main.getByRole("button", { name: "Suodata ja järjestä (1)" }).waitFor();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      assert.deepEqual(await layoutProblems(page), []);
     });
   });
 });

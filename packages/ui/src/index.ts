@@ -8,6 +8,16 @@ export {
 } from "./ReorderableList.tsx";
 export { Avatar, type AvatarProps } from "./Avatar.tsx";
 export {
+  FilterTable,
+  type FilterTableChoices,
+  type FilterTableColumn,
+  type FilterTableFilter,
+  type FilterTableItem,
+  type FilterTableProps,
+  type FilterTableSort,
+  type SortDirection,
+} from "./FilterTable.tsx";
+export {
   ConfirmDialog,
   type ConfirmDialogProps,
   type TypedConfirmation,

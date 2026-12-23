@@ -61,12 +61,12 @@ export const publicRoutes = [
     path: "/kilpailut/pohjoisen-judokisat-2027/kilpailijat",
     locale: "fi",
     // The names show as a list on the phone and a table on the web; AC-REG-020 checks them.
-    shows: ["180 ilmoittautunutta · 6 jonotuslistalla", "-73 kg"],
+    shows: ["180 kilpailijaa", "6 jonossa. Jonossa olevien nimiä ei näytetä."],
   },
   {
     path: "/en/kilpailut/pohjoisen-judokisat-2027/kilpailijat",
     locale: "en",
-    shows: ["180 registered · 6 on the waiting list", "-63 kg"],
+    shows: ["180 competitors", "6 on the waiting list. Their names are not shown."],
   },
   {
     path: "/kilpailut/judon-sm-kilpailut-2027/kilpailijat",
