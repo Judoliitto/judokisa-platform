@@ -51,12 +51,7 @@ export class PatchError extends Error {
   }
 }
 
-async function settings(
-  tx: Tx,
-  current: ManagedCompetition,
-  next: ManagedCompetition,
-  recheckEligibility: Services["recheckEligibility"],
-) {
+async function settings(tx: Tx, current: ManagedCompetition, next: ManagedCompetition) {
   const errors = dateOrderErrors({
     startsOn: next.startsOn,
     endsOn: next.endsOn,
@@ -80,8 +75,6 @@ async function settings(
   await saveSettings(tx, current, next);
   if (current.status !== "draft" && current.slug !== next.slug)
     await saveRedirect(tx, current.id, current.slug);
-  if (current.startsOn.slice(0, 4) !== next.startsOn.slice(0, 4))
-    await recheckEligibility(tx, current.id, Number(next.startsOn.slice(0, 4)));
 }
 
 function changes(current: ManagedCompetition, next: ManagedCompetition) {
@@ -107,7 +100,7 @@ export function applyPatch(
   transactions: TransactionRunner,
   clock: Clock,
   edit: Edit,
-  { recheckEligibility, notifications }: Pick<Services, "recheckEligibility" | "notifications">,
+  { notifications }: Pick<Services, "notifications">,
 ) {
   const { actor, competitionId, ifMatch, section, patch } = edit;
   return editCompetition(transactions, clock, {
@@ -122,7 +115,7 @@ export function applyPatch(
       if (!current) throw new Error("Competition missing during edit");
       const next = { ...current, ...patch };
       if (section === "settings") {
-        await settings(tx, current, next, recheckEligibility);
+        await settings(tx, current, next);
         if (capacityRaised(current.maxEntries, next.maxEntries))
           await promoteWaitlisted(tx, notifications, {
             competitionId,
