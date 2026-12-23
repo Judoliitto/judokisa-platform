@@ -61,3 +61,22 @@ export function throwAwayDatabase(): { pool: () => Pool; url: () => string } {
     url: () => url.toString(),
   };
 }
+
+/**
+ * Removes the competitors the seed generates (sample-data.md §2.7), for tests that list the
+ * hand-written sample entries exactly. The cached entry counts stay as seeded.
+ */
+export async function removeGeneratedEntries(pool: Pool): Promise<void> {
+  // The ID ranges of src/seed-entries.ts.
+  for (const [table, from] of [
+    ["entry_participants", 300_000],
+    ["entries", 200_000],
+    ["persons", 100_000],
+  ] as const) {
+    const id = (n: number) => `0193a5c0-0000-7000-8000-${String(n).padStart(12, "0")}`;
+    await pool.query(`DELETE FROM ${table} WHERE id > $1 AND id < $2`, [
+      id(from),
+      id(from + 100_000),
+    ]);
+  }
+}

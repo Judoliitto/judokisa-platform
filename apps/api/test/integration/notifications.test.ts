@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import { before, describe, it } from "node:test";
 import { createTransactionRunner, migrate, readSeedSources, seed, testClock } from "@judokisa/db";
-import { throwAwayDatabase } from "@judokisa/db/testing";
+import { removeGeneratedEntries, throwAwayDatabase } from "@judokisa/db/testing";
 import type { NotificationDelivery } from "../../src/notifications/delivery.ts";
 import type { NotificationMessage } from "../../src/notifications/message.ts";
 import { renderMessage } from "../../src/notifications/render.ts";
@@ -68,6 +68,8 @@ describe("notification service", () => {
     const runner = createTransactionRunner(db.pool());
     await migrate(runner, clock, join(root, "packages/db/migrations"));
     await seed(runner, join(root, "packages/db/seed"), await readSeedSources(root));
+    // The recipients here are exactly the entries below and the named sample entries.
+    await removeGeneratedEntries(db.pool());
     await db.pool().query("CREATE TABLE recorded_messages (message text NOT NULL)");
     await db.pool().query(
       `UPDATE competitions SET status = 'cancelled', cancellation_reason_fi = $2,

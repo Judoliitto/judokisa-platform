@@ -39,4 +39,25 @@ describe("the repository's migrations and seed", () => {
       { name: "Vantaan Kesäjudo 2027", status: "published" },
     ]);
   });
+
+  it("has a registered entry with its participant for every counted competitor", async () => {
+    // Seeded above. sample-data.md §2.3 and §2.7: rows equal the counts.
+    const { rows } = await db.pool().query<{ counted: number; listed: number }>(
+      `SELECT k.registered_count AS counted,
+              (SELECT count(*)::int FROM entries e JOIN entry_participants p ON p.entry_id = e.id
+                 JOIN persons s ON s.id = p.person_id
+                WHERE e.category_id = k.id AND e.status = 'registered') AS listed
+         FROM categories k`,
+    );
+    assert.deepEqual(
+      rows.filter((row) => row.counted !== row.listed),
+      [],
+    );
+    const totals = await db.pool().query<{ name: string }>(
+      `SELECT name FROM competitions c
+        WHERE registered_count <> (SELECT count(*) FROM entries e
+                                    WHERE e.competition_id = c.id AND e.status = 'registered')`,
+    );
+    assert.deepEqual(totals.rows, []);
+  });
 });
