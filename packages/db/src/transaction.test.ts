@@ -9,6 +9,7 @@ import {
   type Connection,
   type ConnectionSource,
   type RetryInfo,
+  type TransactionOptions,
 } from "./transaction.ts";
 
 /** A fake database: records statements; `commitError` makes COMMITs fail in order. */
@@ -127,37 +128,66 @@ describe("retry wrapper", () => {
     assert.equal(retries[0]?.forced, false);
   });
 
-  it("gives up after maxAttempts conflicts with TransactionConflictError", async () => {
-    const failures = Array.from({ length: 3 }, serializationFailure);
-    const { source } = fakeSource(failures);
+  /** A runner whose every COMMIT conflicts, on a clock that only `sleep` and `work` move. */
+  function alwaysConflicting(options: TransactionOptions, workMs = 0) {
+    const failures = Array.from({ length: 100 }, serializationFailure);
+    const { source, released } = fakeSource(failures);
     const waits: number[] = [];
+    let time = 0;
+    let runs = 0;
     const runner = createTransactionRunner(source, {
-      maxAttempts: 3,
-      baseDelayMs: 10,
-      maxDelayMs: 15,
       random: () => 0.999,
+      elapsed: () => time,
       sleep: (ms) => {
+        // Nobody waits with a connection in hand.
+        assert.equal(released.length, runs);
         waits.push(ms);
+        time += ms;
         return Promise.resolve();
       },
+      ...options,
     });
-    let runs = 0;
-    await assert.rejects(
+    const write = () =>
       runner.write("entry.create", () => {
         runs += 1;
+        time += workMs;
         return Promise.resolve();
-      }),
-      (error: unknown) => {
-        assert.ok(error instanceof TransactionConflictError);
-        assert.equal(error.attempts, 3);
-        assert.equal(error.transaction, "entry.create");
-        assert.equal(error.cause, failures[2]);
-        return true;
-      },
-    );
-    assert.equal(runs, 3);
-    // Exponential backoff with jitter, capped: 10, then min(20, 15).
-    assert.deepEqual(waits, [9, 14]);
+      });
+    return { write, waits, failures, runs: () => runs, time: () => time };
+  }
+
+  it("gives up at the time limit with TransactionConflictError", async () => {
+    const { write, waits, failures, runs } = alwaysConflicting({
+      timeLimitMs: 50,
+      baseDelayMs: 10,
+      maxDelayMs: 15,
+    });
+    await assert.rejects(write(), (error: unknown) => {
+      assert.ok(error instanceof TransactionConflictError);
+      assert.equal(error.attempts, 4);
+      assert.equal(error.transaction, "entry.create");
+      assert.equal(error.cause, failures[3]);
+      return true;
+    });
+    assert.equal(runs(), 4);
+    // Exponential backoff with jitter, capped: 10, then min(20, 15). A fourth wait would end
+    // past the limit, so it isn't started.
+    assert.deepEqual(waits, [9, 14, 14]);
+  });
+
+  it("outlasts a burst by default, and still gives up within about 10 seconds", async () => {
+    const { write, runs, time } = alwaysConflicting({}, 100);
+    await assert.rejects(write(), TransactionConflictError);
+    assert.ok(runs() > 15, String(runs()));
+    assert.ok(time() <= 10_100, String(time()));
+  });
+
+  it("runs the first attempt whatever the limit, and refuses a limit that never ends", async () => {
+    const { write, runs } = alwaysConflicting({ timeLimitMs: 0 });
+    await assert.rejects(write(), TransactionConflictError);
+    assert.equal(runs(), 1);
+    for (const timeLimitMs of [-1, NaN, Infinity])
+      assert.throws(() => alwaysConflicting({ timeLimitMs }), RangeError);
   });
 
   it("does not retry other errors and rolls back", async () => {
