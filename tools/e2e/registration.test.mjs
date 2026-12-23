@@ -1007,6 +1007,8 @@ describe("what changes while the form is open (#459)", () => {
       await toReview(page);
       await page.getByRole("button", { name: "Vahvista ilmoittautuminen" }).waitFor();
       await back(page).click();
+      // The review has a button of the same name: the next one must be the details step's.
+      await detailsHeading(page).waitFor();
       await back(page).click();
       await persons(page).waitFor();
       assert.equal(await checkbox(page, "Eetu").isChecked(), false);
