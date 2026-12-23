@@ -1,61 +1,16 @@
 // NTF-ID-007 and NTF-ID-008: a claim invitation was made or accepted (features/identity-accounts.md
 // BR-ID-018 to BR-ID-020, features/notifications.md BR-NTF-013).
 import type { Tx } from "@judokisa/db";
-import { belongsToFormerGuardian } from "../delegations/notices.ts";
-import { isEffectiveGuardian } from "../delegations/effective.ts";
-import { ageOn } from "../principal.ts";
+import {
+  inviterMay,
+  invitationState,
+  loadClaimInvitation,
+  makeClaimLink,
+  type InvitationKind,
+} from "../accounts/claim-invitation-repository.ts";
 import type { NotificationDefinition } from "./definition.ts";
 import type { EventOf } from "./events.ts";
 import type { RecordRefs } from "./message.ts";
-
-type InvitationKind = "guardian_invite" | "admin_invite" | "turned_18";
-
-interface Invitation extends Record<string, unknown> {
-  readonly person_id: string;
-  readonly kind: InvitationKind;
-  readonly status: string;
-  readonly email: string | null;
-  readonly expires_at: Date;
-  readonly birth: string | null;
-  readonly has_account: boolean;
-  /** Null when there is no inviter or their account is not active. */
-  readonly inviter_account_id: string | null;
-  readonly inviter_person_id: string | null;
-  readonly inviter_is_administrator: boolean;
-}
-
-async function load(tx: Tx, invitationId: string) {
-  const { rows } = await tx.query<Invitation>(
-    `SELECT v.person_id, v.kind, v.status, v.email, t.expires_at, p.date_of_birth::text AS birth,
-            EXISTS (SELECT 1 FROM accounts o WHERE o.person_id = p.id) AS has_account,
-            a.id AS inviter_account_id, a.person_id AS inviter_person_id,
-            EXISTS (SELECT 1 FROM federation_roles f
-                     WHERE f.account_id = a.id AND f.role = 'administrator')
-              AS inviter_is_administrator
-       FROM claim_invitations v
-       JOIN persons p ON p.id = v.person_id
-       JOIN action_tokens t ON t.id = v.token_id
-       LEFT JOIN accounts a ON a.id = v.invited_by_account_id AND a.status = 'active'
-      WHERE v.id = $1`,
-    [invitationId],
-  );
-  return rows[0];
-}
-
-/** Whether the one who invited could still do it today (Q138). */
-async function inviterMay(tx: Tx, invitation: Invitation, today: string) {
-  const { kind, inviter_person_id: inviter, person_id: person } = invitation;
-  if (!inviter) return false;
-  return kind === "admin_invite"
-    ? invitation.inviter_is_administrator
-    : kind === "guardian_invite" && isEffectiveGuardian(tx, inviter, person, today);
-}
-
-/** The age at which the system itself invites, and never at a former guardian's address. */
-const invitedAt18 = async (tx: Tx, { person_id, email, birth }: Invitation, today: string) =>
-  (ageOn(birth, today) ?? 0) >= 18 &&
-  email !== null &&
-  !(await belongsToFormerGuardian(tx, person_id, email));
 
 export interface InvitationFacts {
   readonly kind: InvitationKind;
@@ -91,28 +46,20 @@ function required(link: string | undefined) {
   return link;
 }
 
-/**
- * The invited address, while the invitation can still be used. #445 adds `secretLink`; until then
- * the text can't be made and nothing is sent.
- */
+/** The invited address, while the invitation can still be used. */
 export const invitedToClaim: NotificationDefinition<EventOf<"NTF-ID-007">, InvitationFacts> = {
-  recipients: async (tx, { invitationId }, today, now) => {
-    const invitation = await load(tx, invitationId);
-    if (invitation?.status !== "pending" || invitation.has_account) return [];
-    if (invitation.expires_at.getTime() <= now.getTime()) return [];
-    const stands =
-      invitation.kind === "turned_18"
-        ? await invitedAt18(tx, invitation, today)
-        : await inviterMay(tx, invitation, today);
-    return stands
-      ? [
-          {
-            recipient: { kind: "invitation", invitationId },
-            records: { invitationId: [invitationId] },
-          },
-        ]
-      : [];
+  recipients: async (tx, { invitationId }, _today, now) => {
+    const invitation = await loadClaimInvitation(tx, { id: invitationId });
+    if (!invitation || invitation.hasAccount) return [];
+    if ((await invitationState(tx, invitation, now)) !== "usable") return [];
+    return [
+      {
+        recipient: { kind: "invitation", invitationId },
+        records: { invitationId: [invitationId] },
+      },
+    ];
   },
+  secretLink: (tx, { event, siteUrl, now }) => makeClaimLink(tx, event.invitationId, siteUrl, now),
   tellsEntrySide: false,
   facts,
   templates: {
@@ -146,8 +93,8 @@ export const invitedToClaim: NotificationDefinition<EventOf<"NTF-ID-007">, Invit
 /** Whoever invited, while they could still do it. Nobody when the system invited at 18. */
 export const invitationAccepted: NotificationDefinition<EventOf<"NTF-ID-008">, InvitationFacts> = {
   recipients: async (tx, { invitationId }, today) => {
-    const invitation = await load(tx, invitationId);
-    const accountId = invitation?.inviter_account_id;
+    const invitation = await loadClaimInvitation(tx, { id: invitationId });
+    const accountId = invitation?.inviterAccountId;
     if (!accountId || invitation.status !== "accepted") return [];
     if (!(await inviterMay(tx, invitation, today))) return [];
     return [

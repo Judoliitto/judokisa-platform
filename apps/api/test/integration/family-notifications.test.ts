@@ -1,6 +1,6 @@
 // Who is told of guardian requests, guardian links and claim invitations, when the event is raised
 // and when the message is sent later (features/notifications.md BR-NTF-013 to BR-NTF-017). The
-// tests write the rows directly: the operations that raise the events come later.
+// tests write the rows directly. claim-invitations.test.ts tests invitations from the API on.
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { before, beforeEach, describe, it } from "node:test";
@@ -14,7 +14,6 @@ import {
 } from "@judokisa/db";
 import { throwAwayDatabase } from "@judokisa/db/testing";
 import { createLogger } from "@judokisa/log";
-import { catalog, type Catalog } from "../../src/notifications/catalog.ts";
 import type { Email } from "../../src/notifications/email.ts";
 import type { NotificationEvent } from "../../src/notifications/events.ts";
 import { recipientId } from "../../src/notifications/message.ts";
@@ -100,12 +99,7 @@ async function told(event: NotificationEvent, ...changes: Change[]) {
 }
 
 /** Raises the event now and sends the messages later, after more changes. Returns the emails. */
-async function sentLater(
-  event: NotificationEvent,
-  at: Date,
-  change: Change = nothing,
-  definitions: Catalog = catalog,
-) {
+async function sentLater(event: NotificationEvent, at: Date, change: Change = nothing) {
   const transactions = createTransactionRunner(db.pool());
   const delivery = outboxDelivery({ clock, siteUrl });
   await transactions.write("test.notify", (tx) =>
@@ -120,7 +114,7 @@ async function sentLater(
       return Promise.resolve(null);
     },
   };
-  await createSender({ clock, transactions, email, siteUrl, log, definitions }).sendDue();
+  await createSender({ clock, transactions, email, siteUrl, log }).sendDue();
   return emails.sort((a, b) => a.to.localeCompare(b.to));
 }
 const to = (emails: readonly Email[]) => emails.map((email) => email.to.split("@")[0]);
@@ -501,23 +495,14 @@ describe("family notifications", () => {
       assert.deepEqual(await told(made, turned, toSanna), []);
     });
 
-    /** Stands in for the function that #445 adds. */
-    const withLink: Catalog = {
-      ...catalog,
-      "NTF-ID-007": {
-        ...catalog["NTF-ID-007"],
-        secretLink: (_tx, { siteUrl: site }) => Promise.resolve(`${site}/kutsu#secret-token`),
-      },
-    };
-
     it("the message has the link, and the two first names only", async () => {
       await run(invite());
-      const [email] = await sentLater(made, new Date(+START + HOUR), nothing, withLink);
+      const [email] = await sentLater(made, new Date(+START + HOUR));
       assert.equal(email?.to, "eetu.lehtinen@example.com");
       assert.match(email.text, /^Hei Eetu!\n\nSanna kutsui sinut/);
-      assert.match(email.text, /\nhttp:\/\/localhost:5441\/kutsu#secret-token\n/);
+      assert.match(email.text, /\nhttp:\/\/localhost:5441\/kutsu#[\w-]{43}\n/);
       assert.doesNotMatch(email.text, /Lehtinen/);
-      assert.doesNotMatch(lines.join("\n"), /secret-token|@|Eetu/);
+      assert.doesNotMatch(lines.join("\n"), /kutsu|@|Eetu/);
     });
 
     it("BR-NTF-009: a revoked, overdue or orphaned invitation sends nothing later", async () => {
@@ -531,7 +516,7 @@ describe("family notifications", () => {
         await db.pool().query("DELETE FROM claim_invitations");
         await db.pool().query("DELETE FROM action_tokens");
         await run(setLink(eetuLink, `${APPROVED}, ended_at = NULL, end_reason = NULL`), invite());
-        assert.deepEqual(await sentLater(made, at, change, withLink), [], why);
+        assert.deepEqual(await sentLater(made, at, change), [], why);
         const { rows } = await db
           .pool()
           .query<{ status: string }>("SELECT status FROM outbound_messages ORDER BY id DESC");
@@ -543,12 +528,7 @@ describe("family notifications", () => {
       await run((tx) => tx.query("DELETE FROM action_tokens"));
       await run(setLink(eetuLink, `${APPROVED}, ended_at = NULL, end_reason = NULL`), invite());
       const last = new Date(+START + 14 * DAY - 1000);
-      assert.equal((await sentLater(made, last, nothing, withLink)).length, 1);
-    });
-
-    it("without a link nothing is sent", async () => {
-      await run(invite());
-      assert.deepEqual(await sentLater(made, START), []);
+      assert.equal((await sentLater(made, last)).length, 1);
     });
 
     it("BR-NTF-013: whoever invited hears of the acceptance, while they still could invite", async () => {
