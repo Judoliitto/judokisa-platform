@@ -22,6 +22,8 @@ interface Competitor {
     firstName: string;
     lastName: string;
     nationality: string;
+    grade: string | null;
+    birthYear: number | null;
     club: { id: string; name: string } | null;
   }[];
 }
@@ -164,7 +166,37 @@ describe("listPublicCompetitors on the seeded database", () => {
       }
     });
 
-    it("AC-REG-020: exactly these fields, so no date of birth, contact detail or account or person ID", async () => {
+    it("AC-REG-020: grade at registration and year of birth, each empty when missing", async () => {
+      // Grades and dates of its own, so the test doesn't depend on the seed's.
+      await db.pool().query(
+        `UPDATE entry_participants SET grade_snapshot = '1. dan'
+          WHERE person_id IN (SELECT id FROM persons WHERE last_name = 'Karppinen')`,
+      );
+      await db.pool().query(
+        `UPDATE entry_participants SET grade_snapshot = NULL
+          WHERE person_id IN (SELECT id FROM persons WHERE last_name = 'Kinnunen')`,
+      );
+      // The current grade is not the one shown.
+      await db.pool().query(`UPDATE persons SET judo_grade = '2. dan'`);
+      await db
+        .pool()
+        .query(`UPDATE persons SET date_of_birth = '1998-12-31' WHERE last_name = 'Karppinen'`);
+      await db.pool().query(`UPDATE persons SET date_of_birth = NULL WHERE last_name = 'Kinnunen'`);
+      const body = await list(POHJOISEN);
+      assert.deepEqual(
+        body.categories
+          .flatMap((category) => category.weightClasses)
+          .flatMap((weight) => weight.competitors)
+          .flatMap((competitor) => competitor.participants)
+          .map((p) => [p.lastName, p.grade, p.birthYear]),
+        [
+          ["Karppinen", "1. dan", 1998],
+          ["Kinnunen", null, null],
+        ],
+      );
+    });
+
+    it("AC-REG-020: exactly these fields, so no full date of birth, contact detail or account or person ID", async () => {
       await db
         .pool()
         .query(`UPDATE persons SET phone = '+358 40 111 1111', email = 'private@example.com'`);
@@ -191,7 +223,14 @@ describe("listPublicCompetitors on the seeded database", () => {
           for (const competitor of weight.competitors) {
             assert.deepEqual(keys(competitor), ["participants"]);
             for (const participant of competitor.participants) {
-              assert.deepEqual(keys(participant), ["club", "firstName", "lastName", "nationality"]);
+              assert.deepEqual(keys(participant), [
+                "birthYear",
+                "club",
+                "firstName",
+                "grade",
+                "lastName",
+                "nationality",
+              ]);
               assert.equal(participant.nationality, "FIN");
               assert.deepEqual(keys(participant.club ?? {}), ["id", "name"]);
             }
@@ -203,10 +242,14 @@ describe("listPublicCompetitors on the seeded database", () => {
         `SELECT id::text AS value FROM persons
          UNION ALL SELECT id::text FROM accounts
          UNION ALL SELECT to_char(date_of_birth, 'YYYY-MM-DD') FROM persons
+                    WHERE date_of_birth IS NOT NULL
+         UNION ALL SELECT to_char(date_of_birth, 'DD.MM.YYYY') FROM persons
                     WHERE date_of_birth IS NOT NULL`,
       );
       assert.ok(rows.length > 0);
       for (const { value } of rows) assert.ok(!text.includes(value), value);
+      // The list has no dates at all, in either notation.
+      assert.doesNotMatch(text, /\d{4}-\d{2}-\d{2}|\d{1,2}\.\d{1,2}\.\d{4}/);
       assert.ok(!text.includes("@"));
       assert.ok(!text.includes("+358"));
 
@@ -214,6 +257,29 @@ describe("listPublicCompetitors on the seeded database", () => {
       for (const personal of ["Karppinen", "Kinnunen", "@", "+358"]) {
         assert.ok(!logged.includes(personal), personal);
       }
+    });
+  });
+
+  describe("BR-REG-024 — Year of birth only in the competitor list (Q130)", () => {
+    it("BR-REG-024: other public answers and the logs don't have it", async () => {
+      const app = createApp({
+        routes,
+        services: {
+          ...testIntegrations(clock),
+          clock,
+          db: db.pool(),
+          transactions: createTransactionRunner(db.pool()),
+        },
+        logSink: (line) => logs.push(JSON.stringify(line)),
+      });
+      for (const path of ["competitions", `competitions/${POHJOISEN}`]) {
+        const response = await app.request(`/api/v1/${path}`);
+        assert.equal(response.status, 200, path);
+        assert.doesNotMatch(await response.text(), /birth/i, path);
+      }
+      await list(POHJOISEN);
+      // 1998 is the year set above; not as part of an ID or a longer number.
+      assert.doesNotMatch(logs.join("\n"), /birth|(?<![\w-])1998(?![\w-])/i);
     });
   });
 

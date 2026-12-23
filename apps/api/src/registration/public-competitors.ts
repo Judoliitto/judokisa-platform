@@ -8,6 +8,11 @@ import { API_BASE } from "../app.ts";
 import { problem } from "../problem.ts";
 import type { ApiResult, Database, RequestContext } from "../route.ts";
 
+// Year of birth is public for everyone, minors included, as a working assumption until the privacy
+// check (Q130, BR-REG-024). This is the only place it is read: to remove or limit it, change this
+// expression. Only the year is selected, so the full date never leaves the database.
+const PUBLIC_BIRTH_YEAR = "EXTRACT(YEAR FROM p.date_of_birth)::integer";
+
 export interface CompetitorCategoryRow {
   id: string;
   entry_type: string;
@@ -25,6 +30,8 @@ export interface CompetitorRow {
   first_name: string;
   last_name: string;
   nationality: string | null;
+  grade: string | null;
+  birth_year: number | null;
   club_id: string | null;
   club_name: string | null;
 }
@@ -58,6 +65,8 @@ function entries(rows: readonly CompetitorRow[]) {
         firstName: row.first_name,
         lastName: row.last_name,
         nationality: row.nationality ?? "FIN",
+        grade: row.grade,
+        birthYear: row.birth_year,
         club:
           row.club_id === null || row.club_name === null
             ? null
@@ -117,11 +126,12 @@ async function loadFacts(
       ORDER BY w.position`,
     [competitionId],
   );
-  // The club is the one at registration. A hidden public page doesn't hide the name here
+  // The club and the grade are those at registration. A hidden public page doesn't hide the name here
   // (privacy-and-data.md §11).
   const { rows: competitors } = await db.query<CompetitorRow>(
     `SELECT e.id AS entry_id, e.category_id, e.weight_class, p.first_name, p.last_name,
-            p.nationality, c.id AS club_id, c.display_name AS club_name
+            p.nationality, ep.grade_snapshot AS grade, ${PUBLIC_BIRTH_YEAR} AS birth_year,
+            c.id AS club_id, c.display_name AS club_name
        FROM entries e
        JOIN entry_participants ep ON ep.entry_id = e.id
        JOIN persons p ON p.id = ep.person_id
