@@ -243,7 +243,7 @@ export async function registrationOptions({
 
 /**
  * The pre-filled contact details of the persons (BR-REG-011). Details the caller may not see are
- * never loaded and count as missing (authorization.md §8, Q121).
+ * never loaded; the caller's own take their place (authorization.md §8, Q121).
  */
 async function contactPrefill(
   db: Database,
@@ -268,6 +268,7 @@ async function contactPrefill(
     return prefilledContact(
       {
         dateOfBirth,
+        mayViewContact: canViewContact(principal, id),
         own: contactOf(id),
         guardians: guardianIds.map(contactOf),
         registrant: contactOf(callerId),

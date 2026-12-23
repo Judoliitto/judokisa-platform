@@ -39,6 +39,7 @@ const person = {
   sanna: id(4000),
   eetu: id(4001),
   iida: id(4002),
+  mikko: id(4003),
   aino: id(4004),
   ville: id(4011),
   katja: id(4015),
@@ -57,6 +58,8 @@ const LAHTI = id(201);
 const POHJOINEN = id(204);
 const ESPOO_DRAFT = id(205);
 const NONE = { email: null, phone: null };
+const MIKKO = { email: "mikko.rantanen@example.com", phone: null };
+const LEENA = { email: "leena.virtanen@example.com", phone: null };
 
 interface Contact {
   email: string | null;
@@ -244,10 +247,10 @@ describe("registration options", () => {
       assert.deepEqual(found.representedClubs, []);
     });
 
-    it("AC-REG-001: a Competition Manager finds anyone in their own competition only, without contact details", async () => {
+    it("AC-REG-001: a Competition Manager finds anyone in their own competition only", async () => {
       const iida = await onePerson(account.leena, person.iida, LAHTI);
       assert.equal(iida.relationship, "staff");
-      assert.deepEqual(iida.contact, NONE);
+      assert.deepEqual(iida.contact, LEENA);
       assert.deepEqual(
         iida.clubs.map((each) => each.id),
         [club.jukara],
@@ -325,8 +328,47 @@ describe("registration options", () => {
       assert.deepEqual(aino?.contact, { email: "aino.koskinen@example.com", phone: null });
     });
 
-    it("AC-REG-010: nothing is pre-filled for Onni, who has no account, email or guardian", async () => {
-      assert.deepEqual((await onePerson(account.mikko, person.onni)).contact, NONE);
+    it("AC-REG-010: Mikko's own details are pre-filled for Onni, who has no account, email or guardian", async () => {
+      assert.deepEqual((await onePerson(account.mikko, person.onni)).contact, MIKKO);
+      // An Administrator may see the details, and there are none.
+      assert.deepEqual((await onePerson(account.kaisa, person.onni)).contact, NONE);
+    });
+
+    it("AC-REG-010: a registrant gets the same answer whether the hidden details exist or not", async () => {
+      const setPhone = (personId: string, phone: string | null) =>
+        db.pool().query("UPDATE persons SET phone = $2 WHERE id = $1", [personId, phone]);
+      const setEmail = (personId: string, email: string | null) =>
+        db.pool().query("UPDATE persons SET email = $2 WHERE id = $1", [personId, email]);
+      await setPhone(person.mikko, "040 000 0003");
+      try {
+        for (const [caller, contact] of [
+          [account.mikko, { ...MIKKO, phone: "040 000 0003" }],
+          [account.leena, LEENA],
+        ] as const) {
+          const answer = async () => {
+            const response = await request(caller, `?personId=${person.onni}`, LAHTI);
+            assert.equal(response.status, 200);
+            return response.text();
+          };
+          const missing = await answer();
+          assert.deepEqual((JSON.parse(missing) as Options).items[0]?.contact, contact);
+
+          await setPhone(person.onni, "040 000 0004");
+          assert.equal(await answer(), missing, "a phone only");
+          await setEmail(person.onni, "onni.heikkinen@example.com");
+          assert.equal(await answer(), missing, "an email and a phone");
+          await link(4690, person.ville, person.onni, "active");
+          assert.equal(await answer(), missing, "also a guardian");
+          await setPhone(person.onni, null);
+          await setEmail(person.onni, null);
+          assert.equal(await answer(), missing, "a guardian only");
+          await db.pool().query("DELETE FROM guardian_delegations WHERE id = $1", [id(4690)]);
+        }
+      } finally {
+        await setPhone(person.mikko, null);
+        await setPhone(person.onni, null);
+        await setEmail(person.onni, null);
+      }
     });
 
     it("BR-REG-011: a guardian's details for Eetu, Iida's own for Iida, the registrant's for an adult", async () => {
@@ -335,10 +377,7 @@ describe("registration options", () => {
         (await options(account.sanna)).items.map(({ contact }) => contact),
         [sanna, sanna, { email: "iida.lehtinen@example.com", phone: null }],
       );
-      assert.deepEqual((await onePerson(account.mikko, person.lauri)).contact, {
-        email: "mikko.rantanen@example.com",
-        phone: null,
-      });
+      assert.deepEqual((await onePerson(account.mikko, person.lauri)).contact, MIKKO);
     });
 
     it("BR-AUTH-014: a Club Representative learns no contact details of a member or a guardian", async () => {
@@ -351,7 +390,7 @@ describe("registration options", () => {
       const body = await response.text();
       const emails = new Set(body.match(/[\w.]+@[\w.]+/g));
       assert.deepEqual([...emails], ["mikko.rantanen@example.com"]);
-      assert.deepEqual((await onePerson(account.mikko, person.elias)).contact, NONE);
+      assert.deepEqual((await onePerson(account.mikko, person.elias)).contact, MIKKO);
       assert.equal(
         (await onePerson(account.katja, person.elias)).contact.email,
         "elias.salonen@example.com",

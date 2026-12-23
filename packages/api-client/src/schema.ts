@@ -490,7 +490,8 @@ export interface paths {
      *     Also answered while registration is not open (`registrationState`), because changing an
      *     entry needs the same choices after it closes; `createEntries` enforces the window. A draft
      *     or unknown competition gets 404. Contact details follow
-     *     authorization.md §8.
+     *     authorization.md §8: a caller who may not see a minor's gets their own instead, whether or
+     *     not the minor's exist (Q121).
      */
     get: operations["getRegistrationOptions"];
     put?: never;
@@ -1638,7 +1639,10 @@ export interface components {
        *     or only the caller's own clubs when `relationship` is `club_representative`.
        */
       clubs: components["schemas"]["ClubRef"][];
-      /** @description Pre-filled details the caller may see (BR-REG-011, authorization.md §8). */
+      /**
+       * @description Pre-filled details the caller may see (BR-REG-011, authorization.md §8). The caller's
+       *     own when the person's are hidden from them.
+       */
       contact: components["schemas"]["ContactDetails"];
       /**
        * Format: uuid
