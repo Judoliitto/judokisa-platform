@@ -48,6 +48,43 @@ See [Backend conventions](../../specs/backend-conventions.md) for where to put q
 4. `pnpm test` runs the contract test (the route must match openapi.yaml) and the generated
    authorization tests for the new route.
 
+## Adding a scheduled job
+
+[ADR-0011](../../specs/adr/0011-scheduled-jobs.md) has the rules. The runner in `src/jobs/` applies
+the shared ones, and `src/jobs/job.ts` describes everything a job gets.
+
+1. Write the job in its own file, e.g. `src/jobs/close-items.ts`. Keep the business rule and its
+   SQL in the feature's folder:
+
+   ```ts
+   export const closeItems: Job = {
+     name: "close-items",
+     run: async (run) => {
+       await run.eachDue({
+         name: "close_items.close", // the transaction, and `step` in the log
+         find: findDueItems, // (db, now) => the IDs that are due
+         lockDue: lockDueItems, // (tx, ids, now) => rows still due: same conditions, FOR UPDATE
+         change: async (tx, rows, now) => {
+           await closeItemRows(tx, rows, now); // after this they are no longer due
+           await run.audit(tx, rows.map((row) => closedEntry(row, now)));
+           for (const row of rows) await run.notifications.notify(tx, itemClosed(row));
+         },
+       });
+     },
+   };
+   ```
+
+2. Add it to the list in `src/jobs/index.ts`, in the order the nightly run needs.
+3. Test it with `runJobs` and a test clock, as `test/integration/jobs.test.ts` does: running twice, a
+   missed night, two runs at once and one bad record.
+
+- **One ID per transaction.** The ID can be a person whose rows are several links: `lockDue` may
+  return many rows for it, and `change` then sends one notice. For erasing in bulk, set `batchSize`.
+- **A record that fails** is logged by ID and code and skipped, and the run fails at the end. Don't
+  catch errors in the job.
+- **Never import `src/jobs/` from the API.** A test fails if a route can reach a job (hard rule 1).
+- **Logs** have the run ID as `requestId`.
+
 ## Checking HTTP code for SQL
 
 Run `node tools/sql-http/check.mjs` from the repository root for an advisory

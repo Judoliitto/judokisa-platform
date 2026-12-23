@@ -1,5 +1,5 @@
 // `pnpm dev`: starts every workspace package that has a `dev` script (the API, the web app,
-// the job runner and the token issuer as they are built), with .env.local in their environment,
+// and the token issuer when it is built), with .env.local in their environment,
 // and prints the local addresses (developer-experience.md §5.1).
 //
 // Each process gets JUDOKISA_INSPECT_PORT; a package's dev script passes it to
@@ -36,7 +36,6 @@ const known = {
     port: "JUDOKISA_API_PORT",
     address: (env) => `http://localhost:${String(port(env, "JUDOKISA_API_PORT"))}`,
   },
-  "@judokisa/jobs": { label: "jobs", inspect: 9231 },
   "@judokisa/token-issuer": { label: "token-issuer", inspect: 9232 },
 };
 
@@ -91,7 +90,7 @@ printAddresses(env);
 if (processes.length === 0) {
   console.log(
     "\nNo workspace package has a `dev` script yet, so only the containers run.\n" +
-      "The API, web app and job runner start here once they exist.",
+      "The API and web app start here once they exist.",
   );
   process.exit(0);
 }
