@@ -141,6 +141,7 @@ describe("manager shell", () => {
         "Asetukset",
         "Sarjat",
         "Lisäkentät",
+        "Kilpailijat",
         "Henkilöstö",
         "Video",
       ]);
