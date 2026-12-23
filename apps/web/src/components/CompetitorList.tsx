@@ -214,7 +214,7 @@ export function CompetitorList({ list, level }: { list: List; level: Level }) {
 function Lines({ of }: { of: readonly (string | number)[] }) {
   if (of.length === 0) return "–";
   return of.map((value, index) => (
-    <span key={index} className="block wrap-anywhere hyphens-auto">
+    <span key={index} className="block wrap-anywhere">
       {value}
     </span>
   ));
