@@ -1,13 +1,13 @@
 import type { components } from "@judokisa/api-client";
 import { Table } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
-import { inLocale } from "../lib/competition";
+import { inLocale, type CompetitionOverview } from "../lib/competition";
 
 // The public competitor list (BR-REG-024): every category with its counts, and in it the
 // weight classes that have competitors. Waitlisted entries are a number, never names.
 
 type List = components["schemas"]["PublicCompetitorList"];
-type Level = components["schemas"]["PublicCompetition"]["level"];
+type Level = CompetitionOverview["level"];
 type Category = List["categories"][number];
 type WeightClass = Category["weightClasses"][number];
 type Participant = WeightClass["competitors"][number]["participants"][number];
