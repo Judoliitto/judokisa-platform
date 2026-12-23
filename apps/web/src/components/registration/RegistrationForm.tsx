@@ -20,8 +20,8 @@ import { useAuthorized } from "../../lib/authorized";
 import { dateAndTime, inLocale, type CompetitionOverview } from "../../lib/competition";
 import { myRegistrationsPath } from "../../lib/my-registrations";
 import {
+  currentDraft,
   draftProblems,
-  initialDraft,
   nothingLeft,
   onlySelf,
   type Draft,
@@ -165,6 +165,8 @@ function FormSteps({
   useTaskActionBar();
   const [chosen, setChosen] = useState<string[]>([]);
   const [missingChoice, setMissingChoice] = useState(false);
+  // Counts the presses that couldn't go on: each takes the focus to what is wrong.
+  const [refusals, setRefusals] = useState(0);
   // What the user has changed; the rest comes from the options (initialDraft).
   const [edits, setEdits] = useState<Record<string, Partial<Draft>>>({});
   const [search, setSearch] = useSearchParams();
@@ -184,14 +186,17 @@ function FormSteps({
   // details are the first step. `chosen` then holds them once they have changed or reviewed
   // something, so that a reload or a sent registration doesn't lead straight to the review.
   const only = onlySelf(options.items);
-  const persons = only
-    ? [only]
-    : options.items.filter((person) => chosen.includes(person.personId));
+  // Someone whose last open category was taken meanwhile is no longer chosen: their row is
+  // disabled, so they could not be unticked.
+  const selected = options.items.filter(
+    (person) => chosen.includes(person.personId) && !nothingLeft(person),
+  );
+  const persons = only ? [only] : selected;
   const first = only ? 1 : 0;
 
   const drafts = persons.map((person) => ({
     person,
-    draft: { ...initialDraft(person, options.categories), ...edits[person.personId] },
+    draft: currentDraft(person, options.categories, edits[person.personId]),
   }));
   const unfinished = drafts
     .filter(
@@ -240,6 +245,12 @@ function FormSteps({
     top.current?.focus({ preventScroll: true });
   }, [step, reload]);
 
+  // After the render that shows what is wrong.
+  useEffect(() => {
+    if (refusals === 0) return;
+    top.current?.querySelector<HTMLElement>("[aria-invalid=true]:not(:disabled)")?.focus();
+  }, [refusals]);
+
   const fee = competition.entryFee && inLocale(competition.entryFee, locale);
 
   function goTo(next: 0 | 1 | 2) {
@@ -270,6 +281,7 @@ function FormSteps({
   function next() {
     if (persons.length === 0) {
       setMissingChoice(true);
+      setRefusals((before) => before + 1);
       return;
     }
     goTo(1);
@@ -278,6 +290,7 @@ function FormSteps({
   function review() {
     if (unfinished.length > 0) {
       setShowMissing(true);
+      setRefusals((before) => before + 1);
       return;
     }
     setShowMissing(false);
@@ -360,7 +373,7 @@ function FormSteps({
                 mark: person.existingEntries.length > 0 ? t("alreadyRegistered") : undefined,
                 isDisabled: nothingLeft(person),
               }))}
-              value={chosen}
+              value={selected.map((person) => person.personId)}
               onChange={(ids) => {
                 setChosen(ids);
                 setMissingChoice(false);

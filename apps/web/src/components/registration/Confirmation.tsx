@@ -76,13 +76,13 @@ export function Confirmation({
         <Link variant="button" href={overviewPath}>
           {t("toCompetition")}
         </Link>
-        {failed > 0 ? (
-          <Button onPress={onRetry}>{t("retryFailed")}</Button>
-        ) : (
-          <Link variant="primary" href={myRegistrationsPath(locale)}>
-            <span className="unskew-control">{mine("title")}</span>
+        {/* Whatever was saved can be seen there, also when another row failed. */}
+        {(registered > 0 || waitlisted > 0) && (
+          <Link variant={failed > 0 ? "button" : "primary"} href={myRegistrationsPath(locale)}>
+            <span className={failed > 0 ? undefined : "unskew-control"}>{mine("title")}</span>
           </Link>
         )}
+        {failed > 0 && <Button onPress={onRetry}>{t("retryFailed")}</Button>}
       </ActionBar>
     </>
   );

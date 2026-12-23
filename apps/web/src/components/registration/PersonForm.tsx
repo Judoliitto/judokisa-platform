@@ -98,7 +98,7 @@ export function PersonForm({
         .join(" · ")}
     >
       {person.personVersion !== null ? (
-        <BirthDatePrompt person={person} today={today} reload={reload} />
+        <BirthDatePrompt person={person} today={today} showMissing={showMissing} reload={reload} />
       ) : (
         <div className="flex flex-col gap-4 p-4">
           {entered.length > 0 && (

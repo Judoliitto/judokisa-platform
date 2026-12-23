@@ -329,6 +329,9 @@ describe("AC-REG-003 — Review, sending and confirmation", () => {
       await page.getByText("1 ilmoittautumista ei tallennettu").waitFor();
       await page.getByText("Henkilö on jo ilmoitettu tähän sarjaan.").waitFor();
       assert.equal(keys[0], keys[1]);
+      // What was saved can be seen, beside trying the failed one again.
+      await page.getByRole("main").getByRole("link", { name: "Omat ilmoittautumiset" }).waitFor();
+      await fits(page);
 
       await page.getByRole("button", { name: "Korjaa ja yritä uudelleen" }).click();
       await card(page, "Iida").waitFor();
@@ -624,6 +627,11 @@ describe("Someone who can register only themselves (#426)", () => {
         const confirm = page.getByRole("button", { name: "Vahvista ilmoittautuminen" });
         await confirm.click();
         await page.getByText("1 ilmoittautumista ei tallennettu").waitFor();
+        // Nothing was saved, so there is nothing to see in My registrations.
+        assert.equal(
+          await page.getByRole("main").getByRole("link", { name: "Omat ilmoittautumiset" }).count(),
+          0,
+        );
         await page.getByRole("button", { name: "Korjaa ja yritä uudelleen" }).click();
         await detailsHeading(page).waitFor();
         assert.equal(await page.getByLabel("Puhelin").inputValue(), "040 000 0001");
@@ -727,6 +735,141 @@ describe("registration states", () => {
       await page.getByText("Tietoja puuttuu: Eetu Lehtinen").waitFor();
       await eetu.getByLabel("Sunnuntain harjoitusleiri").selectOption("kyllä");
       await page.getByText("Tiedot on täytetty.").waitFor();
+    });
+  });
+});
+
+describe("going on with something missing (#459)", () => {
+  /** What has the focus: its label and whether it is marked invalid. */
+  const focusedField = (page) =>
+    page.evaluate(() => {
+      const field = globalThis.document.activeElement;
+      const label = field.labels?.[0] ?? field.closest("label");
+      return `${label?.textContent ?? field.tagName}: ${field.getAttribute("aria-invalid")}`;
+    });
+
+  it("takes the focus to the first field that is wrong, at every press", async () => {
+    await withSanna({}, async (page) => {
+      await openForm(page, talvijudo);
+      await next(page).click();
+      await page.waitForFunction(() => globalThis.document.activeElement?.type === "checkbox");
+      await next(page).click();
+      await page.waitForFunction(() => globalThis.document.activeElement?.type === "checkbox");
+      await choose(page, "Eetu");
+      const email = card(page, "Eetu").getByLabel("Sähköposti");
+      await email.fill("");
+      for (let press = 0; press < 2; press++) {
+        // By keyboard: the email's own error, shown as the field is left, moves the button.
+        await review(page).press("Enter");
+        await page.waitForFunction(() => globalThis.document.activeElement?.type === "email");
+      }
+      assert.match(await focusedField(page), /Sähköposti.*: true/);
+    });
+  });
+
+  it("marks a missing date of birth and takes the focus there", async () => {
+    const prepare = (page) =>
+      page.route("**/registration-options*", async (route) => {
+        const response = await route.fetch();
+        const body = await response.json();
+        const eetu = body.items.find((item) => item.firstName === "Eetu");
+        Object.assign(eetu, { birthYear: null, personVersion: '"1"', proposedCategoryId: null });
+        await route.fulfill({ response, json: body });
+      });
+    await withSanna({ prepare }, async (page) => {
+      await openForm(page, talvijudo);
+      await choose(page, "Eetu");
+      await review(page).click();
+      await card(page, "Eetu").getByText("Anna syntymäaika.").waitFor();
+      await page.waitForFunction(
+        () => globalThis.document.activeElement?.getAttribute("aria-invalid") === "true",
+      );
+      assert.match(await focusedField(page), /Syntymäaika/);
+    });
+  });
+});
+
+describe("what changes while the form is open (#459)", () => {
+  /** Changes one person in the options read after the first ones. */
+  const later = (first, change) => {
+    const state = { isChanged: false };
+    state.prepare = (page) =>
+      page.route("**/registration-options*", async (route) => {
+        const response = await route.fetch();
+        const body = await response.json();
+        const person = body.items.find((item) => item.firstName === first);
+        change(person, state.isChanged);
+        await route.fulfill({ response, json: body });
+      });
+    return state;
+  };
+  /** Going back from the review reads the options again. */
+  const backFromReview = async (page) => {
+    const read = page.waitForResponse((response) =>
+      response.url().includes("registration-options"),
+    );
+    await back(page).click();
+    await read;
+  };
+
+  it("drops someone with nothing left to enter, so that the others can be sent", async () => {
+    const options = later("Eetu", (eetu, isChanged) => {
+      if (!isChanged) return;
+      eetu.existingEntries = eetu.categories.map(({ categoryId }, index) => ({
+        entryId: `0193a5c0-0000-7000-8000-${String(index).padStart(12, "0")}`,
+        categoryId,
+        weightClass: null,
+        status: "registered",
+      }));
+    });
+    await withSanna({ prepare: options.prepare }, async (page) => {
+      await openForm(page, talvijudo);
+      await choose(page, "Eetu", "Iida");
+      await toReview(page);
+      options.isChanged = true;
+      await backFromReview(page);
+      await card(page, "Eetu").waitFor({ state: "detached" });
+      await card(page, "Iida").waitFor();
+      await toReview(page);
+      await page.getByRole("button", { name: "Vahvista ilmoittautuminen" }).waitFor();
+      await back(page).click();
+      await back(page).click();
+      await persons(page).waitFor();
+      assert.equal(await checkbox(page, "Eetu").isChecked(), false);
+      assert.equal(await checkbox(page, "Eetu").isDisabled(), true);
+      assert.equal(await checkbox(page, "Iida").isChecked(), true);
+    });
+  });
+
+  it("BR-REG-005: discards a club membership that has ended", async () => {
+    const other = { id: "0193a5c0-0000-7000-8000-000000009999", name: "Vantaan Jukara" };
+    let own;
+    const options = later("Eetu", (eetu, isChanged) => {
+      own = eetu.clubs[0];
+      if (!isChanged) eetu.clubs = [own, other];
+    });
+    await withSanna({ prepare: options.prepare }, async (page) => {
+      await openForm(page, talvijudo);
+      await choose(page, "Eetu");
+      await card(page, "Eetu").getByLabel("Seura").selectOption(other.id);
+      // The made-up membership is only in the options, so the dry run is answered here.
+      await page.route(/\/entries\?dryRun=true$/, (route) =>
+        route.fulfill({
+          json: {
+            results: [
+              { index: 0, outcome: "succeeded", status: "registered", queuePosition: null },
+            ],
+          },
+        }),
+      );
+      await toReview(page);
+      await page.getByText(other.name).waitFor();
+      options.isChanged = true;
+      await backFromReview(page);
+      await card(page, "Eetu").getByLabel("Seura").waitFor({ state: "detached" });
+      const checked = page.waitForRequest((request) => request.url().endsWith("dryRun=true"));
+      await toReview(page);
+      assert.equal((await checked).postDataJSON().entries[0].clubId, own.id);
     });
   });
 });

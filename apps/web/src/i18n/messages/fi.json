@@ -1090,7 +1090,7 @@
         "email": "Yhteyssähköposti",
         "phone": "Puhelin",
         "optional": "valinnainen",
-        "withdraw": "Peruuta ilmoittautuminen",
+        "withdraw": "Peru ilmoittautuminen",
         "saved": "Muutokset tallennettu: {name}",
         "saveFailed": "Muutoksia ei tallennettu",
         "conflict": "Joku muu muutti ilmoittautumista, joten muutoksiasi ei tallennettu.",

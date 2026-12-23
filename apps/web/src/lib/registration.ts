@@ -79,6 +79,26 @@ export function initialDraft(person: RegistrationPerson, categories: readonly Ca
   };
 }
 
+/**
+ * The starting choices with the user's changes. A chosen club that no longer counts gives way to
+ * the starting one (BR-REG-005): a membership may have ended while the form was open, and with
+ * one club left there is no list to choose again from.
+ */
+export function currentDraft(
+  person: RegistrationPerson,
+  categories: readonly Category[],
+  changes: Partial<Draft> | undefined,
+): Draft {
+  const initial = initialDraft(person, categories);
+  const draft = { ...initial, ...changes };
+  const isChoice =
+    person.clubs.length > 1 &&
+    (draft.clubId === NO_CLUB
+      ? person.relationship !== "club_representative"
+      : person.clubs.some((club) => club.id === draft.clubId));
+  return isChoice ? draft : { ...draft, clubId: initial.clubId };
+}
+
 /** A number as typed in Finnish or English: "1,5" or "1.5". */
 export function decimal(text: string): number {
   return Number(text.trim().replace(",", "."));
