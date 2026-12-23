@@ -517,6 +517,18 @@
       "default_weight_class": null,
       "referee_level": null,
       "nationality": null
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004038",
+      "first_name": "Marjut",
+      "last_name": "Sorsa",
+      "date_of_birth": "1978-05-14",
+      "gender": "woman",
+      "judo_grade": null,
+      "phone": null,
+      "default_weight_class": null,
+      "referee_level": null,
+      "nationality": null
     }
   ]
 }
