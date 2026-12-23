@@ -211,6 +211,34 @@
       "created_at": "2026-11-16T15:00:00Z",
       "updated_at": "2026-11-16T15:00:00Z",
       "waitlisted_at": "2026-11-16T15:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004714",
+      "competition_id": "0193a5c0-0000-7000-8000-000000000202",
+      "category_id": "0193a5c0-0000-7000-8000-000000040202",
+      "weight_class": "-73",
+      "status": "registered",
+      "club_id": "0193a5c0-0000-7000-8000-000000001122",
+      "contact_email": "mikko.rantanen@example.com",
+      "registered_by_account_id": "0193a5c0-0000-7000-8000-000000004103",
+      "registered_via": "club_representative",
+      "created_at": "2026-11-10T17:00:00Z",
+      "updated_at": "2026-11-10T17:00:00Z",
+      "waitlisted_at": null
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004715",
+      "competition_id": "0193a5c0-0000-7000-8000-000000000202",
+      "category_id": "0193a5c0-0000-7000-8000-000000040205",
+      "weight_class": "-46",
+      "status": "registered",
+      "club_id": "0193a5c0-0000-7000-8000-000000001122",
+      "contact_email": "mikko.rantanen@example.com",
+      "registered_by_account_id": "0193a5c0-0000-7000-8000-000000004103",
+      "registered_via": "club_representative",
+      "created_at": "2026-11-10T17:00:00Z",
+      "updated_at": "2026-11-10T17:00:00Z",
+      "waitlisted_at": null
     }
   ]
 }
