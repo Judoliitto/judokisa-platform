@@ -6,7 +6,7 @@
 | **Area code** | `AUTH` |
 | **Requirements** | [§2](requirements/2-roles-and-permissions.md), [§4.14](requirements/4.14-accounts-and-sign-in.md), [§4.16](requirements/4.16-identity-and-delegation.md), [§4.19](requirements/4.19-open-api.md), [§5 Age Rules](requirements/5-business-rules.md#age-rules), [§5 Delegation Rules](requirements/5-business-rules.md#delegation-rules) |
 | **Depends on** | [permissions.yaml](permissions.yaml), [domain-model.md](domain-model.md), [ADR-0004](adr/0004-identity-service.md), [architecture.md](architecture.md) |
-| **Last updated** | 23.12.2026 |
+| **Last updated** | 24.12.2026 |
 
 How every request is decided: who the caller is, which roles and relationships they have, and how `permissions.yaml` plus the delegation and age rules turn that into allow or deny. Feature specs refer here for "who may"; they define only their own `conditions`.
 
@@ -83,7 +83,7 @@ What "inside the scope" means for each kind of resource. A resource is described
 
 | Resource | `own` covers it when… | `self` | `club` covers it when… | `competition` |
 |---|---|---|---|---|
-| Person (profile, record, delegations) | the person is the caller, or in the caller's acts-for set | the person is the caller | the person has a **confirmed** membership in the caller's club and has not blocked that club (PersonClubBlock) | — |
+| Person (profile, record, delegations) | the person is the caller, or in the caller's acts-for set | the person is the caller | the person has a **confirmed** membership in the caller's club and has not blocked that club (PersonClubBlock) | `person.view` only: the person has an entry in the competition that is not withdrawn or removed (Q139 working assumption) |
 | Entry (registration) | a participant is the caller or in the acts-for set; or the caller registered it **and** could still register every participant now (Q46) | — | a participant is covered by `club` for Person; for a team entry, the team's club is the caller's club | entry's competition |
 | Referee invitation, availability, career page | — | the invited person is the caller | — | invitation's competition |
 | Result report | the caller made it, or it concerns the caller or a person in the acts-for set | — | — | — |
