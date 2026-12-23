@@ -1399,5 +1399,72 @@
     "competitionEnded": "Kilpailu on päättynyt.",
     "withdrawRefused": "Ilmoittautumista ei peruttu",
     "withdrawNotAllowed": "Et voi enää perua tätä ilmoittautumista."
+  },
+  "profile": {
+    "ownTitle": "Omat tiedot",
+    "title": "Henkilön tiedot",
+    "intro": "Tietoja käytetään ilmoittautumisissa. Oletussarja ja -painoluokka esitäyttävät ilmoittautumislomakkeen.",
+    "actingFor": "Toimit henkilön puolesta",
+    "viewing": "Näet henkilön tiedot",
+    "signInFirst": "Kirjaudu ensin sisään.",
+    "toSignIn": "Kirjaudu",
+    "loading": "Ladataan tietoja…",
+    "loadFailed": "Tietojen lataaminen epäonnistui.",
+    "retry": "Yritä uudelleen",
+    "notFound": "Henkilöä ei löytynyt",
+    "toOmat": "Omat",
+    "sections": {
+      "person": "Henkilötiedot",
+      "contact": "Yhteystiedot",
+      "judo": "Judo"
+    },
+    "fields": {
+      "firstName": "Etunimi",
+      "lastName": "Sukunimi",
+      "dateOfBirth": "Syntymäaika (p.k.vvvv)",
+      "gender": "Sukupuoli",
+      "nationality": "Kansalaisuus",
+      "phone": "Puhelin",
+      "email": "Sähköposti",
+      "club": "Seura",
+      "judoGrade": "Vyöarvo",
+      "defaultCategoryCode": "Oletussarja",
+      "defaultWeightClass": "Oletuspainoluokka"
+    },
+    "nationalityHint": "Kolmikirjaiminen maakoodi, esimerkiksi FIN.",
+    "notSet": "Ei asetettu",
+    "noGrade": "–",
+    "noCategory": "Ei oletussarjaa",
+    "noWeight": "Ei oletuspainoluokkaa",
+    "noClub": "Ei seuraa",
+    "clubRequested": "{name} (odottaa vahvistusta)",
+    "reasons": {
+      "guardian_only": "Vain huoltaja voi muuttaa tätä.",
+      "account_email": "Tunnuksen kirjautumisosoite. Sitä ei voi muuttaa tällä sivulla.",
+      "not_allowed": "Voit vain katsella tätä."
+    },
+    "errors": {
+      "required": "Tämä tieto tarvitaan.",
+      "too_long": "Teksti on liian pitkä.",
+      "invalid_date": "Anna päivämäärä muodossa p.k.vvvv, esimerkiksi 14.6.1985.",
+      "out_of_range": "Tarkista syntymäaika.",
+      "invalid_email": "Tarkista sähköpostiosoite.",
+      "invalid_value": "Tarkista tämä tieto."
+    },
+    "save": "Tallenna",
+    "cancel": "Peruuta",
+    "saved": "Tiedot tallennettiin.",
+    "savedNoAccessTitle": "Tiedot tallennettiin",
+    "savedNoAccess": "Syntymäajan mukaan henkilö on täysi-ikäinen, joten et enää näe hänen tietojaan.",
+    "failed": {
+      "title": "Tietoja ei tallennettu",
+      "invalid": "Tarkista merkityt kentät.",
+      "stale": "Tiedot muuttuivat muualla juuri äsken. Kirjoittamasi arvot säilyivät: tarkista ne ja tallenna uudelleen.",
+      "forbidden": "Kaikkia muutoksia et voi tehdä. Vain luku -kentissä näkyy syy. Muut kirjoittamasi arvot säilyivät.",
+      "adminRequired": "Tämä syntymäajan muutos siirtäisi henkilön 13 tai 18 vuoden ikärajan yli. Vain ylläpitäjä voi tehdä sen. Ota yhteyttä Judoliittoon.",
+      "other": "Tallentaminen epäonnistui. Yritä uudelleen."
+    },
+    "adminRequiredField": "Vain ylläpitäjä voi tehdä tämän muutoksen.",
+    "clubReason": "Seuraa ei voi muuttaa tällä sivulla."
   }
 }
