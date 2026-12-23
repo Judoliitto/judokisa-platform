@@ -623,6 +623,7 @@
       "maxEntriesHint": "Tyhjä = ei rajaa. Sarjakohtaiset rajat asetetaan sarjoissa.",
       "promotion": "Kun paikka vapautuu",
       "automatic": "Seuraava jonosta siirtyy automaattisesti",
+      "automaticHint": "Ennen muutosten määräaikaa vapaat paikat täytetään jonosta heti, kun tallennat.",
       "manual": "Kilpailunjohtaja siirtää jonosta käsin",
       "weighIn": "Punnitus",
       "entryFee": "Osallistumismaksu",

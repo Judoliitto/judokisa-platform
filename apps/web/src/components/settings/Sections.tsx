@@ -369,7 +369,7 @@ export function Capacity({ competition, rights }: Props) {
             name="waitlistPromotion"
             defaultValue={competition.waitlistPromotion}
             options={[
-              { value: "automatic", label: t("automatic") },
+              { value: "automatic", label: t("automatic"), description: t("automaticHint") },
               { value: "manual", label: t("manual") },
             ]}
             {...error(errors, "waitlistPromotion")}

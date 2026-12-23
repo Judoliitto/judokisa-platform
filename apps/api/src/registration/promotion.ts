@@ -7,7 +7,7 @@ import { changeCounts } from "./counts.ts";
 
 interface Promotion {
   readonly competitionId: string;
-  /** Whose change freed the place. */
+  /** Whose change freed the place or made promotion automatic. */
   readonly actorAccountId: string;
   readonly now: Date;
 }
@@ -50,9 +50,9 @@ export async function loadWaitlist(
 
 /**
  * Registers the earliest waitlisted entries that have a free place in the competition and in
- * their category. Call it in the transaction that frees a place, after its other writes:
- * otherwise a new entry could take the place first. Does nothing in manual mode, after the
- * changes deadline, or when the competition is not published.
+ * their category. Call it in the transaction that frees a place or makes promotion automatic,
+ * after its other writes: otherwise a new entry could take the place first. Does nothing in
+ * manual mode, after the changes deadline, or when the competition is not published.
  */
 export async function promoteWaitlisted(
   tx: Tx,
