@@ -141,8 +141,11 @@ async function removeEetu() {
   await count("categories", rows[0].category_id, -1);
 }
 
-/** The competition's Competitors tab, signed in as the persona, closed after `run`. */
-async function onTab(persona, competitionId, run, { context: options, text } = {}) {
+/**
+ * The address of the competition's Competitors tab, signed in as the persona, closed after `run`.
+ * `arrange` runs between signing in and opening the address.
+ */
+async function openTab(persona, competitionId, run, { context: options, text, arrange } = {}) {
   const context = await browser.newContext(options);
   context.setDefaultTimeout(30_000);
   try {
@@ -151,15 +154,27 @@ async function onTab(persona, competitionId, run, { context: options, text } = {
     await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: persona }).click();
     await page.getByText("Kirjautuneena " + persona).waitFor();
+    await arrange?.(page);
     await page.goto(`${origin}/hallinta/kilpailut/${competitionId}/kilpailijat`, {
       waitUntil: "networkidle",
     });
-    await page.getByRole("heading", { level: 2, name: "Kilpailijat" }).waitFor();
     await run(page);
   } finally {
     await context.close();
   }
 }
+
+/** The Competitors tab of someone who sees its list. */
+const onTab = (persona, competitionId, run, options) =>
+  openTab(
+    persona,
+    competitionId,
+    async (page) => {
+      await page.getByRole("heading", { level: 2, name: "Kilpailijat" }).waitFor();
+      await run(page);
+    },
+    options,
+  );
 
 const table = (page) => page.getByRole("table", { name: "Kilpailijat" });
 const row = (page, name) => table(page).getByRole("row", { name: new RegExp(name) });
@@ -321,35 +336,45 @@ describe("the organizers' competitors", () => {
     });
   });
 
-  it("BR-REG-101: a failed read of the staff list keeps the tab, with a retry", async () => {
-    const context = await browser.newContext();
-    context.setDefaultTimeout(30_000);
-    try {
-      const page = await context.newPage();
-      const staff = `**/competitions/${TAMPERE}/staff`;
-      await page.route(staff, (route) => route.abort());
-      await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
-      await page.getByRole("button", { name: "Leena Virtanen" }).click();
-      await page.getByText("Kirjautuneena Leena Virtanen").waitFor();
-      await page.goto(`${origin}/hallinta/kilpailut/${TAMPERE}/kilpailijat`, {
-        waitUntil: "networkidle",
-      });
-      const failure = page
-        .getByRole("alert")
-        .filter({ hasText: "Kilpailijoiden lataaminen ei onnistunut" });
-      await failure.waitFor();
-      const tab = page
-        .getByRole("navigation", { name: "Kilpailun hallinta" })
-        .getByRole("link", { name: "Kilpailijat" });
-      assert.equal(await tab.getAttribute("aria-current"), "page");
+  it("BR-REG-101: a Video Operator has no Competitors tab, and its address shows no list", async () => {
+    // Sanna Lehtinen is Video Operator of Lahden Marraskuun Judo.
+    await openTab("Sanna Lehtinen", LAHTI, async (page) => {
+      await page.getByText("Et hallinnoi tämän kilpailun ilmoittautumisia.").waitFor();
+      const tabs = page.getByRole("navigation", { name: "Kilpailun hallinta" });
+      await tabs.getByRole("link", { name: "Video" }).waitFor();
+      assert.equal(await tabs.getByRole("link", { name: "Kilpailijat" }).count(), 0);
       assert.equal(await page.getByRole("table").count(), 0);
+    });
+  });
 
-      await page.unroute(staff);
-      await failure.getByRole("button", { name: "Yritä uudelleen" }).click();
-      await shown(page, "231 kilpailijaa");
-    } finally {
-      await context.close();
-    }
+  it("BR-REG-101: the tab works without the staff list, and a failed read of the entries has a retry", async () => {
+    const entries = `**/competitions/${TAMPERE}/entries?*`;
+    await openTab(
+      "Leena Virtanen",
+      TAMPERE,
+      async (page) => {
+        const failure = page
+          .getByRole("alert")
+          .filter({ hasText: "Kilpailijoiden lataaminen ei onnistunut" });
+        await failure.waitFor();
+        const tab = page
+          .getByRole("navigation", { name: "Kilpailun hallinta" })
+          .getByRole("link", { name: "Kilpailijat" });
+        assert.equal(await tab.getAttribute("aria-current"), "page");
+        assert.equal(await page.getByRole("table").count(), 0);
+
+        await page.unroute(entries);
+        await failure.getByRole("button", { name: "Yritä uudelleen" }).click();
+        await shown(page, "231 kilpailijaa");
+      },
+      {
+        arrange: async (page) => {
+          await page.route(entries, (route) => route.abort());
+          // The frame reads it for "Tehtävät"; the tab doesn't depend on it.
+          await page.route(`**/competitions/${TAMPERE}/staff`, (route) => route.abort());
+        },
+      },
+    );
   });
 
   it("AC-UI-006: the list and the dialog fit at 320 px, text at 200 %", async () => {

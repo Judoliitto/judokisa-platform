@@ -14,6 +14,7 @@ import { parse } from "yaml";
 import {
   authorize,
   canViewContact,
+  entryRights,
   type AccountPrincipal,
   type Principal,
   type ResourceFacts,
@@ -292,6 +293,31 @@ describe("principal restrictions (authorization.md §3)", () => {
         role === "administrator",
         role,
       );
+    }
+  });
+
+  it("rights over a competition's entries follow the matrix on that competition only", () => {
+    const parts = {
+      canView: "registration.view_all",
+      canEdit: "registration.edit",
+      canPromote: "registration.manage_waitlist",
+    };
+    for (const role of roleIds) {
+      // `own` and `club` grants are about single entries, not every entry of the competition.
+      const expected = (scopes: string[]) =>
+        Object.fromEntries(
+          Object.entries(parts).map(([part, id]) => {
+            const grants = matrix.actions.find((action) => action.id === id)?.grants ?? {};
+            return [part, [...expand(role)].some((r) => scopes.includes(grants[r] ?? ""))];
+          }),
+        );
+      const principal = principalWith(role);
+      assert.deepEqual(
+        entryRights(principal, COMPETITION_A),
+        expected(["all", "competition"]),
+        role,
+      );
+      assert.deepEqual(entryRights(principal, COMPETITION_B), expected(["all"]), role);
     }
   });
 

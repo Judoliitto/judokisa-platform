@@ -1,7 +1,8 @@
+import { entryRights, type Principal } from "@judokisa/authz";
 import { problem } from "../problem.ts";
 import type { RequestContext } from "../route.ts";
 import { competitionScope } from "./managed-repository.ts";
-import type { ManagementResult } from "./management.ts";
+import type { ManagedCompetition, ManagementResult } from "./management.ts";
 
 export function managedScope({ params, services }: RequestContext) {
   return competitionScope(services.db, params.competitionId ?? "");
@@ -12,7 +13,12 @@ export function requireIfMatch(ifMatch: string | undefined): string {
   return ifMatch;
 }
 
-export function managedResponse(result: ManagementResult) {
+/** ManagedCompetition as the caller gets it: with their own rights, which are never stored with it. */
+export function managedBody(principal: Principal, competition: ManagedCompetition) {
+  return { ...competition, entryRights: entryRights(principal, competition.id) };
+}
+
+export function managedResponse(principal: Principal, result: ManagementResult) {
   switch (result.outcome) {
     case "forbidden":
       throw problem(403, "forbidden");
@@ -21,6 +27,9 @@ export function managedResponse(result: ManagementResult) {
     case "version_mismatch":
       throw problem(412, "version_mismatch", { headers: { etag: result.etag } });
     case "ok":
-      return { body: result.competition, headers: { etag: result.competition.version } };
+      return {
+        body: managedBody(principal, result.competition),
+        headers: { etag: result.competition.version },
+      };
   }
 }

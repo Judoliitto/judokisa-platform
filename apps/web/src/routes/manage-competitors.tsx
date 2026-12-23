@@ -2,7 +2,7 @@
 // §5 "Registrations", BR-REG-101 to 104; mockup design/competitor-list-mockup.html#organizer).
 // The whole list is read, then filtered, searched and sorted in the browser: names are never
 // sent in a URL (BR-API-006).
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button, Notice, Skeleton, finnishFromInstant } from "@judokisa/ui";
 import { data } from "react-router";
 import { useTranslations } from "use-intl";
@@ -21,7 +21,6 @@ import {
   type CompetitionEntry,
   type EntryStatus,
 } from "../lib/organizer-entries";
-import { SessionContext } from "../lib/session";
 import type { Route } from "./+types/manage-competitors";
 
 export const handle = { manageTab: "competitors" };
@@ -33,31 +32,16 @@ export function loader() {
 
 export default function ManageCompetitors({ loaderData }: Route.ComponentProps) {
   const t = useTranslations("manage.competitors");
-  const { entryRights, retryEntryRights } = useManagedCompetition();
-  const signedIn = useContext(SessionContext)?.session?.account.accountId;
+  const { entryRights } = useManagedCompetition().competition;
 
-  if (entryRights === null || !signedIn) {
-    return (
-      <Page>
-        <Skeleton label={t("loading")} />
-      </Page>
-    );
-  }
-  if (entryRights === "failed") {
-    return (
-      <Page>
-        <LoadFailed onRetry={retryEntryRights} />
-      </Page>
-    );
-  }
-  if (entryRights === "none") {
+  if (!entryRights.canView) {
     return (
       <Page>
         <p>{t("denied")}</p>
       </Page>
     );
   }
-  return <Entries canEdit={entryRights === "manage"} now={loaderData.now} />;
+  return <Entries now={loaderData.now} />;
 }
 
 function Page({ children }: { children: React.ReactNode }) {
@@ -86,9 +70,10 @@ const shownRows = () =>
     (row) => row.offsetParent !== null,
   );
 
-function Entries({ canEdit, now }: { canEdit: boolean; now: string }) {
+function Entries({ now }: { now: string }) {
   const t = useTranslations("manage.competitors");
   const { competition } = useManagedCompetition();
+  const { canEdit, canPromote } = competition.entryRights;
   const call = useAuthorized();
   const [entries, setEntries] = useState<CompetitionEntry[] | "failed" | "denied" | null>(null);
   const [status, setStatus] = useState<EntryStatus>("registered");
@@ -292,7 +277,7 @@ function Entries({ canEdit, now }: { canEdit: boolean; now: string }) {
               setEditing(entry.id);
             },
             promotion: (entry) => {
-              if (!canEdit || !byHand || entry.status !== "waitlisted") return null;
+              if (!canPromote || !byHand || entry.status !== "waitlisted") return null;
               const categoryFull = room.isCategoryFull(entry.category.id);
               return {
                 isDisabled: room.free === 0 || categoryFull || promoting !== null,

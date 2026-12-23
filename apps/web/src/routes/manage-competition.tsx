@@ -12,17 +12,14 @@ import { formatDateRange } from "../lib/dates";
 import {
   MANAGE_TABS,
   STATUS_TONE,
-  entryRightsFrom,
   manageCompetitionPath,
   myCompetitionsPath,
-  readStaff,
   type ManageTab,
   type ManagedCompetition,
 } from "../lib/manage";
 import type { ManagedCompetitionContext } from "../lib/managed-competition";
 import { SessionContext } from "../lib/session";
 import type { PageHandle } from "../lib/navigation";
-import type { StaffMember } from "../lib/staff";
 import type { Route } from "./+types/manage-competition";
 
 export const handle: PageHandle = {
@@ -66,7 +63,6 @@ function Competition({ id }: { id: string }) {
   const locale = useLocale();
   const call = useAuthorized();
   const [state, setState] = useState<State>("loading");
-  const entries = useEntryRights(id);
 
   const read = useCallback(async (): Promise<State> => {
     try {
@@ -136,55 +132,14 @@ function Competition({ id }: { id: string }) {
     );
   }
 
-  const outlet: ManagedCompetitionContext = {
-    ...state,
-    apply,
-    reload,
-    entryRights: entries.rights,
-    retryEntryRights: entries.retry,
-  };
+  const outlet: ManagedCompetitionContext = { ...state, apply, reload };
   return (
     <>
       <Header competition={state.competition} />
-      <Tabs id={id} showsEntries={entries.showsTab} />
+      <Tabs id={id} showsEntries={state.competition.entryRights.canView} />
       <Outlet context={outlet} />
     </>
   );
-}
-
-/** From the account's roles and the competition's staff list (BR-REG-101). */
-function useEntryRights(id: string) {
-  const account = useContext(SessionContext)?.session?.account;
-  const call = useAuthorized();
-  const [staff, setStaff] = useState<readonly StaffMember[] | "failed" | null>(null);
-  const [retries, setRetries] = useState(0);
-
-  useEffect(() => {
-    let active = true;
-    void readStaff(() =>
-      call((headers) =>
-        browserApi.GET("/competitions/{competitionId}/staff", {
-          headers,
-          params: { path: { competitionId: id } },
-        }),
-      ),
-    ).then((next) => {
-      if (active) setStaff(next);
-    });
-    return () => {
-      active = false;
-    };
-  }, [call, id, retries]);
-
-  const retry = useCallback(() => {
-    setStaff(null);
-    setRetries((count) => count + 1);
-  }, []);
-
-  const rights = entryRightsFrom(account, staff);
-  // A failed read keeps the tab, also while it is tried again: the tab says what happened.
-  const showsTab = rights === null ? retries > 0 : rights !== "none";
-  return { rights, retry, showsTab };
 }
 
 function Header({ competition }: { competition: ManagedCompetition }) {

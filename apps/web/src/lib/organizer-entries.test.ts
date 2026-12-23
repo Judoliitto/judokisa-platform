@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { entryRights } from "./manage.ts";
 import {
   byFlags,
   byQueue,
@@ -99,13 +98,6 @@ describe("AC-REG-101 — The staff list", () => {
       rows.toSorted(byQueue).map(({ id }) => id),
       ["2", "1"],
     );
-  });
-
-  it("AC-REG-101: only managers, responsibles and Administrators see the tab", () => {
-    assert.equal(entryRights(["administrator"], []), "manage");
-    assert.equal(entryRights([], ["competition_manager"]), "manage");
-    assert.equal(entryRights([], ["competition_responsible"]), "read");
-    assert.equal(entryRights(["commission"], ["video_operator"]), "none");
   });
 });
 

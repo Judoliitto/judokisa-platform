@@ -5,7 +5,6 @@ import type { CompetitionCardProps, StatusTone } from "@judokisa/ui";
 import type { Locale } from "../i18n/locale.ts";
 import { pathInLocale } from "../i18n/locale.ts";
 import { dateBlockParts, formatDateRange } from "./dates.ts";
-import type { StaffMember } from "./staff.ts";
 
 export type ManagedCompetition = components["schemas"]["ManagedCompetition"];
 export type ManagedSummary = components["schemas"]["ManagedCompetitionSummary"];
@@ -30,56 +29,6 @@ const TAB_PATHS: Record<ManageTab, string> = {
   staff: "/henkilosto",
   video: "/video",
 };
-
-/**
- * What the caller may do with a competition's entries, to show or leave out the tab and its
- * actions (BR-REG-101, BR-REG-103). The API checks the permission itself on every request.
- */
-export function entryRights(
-  roles: readonly string[],
-  staffRoles: readonly string[],
-): "manage" | "read" | "none" {
-  if (roles.includes("administrator") || staffRoles.includes("competition_manager")) {
-    return "manage";
-  }
-  return staffRoles.includes("competition_responsible") ? "read" : "none";
-}
-
-/**
- * The competition's staff list, or "failed" when the read got no answer to judge the caller's
- * rights by. Not the caller's to manage is an answer (404, BR-CMP-001): an empty list.
- */
-export async function readStaff(
-  request: () => Promise<{
-    data?: { items: readonly StaffMember[] } | undefined;
-    response: Response;
-  }>,
-): Promise<readonly StaffMember[] | "failed"> {
-  try {
-    const { data, response } = await request();
-    if (data) return data.items;
-    return [400, 403, 404].includes(response.status) ? [] : "failed";
-  } catch {
-    return "failed";
-  }
-}
-
-/**
- * `entryRights` of the signed-in account, from the staff list as far as it is read: null while it
- * is being read, and "failed" when it couldn't be. An Administrator needs no list.
- */
-export function entryRightsFrom(
-  account: { accountId: string; roles: readonly string[] } | undefined,
-  staff: readonly StaffMember[] | "failed" | null,
-): ReturnType<typeof entryRights> | "failed" | null {
-  const roles = account?.roles ?? [];
-  if (roles.includes("administrator")) return "manage";
-  if (staff === null || staff === "failed") return staff;
-  return entryRights(
-    roles,
-    staff.filter((member) => member.accountId === account?.accountId).map(({ role }) => role),
-  );
-}
 
 /** `/hallinta/kilpailut`: the competitions the user manages. */
 export function myCompetitionsPath(locale: Locale): string {

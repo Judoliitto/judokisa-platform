@@ -674,7 +674,8 @@ paths:
       description: |
         Every field of a competition of any status, its categories (with each category's version),
         extra field definitions, referee need, video settings and the setup checklist: the publish
-        requirements of BR-CMP-020 that are not met. The ETag is the competition's version, which every
+        requirements of BR-CMP-020 that are not met, and what the caller may do with the entries
+        (`entryRights`). The ETag is the competition's version, which every
         setup edit except a category's own changes (conventions §7). A competition the caller may not
         manage gets 404 (BR-CMP-001).
       x-permission: competition.view_manage
@@ -2482,7 +2483,7 @@ components:
          venueName, streetAddress, city, tatamiCount, matchDurationMinutes, refereeTarget,
          refereeReplyDays, openCall, refereeNeed, weighIn, entryFee, paymentInstructions,
          previousEditionId, publishedAt, cancelledAt, cancellationReason, completedAt,
-         categories, extraFields, video, setupChecklist]
+         categories, extraFields, video, setupChecklist, entryRights]
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
         version: { type: string }
@@ -2542,6 +2543,20 @@ components:
           type: array
           description: Empty when the competition can be published.
           items: { $ref: '#/components/schemas/SetupChecklistItem' }
+        entryRights: { $ref: '#/components/schemas/EntryRights' }
+    EntryRights:
+      type: object
+      description: |
+        What the caller may do with every entry of the competition, by the permission matrix alone:
+        to show or leave out the entries and their actions. Not part of the competition's `version`.
+        An entry's own state and the competition's can still refuse an action, and every operation
+        checks its own permission.
+      required: [canView, canEdit, canPromote]
+      additionalProperties: false
+      properties:
+        canView: { type: boolean, description: See every entry (BR-REG-101). }
+        canEdit: { type: boolean, description: Change and withdraw entries (BR-REG-103). }
+        canPromote: { type: boolean, description: Promote from the waiting list by hand (BR-REG-104). }
     StaffRole:
       type: string
       enum: [competition_manager, competition_responsible, judoshiai_operator, video_operator]
