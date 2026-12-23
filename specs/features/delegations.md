@@ -7,7 +7,7 @@
 | **Requirements** | [§2.6](../requirements/2-roles-and-permissions.md#26-acting-on-behalf-of-others-delegations), [§4.16](../requirements/4.16-identity-and-delegation.md) (children and guardians, coaches and clubs, turning 18, transparency), [§5 Delegation Rules](../requirements/5-business-rules.md#delegation-rules), [§5 Age Rules](../requirements/5-business-rules.md#age-rules) |
 | **UX flows** | F4 steps 1–2; F6 steps 3–4 |
 | **Depends on** | [authorization.md](../authorization.md) §6–§7, [domain-model.md](../domain-model.md) §3, §10.3, [features/identity-accounts.md](identity-accounts.md), [privacy-and-data.md](../privacy-and-data.md) |
-| **Last updated** | 19.12.2026 |
+| **Last updated** | 23.12.2026 |
 
 ## 1. Goal
 
@@ -79,8 +79,9 @@ Added to `api/openapi.yaml` when this spec is approved.
 | My people | Normal | One card per person: name, age, club, link type, "has own login" or "no login"; pending requests with their status | F4 |
 | Add child | Form | Name, date of birth, gender, club (optional) | F4 |
 | Add child | Created | "Eetu added. You are his guardian." | F4 |
-| Add child | Possible existing record | "Eetu may already be in Judokisa. We've asked [Eetu / his guardian / his club / the federation] to confirm you as guardian." Pending card in My people; no details of the record | F4 |
-| My people → pending request | Pending / rejected / expired | Who can confirm it; "cancel request"; on rejection or expiry, "contact the club or the federation" | F4 |
+| Add child | Possible existing record | "Eetu may already be in Judokisa. Someone must confirm that you are his guardian first. The request is open for 30 days." Pending card in My people. No details of the record, and not who can confirm it (BR-ID-031) | F4 |
+| Add child | Can't be added here | Several possible records: "We can't add Eetu automatically. Contact the federation." An adult: "You can only add a person under 18" | F4 |
+| My people → pending request | Pending / rejected / expired | "Waiting for confirmation" and the date it expires, not who can confirm it; "cancel request"; on rejection or expiry, "contact the club or the federation" | F4 |
 | Requests to decide | List / empty | For athletes 13+ and guardians: "Tiina Koskinen asks to be your guardian" — approve / reject | F6 |
 | Club guardian requests | List / empty | For Club Representatives: requester's name and the member's name — vouch; no other details | F5 |
 | Who can act for me | Normal | Sections: guardians, coaches, trusted helpers, club representatives (by club, with "block"), blocked clubs ("unblock"), pending requests and invitations. Actions only where the viewer may take them; others show why not | F6 |
@@ -95,12 +96,15 @@ Added to `api/openapi.yaml` when this spec is approved.
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-ID-031` | "Add child" matches the entered child against existing Persons as in BR-ID-013. No match: a new Person is created. A match: a guardian **request** on the matched Person is created instead, and the answer shows no data of that Person (BR-ID-014) | §4.16 |
+| `BR-ID-031` | "Add child" matches the entered child against existing Persons as in BR-ID-013. No match: a new Person is created. A match: a guardian **request** on the matched Person is created instead, and neither the answer nor the pending request shows any data of that Person or who can approve it (BR-ID-014) | §4.16 |
 | `BR-ID-032` | The creator of a new child Person becomes its guardian at once (`verification_method = created_person`) | §4.16 |
 | `BR-ID-033` | A guardian request on an existing Person becomes active only when one of these approves it: the child, if 13 or older with an account; an existing guardian; a Club Representative of a club where the child has a confirmed membership and has not blocked the club (vouch); an Administrator. SuomiSport matching is added once the sync exists | §4.16 |
 | `BR-ID-034` | A requested, rejected or expired request gives no access to the child's data (BR-ID-017 applies equally) | §5 Delegation Rules |
 | `BR-ID-035` | A request not decided in 30 days expires (Q71). Everyone who may approve it is notified when it is made; the requester is told the outcome | §4.16 |
 | `BR-ID-036` | Delegates (guardian, coach, trusted helper) must have an account and be 18 or older (Q72). A person cannot be their own delegate | §2.6 |
+| `BR-ID-049` | When the entered child matches several Persons, a given club may pick one of them, but it never turns a match into "no match". If several remain, nothing is created: 409 `match_unclear`, with no data or number of the matches, and the user is asked to contact the federation (Q133) | §4.16, §7 Privacy by Design |
+| `BR-ID-050` | "Add child" is only for a person under 18 on the day (exact date of birth, Finnish time). Otherwise 422 `child_not_minor`, checked before any matching. A caller under 18 gets 422 `delegate_too_young` (BR-ID-036) | §5 Age Rules, hard rule 4 |
+| `BR-ID-051` | The club in "Add child" is optional and chosen from the approved clubs. A new child gets a requested membership in it (BR-CLB-008). When a request is made on a matched Person instead, the club is not saved (Q136) | §5 First Version |
 
 ### Invitations
 
@@ -249,11 +253,45 @@ And unblocking restores it
 
 ### `AC-ID-030` — Who can act for me is complete and shows names only
 Verifies: `BR-ID-047`, `BR-ID-048`
+
+Until coaches are built, the test inserts the coach link. It is shown but gives no rights (Q135).
+
 ```gherkin
 Given Iida has guardian Sanna, coach Mikko Rantanen, and is a confirmed member of Vantaan Jukara
 When Iida opens "Who can act for me"
 Then she sees Sanna, Mikko and Vantaan Jukara's representatives by name
 And no phone number or email of any of them
+```
+
+### `AC-ID-031` — Several matching children
+Verifies: `BR-ID-049`
+```gherkin
+Given two Persons match "Ella Koivisto, 3.7.2009", one in Tampereen Judo and one in Nokian Judo
+When Sanna Lehtinen adds her as a child without a club
+Then the answer is 409 "match_unclear" and shows no data or number of the matches
+And no Person, delegation or notification is created
+When Sanna adds her with Tampereen Judo
+Then a guardian request is created only on the Person in Tampereen Judo
+```
+
+### `AC-ID-032` — Only an adult adds, and only a minor
+Verifies: `BR-ID-050`, `BR-ID-036`
+```gherkin
+Given today is 22.11.2026
+When Sanna Lehtinen adds a child born on 22.11.2008
+Then the answer is 422 "child_not_minor" and nothing is created
+When Iida Lehtinen (14) adds a child
+Then the answer is 422 "delegate_too_young" and nothing is created
+```
+
+### `AC-ID-033` — Club when adding a child
+Verifies: `BR-ID-051`
+```gherkin
+Given no Person matches the child
+When Sanna Lehtinen adds a child and chooses Vantaan Jukara
+Then the child has a requested membership in Vantaan Jukara
+When Sanna adds an existing child and chooses a club
+Then only a guardian request is created, and the child's memberships don't change
 ```
 
 ## 8. Notifications
@@ -297,3 +335,7 @@ And no phone number or email of any of them
 | Q71 — How long a guardian request waits (answered) | Expires after 30 days | BR-ID-035 |
 | Q72 — Minimum age of a delegate (answered) | 18 for guardians, coaches and trusted helpers | BR-ID-036 |
 | Q73 — Where the turning-18 invitation goes (answered) | Only the person's own email, never a former guardian's address | BR-ID-043 |
+| Q133 — Several persons match the added child (answered) | Nothing is created; contact the federation | BR-ID-049 |
+| Q134 — Approving when there is no guardian and no club vouching yet (answered) | Only an Administrator, through the API | BR-ID-033 |
+| Q135 — Coaches in "Who can act for me" before coach links are built (answered) | Shown by name, no rights | BR-ID-047 |
+| Q136 — Club in "Add child" (answered) | Optional, from the approved clubs | BR-ID-051 |

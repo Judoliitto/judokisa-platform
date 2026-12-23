@@ -163,7 +163,7 @@ Decided in [ADR-0012](adr/0012-email-outbox-and-secret-links.md); the rules are 
 - **Shared by all checkouts:** every checkout on the machine uses the same database and Mailpit. An API sends only the messages stored under its own web address, so checkouts that run at the same time, on different ports, don't send each other's.
 - **Tests:**
   - Integration tests call the sender directly with a recording email adapter. They don't need Mailpit.
-  - Browser tests read Mailpit's API. They search for an address that only that run uses, such as `iida.<run>@example.com`, and wait for the message. They never read "the latest message" and never empty the inbox.
+  - Browser tests read Mailpit's API. They search for an address that only that run uses, such as `eetu.<run>@example.com`, and wait for the message. They never read "the latest message" and never empty the inbox.
 
 ## 6. Tests: where each runs
 

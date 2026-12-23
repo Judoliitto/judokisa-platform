@@ -37,7 +37,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 4 | F4 Registration | An adult registers themselves, and a guardian registers their children, with capacity, a waiting list, withdrawal and My registrations | Agreed 22.12.2026 |
 | 4b | F2 Public competitor list | Anyone can filter, search and sort the competitors of a competition | Agreed 23.12.2026 |
 | 4c | F8 Organizer's competitor list | A competition's organizers see and edit every entry in the same table, and promote from the waiting list | Agreed 23.12.2026 |
-| 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets her own login, and guardian rights end at 18 | Not yet |
+| 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets their own login, and guardian rights end at 18. The first nightly jobs and local email | Agreed 23.12.2026 |
 
 Later, in an order decided when slice 5 ends:
 
@@ -190,7 +190,7 @@ It comes before slice 4 because slice 4's registration action bar and My registr
 - Delivering notifications (`AC-REG-021`, `AC-REG-022`, `AC-REG-023`): after slice 0b, with email delivery on AWS (#212). Until then no screen says that an email was sent.
 - Moving into a full category (`AC-REG-015`): the change is refused with 409 `category_full`.
 - The organizer tools, the bulk registration screen, kata and team entries.
-- Erasing contact details after 3 months, which needs the job runner (#214).
+- Erasing contact details after 3 months (`AC-PRV-001`). Slice 5 builds the job runner it needs (ADR-0011).
 
 **Changed after the build** (Markus, 23.12.2026): the second half of `AC-REG-010` (Q121, #396), and no public list for a cancelled competition and the country codes of `BR-REG-024` (Q124, Q125, #397).
 
@@ -222,14 +222,26 @@ It comes before slice 4 because slice 4's registration action bar and My registr
 
 ### Slice 5 — F4, F6 Family
 
-**Outcome:** a guardian adds a new or existing child, a teen approves or refuses her guardian, a guardian invites a child to her own login, and guardian rights end at 18 even before the job runs. "Who can act for me" lists everyone who can.
+**Outcome:** a guardian adds a new or existing child, a teen approves or refuses her guardian, a guardian invites a child to their own login, and guardian rights end at 18 even before the job runs. "Who can act for me" lists everyone who can. Users edit their own and their children's profile.
 
-**Agreed for build:** not yet.
+**Agreed for build:** 23.12.2026.
 
 **Acceptance criteria:**
 - `AC-ID-007`, `AC-ID-008`, `AC-ID-009`, `AC-ID-010`, `AC-ID-012`
-- `AC-ID-017`, `AC-ID-018`, `AC-ID-019`, `AC-ID-021`, `AC-ID-022`, `AC-ID-025`, `AC-ID-027`, `AC-ID-030`
+- `AC-ID-017`, `AC-ID-018`, `AC-ID-019`, `AC-ID-021`, `AC-ID-022`, `AC-ID-025`, `AC-ID-027`, `AC-ID-030`, `AC-ID-031`, `AC-ID-032`, `AC-ID-033`
 - `AC-AUTH-002`, `AC-AUTH-003`
+- `AC-NTF-006`, `AC-NTF-007`, `AC-NTF-008`, `AC-NTF-009`, `AC-NTF-010`
+- `AC-DEV-006`, `AC-CMP-022`
+
+**Builds** (shared foundations first used here):
+- the job runner and the first nightly jobs, started by hand with `pnpm job` (ADR-0011). The schedule on AWS comes in slice 0b (#214);
+- the email outbox, with messages shown locally in Mailpit (ADR-0012). Delivery on AWS comes with #212, and until then no screen says that an email was sent.
+
+**Profile screen:** a first version, for the user's own and their children's details. Not the picture, the public page's visibility or changing the sign-in email (Markus, 23.12.2026).
+
+**Known gaps** (Markus, 23.12.2026):
+- When a child already has a record but no guardian, and is under 13 or has no account, only an Administrator can approve the guardian request, and only through the API. The clubs slice adds approval by the club (Q134).
+- "Who can act for me" shows a coach by name, but a coach link gives no rights yet. Such links exist only in test data (Q135).
 
 **Navigation:** My people and "Who can act for me" are blocks on Omat and links in Valikko and the account menu, not header links (BR-UI-012).
 
