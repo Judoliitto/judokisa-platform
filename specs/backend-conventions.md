@@ -72,7 +72,7 @@ Keep email, HTTP calls and other irreversible effects outside the retry callback
 
 Send notifications only through `notifications.notify(tx, event)` ([notifications.md](features/notifications.md)).
 
-Write scheduled jobs by the rules in [ADR-0011](adr/0011-scheduled-jobs.md#rules-for-every-job): find what is due from the data, check it again inside each transaction, and make a second run harmless.
+Write scheduled jobs by the rules in [ADR-0011](adr/0011-scheduled-jobs.md#rules-for-every-job): find what is due from the data, check it again inside each transaction, and make a second run harmless. [Adding a scheduled job](../apps/api/README.md#adding-a-scheduled-job) shows the shared helpers.
 
 ## 8. Errors and logging
 

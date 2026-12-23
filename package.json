@@ -30,7 +30,8 @@
     "stack:down": "node tools/dev/down.mjs",
     "db:migrate": "node --env-file-if-exists=.env.local packages/db/bin/db.ts migrate",
     "db:seed": "node --env-file-if-exists=.env.local packages/db/bin/db.ts seed",
-    "db:reset": "node --env-file-if-exists=.env.local packages/db/bin/db.ts reset"
+    "db:reset": "node --env-file-if-exists=.env.local packages/db/bin/db.ts reset",
+    "job": "node --env-file-if-exists=.env.local apps/api/bin/job.ts"
   },
   "devDependencies": {
     "@eslint/css": "^2.0.1",
