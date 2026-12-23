@@ -839,6 +839,17 @@ describe("createEntries", () => {
       assert.match(await send(), /already_entered/);
     });
 
+    it("AC-API-003: the order of the properties doesn't make another request, the order of the entries does", async () => {
+      const key = randomUUID();
+      const send = (entries: unknown[]) => post(account.sanna, { entries }, { key });
+      const reversed = (item: object) => Object.fromEntries(Object.entries(item).reverse());
+      const first = await (await send([eetu(), iida()])).text();
+      const again = await send([reversed(eetu()), reversed(iida())]);
+      assert.equal(await again.text(), first);
+      assert.equal((await saved()).length, 2);
+      assert.deepEqual(await code(await send([iida(), eetu()])), [409, "idempotency_key_reused"]);
+    });
+
     it("AC-API-003: two simultaneous requests with one key register once", async () => {
       const key = randomUUID();
       const runner = race(TALVIJUDO, []);

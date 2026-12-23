@@ -22,6 +22,7 @@ import { insertExtraValues, loadPersonFacts } from "./create-entries-repository.
 import { eligibility } from "./eligibility.ts";
 import {
   EntryRefused,
+  entryIdOf,
   loadEditableEntry,
   refusalProblem,
   type EditableEntry,
@@ -185,11 +186,11 @@ async function change(
 }
 
 export async function updateEntry(context: RequestContext): Promise<ApiResult> {
-  const { principal, params, query, body, services, ifMatch } = context;
+  const { principal, query, body, services, ifMatch } = context;
   if (principal.kind !== "account") throw problem(404, "not_found");
   const request: Change = {
     principal,
-    entryId: params["entryId"] ?? "",
+    entryId: entryIdOf(context),
     dryRun: parseDryRun(query),
     ifMatch: requireIfMatch(ifMatch),
     patch: parseEntryPatch(body),

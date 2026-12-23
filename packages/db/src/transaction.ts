@@ -3,9 +3,13 @@
 //
 // Every write runs here: at REPEATABLE READ, as on Aurora DSQL, where concurrent writes fail at
 // commit with a conflict instead of waiting for a lock. A conflict rolls the attempt back and
-// runs the whole function again after a short random wait, up to `maxAttempts` times. The
+// runs the whole function again after a short random wait, until `timeLimitMs` has passed. The
 // function must therefore be idempotent and do nothing outside the database (no email, no
 // HTTP calls): anything it does may run more than once.
+//
+// The limit is a time, not a number of attempts. Of overlapping writers to one row only one
+// commits per round, so in a burst of n writers the last one needs up to n rounds, however well
+// the system works (#451). A waiting writer holds no connection.
 //
 // Test mode: `forcedConflicts` names transactions whose first attempt is rolled back with a
 // conflict after the function has run, so every write's retry path can be tested without a
@@ -50,8 +54,11 @@ export interface RetryInfo {
 }
 
 export interface TransactionOptions {
-  /** Attempts before giving up, including the first. Default 5. */
-  maxAttempts?: number;
+  /**
+   * No new attempt starts later than this after the write began, waits for a connection
+   * included. The first attempt always runs. Default 10 s, well inside API Gateway's 30 s.
+   */
+  timeLimitMs?: number;
   /** First wait before a retry; it doubles each time up to `maxDelayMs`. Default 20 ms. */
   baseDelayMs?: number;
   /** Longest wait before a retry. Default 500 ms. */
@@ -62,6 +69,8 @@ export interface TransactionOptions {
   onRetry?: (info: RetryInfo) => void;
   /** Waits; injectable so unit tests don't sleep. */
   sleep?: (milliseconds: number) => Promise<void>;
+  /** Milliseconds on a clock that never goes back; injectable for tests. */
+  elapsed?: () => number;
   /** A number in [0, 1) for the random part of the wait; injectable for tests. */
   random?: () => number;
 }
@@ -99,7 +108,7 @@ export class ForcedConflictError extends Error {
   }
 }
 
-/** Thrown when every attempt conflicted. Callers map it to "try again" (e.g. HTTP 503). */
+/** Still conflicting at the time limit. Callers map it to "try again" (e.g. HTTP 503). */
 export class TransactionConflictError extends Error {
   readonly transaction: string;
   readonly attempts: number;
@@ -134,14 +143,15 @@ export function createTransactionRunner(
   source: ConnectionSource,
   options: TransactionOptions = {},
 ): TransactionRunner {
-  const maxAttempts = options.maxAttempts ?? 5;
+  const timeLimitMs = options.timeLimitMs ?? 10_000;
   const baseDelayMs = options.baseDelayMs ?? 20;
   const maxDelayMs = options.maxDelayMs ?? 500;
   const sleep = options.sleep ?? defaultSleep;
+  const elapsed = options.elapsed ?? (() => performance.now());
   const random = options.random ?? Math.random;
   const forced = new Set(options.forcedConflicts ?? []);
-  if (!Number.isInteger(maxAttempts) || maxAttempts < 1) {
-    throw new RangeError("maxAttempts must be a whole number of at least 1");
+  if (!(timeLimitMs >= 0 && timeLimitMs < Infinity)) {
+    throw new RangeError("timeLimitMs must be a finite number of at least 0");
   }
   for (const name of forced) checkName(name);
 
@@ -175,22 +185,25 @@ export function createTransactionRunner(
   return {
     async write(name, fn) {
       checkName(name);
+      const deadline = elapsed() + timeLimitMs;
       for (let number = 1; ; number += 1) {
         try {
           return await attempt(name, number, fn);
         } catch (error) {
           const code = conflictCode(error);
           if (code === undefined) throw error;
-          if (number >= maxAttempts) throw new TransactionConflictError(name, number, error);
+          // Exponential backoff with full jitter, so retrying writers spread out.
+          const ceiling = Math.min(maxDelayMs, baseDelayMs * 2 ** (number - 1));
+          const wait = Math.floor(random() * ceiling);
+          // Don't make the caller wait for an attempt that would start too late.
+          if (elapsed() + wait >= deadline) throw new TransactionConflictError(name, number, error);
           options.onRetry?.({
             name,
             attempt: number,
             code,
             forced: error instanceof ForcedConflictError,
           });
-          // Exponential backoff with full jitter, so retrying writers spread out.
-          const ceiling = Math.min(maxDelayMs, baseDelayMs * 2 ** (number - 1));
-          await sleep(Math.floor(random() * ceiling));
+          await sleep(wait);
         }
       }
     },

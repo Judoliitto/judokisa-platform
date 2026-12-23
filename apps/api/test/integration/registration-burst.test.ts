@@ -1,0 +1,156 @@
+// Many simultaneous registrations for one competition (#451, ADR-0003's burst). Every entry write
+// updates the competition's row, so all but one of the overlapping transactions conflict and run
+// again. The burst sizes stay small enough for CI; the limits don't exist outside the test database.
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { join } from "node:path";
+import { before, beforeEach, describe, it } from "node:test";
+import { createTransactionRunner, migrate, readSeedSources, seed, type Clock } from "@judokisa/db";
+import { throwAwayDatabase } from "@judokisa/db/testing";
+import { createApp } from "../../src/app.ts";
+import { localIdentity } from "../../src/local-identity.ts";
+import { routes } from "../../src/routes/index.ts";
+import { testIntegrations } from "../services.ts";
+
+const db = throwAwayDatabase();
+const root = join(import.meta.dirname, "../../../..");
+// "Today" is 22.11.2026. Time passes, as the waiting list is ordered by it (BR-REG-015).
+const TODAY = Date.parse("2026-11-22T10:00:00+02:00");
+const clock: Clock = { now: () => new Date(TODAY + performance.now()) };
+
+const id = (number: number) => `0193a5c0-0000-7000-8000-${String(number).padStart(12, "0")}`;
+const KAISA = id(4108);
+const TALVIJUDO = id(202);
+const MEN = id(40201);
+const REGISTERED = 231;
+const BURST = 40;
+
+interface Result {
+  outcome: string;
+  id: string;
+  status: "registered" | "waitlisted";
+  queuePosition: number | null;
+}
+
+describe("a burst of registrations for one competition", () => {
+  let app: ReturnType<typeof createApp>;
+  let accessToken: string;
+  let personIds: string[];
+
+  before(async () => {
+    const transactions = createTransactionRunner(db.pool());
+    await migrate(transactions, clock, join(root, "packages/db/migrations"));
+    await seed(transactions, join(root, "packages/db/seed"), await readSeedSources(root));
+    const identity = await localIdentity(clock, transactions);
+    app = createApp({
+      routes,
+      services: { ...testIntegrations(clock), clock, db: db.pool(), identity, transactions },
+      logSink: () => undefined,
+    });
+    ({ accessToken } = await identity.signIn(KAISA));
+    // Generated competitors (sample-data.md §2.7) who are not in this competition.
+    const { rows } = await db.pool().query<{ id: string }>(
+      `SELECT id FROM persons WHERE id > $1 AND id NOT IN
+         (SELECT p.person_id FROM entry_participants p JOIN entries e ON e.id = p.entry_id
+           WHERE e.competition_id = $2)
+        ORDER BY id LIMIT $3`,
+      [id(100_000), TALVIJUDO, BURST],
+    );
+    personIds = rows.map((row) => row.id);
+    assert.equal(personIds.length, BURST);
+  });
+
+  beforeEach(async () => {
+    const pool = db.pool();
+    await pool.query("DELETE FROM entry_participants WHERE entry_id > $1", [id(999_999)]);
+    await pool.query("DELETE FROM entries WHERE id > $1", [id(999_999)]);
+    await pool.query("UPDATE categories SET registered_count = 22 WHERE id = $1", [MEN]);
+  });
+
+  /** One request per person, all at once, with the competition limited to `maxEntries`. */
+  async function burst(maxEntries: number | null): Promise<Result[]> {
+    await db
+      .pool()
+      .query("UPDATE competitions SET registered_count = $2, max_entries = $3 WHERE id = $1", [
+        TALVIJUDO,
+        REGISTERED,
+        maxEntries,
+      ]);
+    return Promise.all(
+      personIds.map(async (personId) => {
+        const response = await app.request(`/api/v1/competitions/${TALVIJUDO}/entries`, {
+          method: "POST",
+          headers: {
+            authorization: `Bearer ${accessToken}`,
+            "content-type": "application/json",
+            "idempotency-key": randomUUID(),
+          },
+          body: JSON.stringify({
+            entries: [
+              {
+                personId,
+                categoryId: MEN,
+                weightClass: "-81",
+                clubId: null,
+                contactEmail: "koti@example.com",
+                acceptWarnings: true,
+              },
+            ],
+          }),
+        });
+        const text = await response.text();
+        assert.equal(response.status, 200, text);
+        const [result] = (JSON.parse(text) as { results: Result[] }).results;
+        assert.ok(result);
+        assert.equal(result.outcome, "succeeded", text);
+        return result;
+      }),
+    );
+  }
+
+  async function counts() {
+    const { rows } = await db.pool().query<Record<string, number>>(
+      `SELECT c.registered_count AS competition, k.registered_count - 22 AS category,
+              (SELECT count(*)::int FROM entries
+                WHERE competition_id = c.id AND status = 'registered' AND id > $3) AS added
+         FROM competitions c JOIN categories k ON k.competition_id = c.id AND k.id = $2
+        WHERE c.id = $1`,
+      [TALVIJUDO, MEN, id(999_999)],
+    );
+    return rows[0];
+  }
+
+  it("BR-REG-014: with free places, every request succeeds", async () => {
+    const results = await burst(null);
+    assert.ok(results.every(({ status }) => status === "registered"));
+    assert.deepEqual(await counts(), {
+      competition: REGISTERED + BURST,
+      category: BURST,
+      added: BURST,
+    });
+  });
+
+  it("AC-REG-012: for the last 5 places, 5 are registered and the rest wait in order", async () => {
+    const results = await burst(REGISTERED + 5);
+    assert.equal(results.filter(({ status }) => status === "registered").length, 5);
+    assert.deepEqual(await counts(), { competition: REGISTERED + 5, category: 5, added: 5 });
+    // Each waiting request was told a place of its own, without gaps.
+    const waiting = results
+      .filter(({ status }) => status === "waitlisted")
+      .sort((a, b) => Number(a.queuePosition) - Number(b.queuePosition));
+    assert.deepEqual(
+      waiting.map(({ queuePosition }) => queuePosition),
+      Array.from({ length: BURST - 5 }, (_, index) => index + 1),
+    );
+    // Promotion takes them in the same order (BR-REG-015).
+    const { rows } = await db.pool().query<{ id: string }>(
+      `SELECT id FROM entries WHERE competition_id = $1 AND status = 'waitlisted'
+        ORDER BY waitlisted_at, id`,
+      [TALVIJUDO],
+    );
+    assert.deepEqual(
+      rows.map((row) => row.id),
+      waiting.map((result) => result.id),
+    );
+  });
+});

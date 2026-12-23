@@ -16,6 +16,7 @@ import { throwAwayDatabase } from "@judokisa/db/testing";
 import { createApp } from "../../src/app.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
 import type { EntryView } from "../../src/registration/entry-view.ts";
+import { encodeCursor } from "../../src/paging.ts";
 import { routes } from "../../src/routes/index.ts";
 import { testIntegrations } from "../services.ts";
 
@@ -431,6 +432,10 @@ describe("reading entries", () => {
         `?when=past&cursor=${nextCursor}`,
       ])
         assert.equal(await status(search), 400, search);
+      for (const day of ["2026-02-30", "2026-11-31", "0000-01-01"]) {
+        const cursor = encodeCursor(["upcoming"], [day, entries.iidaQueue], TODAY);
+        assert.equal(await status(`?cursor=${cursor}`), 400, day);
+      }
       assert.equal(await status(`?limit=1&cursor=${nextCursor}`), 200);
       clock.set(new Date(TODAY.getTime() + 24 * 60 * 60 * 1000 + 1));
       assert.equal(await status(`?limit=1&cursor=${nextCursor}`), 400);
