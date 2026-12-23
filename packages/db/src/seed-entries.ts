@@ -91,6 +91,7 @@ const registrationStarts: Record<string, string> = {
   "pohjoisen-judokisat-2027": "2026-10-01",
   "savon-judo-2026": "2026-09-01",
   [VANTAA]: "2026-11-01",
+  "aurajoen-judo-open-2027": "2026-11-01",
 };
 
 /** Ages in the competition year, and the grades of that age (null: not recorded). */

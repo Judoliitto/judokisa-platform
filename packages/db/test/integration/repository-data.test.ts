@@ -27,7 +27,7 @@ describe("the repository's migrations and seed", () => {
       .query<{ name: string; status: string }>(
         "SELECT name, status FROM competitions ORDER BY starts_on, name",
       );
-    // sample-data.md §2: eight competitions, one of each state the calendar must handle.
+    // sample-data.md §2: nine competitions, one of each state the calendar must handle.
     assert.deepEqual(rows, [
       { name: "Savon Judo 2026", status: "completed" },
       { name: "Lahden Marraskuun Judo 2026", status: "published" },
@@ -37,6 +37,7 @@ describe("the repository's migrations and seed", () => {
       { name: "Espoon Kevätjudo 2027", status: "draft" },
       { name: "Judon SM-kilpailut 2027", status: "published" },
       { name: "Vantaan Kesäjudo 2027", status: "published" },
+      { name: "Aurajoen Judo Open 2027", status: "published" },
     ]);
   });
 

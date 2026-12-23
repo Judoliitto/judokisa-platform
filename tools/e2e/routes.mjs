@@ -68,6 +68,12 @@ export const publicRoutes = [
     locale: "en",
     shows: ["180 competitors", "6 on the waiting list. Their names are not shown."],
   },
+  // Level KV: the country is a column of its own (BR-REG-024).
+  {
+    path: "/kilpailut/aurajoen-judo-open-2027/kilpailijat",
+    locale: "fi",
+    shows: ["11 kilpailijaa", "2 jonossa. Jonossa olevien nimiä ei näytetä."],
+  },
   {
     path: "/kilpailut/judon-sm-kilpailut-2027/kilpailijat",
     locale: "fi",
