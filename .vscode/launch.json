@@ -24,15 +24,6 @@
       "skipFiles": ["<node_internals>/**"]
     },
     {
-      "name": "Attach: job runner",
-      "type": "node",
-      "request": "attach",
-      "address": "127.0.0.1",
-      "port": 9231,
-      "restart": true,
-      "skipFiles": ["<node_internals>/**"]
-    },
-    {
       // Runs `pnpm test <the open file>` and attaches to every Node.js process it starts,
       // whatever the test runner. Needs the `test` script (added with the first tests).
       "name": "Debug: current test file",

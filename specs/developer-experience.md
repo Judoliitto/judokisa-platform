@@ -72,7 +72,7 @@ The setup command is `pnpm bootstrap`, not `pnpm setup`: `setup` is a built-in p
 | `pnpm dev` | Starts the API, web and token issuer with hot reload; prints the local addresses. Scheduled jobs don't start by themselves (ADR-0011). It starts every workspace package that has a `dev` script, and the containers if they are stopped |
 | `pnpm stack:down` | Stops the containers; the data stays. `pnpm stack:down --volumes` deletes it too |
 | `pnpm db:reset` | Drops, migrates and re-seeds the local database from sample-data.md |
-| `pnpm job <name>` | Runs a scheduled job now, e.g. `complete-competitions`; `nightly` runs them all. Refused outside the local environment |
+| `pnpm job <name>` | Runs a scheduled job now, e.g. `complete-competitions`; `nightly` runs them all. Refused unless `JUDOKISA_ENV` is `local`. An unknown name lists the known ones |
 | `pnpm test` | Unit and generated authorization tests; no database needed |
 | `pnpm test:integration` | Integration tests against the local stack's PostgreSQL, each test file in a throw-away database |
 | `pnpm test:e2e` | Playwright end-to-end and accessibility tests against the running local stack |
