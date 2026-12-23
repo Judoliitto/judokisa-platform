@@ -13,6 +13,7 @@
 | Sanna, parent | **Sanna Lehtinen** | 14.6.1985 | — (not a competitor) | Guardian of Eetu and Iida; signs in with Google; Video Operator of *Lahden Marraskuun Judo 2026* |
 | Sanna's child | **Eetu Lehtinen** | 14.3.2017 | Vantaan Jukara | 6th kyu (yellow belt), usually -30 kg; no own login |
 | Sanna's child | **Iida Lehtinen** | 2.8.2012 | Vantaan Jukara | 3rd kyu (green belt), usually -44 kg; has own login (14) |
+| Child not yet linked to Sanna | **Oona Lehtinen** | 9.5.2019 | Vantaan Jukara | 6th kyu (yellow belt); no own login; found by a link request in the add-child reference screens (#433) |
 | Mikko, coach | **Mikko Rantanen** | 3.11.1979 | Tampereen Judo | Club Representative for Tampereen Judo; 2nd dan; JudoShiai Operator of *Lahden Marraskuun Judo 2026* |
 | Aino, teen athlete | **Aino Koskinen** | 21.5.2011 | Seinäjoen JS | 1st kyu (brown belt), -57 kg; own login; guardian: Tiina Koskinen |
 | Jari, referee | **Jari Mäkelä** | 9.9.1972 | Turun Judoseura | Referee license **B**, area **Southwest**, 7 competitions this season |

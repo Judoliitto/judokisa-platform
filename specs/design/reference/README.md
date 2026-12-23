@@ -59,6 +59,38 @@ Not captured:
 
 The three My registrations states are rows on one page, so they share one file. The files are opened from the confirmation screen's "Omat ilmoittautumiset" button.
 
+**Family (My people, add a child, own profile)** is drawn with Sanna (adult guardian, signed in by default) and Aino (15, own login, signed in with the prototype's "Aino" code shortcut). [Delegations §5](../../features/delegations.md#5-ui-states) names the states.
+
+| Screen | File (`-390.png`, `-1440.png`) | Shows |
+|---|---|---|
+| My people | `F4-family-my-people` | Sanna (Minä), Eetu and Iida as guardian, each with their registrations and history links; "+ Lisää lapsi" |
+| My people, pending link | `F4-family-my-people-pending` | After a link request for Oona Lehtinen: "Linkki odottaa vahvistusta", "Peru pyyntö", toast "Linkityspyyntö lähetetty." |
+| Add child | `F4-family-add-child-choice` | The choice: "Luo uusi lapsi" or "Linkitä olemassa oleva lapsi" |
+| | `F4-family-add-child-form` | New child form, empty: name, date of birth, sex, club, belt, "Tallenna lapsi" |
+| | `F4-family-add-child-created` | After saving the new child: Oona Lehtinen listed as guardian, toast "Oona Lehtinen lisätty." |
+| | `F4-family-add-child-link-request` | Link form after a search found Oona Lehtinen: "Kuka vahvistaa linkin?" (conflicts with the spec, see the note below; club representative, other guardian, federation admin, the child with own login at 13+), "Lähetä linkityspyyntö" |
+| Own profile ("Omat tiedot") | `F4-family-own-profile-adult` | Sanna, adult, signed in with Google: full form, "Tallenna" |
+| | `F4-family-own-profile-teen` | Aino, 15, signed in with email code: form with club, belt and default weight class |
+| Who can act for me | `F6-who-can-act-request-waiting` | Aino as a teen: Tiina Koskinen's guardian request, "Odottaa hyväksyntääsi", "Hyväksy" / "Hylkää"; the under-18 notice; trusted helpers locked until 18 |
+| | `F6-who-can-act-approved` | After "Hyväksy": Tiina Koskinen "Voimassa 21.5.2029 asti", toast "Huoltajalinkki hyväksytty." |
+
+The child in the link and create screens is Oona Lehtinen, the child record of [sample-data.md](../../sample-data.md) §1 (born 9.5.2019, Vantaan Jukara, not yet Sanna's child).
+
+**Conflict with the spec (the spec wins):** `F4-family-add-child-link-request` shows the matched record's name, date of birth and club, and the list "Kuka vahvistaa linkin?". [Delegations §5](../../features/delegations.md#5-ui-states) ("Possible existing record": no details of the record, and not who can confirm it) and BR-ID-031 forbid both. Build the screen without them; the reference is not the target for this part.
+
+**Family states of [delegations §5](../../features/delegations.md#5-ui-states) the prototype lacks** (checked in the prototype's account menus for Sanna, Aino and Mikko, and by signing up as a new user):
+
+- My people: **Empty** (the prototype's new-user path goes to onboarding, not to an empty list).
+- My people: **pending request rejected and expired** (only pending is drawn). Rejected and expired guardian requests are in the #435 mockup.
+- Add child: **Possible existing record** ("Eetu may already be in Judokisa…") and **Can't be added here** (several records, or an adult). The search only shows "Löytyi" or "Ei löytynyt".
+- Requests to decide (F6, guardians and athletes 13+): no separate list. Aino's request is inline on Who can act for me.
+- Club guardian requests (F5): not found. Mikko's menu has "Seuran jäsenet", but its content was not checked.
+- Who can act for me: **blocked clubs ("unblock")** and **pending invitations**.
+- Who can act for me: **under 13, read-only** ("your guardian manages these"). No under-13 persona; in the #435 mockup.
+- Invite: **form and sent** (type and email, resend and revoke). Not in the prototype, and not in #435's stated scope either, so it still needs a reference.
+- Invitation landing (valid, expired, used, revoked): in the #435 mockup (own-login invitation and its landing page).
+- 18th-birthday notice: the prototype shows the athlete's part as a banner on Who can act after "Simuloi 18-vuotispäivä" ("Huoltajalinkit päättyivät automaattisesti"), not as its own screen. The former-guardian view is not in the prototype.
+
 ## F8 · Manager sets up and runs a competition (mockup)
 
 The prototype has no F8 screens, so these are captured from a separate static mockup, [`../F8-competition-setup-mockup.html`](../F8-competition-setup-mockup.html) (issue #164), drawn in the prototype's visual language with only design-system tokens. Open it from a checkout after `pnpm install`: without a hash it lists the screens and the new components and tokens they need; `#<screen>` opens one screen, laid out for the window's width. States come from [competitions.md §5](../../features/competitions.md#5-ui-states) and [UX brief F8](../../ux-brief.md#f8-manager-sets-up-and-runs-a-competition--leena). Persona per screen as noted; "today" is 22.11.2026. **Awaiting Markus's approval before slice 3 UI work starts.**
