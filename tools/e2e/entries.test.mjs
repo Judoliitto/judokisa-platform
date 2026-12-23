@@ -2,7 +2,7 @@
 // real browser against the running local stack started with the sample data's "today"
 // (README.md). The sample data gives these competitions no manager and no waiting list in manual
 // mode, so the tests arrange that in the database and put everything back.
-/* global fetch, AbortSignal, document, window -- Node.js 24 globals; document in the browser */
+/* global fetch, AbortSignal, document -- Node.js 24 globals; document in the browser */
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
