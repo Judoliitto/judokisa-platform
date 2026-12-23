@@ -651,8 +651,8 @@ export interface paths {
     /**
      * The public competitor list
      * @description Registered entries of a public competition by category and weight class (BR-REG-024):
-     *     names, club and nationality, never a date of birth, contact details or account or person
-     *     IDs. Waitlisted entries are counted, not named (BR-REG-016). The counts are those of the
+     *     names, club, nationality, grade and year of birth (Q130, working assumption), never the full
+     *     date of birth, contact details or account or person IDs. Waitlisted entries are counted, not named (BR-REG-016). The counts are those of the
      *     competition and its categories. Categories are in display order, weight classes in the
      *     category's order, competitors by last and first name. One document, not paginated: the
      *     Competitors tab shows every category at once. A competition that is not public, is
@@ -1621,9 +1621,13 @@ export interface components {
           /** @description One item per registered entry. */
           competitors: {
             participants: {
+              /** @description Year only. Public for everyone, minors included, as a working assumption (Q130). */
+              birthYear: number | null;
               /** @description The club at registration. */
               club: components["schemas"]["ClubRef"] | null;
               firstName: string;
+              /** @description The grade at registration. */
+              grade: string | null;
               lastName: string;
               /** @description IOC code. */
               nationality: string;
