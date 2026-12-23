@@ -125,12 +125,15 @@ async function sending(page, run) {
 }
 
 /**
- * CI's browser has no Finnish hyphenation, so words must also fit without it. The action bar
- * sticks over content that scrolls under it, so it is laid out in its place for the check.
+ * CI's browser has no Finnish hyphenation, so words must also fit without it. The action bar and
+ * the tab bar stick over content that scrolls under them, and the page can still be scrolled down
+ * when the check starts (a step change scrolls to the top a moment after its text appears), so
+ * both are laid out in their place for the check. A real overlap of content is still reported.
  */
 async function fits(page) {
   await page.addStyleTag({
-    content: "* { hyphens: manual !important } [data-action-bar] { position: static !important }",
+    content:
+      "* { hyphens: manual !important } [data-action-bar], [data-tab-nav] { position: static !important }",
   });
   assert.deepEqual(await layoutProblems(page), []);
 }
