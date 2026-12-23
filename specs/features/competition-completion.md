@@ -7,7 +7,7 @@
 | **Requirements** | [§4.1](../requirements/4.01-competition-lifecycle.md), [§4.7](../requirements/4.07-results-and-video.md) |
 | **UX flows** | F8 step 8 |
 | **Depends on** | [competitions.md](competitions.md) §5 and §6 (BR-CMP-020 to BR-CMP-023), [authorization.md](../authorization.md) §3 |
-| **Last updated** | 21.12.2026 |
+| **Last updated** | 23.12.2026 |
 
 Part of the competition area. Its IDs stay in that area (`AC-CMP-015`, `AC-CMP-016`, `AC-CMP-021`, `AC-CMP-022`). Competitions and people come from [sample-data.md](../sample-data.md). "Today" is 22.11.2026 unless stated.
 
@@ -59,7 +59,7 @@ Then the next upload with that credential is denied with 401
 
 Verifies: `BR-CMP-022`
 
-Split from `AC-CMP-015` (Markus, 21.12.2026): the scheduled job is parked until the infrastructure architecture is planned, with the email outbox (#212, #214).
+Split from `AC-CMP-015` (Markus, 21.12.2026): it needed a decision on how jobs run. ADR-0011 made it, and slice 5 builds the job.
 
 ```gherkin
 Given Tampereen Talvijudo 2026 ends on 12.12.2026 and nobody completes it

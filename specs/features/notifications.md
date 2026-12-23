@@ -165,7 +165,7 @@ And the message to the entry's contact address is sent
 Verifies: `BR-NTF-010`
 
 ```gherkin
-Given Sanna invited Iida to her own login and the message has not been sent
+Given Sanna invited Eetu to his own login and the message has not been sent
 Then no token hash exists for the invitation
 When the message is sent
 Then the link in it opens the invitation

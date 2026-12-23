@@ -7,7 +7,7 @@
 | **Requirements** | [§4.14](../requirements/4.14-accounts-and-sign-in.md), [§4.16](../requirements/4.16-identity-and-delegation.md) (sign-up, claims, child logins), [§3 Person, Account](../requirements/3-core-entities.md), [§5 Age Rules](../requirements/5-business-rules.md#age-rules) |
 | **UX flows** | F3; F6 step 1; F4 (guardian invite to a child) |
 | **Depends on** | [ADR-0004](../adr/0004-identity-service.md), [domain-model.md](../domain-model.md) §3, [authorization.md](../authorization.md) §3, §6–§8, [privacy-and-data.md](../privacy-and-data.md), [api/conventions.md](../api/conventions.md) |
-| **Last updated** | 21.12.2026 |
+| **Last updated** | 23.12.2026 |
 
 ## 1. Goal
 
@@ -228,13 +228,13 @@ Then the answer is 404
 And a Club Representative of Seinäjoen JS may approve it
 ```
 
-### `AC-ID-007` — Guardian invites a child to her own login
+### `AC-ID-007` — Guardian invites a child to their own login
 Verifies: `BR-ID-018`, `BR-ID-019`
 ```gherkin
-Given Iida Lehtinen (14) has no account and Sanna is her guardian
-When Sanna invites Iida at iida.lehtinen@example.com
-And Iida opens the link and signs in with Google using that address
-Then Iida's new account is linked to her existing Person with no claim or approval
+Given Eetu Lehtinen (9) has no account and Sanna is his guardian
+When Sanna invites Eetu at eetu.lehtinen@example.com
+And Eetu opens the link and signs in with that address
+Then Eetu's new account is linked to his existing Person with no claim or approval
 And the invitation can't be used again
 ```
 
