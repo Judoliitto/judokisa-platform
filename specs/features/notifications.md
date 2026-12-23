@@ -73,7 +73,7 @@ None.
 | `BR-NTF-008` | Messages are stored in the transaction of the change and sent only after it has committed. A sender takes only messages of its own site address. A failed sending never affects the change. It is tried again after 1 minute, then after a doubling wait of at most 1 hour, and given up after 24 hours (`failed`; #212 may choose a longer time for AWS). A message may in rare cases arrive twice | [ADR-0012](../adr/0012-email-outbox-and-secret-links.md) §2 |
 | `BR-NTF-009` | When a message is sent, the recipient rule runs again with that moment's Finnish date. An account or invited address that the rule no longer finds gets nothing (`dropped`), and one it still finds is told only of the records it finds now. No recipient is added. An entry's contact address is used as stored, as in `BR-NTF-005` | Hard rule 4 |
 | `BR-NTF-010` | A secret link is made when its message is sent. Only the hash of its token is stored. The token is never in the outbox, a queue, a log, an error or an API answer | [ADR-0012](../adr/0012-email-outbox-and-secret-links.md) §3, hard rule 5 |
-| `BR-NTF-011` | The address on a message is erased 30 days after it was sent, dropped or given up. The rest of the row stays | §7 Privacy by Design, Q49 |
+| `BR-NTF-011` | The address on a message is erased 30 days after it was sent, dropped or given up. A message that is still waiting 30 days after it was stored, because no sender ran, becomes `failed` and loses its address too. The rest of the row stays | §7 Privacy by Design, Q49 |
 | `BR-NTF-012` | The Mailpit adapter works only in the local environment (BR-DEV-005). Where no email adapter is set, messages are neither stored nor sent | Hard rule 2, developer-experience.md §5.8 |
 
 Disabled accounts are not recipients. An entry contact is used as stored on the entry (registration.md `BR-REG-011`).
@@ -180,8 +180,10 @@ Verifies: `BR-NTF-011`
 
 ```gherkin
 Given one message was sent and another was given up, both 30 days ago
+And a third was stored 30 days ago and still waits
 When the retention job runs
-Then neither has an address and both keep their status
+Then none has an address
+And the first two keep their status and the third is "failed"
 ```
 
 ### `AC-NTF-010` — Mailpit only locally

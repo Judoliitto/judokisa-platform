@@ -58,7 +58,7 @@ Every PD field is marked in domain-model.md. A new PD field must be added there,
 | Competitions, entries (without contacts), results, ResultsUpload files | Indefinitely | — | §7 Data Integrity |
 | ClaimInvitation email | The invitation is accepted, expires or is revoked | Field cleared | domain-model.md |
 | ActionToken | 90 days after expiry or revocation | Row deleted (only a hash was stored) | Q49 |
-| OutboundMessage recipient email | 30 days after it was sent, dropped or given up | Field cleared; delivery status kept | domain-model.md, Q49 |
+| OutboundMessage recipient email | 30 days after it was sent, dropped or given up; at the latest 30 days after it was stored if it was never tried | Field cleared; delivery status kept | domain-model.md, Q49 |
 | PushSubscription | Push fails permanently, the user turns push off, or the account is erased | Row deleted | domain-model.md |
 | GDPR export file | 7 days after it is ready | File deleted | Q49 |
 | Resolved PictureReport, ResultReport, ReviewItem | 1 year after resolution | Reporter and free-text fields cleared | Q49 |
