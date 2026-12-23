@@ -7,7 +7,7 @@
 | **Requirements** | [§4.3](../requirements/4.03-competitor-registration.md), [§2.1](../requirements/2-roles-and-permissions.md#21-signed-in-user-baseline), [§2.6](../requirements/2-roles-and-permissions.md#26-acting-on-behalf-of-others-delegations), [§3 Competitor](../requirements/3-core-entities.md#competitor-registration), [§5 Category Definition Rules](../requirements/5-business-rules.md#category-definition-rules) |
 | **UX flows** | F4, F5 (shared form rules) |
 | **Depends on** | [domain-model.md](../domain-model.md) §5 and §11, [authorization.md](../authorization.md) §5–§8, [features/competitions.md](competitions.md), [features/clubs.md](clubs.md), [features/delegations.md](delegations.md) |
-| **Last updated** | 22.12.2026 |
+| **Last updated** | 23.12.2026 |
 
 Registration is split into three specs: this one (entries and the rules every entry follows), [registration-organizers.md](registration-organizers.md) (what competition staff do with entries, exports) and [registration-bulk-kata-team.md](registration-bulk-kata-team.md) (bulk registration, kata pairs, teams). Business rule numbers: 001–099 here, 101–199 organizers, 201–299 bulk, kata and team.
 
@@ -76,7 +76,7 @@ Paths are under `/api/v1`. `POST` creates take an `Idempotency-Key`; state chang
 | Registration tab | Not signed in | Short explanation and "Sign in to register" | F4 |
 | Registration form | Choose persons | Checkboxes: myself, my children and others I act for, with "already registered" marks; "Add a child" link | F4 |
 | Registration form | Per person | Category list, eligible first, proposal pre-selected; weight class; extra fields; contact email and phone pre-filled | F4 |
-| Registration form | Ineligible category chosen | Warning under the choice: "Kasper is too young for U21 men (minimum age 18 in 2026). You can still register him; the organizer will see a warning." | F4, F5 |
+| Registration form | Ineligible category chosen | Warning under the choice: the category's age limits, never "too young" or "too old" (Q126): "U21 men: minimum age 18 in 2026. You can still register; the organizer will see a warning." | F4, F5 |
 | Registration form | Missing date of birth | "Add Eetu's date of birth first" with a field, or for a coach: "Date of birth missing; categories can't be checked" | F4 |
 | Registration form | Category full | "This category is full. Eetu will be placed on the waiting list." | F4 |
 | Review | Normal | One row per entry with category, weight class, contact, warnings; "Confirm" | F4 |
@@ -86,7 +86,8 @@ Paths are under `/api/v1`. `POST` creates take an `Idempotency-Key`; state chang
 | My registrations | After the changes deadline | Read-only: "Changes are closed. Contact the organizer." | F4 |
 | My registrations | Empty | "No registrations yet. Find a competition." | F4 |
 | Withdraw | Confirm | "Withdraw Eetu from Tampereen Talvijudo 2026? You can register again while registration is open." | F4 |
-| Competitors tab | Normal | Categories with counts, competitors by weight class: name, club. Waitlisted count per category, no names | F2 |
+| Competitors tab | Normal | One table of all competitors: name, club, category, weight class, and the country code by BR-REG-024. Filters: category, weight class, club, and a search by name; the number of matches is shown. Registered and waitlisted count per category, no waitlisted names. On a phone the rows are a list and the filters stay usable (Markus, 23.12.2026; slice 4b) | F2 |
+| Competitors tab | No matches | "No competitors match the filters." with "Clear filters" | F2 |
 | Competitors tab | Empty | "No competitors yet." | F2 |
 | Any | Permission denied / error | "You can't register this person." / "Couldn't save. Try again." | — |
 
@@ -101,7 +102,7 @@ Paths are under `/api/v1`. `POST` creates take an `Idempotency-Key`; state chang
 | `BR-REG-003` | An entry needs a Person with first name, last name, gender and nationality, a category of the competition, a weight class for individual categories, and a contact email. Club and grade are copied from the time of registration (snapshots) | §3 Competitor, §4.3 |
 | `BR-REG-004` | A competitor not yet in Judokisa is added through an existing flow: a guardian adds a child, a Club Representative adds a member, or competition staff add a person for their competition (registration-organizers.md BR-REG-106). Other registrants cannot create Persons | §4.3, Q89 |
 | `BR-REG-005` | The entry's club is one of the participant's memberships that is not ended (a requested one is fine, BR-CLB-008), or none. A Club Representative's entry is always for their own club | §3 Competitor, §2.4 |
-| `BR-REG-006` | A person without a date of birth (migrated) can be entered. Someone who may edit their identity is asked for it first; otherwise the entry is flagged "date of birth missing" and its age eligibility is unknown | §3 Person, §5 Age Rules |
+| `BR-REG-006` | A person without a date of birth (migrated) can be entered. Someone who may edit their identity is asked for it first, and is offered no categories until it is saved (Q127); otherwise the entry is flagged "date of birth missing" and its age eligibility is unknown | §3 Person, §5 Age Rules |
 
 ### Categories
 
@@ -116,14 +117,14 @@ Paths are under `/api/v1`. `POST` creates take an `Idempotency-Key`; state chang
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-REG-011` | The contact email is required, the phone optional. For an adult registering themselves both are pre-filled from their own profile. For a minor they are pre-filled in this order: the minor's own (their account's email, or the email on their Person), then an effective guardian's; if neither exists the registrant types a parent's email. The registrant may change the pre-filled details, e.g. a Club Representative to their own. For an adult registered by someone else, the registrant's details are pre-filled. Notifications to a minor's guardians are not affected (BR-REG-025) | §3 Competitor, Q45, Q88 |
+| `BR-REG-011` | The contact email is required, the phone optional. For an adult registering themselves both are pre-filled from their own profile. For a minor they are pre-filled in this order: the minor's own (their account's email, or the email on their Person), then an effective guardian's; if neither exists the registrant types a parent's email. With several guardians, the registrant's own when they are one of them, otherwise the one whose link became effective first (Q119). A registrant who may not see the minor's or guardian's details (authorization.md §8: a Club Representative, competition staff) gets their own details pre-filled instead, whether or not the hidden ones exist (Q121). The registrant may change the pre-filled details, e.g. a Club Representative to their own. For an adult registered by someone else, the registrant's details are pre-filled. Notifications to a minor's guardians are not affected (BR-REG-025) | §3 Competitor, Q45, Q88 |
 | `BR-REG-012` | Required extra fields must be filled when the entry is created by the registrant side; values are checked against the field type and options | §3 Competition |
 
 ### Capacity and waiting list
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-REG-013` | A new entry is `registered` when both the competition and its category have a free place (registered entries below `max_entries`; no limit = always), otherwise `waitlisted`. A kata pair or team counts as one entry. Waitlisted, withdrawn, removed and pending entries take no place | §4.3, Q24 (working assumption) |
+| `BR-REG-013` | A new entry is `registered` when both the competition and its category have a free place (registered entries below `max_entries`; no limit = always), otherwise `waitlisted`. A kata pair or team counts as one entry. Waitlisted, withdrawn, removed and pending entries take no place. A new entry takes a free place also while others wait (Q128) | §4.3, Q24 (working assumption) |
 | `BR-REG-014` | Capacity is checked in the same transaction that writes the entry and the cached counts, so the last place goes to exactly one entry and the other is waitlisted | §4.3, ADR-0003 |
 | `BR-REG-015` | The competition has one waiting list ordered by `waitlisted_at`. When a place frees up (withdrawal, removal, capacity raised, category change), and the competition uses automatic promotion, the earliest waitlisted entry whose category has a free place is registered and NTF-REG-003 is sent. Automatic promotion runs until `changes_allowed_until`; after that, and in manual mode, the manager promotes (BR-REG-104) | §4.3, Q86 |
 | `BR-REG-016` | A waitlisted entry shows its queue position to the registrant side and to staff; the public list shows only the number waitlisted per category | §4.3 |
@@ -144,7 +145,7 @@ Paths are under `/api/v1`. `POST` creates take an `Idempotency-Key`; state chang
 | `BR-REG-021` | An entry is visible to its registrant side, to the competition's staff and to Administrators; fields follow authorization.md §8 (entry contacts only to the registrant, those with `view_contact` for a participant, and `registration.view_all`) | §2.7, Q48 |
 | `BR-REG-022` | My registrations lists every entry the caller may see as registrant side, upcoming first by competition date, with status, queue position, deadlines and what the caller may still do | §4.3 |
 | `BR-REG-023` | A person's guardians and the person (with an account) see entries made for them by anyone, including a Club Representative; the registrant name is shown | §2.6, §2.8 |
-| `BR-REG-024` | The public competitor list shows registered entries only, by category and weight class with counts: name, club snapshot, nationality; kata pairs both names; teams the team name, club and member names. A hidden public page doesn't hide the name here (privacy-and-data.md §11) | §4.3, §8, Q14 |
+| `BR-REG-024` | The public competitor list shows registered entries only, by category and weight class with counts: name, club snapshot, nationality; kata pairs both names; teams the team name, club and member names. The nationality is a three-letter country code: shown for everyone in an international competition (level KV), otherwise only when it is not FIN (Q125). A cancelled competition has no public list: the page and the API answer 404 (Q124). A hidden public page doesn't hide the name here (privacy-and-data.md §11) | §4.3, §8, Q14 |
 
 ### Confirmations
 
@@ -269,7 +270,8 @@ When she registers herself
 Then the contact email is pre-filled with her own email
 Given Onni Heikkinen has no account, no email and no guardian
 When Mikko Rantanen registers him
-Then the contact email is not pre-filled and Mikko types a parent's email
+Then the contact email is pre-filled with Mikko's own email, and he can type a parent's instead
+And the same is pre-filled for a member whose email or guardian he may not see
 And the request without a contact email is denied with 422
 ```
 
@@ -385,6 +387,18 @@ And the T15 count of waitlisted entries, without names
 And no date of birth or contact details
 ```
 
+### `AC-REG-024` — Filtering the public competitor list
+
+Verifies: `BR-REG-024`
+
+```gherkin
+Given a visitor is on the Competitors tab of Tampereen Talvijudo 2026
+When they filter by category T15 and club Tampereen Judo
+Then the table shows only the competitors of that club in T15, Sofia Lindqvist among them, and how many there are
+When they clear the filters and search for "lindqvist"
+Then Sofia Lindqvist is shown with her club, category and weight class
+```
+
 ### `AC-REG-021` — Confirmations reach the right people
 
 Verifies: `BR-REG-025`
@@ -457,13 +471,13 @@ Then the competition's managers receive NTF-REG-004
 | Q28 — Individual and team or kata in one competition (open) | Allowed | BR-REG-010 |
 | Q117 — Which relationship is recorded when several apply (open) | The most personal one; the server decides | BR-REG-001, BR-REG-005 |
 | Q118 — Must a required checkbox be ticked (open) | No: an unticked one is an answer too | BR-REG-012 |
-| Q119 — Which guardian's contact when there are several (open) | The registrant's if a guardian, otherwise the earliest effective link | BR-REG-011 |
-| Q121 — Pre-filled contact details the registrant may not see (open) | Nothing is pre-filled, as when they are missing | BR-REG-011 |
+| Q119 — Which guardian's contact when there are several (answered) | The registrant's if a guardian, otherwise the earliest effective link | BR-REG-011 |
+| Q121 — Pre-filled contact details the registrant may not see (answered) | The registrant's own are pre-filled, whether or not the hidden ones exist | BR-REG-011 |
 | Q122 — Competition Managers listing a club (open) | One person at a time, not a club's whole list | BR-REG-001 |
 | Q123 — Order of the eligible categories, BR-REG-008 against AC-REG-008 (open) | The competition's category order; the proposal is not moved first | BR-REG-008 |
-| Q126 — What an age warning says, when the API gives only the limits (open) | The category's age limits and the year, not whether the person is over or under them | BR-REG-007 |
-| Q127 — Registering without a missing date of birth the caller could add (open) | The form asks for the date first | BR-REG-006 |
-| Q128 — A new entry while others are waiting (open) | It takes a free place; in manual mode the manager is responsible for promoting | BR-REG-013, BR-REG-015 |
+| Q126 — What an age warning says, when the API gives only the limits (answered) | The category's age limits and the year, not whether the person is over or under them | BR-REG-007 |
+| Q127 — Registering without a missing date of birth the caller could add (answered) | The form asks for the date first | BR-REG-006 |
+| Q128 — A new entry while others are waiting (answered) | It takes a free place; in manual mode the manager is responsible for promoting | BR-REG-013, BR-REG-015 |
 | Q129 — No `changes_allowed_until` (open) | Until registration closes | BR-REG-015, BR-REG-017 |
 | Q45 — Contact phone required? (answered) | Email required, phone optional | BR-REG-011 |
 | Q86 — Waiting list order, promotion window, leaving the list (answered) | One list per competition; automatic promotion until changes close; waitlisted may withdraw until the competition starts | BR-REG-015, BR-REG-019 |

@@ -12,7 +12,7 @@ Public
 └── Competition detail
     ├── Tab: Overview (name, dates, place, status, key facts, registration status, referee count)
     ├── Tab: Info (menu of info pages + files)
-    ├── Tab: Competitor list (by category, with counts; followed highlighted)
+    ├── Tab: Competitor list (table with filters, counts per category; followed highlighted)
     ├── Tab: Match list (upcoming matches per tatami; followed highlighted; live)
     ├── Tab: Registration (individual / kata / team forms)
     ├── Tab: Results (live and final; migrated for past competitions; hidden when there are none)

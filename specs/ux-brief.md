@@ -110,7 +110,7 @@ Each flow lists the goal, the steps, the screens involved and the states the des
 ### F2. Follow a competition on the day — *Spectator, Sanna*
 **Goal:** See who competes, follow specific athletes, watch the stream, see results.
 1. **Follow** competitors — from the competitor list, results or a public competitor page (signed in: saved to the account; not signed in: on this device). Parents can follow all their children in one click, coaches their club members
-2. Competition → **Competitor list** grouped by category with counts; followed competitors highlighted; "show only followed" filter
+2. Competition → **Competitor list**: a table with filters (category, weight class, club, name) and counts per category; followed competitors highlighted; "show only followed" filter
 3. **Match list:** upcoming matches per tatami, followed competitors' matches highlighted, "next match" indicator, link to that tatami's stream (live — updates automatically from JudoShiai)
 4. **Video** tab: grid of all tatami streams, or one large stream with a tatami selector
 5. **Results** tab: live during the competition, final afterwards, updating automatically; migrated results for past competitions; followed competitors highlighted
