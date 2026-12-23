@@ -244,14 +244,16 @@ describe("the organizers' competitors", () => {
     await addEetu();
     try {
       await onTab("Leena Virtanen", TAMPERE, async (page) => {
-        const edit = page.getByRole("button", { name: "Muokkaa: Lehtinen Eetu" });
-        const dialog = page.getByRole("dialog", { name: "Lehtinen Eetu" });
+        // The category tells apart two entries of one person (BR-REG-010).
+        const named = "Lehtinen Eetu, P11 · U11 pojat −30 kg";
+        const edit = page.getByRole("button", { name: /^Muokkaa: Lehtinen Eetu/ });
+        const dialog = page.getByRole("dialog", { name: /^Lehtinen Eetu, P11 · U11 pojat/ });
 
         // Leaving the dialog gives the focus back to what opened it.
         await edit.press("Enter");
         await dialog.waitFor();
         await page.keyboard.press("Escape");
-        await focused(page, "Muokkaa: Lehtinen Eetu");
+        await focused(page, `Muokkaa: ${named}`);
 
         // Someone else saved first: nothing is saved until the entry is read again.
         await edit.press("Enter");
@@ -269,7 +271,7 @@ describe("the organizers' competitors", () => {
         await dialog.getByRole("button", { name: "Tallenna" }).click();
         await shown(page, "Muutokset tallennettu: Lehtinen Eetu");
         await row(page, "Lehtinen Eetu").getByText("P11 −34 kg").waitFor();
-        await focused(page, "Muokkaa: Lehtinen Eetu");
+        await focused(page, "Muokkaa: Lehtinen Eetu, P11 · U11 pojat −34 kg");
       });
     } finally {
       await removeEetu();
@@ -293,7 +295,9 @@ describe("the organizers' competitors", () => {
     await onTab("Leena Virtanen", POHJOINEN, async (page) => {
       await chooseStatus(page, "Jonossa (6)");
       await page.getByText("Kilpailu on täynnä. Jonosta voi nostaa").waitFor();
-      const promote = page.getByRole("button", { name: "Nosta kilpailuun: Lehtinen Iida" });
+      const promote = page.getByRole("button", {
+        name: /^Nosta kilpailuun: Lehtinen Iida, \S+ · /,
+      });
       assert.equal(await promote.isDisabled(), true);
       const queue = await names(page);
       assert.equal(queue[2], "Lehtinen Iida");
@@ -304,11 +308,14 @@ describe("the organizers' competitors", () => {
       const next = await buttons.nth(1).getAttribute("aria-label");
       await buttons.first().click();
       await page.getByRole("button", { name: "Peruuta ilmoittautuminen" }).click();
-      const confirm = page.getByRole("alertdialog");
+      const confirm = page.getByRole("alertdialog", {
+        name: /^Perutaanko ilmoittautuminen: .+, \S+ · .+\?$/,
+      });
       await confirm.getByRole("button", { name: "Kyllä, peru" }).click();
       await shown(page, /^Ilmoittautuminen peruttu: /);
       await focused(page, next);
       await page.getByText("179 / 180 paikkaa käytössä").waitFor();
+      await page.getByRole("option", { name: /^Perutut \(\d+\)$/ }).waitFor({ state: "attached" });
 
       await chooseStatus(page, "Jonossa (6)");
       await page.getByText("1 paikka vapaana.").waitFor();

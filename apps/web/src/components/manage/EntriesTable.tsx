@@ -23,6 +23,7 @@ import {
   type EntryStatus,
 } from "../../lib/organizer-entries";
 import { useCompetitorCells } from "../competitor-cells";
+import { useEntryTexts } from "../registration/entry-texts";
 import { EntryChips } from "./EntryChips";
 
 export const initialSort = (status: EntryStatus): FilterTableSort => ({
@@ -77,6 +78,7 @@ export function EntriesTable({
   const t = useTranslations("manage.competitors");
   const list = useTranslations("competitors");
   const locale = useLocale();
+  const { entryName } = useEntryTexts(competition);
   const cells = useCompetitorCells(competition.level === "KV");
 
   const nameOf = (row: EntryRow) =>
@@ -113,11 +115,13 @@ export function EntriesTable({
     const isEditable = entry.canChangeCategory || entry.canChangeContact || entry.canWithdraw;
     const promotion = actions.promotion(entry);
     if (!isEditable && !promotion) return null;
+    // One person can have entries in several categories.
+    const named = `${nameOf(row)}, ${entryName(row.categoryId, row.weightClass)}`;
     return (
       <span data-entry={entry.id} className="flex items-start gap-2">
         {promotion && (
           <Button
-            aria-label={t("promoteOf", { name: nameOf(row) })}
+            aria-label={t("promoteOf", { name: named })}
             isDisabled={promotion.isDisabled}
             disabledReason={promotion.reason}
             isPending={promotion.isPending}
@@ -130,7 +134,7 @@ export function EntriesTable({
           <span data-action="edit">
             <Button
               variant="secondary"
-              aria-label={t("editOf", { name: nameOf(row) })}
+              aria-label={t("editOf", { name: named })}
               onPress={() => {
                 actions.edit(entry);
               }}

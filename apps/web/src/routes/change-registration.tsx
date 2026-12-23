@@ -18,6 +18,7 @@ import {
   mayChange,
   movesToIneligible,
   myRegistrationsPath,
+  noChangeReason,
   participantNames,
   personForEntry,
   type Entry,
@@ -144,7 +145,7 @@ function LoadedEntry({ entryId, today }: { entryId: string; today: string }) {
   }
   if (!mayChange(state.entry)) {
     return (
-      <Notice tone="info" size="compact" title={t("changesClosed")}>
+      <Notice tone="info" size="compact" title={t(noChangeReason(state.entry))}>
         {toList}
       </Notice>
     );

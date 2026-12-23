@@ -38,7 +38,7 @@ export function EntryDialog({
   const t = useTranslations("manage.competitors");
   const registration = useTranslations("registration");
   const call = useAuthorized();
-  const { categoryName, weightName, warningText } = useEntryTexts(competition);
+  const { categoryName, weightName, entryName, warningText } = useEntryTexts(competition);
   const [draft, setDraft] = useState(() => organizerDraft(entry));
   const [isAsking, setAsking] = useState(false);
   const [showProblems, setShowProblems] = useState(false);
@@ -48,6 +48,8 @@ export function EntryDialog({
   const [withdrawFailure, setWithdrawFailure] = useState<"conflict" | "failed" | null>(null);
   const [isPending, setPending] = useState(false);
 
+  // As it is stored, not as chosen in the form: one person can have entries in several categories.
+  const named = `${name}, ${entryName(entry.category.id, entry.weightClass)}`;
   const category = competition.categories.find(({ id }) => id === draft.categoryId);
   const weightClasses = category?.weightClasses ?? [];
   const emailError = entry.canChangeContact && showProblems ? emailProblem(draft.email) : null;
@@ -129,7 +131,7 @@ export function EntryDialog({
           setAsking(false);
         }}
         tone="danger"
-        title={t("withdraw.title", { name })}
+        title={t("withdraw.title", { name: named })}
         closeLabel={t("dialog.close")}
         cancelLabel={t("withdraw.keep")}
         confirmLabel={t("withdraw.confirm")}
@@ -157,7 +159,7 @@ export function EntryDialog({
     <Dialog
       isOpen
       onOpenChange={onClose}
-      title={name}
+      title={named}
       closeLabel={t("dialog.close")}
       actions={
         <>

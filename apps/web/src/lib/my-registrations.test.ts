@@ -8,6 +8,7 @@ import {
   entryPatch,
   mayChange,
   movesToIneligible,
+  noChangeReason,
   personForEntry,
   type Entry,
 } from "./my-registrations.ts";
@@ -150,5 +151,23 @@ describe("changing an entry", () => {
     assert.ok(movesToIneligible(entry(), person, { ...draft, categoryId: "m21" }));
     const already = entry({ categoryId: "m21" });
     assert.ok(!movesToIneligible(already, person, draftOf(already)));
+  });
+});
+
+describe("noChangeReason", () => {
+  const ended = (status: Entry["competition"]["status"]) => ({
+    competition: competition("talvijudo", { status }),
+  });
+
+  it("goes by the entry's status, then the competition's", () => {
+    assert.equal(noChangeReason(entry({ status: "withdrawn" })), "entryWithdrawn");
+    assert.equal(noChangeReason(entry({ status: "removed" })), "entryRemoved");
+    assert.equal(
+      noChangeReason(entry({ status: "withdrawn", ...ended("cancelled") })),
+      "entryWithdrawn",
+    );
+    assert.equal(noChangeReason(entry(ended("cancelled"))), "cancelled");
+    assert.equal(noChangeReason(entry(ended("completed"))), "competitionEnded");
+    assert.equal(noChangeReason(entry()), "changesClosed");
   });
 });

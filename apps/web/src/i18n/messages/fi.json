@@ -1026,14 +1026,14 @@
       "statusOption": {
         "registered": "Ilmoittautuneet ({count})",
         "waitlisted": "Jonossa ({count})",
-        "withdrawn": "Peruutetut ({count})",
+        "withdrawn": "Perutut ({count})",
         "pending_confirmation": "Odottaa vahvistusta ({count})",
         "removed": "Poistetut ({count})"
       },
       "statusName": {
         "registered": "Ilmoittautunut",
         "waitlisted": "Jonossa",
-        "withdrawn": "Peruutettu",
+        "withdrawn": "Peruttu",
         "pending_confirmation": "Odottaa vahvistusta",
         "removed": "Poistettu"
       },
@@ -1348,6 +1348,11 @@
     "saveFailed": "Muutoksia ei tallennettu",
     "changeContact": "Muuta yhteystietoja",
     "changeContactOf": "Muuta yhteystietoja: {name}",
-    "otherChangesClosed": "Muutosaika on päättynyt. Muissa muutoksissa ota yhteyttä järjestäjään."
+    "otherChangesClosed": "Muutosaika on päättynyt. Muissa muutoksissa ota yhteyttä järjestäjään.",
+    "entryWithdrawn": "Ilmoittautuminen on peruttu.",
+    "entryRemoved": "Ilmoittautuminen on poistettu.",
+    "competitionEnded": "Kilpailu on päättynyt.",
+    "withdrawRefused": "Ilmoittautumista ei peruttu",
+    "withdrawNotAllowed": "Et voi enää perua tätä ilmoittautumista."
   }
 }
