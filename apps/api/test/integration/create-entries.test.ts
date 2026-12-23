@@ -367,6 +367,43 @@ describe("createEntries", () => {
     });
   });
 
+  it("AC-PRV-005: a registration request's log lines contain only IDs, codes and the outcome", async () => {
+    const sent = { entries: [eetu({ contactPhone: "040 000 0001" })] };
+    const failing: TransactionRunner = {
+      write: () => Promise.reject(new TypeError(`duplicate key: Eetu Lehtinen, ${CONTACT}`)),
+    };
+    const statuses = [
+      await post(account.sanna, sent),
+      // Refused: nobody Jari may register, and not a date of birth where a category goes.
+      await post(account.jari, sent),
+      await post(account.sanna, { entries: [eetu({ categoryId: "14.3.2017" })] }),
+      await post(account.sanna, { entries: "Eetu Lehtinen" }),
+      await post(account.sanna, sent, { runner: failing }),
+    ].map((response) => response.status);
+    assert.deepEqual(statuses, [200, 200, 200, 422, 500]);
+
+    const lines = logs.map((line) => JSON.parse(line) as Record<string, unknown>);
+    assert.deepEqual(
+      lines.filter(({ event }) => event === "api.response").map(({ status }) => status),
+      statuses,
+    );
+    const uuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+    const allowed: Record<string, RegExp> = {
+      time: /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/,
+      level: /^(info|error)$/,
+      event: /^api\.(response|unhandled_error)$/,
+      requestId: uuid,
+      accountId: uuid,
+      status: /^\d{3}$/,
+      errorType: /^TypeError$/,
+      errorAt: /^[\w.-]+:\d+:\d+$/,
+    };
+    for (const line of lines)
+      for (const [key, value] of Object.entries(line))
+        assert.match(String(value), allowed[key] ?? /^(?!)/, `${key} in ${JSON.stringify(line)}`);
+    assert.doesNotMatch(logs.join("\n"), /Eetu|Lehtinen|Jukara|2017|@|040 000/);
+  });
+
   describe("AC-REG-002 — The registration window", () => {
     it("AC-REG-002: before registration opens the request is refused with 409", async () => {
       const response = await post(account.iida, { entries: [iida()] }, { competitionId: SM });
