@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Proposed |
+| **Status** | Accepted (23.12.2026): job logic in the application, started once a night by EventBridge Scheduler. The AWS part is verified in slice 0b |
 | **Date** | 23.12.2026 |
 | **Decider** | Markus Paasovaara |
 | **Affects** | architecture.md §3–§4, developer-experience.md §4–§5, privacy-and-data.md §4.1, operations.md §7 |
@@ -36,7 +36,7 @@ The building of jobs was parked (#214) until it was decided whether they are bui
 
 GitHub Actions could also start the job, but production would then depend on the CI system and its access to AWS.
 
-## Recommendation
+## Decision
 
 **Option C.** AWS decides only *when* a run starts. The application decides everything else.
 
