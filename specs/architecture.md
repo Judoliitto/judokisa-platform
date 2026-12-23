@@ -125,7 +125,7 @@ Use **AWS eu-north-1 (Stockholm)** and copy backups to a second EU region ([ADR-
 | Results ingest | Same API (separate route group and credentials); raw uploads to S3 with versioning | ADR-0006 |
 | Live updates | Polling CloudFront-cached JSON; API Gateway WebSocket or AppSync Events only if needed | ADR-0006 |
 | Jobs and scheduler | EventBridge Scheduler starts one nightly Lambda function that runs our code; SQS keeps failed runs | [ADR-0011](adr/0011-scheduled-jobs.md). Dead-letter queue with alerts |
-| Notifications | SES; web push via VAPID from Lambda | |
+| Notifications | Outbox table, SES; web push via VAPID from Lambda | [ADR-0012](adr/0012-email-outbox-and-secret-links.md) (Proposed) |
 | Database | Aurora DSQL, after the spike in ADR-0003; fallback Aurora Serverless v2 with the Data API | ADR-0003 |
 | File storage | S3 + Lambda image processing | |
 | Audit log | Database table (append-only) | Separate store only if retention or volume demands it |
@@ -181,6 +181,7 @@ OWASP ASVS level 2 (§7). Architecture-level controls:
 | ADR-0009 | Usage analytics tool (level 1–2) | Planned, before beta |
 | [ADR-0010](adr/0010-backend-architecture.md) | Backend application architecture | Proposed |
 | [ADR-0011](adr/0011-scheduled-jobs.md) | Scheduled jobs: logic in the application, started by EventBridge Scheduler once a night | Accepted |
+| [ADR-0012](adr/0012-email-outbox-and-secret-links.md) | Email: a small outbox, Mailpit locally, secret links made when sent | Proposed |
 
 ## 9. Open points
 

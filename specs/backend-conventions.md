@@ -68,7 +68,7 @@ A repeated HTTP request is a separate concern. Follow [API conventions §7](api/
 
 ## 7. External effects
 
-Keep email, HTTP calls and other irreversible effects outside the retry callback. For reliable delivery, write an outbox record in the same transaction and let a worker deliver it after commit. Make delivery safe to repeat. Write required audit records in the transaction.
+Keep email, HTTP calls and other irreversible effects outside the retry callback. For reliable delivery, write an outbox record in the same transaction and let a separate step deliver it after commit ([ADR-0012](adr/0012-email-outbox-and-secret-links.md) for messages). Make delivery safe to repeat. Write required audit records in the transaction.
 
 Send notifications only through `notifications.notify(tx, event)` ([notifications.md](features/notifications.md)).
 

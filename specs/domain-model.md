@@ -390,7 +390,7 @@ Unlinked contestants (null person_id) are never shown on record pages (§4.17); 
 | Table | Module | Fields | Notes |
 |---|---|---|---|
 | Session | identity | account_id, created_at, last_used_at, revoked_at | A signed-in device; ends after 30 idle days (features/identity-accounts.md BR-ID-007). The refresh token is not stored |
-| ActionToken | identity | purpose enum(referee_response, claim_invitation, delegation_invitation), subject_id, token_hash, expires_at, last_used_at, revoked_at | Single-purpose links (§4.14). Only a hash is stored. Referee links stay usable until the competition starts |
+| ActionToken | identity | purpose enum(referee_response, claim_invitation, delegation_invitation), subject_id, token_hash, expires_at, last_used_at, revoked_at | Single-purpose links (§4.14). Only a hash is stored, and it is empty until the message with the link is sent (ADR-0012). Referee links stay usable until the competition starts |
 | ReviewItem | identity | kind enum(duplicate_person, result_link, identity_claim, pending_club, pending_membership), subject ids (json), status enum(open, resolved, dismissed), resolved_by_account_id, resolution (json) | One Administrator queue (§4.16, §4.17, Q29) |
 | PersonMerge | identity | kept_person_id, merged_person_id, merged_by_account_id, merged_at, moved_counts (json) | Audit-logged; merged person keeps `merged_into_person_id` |
 | PictureReport | identity | person_id, reporter_account_id (nullable), reason, status enum(open, removed, dismissed) | Anyone can report (§3) |
@@ -399,7 +399,7 @@ Unlinked contestants (null person_id) are never shown on record pages (§4.17); 
 | AppGrant *(reserved)* | api | account_id, app_client_id, level, person_ids (json), granted_at, revoked_at | For "Sign in with Judokisa" (later, flow B in design/sign-in-mockup.html); not built in the first version |
 | PushSubscription | notifications | account_id, endpoint, keys (json), last_success_at | PD-like device data; removed when push fails permanently |
 | NotificationPreference | notifications | account_id, kind, channel enum(email, push), enabled | |
-| OutboundMessage | notifications | notification_id (NTF-…), channel, recipient_account_id, recipient_email (PD, erased after 30 days), status enum(queued, sent, delivered, bounced, failed), provider_message_id | Delivery tracking and bounce handling (§7) |
+| OutboundMessage | notifications | event_id (shared by the messages of one event), notification_id (NTF-…), event (json, IDs only), records (json, IDs only), language, channel, recipient_kind enum(account, entry_contact, invitation), recipient_id, recipient_email (PD, erased after 30 days), status enum(queued, sent, delivered, bounced, failed, dropped), attempts, next_attempt_at, finished_at, provider_message_id | Outbox, delivery tracking and bounce handling (§7). `dropped`: the recipient could no longer be told when it was sent. Never holds a text, link or token (ADR-0012) |
 | GdprRequest | privacy | account_id, person_id, kind enum(export, deletion), status, requested_at, completed_at, export_storage_key | §4.14 |
 | AuditEntry | audit | occurred_at, actor_account_id, actor_app_client_id, on_behalf_of_person_id, via, action, entity_type, entity_id, before (json), after (json), verification_method | Append-only; §2.8. A scheduled job has no actor, and `via` is `job:<name>` (ADR-0011). Before/after may hold PD — redaction on GDPR deletion in privacy-and-data.md. Retention 2 years (Q9) |
 

@@ -17,10 +17,11 @@ Every feature tells people what happened through one service, so that who is tol
 
 **In scope**
 - The notification service, its delivery port and the texts
+- The outbox, sending, and the local inbox in Mailpit ([ADR-0012](../adr/0012-email-outbox-and-secret-links.md), Proposed; built in slice 5)
 - `NTF-CMP-001`, `NTF-REG-001` to `NTF-REG-004`
 
 **Out of scope** (with where it is handled, or why it is left out)
-- Outbox, SES, a local mail adapter, queue, retries, dead letters and bounces (#212). Until then the only adapter sends and stores nothing, and no screen says that a message was sent
+- SES, what starts the sending on AWS, dead letters, alerts and bounces (#212). Until then messages leave only locally, and no screen says that a message was sent
 - Web push, calendar files, notification preferences and the account's language preference: not built yet
 - Raising `NTF-REG-001` to `NTF-REG-004`: the registration operations
 - Sign-in codes, which the identity service sends ([identity-accounts.md](identity-accounts.md) `NTF-ID-001`)
@@ -29,12 +30,13 @@ Every feature tells people what happened through one service, so that who is tol
 
 ## 3. Data
 
-No tables of its own. The outbox (`OutboundMessage`, domain-model.md) comes with #212.
+The outbox is `OutboundMessage` (domain-model.md §8), one row per message.
 
 | Entity | Field / derived value | Notes |
 |---|---|---|
 | Message (in memory) | `NTF-` ID, recipient reference, language, record IDs | No address, name or text |
-| Recipient reference | an account, or an entry's contact | Resolved to an address by the delivery adapter |
+| Recipient reference | an account, an entry's contact, or the invited address of an invitation | Resolved to an address when the message is stored |
+| OutboundMessage | event, recipient, records, language, address, status, attempts, next attempt | IDs only, apart from the address. Never a text, a link or a token |
 
 ## 4. API
 
@@ -47,7 +49,9 @@ None. No operation of its own.
 | Feature | Calls `notifications.notify(tx, event)` once per change or batch, with an `NTF-` ID and record IDs |
 | Service | Finds the recipients, removes duplicates, groups into one message per recipient |
 | Templates | Turn a message into a subject and text in Finnish and English |
-| `NotificationDelivery` port | `enqueue(tx, messages)`. Knows nothing of channels, so web push can use it later |
+| `NotificationDelivery` port | `enqueue(tx, event, messages)` stores the messages. Knows nothing of channels, so web push can use it later |
+| Sender | `sendDue()` claims waiting messages, checks the recipients again, makes the text and any secret link, sends, and records the result |
+| Email adapter | Sends one finished email: Mailpit locally, SES later (#212) |
 
 A new notification adds an event, a recipient rule and templates; the service does not change.
 
@@ -66,6 +70,11 @@ None.
 | `BR-NTF-005` | `NTF-CMP-001` goes to every entry's contact and, for a minor's entry, also to the minor if they have an account, to the minor's effective guardians and, when a Club Representative registered the entry, to that representative while they still represent the minor (BR-AUTH-021) and are not blocked (BR-ID-046). The age is taken from the exact date of birth when the notice is made; an unknown date counts as a minor. A pending or rejected delegation gives nothing. The guardian link gives nothing from the 18th birthday. The contact address is separate from the link: it is used as stored on the entry, whoever it belongs to and at any age (Markus, 22.12.2026) | §3 Person, §5 Age Rules, hard rule 4 |
 | `BR-NTF-006` | Messages and log lines hold identifiers and `NTF-` codes only | §7 Privacy by Design, hard rule 2 |
 | `BR-NTF-007` | `NTF-REG-001` and `NTF-REG-003` go to the registrant side (registration.md `BR-REG-025`): each participant with an account, a minor's effective guardians, and the registrant while they could still register every participant (BR-AUTH-021). They also go to each entry's contact address (decision Q120). Age, delegations, club blocks and the contact address are as in `BR-NTF-005` | §4.3, hard rule 4 |
+| `BR-NTF-008` | Messages are stored in the transaction of the change and sent only after it has committed. A failed sending never affects the change. It is tried again after 1 minute, then after a doubling wait of at most 1 hour, and given up after 24 hours (`failed`; #212 may choose a longer time for AWS). A message may in rare cases arrive twice | [ADR-0012](../adr/0012-email-outbox-and-secret-links.md) §2 |
+| `BR-NTF-009` | When a message is sent, the recipient rule runs again with that moment's Finnish date. An account or invited address that the rule no longer finds gets nothing (`dropped`), and one it still finds is told only of the records it finds now. No recipient is added. An entry's contact address is used as stored, as in `BR-NTF-005` | Hard rule 4 |
+| `BR-NTF-010` | A secret link is made when its message is sent. Only the hash of its token is stored. The token is never in the outbox, a queue, a log, an error or an API answer | [ADR-0012](../adr/0012-email-outbox-and-secret-links.md) §3, hard rule 5 |
+| `BR-NTF-011` | The address on a message is erased 30 days after it was sent, dropped or given up. The rest of the row stays | §7 Privacy by Design, Q49 |
+| `BR-NTF-012` | The Mailpit adapter works only in the local environment (BR-DEV-005). Where no email adapter is set, messages are neither stored nor sent | Hard rule 2, developer-experience.md §5.8 |
 
 Disabled accounts are not recipients. An entry contact is used as stored on the entry (registration.md `BR-REG-011`).
 
@@ -126,6 +135,64 @@ Then it has a subject and a text in its language, Finnish or English
 And an English text uses the Finnish reason when there is no English one
 ```
 
+### `AC-NTF-006` — Sent after the change
+
+Verifies: `BR-NTF-008`
+
+```gherkin
+Given Mailpit is not running
+When a manager cancels a published competition
+Then the cancellation succeeds and its messages wait
+When Mailpit runs again and the next attempt is due
+Then each recipient gets the message in Mailpit
+And two senders working at the same time don't both send it
+```
+
+### `AC-NTF-007` — Checked again before sending
+
+Verifies: `BR-NTF-009`
+
+```gherkin
+Given a message about a child's entry waits for the child's guardian
+When the child turns 18 before it is sent
+Then the guardian does not get it and its status is "dropped"
+And the message to the entry's contact address is sent
+```
+
+### `AC-NTF-008` — The secret link exists only in the message
+
+Verifies: `BR-NTF-010`
+
+```gherkin
+Given Sanna invited Iida to her own login and the message has not been sent
+Then no token hash exists for the invitation
+When the message is sent
+Then the link in it opens the invitation
+And the database holds only the hash of its token, and no log line holds the token or the address
+When the invitation is revoked before the message is sent
+Then nothing is sent
+```
+
+### `AC-NTF-009` — Addresses are erased
+
+Verifies: `BR-NTF-011`
+
+```gherkin
+Given one message was sent and another was given up, both 30 days ago
+When the retention job runs
+Then neither has an address and both keep their status
+```
+
+### `AC-NTF-010` — Mailpit only locally
+
+Verifies: `BR-NTF-012`
+
+```gherkin
+Given the Mailpit address is set
+When the API starts in preview, staging or production
+Then it refuses to start and names the setting
+```
+
 ## 8. Notifications
 
 | ID | Trigger | Recipients |
@@ -142,13 +209,15 @@ The three `NTF-REG` events hold entry IDs of one competition only. Their recipie
 
 ## 9. Audit, privacy and logging
 
-No audit entries of its own: the change that raises a notification is audited. Messages hold references only. Addresses are compared inside the recipient lookup to remove duplicates and are never returned or logged.
+No audit entries of its own: the change that raises a notification is audited. Messages hold references only. Addresses are compared inside the recipient lookup to remove duplicates, stored on the outbox row (`BR-NTF-011`) and never logged. An error from the email service is logged as a code only, because its text can repeat the address.
 
 ## 10. Edge cases
 
 - **Nobody to tell:** nothing is handed to delivery.
-- **Recipient changes before sending:** the recipients and their addresses are those at the time of the change. The adapter resolves addresses in `enqueue`, since one contact may stand for several entries.
-- **Texts and later edits:** a text is made from the records as they are when rendered; #212 decides when that is.
+- **Recipient changes before sending:** nobody is added, and people who may no longer be told are left out (`BR-NTF-009`). The address is the one at the time of the change, since one contact may stand for several entries.
+- **A rule that runs twice:** a recipient rule must give the same answer when it is sent as when the change was made, unless somebody's rights have changed. A notice that a link has ended therefore finds its people from the ended link, not from a link that was active before.
+- **Texts and later edits:** a text is made from the records as they are when it is sent.
+- **Sent twice with a secret link:** only the link in the newer message works (ADR-0012).
 
 ## 11. Open questions
 
