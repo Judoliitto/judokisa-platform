@@ -254,18 +254,33 @@ paths:
       x-public-api: first-party
       security: [{ accountToken: [] }]
       description: |
-        Sign-up with a first-time profile (features/identity-accounts.md BR-ID-010, BR-ID-011).
-        The credential is the access token of a new identity, which has no account yet. Creates
-        the Person and an active account, sets the HttpOnly session cookie and returns an access
-        token. Under 13 on the day by the exact date of birth, in Finnish time, the answer is 422
-        `under_13_needs_guardian`: nothing is stored and the identity-service user is deleted
-        (BR-ID-012). 409 `account_exists` when the identity already has an account. Identity
-        claims (BR-ID-013) and claim invitation tokens are not accepted yet.
+        Sign-up with a first-time profile or a claim invitation token
+        (features/identity-accounts.md BR-ID-010, BR-ID-011, BR-ID-019). The credential is the
+        access token of a new identity, which has no account yet. Creates an active account, sets
+        the HttpOnly session cookie and returns an access token. 409 `account_exists` when the
+        identity already has an account. A body with fields of both kinds gets 422 `unknown_field`.
+
+        **Profile:** creates the Person too. Under 13 on the day by the exact date of birth, in
+        Finnish time, the answer is 422 `under_13_needs_guardian`: nothing is stored and the
+        identity-service user is deleted (BR-ID-012). Identity claims (BR-ID-013) are not made yet.
+
+        **Token:** links the new account to the invited Person, at any age, with no matching and no
+        approval. The verified email of the identity may differ from the invited address. The
+        invitation then can't be used again: of two simultaneous requests one gets 409. Nothing is
+        created, and the identity is kept so that the user can try another link, on:
+        404 `not_found` (no invitation has this token, or a newer message replaced it), 409
+        `invitation_expired`, `invitation_used` or `invitation_revoked` as in
+        `previewClaimInvitation`, 409 `person_has_account` (the invited Person got an account in
+        another way), and 409 `email_in_use` (another account has the identity's email).
+        No answer names the invited Person. Audited as `claim_invitation_accepted`.
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/FirstTimeProfile' }
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/FirstTimeProfile'
+                - $ref: '#/components/schemas/ClaimInvitationToken'
       responses:
         '201':
           description: Account created. Sets the HttpOnly session cookie.
@@ -297,45 +312,548 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
 
   /persons/{personId}:
+    parameters:
+      - name: personId
+        in: path
+        required: true
+        description: The person's ID.
+        schema: { $ref: '#/components/schemas/Uuid' }
+    get:
+      operationId: getPerson
+      tags: [identity-accounts]
+      summary: A person's profile
+      description: |
+        The person as the caller may see them (authorization.md §8). Fields outside the caller's view
+        are left out, never sent as null:
+
+        - **Basic** (every caller allowed here): everything the schema requires.
+        - **Contact** (the person, a guardian, a trusted helper, an Administrator): also `phone`,
+          `email`, `defaultCategoryCode` and `defaultWeightClass`.
+
+        A person the caller is not covered for gets the same 404 as an unknown ID (BR-AUTH-015): so does
+        the requester of a guardian request that is pending, rejected or expired (BR-ID-034), and a
+        former guardian from the child's 18th birthday, 00:00 Finnish time (BR-AUTH-008).
+      x-permission: person.view
+      x-public-api: first-party
+      x-cache: private
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: The person.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Person' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
     patch:
       operationId: updatePerson
       tags: [identity-accounts]
+      summary: Change a person's profile
+      description: |
+        Changes the fields that are sent (features/identity-accounts.md BR-ID-022 to BR-ID-025). Each
+        needs its capability (authorization.md §6.2): `edit_identity` for name, date of birth, gender,
+        nationality and grade, `edit_contact` for the rest. `getPerson` tells which ones the caller may
+        change, in `fieldRights`.
+
+        One field that the caller may not change refuses the whole request, and nothing is saved
+        (BR-AUTH-020): 403 `forbidden`, where `errors` has one issue for each refused field, with a
+        `fieldRights` reason as its code. That includes `email` of a person who has an account, for
+        every caller (`account_email`, BR-ID-024). A caller who sees the person but may change nothing,
+        such as a Club Representative, also gets 403; one who may not see them gets 404.
+
+        403 `admin_required`: a date of birth that is already set would move the person across 13 or
+        18 today, in either direction (exact date, Finnish time). Only an Administrator may do that
+        (BR-ID-025). While the date of birth is empty, the person or a guardian may enter it
+        (BR-ID-023), whatever age it gives. It can't be emptied.
+
+        422 `validation_failed` codes: `required` (null or empty where a value is needed), `too_long`,
+        `invalid_date`, `out_of_range` (date of birth before 1.1.1900 or after today), `invalid_email`
+        and `invalid_value`. The order of checks is 404, 400 `if_match_required`, 422, 403, 412.
+
+        This operation is served to a caller whose own date of birth is missing; every other operation
+        answers them 409 `date_of_birth_required`.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
       x-permission: profile.edit
       x-public-api: first-party
+      x-audit: person_changed
       security: [{ accountToken: [] }]
-      description: |
-        Enters a missing date of birth (BR-ID-023, AC-ID-011), by the person themselves or a
-        guardian. The only field accepted yet is `dateOfBirth`, and only while it is empty:
-        changing a set date of birth answers 403. The other profile fields come with profile
-        editing (F6, BR-ID-022). This operation is served to a caller whose own date of birth
-        is missing; every other operation answers them 409 `date_of_birth_required`.
-      parameters:
-        - name: personId
-          in: path
-          required: true
-          schema: { $ref: '#/components/schemas/Uuid' }
-        - $ref: '#/components/parameters/IfMatch'
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [dateOfBirth]
-              properties:
-                dateOfBirth: { $ref: '#/components/schemas/Date' }
+            schema: { $ref: '#/components/schemas/PersonPatch' }
       responses:
-        '204':
-          description: Saved.
+        '200':
+          description: Saved. The person as the caller now sees them.
           headers:
             ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Person' }
+        '204':
+          description: |
+            Saved, and the caller can no longer see the person: a guardian entered a missing date of
+            birth that makes the person 18 or older.
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
         '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /me/people:
+    get:
+      operationId: listMyPeople
+      tags: [identity-accounts]
+      summary: The persons I act for, and my own guardian requests
+      description: |
+        The caller, the persons they act for now (authorization.md §6.1), and their own guardian
+        requests (features/delegations.md §4). Only guardian links are returned until coaches and
+        trusted helpers are built: such a link gives no rights yet (Q135).
+
+        `requests` holds the caller's pending requests, and those rejected or expired in the last 30
+        days. A request shows only what the requester typed and when. It never shows that the person was
+        found, who they are, or who can confirm or did reject the request (BR-ID-031). Approved and
+        cancelled requests are left out, and so is a rejected or expired one when the caller has a newer
+        request or an active link to the same person.
+
+        Not paginated: one family is a short list.
+      x-permission: delegation.manage
+      x-public-api: first-party
+      x-cache: private
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: The caller's people.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MyPeople' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+    post:
+      operationId: addChild
+      tags: [identity-accounts]
+      summary: Add a child
+      description: |
+        Adds a new child, or asks to become the guardian of one who is already in Judokisa
+        (BR-ID-031 to BR-ID-036, BR-ID-049 to BR-ID-051). The caller doesn't choose which: the backend
+        matches the name (ignoring case, accents and extra spaces) and the exact date of birth.
+
+        - **No match:** 201 `created`. The child is created with the caller as active guardian
+          (`created_person`), and a requested membership when `clubId` was given.
+        - **One match:** 201 `requested`. A guardian request is made and gives no access until somebody
+          confirms it. The chosen club is not saved, and the answer doesn't say so. If the caller
+          already has a pending request for the same person, that one is returned, as first typed.
+        - **Several matches:** a given club may pick one of them. It never turns a match into "no
+          match". If several remain: 409 `match_unclear`, and nothing is created.
+
+        **A `requested` answer reveals nothing but that a confirmation is needed.** It is built only
+        from what the requester typed and from the request itself. It has the same fields whether or not
+        the person has an account, a guardian or a club. `request.id` is the request's own ID, not the
+        person's. Neither answer has a `Location` or `ETag` header.
+
+        Checked in this order, all of it before any matching: 422 `delegate_too_young` (the caller is
+        under 18), 422 `unknown_field` or `validation_failed` (`required`, `too_long`, `invalid_date`,
+        `out_of_range`, `invalid_value`; `club_not_approved` at `/clubId` for a club that is unknown or
+        not approved), and 422 `child_not_minor` (18 or older on the day by the exact date of birth, in
+        Finnish time).
+
+        Other 409 codes: `already_guardian` (the one match is a child the caller is already an active
+        guardian of, so it tells nothing new), `idempotency_key_reused`, and `delegation_ended` (a
+        repeat of a request whose link or guardian request has ended since). No problem has `params` or
+        says how many persons matched.
+
+        Audited as `delegation_created`, with the status `active` or `requested`.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: |
+            Client-generated UUID, required (400 `malformed_request` without it or when it is not a
+            UUID). A repeat with the same key and body within 24 hours changes nothing and gives the
+            same outcome for the same record (BR-API-005). A failed request is not remembered.
+          schema: { $ref: '#/components/schemas/Uuid' }
+      x-permission: delegation.request
+      x-public-api: first-party
+      x-audit: delegation_created
+      security: [{ accountToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewChild' }
+      responses:
+        '201':
+          description: The child was added, or a guardian request was made. `outcome` tells which.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AddChildResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /me/delegation-requests:
+    get:
+      operationId: listDelegationRequestsToDecide
+      tags: [identity-accounts]
+      summary: Guardian requests I may approve or reject
+      description: |
+        Pending guardian requests that the caller may decide (BR-ID-033): about themselves when they
+        are 13 or older, and about the children they are an active guardian of. Oldest first. Left out:
+        the caller's own requests (BR-ID-040), those older than 30 days and those whose child has turned
+        18, also when no job has ended them yet. An Administrator's role adds nothing here: they decide
+        a request through `listPersonDelegations` of the person.
+
+        An empty list for everyone else, a child under 13 included. Not paginated: one family is a
+        short list.
+      x-permission: delegation.manage
+      x-public-api: first-party
+      x-cache: private
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: The requests.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DelegationRequestsToDecide' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /persons/{personId}/delegations:
+    parameters:
+      - name: personId
+        in: path
+        required: true
+        description: The person whose delegations are listed.
+        schema: { $ref: '#/components/schemas/Uuid' }
+    get:
+      operationId: listPersonDelegations
+      tags: [identity-accounts]
+      summary: Who can act for me, or for a child
+      description: |
+        Everyone who can act for the person now, blocked clubs, and what is pending (BR-ID-047). For the
+        person at any age, their active guardians and an Administrator; anyone else gets 404.
+
+        **Names only.** No phone number, email or date of birth of anyone, and no person or account ID
+        of the others (BR-ID-048). That includes the address of a pending own-login invitation, which
+        only `listMyPeople` returns.
+
+        `actions` is what the caller may do to that row now. The client shows no other actions and
+        needs no age or role rules. A coach or trusted helper is listed by name, but the link gives no
+        rights and has no actions yet (Q135). A guardian link stops being listed on the person's 18th
+        birthday, and a request 30 days after it was made, also when no job has ended them yet.
+      x-permission: delegation.manage
+      x-public-api: first-party
+      x-cache: private
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: Who can act for the person.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PersonDelegations' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /delegations/{delegationId}/approve:
+    parameters:
+      - name: delegationId
+        in: path
+        required: true
+        description: The ID of the link or the request.
+        schema: { $ref: '#/components/schemas/Uuid' }
+    post:
+      operationId: approveDelegationRequest
+      tags: [identity-accounts]
+      summary: Approve a guardian request
+      description: |
+        The requester becomes an active guardian until the child's 18th birthday (BR-ID-033). For the
+        athlete if 13 or older, an active guardian of the child, and an Administrator. The first of
+        these that fits the caller is recorded as the verification method: `athlete_approval`,
+        `existing_guardian_invite`, `administrator`.
+
+        Only for a pending request. 404 for a caller who has nothing to do with it, as for an unknown
+        ID. 403 `forbidden` for one who has but may not decide it: the requester, whatever their other
+        roles (BR-AUTH-012), and an athlete under 13. 409 `request_not_pending` when it was already
+        decided or cancelled. 409 `request_expired` when it is older than 30 days or the child has
+        turned 18, also when no job has ended it yet. A stale `If-Match` gets 412 before either 409.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      x-permission: delegation.manage
+      x-public-api: first-party
+      x-audit: delegation_approved
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: Approved.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DelegationState' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /delegations/{delegationId}/reject:
+    parameters:
+      - name: delegationId
+        in: path
+        required: true
+        description: The ID of the link or the request.
+        schema: { $ref: '#/components/schemas/Uuid' }
+    post:
+      operationId: rejectDelegationRequest
+      tags: [identity-accounts]
+      summary: Reject a guardian request
+      description: |
+        Ends the request with the reason `rejected`. For the same callers as `approveDelegationRequest`.
+        The requester learns that it was rejected, not by whom. They may ask again.
+
+        Only for a pending request. 404 for a caller who has nothing to do with it, as for an unknown
+        ID. 403 `forbidden` for one who has but may not decide it: the requester, whatever their other
+        roles (BR-AUTH-012), and an athlete under 13. 409 `request_not_pending` when it was already
+        decided or cancelled. 409 `request_expired` when it is older than 30 days or the child has
+        turned 18, also when no job has ended it yet. A stale `If-Match` gets 412 before either 409.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      x-permission: delegation.manage
+      x-public-api: first-party
+      x-audit: delegation_rejected
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: Rejected.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DelegationState' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /delegations/{delegationId}/revoke:
+    parameters:
+      - name: delegationId
+        in: path
+        required: true
+        description: The ID of the link or the request.
+        schema: { $ref: '#/components/schemas/Uuid' }
+    post:
+      operationId: revokeDelegation
+      tags: [identity-accounts]
+      summary: End a guardian link, step down, or cancel a request
+      description: |
+        Ends the link or the request at once: the next request is decided without it. The caller's
+        place decides what it means (BR-ID-039, BR-ID-040):
+
+        - the guardian themselves steps down: `stepped_down`
+        - the requester cancels their own pending request: `stepped_down`
+        - an Administrator removes an active guardian: `revoked`
+
+        The status becomes `revoked` in each case. 403 `forbidden` for others who see the link: another
+        guardian of the child and the athlete under 18 (only an Administrator removes a guardian), and
+        anyone but the requester for a pending request (use `rejectDelegationRequest`). An Administrator
+        gets 409 `request_pending` for that instead. A coach or trusted helper link can't be ended here
+        yet: 403. Everyone else gets 404, as for an unknown ID. 409 `delegation_ended` when it has
+        already ended, also by age or time. A stale `If-Match` gets 412 before either 409.
+
+        The answer shows nothing about the persons, because the requester may not know them.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      x-permission: delegation.manage
+      x-public-api: first-party
+      x-audit: delegation_revoked
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: Ended.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DelegationState' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /persons/{personId}/claim-invitations:
+    parameters:
+      - name: personId
+        in: path
+        required: true
+        description: The person who gets their own login.
+        schema: { $ref: '#/components/schemas/Uuid' }
+    post:
+      operationId: createClaimInvitation
+      tags: [identity-accounts]
+      summary: Invite a person to their own login
+      description: |
+        An active guardian of the person, or an Administrator, invites them to create an account for
+        their existing Person, at any age (features/identity-accounts.md BR-ID-018, BR-ID-019). A
+        pending invitation of the same person is revoked, and its link stops working, so this operation
+        also makes a new link.
+
+        **The link and its token are never returned, to anyone.** They don't exist yet: the token is made
+        when the message is sent, and only its hash is stored (ADR-0012 §3).
+
+        404 for a person the caller is not covered for, and 403 `forbidden` for a caller who sees them
+        but may not invite. 409 `person_has_account` is checked before 409 `email_in_use` (an account
+        already has the address, ignoring case; the guardian's own included, AC-ID-008). Other 409
+        codes: `idempotency_key_reused`, and `invitation_not_pending` (a repeat of a request whose
+        invitation has ended since). 422 `validation_failed` codes at `/email`: `required`, `too_long`,
+        `invalid_email`. There is no `Location` header: an invitation has no address of its own.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: |
+            Client-generated UUID, required (400 `malformed_request` without it or when it is not a
+            UUID). A repeat with the same key and body within 24 hours changes nothing and gives the
+            same outcome for the same record (BR-API-005). A failed request is not remembered.
+          schema: { $ref: '#/components/schemas/Uuid' }
+      x-permission: claim_invitation.create
+      x-public-api: first-party
+      x-audit: claim_invitation_created
+      security: [{ accountToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewClaimInvitation' }
+      responses:
+        '201':
+          description: The pending invitation.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClaimInvitation' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /claim-invitations/{invitationId}/revoke:
+    parameters:
+      - name: invitationId
+        in: path
+        required: true
+        description: The invitation's ID.
+        schema: { $ref: '#/components/schemas/Uuid' }
+    post:
+      operationId: revokeClaimInvitation
+      tags: [identity-accounts]
+      summary: Revoke an own-login invitation
+      description: |
+        The link stops working and the address is erased. For every active guardian of the invited
+        person, whoever invited, and an Administrator. Others get 404, as for an unknown ID. 409
+        `invitation_not_pending` when it has been used, has expired or was already revoked. It takes no
+        `If-Match`: an invitation has nothing to edit.
+      x-permission: claim_invitation.create
+      x-public-api: first-party
+      x-audit: claim_invitation_revoked
+      security: [{ accountToken: [] }]
+      responses:
+        '204':
+          description: Revoked.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /claim-invitations/preview:
+    post:
+      operationId: previewClaimInvitation
+      tags: [identity-accounts]
+      summary: What an own-login invitation is for
+      description: |
+        For the landing page of the link (features/identity-accounts.md §5). Needs no sign-in, changes
+        nothing and doesn't use the invitation. The token comes in the body, never in the address
+        (conventions §9). It is a secret: never logged, and no answer repeats it.
+
+        404 `not_found` for a string that is no invitation's token, also when a newer message replaced it
+        or the row was deleted 90 days after it ended. For an invitation that has ended:
+
+        - 409 `invitation_used`: an account was created with it
+        - 409 `invitation_revoked`: it was revoked or replaced by a newer invitation, or the guardian
+          who invited can no longer act for the person, for example because the person turned 18
+        - 409 `invitation_expired`: 14 days have passed since the message was sent
+
+        The first that fits, in this order. None of them names anybody.
+      x-permission: claim_invitation.accept
+      x-public-api: first-party
+      security: [{}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClaimInvitationToken' }
+      responses:
+        '200':
+          description: The invitation can be used.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClaimInvitationPreview' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
   /competitions:
     get:
@@ -1848,7 +2366,7 @@ components:
         firstName: { type: string, minLength: 1, maxLength: 100 }
         lastName: { type: string, minLength: 1, maxLength: 100 }
         dateOfBirth: { $ref: '#/components/schemas/Date' }
-        gender: { type: string, enum: [woman, man, unspecified] }
+        gender: { $ref: '#/components/schemas/Gender' }
     SessionAccess:
       type: object
       required: [accessToken]
@@ -1871,6 +2389,448 @@ components:
           type: string
           description: The own Person's `ETag`, for `If-Match` on `updatePerson`.
         roles: { type: array, items: { type: string } }
+    # --- Family (features/delegations.md, features/identity-accounts.md) ----
+
+    Gender:
+      type: string
+      enum: [woman, man, unspecified]
+    JudoGrade:
+      type: string
+      enum: [kyu6, kyu5, kyu4, kyu3, kyu2, kyu1, dan1, dan2, dan3, dan4, dan5, dan6, dan7, dan8, dan9, dan10]
+    PersonName:
+      type: object
+      description: A name and nothing else (BR-ID-048).
+      required: [firstName, lastName]
+      additionalProperties: false
+      properties:
+        firstName: { type: string }
+        lastName: { type: string }
+    PersonClub:
+      type: object
+      description: A membership that has not ended.
+      required: [id, name, status]
+      additionalProperties: false
+      properties:
+        id: { $ref: '#/components/schemas/Uuid', description: The club's ID. }
+        name: { type: string }
+        status:
+          type: string
+          description: '`requested` until the club confirms it.'
+          enum: [requested, confirmed]
+    PersonField:
+      type: string
+      description: A field that `updatePerson` takes.
+      enum:
+        [firstName, lastName, dateOfBirth, gender, nationality, judoGrade, phone, email,
+         defaultCategoryCode, defaultWeightClass]
+    FieldRight:
+      type: object
+      required: [field, canEdit, reason]
+      additionalProperties: false
+      properties:
+        field: { $ref: '#/components/schemas/PersonField' }
+        canEdit: { type: boolean }
+        reason:
+          type: [string, 'null']
+          description: |
+            Why the caller can't change the field; null when they can.
+            `guardian_only`: it is the caller's own, and until they are 18 a guardian changes it.
+            `account_email`: the address of the person's account, changed only by the account holder
+            with a code (BR-ID-024). `not_allowed`: the caller may only look.
+          enum: [guardian_only, account_email, not_allowed, null]
+    Person:
+      type: object
+      description: |
+        A person as the caller may see them. The fields that are not required are left out for a
+        caller without the contact view (authorization.md §8).
+      required:
+        [id, version, firstName, lastName, dateOfBirth, gender, nationality, judoGrade, clubs,
+         fieldRights]
+      additionalProperties: false
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        version:
+          type: string
+          description: The same value as the `ETag`, for `If-Match` on `updatePerson`.
+        firstName: { type: string }
+        lastName: { type: string }
+        dateOfBirth:
+          type: [string, 'null']
+          format: date
+          description: Null only for a migrated person; they count as a minor until it is entered.
+        gender: { $ref: '#/components/schemas/Gender' }
+        nationality: { type: string, description: IOC code., examples: [FIN] }
+        judoGrade:
+          description: Null when it is not known.
+          oneOf:
+            - $ref: '#/components/schemas/JudoGrade'
+            - type: 'null'
+        clubs:
+          type: array
+          description: By name.
+          items: { $ref: '#/components/schemas/PersonClub' }
+        phone: { type: [string, 'null'] }
+        email:
+          type: [string, 'null']
+          description: |
+            The account's address for a person with an account, otherwise the person's own contact
+            address (BR-ID-024).
+        defaultCategoryCode:
+          type: [string, 'null']
+          description: The category code that pre-fills a registration (BR-REG-008).
+        defaultWeightClass:
+          type: [string, 'null']
+          description: The weight class label that pre-fills a registration (BR-REG-009).
+        fieldRights:
+          type: array
+          description: |
+            One item for each PersonField in this answer. A new date of birth can still get 403
+            `admin_required`, which depends on the date.
+          items: { $ref: '#/components/schemas/FieldRight' }
+    PersonPatch:
+      type: object
+      description: |
+        Send only what changes. Null empties a field that allows it. Text is trimmed. The default
+        category and weight class are saved as given and not checked against any competition.
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        firstName: { type: string, minLength: 1, maxLength: 100 }
+        lastName: { type: string, minLength: 1, maxLength: 100 }
+        dateOfBirth: { $ref: '#/components/schemas/Date' }
+        gender: { $ref: '#/components/schemas/Gender' }
+        nationality: { type: string, pattern: '^[A-Z]{3}$', description: IOC code. }
+        judoGrade:
+          oneOf:
+            - $ref: '#/components/schemas/JudoGrade'
+            - type: 'null'
+        phone: { type: [string, 'null'], maxLength: 40 }
+        email: { type: [string, 'null'], format: email, maxLength: 254 }
+        defaultCategoryCode: { type: [string, 'null'], pattern: '^[A-Za-z0-9-]+$', maxLength: 20 }
+        defaultWeightClass:
+          type: [string, 'null']
+          pattern: '^(open|[-+]\d{1,3}(\.\d)?)$'
+          maxLength: 20
+    DelegationType:
+      type: string
+      enum: [guardian, coach, trusted_helper]
+    FamilyPerson:
+      type: object
+      description: A person on a card in My people. `getPerson` has the rest.
+      required: [id, firstName, lastName, dateOfBirth, judoGrade, clubs]
+      additionalProperties: false
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        firstName: { type: string }
+        lastName: { type: string }
+        dateOfBirth: { type: [string, 'null'], format: date }
+        judoGrade:
+          oneOf:
+            - $ref: '#/components/schemas/JudoGrade'
+            - type: 'null'
+        clubs:
+          type: array
+          description: By name.
+          items: { $ref: '#/components/schemas/PersonClub' }
+    MyPerson:
+      type: object
+      description: A person the caller acts for.
+      required: [person, relationship, delegationId, delegationVersion, hasAccount, actions]
+      additionalProperties: false
+      properties:
+        person: { $ref: '#/components/schemas/FamilyPerson' }
+        relationship: { $ref: '#/components/schemas/DelegationType' }
+        delegationId:
+          $ref: '#/components/schemas/Uuid'
+          description: The caller's link, for `revokeDelegation`.
+        delegationVersion:
+          type: string
+          description: The `If-Match` for `revokeDelegation`.
+        hasAccount: { type: boolean, description: The person has their own login. }
+        accountEmail:
+          type: [string, 'null']
+          description: |
+            The email of the person's own account; null when they have none. Left out for a caller
+            without `view_contact` for the person, such as a coach.
+        claimInvitation:
+          description: |
+            The person's pending own-login invitation, whoever made it; null when there is none or
+            it has expired. Left out for a caller who may not invite. Never has the link or token.
+          oneOf:
+            - $ref: '#/components/schemas/ClaimInvitation'
+            - type: 'null'
+        actions:
+          type: array
+          description: |
+            What the caller may do now. `step_down`: `revokeDelegation`. `invite_to_own_login`:
+            `createClaimInvitation`, also to replace a pending invitation; absent when the person
+            has an account. `revoke_invitation`: `revokeClaimInvitation`.
+          items: { type: string, enum: [step_down, invite_to_own_login, revoke_invitation] }
+    MyGuardianRequest:
+      type: object
+      description: |
+        The caller's own request to become a guardian. Holds only what the caller typed and the
+        state of the request, never anything about a person in Judokisa (BR-ID-031).
+      required:
+        [id, version, firstName, lastName, state, requestedAt, expiresAt, endedAt, canCancel]
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+          description: The request's own ID, for `revokeDelegation`. Not a person's ID.
+        version: { type: string, description: The `If-Match` for `revokeDelegation`. }
+        firstName: { type: string, description: As the caller typed it. }
+        lastName: { type: string, description: As the caller typed it. }
+        state:
+          type: string
+          description: |
+            `expired`: nobody decided it in time. Decided by the clock, also when no job has ended the
+            request yet (BR-ID-035).
+          enum: [pending, rejected, expired]
+        requestedAt: { $ref: '#/components/schemas/Timestamp' }
+        expiresAt:
+          $ref: '#/components/schemas/Timestamp'
+          description: Always 30 days after `requestedAt`.
+        endedAt:
+          type: [string, 'null']
+          format: date-time
+          description: When it was rejected or expired; null while pending.
+        canCancel: { type: boolean, description: True while pending. }
+    MyPeople:
+      type: object
+      required: [me, people, requests, canAddChild]
+      additionalProperties: false
+      properties:
+        me: { $ref: '#/components/schemas/FamilyPerson', description: The caller. }
+        people:
+          type: array
+          description: By last and first name.
+          items: { $ref: '#/components/schemas/MyPerson' }
+        requests:
+          type: array
+          description: Newest first.
+          items: { $ref: '#/components/schemas/MyGuardianRequest' }
+        canAddChild:
+          type: boolean
+          description: False for a caller under 18, who would get 422 `delegate_too_young`.
+    NewChild:
+      type: object
+      description: The child as the guardian knows them. Text is trimmed, extra spaces removed.
+      required: [firstName, lastName, dateOfBirth, gender]
+      additionalProperties: false
+      properties:
+        firstName: { type: string, minLength: 1, maxLength: 100 }
+        lastName: { type: string, minLength: 1, maxLength: 100 }
+        dateOfBirth: { $ref: '#/components/schemas/Date' }
+        gender: { $ref: '#/components/schemas/Gender' }
+        clubId:
+          type: [string, 'null']
+          format: uuid
+          description: Optional. An approved club from `listClubs` (BR-ID-051).
+    ChildCreated:
+      type: object
+      required: [outcome, person]
+      additionalProperties: false
+      properties:
+        outcome: { type: string, enum: [created] }
+        person:
+          $ref: '#/components/schemas/MyPerson'
+          description: The new child, as in `listMyPeople`.
+    GuardianRequested:
+      type: object
+      description: Nothing about the matched person, and nothing that depends on them (BR-ID-031).
+      required: [outcome, request]
+      additionalProperties: false
+      properties:
+        outcome: { type: string, enum: [requested] }
+        request:
+          $ref: '#/components/schemas/MyGuardianRequest'
+          description: The pending request, as in `listMyPeople`.
+    AddChildResult:
+      oneOf:
+        - $ref: '#/components/schemas/ChildCreated'
+        - $ref: '#/components/schemas/GuardianRequested'
+    DelegationRequestToDecide:
+      type: object
+      description: A pending guardian request that the caller may approve or reject.
+      required: [id, version, subject, isAboutMe, requester, requestedAt, expiresAt]
+      additionalProperties: false
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        version:
+          type: string
+          description: The `If-Match` for `approveDelegationRequest` and `rejectDelegationRequest`.
+        subject:
+          $ref: '#/components/schemas/PersonSummary'
+          description: The child, whom the caller may already see.
+        isAboutMe: { type: boolean, description: The caller is the child. }
+        requester: { $ref: '#/components/schemas/PersonName' }
+        requestedAt: { $ref: '#/components/schemas/Timestamp' }
+        expiresAt: { $ref: '#/components/schemas/Timestamp' }
+    DelegationRequestsToDecide:
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/DelegationRequestToDecide' }
+    PersonDelegations:
+      type: object
+      required:
+        [person, isMe, managedByGuardian, delegates, clubs, blockedClubs, requests, claimInvitation]
+      additionalProperties: false
+      properties:
+        person: { $ref: '#/components/schemas/PersonSummary' }
+        isMe: { type: boolean, description: The caller is the person. }
+        managedByGuardian:
+          type: boolean
+          description: |
+            True when the caller is the person and under 13: a guardian manages these, and every
+            `actions` is empty.
+        delegates:
+          type: array
+          description: Active links. Guardians, then coaches, then trusted helpers, each by name.
+          items:
+            type: object
+            required: [id, version, type, name, isMe, actions, noActionReason]
+            additionalProperties: false
+            properties:
+              id: { $ref: '#/components/schemas/Uuid', description: The link's ID. }
+              version: { type: string, description: The `If-Match` for `revokeDelegation`. }
+              type: { $ref: '#/components/schemas/DelegationType' }
+              name: { $ref: '#/components/schemas/PersonName' }
+              isMe: { type: boolean, description: The caller is this delegate. }
+              actions:
+                type: array
+                description: |
+                  Both are `revokeDelegation`: `step_down` on the caller's own link, `revoke` for an
+                  Administrator on another's.
+                items: { type: string, enum: [step_down, revoke] }
+              noActionReason:
+                type: [string, 'null']
+                description: |
+                  `administrator_only`: a guardian who is not the caller, whom only an Administrator
+                  can remove (BR-ID-039). Null when there are actions or nothing to explain, as for a
+                  coach.
+                enum: [administrator_only, null]
+        clubs:
+          type: array
+          description: |
+            The clubs with a confirmed membership whose representatives are not blocked, by name.
+          items:
+            type: object
+            required: [club, representatives]
+            additionalProperties: false
+            properties:
+              club: { $ref: '#/components/schemas/ClubRef' }
+              representatives:
+                type: array
+                description: By name; empty when the club has none now.
+                items: { $ref: '#/components/schemas/PersonName' }
+        blockedClubs:
+          type: array
+          description: Clubs whose representatives are blocked, by name.
+          items: { $ref: '#/components/schemas/ClubRef' }
+        requests:
+          type: array
+          description: Pending guardian requests, oldest first.
+          items:
+            type: object
+            required: [id, version, type, requester, requestedAt, expiresAt, actions]
+            additionalProperties: false
+            properties:
+              id: { $ref: '#/components/schemas/Uuid' }
+              version:
+                type: string
+                description: The `If-Match` for approving and rejecting.
+              type: { $ref: '#/components/schemas/DelegationType' }
+              requester: { $ref: '#/components/schemas/PersonName' }
+              requestedAt: { $ref: '#/components/schemas/Timestamp' }
+              expiresAt: { $ref: '#/components/schemas/Timestamp' }
+              actions:
+                type: array
+                description: |
+                  `approveDelegationRequest` and `rejectDelegationRequest`: both or neither. Neither
+                  on a request the caller made.
+                items: { type: string, enum: [approve, reject] }
+        claimInvitation:
+          description: |
+            The pending own-login invitation, without its address; null when there is none or it has
+            expired.
+          oneOf:
+            - type: object
+              required: [id, expiresAt, actions]
+              additionalProperties: false
+              properties:
+                id: { $ref: '#/components/schemas/Uuid' }
+                expiresAt: { $ref: '#/components/schemas/Timestamp' }
+                actions:
+                  type: array
+                  description: '`revoke`: `revokeClaimInvitation`.'
+                  items: { type: string, enum: [revoke] }
+            - type: 'null'
+    DelegationState:
+      type: object
+      description: |
+        A link or request after a decision. Nothing about its persons: the requester gets this too.
+      required: [id, version, type, status, endReason]
+      additionalProperties: false
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        version: { type: string, description: The same value as the `ETag`. }
+        type: { $ref: '#/components/schemas/DelegationType' }
+        status: { type: string, enum: [active, rejected, revoked] }
+        endReason:
+          type: [string, 'null']
+          description: Null for `active`.
+          enum: [rejected, revoked, stepped_down, null]
+    NewClaimInvitation:
+      type: object
+      required: [email]
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          description: The person's own address. Trimmed. No account may have it.
+    ClaimInvitation:
+      type: object
+      description: |
+        A pending own-login invitation. Never has the link or the token (ADR-0012 §3). Nothing in it
+        says that a message was sent or delivered.
+      required: [id, email, createdAt, expiresAt]
+      additionalProperties: false
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        email: { type: string, description: The invited address. Erased when the invitation ends. }
+        createdAt: { $ref: '#/components/schemas/Timestamp' }
+        expiresAt:
+          $ref: '#/components/schemas/Timestamp'
+          description: |
+            14 days after creation, and moved to 14 days after sending when the message is sent.
+    ClaimInvitationToken:
+      type: object
+      required: [claimInvitationToken]
+      additionalProperties: false
+      properties:
+        claimInvitationToken:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: The secret from the link. Never logged.
+    ClaimInvitationPreview:
+      type: object
+      description: Two first names and nothing else.
+      required: [personFirstName, inviterFirstName]
+      additionalProperties: false
+      properties:
+        personFirstName: { type: string }
+        inviterFirstName:
+          type: [string, 'null']
+          description: Null when no guardian invited, but the federation did.
+
     # --- Primitive types (conventions §1, §3) ------------------------------
 
     Uuid:

@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **Requirements** | §3 Core Entities, §2.6, §2.8, §4.7, §4.12, §4.16–§4.19, §5 |
 | **Depends on** | ADR-0003 (Aurora DSQL, SQL subset), ADR-0004 (Cognito, own account ID), architecture.md |
-| **Last updated** | 23.12.2026 |
+| **Last updated** | 24.12.2026 |
 
 Entities, fields, types, constraints and state machines for the first implementation. Feature specs refer here instead of redefining data. Field-level rules that belong to one feature (validation messages, UI) stay in the feature spec.
 
@@ -148,7 +148,8 @@ One person acting for another (§3 Delegation, §2.6).
 | verification_method | enum(created_person, athlete_approval, club_representative_vouch, existing_guardian_invite, administrator, suomisport_match) | | Set on approval; `created_person` when the guardian created the child Person; `suomisport_match` only once sync exists |
 | approved_by_account_id, approved_at | id, timestamp | | |
 | valid_until | date | | Guardian: subject's 18th birthday |
-| revoked_by_account_id, revoked_at | id, timestamp | | |
+| requested_first_name, requested_last_name | text | | PD. What the requester typed about an existing child. Cleared when the request is approved or cancelled, and 30 days after it was rejected or expired (features/delegations.md) |
+| ended_by_account_id, ended_at | id, timestamp | | Set when the delegation leaves `requested` or `active`; no account when a job ended it |
 | end_reason | enum(rejected, revoked, stepped_down, turned_18, request_expired, erased, merged) | | Set when the delegation leaves `requested` or `active` (features/delegations.md) |
 
 **Effective** only while `status = active` and, for guardians, before `valid_until` (§5 Delegation Rules). At most one non-ended delegation per (subject, delegate, type).
@@ -445,7 +446,8 @@ Withdrawn and removed are final. A freed place triggers promotion of the first w
 
 ```
 requested ──approve──▶ active ──revoke──▶ revoked
-requested ──reject──▶ rejected
+requested ──reject / 30 days pass / subject turns 18──▶ rejected
+requested ──cancel (requester)──▶ revoked
 active (guardian) ──subject turns 18──▶ expired
 ```
 

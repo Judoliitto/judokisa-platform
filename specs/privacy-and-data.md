@@ -6,7 +6,7 @@
 | **Area code** | `PRV` |
 | **Requirements** | [§2.8](requirements/2-roles-and-permissions.md#28-audit-log), [§4.14 Privacy & GDPR](requirements/4.14-accounts-and-sign-in.md), [§4.17](requirements/4.17-competitor-record.md), [§7 Privacy by Design, Monitoring, Data Integrity](requirements/7-non-functional.md) |
 | **Depends on** | [domain-model.md](domain-model.md), [authorization.md](authorization.md), [architecture.md](architecture.md) |
-| **Last updated** | 23.12.2026 |
+| **Last updated** | 24.12.2026 |
 
 What personal data Judokisa holds, how long it is kept, how people get it out or erased, what the audit log records, and what may appear in logs. Feature specs refer here for retention, erasure and logging instead of defining their own.
 
@@ -57,6 +57,7 @@ Every PD field is marked in domain-model.md. A new PD field must be added there,
 | Bulk registration uploads and their reports | 24 hours after upload | Deleted | features/registration-bulk-kata-team.md BR-REG-204 |
 | Competitions, entries (without contacts), results, ResultsUpload files | Indefinitely | — | §7 Data Integrity |
 | ClaimInvitation email | The invitation is accepted, expires or is revoked | Field cleared | domain-model.md |
+| Name typed in a guardian request | The request is approved or cancelled, or 30 days after it was rejected or expired | Fields cleared | features/delegations.md |
 | ActionToken | 90 days after expiry or revocation | Row deleted (only a hash was stored) | Q49 |
 | OutboundMessage recipient email | 30 days after it was sent, dropped or given up; at the latest 30 days after it was stored if it was never tried | Field cleared; delivery status kept | domain-model.md, Q49 |
 | PushSubscription | Push fails permanently, the user turns push off, or the account is erased | Row deleted | domain-model.md |
@@ -103,7 +104,7 @@ A deletion request creates a GdprRequest. An Administrator checks it (identity, 
 | Person: date of birth, gender, phone, email, postal address, picture, defaults, SuomiSport IDs, area | Cleared; `erased_at` set |
 | Person: first and last name, club history, grade at each competition | Kept as sporting history (Q13 working assumption); the public competitor page is hidden |
 | Account | Deactivated; notification email cleared; identity-service user and IdentityLinks deleted, so the person cannot sign in with the old account |
-| Delegations to and from the person | Ended (status `revoked`, reason `erased`) |
+| Delegations to and from the person | Ended (status `revoked`, reason `erased`); the name typed in a guardian request cleared |
 | Upcoming entries (competition not yet started) | Withdrawn; contact details cleared |
 | Past entries | Contact details cleared; entries kept |
 | Referee invitations | Response notes cleared; invitations kept for competition history |
