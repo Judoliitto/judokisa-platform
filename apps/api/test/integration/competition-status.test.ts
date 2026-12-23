@@ -382,7 +382,7 @@ describe("cancelling competitions", () => {
     const admin = await client(ADMIN);
     for (const id of [OULU, VANTAA]) {
       const original = await entries(id);
-      assert.equal(original.length, id === OULU ? 8 : 4);
+      assert.equal(original.length, id === OULU ? 186 : 30);
       const current = await admin.read(id);
       await managed(await admin.write(id, "cancel", current.version, { reason }));
       assert.deepEqual(await entries(id), original);

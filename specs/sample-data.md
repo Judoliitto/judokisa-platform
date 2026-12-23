@@ -75,7 +75,7 @@ Every staff assignment in the seed (`packages/db/seed/0010-competition-staff.jso
 | **Pohjoisen Judokisat 2027** | Sat 30.1.2027 | Oulu | Muu | Published | Open until 15.1.2027 — **full** | 180 / 180 + **6 on waiting list** | Waiting list states |
 | **Espoon Kevätjudo 2027** | Sat 13.3.2027 | Espoo, Tapiolan judosali (made up) | Muu | **Draft** → being set up | Opens 1.1.2027, closes 1.3.2027 | 0 / 300 | F8 manager setup, staffing |
 | **Judon SM-kilpailut 2027** | Sat–Sun 17.–18.4.2027 | Seinäjoki | SM | Published | Opens 1.2.2027 (**not yet open**) | 0 | "Not yet open" state |
-| **Vantaan Kesäjudo 2027** | Sat 5.6.2027 | Vantaa, Korson judosali (made up) | Muu | Published | **Open** 1.11.2026 00:00 – 23.5.2027 23:59 | 4 / 200 | Open and not full on any date of the demos; F4/F5 registration |
+| **Vantaan Kesäjudo 2027** | Sat 5.6.2027 | Vantaa, Korson judosali (made up) | Muu | Published | **Open** 1.11.2026 00:00 – 23.5.2027 23:59 | 30 / 200 | Open and not full on any date of the demos; F4/F5 registration |
 | **Savon Judo 2026** | Sat 17.10.2026 | Kuopio | SC | **Completed** | — | 142 | Past competition, results, records |
 
 ### 2.1 Key facts example — Espoon Kevätjudo 2027
@@ -110,22 +110,22 @@ Shown on the F1 overview screens of the prototype (`design/reference/F1-overview
 
 Every competition in the table of section 2 has the twelve default individual categories of requirements §3, with the default weight classes and no capacity per category. The numbers of registered entries per category are made up; they add up to the competition's entrants.
 
-| Code | Name (FI) | Name (EN) | Lahden Marraskuun Judo 2026 | Tampereen Talvijudo 2026 | Rovaniemen Joulujudo 2026 | Pohjoisen Judokisat 2027 | Savon Judo 2026 |
-|---|---|---|---|---|---|---|---|
-| M | Miehet | Men | 12 | 22 | 5 | 14 | 10 |
-| M21 | U21 miehet | U21 men | 10 | 18 | 3 | 12 | 9 |
-| P18 | U18 pojat | U18 boys | 18 | 26 | 6 | 20 | 15 |
-| P15 | U15 pojat | U15 boys | 22 | 34 | 9 | 28 | 21 |
-| P13 | U13 pojat | U13 boys | 24 | 32 | 10 | 26 | 20 |
-| P11 | U11 pojat | U11 boys | 26 | 30 | 9 | 24 | 18 |
-| N | Naiset | Women | 6 | 9 | 2 | 8 | 6 |
-| N21 | U21 naiset | U21 women | 5 | 8 | 1 | 6 | 5 |
-| T18 | U18 tytöt | U18 girls | 9 | 12 | 3 | 10 | 8 |
-| T15 | U15 tytöt | U15 girls | 14 | 18 | 4 | 14 | 12 |
-| T13 | U13 tytöt | U13 girls | 10 | 12 | 3 | 10 | 10 |
-| T11 | U11 tytöt | U11 girls | 8 | 10 | 3 | 8 | 8 |
+| Code | Name (FI) | Name (EN) | Lahden Marraskuun Judo 2026 | Tampereen Talvijudo 2026 | Rovaniemen Joulujudo 2026 | Pohjoisen Judokisat 2027 | Savon Judo 2026 | Vantaan Kesäjudo 2027 |
+|---|---|---|---|---|---|---|---|---|
+| M | Miehet | Men | 12 | 22 | 5 | 14 | 10 | 5 |
+| M21 | U21 miehet | U21 men | 10 | 18 | 3 | 12 | 9 | 2 |
+| P18 | U18 pojat | U18 boys | 18 | 26 | 6 | 20 | 15 | 3 |
+| P15 | U15 pojat | U15 boys | 22 | 34 | 9 | 28 | 21 | 4 |
+| P13 | U13 pojat | U13 boys | 24 | 32 | 10 | 26 | 20 | 3 |
+| P11 | U11 pojat | U11 boys | 26 | 30 | 9 | 24 | 18 | 4 |
+| N | Naiset | Women | 6 | 9 | 2 | 8 | 6 | 3 |
+| N21 | U21 naiset | U21 women | 5 | 8 | 1 | 6 | 5 | 1 |
+| T18 | U18 tytöt | U18 girls | 9 | 12 | 3 | 10 | 8 | 1 |
+| T15 | U15 tytöt | U15 girls | 14 | 18 | 4 | 14 | 12 | 2 |
+| T13 | U13 tytöt | U13 girls | 10 | 12 | 3 | 10 | 10 | 1 |
+| T11 | U11 tytöt | U11 girls | 8 | 10 | 3 | 8 | 8 | 1 |
 
-Espoon Kevätjudo 2027 and Judon SM-kilpailut 2027 have no entries yet. Vantaan Kesäjudo 2027 has only the entries of section 2.5.
+Espoon Kevätjudo 2027 and Judon SM-kilpailut 2027 have no entries yet. Every counted competitor has an entry in the seed: the named ones of sections 2.5, 2.6 and 8 and the generated ones of section 2.7.
 
 ### 2.4 Competitions used by integration tests
 
@@ -153,7 +153,7 @@ The registration options tests give Aatu Mattila a guardian link from Ville Matt
 
 ### 2.5 Entries of Vantaan Kesäjudo 2027
 
-All four are adults who registered themselves, so Sanna's children and Mikko's club members stay free to register. The entry counts of the competition and its categories are these four.
+These four adults registered themselves. The other 26 of the 30 entrants are generated (section 2.7), so Sanna's children and Mikko's club members stay free to register.
 
 | Competitor | Category | Weight | Club | Registered (UTC) |
 |---|---|---|---|---|
@@ -164,15 +164,44 @@ All four are adults who registered themselves, so Sanna's children and Mikko's c
 
 ### 2.6 Other seeded entries
 
-Times are UTC. The competitions' and categories' entry counts stay as in sections 2 and 2.3: only these entries exist as rows.
+Times are UTC. The other counted entrants are generated (section 2.7). Kasper's and Leevi's entries give the organizers' list its flags (`AC-REG-101`): Kasper is too young for U21 men and Leevi's licence is not checked.
 
 | Competitor | Competition | Category | Weight | Club | Registered by | Contact email |
 |---|---|---|---|---|---|---|
 | Iida Lehtinen | Lahden Marraskuun Judo 2026 | T15 U15 girls | -44 | Vantaan Jukara | Sanna (guardian), 20.10.2026 | Iida's |
 | Sofia Lindqvist | Tampereen Talvijudo 2026 | T15 U15 girls | -48 | Tampereen Judo | Mikko (Club Representative), 10.11.2026 | Mikko's |
+| Kasper Ojala | Tampereen Talvijudo 2026 | M21 U21 men | -73 | Tampereen Judo | Mikko (Club Representative), 10.11.2026 | Mikko's |
+| Leevi Järvinen | Tampereen Talvijudo 2026 | P13 U13 boys | -46 | Tampereen Judo | Mikko (Club Representative), 10.11.2026 | Mikko's |
 | Aino Koskinen | Savon Judo 2026 | T18 U18 girls | -57 | Seinäjoen JS | Aino, 20.9.2026 | Aino's |
 
 The entries of Pohjoisen Judokisat 2027 are in section 8.
+
+### 2.7 Generated entrants
+
+The seed code (`packages/db/src/seed-entries.ts`) adds made-up competitors until every category has as many registered entries as section 2.3 counts. The result is the same on every run. Any resemblance of a generated name to a real person is coincidental.
+
+- **Names:** a first name from the list of the category's gender and a surname from the surname list. No two generated competitors have the same name.
+  - Men: Aapo, Arttu, Eemil, Eino, Elmeri, Iivari, Jesse, Julius, Kaarlo, Lenni, Matias, Niklas, Oskari, Otso, Paavo, Rasmus, Samuli, Toivo, Tuukka, Valtteri, Vilho, Väinö, Akseli, Aleksi
+  - Women: Aada, Alina, Eeva, Elli, Fanni, Helmi, Iiris, Ilona, Janna, Kaisla, Lotta, Matilda, Milja, Nelli, Oona, Pihla, Tuuli, Unna, Vanamo, Veera, Vilma, Vuokko, Aino-Kaisa, Enni
+  - Surnames: Haapakoski, Hiekkaniemi, Honkaharju, Kalliovaara, Kantolahti, Karhulampi, Kivisalmi, Koivuranta, Korpijoki, Kuusimäki, Lehtoniemi, Leppäkoski, Louhivaara, Mäntyharju, Metsälampi, Niittysaari, Pajuoja, Petäjäsalo, Pihlajamaa, Rantakallio, Saarikoski, Salmensuo, Suolahti, Tervaoja, Tuomikoski, Vaahterasalo, Vuorensola, Lepistöniemi, Kaislaranta, Hallamaa, Jokivarsi, Koskenniska, Muurainniemi, Notkola, Ojanperä, Paloharju, Riihisuo, Sammalkorpi, Tammivaara, Vesakoski
+- **Long names**, to show how lists wrap, are entered first:
+
+| Competitor | Competition | Category | Weight | Club |
+|---|---|---|---|---|
+| Maximilian-Alexander Kuusikoski-Hämäläinen | Lahden Marraskuun Judo 2026 | M | -60 | Hyvinkään Judoseura |
+| Wilhelmiina-Katariina Uusitalo-Kuusikallio | Lahden Marraskuun Judo 2026 | T15 | -44 | Hämeenlinnan JS |
+| Venkatasubramanian Ratnasingamoorthy | Lahden Marraskuun Judo 2026 | P15 | -46 | Gladiator Turku Judo-Samboseura |
+| Anna-Sofia Järvenpää-Lindqvist | Lahden Marraskuun Judo 2026 | N | -57 | Vantaan Jukara |
+| Kristian-Valdemar Vanhanen-Rautiainen | Lahden Marraskuun Judo 2026 | P11 | -30 | Kirkkonummen JS |
+| Juhani-Aleksanteri Korkeakoski-Pitkäranta | Vantaan Kesäjudo 2027 | M | -81 | Gladiator Turku Judo-Samboseura |
+| Aurora-Josefiina Niemelä-Vainionpää | Vantaan Kesäjudo 2027 | N | -63 | Lempäälän Syokonkan Judo |
+| Benjamin-Oliver Ahlström-Myllykoski | Vantaan Kesäjudo 2027 | P15 | -55 | Loimaan Kamppailu-Urheilijat |
+| Lakshmipriya Balasubramaniyan | Vantaan Kesäjudo 2027 | T15 | -44 | Gladiator Turku Judo-Samboseura |
+
+- **Weight classes and clubs** rotate over the category's weight classes and over these clubs: Budokan, Vaasa · Chikara, H:ki · Espoon JK · Gladiator Turku Judo-Samboseura · Hämeenlinnan JS · Helsingin Judosport · Hyvinkään Judoseura · Joen Yawara, Joensuu · JS Sakura, Kuopio · Judo-Kan, Espoo · Jyväskylä Jigotai · Kirkkonummen JS · Kouvolan JS · Lahden JS · Meido-Kan, H:ki · Nokian Judo · Orimattilan JS · Oulun JK · Seinäjoen JS · Shinrai, Pirkkala · Tampereen Judo · Tikkurilan Judokat · Turun Judoseura · Vantaan Jukara
+- **Date of birth:** the age in the competition year is 22–34 in M and N, 18–20 in M21 and N21, 15–17 in U18, 13–14 in U15, 11–12 in U13 and 9–10 in U11. Month and day vary.
+- **Grade:** by age, from 6th kyu for the youngest to 3rd dan for adults. About one in seventeen has none.
+- **Entry:** registered, nationality FIN. Kaisa Nieminen (Administrator) entered them as staff, and their licences are valid. The contact email is the competitor's `firstname.lastname@example.com`. Generated people have no account, club membership, guardian or phone number.
 
 ---
 
@@ -184,11 +213,11 @@ Competition year 2026. Proposed category = saved default if eligible, otherwise 
 |---|---|---|---|---|---|---|
 | Onni Heikkinen | 18.2.2016 | 10 | 5th kyu | P11 U11 boys | -34 | ✓ |
 | Veeti Laine | 7.6.2015 | 11 | 5th kyu | P11 U11 boys *(P13 also eligible)* | -38 | ✓ |
-| Leevi Järvinen | 13.12.2013 | 13 | 4th kyu | P13 U13 boys | -46 | License not checked |
+| Leevi Järvinen | 13.12.2013 | 13 | 4th kyu | P13 U13 boys | -46 | License not checked; already registered in the seed (section 2.6) |
 | Elias Salonen | 23.4.2012 | 14 | 3rd kyu | P15 U15 boys | -50 | ✓ |
 | Niilo Hakala | 30.8.2010 | 16 | 2nd kyu | P18 U18 boys | -66 | ✓ |
 | Aatu Mattila | 12.12.2008 | 18 | 1st kyu | P18 U18 boys *(M21, M also eligible)* | -73 | ✓ |
-| Kasper Ojala | 9.3.2009 | 17 | 1st kyu | **M21 U21 men** (chosen by coach) | -73 | ⚠ Too young for U21 men (min. 18) |
+| Kasper Ojala | 9.3.2009 | 17 | 1st kyu | **M21 U21 men** (chosen by coach) | -73 | ⚠ Too young for U21 men (min. 18); already registered in the seed (section 2.6) |
 | Lauri Peltonen | 15.1.2000 | 26 | 1st dan | M Men | -81 | ✓ |
 | Venla Tuominen | 4.9.2016 | 10 | 6th kyu | T11 U11 girls | -28 | ✓ |
 | Emma Nieminen | 26.5.2014 | 12 | 5th kyu | T13 U13 girls | -36 | ✓ |
@@ -350,7 +379,7 @@ Need **12** (at least 2 × A) · Accepted 7 · Maybe 2 · Invited (no reply) 3 �
 
 ### 8.1 Pohjoisen Judokisat 2027 entries
 
-The other competitors are made-up adults of Oulun JK with their own accounts (not sign-in shortcuts), who registered themselves. Iida was registered by Sanna. The waiting list is one list for the competition, in this order; the two registered competitors can withdraw.
+The other competitors named here are made-up adults of Oulun JK with their own accounts (not sign-in shortcuts), who registered themselves. Iida was registered by Sanna. The waiting list is one list for the competition, in this order; the two registered competitors can withdraw.
 
 | Competitor | Born | Category | Weight | State |
 |---|---|---|---|---|

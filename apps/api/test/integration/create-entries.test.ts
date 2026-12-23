@@ -214,6 +214,13 @@ describe("createEntries", () => {
     transactions = createTransactionRunner(db.pool());
     await migrate(transactions, clock, join(root, "packages/db/migrations"));
     await seed(transactions, join(root, "packages/db/seed"), await readSeedSources(root));
+    // Kasper and Leevi are registered in the seed for the organizers' list (sample-data.md §2.6);
+    // here Mikko registers them.
+    for (const [table, first, last] of [
+      ["entry_participants", 4814, 4815],
+      ["entries", 4714, 4715],
+    ] as const)
+      await query(`DELETE FROM ${table} WHERE id IN ($1, $2)`, [id(first), id(last)]);
     identity = await localIdentity(clock, transactions);
     await query("UPDATE accounts SET persona_shortcut = true WHERE id = $1", [account.juha]);
   });
