@@ -42,7 +42,7 @@ export function TabNav({ label, items, overflow = "wrap" }: TabNavProps) {
   }, [current]);
 
   return (
-    <nav aria-label={label} className="sticky top-0 z-10 border-b border-line bg-bg">
+    <nav aria-label={label} data-tab-nav className="sticky top-0 z-10 border-b border-line bg-bg">
       <ul
         ref={list}
         className={cx(
