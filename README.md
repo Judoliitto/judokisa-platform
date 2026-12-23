@@ -38,7 +38,7 @@ pnpm dev
 |---|---|
 | Web app (Finnish; English from the header) | http://localhost:5173 |
 | API | http://localhost:3000/api/v1, e.g. `/api/v1/competitions` |
-| Mailpit inbox (outgoing email) | http://localhost:8025 |
+| Mailpit inbox (outgoing email; needs `JUDOKISA_MAILPIT_URL`, which `pnpm bootstrap` writes) | http://localhost:8025 |
 | PostgreSQL | `localhost:5432`, connection string in `.env.local` |
 
 Stop `pnpm dev` with Ctrl+C. Change ports in `.env.local`.

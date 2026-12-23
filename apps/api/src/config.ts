@@ -28,6 +28,7 @@ interface DevFeature {
 export const devFeatures: readonly DevFeature[] = [
   { setting: "JUDOKISA_CLOCK", allowedIn: ["local", "preview"] },
   { setting: "JUDOKISA_FORCE_CONFLICTS", allowedIn: ["local", "preview"] },
+  { setting: "JUDOKISA_MAILPIT_URL", allowedIn: ["local"] },
 ];
 
 export interface ApiConfig {
@@ -35,6 +36,22 @@ export interface ApiConfig {
   readonly port: number;
   readonly clock: Clock;
   readonly forcedConflicts: readonly string[];
+  /** Without it, messages are neither stored nor sent (BR-NTF-012). */
+  readonly email?: {
+    readonly mailpitUrl: string;
+    /** This stack's web address. Links use it, and a sender takes only its own messages. */
+    readonly siteUrl: string;
+  };
+}
+
+/** The value may be mistyped or hold a password, so an error names only the setting. */
+function emailFrom(env: Env): ApiConfig["email"] {
+  const mailpitUrl = (env["JUDOKISA_MAILPIT_URL"] ?? "").trim();
+  if (mailpitUrl === "") return undefined;
+  if (!/^https?:$/.test(URL.parse(mailpitUrl)?.protocol ?? "")) {
+    throw new ConfigError("JUDOKISA_MAILPIT_URL must be an http address");
+  }
+  return { mailpitUrl, siteUrl: `http://localhost:${env["JUDOKISA_WEB_PORT"] ?? "5173"}` };
 }
 
 /** Refuses every development feature configured outside the environments that allow it. */
@@ -69,10 +86,12 @@ export function readApiConfig(env: Env): ApiConfig {
     throw new ConfigError("PORT must be a TCP port number (1–65535)");
   }
 
+  const email = emailFrom(env);
   return {
     environment,
     port,
     clock: clockFromEnv(env),
     forcedConflicts: forcedConflictsFromEnv(env),
+    ...(email ? { email } : {}),
   };
 }

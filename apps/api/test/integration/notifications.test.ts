@@ -1,5 +1,5 @@
 // Who is told and what survives a transaction, on a real database with a recording delivery
-// adapter that stores through `tx`, as the outbox will (#212).
+// adapter that stores through `tx`, as the outbox does. The outbox itself is in outbox.test.ts.
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { before, describe, it } from "node:test";
@@ -32,7 +32,7 @@ const [eetuEntry, iidaEntry, ainoEntry] = [id("4901"), id("4902"), id("4903")];
 const [mikkoEntry, petriEntry, withdrawnEntry] = [id("4904"), id("4905"), id("4906")];
 
 const recording: NotificationDelivery = {
-  enqueue: async (tx, messages) => {
+  enqueue: async (tx, _event, messages) => {
     for (const message of messages) {
       await tx.query("INSERT INTO recorded_messages (message) VALUES ($1)", [
         JSON.stringify(message),
@@ -244,9 +244,9 @@ describe("notification service", () => {
     const notifications = createNotifications({
       clock,
       delivery: {
-        enqueue: (tx, messages) => {
+        enqueue: (tx, event, messages) => {
           calls += 1;
-          return recording.enqueue(tx, messages);
+          return recording.enqueue(tx, event, messages);
         },
       },
     });

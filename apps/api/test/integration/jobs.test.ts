@@ -289,7 +289,7 @@ describe("scheduled jobs", () => {
         args: [name],
         env: { ...env, ...more },
         jobs: [broken, closeItems({ change: closeOnly })],
-        delivery: stubDelivery,
+        delivery: () => stubDelivery,
         print: () => assert.fail("nothing to refuse"),
         logSink: () => undefined,
       });

@@ -84,7 +84,7 @@ step("Local settings (.env.local)");
 
 // Local-only values; none of them is a secret (BR-DEV-002). The containers listen on 127.0.0.1
 // only, and every checkout and worktree on the machine shares the same containers, so the
-// database password is a fixed local one. Keys already in the file are kept, except the two
+// database password is a fixed local one. Keys already in the file are kept, except the three
 // addresses, which are rebuilt from the parts so that a changed port is picked up, whether it
 // is changed in the file or set in the shell.
 const existing = readEnvLocal();
