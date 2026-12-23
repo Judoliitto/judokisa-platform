@@ -284,7 +284,7 @@ Verifies: `BR-AUTH-005`
 ```gherkin
 Given Leena Virtanen is Competition Manager of Espoon Kevätjudo 2027 only
 When Leena opens the full registration list of Tampereen Talvijudo 2026
-Then the response is 404
+Then the request is denied with 403
 ```
 
 ### `AC-AUTH-007` — Open matrix cell is denied
@@ -414,4 +414,4 @@ Answered while writing this spec: Q46 (section 5.1, BR-AUTH-021), Q47 (permissio
 | Q93 — Missing ID on a 403 operation (answered) | Answered like an existing record the caller is not covered for | Section 10 |
 | Q25 | Every kata/team participant must be covered, otherwise the other side confirms | BR-AUTH-013 |
 | Q40 — Second factor for federation roles | Not required in the first version | Section 3 |
-| Q132 — 403 or 404 on the organizers' entry list (open) | 403 for every signed-in caller without `registration.view_all` there, also for a competition that does not exist | `AC-AUTH-006`, `AC-REG-101` |
+| Q132 — 403 or 404 on the organizers' entry list (answered) | 403 for every signed-in caller without `registration.view_all` there, also for a competition that does not exist | `AC-AUTH-006`, `AC-REG-101` |
