@@ -1,6 +1,6 @@
 // Sign-up with a first-time profile (features/identity-accounts.md BR-ID-010 – BR-ID-012).
-// Identity claims (BR-ID-013) and claim invitations come with their own issues: every
-// accepted profile gets a new Person and an active account.
+// Identity claims (BR-ID-013) come with their own issue: every accepted profile gets a new Person
+// and an active account. claim-invitations.ts creates an account for an existing Person.
 import type { Tx } from "@judokisa/db";
 import { ageOn } from "../principal.ts";
 import { problemCode, type FieldIssue } from "../problem.ts";
@@ -123,6 +123,27 @@ export interface NewAccountIds {
 }
 
 /**
+ * Saves the active account of an identity that has none, and returns whether it was saved: not
+ * when the identity is gone, or it or the Person has an account. An account that another
+ * transaction is saving raises a conflict, so the next attempt sees it.
+ */
+export async function insertAccountRow(
+  tx: Tx,
+  subject: string,
+  { accountId, personId }: NewAccountIds,
+  createdBy: "self" | "claim_invitation",
+): Promise<boolean> {
+  const { rowCount } = await tx.query(
+    `
+    INSERT INTO accounts (id,person_id,local_subject,status,created_by,privacy_notice_version)
+    SELECT $1,$2,i.id,'active',$5,$4 FROM local_identities i WHERE i.id=$3
+    ON CONFLICT DO NOTHING`,
+    [accountId, personId, subject, privacyNoticeVersion, createdBy],
+  );
+  return rowCount === 1;
+}
+
+/**
  * Creates the Person and the active account of a new identity in one transaction. Safe to run
  * again: the identity's one account is decided by the unique `local_subject`, so a retry or a
  * second request that lost the race creates nothing and returns null.
@@ -133,15 +154,7 @@ export async function insertAccount(
   ids: NewAccountIds,
   profile: FirstTimeProfile,
 ): Promise<NewAccountIds | null> {
-  const { rows } = await tx.query(
-    `
-    INSERT INTO accounts (id,person_id,local_subject,status,created_by,privacy_notice_version)
-    SELECT $1,$2,i.id,'active','self',$4 FROM local_identities i WHERE i.id=$3
-    ON CONFLICT (local_subject) DO NOTHING
-    RETURNING id`,
-    [ids.accountId, ids.personId, subject, privacyNoticeVersion],
-  );
-  if (rows.length === 0) return null;
+  if (!(await insertAccountRow(tx, subject, ids, "self"))) return null;
   await tx.query(
     `
     INSERT INTO persons (id,first_name,last_name,date_of_birth,gender,created_via)
