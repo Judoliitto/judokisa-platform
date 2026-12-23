@@ -79,6 +79,7 @@ export const longNames: [string, string, string, string, string, string][] = [
   ],
   [VANTAA, "N", "-63", "Aurora-Josefiina", "Niemelä-Vainionpää", "Lempäälän Syokonkan Judo"],
   [VANTAA, "P15", "-55", "Benjamin-Oliver", "Ahlström-Myllykoski", "Loimaan Kamppailu-Urheilijat"],
+  [VANTAA, "P13", "-42", "Konsta-Aleksanteri", "Pöyhönen-Hiltunen", "Nokian Judo"],
   [VANTAA, "T15", "-44", "Lakshmipriya", "Balasubramaniyan", "Gladiator Turku Judo-Samboseura"],
 ];
 

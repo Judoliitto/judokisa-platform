@@ -196,6 +196,7 @@ The seed code (`packages/db/src/seed-entries.ts`) adds made-up competitors until
 | Juhani-Aleksanteri Korkeakoski-Pitkäranta | Vantaan Kesäjudo 2027 | M | -81 | Gladiator Turku Judo-Samboseura |
 | Aurora-Josefiina Niemelä-Vainionpää | Vantaan Kesäjudo 2027 | N | -63 | Lempäälän Syokonkan Judo |
 | Benjamin-Oliver Ahlström-Myllykoski | Vantaan Kesäjudo 2027 | P15 | -55 | Loimaan Kamppailu-Urheilijat |
+| Konsta-Aleksanteri Pöyhönen-Hiltunen | Vantaan Kesäjudo 2027 | P13 | -42 | Nokian Judo |
 | Lakshmipriya Balasubramaniyan | Vantaan Kesäjudo 2027 | T15 | -44 | Gladiator Turku Judo-Samboseura |
 
 - **Weight classes and clubs** rotate over the category's weight classes and over these clubs: Budokan, Vaasa · Chikara, H:ki · Espoon JK · Gladiator Turku Judo-Samboseura · Hämeenlinnan JS · Helsingin Judosport · Hyvinkään Judoseura · Joen Yawara, Joensuu · JS Sakura, Kuopio · Judo-Kan, Espoo · Jyväskylä Jigotai · Kirkkonummen JS · Kouvolan JS · Lahden JS · Meido-Kan, H:ki · Nokian Judo · Orimattilan JS · Oulun JK · Seinäjoen JS · Shinrai, Pirkkala · Tampereen Judo · Tikkurilan Judokat · Turun Judoseura · Vantaan Jukara
