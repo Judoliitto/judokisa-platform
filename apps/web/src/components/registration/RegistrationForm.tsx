@@ -1,6 +1,6 @@
 // The registration form (ux-brief.md F4; features/registration.md §5): who is registered, then
-// each one's category, weight class, extra fields and contact details. The review, sending and
-// the confirmation are the step after these two (#346): the drafts here are what they send.
+// each one's category, weight class, extra fields and contact details, then the review and the
+// confirmation. What the user has chosen is held here, over all the steps.
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActingFor,
@@ -25,12 +25,17 @@ import {
   type RegistrationOptions,
   type RegistrationPerson,
 } from "../../lib/registration";
+import type { SentEntry } from "../../lib/entry-submission";
 import { useTaskActionBar } from "../../lib/task-bar";
+import { Confirmation } from "./Confirmation";
 import { PersonForm } from "./PersonForm";
+import { ReviewStep, type SentRequest } from "./ReviewStep";
 
 type State = RegistrationOptions | "loading" | "denied" | "failed";
 
 const STEP_PARAM = "vaihe";
+/** The address of each step: who, details, review, confirmation. */
+const STEPS = [null, "2", "3", "valmis"];
 
 export function RegistrationForm({
   competition,
@@ -128,23 +133,26 @@ export function RegistrationForm({
       competition={competition}
       options={state}
       registrant={registrant}
+      overviewPath={overviewPath}
       today={today}
       reload={reload}
     />
   );
 }
 
-/** The two steps of the form. */
+/** The steps of the form. */
 function FormSteps({
   competition,
   options,
   registrant,
+  overviewPath,
   today,
   reload,
 }: {
   competition: CompetitionOverview;
   options: RegistrationOptions;
   registrant: string;
+  overviewPath: string;
   today: string;
   reload: () => Promise<void>;
 }) {
@@ -157,20 +165,14 @@ function FormSteps({
   const [edits, setEdits] = useState<Record<string, Partial<Draft>>>({});
   const [search, setSearch] = useSearchParams();
 
-  const persons = options.items.filter((person) => chosen.includes(person.personId));
-  // The step is in the address, so that the browser's Back returns to the persons. Nothing
-  // else is: names and contact details never go into an address.
-  const step = persons.length > 0 && search.get(STEP_PARAM) === "2" ? 1 : 0;
+  // The answers to what was sent last, while the confirmation shows them, and what was saved
+  // before that: those that failed can be corrected and sent again.
+  const [answered, setAnswered] = useState<{ entries: SentEntry[]; isShown: boolean } | null>(null);
+  const [saved, setSaved] = useState<SentEntry[]>([]);
+  const [showMissing, setShowMissing] = useState(false);
+  const sent = useRef<SentRequest | null>(null);
 
-  // A new step is read from its start.
-  const top = useRef<HTMLDivElement>(null);
-  const shownStep = useRef(step);
-  useEffect(() => {
-    if (shownStep.current === step) return;
-    shownStep.current = step;
-    // The navigation has scrolled to the top; focusing must not scroll under the sticky tabs.
-    top.current?.focus({ preventScroll: true });
-  }, [step]);
+  const persons = options.items.filter((person) => chosen.includes(person.personId));
 
   const drafts = persons.map((person) => ({
     person,
@@ -182,14 +184,76 @@ function FormSteps({
         draftProblems(person, draft, options.categories, options.extraFields).length > 0,
     )
     .map(({ person }) => fullName(person));
+
+  // The step is in the address, so that the browser's Back returns to the one before. Nothing
+  // else is: names and contact details never go into an address. A step that can't be shown, as
+  // after a reload, gives way to the first one that can.
+  const asked = search.get(STEP_PARAM);
+  const isConfirmed = answered !== null && (!answered.isShown || asked === STEPS[3]);
+  const step = isConfirmed
+    ? 3
+    : persons.length === 0 || (asked !== STEPS[1] && asked !== STEPS[2])
+      ? 0
+      : asked === STEPS[2] && unfinished.length === 0
+        ? 2
+        : 1;
+  const address = STEPS[step] ?? null;
+  useEffect(() => {
+    if (asked === address) return;
+    setSearch(address === null ? {} : { [STEP_PARAM]: address }, { replace: true });
+  }, [asked, address, setSearch]);
+
+  if (answered && !answered.isShown && asked === STEPS[3]) {
+    setAnswered({ ...answered, isShown: true });
+  }
+  if (answered?.isShown && asked !== STEPS[3]) {
+    setSaved([...saved, ...answered.entries.filter(isSaved)]);
+    setAnswered(null);
+  }
+
+  // A new step is read from its start.
+  const top = useRef<HTMLDivElement>(null);
+  const shownStep = useRef(step);
+  useEffect(() => {
+    if (shownStep.current === step) return;
+    // The persons' entries have changed since the options were read.
+    if (shownStep.current === 3) void reload();
+    shownStep.current = step;
+    // The navigation has scrolled to the top; focusing must not scroll under the sticky tabs.
+    top.current?.focus({ preventScroll: true });
+  }, [step, reload]);
+
   const fee = competition.entryFee && inLocale(competition.entryFee, locale);
+
+  function goTo(next: 0 | 1 | 2) {
+    const value = STEPS[next];
+    setSearch(value ? { [STEP_PARAM]: value } : {}, { preventScrollReset: false });
+  }
+
+  function confirm(entries: SentEntry[]) {
+    setAnswered({ entries, isShown: false });
+    const failed = entries.filter((entry) => !isSaved(entry)).map(({ person }) => person.personId);
+    setChosen(failed);
+    setEdits((before) =>
+      Object.fromEntries(Object.entries(before).filter(([personId]) => failed.includes(personId))),
+    );
+  }
 
   function next() {
     if (persons.length === 0) {
       setMissingChoice(true);
       return;
     }
-    setSearch({ [STEP_PARAM]: "2" }, { preventScrollReset: false });
+    goTo(1);
+  }
+
+  function review() {
+    if (unfinished.length > 0) {
+      setShowMissing(true);
+      return;
+    }
+    setShowMissing(false);
+    goTo(2);
   }
 
   return (
@@ -207,7 +271,31 @@ function FormSteps({
             {t("competitionFullText")}
           </Notice>
         )}
-        {step === 0 ? (
+        {answered && step === 3 ? (
+          <Confirmation
+            entries={[...saved, ...answered.entries]}
+            options={options}
+            changesAllowedUntil={competition.changesAllowedUntil}
+            overviewPath={overviewPath}
+            onRetry={() => {
+              goTo(1);
+            }}
+          />
+        ) : step === 2 ? (
+          <ReviewStep
+            competitionId={competition.id}
+            drafts={drafts}
+            options={options}
+            fee={fee}
+            sent={sent}
+            onBack={() => {
+              // What the review refused may have changed since the options were read.
+              void reload();
+              goTo(1);
+            }}
+            onSent={confirm}
+          />
+        ) : step === 0 ? (
           <>
             <PersonPicker
               label={t("who")}
@@ -252,6 +340,7 @@ function FormSteps({
                 draft={draft}
                 options={options}
                 today={today}
+                showMissing={showMissing}
                 onChange={(change) => {
                   setEdits((before) => ({
                     ...before,
@@ -261,7 +350,6 @@ function FormSteps({
                 reload={reload}
               />
             ))}
-            {/* #346 adds its "review" button here, after Back, and the third step. */}
             <ActionBar
               summary={
                 <span role="status">
@@ -274,11 +362,12 @@ function FormSteps({
               <Button
                 variant="secondary"
                 onPress={() => {
-                  setSearch({});
+                  goTo(0);
                 }}
               >
                 {t("back")}
               </Button>
+              <Button onPress={review}>{t("review")}</Button>
             </ActionBar>
           </>
         )}
@@ -298,6 +387,10 @@ function FormSteps({
       )}
     </div>
   );
+}
+
+function isSaved({ result }: SentEntry): boolean {
+  return result.outcome === "succeeded";
 }
 
 function fullName(person: RegistrationPerson): string {

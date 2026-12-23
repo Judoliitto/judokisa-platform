@@ -25,7 +25,7 @@ export function BirthDatePrompt({
   const call = useAuthorized();
   const form = useRef<HTMLFormElement>(null);
   const [error, setError] = useState<BirthError | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<"birthFailed" | "birthChanged" | null>(null);
   const [pending, setPending] = useState(false);
   const name = `${person.firstName} ${person.lastName}`;
 
@@ -37,7 +37,7 @@ export function BirthDatePrompt({
     const dateOfBirth = isoFromFinnishDate(birth);
     const local = !birth ? "birthRequired" : !dateOfBirth ? "birthInvalid" : null;
     setError(local);
-    setFailed(false);
+    setFailed(null);
     if (local || !dateOfBirth) return;
 
     setPending(true);
@@ -51,10 +51,14 @@ export function BirthDatePrompt({
       );
       if (response.status === 422) setError("birthFuture");
       // Saved here, or meanwhile by someone else (403, 412): the options tell what is next.
-      else if (response.ok || response.status === 403 || response.status === 412) await reload();
-      else setFailed(true);
+      else if (response.ok) await reload();
+      else if (response.status === 403 || response.status === 412) {
+        await reload();
+        // Seen only when the date is still missing.
+        setFailed("birthChanged");
+      } else setFailed("birthFailed");
     } catch {
-      setFailed(true);
+      setFailed("birthFailed");
     } finally {
       setPending(false);
     }
@@ -90,7 +94,7 @@ export function BirthDatePrompt({
       <Button type="submit" variant="secondary" isDisabled={pending}>
         {t("saveBirth")}
       </Button>
-      {failed && <p role="alert">{t("birthFailed")}</p>}
+      {failed && <p role="alert">{t(failed)}</p>}
     </form>
   );
 }

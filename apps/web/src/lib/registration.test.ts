@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  NO_CLUB,
   draftProblems,
   emailProblem,
   initialDraft,
@@ -79,6 +80,25 @@ describe("AC-REG-008 — Proposal", () => {
   });
 });
 
+describe("AC-REG-005 — Club", () => {
+  const clubs = [
+    { id: "tampere", name: "Tampereen Judo" },
+    { id: "jukara", name: "Vantaan Jukara" },
+  ];
+
+  it("AC-REG-005: asks which of several clubs, and takes no club only when chosen", () => {
+    const person = { ...veeti, clubs, defaultClubId: null };
+    const draft = { ...initialDraft(person, categories), email: "parent@example.com" };
+    assert.deepEqual(draftProblems(person, draft, categories, []), ["club"]);
+    assert.deepEqual(draftProblems(person, { ...draft, clubId: NO_CLUB }, categories, []), []);
+  });
+
+  it("asks nothing of a person without a club", () => {
+    const person = { ...veeti, clubs: [], defaultClubId: null };
+    assert.equal(initialDraft(person, categories).clubId, NO_CLUB);
+  });
+});
+
 describe("AC-REG-010 — Contact details", () => {
   it("AC-REG-010: leaves a missing email empty and asks for one", () => {
     const draft = initialDraft(veeti, categories);
@@ -112,6 +132,27 @@ describe("what is still needed", () => {
     assert.deepEqual(draftProblems(veeti, { ...filled, weightClass: "" }, categories, []), [
       "weightClass",
     ]);
+  });
+
+  it("asks for another category when the chosen one has been entered meanwhile", () => {
+    const entered = { ...veeti, existingEntries: [entry("p11")] };
+    assert.deepEqual(draftProblems(entered, filled, categories, []), ["category"]);
+  });
+
+  it("asks for a number in an optional number field that has something else", () => {
+    const fields = [
+      {
+        key: "height",
+        label: { fi: "Pituus", en: null },
+        type: "number" as const,
+        required: false,
+      },
+    ];
+    const problems = (height: string) =>
+      draftProblems(veeti, { ...filled, extras: { height } }, categories, fields);
+    assert.deepEqual(problems("pitkä"), ["extra:height"]);
+    assert.deepEqual(problems("150,5"), []);
+    assert.deepEqual(problems(""), []);
   });
 
   it("asks for required extra fields, but not for a checkbox to be ticked (Q118)", () => {

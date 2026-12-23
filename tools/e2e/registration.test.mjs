@@ -1,7 +1,7 @@
 // The registration form in a real browser (features/registration.md §5; F4), signed in as a
 // persona, against the running local stack started with the sample data's "today" (README.md).
-// Nothing is saved: the form ends before sending (#346), and what the seed has no example of
-// (a missing date of birth, extra fields) is put into the API's answer on its way.
+// The entries made here are withdrawn at the end of each test. What the seed has no example of
+// (a missing date of birth, extra fields, a failed row) is put into the API's answer on its way.
 /* global fetch, AbortSignal -- Node.js 24 globals */
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
@@ -75,6 +75,48 @@ async function choose(page, ...names) {
   for (const name of names) await checkbox(page, name).check({ force: true });
   await next(page).click();
   await page.getByRole("heading", { name: "Sarjat ja yhteystiedot" }).waitFor();
+}
+
+const review = (page) => page.getByRole("button", { name: "Tarkista" });
+async function toReview(page) {
+  await review(page).click();
+  await page.getByRole("heading", { name: "Tarkista ja vahvista" }).waitFor();
+}
+
+/**
+ * Records what is really sent, dry runs left out, and withdraws the entries made once `run` is
+ * done, so that the tests can run again and the pages keep their counts.
+ */
+async function sending(page, run) {
+  const sent = [];
+  const made = [];
+  const isSend = (request) =>
+    request.method() === "POST" && new URL(request.url()).pathname.endsWith("/entries");
+  page.on("request", (request) => {
+    if (!isSend(request) || new URL(request.url()).search) return;
+    const { authorization, "idempotency-key": key } = request.headers();
+    sent.push({ authorization, key, body: request.postDataJSON() });
+  });
+  page.on("response", (response) => {
+    if (isSend(response.request()) && !new URL(response.url()).search && response.ok())
+      made.push(response.json());
+  });
+  try {
+    await run(sent);
+  } finally {
+    const headers = { authorization: sent.at(-1)?.authorization };
+    for (const { results } of await Promise.all(made)) {
+      for (const { id } of results.filter((result) => result.id)) {
+        const address = `${origin}/api/v1/entries/${id}`;
+        const { version } = await (await fetch(address, { headers })).json();
+        const withdrawn = await fetch(`${address}/withdraw`, {
+          method: "POST",
+          headers: { ...headers, "if-match": version },
+        });
+        assert.equal(withdrawn.status, 200, "the test's own entry is withdrawn");
+      }
+    }
+  }
 }
 
 /**
@@ -155,6 +197,131 @@ describe("AC-REG-010 — Contact details", () => {
   });
 });
 
+describe("AC-REG-003 — Review, sending and confirmation", () => {
+  it("AC-REG-003: Sanna registers both children once, however often she presses", async () => {
+    await withSanna({}, async (page) => {
+      await sending(page, async (sent) => {
+        await openForm(page, talvijudo);
+        await choose(page, "Eetu", "Iida");
+        await toReview(page);
+        await page.getByText("P11 · U11 pojat -30 kg").waitFor();
+        await page.getByText("T15 · U15 tytöt -44 kg").waitFor();
+        await page.getByRole("button", { name: "Vahvista 2 ilmoittautumista" }).dblclick();
+        await page.getByRole("heading", { name: "2 ilmoittautumista vahvistettu" }).waitFor();
+        assert.equal(await page.getByText("Ilmoitettu", { exact: true }).count(), 2);
+        assert.equal(sent.length, 1);
+        assert.deepEqual(
+          sent[0].body.entries.map(({ contactEmail }) => contactEmail),
+          ["sanna.lehtinen@example.com", "iida.lehtinen@example.com"],
+        );
+        // No email is delivered yet (#212), so nothing here may say that one was sent.
+        assert.doesNotMatch(await page.getByRole("main").innerText(), /lähetet|sähköposti/i);
+        // Back doesn't return to a form that could send the same again.
+        await page.goBack();
+        await persons(page).getByText("Jo ilmoitettu").first().waitFor();
+        assert.equal(await checkbox(page, "Eetu").isChecked(), false);
+      });
+    });
+  });
+
+  it("AC-REG-012: says the place on the waiting list of a full competition", async () => {
+    await withSanna({}, async (page) => {
+      await sending(page, async () => {
+        await openForm(page, pohjoinen);
+        await choose(page, "Eetu");
+        await toReview(page);
+        await page.getByText("Jonotuslistalle", { exact: true }).waitFor();
+        await page.getByRole("button", { name: "Vahvista ilmoittautuminen" }).click();
+        await page.getByRole("heading", { name: "1 jonotuslistalla" }).waitFor();
+        await page.getByText("Jonotuslistalla 7.").waitFor();
+      });
+    });
+  });
+
+  it("AC-REG-007: an ineligible category is sent only when its warning is accepted", async () => {
+    await withSanna({}, async (page) => {
+      await sending(page, async (sent) => {
+        await openForm(page, talvijudo);
+        await choose(page, "Eetu");
+        const eetu = card(page, "Eetu");
+        await eetu.getByLabel("Sarja", { exact: true }).selectOption({ label: "M21 · U21 miehet" });
+        await review(page).click();
+        await eetu.getByText("Valitse painoluokka.").waitFor();
+        await eetu.getByLabel("Painoluokka").selectOption({ index: 1 });
+        await toReview(page);
+        const confirm = page.getByRole("button", { name: "Vahvista ilmoittautuminen" });
+        await confirm.click();
+        await page.getByText("Hyväksy varoitus tai vaihda sarja.").waitFor();
+        assert.equal(sent.length, 0);
+        await page
+          .getByRole("checkbox", { name: "Ilmoitan silti: Eetu Lehtinen" })
+          .check({ force: true });
+        await confirm.click();
+        await page.getByRole("heading", { name: "1 ilmoittautuminen vahvistettu" }).waitFor();
+        assert.equal(sent[0].body.entries[0].acceptWarnings, true);
+      });
+    });
+  });
+
+  it("sends again with the same key after no answer, and only the failed row after one", async () => {
+    const keys = [];
+    const prepare = (page) =>
+      page.route(/\/entries$/, async (route) => {
+        const request = route.request();
+        if (request.method() !== "POST") return route.fallback();
+        keys.push(request.headers()["idempotency-key"]);
+        if (keys.length === 1) return route.abort();
+        const problem = { type: "about:blank", title: "", status: 409, code: "already_entered" };
+        await route.fulfill({
+          json: {
+            results: request
+              .postDataJSON()
+              .entries.map((_, index) =>
+                index === 0
+                  ? { index, outcome: "succeeded", status: "registered", queuePosition: null }
+                  : { index, outcome: "failed", problem },
+              ),
+          },
+        });
+      });
+    await withSanna({ prepare }, async (page) => {
+      await openForm(page, talvijudo);
+      await choose(page, "Eetu", "Iida");
+      await toReview(page);
+      const confirm = page.getByRole("button", { name: "Vahvista 2 ilmoittautumista" });
+      await confirm.click();
+      await page.getByText("Lähettäminen epäonnistui").waitFor();
+      await confirm.click();
+      await page.getByText("1 ilmoittautuminen vahvistettu").waitFor();
+      await page.getByText("1 ilmoittautumista ei tallennettu").waitFor();
+      await page.getByText("Henkilö on jo ilmoitettu tähän sarjaan.").waitFor();
+      assert.equal(keys[0], keys[1]);
+
+      await page.getByRole("button", { name: "Korjaa ja yritä uudelleen" }).click();
+      await card(page, "Iida").waitFor();
+      assert.equal(await card(page, "Eetu").count(), 0);
+      await toReview(page);
+      await page.getByRole("button", { name: "Vahvista ilmoittautuminen" }).click();
+      // The one saved before stays on the confirmation.
+      await page.getByText("2 ilmoittautumista vahvistettu").waitFor();
+      assert.notEqual(keys[2], keys[1]);
+    });
+  });
+
+  it("starts from the persons after a reload, and stays there while they are chosen (#380)", async () => {
+    await withSanna({}, async (page) => {
+      await openForm(page, talvijudo);
+      await choose(page, "Eetu");
+      await page.reload();
+      await persons(page).waitFor();
+      await checkbox(page, "Eetu").check({ force: true });
+      await checkbox(page, "Iida").check({ force: true });
+      await next(page).waitFor();
+      assert.equal(new URL(page.url()).search, "");
+    });
+  });
+});
+
 describe("registration states", () => {
   it("says that a full competition has a waiting list and marks who is entered", async () => {
     await withSanna({}, async (page) => {
@@ -215,11 +382,13 @@ describe("AC-UI-006 — The form's labels fit", () => {
     { width: 390, height: 844, text: 100 },
     { width: 320, height: 640, text: 200 },
   ]) {
-    it(`both steps at ${String(width)} px, text at ${String(text)} %`, async () => {
+    it(`the steps before sending at ${String(width)} px, text at ${String(text)} %`, async () => {
       await withSanna({ width, height, text }, async (page) => {
         await openForm(page, talvijudo);
         await fits(page);
-        await choose(page, "Sanna", "Eetu", "Iida");
+        await choose(page, "Eetu", "Iida");
+        await fits(page);
+        await toReview(page);
         await fits(page);
       });
     });
