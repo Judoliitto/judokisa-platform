@@ -1,4 +1,5 @@
 // An entry in words, the same in the form, the review and the confirmation.
+import { displayWeightClass } from "@judokisa/format";
 import { useLocale, useTranslations } from "use-intl";
 import { inLocale } from "../../lib/competition";
 import type { EntryWarning } from "../../lib/entry-submission";
@@ -18,8 +19,9 @@ export function useEntryTexts(
     if (!category) return null;
     return `${category.code} · ${inLocale(category.name, locale).text}`;
   };
-  const weightName = (label: string) => (label === "open" ? t("openWeight") : `${label} kg`);
-  /** "P11 · U11 pojat -30 kg". */
+  const weightName = (label: string) =>
+    label === "open" ? t("openWeight") : `${displayWeightClass(label)} kg`;
+  /** "P11 · U11 pojat −30 kg". */
   const entryName = (categoryId: string, weightClass: string | null) =>
     [categoryName(categoryId) ?? t("otherEntry"), weightClass && weightName(weightClass)]
       .filter(Boolean)

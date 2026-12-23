@@ -15,6 +15,7 @@
     "@hono/node-server": "2.1.13",
     "@judokisa/authz": "workspace:*",
     "@judokisa/db": "workspace:*",
+    "@judokisa/format": "workspace:*",
     "@judokisa/log": "workspace:*",
     "hono": "5.0.3",
     "jose": "^6.3.1"

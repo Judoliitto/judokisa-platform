@@ -175,7 +175,7 @@ describe("AC-REG-008 — The proposal is pre-selected", () => {
         await selected(eetu.getByLabel("Sarja", { exact: true })),
         "P11 · U11 pojat – Ehdotettu",
       );
-      assert.equal(await selected(eetu.getByLabel("Painoluokka")), "-30 kg");
+      assert.equal(await selected(eetu.getByLabel("Painoluokka")), "−30 kg");
       assert.equal(await eetu.getByLabel("Sähköposti").inputValue(), "sanna.lehtinen@example.com");
       assert.equal(
         await card(page, "Iida").getByLabel("Sähköposti").inputValue(),
@@ -225,8 +225,8 @@ describe("AC-REG-003 — Review, sending and confirmation", () => {
         await openForm(page, talvijudo);
         await choose(page, "Eetu", "Iida");
         await toReview(page);
-        await page.getByText("P11 · U11 pojat -30 kg").waitFor();
-        await page.getByText("T15 · U15 tytöt -44 kg").waitFor();
+        await page.getByText("P11 · U11 pojat −30 kg").waitFor();
+        await page.getByText("T15 · U15 tytöt −44 kg").waitFor();
         await page.getByRole("button", { name: "Vahvista 2 ilmoittautumista" }).dblclick();
         await page.getByRole("heading", { name: "2 ilmoittautumista vahvistettu" }).waitFor();
         assert.equal(await page.getByText("Ilmoitettu", { exact: true }).count(), 2);
@@ -377,7 +377,7 @@ describe("My registrations", () => {
         const card = group(page, talvijudo);
         await card.getByText("Muutokset ja peruutukset 5.12.2026").waitFor();
         // Entries withdrawn by earlier runs stay in the list.
-        await card.getByText("P11 · U11 pojat -30 kg").first().waitFor();
+        await card.getByText("P11 · U11 pojat −30 kg").first().waitFor();
         await card.getByText("Ilmoittaja: Sanna Lehtinen").first().waitFor();
         await card.getByRole("link", { name: "Muuta: Eetu Lehtinen" }).click();
         await page.getByLabel("Painoluokka").selectOption("-34");
@@ -390,7 +390,7 @@ describe("My registrations", () => {
           acceptWarnings: false,
         });
         await page.getByText("Muutokset on tallennettu.").waitFor();
-        await card.getByText("P11 · U11 pojat -34 kg").first().waitFor();
+        await card.getByText("P11 · U11 pojat −34 kg").first().waitFor();
         // The message isn't kept in the page's history.
         assert.equal(await page.evaluate(() => globalThis.history.state?.usr ?? null), null);
 
@@ -531,7 +531,7 @@ describe("The family's registration", () => {
           await iidas.goto(origin + "/omat/ilmoittautumiset", { waitUntil: "networkidle" });
           await iidas.getByRole("heading", { name: talvijudo }).waitFor();
           const hers = await iidas.getByRole("main").innerText();
-          assert.match(hers, /T15 · U15 tytöt -48 kg/);
+          assert.match(hers, /T15 · U15 tytöt −48 kg/);
           assert.match(hers, /Ilmoittaja: Sanna Lehtinen/);
           assert.doesNotMatch(hers, /Eetu/);
         });

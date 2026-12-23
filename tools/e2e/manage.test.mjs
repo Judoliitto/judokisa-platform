@@ -609,18 +609,18 @@ describe("competition categories", () => {
       }
       await add.getByRole("button", { name: "Lisää sarja" }).press("Enter");
       await page.getByRole("status").getByText("Sarja lisätty").waitFor();
-      await list.getByText("-34, -38, -42, +42").waitFor();
+      await list.getByText("−34, −38, −42, +42").waitFor();
 
       // The + class must match the class before it.
       await list.getByRole("button", { name: "Muokkaa sarjaa X15" }).press("Enter");
       const edit = page.getByRole("form", { name: "Muokkaa sarjaa X15" });
-      await edit.getByRole("button", { name: "Poista painoluokka -42" }).press("Enter");
+      await edit.getByRole("button", { name: "Poista painoluokka −42" }).press("Enter");
       await edit.getByRole("button", { name: "Tallenna sarja" }).press("Enter");
       await edit.getByText(/luokan rajan pitää olla sama/).waitFor();
       await edit.getByRole("button", { name: "Poista painoluokka +42" }).press("Enter");
       await edit.getByRole("button", { name: "Tallenna sarja" }).press("Enter");
       await page.getByRole("status").getByText("Tallennettu").waitFor();
-      await list.getByText("-34, -38", { exact: true }).waitFor();
+      await list.getByText("−34, −38", { exact: true }).waitFor();
       await page.waitForFunction(
         () => document.activeElement?.getAttribute("aria-label") === "Muokkaa sarjaa X15",
       );

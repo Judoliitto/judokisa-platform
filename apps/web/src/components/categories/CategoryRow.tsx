@@ -1,4 +1,5 @@
 // What one category's row shows (F8-categories).
+import { displayWeightClass } from "@judokisa/format";
 import { useTranslations } from "use-intl";
 import type { Category } from "./CategoryEditor";
 
@@ -29,7 +30,9 @@ export function CategoryRow({ category }: { category: Category }) {
       <span className="text-meta md:col-span-2">
         {[age, t(`gender.${gender}`)].filter(Boolean).join(" · ")}
       </span>
-      <span className="text-meta md:col-span-4">{weightClasses.join(", ")}</span>
+      <span className="text-meta md:col-span-4">
+        {weightClasses.map(displayWeightClass).join(", ")}
+      </span>
       <span className="text-meta text-muted md:col-span-1">
         {t("entries", { count: registeredCount })}
       </span>

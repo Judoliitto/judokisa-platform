@@ -1,6 +1,7 @@
 // The weight classes of one individual category (F8-category-edit-has-entries, BR-CMP-016).
 // Classes can't be removed once the category has entries (BR-CMP-017).
 import { useRef, useState } from "react";
+import { displayWeightClass } from "@judokisa/format";
 import { Button, IconButton, Lock, Plus, TextField, X } from "@judokisa/ui";
 import { useTranslations } from "use-intl";
 import { addWeight, type AddError, type WeightsError } from "../../lib/weight-classes";
@@ -35,7 +36,7 @@ export function WeightClassEditor(props: WeightClassEditorProps) {
       onChange(result.labels);
       onText("");
       onError(null);
-      setAnnouncement(t("weights.added", { label: added }));
+      setAnnouncement(t("weights.added", { label: displayWeightClass(added) }));
     }
     focusField();
   }
@@ -59,19 +60,19 @@ export function WeightClassEditor(props: WeightClassEditorProps) {
             key={label}
             className="flex min-h-11 items-center gap-1 rounded-sm border border-border-strong pl-3"
           >
-            <span className="font-semibold">{label}</span>
+            <span className="font-semibold">{displayWeightClass(label)}</span>
             {locked && saved.includes(label) ? (
               <span className="flex size-11 items-center justify-center text-muted">
                 <Lock aria-hidden="true" className="size-4" />
               </span>
             ) : (
               <IconButton
-                label={t("weights.remove", { label })}
+                label={t("weights.remove", { label: displayWeightClass(label) })}
                 icon={X}
                 onPress={() => {
                   onChange(labels.filter((other) => other !== label));
                   onError(null);
-                  setAnnouncement(t("weights.removed", { label }));
+                  setAnnouncement(t("weights.removed", { label: displayWeightClass(label) }));
                   focusField();
                 }}
               />
