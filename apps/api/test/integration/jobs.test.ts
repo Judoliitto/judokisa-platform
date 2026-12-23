@@ -17,7 +17,7 @@ const clock = testClock(new Date("2026-11-22T05:00:00+02:00"));
 const DAY = 86_400_000;
 const id = (n: number) => `0193a5c0-0000-7000-8000-${String(n).padStart(12, "0")}`;
 /** Stands for personal data: it must never reach a log line. */
-const NOTE = "Eetu Virtanen";
+const NOTE = "Eetu Lehtinen";
 
 /** Closes the test items whose time has passed. An item with quantity 13 breaks a constraint. */
 function closeItems(options: Partial<DueStep<{ id: string }>> = {}): Job {
@@ -240,7 +240,7 @@ describe("scheduled jobs", () => {
       assert.equal(failures[0]?.["recordId"], id(2));
       assert.equal(failures[0]["sqlState"], "sqlstate_23514");
       // PostgreSQL's error quotes the failing row, with the note in it.
-      assert.doesNotMatch(lines.join("\n"), /Virtanen|not_fourteen|rejectedFields|invalid_/);
+      assert.doesNotMatch(lines.join("\n"), /Lehtinen|not_fourteen|rejectedFields|invalid_/);
       for (const line of logged) assert.equal(line["requestId"], logged[0]?.["requestId"]);
     });
   }
@@ -278,7 +278,7 @@ describe("scheduled jobs", () => {
     );
     await assertClosedOnce(1);
     assert.equal(logged.at(-1)?.["event"], "jobs.run_failed");
-    assert.doesNotMatch(lines.join("\n"), /Virtanen/);
+    assert.doesNotMatch(lines.join("\n"), /Lehtinen/);
   });
 
   it("pnpm job runs one job or all of them by JUDOKISA_CLOCK, and exits with an error if one fails", async () => {
