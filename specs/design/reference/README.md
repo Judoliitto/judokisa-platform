@@ -108,6 +108,8 @@ Source: the mockup [family-invitation-mockup.html](../family-invitation-mockup.h
 | Guardian request: pending, rejected, expired | `F4-request-pending`, `F4-request-rejected`, `F4-request-expired` |
 | Who can act for me, under 13 with own login | `F6-who-under-13` |
 
+The account email on the card of a child with their own account is shown only to viewers with `view_contact` for the child (authorization.md §4: guardians and trusted helpers), so a coach never sees it. A guardian stops seeing it when the guardian link ends.
+
 Not drawn: loading and other errors (the existing skeleton and Notice patterns), and the navigation's bottom bar, language switch and Haku (design-system.md §5.3 applies).
 
 Re-run: `node tools/prototype-screenshots/capture-family-invitation-mockup.mjs` (all), or add state names.
