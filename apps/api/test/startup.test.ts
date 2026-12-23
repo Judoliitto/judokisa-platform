@@ -126,7 +126,6 @@ describe("API dependency wiring", () => {
   for (const [dependency, expected] of [
     ["transactions", "transactions.write"],
     ["notifications", "notifications.notify"],
-    ["recheckEligibility", "recheckEligibility"],
   ] as const) {
     it(`refuses to start without ${expected}`, () => {
       const services: Partial<Services> = testServices("2026-11-22T10:00:00Z");

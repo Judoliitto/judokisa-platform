@@ -62,7 +62,7 @@ The application service calls [TransactionRunner.write](../packages/db/src/trans
 
 A retry reruns the whole callback. Re-read state on each attempt. For a capacity limit, make competing writers update the same capacity record so a conflict forces a fresh decision. Counting entries then inserting independent rows can let both callers take the last place.
 
-A repeated HTTP request is a separate concern. Follow [API conventions §7](api/conventions.md#7-concurrency-and-idempotency). Persist the idempotency result atomically with the change where required.
+A repeated HTTP request is a separate concern. Follow [API conventions §7](api/conventions.md#7-concurrency-and-idempotency). Persist the idempotency result atomically with the change where required. When the request holds personal data, store a hash of it and a result of IDs, statuses and codes only, as `createEntries` does.
 
 ## 7. External effects
 

@@ -1,6 +1,8 @@
 import { isDeepStrictEqual } from "node:util";
 import type { AccountPrincipal } from "@judokisa/authz";
 import { uuidv7Generator, type Clock, type TransactionRunner, type Tx } from "@judokisa/db";
+import { capacityRaised, promoteWaitlisted } from "../registration/promotion.ts";
+import type { Services } from "../route.ts";
 import type { CategoryFields, CategoryPatch, ExtraField } from "./category-input.ts";
 import {
   categoryCodeTaken,
@@ -135,6 +137,7 @@ export function changeCategory(
   clock: Clock,
   edit: CategoryEdit,
   patch: CategoryPatch | null,
+  notifications: Services["notifications"],
 ): Promise<ManagementResult> {
   const action = patch === null ? "category.delete" : "category.update";
   const { categoryId, actor, ifMatch } = edit;
@@ -175,6 +178,12 @@ export function changeCategory(
         await updateCategoryRow(tx, categoryId, next, nextUpdatedAt(current.updatedAt, now));
         if (weightChange)
           await replaceWeights(tx, categoryId, next.weightClasses, uuidv7Generator(clock));
+        if (capacityRaised(fields.maxEntries, next.maxEntries))
+          await promoteWaitlisted(tx, notifications, {
+            competitionId: current.competitionId,
+            actorAccountId: actor.accountId,
+            now,
+          });
         const changed = (Object.keys(patch) as (keyof CategoryPatch)[]).filter(
           (field) => !isDeepStrictEqual(fields[field], next[field]),
         );

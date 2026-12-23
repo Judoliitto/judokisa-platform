@@ -19,6 +19,14 @@ describe("navigationLinks", () => {
     }
   });
 
+  it("BR-UI-012: lists My registrations for the signed-in, outside the bar", () => {
+    const link = navigationLinks("fi", label, { manages: false }).find(
+      ({ href }) => href === "/omat/ilmoittautumiset",
+    );
+    assert.equal(link?.who, "signedIn");
+    assert.equal(link.main, undefined);
+  });
+
   it("lists the competitions to manage only for someone who manages any", () => {
     const hrefs = (manages: boolean) =>
       navigationLinks("en", label, { manages }).map((link) => link.href);

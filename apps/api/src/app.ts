@@ -115,7 +115,9 @@ export function createApp(options: AppOptions): Hono {
       const signInNeeded = isAnonymous(principal) && !isPublicAction(route.permission);
       const facts = route.scope && !signInNeeded ? await route.scope(context) : {};
 
-      const listed = route.list ? authorizeList(principal, route.permission) : undefined;
+      const listed = route.list
+        ? authorizeList(principal, route.permission, route.list === true ? undefined : route.list)
+        : undefined;
       // A missing record (null) has no facts, so no scoped grant covers it.
       const decision = listed
         ? listDecision(listed)
@@ -170,9 +172,6 @@ function checkRequiredDependencies(services: Partial<Services>): void {
   if (typeof services.notifications?.notify !== "function") {
     throw new Error("Missing API dependency: notifications.notify");
   }
-  if (typeof services.recheckEligibility !== "function") {
-    throw new Error("Missing API dependency: recheckEligibility");
-  }
 }
 
 function errorProblem(error: Error, log: Logger): ApiProblem {
@@ -185,7 +184,14 @@ function errorProblem(error: Error, log: Logger): ApiProblem {
 /** A list decision as the scope it was allowed with, for `onDecision`. */
 function listDecision(listed: ListDecision): Decision {
   if (!listed.allowed) return listed;
-  return { allowed: true, scope: listed.filter.all ? "all" : "competition" };
+  const { filter } = listed;
+  if (filter.all) return { allowed: true, scope: "all" };
+  const scope = filter.competitionIds.length
+    ? "competition"
+    : filter.personIds.length
+      ? "own"
+      : "club";
+  return { allowed: true, scope };
 }
 
 /** No account behind the request: signing in could still change the answer. */

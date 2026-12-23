@@ -7,6 +7,15 @@ export interface ActionBarProps {
   summary?: ReactNode;
 }
 
+/** Keeps room for the highest bar that sticks: a page may show two while it changes steps. */
+function reserveSpace() {
+  const heights = Array.from(document.querySelectorAll<HTMLElement>("[data-action-bar]"))
+    .filter((bar) => getComputedStyle(bar).position === "sticky")
+    .map((bar) => bar.offsetHeight);
+  document.documentElement.style.scrollPaddingBottom =
+    heights.length > 0 ? `${String(Math.max(...heights))}px` : "";
+}
+
 /**
  * A task's own actions (design-system.md §5, BR-UI-011). Below 1024 px it sticks to the bottom
  * of the window, in place of the bottom bar: the page passes `bottomNav={false}` to PageShell.
@@ -21,19 +30,15 @@ export function ActionBar({ children, summary }: ActionBarProps) {
   useEffect(() => {
     const bar = ref.current;
     if (!bar) return;
-    const root = document.documentElement;
-    const update = () => {
-      const sticks = getComputedStyle(bar).position === "sticky";
-      root.style.scrollPaddingBottom = sticks ? `${String(bar.offsetHeight)}px` : "";
-    };
-    update();
-    window.addEventListener("resize", update);
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
+    reserveSpace();
+    window.addEventListener("resize", reserveSpace);
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(reserveSpace);
     observer?.observe(bar);
     return () => {
       observer?.disconnect();
-      window.removeEventListener("resize", update);
-      root.style.scrollPaddingBottom = "";
+      window.removeEventListener("resize", reserveSpace);
+      reserveSpace();
     };
   }, []);
 

@@ -10,15 +10,20 @@ export default [
     // A missing date of birth, asked right after sign-in (BR-ID-023, AC-ID-011).
     route("syntymaaika", "routes/date-of-birth.tsx"),
     // The competition page and its tabs (features/competitions.md §5, BR-CMP-005): the
-    // overview, and the video page (#43).
+    // overview, the competitors (#348) and the video page (#43).
     route("kilpailut/:slug", "routes/competition.tsx", [
       index("routes/competition-overview.tsx"),
+      route("kilpailijat", "routes/competition-competitors.tsx"),
       route("video", "routes/competition-video.tsx"),
+      route("ilmoittautuminen", "routes/competition-registration.tsx"),
     ]),
     route("seurat", "routes/clubs.tsx"),
     // Search and the personal home, the bottom bar's Haku and Omat (design-system.md §5.3).
     route("haku", "routes/search.tsx"),
     route("omat", "routes/omat.tsx"),
+    // The user's own and their children's entries (ux-brief.md F4).
+    route("omat/ilmoittautumiset", "routes/my-registrations.tsx"),
+    route("omat/ilmoittautumiset/:entryId", "routes/change-registration.tsx"),
     // Management pages of the competitions the user may manage (ux-brief.md F8).
     route("hallinta/kilpailut", "routes/my-competitions.tsx"),
     route("hallinta/kilpailut/uusi", "routes/create-competition.tsx"),

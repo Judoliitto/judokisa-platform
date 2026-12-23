@@ -366,7 +366,10 @@ export interface paths {
      *     (BR-REG-010), 422 `person_required` (no `personId`, e.g. a new person described instead,
      *     whatever other fields the item has; BR-REG-004), `club_not_a_membership` (BR-REG-005), `eligibility_warning` with the reasons
      *     in the item's `warnings` (BR-REG-007), or `validation_failed` naming the fields
-     *     (BR-REG-012). A missing date of birth is returned as the warning `date_of_birth_missing`
+     *     (BR-REG-012). Its field codes are `required`, `invalid_value`, `invalid_email`,
+     *     `not_in_competition` (a category of another competition, or a kata or team category) and
+     *     `not_in_category` (weight class); an issue about an extra field names its key in the param
+     *     `field`. A missing date of birth is returned as the warning `date_of_birth_missing`
      *     and needs no acceptance (BR-REG-006). Pointers are into the request body, e.g. `/entries/0/weightClass`. A full
      *     category or competition is no error: the entry is `waitlisted` (BR-REG-013).
      *
@@ -754,8 +757,11 @@ export interface paths {
      *     waiting list is not offered yet), and to one the person is already in 409
      *     `already_entered`. The weight class must be one of the category's: a new category without
      *     that label needs `weightClass` too, otherwise 422 `validation_failed`. A change that leaves an eligibility issue in a new category needs
-     *     `acceptWarnings`, otherwise 422 `eligibility_warning` (BR-REG-007). With `dryRun=true`
-     *     nothing is saved and the entry is returned as it would become, with its current version.
+     *     `acceptWarnings`, otherwise 422 `eligibility_warning` (BR-REG-007) with the reasons in
+     *     `errors`, each at `/categoryId` with the code and params of an EntryWarning. With `dryRun=true`
+     *     nothing is saved, no warning needs accepting, and the entry is returned as it would
+     *     become, with its current version. A category change may promote from the waiting list
+     *     (BR-REG-015), also the changed entry itself.
      */
     patch: operations["updateEntry"];
     trace?: never;
@@ -1185,6 +1191,10 @@ export interface components {
       /** Format: uuid */
       clubId: string | null;
       competition: {
+        /**
+         * @description As the organizer set it; null when not set (Q129). `canChangeCategory` and
+         *     `canWithdraw` tell what the caller may do now.
+         */
         changesAllowedUntil: components["schemas"]["Timestamp"] | null;
         city: string | null;
         endsOn: components["schemas"]["Date"];
@@ -2494,7 +2504,7 @@ export interface operations {
       header: {
         /**
          * @description Client-generated UUID. A repeat with the same key and body within 24 hours returns the
-         *     original response (BR-API-005).
+         *     original response (BR-API-005), failed items included: use a new key to try those again.
          */
         "Idempotency-Key": components["schemas"]["Uuid"];
       };

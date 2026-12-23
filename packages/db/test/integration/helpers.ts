@@ -4,6 +4,21 @@ import { after, before } from "node:test";
 import pg from "pg";
 import type { Pool } from "../../src/pool.ts";
 
+/**
+ * Ends the pool and waits until its connections have closed. `end()` alone returns before that,
+ * and dropping the database would then end one by force, which fails the test file (#362).
+ */
+async function closed(pool: Pool): Promise<void> {
+  let open = pool.totalCount;
+  const all = Promise.withResolvers<undefined>();
+  if (open === 0) all.resolve(undefined);
+  pool.on("remove", () => {
+    if (--open === 0) all.resolve(undefined);
+  });
+  await pool.end();
+  await all.promise;
+}
+
 export function throwAwayDatabase(): { pool: () => Pool; url: () => string } {
   const adminUrl = process.env["DATABASE_URL"];
   if (adminUrl === undefined || adminUrl === "") {
@@ -34,7 +49,7 @@ export function throwAwayDatabase(): { pool: () => Pool; url: () => string } {
     });
   });
   after(async () => {
-    await pool?.end();
+    if (pool) await closed(pool);
     await admin(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
   });
 

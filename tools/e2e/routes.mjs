@@ -16,6 +16,8 @@ export const publicRoutes = [
   { path: "/en/tervetuloa", locale: "en", shows: ["Welcome to Judokisa", "Start by signing in"] },
   { path: "/syntymaaika", locale: "fi", shows: ["Syntymäaika puuttuu", "Kirjaudu ensin sisään."] },
   { path: "/en/syntymaaika", locale: "en", shows: ["Date of birth missing", "Sign in first."] },
+  { path: "/omat/ilmoittautumiset", locale: "fi", shows: ["Kirjaudu ensin sisään."] },
+  { path: "/en/omat/ilmoittautumiset", locale: "en", shows: ["Sign in first."] },
   { path: "/", locale: "fi", shows: ["Judokilpailut", "Tampereen Talvijudo 2026"] },
   { path: "/en", locale: "en", shows: ["Tampereen Talvijudo 2026"] },
   { path: "/?menneet=1", locale: "fi", shows: ["Menneet kilpailut", "Savon Judo 2026"] },
@@ -53,6 +55,65 @@ export const publicRoutes = [
     path: "/kilpailut/lahden-marraskuun-judo-2026",
     locale: "fi",
     shows: ["Ilmoittautuminen on päättynyt"],
+  },
+  // The Competitors tab (#348, AC-REG-020): with entries, a waiting list, and without any.
+  {
+    path: "/kilpailut/pohjoisen-judokisat-2027/kilpailijat",
+    locale: "fi",
+    // The names show as a list on the phone and a table on the web; AC-REG-020 checks them.
+    shows: ["180 ilmoittautunutta · 6 jonotuslistalla", "-73 kg"],
+  },
+  {
+    path: "/en/kilpailut/pohjoisen-judokisat-2027/kilpailijat",
+    locale: "en",
+    shows: ["180 registered · 6 on the waiting list", "-63 kg"],
+  },
+  {
+    path: "/kilpailut/judon-sm-kilpailut-2027/kilpailijat",
+    locale: "fi",
+    shows: ["Ei vielä kilpailijoita."],
+  },
+  {
+    path: "/en/kilpailut/judon-sm-kilpailut-2027/kilpailijat",
+    locale: "en",
+    shows: ["No competitors yet."],
+  },
+  // The registration tab in each state, signed out (F4; features/registration.md §5). The form
+  // itself needs a sign-in: registration.test.mjs.
+  {
+    path: "/kilpailut/tampereen-talvijudo-2026/ilmoittautuminen",
+    locale: "fi",
+    shows: ["Ilmoittautuaksesi tarvitset Judokisa-tilin.", "Kirjaudu ja ilmoittaudu"],
+  },
+  {
+    path: "/en/kilpailut/tampereen-talvijudo-2026/ilmoittautuminen",
+    locale: "en",
+    shows: ["Sign in to register"],
+  },
+  {
+    path: "/kilpailut/pohjoisen-judokisat-2027/ilmoittautuminen",
+    locale: "fi",
+    shows: ["Kilpailu on täynnä", "Kirjaudu ja ilmoittaudu"],
+  },
+  {
+    path: "/kilpailut/judon-sm-kilpailut-2027/ilmoittautuminen",
+    locale: "fi",
+    shows: ["Ilmoittautuminen avautuu 1.2.2027 klo 00.00."],
+  },
+  {
+    path: "/kilpailut/lahden-marraskuun-judo-2026/ilmoittautuminen",
+    locale: "fi",
+    shows: ["Ota yhteys järjestäjään."],
+  },
+  {
+    path: "/kilpailut/rovaniemen-joulujudo-2026/ilmoittautuminen",
+    locale: "fi",
+    shows: ["Peruttuun kilpailuun ei voi ilmoittautua."],
+  },
+  {
+    path: "/kilpailut/savon-judo-2026/ilmoittautuminen",
+    locale: "fi",
+    shows: ["Kilpailu on päättynyt"],
   },
   { path: "/haku", locale: "fi", shows: ["Hae kilpailuja nimellä tai paikkakunnalla."] },
   { path: "/haku?q=Lahti", locale: "fi", shows: ["Lahden Marraskuun Judo 2026"] },

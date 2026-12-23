@@ -116,7 +116,6 @@ describe("entries", () => {
       ]),
       [[iidaPerson, "Iida", "Lehtinen"]],
     );
-    assert.ok(!("contactEmail" in entry), "no entry contact details in this version");
 
     // Nothing carries across: Jari's signed-out session no longer reads anything.
     const after = await api.request(`/api/v1/entries/${iidaEntry}`, bearer(jari.accessToken));
@@ -144,6 +143,20 @@ describe("entries", () => {
     }
     // Signing in is checked before any record is looked up.
     assert.equal((await app().request(`/api/v1/entries/${iidaEntry}`)).status, 401);
+  });
+
+  it("BR-AUTH-006: a Club Representative opens a member's entry until the member blocks the club", async () => {
+    const sofiaEntry = "0193a5c0-0000-7000-8000-000000004710";
+    assert.equal((await readEntry(accounts.mikko, sofiaEntry)).status, 200);
+    await db.pool().query(
+      `INSERT INTO person_club_blocks
+         SELECT $1, p.person_id, m.club_id, $2, now(), now()
+           FROM entry_participants p JOIN club_memberships m ON m.person_id = p.person_id
+          WHERE p.entry_id = $3`,
+      ["0193a5c0-0000-7000-8000-000000005091", accounts.kaisa, sofiaEntry],
+    );
+    assert.equal((await readEntry(accounts.mikko, sofiaEntry)).status, 404);
+    assert.equal((await readEntry(accounts.kaisa, sofiaEntry)).status, 200);
   });
 
   describe("AC-AUTH-015: Maintainer sees no personal data", () => {
