@@ -98,86 +98,99 @@ export function PersonForm({
         .join(" · ")}
     >
       {person.personVersion !== null ? (
-        <BirthDatePrompt person={person} today={today} showMissing={showMissing} reload={reload} />
+        <div role="group" aria-label={name}>
+          <BirthDatePrompt
+            person={person}
+            today={today}
+            showMissing={showMissing}
+            reload={reload}
+          />
+        </div>
       ) : (
         <div className="flex flex-col gap-4 p-4">
-          {entered.length > 0 && (
-            <p className="text-meta text-muted">{t("existing", { entries: entered.join(", ") })}</p>
-          )}
-          {person.clubs.length > 1 && (
-            <Select
-              label={t("club")}
-              name={`club-${person.personId}`}
-              value={draft.clubId}
-              onChange={(clubId) => {
-                onChange({ clubId });
-              }}
-              options={[
-                ...(draft.clubId === "" ? [{ value: "", label: t("chooseClub") }] : []),
-                ...person.clubs.map((club) => ({ value: club.id, label: club.name })),
-                // A Club Representative enters for their own club (BR-REG-005).
-                ...(person.relationship === "club_representative"
-                  ? []
-                  : [{ value: NO_CLUB, label: t("noClub") }]),
-              ]}
-              {...(missing.has("club") ? { errorMessage: t("clubRequired") } : {})}
-            />
-          )}
-          {only !== "contact" && (
-            <>
-              <CategoryChooser
-                labels={{
-                  label: t("category"),
-                  placeholder: t("chooseCategory"),
-                  eligibleGroup: t("eligibleGroup"),
-                  otherGroup: t("otherGroup"),
-                  proposed: t("proposed"),
-                  warningTitle: t("warningTitle"),
-                  waitlistTitle: t("categoryFull"),
+          {/* Named, so that a screen reader says whose field has the focus. The contact fields
+              are outside: their fieldset carries the name itself. */}
+          <div role="group" aria-label={name} className="flex flex-col gap-4 empty:hidden">
+            {entered.length > 0 && (
+              <p className="text-meta text-muted">
+                {t("existing", { entries: entered.join(", ") })}
+              </p>
+            )}
+            {person.clubs.length > 1 && (
+              <Select
+                label={t("club")}
+                name={`club-${person.personId}`}
+                value={draft.clubId}
+                onChange={(clubId) => {
+                  onChange({ clubId });
                 }}
-                name={`category-${person.personId}`}
-                categories={categories}
-                value={draft.categoryId}
-                proposedId={person.proposedCategoryId}
-                errorMessage={missing.has("category") ? t("categoryRequired") : undefined}
-                onChange={(categoryId) => {
-                  onChange({
-                    categoryId,
-                    weightClass: weightFor(person, options.categories, categoryId),
-                  });
-                }}
+                options={[
+                  ...(draft.clubId === "" ? [{ value: "", label: t("chooseClub") }] : []),
+                  ...person.clubs.map((club) => ({ value: club.id, label: club.name })),
+                  // A Club Representative enters for their own club (BR-REG-005).
+                  ...(person.relationship === "club_representative"
+                    ? []
+                    : [{ value: NO_CLUB, label: t("noClub") }]),
+                ]}
+                {...(missing.has("club") ? { errorMessage: t("clubRequired") } : {})}
               />
-              {weightClasses.length > 0 && (
-                <Select
-                  label={t("weightClass")}
-                  name={`weight-${person.personId}`}
-                  value={draft.weightClass}
-                  onChange={(weightClass) => {
-                    onChange({ weightClass });
+            )}
+            {only !== "contact" && (
+              <>
+                <CategoryChooser
+                  labels={{
+                    label: t("category"),
+                    placeholder: t("chooseCategory"),
+                    eligibleGroup: t("eligibleGroup"),
+                    otherGroup: t("otherGroup"),
+                    proposed: t("proposed"),
+                    warningTitle: t("warningTitle"),
+                    waitlistTitle: t("categoryFull"),
                   }}
-                  options={[
-                    ...(draft.weightClass === ""
-                      ? [{ value: "", label: t("chooseWeightClass") }]
-                      : []),
-                    ...weightClasses.map((label) => ({ value: label, label: weightName(label) })),
-                  ]}
-                  {...(missing.has("weightClass") ? { errorMessage: t("weightRequired") } : {})}
-                />
-              )}
-              {options.extraFields.map((field) => (
-                <ExtraInput
-                  key={field.key}
-                  id={`${person.personId}-${field.key}`}
-                  field={field}
-                  value={draft.extras[field.key]}
-                  isMissing={missing.has(`extra:${field.key}`)}
-                  onChange={(value) => {
-                    onChange({ extras: { ...draft.extras, [field.key]: value } });
+                  name={`category-${person.personId}`}
+                  categories={categories}
+                  value={draft.categoryId}
+                  proposedId={person.proposedCategoryId}
+                  errorMessage={missing.has("category") ? t("categoryRequired") : undefined}
+                  onChange={(categoryId) => {
+                    onChange({
+                      categoryId,
+                      weightClass: weightFor(person, options.categories, categoryId),
+                    });
                   }}
                 />
-              ))}
-            </>
-          )}
+                {weightClasses.length > 0 && (
+                  <Select
+                    label={t("weightClass")}
+                    name={`weight-${person.personId}`}
+                    value={draft.weightClass}
+                    onChange={(weightClass) => {
+                      onChange({ weightClass });
+                    }}
+                    options={[
+                      ...(draft.weightClass === ""
+                        ? [{ value: "", label: t("chooseWeightClass") }]
+                        : []),
+                      ...weightClasses.map((label) => ({ value: label, label: weightName(label) })),
+                    ]}
+                    {...(missing.has("weightClass") ? { errorMessage: t("weightRequired") } : {})}
+                  />
+                )}
+                {options.extraFields.map((field) => (
+                  <ExtraInput
+                    key={field.key}
+                    id={`${person.personId}-${field.key}`}
+                    field={field}
+                    value={draft.extras[field.key]}
+                    isMissing={missing.has(`extra:${field.key}`)}
+                    onChange={(value) => {
+                      onChange({ extras: { ...draft.extras, [field.key]: value } });
+                    }}
+                  />
+                ))}
+              </>
+            )}
+          </div>
           {only !== "choices" && (
             <fieldset className="flex min-w-0 flex-col gap-4">
               {/* The name tells the persons' fields apart for a screen reader. */}

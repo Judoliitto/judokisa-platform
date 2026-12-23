@@ -916,6 +916,53 @@ describe("going on with something missing (#459)", () => {
   });
 });
 
+describe("whose field it is (#459)", () => {
+  it("names each person's fields, so that the focus says whose one is wrong", async () => {
+    const prepare = (page) =>
+      page.route("**/registration-options*", async (route) => {
+        const response = await route.fetch();
+        const body = await response.json();
+        const [eetu, iida] = ["Eetu", "Iida"].map((first) =>
+          body.items.find((item) => item.firstName === first),
+        );
+        Object.assign(eetu, { birthYear: null, personVersion: '"1"', proposedCategoryId: null });
+        const other = { id: "0193a5c0-0000-7000-8000-000000009999", name: "Vantaan Jukara" };
+        Object.assign(iida, { clubs: [...iida.clubs, other] });
+        body.extraFields = [
+          {
+            key: "camp",
+            label: { fi: "Sunnuntain harjoitusleiri", en: null },
+            type: "text",
+            required: true,
+          },
+        ];
+        await route.fulfill({ response, json: body });
+      });
+    await withSanna({ prepare }, async (page) => {
+      await openForm(page, talvijudo);
+      await choose(page, "Eetu", "Iida");
+      const fields = (first) => page.getByRole("group", { name: `${first} Lehtinen`, exact: true });
+      const birthDate = fields("Eetu").getByLabel("Syntymäaika (p.k.vvvv)");
+      await birthDate.waitFor();
+      for (const label of ["Seura", "Sarja", "Painoluokka", "Sunnuntain harjoitusleiri"]) {
+        await fields("Iida").getByLabel(label, { exact: true }).waitFor();
+      }
+      // The contact fields have the name from their own group, and only from it.
+      assert.equal(await fields("Iida").getByLabel("Sähköposti").count(), 0);
+      await page
+        .getByRole("group", { name: /Yhteystiedot\s?: Iida Lehtinen/ })
+        .getByLabel("Sähköposti")
+        .waitFor();
+
+      await review(page).click();
+      await page.waitForFunction(
+        () => globalThis.document.activeElement?.getAttribute("aria-invalid") === "true",
+      );
+      assert.ok(await birthDate.evaluate((field) => field === field.ownerDocument.activeElement));
+    });
+  });
+});
+
 describe("what changes while the form is open (#459)", () => {
   /** Changes one person in the options read after the first ones. */
   const later = (first, change) => {
