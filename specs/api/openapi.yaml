@@ -1358,6 +1358,57 @@ paths:
   /competitions/{competitionId}/entries:
     parameters:
       - $ref: '#/components/parameters/CompetitionId'
+    get:
+      operationId: listCompetitionEntries
+      tags: [registration]
+      summary: A competition's entries for its organizers
+      description: |
+        Every entry of the competition in every status (BR-REG-101), for its Competition Managers,
+        its Competition Responsibles and Administrators, with contact details, extra values, the
+        registrant and the flags that are always current (BR-REG-102). Findings from Analyze are
+        not included yet. The birth year is given, never the full date of birth.
+
+        In the order the entries were made (by ID), which does not change when an entry is edited.
+        To sort and filter in the browser, read every page with `limit=200` and follow
+        `nextCursor`; a competition has a few hundred entries. Filters combine. A cursor works only
+        with the filters it was made with, otherwise 400. There is no search by name here: names
+        are never sent in URLs (BR-API-006).
+
+        Any other signed-in caller gets 403, also for a competition that doesn't exist (Q93, Q132).
+      parameters:
+        - name: category
+          in: query
+          description: ID of a category of the competition.
+          schema: { $ref: '#/components/schemas/Uuid' }
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/EntryStatus' }
+        - name: club
+          in: query
+          description: Club ID. Entries for the club, or with a participant from it at registration.
+          schema: { $ref: '#/components/schemas/Uuid' }
+        - name: flag
+          in: query
+          schema: { $ref: '#/components/schemas/EntryFlag' }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      x-permission: registration.view_all
+      x-public-api: first-party
+      x-cache: private
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: One page of entries.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CompetitionEntryList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
     post:
       operationId: createEntries
       tags: [registration]
@@ -1510,7 +1561,8 @@ paths:
         `errors`, each at `/categoryId` with the code and params of an EntryWarning. With `dryRun=true`
         nothing is saved, no warning needs accepting, and the entry is returned as it would
         become, with its current version. A category change may promote from the waiting list
-        (BR-REG-015), also the changed entry itself.
+        (BR-REG-015), also the changed entry itself. A caller who sees the entry but may not change
+        it, such as a Competition Responsible, gets 403; one who may not see it gets 404.
       parameters:
         - $ref: '#/components/parameters/IfMatch'
         - $ref: '#/components/parameters/DryRun'
@@ -1560,7 +1612,8 @@ paths:
         Competition Managers and Administrators at any time (BR-REG-103). Everyone gets 409
         `competition_ended` once the competition is completed or cancelled (BR-REG-020). An entry already withdrawn or
         removed gets 409 `invalid_status_change`. Withdrawn is final. A freed place may promote
-        the first of the waiting list (BR-REG-015).
+        the first of the waiting list (BR-REG-015). A caller who sees the entry but may not change
+        it gets 403; one who may not see it gets 404.
       parameters:
         - $ref: '#/components/parameters/IfMatch'
       x-permission: registration.edit
@@ -2715,6 +2768,105 @@ components:
             items:
               type: array
               items: { $ref: '#/components/schemas/Entry' }
+    EntryFlag:
+      type: string
+      description: |
+        A flag that organizers see on an entry; it never blocks anything (BR-REG-102). `age` and
+        `gender`: a participant is not eligible for the category. `dob_missing`: a participant has
+        no date of birth. `licence_invalid` and `licence_unchecked`: a participant's licence status.
+        `extra_missing`: a required extra field has no value. `pending_confirmation`: a kata pair
+        waits for the partner's side.
+      enum:
+        [age, gender, dob_missing, licence_invalid, licence_unchecked, extra_missing,
+         pending_confirmation]
+    CompetitionEntry:
+      type: object
+      description: An entry as the competition's organizers see it in their list (BR-REG-101).
+      required:
+        [id, version, category, weightClass, status, queuePosition, club, participants, contact,
+         extraValues, registeredBy, flags, canChangeCategory, canChangeContact, canWithdraw]
+      additionalProperties: false
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        version:
+          type: string
+          description: The entry's version, for `If-Match` on updateEntry, withdrawEntry and promoteEntry.
+        category:
+          type: object
+          required: [id, code, name, entryType]
+          additionalProperties: false
+          properties:
+            id: { $ref: '#/components/schemas/Uuid' }
+            code: { type: string }
+            name: { $ref: '#/components/schemas/LText' }
+            entryType: { type: string, enum: [individual, kata, team] }
+        weightClass: { type: [string, 'null'], examples: ['-44'] }
+        status: { $ref: '#/components/schemas/EntryStatus' }
+        queuePosition:
+          type: [integer, 'null']
+          minimum: 1
+          description: Place on the competition's waiting list while waitlisted (BR-REG-016).
+        club:
+          description: The club the entry competes for.
+          oneOf:
+            - $ref: '#/components/schemas/ClubRef'
+            - type: 'null'
+        participants:
+          type: array
+          items:
+            type: object
+            required:
+              [personId, position, firstName, lastName, nationality, club, grade, birthYear,
+               licenseStatus]
+            additionalProperties: false
+            properties:
+              personId: { $ref: '#/components/schemas/Uuid' }
+              position: { type: integer, minimum: 1 }
+              firstName: { type: string }
+              lastName: { type: string }
+              nationality: { type: string, description: IOC code. }
+              club:
+                description: The club at registration.
+                oneOf:
+                  - $ref: '#/components/schemas/ClubRef'
+                  - type: 'null'
+              grade: { type: [string, 'null'], description: The grade at registration. }
+              birthYear: { type: [integer, 'null'], description: Year only. }
+              licenseStatus: { type: string, enum: [unchecked, valid, invalid] }
+        contact: { $ref: '#/components/schemas/ContactDetails' }
+        extraValues:
+          type: array
+          items: { $ref: '#/components/schemas/ExtraValue' }
+        registeredBy:
+          type: object
+          description: The registrant and on whose behalf they registered.
+          required: [name, via]
+          additionalProperties: false
+          properties:
+            name: { type: string }
+            via:
+              type: string
+              enum: [self, guardian, coach, trusted_helper, club_representative, staff]
+        flags:
+          type: array
+          uniqueItems: true
+          items: { $ref: '#/components/schemas/EntryFlag' }
+        canChangeCategory:
+          type: boolean
+          description: |
+            The caller may change category, weight class and extra values now. This and the two
+            below are false for a Competition Responsible (BR-REG-103).
+        canChangeContact: { type: boolean }
+        canWithdraw: { type: boolean }
+    CompetitionEntryList:
+      allOf:
+        - $ref: '#/components/schemas/PageInfo'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/CompetitionEntry' }
     EntryPatch:
       type: object
       description: Send only what changes. `extraValues` replaces the whole list.

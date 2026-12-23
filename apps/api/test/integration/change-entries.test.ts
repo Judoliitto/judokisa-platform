@@ -1109,6 +1109,73 @@ describe("changing, withdrawing and promoting entries", () => {
     });
   });
 
+  describe("AC-REG-102 — Staff change entries after the deadlines", () => {
+    const staff = (accountId: string, role: string) =>
+      query(
+        `INSERT INTO competition_staff (id, account_id, competition_id, role, is_primary_contact)
+         VALUES ($1, $2, $3, $4, false)`,
+        [randomUUID(), accountId, TALVIJUDO, role],
+      );
+
+    it("AC-REG-102: on 8.12. Leena moves Eetu to -34 and Sanna is told", async () => {
+      await staff(account.leena, "competition_manager");
+      const entryId = await registerEetu();
+      clock.set(new Date("2026-12-08T10:00:00+02:00"));
+      const entry = await saved(await update(account.leena, entryId, { weightClass: "-34" }));
+      assert.deepEqual([entry.category.code, entry.weightClass], ["P11", "-34"]);
+      assert.deepEqual(messages("NTF-REG-001")[`account:${account.sanna}`], {
+        changedEntryId: [entryId],
+      });
+      assert.deepEqual(
+        (await audits("entry_changed")).map(({ actor, via }) => [actor, via]),
+        [[account.leena, "staff"]],
+      );
+    });
+
+    it("AC-REG-102: a Competition Responsible is denied with 403", async () => {
+      await staff(account.heidi, "competition_responsible");
+      const entryId = await registerEetu();
+      clock.set(new Date("2026-12-08T10:00:00+02:00"));
+      for (const response of [
+        await update(account.heidi, entryId, { weightClass: "-34" }),
+        await withdraw(account.heidi, entryId),
+      ])
+        assert.deepEqual(await refused(response), [403, "forbidden"]);
+      // They can't see an entry of another competition: the same as one that doesn't exist.
+      const ifMatch = '"1"';
+      for (const hidden of [queue.iida, id(4799)])
+        for (const response of [
+          await update(account.heidi, hidden, { weightClass: "-34" }, { ifMatch }),
+          await withdraw(account.heidi, hidden, { ifMatch }),
+        ])
+          assert.deepEqual(await refused(response), [404, "not_found"]);
+      assert.deepEqual(await statuses([entryId]), ["registered"]);
+      assert.deepEqual(sent, []);
+    });
+
+    it("BR-REG-103: a manager changes any field and withdraws until the competition is completed", async () => {
+      await staff(account.leena, "competition_manager");
+      const entryId = await registerEetu();
+      // After its last day, but not completed yet.
+      clock.set(new Date("2026-12-14T10:00:00+02:00"));
+      const patch = {
+        categoryId: category.P13,
+        weightClass: "-34",
+        contactPhone: null,
+        acceptWarnings: true,
+      };
+      const entry = await saved(await update(account.leena, entryId, patch));
+      assert.equal(entry.category.code, "P13");
+      await set(TALVIJUDO, "status = 'completed'");
+      assert.deepEqual(await refused(await withdraw(account.leena, entryId)), [
+        409,
+        "competition_ended",
+      ]);
+      await set(TALVIJUDO, "status = 'published'");
+      assert.equal((await saved(await withdraw(account.leena, entryId))).status, "withdrawn");
+    });
+  });
+
   describe("who may change an entry", () => {
     it("BR-REG-001: everyone else gets 404, as for an entry that doesn't exist", async () => {
       const ifMatch = '"1"';
@@ -1124,16 +1191,6 @@ describe("changing, withdrawing and promoting entries", () => {
           await send(caller, "POST", `/entries/${entryId}/withdraw`, undefined, { ifMatch }),
         ])
           assert.deepEqual(await refused(response), [404, "not_found"]);
-      // A Competition Responsible sees entries but doesn't change them (Q47).
-      await query(
-        `INSERT INTO competition_staff (id, account_id, competition_id, role, is_primary_contact)
-         VALUES ($1, $2, $3, 'competition_responsible', false)`,
-        [id(4590), account.heidi, POHJOINEN],
-      );
-      assert.deepEqual(await refused(await withdraw(account.heidi, queue.iida)), [
-        404,
-        "not_found",
-      ]);
     });
 
     it("BR-AUTH-021: Mikko loses the entry he made when Sofia blocks the club", async () => {

@@ -1,6 +1,9 @@
 // Entries (features/registration.md §4). Reading one entry is `registration.view`: the caller
 // covers it through a participant (`own`, `club`), its competition (`competition`) or `all`
 // (authorization.md §5.1). Everyone else gets the same 404 as for an ID that does not exist.
+// Who sees an entry but may not change it, such as a Competition Responsible, gets 403 (§10).
+import { managedScope } from "../competitions/managed-http.ts";
+import { listCompetitionEntries } from "../registration/competition-entries.ts";
 import { createEntries, createEntriesScope } from "../registration/create-entries.ts";
 import { entryScope } from "../registration/entry-access.ts";
 import { getEntry } from "../registration/get-entry.ts";
@@ -30,6 +33,17 @@ export const entryRoutes = [
     handler: createEntries,
   }),
   defineRoute({
+    operationId: "listCompetitionEntries",
+    method: "get",
+    path: "/competitions/{competitionId}/entries",
+    permission: "registration.view_all",
+    cache: "private",
+    // The competition is public, its staff list is not (AC-REG-101, Q132).
+    deniedStatus: 403,
+    scope: managedScope,
+    handler: listCompetitionEntries,
+  }),
+  defineRoute({
     operationId: "getEntry",
     method: "get",
     path: "/entries/{entryId}",
@@ -53,6 +67,7 @@ export const entryRoutes = [
     method: "patch",
     path: "/entries/{entryId}",
     permission: "registration.edit",
+    viewPermission: "registration.view",
     scope: entryScope,
     handler: updateEntry,
   }),
@@ -61,6 +76,7 @@ export const entryRoutes = [
     method: "post",
     path: "/entries/{entryId}/withdraw",
     permission: "registration.edit",
+    viewPermission: "registration.view",
     scope: entryScope,
     handler: withdrawEntry,
   }),

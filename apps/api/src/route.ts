@@ -62,6 +62,12 @@ interface RouteBase {
    * resource, 403 when they can see it but not do this (authorization.md §10).
    */
   readonly deniedStatus?: 403 | 404;
+  /**
+   * With the default `deniedStatus`, for a record that only some may see: the action that lets a
+   * caller see it. A denied caller whom it covers for this record gets 403 instead of 404; for
+   * anyone else the record looks like a missing one (authorization.md §10). Needs `scope`.
+   */
+  readonly viewPermission?: ActionId;
   /** A more specific problem for a denied signed-in caller. Never invokes the handler. */
   readonly deniedValidation?: (principal: Principal, body: unknown) => ApiProblem | undefined;
   /**

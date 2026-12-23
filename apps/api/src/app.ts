@@ -21,6 +21,7 @@ import {
   type Decision,
   type ListDecision,
   type Principal,
+  type ResourceFacts,
 } from "@judokisa/authz";
 import { TransactionConflictError } from "@judokisa/db";
 import { code, createLogger, errorFields, logId, type Logger } from "@judokisa/log";
@@ -129,7 +130,7 @@ export function createApp(options: AppOptions): Hono {
           principalKind: code(principal.kind),
           reason: code(decision.reason),
         });
-        throw deniedProblem(route, principal, body);
+        throw deniedProblem(route, principal, facts, body);
       }
       // Only a caller allowed without any facts (scope `all`) learns that the record is missing.
       if (facts === null) throw problem(404, "not_found");
@@ -209,13 +210,24 @@ function isPublicRead(route: Route): boolean {
 }
 
 /** 401 before any operation-specific denial, otherwise default to 404 (authorization.md §10). */
-function deniedProblem(route: Route, principal: Principal, body: unknown): ApiProblem {
+function deniedProblem(
+  route: Route,
+  principal: Principal,
+  facts: ResourceFacts | null,
+  body: unknown,
+): ApiProblem {
   if (isAnonymous(principal) && !isPublicAction(route.permission)) {
     return problem(401, "unauthenticated");
   }
   const validation = route.deniedValidation?.(principal, body);
   if (validation) return validation;
-  return route.deniedStatus === 403 ? problem(403, "forbidden") : problem(404, "not_found");
+  const seesRecord =
+    route.viewPermission !== undefined &&
+    facts !== null &&
+    authorize(principal, route.viewPermission, facts).allowed;
+  return route.deniedStatus === 403 || seesRecord
+    ? problem(403, "forbidden")
+    : problem(404, "not_found");
 }
 
 function respond(route: Route, result: ApiResult, log: Logger): Response {
@@ -285,6 +297,9 @@ function checkRouteTable(routes: readonly Route[]): void {
     const address = `${route.method} ${route.path}`;
     if (ids.has(route.operationId)) throw new Error(`Duplicate operationId ${route.operationId}`);
     if (addresses.has(address)) throw new Error(`Duplicate route ${address}`);
+    if (route.viewPermission && !route.scope) {
+      throw new Error(`${route.operationId} has a view permission but no scope loader`);
+    }
     if (route.list && (route.scope || isPublicRead(route))) {
       throw new Error(`List ${route.operationId} has a scope loader or a public cache`);
     }
