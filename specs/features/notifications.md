@@ -71,7 +71,7 @@ None.
 | `BR-NTF-006` | Messages and log lines hold identifiers and `NTF-` codes only | §7 Privacy by Design, hard rule 2 |
 | `BR-NTF-007` | `NTF-REG-001` and `NTF-REG-003` go to the registrant side (registration.md `BR-REG-025`): each participant with an account, a minor's effective guardians, and the registrant while they could still register every participant (BR-AUTH-021). They also go to each entry's contact address (decision Q120). Age, delegations, club blocks and the contact address are as in `BR-NTF-005` | §4.3, hard rule 4 |
 | `BR-NTF-008` | Messages are stored in the transaction of the change and sent only after it has committed. A sender takes only messages of its own site address. A failed sending never affects the change. It is tried again after 1 minute, then after a doubling wait of at most 1 hour, and given up after 24 hours (`failed`; #212 may choose a longer time for AWS). A message may in rare cases arrive twice | [ADR-0012](../adr/0012-email-outbox-and-secret-links.md) §2 |
-| `BR-NTF-009` | When a message is sent, the recipient rule runs again with that moment's Finnish date. An account or invited address that the rule no longer finds gets nothing (`dropped`), and one it still finds is told only of the records it finds now. No recipient is added. An entry's contact address is used as stored, as in `BR-NTF-005` | Hard rule 4 |
+| `BR-NTF-009` | When a message is sent, the recipient rule runs again with that moment's Finnish date. Somebody who acts for another person, or an invited address, that the rule no longer finds gets nothing (`dropped`), and one it still finds is told only of the records it finds now. No recipient is added. Two are kept whatever has changed: a person's own active account, for a message about that person, also when they have turned 18 meanwhile; and an entry's contact address as stored (`BR-NTF-005`). When a dropped account had the same address as an entry's contact, the message goes to it as the contact, about that entry only | Hard rule 4 |
 | `BR-NTF-010` | A secret link is made when its message is sent. Only the hash of its token is stored. The token is never in the outbox, a queue, a log, an error or an API answer | [ADR-0012](../adr/0012-email-outbox-and-secret-links.md) §3, hard rule 5 |
 | `BR-NTF-011` | The address on a message is erased 30 days after it was sent, dropped or given up. A message that is still waiting 30 days after it was stored, because no sender ran, becomes `failed` and loses its address too. The rest of the row stays | §7 Privacy by Design, Q49 |
 | `BR-NTF-012` | The Mailpit adapter works only in the local environment (BR-DEV-005). Where no email adapter is set, messages are neither stored nor sent | Hard rule 2, developer-experience.md §5.8 |
@@ -157,7 +157,9 @@ Verifies: `BR-NTF-009`
 Given a message about a child's entry waits for the child's guardian
 When the child turns 18 before it is sent
 Then the guardian does not get it and its status is "dropped"
-And the message to the entry's contact address is sent
+And the child's own account and the entry's contact address get theirs
+When the guardian's address is also the entry's contact address
+Then that address gets the message, about that entry only
 ```
 
 ### `AC-NTF-008` — The secret link exists only in the message
@@ -217,7 +219,7 @@ No audit entries of its own: the change that raises a notification is audited. M
 ## 10. Edge cases
 
 - **Nobody to tell:** nothing is handed to delivery.
-- **Recipient changes before sending:** nobody is added, and people who may no longer be told are left out (`BR-NTF-009`). The address is the one at the time of the change, since one contact may stand for several entries.
+- **Recipient changes before sending:** nobody is added, and people who may no longer act for the person are left out (`BR-NTF-009`). The address is the one at the time of the change, since one contact may stand for several entries.
 - **A rule that runs twice:** a recipient rule must give the same answer when it is sent as when the change was made, unless somebody's rights have changed. A notice that a link has ended therefore finds its people from the ended link, not from a link that was active before.
 - **Texts and later edits:** a text is made from the records as they are when it is sent.
 - **Sent twice with a secret link:** only the link in the newer message works (ADR-0012).
