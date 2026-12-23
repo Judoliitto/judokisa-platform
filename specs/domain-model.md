@@ -304,7 +304,7 @@ Child tables:
 | over_capacity | bool | ✓ | Default false; staff registered it beyond capacity |
 | team_name | text | | Team entries |
 | team_club_id | id | | Team entries (Q27) |
-| contact_email | text | ✓ | PD. For minors pre-filled with their own email, else a guardian's, else typed (Q88). **Erased 3 months after the competition ends** (§4.14) |
+| contact_email | text | ✓ | PD. For minors pre-filled with their own email, else a guardian's, else typed (Q88); the registrant's own when they may not see those (Q121). **Erased 3 months after the competition ends** (§4.14) |
 | contact_phone | text | | PD. Optional; pre-filled from the registrant's profile (Q45). Same rules for minors and erasure as contact_email |
 | registered_by_account_id | id | ✓ | The registrant |
 | registered_via | enum(self, guardian, coach, trusted_helper, club_representative, staff) | ✓ | On whose behalf (§2.8) |

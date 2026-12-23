@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **Requirements** | [§1](requirements/1-overview.md), [§7](requirements/7-non-functional.md) |
 | **Depends on** | Every feature spec it lists; developer-experience.md; ADR-0003, ADR-0004, ADR-0007, ADR-0008 |
-| **Last updated** | 22.12.2026 |
+| **Last updated** | 23.12.2026 |
 
 This file says **what** is built and in which order: slices, the acceptance criteria that define each one, and what is left out. GitHub says **who and when**: issues, assignments and the project board. Tests say **what is done**. See AGENTS.md "Picking up work".
 
@@ -35,6 +35,8 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 3 | F8 Competition setup | A manager creates, sets up, staffs, publishes and completes a competition | Agreed 21.12.2026 |
 | 3b | Phone navigation and Omat | Every page has the navigation decided in Q109: the bottom bar on phones, the account menu on the web, Valikko, a first Omat page and a competition search | Agreed 22.12.2026 |
 | 4 | F4 Registration | An adult registers themselves, and a guardian registers their children, with capacity, a waiting list, withdrawal and My registrations | Agreed 22.12.2026 |
+| 4b | F2 Public competitor list | Anyone can filter, search and sort the competitors of a competition | Agreed 23.12.2026 |
+| 4c | F8 Organizer's competitor list | A competition's organizers see and edit every entry in the same table, and promote from the waiting list | Agreed 23.12.2026 |
 | 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets her own login, and guardian rights end at 18 | Not yet |
 
 Later, in an order decided when slice 5 ends:
@@ -44,7 +46,7 @@ Later, in an order decided when slice 5 ends:
 - the club page: a public page edited by the club's representatives, and a member list shown only within the club. It needs a requirements change first, with two-tier following;
 - moving an entry into a full category (`AC-REG-015`);
 - bulk and club registration (F5);
-- organizer tools and exports, including JudoShiai and `AC-AUTH-006`;
+- the rest of the organizer tools (late entries, licence checks, Analyze, removing entries) and exports, including JudoShiai and `AC-AUTH-006`;
 - coaches and trusted helpers, including `AC-AUTH-008`, `AC-AUTH-009` and `AC-AUTH-016`;
 - results interface (F2, needs ADR-0006), including `AC-CMP-021`;
 - Google, Apple and Microsoft sign-in;
@@ -189,6 +191,34 @@ It comes before slice 4 because slice 4's registration action bar and My registr
 - Moving into a full category (`AC-REG-015`): the change is refused with 409 `category_full`.
 - The organizer tools, the bulk registration screen, kata and team entries.
 - Erasing contact details after 3 months, which needs the job runner (#214).
+
+**Changed after the build** (Markus, 23.12.2026): the second half of `AC-REG-010` (Q121, #396), and no public list for a cancelled competition and the country codes of `BR-REG-024` (Q124, Q125, #397).
+
+### Slice 4b — F2 Public competitor list
+
+**Outcome:**
+- The public Competitors tab is one table with name, country (KV), club, grade, year of birth (Q130) and category with weight, filters by category, weight class and club, a search by name, and sorting by any column.
+- The seed has made-up entries for every counted competitor, so there are lists of different sizes to look at: 30 in Vantaan Kesäjudo 2027 and 164 in Lahden Marraskuun Judo 2026.
+
+**Agreed for build:** 23.12.2026. The screen follows the mockup `design/competitor-list-mockup.html`, which Markus approved on 23.12.2026.
+
+**Acceptance criteria:**
+- `AC-REG-024`
+
+**Not in this slice:** "Show only followed" comes with following.
+
+### Slice 4c — F8 Organizer's competitor list
+
+**Outcome:**
+- My competitions has a Competitors tab for each competition: the same table component with every entry, its contact details and flags. The Competition Manager and Administrators edit and withdraw entries from it, also after the registrants' deadline. A Competition Responsible only reads.
+- The manager promotes from the waiting list. Without this, nobody can fill a free place in manual mode or after the changes deadline (Q128).
+
+**Agreed for build:** 23.12.2026. The screen follows the mockup `design/competitor-list-mockup.html`, which Markus approved on 23.12.2026.
+
+**Acceptance criteria:**
+- `AC-REG-101`, `AC-REG-102`, `AC-REG-103`
+
+**Not in this slice:** marking licences (`AC-REG-108`), late entries, adding a competitor, registering over capacity, removing entries, closing registration by hand, Analyze and exports.
 
 ### Slice 5 — F4, F6 Family
 

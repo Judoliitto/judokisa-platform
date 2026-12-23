@@ -68,7 +68,7 @@ The identity of an individual — adult or child, Finnish or foreign, with or wi
 - Shown on the person's profile, personal record page and — if the public page is visible — the public competitor page
 - Anyone can report an inappropriate picture; Administrators can remove it
 
-**Contact details for minors:** for a person under 18, notifications go to their guardians (and to the child if they have a login). The event contact on a registration is pre-filled with the child's own email, otherwise a guardian's; if neither exists, the registrant types a parent's email (Q88).
+**Contact details for minors:** for a person under 18, notifications go to their guardians (and to the child if they have a login). The event contact on a registration is pre-filled with the child's own email, otherwise a guardian's; if neither exists, the registrant types a parent's email (Q88). A registrant who may not see these details, such as a Club Representative, gets their own pre-filled instead (Q121).
 
 A Person can be created by: migration from the current system, self sign-up, a guardian adding a child, a Club Representative adding a club member, an Administrator or Coordinator adding a referee, a registrant adding a competitor not yet in the system (e.g. a foreign athlete), or — once in place — the SuomiSport sync. Every new Person is checked against existing ones (name + date of birth + club); possible matches go to a merge review instead of creating a duplicate.
 

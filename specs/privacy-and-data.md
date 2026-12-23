@@ -35,11 +35,11 @@ Most people in Judokisa are children. The system keeps only the personal data it
 
 | Category | Where (domain-model.md) | Public? | Notes |
 |---|---|---|---|
-| Identity | Person: name, date of birth, gender, nationality, grade | Name, club, nationality only (§4.14) | Date of birth never public |
+| Identity | Person: name, date of birth, gender, nationality, grade | Name, club, nationality (§4.14); on competitor lists also grade and year of birth (Q130) | The full date of birth is never public |
 | Contact | Person: phone, email, postal address; Account notification email | No | Visible per authorization.md §8 (Q48) |
 | Profile picture | Person `profile_picture_key`, File storage | Yes (if set) | Resized, metadata stripped (§3) |
 | Relationships | Delegation, ClubMembership, ClubRepresentative, PersonClubBlock | No | |
-| Competition participation | Entry, EntryParticipant | Competitor lists: name, club, category | Entry contact email/phone are erased after 3 months |
+| Competition participation | Entry, EntryParticipant | Competitor lists: name, club, nationality, category, grade, year of birth (Q130) | Entry contact email/phone are erased after 3 months |
 | Results | Match, Placement, ResultsUpload files | Yes, as sporting history | Kept indefinitely (§7); see Q13 for erasure |
 | Referee data | Licence level and history, availability, RefereeInvitation incl. response note | No (referee lists in a competition: name only) | |
 | Sign-in | IdentityLink, identity-service user | No | The identity service holds email and passkeys |
@@ -195,7 +195,8 @@ Rules for every level:
 
 ## 11. Public data and search engines
 
-- Public pages show a competitor's full name, club and category — also for minors (Q14) — never date of birth or contact details.
+- Public pages show a competitor's full name, club and category — also for minors (Q14) — never the full date of birth or contact details.
+- A competition's competitor list also shows grade and year of birth, for minors too. This is a **working assumption** that needs a privacy check before launch (Q130).
 - A hidden competitor page (§4.17) is not shown; the person's name still appears in competition results.
 - Competition and result pages may be indexed by search engines. Individual competitor pages carry `noindex` (Q52).
 

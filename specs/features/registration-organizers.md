@@ -7,7 +7,7 @@
 | **Requirements** | [§4.3](../requirements/4.03-competitor-registration.md) (staff list, Analyze, closing, late entries, waiting list), [§4.4](../requirements/4.04-bulk-registration.md) (Excel and JudoShiai exports), [§5 License Validation](../requirements/5-business-rules.md#license-validation), [§5 First Version Without SuomiSport Sync](../requirements/5-business-rules.md#first-version-without-suomisport-sync), [§6 JudoShiai](../requirements/6-integrations.md#judoshiai-competition-management-software) |
 | **UX flows** | F8 step 5 |
 | **Depends on** | [registration.md](registration.md), [competitions.md](competitions.md), [authorization.md](../authorization.md), [tools/judoshiai-mock.md](../tools/judoshiai-mock.md) (CSV columns) |
-| **Last updated** | 19.12.2026 |
+| **Last updated** | 23.12.2026 |
 
 ## 1. Goal
 
@@ -61,7 +61,7 @@ Late entries and staff changes use `createEntries` and `updateEntry` from regist
 
 | Screen | State | What the user sees | Flow |
 |---|---|---|---|
-| Registrations | Normal | Table (cards on a phone): name, club, category and weight, status, licence, flags, registered by and via. Counts per status. Filters; search | F8 |
+| Registrations | Normal | The "Competitors" tab of the competition in My competitions, built on the same table component as the public Competitors tab (Markus, 23.12.2026). Each row opens the entry for editing for those who may change it (BR-REG-103). Every column sorts. Mockup: design/competitor-list-mockup.html. Table (on a phone, the public list's two lines with the organizer's details below them): name, country as on the public list, club, grade, year of birth, category and weight in one column, status, licence, flags, registered by and via. Counts per status. Filters; search | F8 |
 | Registrations | Many flags | Flag chips with counts at the top ("12 licences unchecked", "3 eligibility") that filter the list | F8 |
 | Registrations | Empty | "No registrations yet. Registration opens 1.1.2027." | F8 |
 | Registrations | Waiting list | Tab with queue order; "Promote" per row (manual mode, or after the changes deadline) | F8 |
