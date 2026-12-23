@@ -187,11 +187,12 @@ describe("AC-REG-020 — Public competitor list", () => {
       const table = main.getByRole("table", { name: "Kilpailijat" });
       assert.equal(await table.getByRole("rowheader").count(), 180);
       const row = await table.getByRole("row", { name: /Kinnunen Noora/ }).innerText();
-      for (const part of [/Oulun/, /\d\. (kyu|dan)/, /\b(19|20)\d\d\b/, /N −63 kg/]) {
-        assert.match(row, part);
-      }
-      // Iida is on the T15 waiting list: counted, not named, and nobody's date of birth shows.
+      // She has no grade in the sample data, which the table shows as a dash.
+      for (const part of [/Oulun/, /–/, /\b(19|20)\d\d\b/, /N −63 kg/]) assert.match(row, part);
       const all = await table.innerText();
+      assert.match(all, /\d\. kyu/, "grades");
+      assert.match(all, /\d\. dan/, "grades");
+      // Iida is on the T15 waiting list: counted, not named, and nobody's date of birth shows.
       assert.ok(!all.includes("Iida"), "no waitlisted name");
       assert.doesNotMatch(all, /\d{1,2}\.\d{1,2}\.\d{4}|@/, "no dates of birth or addresses");
     });
