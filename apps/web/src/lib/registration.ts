@@ -11,11 +11,14 @@ export type Category = RegistrationOptions["categories"][number];
 /** The registration tab's address, under the competition page's. */
 export const REGISTRATION_SUBPAGE = "/ilmoittautuminen";
 
+/** `Draft.clubId` when the entry is made without a club. */
+export const NO_CLUB = "none";
+
 /** One person's choices. Held in the page only: contact details never go into the address. */
 export interface Draft {
   categoryId: string;
   weightClass: string;
-  /** "" for no club. */
+  /** "" until chosen from several, NO_CLUB for none (BR-REG-005). */
   clubId: string;
   email: string;
   phone: string;
@@ -52,11 +55,20 @@ export function initialDraft(person: RegistrationPerson, categories: readonly Ca
   return {
     categoryId,
     weightClass: weightFor(person, categories, categoryId),
-    clubId: person.defaultClubId ?? "",
+    clubId: person.defaultClubId ?? (person.clubs.length > 1 ? "" : NO_CLUB),
     email: person.contact.email ?? "",
     phone: person.contact.phone ?? "",
     extras: {},
   };
+}
+
+/** A number as typed in Finnish or English: "1,5" or "1.5". */
+export function decimal(text: string): number {
+  return Number(text.trim().replace(",", "."));
+}
+
+export function isNumber(text: string): boolean {
+  return Number.isFinite(decimal(text));
 }
 
 export type EmailProblem = "required" | "invalid";
@@ -65,10 +77,11 @@ export type EmailProblem = "required" | "invalid";
 export function emailProblem(email: string): EmailProblem | null {
   const value = email.trim();
   if (value === "") return "required";
-  return /^[^\s@]+@[^\s@]+$/.test(value) ? null : "invalid";
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? null : "invalid";
 }
 
-export type Problem = "dateOfBirth" | "category" | "weightClass" | "email" | `extra:${string}`;
+export type Problem =
+  "dateOfBirth" | "club" | "category" | "weightClass" | "email" | `extra:${string}`;
 
 /** What is still needed before the person's entry can be sent (BR-REG-003, BR-REG-012). */
 export function draftProblems(
@@ -80,16 +93,21 @@ export function draftProblems(
   // The caller can add the date of birth, so it is asked first (BR-REG-006).
   if (person.personVersion !== null) return ["dateOfBirth"];
   const problems: Problem[] = [];
-  const category = categories.find(({ id }) => id === draft.categoryId);
+  if (draft.clubId === "") problems.push("club");
+  // Chosen earlier, but entered meanwhile (BR-REG-010).
+  const isOpen = openCategories(person).some(({ categoryId }) => categoryId === draft.categoryId);
+  const category = isOpen ? categories.find(({ id }) => id === draft.categoryId) : undefined;
   if (!category) problems.push("category");
   else if (category.weightClasses.length > 0 && !category.weightClasses.includes(draft.weightClass))
     problems.push("weightClass");
   if (emailProblem(draft.email)) problems.push("email");
   for (const field of extraFields) {
     // An unticked checkbox is an answer too (Q118).
-    if (!field.required || field.type === "checkbox") continue;
+    if (field.type === "checkbox") continue;
     const value = draft.extras[field.key];
-    if (typeof value !== "string" || value.trim() === "") problems.push(`extra:${field.key}`);
+    const text = typeof value === "string" ? value : "";
+    if (text.trim() === "" ? field.required : field.type === "number" && !isNumber(text))
+      problems.push(`extra:${field.key}`);
   }
   return problems;
 }

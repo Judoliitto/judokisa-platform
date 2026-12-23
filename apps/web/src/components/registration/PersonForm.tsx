@@ -13,7 +13,10 @@ import {
 import { useLocale, useTranslations } from "use-intl";
 import { inLocale } from "../../lib/competition";
 import {
+  NO_CLUB,
+  draftProblems,
   emailProblem,
+  isNumber,
   openCategories,
   weightFor,
   type Draft,
@@ -22,14 +25,14 @@ import {
   type RegistrationPerson,
 } from "../../lib/registration";
 import { BirthDatePrompt } from "./BirthDatePrompt";
-
-type Warning = RegistrationPerson["categories"][number]["warnings"][number];
+import { useEntryTexts } from "./entry-texts";
 
 export function PersonForm({
   person,
   draft,
   options,
   today,
+  showMissing,
   onChange,
   reload,
 }: {
@@ -37,45 +40,20 @@ export function PersonForm({
   draft: Draft;
   options: RegistrationOptions;
   today: string;
+  /** The user tried to go on: every field that is missing says so. */
+  showMissing: boolean;
   onChange: (change: Partial<Draft>) => void;
   reload: () => Promise<void>;
 }) {
   const t = useTranslations("registration");
-  const locale = useLocale();
+  const { categoryName, weightName, entryName, warningText } = useEntryTexts(options);
   const [emailLeft, setEmailLeft] = useState(false);
   const name = `${person.firstName} ${person.lastName}`;
 
-  const categoryName = (categoryId: string) => {
-    const category = options.categories.find(({ id }) => id === categoryId);
-    if (!category) return null;
-    return `${category.code} · ${inLocale(category.name, locale).text}`;
-  };
-  const weightName = (label: string) => (label === "open" ? t("openWeight") : `${label} kg`);
-
   const entered = person.existingEntries.map((entry) => {
-    const text = [
-      categoryName(entry.categoryId) ?? t("otherEntry"),
-      entry.weightClass && weightName(entry.weightClass),
-    ]
-      .filter(Boolean)
-      .join(" ");
+    const text = entryName(entry.categoryId, entry.weightClass);
     return entry.status === "waitlisted" ? t("waitlisted", { entry: text }) : text;
   });
-
-  const warningText = ({ code, params }: Warning): string | null => {
-    if (code === "date_of_birth_missing") return t("noBirthDate");
-    if (code === "gender_ineligible") {
-      return t(params?.["gender"] === "men" ? "genderMen" : "genderWomen");
-    }
-    if (code !== "age_ineligible") return null;
-    const [min, max] = [params?.["minAge"], params?.["maxAge"]];
-    const year = String(params?.["year"]);
-    if (typeof min === "number" && typeof max === "number") {
-      return t("ageBetween", { min, max, year });
-    }
-    if (typeof min === "number") return t("ageFrom", { min, year });
-    return t("ageTo", { max: Number(max), year });
-  };
 
   const categories: CategoryOption[] = openCategories(person).flatMap((choice) => {
     const label = categoryName(choice.categoryId);
@@ -97,7 +75,10 @@ export function PersonForm({
   });
   const weightClasses =
     options.categories.find(({ id }) => id === draft.categoryId)?.weightClasses ?? [];
-  const emailError = emailLeft ? emailProblem(draft.email) : null;
+  const emailError = emailLeft || showMissing ? emailProblem(draft.email) : null;
+  const missing = new Set(
+    showMissing ? draftProblems(person, draft, options.categories, options.extraFields) : [],
+  );
 
   return (
     <Card
@@ -129,9 +110,14 @@ export function PersonForm({
                 onChange({ clubId });
               }}
               options={[
-                { value: "", label: t("noClub") },
+                ...(draft.clubId === "" ? [{ value: "", label: t("chooseClub") }] : []),
                 ...person.clubs.map((club) => ({ value: club.id, label: club.name })),
+                // A Club Representative enters for their own club (BR-REG-005).
+                ...(person.relationship === "club_representative"
+                  ? []
+                  : [{ value: NO_CLUB, label: t("noClub") }]),
               ]}
+              {...(missing.has("club") ? { errorMessage: t("clubRequired") } : {})}
             />
           )}
           <CategoryChooser
@@ -148,6 +134,7 @@ export function PersonForm({
             categories={categories}
             value={draft.categoryId}
             proposedId={person.proposedCategoryId}
+            errorMessage={missing.has("category") ? t("categoryRequired") : undefined}
             onChange={(categoryId) => {
               onChange({
                 categoryId,
@@ -167,6 +154,7 @@ export function PersonForm({
                 ...(draft.weightClass === "" ? [{ value: "", label: t("chooseWeightClass") }] : []),
                 ...weightClasses.map((label) => ({ value: label, label: weightName(label) })),
               ]}
+              {...(missing.has("weightClass") ? { errorMessage: t("weightRequired") } : {})}
             />
           )}
           {options.extraFields.map((field) => (
@@ -175,6 +163,7 @@ export function PersonForm({
               id={`${person.personId}-${field.key}`}
               field={field}
               value={draft.extras[field.key]}
+              isMissing={missing.has(`extra:${field.key}`)}
               onChange={(value) => {
                 onChange({ extras: { ...draft.extras, [field.key]: value } });
               }}
@@ -225,11 +214,13 @@ function ExtraInput({
   id,
   field,
   value,
+  isMissing,
   onChange,
 }: {
   id: string;
   field: ExtraField;
   value: string | boolean | undefined;
+  isMissing: boolean;
   onChange: (value: string | boolean) => void;
 }) {
   const t = useTranslations("registration");
@@ -257,11 +248,16 @@ function ExtraInput({
             label: inLocale(option, locale).text,
           })),
         ]}
+        {...(isMissing ? { errorMessage: t("fieldRequired") } : {})}
       />
     );
   }
-  const notANumber =
-    field.type === "number" && text !== "" && !Number.isFinite(Number(text.replace(",", ".")));
+  const error =
+    field.type === "number" && text !== "" && !isNumber(text)
+      ? t("number")
+      : isMissing
+        ? t("fieldRequired")
+        : undefined;
   return (
     <TextField
       label={label}
@@ -271,7 +267,7 @@ function ExtraInput({
       validationBehavior="aria"
       value={text}
       onChange={onChange}
-      {...(notANumber ? { errorMessage: t("number") } : {})}
+      errorMessage={error}
     />
   );
 }
