@@ -109,7 +109,7 @@ const openLinkForm = [
   ...openAddChild,
   (frame) => frame.getByText("Linkitä olemassa oleva lapsi").first().click(),
 ];
-/** The prototype's existing child record that a link request can find (not in sample-data.md). */
+/** The existing child record that a link request can find: the Oona Lehtinen row of sample-data.md §1. */
 const findChild = [
   (frame) => frame.locator("input").nth(0).fill("Oona Lehtinen"),
   (frame) => frame.locator("input").nth(1).fill("2019"),
@@ -119,7 +119,7 @@ const sendLinkRequest = (frame) =>
   frame.getByRole("button", { name: "Lähetä linkityspyyntö" }).click();
 const createChild = [
   (frame) => frame.getByRole("button", { name: "Luo uusi lapsi" }).click(),
-  (frame) => frame.locator("input").nth(0).fill("Oona"),
+  (frame) => frame.locator("input").nth(0).fill("Elsa"),
   (frame) => frame.locator("input").nth(1).fill("Lehtinen"),
   (frame) => frame.locator("input").nth(2).fill("9"),
   (frame) => frame.locator("input").nth(3).fill("5"),
