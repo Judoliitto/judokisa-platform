@@ -16,6 +16,11 @@ interface QueryNames {
   readonly today: `$${number}`;
 }
 
+/** SQL condition: the subject is under 18 today, or has no date of birth. */
+export function isMinor(subject: string, today: `$${number}`): string {
+  return `(${subject}.date_of_birth IS NULL OR ${subject}.date_of_birth + interval '18 years' > ${today}::date)`;
+}
+
 /**
  * SQL condition: the link is an effective delegation of this type today. The age comes from the
  * exact date of birth and not from `valid_until`, so a corrected date counts at once. Adding 18
@@ -30,7 +35,7 @@ export function effectiveDelegation(
   const turns18 = `${subject}.date_of_birth + interval '18 years'`;
   switch (type) {
     case "guardian":
-      return `(${active} AND (${subject}.date_of_birth IS NULL OR ${turns18} > ${today}::date))`;
+      return `(${active} AND ${isMinor(subject, today)})`;
     case "coach":
       return `(${active})`;
     case "trusted_helper":
