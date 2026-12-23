@@ -1,4 +1,5 @@
-// The facts of one saved entry and who may change it. Shared by updateEntry and withdrawEntry.
+// The facts of one saved entry and who may change it. Shared by updateEntry, withdrawEntry
+// and promoteEntry.
 import {
   authorize,
   type AccountPrincipal,
@@ -53,7 +54,7 @@ export async function loadEntriesFacts(
   return new Map(rows.map((entry) => [entry.id, entry]));
 }
 
-const loadEntryFacts = async (db: Tx, entryId: string): Promise<EntryFacts | null> =>
+export const loadEntryFacts = async (db: Tx, entryId: string): Promise<EntryFacts | null> =>
   (await loadEntriesFacts(db, [entryId])).get(entryId) ?? null;
 
 /** An entry as the authorization layer sees it (authorization.md §5.1). */
@@ -86,6 +87,8 @@ export type EntryRefusalCode =
   | "version_mismatch"
   | "already_entered"
   | "category_full"
+  | "no_free_place"
+  | "automatic_promotion"
   | "eligibility_warning"
   | "validation_failed";
 
@@ -96,6 +99,8 @@ const STATUS: Record<EntryRefusalCode, number> = {
   changes_closed: 409,
   already_entered: 409,
   category_full: 409,
+  no_free_place: 409,
+  automatic_promotion: 409,
   version_mismatch: 412,
   eligibility_warning: 422,
   validation_failed: 422,

@@ -1,4 +1,4 @@
-// updateEntry, withdrawEntry and promotion from the waiting list on the seeded database, through
+// updateEntry, withdrawEntry, promoteEntry and automatic promotion from the waiting list on the seeded database, through
 // the real sign-in and authorization layer. "Today" is 22.11.2026 unless a test says otherwise.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -141,6 +141,10 @@ async function withdraw(accountId: string, entryId: string, options: Send = {}) 
     ifMatch,
     ...options,
   });
+}
+async function promote(accountId: string, entryId: string, options: Send = {}) {
+  const ifMatch = await versionOf("entries", entryId);
+  return send(accountId, "POST", `/entries/${entryId}/promote`, undefined, { ifMatch, ...options });
 }
 async function saved(response: Response): Promise<EntryView> {
   const text = await response.text();
@@ -916,6 +920,192 @@ describe("changing, withdrawing and promoting entries", () => {
       const patch = { categoryId: id(40408), acceptWarnings: true };
       await saved(await update(account.kaisa, entries.noora, patch));
       assert.deepEqual(await promoted(), []);
+    });
+  });
+
+  describe("AC-REG-103 — Manual promotion", () => {
+    const staff = (accountId: string, role: string, competitionId = POHJOINEN) =>
+      query(
+        `INSERT INTO competition_staff (id, account_id, competition_id, role, is_primary_contact)
+         VALUES ($1, $2, $3, $4, false)`,
+        [randomUUID(), accountId, competitionId, role],
+      );
+    /** Manual mode with this many free places. Heidi is a manager, as Kaisa is an Administrator. */
+    const manual = async (free: number) => {
+      await set(
+        POHJOINEN,
+        `waitlist_promotion = 'manual', max_entries = registered_count + ${String(free)}`,
+      );
+      await staff(account.heidi, "competition_manager");
+    };
+    const positions = () =>
+      query<{ id: string; waitlisted_at: Date }>(
+        `SELECT id, waitlisted_at FROM entries
+          WHERE competition_id = $1 AND status = 'waitlisted' ORDER BY waitlisted_at, id`,
+        [POHJOINEN],
+      );
+
+    it("AC-REG-103: the manager promotes Iida, 3rd on the list, and the others keep their order", async () => {
+      await manual(1);
+      const before = await positions();
+      const entry = await saved(await promote(account.heidi, queue.iida));
+      assert.equal(entry.status, "registered");
+      assert.equal(entry.queuePosition, null);
+      assert.deepEqual(await promoted(), [queue.iida]);
+      assert.deepEqual(
+        await positions(),
+        before.filter((row) => row.id !== queue.iida),
+      );
+      assert.equal(await count("competitions", POHJOINEN), 181);
+      assert.deepEqual(messages("NTF-REG-003")[`account:${account.sanna}`], {
+        entryId: [queue.iida],
+      });
+      assert.deepEqual(messages("NTF-REG-001"), {});
+      assert.deepEqual(await audits("entry_promoted"), [
+        {
+          entityId: queue.iida,
+          actor: account.heidi,
+          onBehalfOf: null,
+          via: "staff",
+          before: { status: "waitlisted" },
+          after: { status: "registered" },
+        },
+      ]);
+    });
+
+    it("BR-REG-104: no free place in the competition or in the category is 409 no_free_place", async () => {
+      await manual(0);
+      assert.deepEqual(await refused(await promote(account.heidi, queue.iida)), [
+        409,
+        "no_free_place",
+      ]);
+      // A capacity lowered below the registered count.
+      await set(POHJOINEN, "max_entries = 100");
+      assert.deepEqual(await refused(await promote(account.kaisa, queue.iida)), [
+        409,
+        "no_free_place",
+      ]);
+      await set(POHJOINEN, "max_entries = NULL");
+      await limitCategory(north.M, (await count("categories", north.M)) ?? 0);
+      assert.deepEqual(await refused(await promote(account.heidi, queue.riku)), [
+        409,
+        "no_free_place",
+      ]);
+      assert.deepEqual(await promoted(), []);
+      assert.deepEqual(sent, []);
+      assert.deepEqual(await audits("entry_promoted"), []);
+      // Another category still has room.
+      await saved(await promote(account.heidi, queue.anni));
+    });
+
+    it("BR-REG-104: in automatic mode only from the changes deadline on", async () => {
+      await staff(account.heidi, "competition_manager");
+      const deadline = new Date("2026-12-01T10:00:00+02:00");
+      await set(
+        POHJOINEN,
+        `changes_allowed_until = '${deadline.toISOString()}', max_entries = registered_count + 1`,
+      );
+      clock.set(new Date(deadline.getTime() - 1));
+      assert.deepEqual(await refused(await promote(account.heidi, queue.iida)), [
+        409,
+        "automatic_promotion",
+      ]);
+      clock.set(deadline);
+      await saved(await promote(account.heidi, queue.iida));
+      assert.deepEqual(await promoted(), [queue.iida]);
+    });
+
+    it("BR-REG-104: only a waitlisted entry of a published competition, at its current version", async () => {
+      await manual(2);
+      const ifMatch = await versionOf("entries", queue.iida);
+      const missing = await promote(account.heidi, queue.iida, { ifMatch: null });
+      assert.deepEqual(await refused(missing), [400, "if_match_required"]);
+      await saved(await promote(account.heidi, queue.iida, { ifMatch }));
+      const stale = await promote(account.heidi, queue.iida, { ifMatch });
+      assert.equal(stale.headers.get("etag"), await versionOf("entries", queue.iida));
+      assert.deepEqual(await refused(stale), [412, "version_mismatch"]);
+      for (const entryId of [queue.iida, entries.noora])
+        assert.deepEqual(await refused(await promote(account.heidi, entryId)), [
+          409,
+          "invalid_status_change",
+        ]);
+      await set(POHJOINEN, "status = 'cancelled'");
+      assert.deepEqual(await refused(await promote(account.kaisa, queue.riku)), [
+        409,
+        "competition_ended",
+      ]);
+      assert.deepEqual(await promoted(), [queue.iida]);
+    });
+
+    it("BR-REG-104: a Competition Responsible, another competition's manager and the registrant are refused", async () => {
+      await set(POHJOINEN, "waitlist_promotion = 'manual', max_entries = NULL");
+      await staff(account.jari, "competition_responsible");
+      await staff(account.leena, "competition_manager", TALVIJUDO);
+      const ifMatch = '"1"';
+      for (const caller of [account.jari, account.leena, account.sanna, account.iida])
+        // The same answer for an entry that doesn't exist (Q93).
+        for (const entryId of [queue.iida, id(4799)])
+          assert.deepEqual(await refused(await promote(caller, entryId, { ifMatch })), [
+            403,
+            "forbidden",
+          ]);
+      assert.deepEqual(await refused(await promote(account.kaisa, id(4799), { ifMatch })), [
+        404,
+        "not_found",
+      ]);
+      assert.deepEqual(await promoted(), []);
+    });
+
+    for (const [name, limit] of [
+      ["competition", () => Promise.resolve([])],
+      [
+        "category",
+        async () => {
+          await set(POHJOINEN, "max_entries = NULL");
+          return limitCategory(north.M, ((await count("categories", north.M)) ?? 0) + 1);
+        },
+      ],
+    ] as const)
+      it(`BR-REG-104: two managers can't both fill the last place of the ${name}`, async () => {
+        await manual(1);
+        await limit();
+        const retries: RetryInfo[] = [];
+        const runner = race(POHJOINEN, retries);
+        const responses = await Promise.all([
+          promote(account.heidi, queue.riku, { runner }),
+          promote(account.kaisa, queue.tero, { runner }),
+        ]);
+        const [won, lost] = responses.toSorted((a, b) => a.status - b.status);
+        assert.ok(won && lost);
+        const winner = await saved(won);
+        assert.deepEqual(await refused(lost), [409, "no_free_place"]);
+        assert.deepEqual(await promoted(), [winner.id]);
+        assert.equal(await count("competitions", POHJOINEN), 181);
+        assert.equal((await audits("entry_promoted")).length, 1);
+        assert.deepEqual(
+          retries.map(({ name, attempt, forced }) => [name, attempt, forced]),
+          [["entry.promote", 1, false]],
+        );
+      });
+
+    it("BR-REG-104: a promotion and a new entry can't both take the last place", async () => {
+      await manual(1);
+      const retries: RetryInfo[] = [];
+      const runner = race(POHJOINEN, retries);
+      const [promotion, added] = await Promise.all([
+        promote(account.heidi, queue.iida, { runner }),
+        register(
+          account.sanna,
+          POHJOINEN,
+          { ...eetu, categoryId: id(40406), weightClass: "-30" },
+          runner,
+        ),
+      ]);
+      const won = promotion.status === 200;
+      assert.equal(added.status, won ? "waitlisted" : "registered");
+      if (!won) assert.deepEqual(await refused(promotion), [409, "no_free_place"]);
+      assert.equal(await count("competitions", POHJOINEN), 181);
+      assert.equal(retries.length, 1);
     });
   });
 
