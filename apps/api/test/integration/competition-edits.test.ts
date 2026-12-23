@@ -17,7 +17,6 @@ import { testIntegrations } from "../services.ts";
 import { editCompetition, type ManagedCompetition } from "../../src/competitions/management.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
 import { credentialResolver } from "../../src/principal.ts";
-import type { Services } from "../../src/route.ts";
 import { routes } from "../../src/routes/index.ts";
 
 const db = throwAwayDatabase();
@@ -45,11 +44,7 @@ async function changeVenue(tx: Tx, id: string, venueName: string) {
   return { before: { venueName: old.venue_name }, after: { venueName } };
 }
 
-async function manager(
-  accountId: string,
-  runner = transactions,
-  recheckEligibility?: Services["recheckEligibility"],
-) {
+async function manager(accountId: string, runner = transactions) {
   const { accessToken } = await identity.signIn(accountId);
   const authorization = "Bearer " + accessToken;
   const app = createApp({
@@ -60,7 +55,6 @@ async function manager(
       identity,
       db: db.pool(),
       transactions: runner,
-      ...(recheckEligibility ? { recheckEligibility } : {}),
     },
     logSink: () => undefined,
   });
@@ -434,30 +428,6 @@ describe("versioned and audited competition edits", () => {
       (await admin.patch("settings", { previousEditionId: null }, linked.version)).status,
       200,
     );
-  });
-
-  it("BR-CMP-019: sends only a start year change to the transactional eligibility hook", async () => {
-    const years: number[] = [];
-    const admin = await manager(ADMIN, transactions, async (tx, id, year) => {
-      assert.equal(id, VANTAA);
-      const { rows } = await tx.query(
-        "SELECT id FROM competitions WHERE id = $1 AND starts_on = $2",
-        [id, "2028-06-05"],
-      );
-      assert.equal(rows.length, 1);
-      years.push(year);
-    });
-    for (const startsOn of ["2027-06-04", "2028-06-05"]) {
-      const current = await admin.read(VANTAA);
-      const saved = await admin.patch(
-        "settings",
-        { startsOn, endsOn: startsOn },
-        current.version,
-        VANTAA,
-      );
-      assert.equal(saved.status, 200);
-    }
-    assert.deepEqual(years, [2028]);
   });
 
   it("a tatami with a stream cannot be removed", async () => {

@@ -2,7 +2,7 @@
 // x-permission; the router (app.ts) authorizes it before the handler runs, and the contract
 // test (contract.test.ts) fails if it is missing from specs/api/openapi.yaml or differs there.
 import type { ActionId, ListFilter, Principal, ResourceFacts, Scope } from "@judokisa/authz";
-import type { Clock, Pool, TransactionRunner, Tx } from "@judokisa/db";
+import type { Clock, Pool, TransactionRunner } from "@judokisa/db";
 import type { Logger } from "@judokisa/log";
 import type { ApiProblem } from "./problem.ts";
 
@@ -23,8 +23,6 @@ export interface Services {
   readonly transactions: TransactionRunner;
   /** The only way a feature sends a notification (features/notifications.md, BR-NTF-002). */
   readonly notifications: import("./notifications/service.ts").Notifications;
-  /** BR-CMP-019. Registration supplies the entry flag writer in slice 4. */
-  readonly recheckEligibility: (tx: Tx, competitionId: string, year: number) => Promise<void>;
 }
 
 export interface RequestContext {
