@@ -230,6 +230,10 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   { foreground: "muted", background: "bg", kind: "text", use: "Steps upcoming number and names" },
   { foreground: "success-fg", background: "surface", kind: "text", use: "Card note" },
   { foreground: "ink", background: "surface", kind: "text", use: "Card title" },
+  // Family (F4, F6): PersonCard, PeopleSection and the solid Avatar
+  { foreground: "on-navy", background: "navy-600", kind: "text", use: "Avatar solid initials" },
+  { foreground: "navy-800", background: "sky-50", kind: "text", use: "StatusBadge info chip" },
+  { foreground: "success-fg", background: "success-bg", kind: "text", use: "PersonCard message" },
   // VideoPlayer placeholder (the tatami label is large text on navy-800)
   { foreground: "on-navy", background: "navy-800", kind: "large-text", use: "VideoPlayer label" },
   {

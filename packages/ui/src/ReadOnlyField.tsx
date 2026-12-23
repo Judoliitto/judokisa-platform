@@ -8,10 +8,12 @@ export interface ReadOnlyFieldProps {
   value?: ReactNode;
   /** Shown when there is no value, e.g. "Ei asetettu". */
   emptyText: string;
+  /** Why it can't be changed, e.g. "Vain huoltaja voi muuttaa tätä.": shown under the value. */
+  reason?: ReactNode;
 }
 
 /** A value the reader may see and not change (design-system.md §5). */
-export function ReadOnlyField({ label, value, emptyText }: ReadOnlyFieldProps) {
+export function ReadOnlyField({ label, value, emptyText, reason }: ReadOnlyFieldProps) {
   const empty = value === undefined || value === null || value === "";
   return (
     <dl className="flex min-w-0 flex-col gap-1">
@@ -19,6 +21,11 @@ export function ReadOnlyField({ label, value, emptyText }: ReadOnlyFieldProps) {
       <dd className="flex min-h-11 items-center rounded-sm bg-surface px-3 py-2 text-body wrap-anywhere">
         {empty ? <span className="text-meta text-muted">{emptyText}</span> : value}
       </dd>
+      {reason !== undefined && (
+        <dd>
+          <ReadOnlyNote>{reason}</ReadOnlyNote>
+        </dd>
+      )}
     </dl>
   );
 }

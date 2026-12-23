@@ -5,6 +5,7 @@ import { cx } from "./classes.ts";
 export type LinkVariant =
   | "inline"
   | "standalone"
+  | "action"
   | "header"
   | "nav"
   | "footer"
@@ -24,6 +25,7 @@ export interface LinkProps extends Omit<AriaLinkOptions, "elementType" | "isDisa
   href: string;
   /**
    * inline: underlined, inside text. standalone: a link of its own, underlined on hover.
+   * action: as standalone, with a 44 px target, e.g. under a PersonCard.
    * header and nav: on the navy header; nav marks the current page (aria-current="page").
    * footer: on the navy footer. card: the title of a card, whose whole area it makes clickable
    * (the card is `relative`). button: looks like a secondary Button, for a link that is a
@@ -63,6 +65,8 @@ const VARIANTS: Record<LinkVariant, string> = {
     "inline-flex min-h-11 items-center justify-center gap-2 border-b-4 border-transparent px-2 font-bold text-on-navy no-underline data-current:border-sky-500 data-hovered:underline",
   primary: `${SKEWED_BUTTON} bg-navy-600 text-on-navy data-hovered:bg-navy-800`,
   accent: `${SKEWED_BUTTON} bg-sky-500 text-navy-800 data-hovered:bg-sky-300`,
+  action:
+    "inline-flex min-h-11 items-center font-semibold text-navy-600 no-underline data-hovered:text-navy-800 data-hovered:underline",
   inline: "text-navy-600 underline underline-offset-2 data-hovered:text-navy-800",
   standalone:
     "font-semibold text-navy-600 no-underline data-hovered:text-navy-800 data-hovered:underline",

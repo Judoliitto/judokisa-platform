@@ -7,14 +7,20 @@ export interface AvatarProps {
   src?: string;
   /** md (44 px) in lists; sm (40 px) in the header. */
   size?: "sm" | "md";
-  /** tint: on white. on-navy: white, in the header. */
-  tone?: "tint" | "on-navy";
+  /** tint: on white. solid: navy, on a person's card and row. on-navy: white, in the header. */
+  tone?: "tint" | "solid" | "on-navy";
   /**
    * The accessible name, when the avatar stands alone. Without it the avatar is decorative:
    * the name is in the text beside it.
    */
   label?: string;
 }
+
+const TONES = {
+  tint: "bg-sky-50 text-navy-600",
+  solid: "bg-navy-600 text-on-navy",
+  "on-navy": "bg-bg text-navy-600",
+};
 
 function initials(name: string): string {
   const words = name.trim().split(/\s+/);
@@ -31,9 +37,9 @@ export function Avatar({ name, src, size = "md", tone = "tint", label }: AvatarP
     <span
       {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
       className={cx(
-        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full text-meta font-bold text-navy-600",
+        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full text-meta font-bold",
         size === "md" ? "size-11" : "size-10",
-        tone === "tint" ? "bg-sky-50" : "bg-bg",
+        TONES[tone],
       )}
     >
       {src ? <img src={src} alt="" className="size-full object-cover" /> : initials(name)}

@@ -49,7 +49,7 @@ const ANNOUNCE_DELAY_MS = 100;
  * The live region of a notice. On the server and at hydration it holds the notice from the
  * start; a notice added later goes into the region only once the region is there.
  */
-function LiveRegion({ role, children }: { role: "alert" | "status"; children: ReactNode }) {
+export function LiveRegion({ role, children }: { role: "alert" | "status"; children: ReactNode }) {
   const isSSR = useIsSSR();
   const [isFilled, setFilled] = useState(isSSR);
   useEffect(() => {
