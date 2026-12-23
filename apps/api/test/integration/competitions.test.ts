@@ -94,6 +94,7 @@ describe("listCompetitions on the seeded database", () => {
         "Pohjoisen Judokisat 2027",
         "Judon SM-kilpailut 2027",
         "Vantaan Kesäjudo 2027",
+        "Aurajoen Judo Open 2027",
       ]);
       assert.equal(upcoming.items[2]?.status, "cancelled");
       assert.equal(upcoming.nextCursor, null);
@@ -134,7 +135,7 @@ describe("listCompetitions on the seeded database", () => {
         pages += 1;
       } while (cursor !== null && pages < 10);
       assert.deepEqual(seen, names(await list()));
-      assert.equal(pages, 3);
+      assert.equal(pages, 4);
     });
 
     it("AC-CMP-002: combined filters return only public card fields", async () => {

@@ -305,7 +305,7 @@ describe("local sign-in", () => {
       Jari: ["referee"],
       Sami: ["referee"],
       Petri: ["coordinator"],
-      Antti: ["commission"],
+      Antti: ["commission", "competition_manager"],
       Kaisa: ["administrator"],
       Ville: ["maintainer"],
     };

@@ -1,6 +1,7 @@
 // NTF-REG-001, NTF-REG-003 and NTF-REG-004: entries were created, changed, withdrawn or
 // promoted (features/notifications.md). NTF-REG-002, waitlisted, is a status in NTF-REG-001.
 import type { Tx } from "@judokisa/db";
+import { displayWeightClass } from "@judokisa/format";
 import { day } from "./day.ts";
 import type { Found, NotificationDefinition } from "./definition.ts";
 import type { EventOf } from "./events.ts";
@@ -78,7 +79,7 @@ async function facts(tx: Tx, records: RecordRefs): Promise<RegistrationFacts> {
 const statuses: Readonly<Record<Language, Readonly<Record<string, string>>>> = {
   fi: {
     registered: "ilmoitettu",
-    waitlisted: "jonotuslistalla",
+    waitlisted: "jonossa",
     pending_confirmation: "odottaa vahvistusta",
     withdrawn: "peruttu",
     removed: "poistettu",
@@ -101,7 +102,11 @@ const lines = (
 ) =>
   (entries[kind] ?? [])
     .map(({ names, category, weightClass, status }) => {
-      const parts = [names, category[language], ...(weightClass ? [`${weightClass} kg`] : [])];
+      const parts = [
+        names,
+        category[language],
+        ...(weightClass ? [`${displayWeightClass(weightClass)} kg`] : []),
+      ];
       const suffix = withStatus ? `: ${statuses[language][status] ?? status}` : "";
       return `- ${parts.join(", ")}${suffix}`;
     })

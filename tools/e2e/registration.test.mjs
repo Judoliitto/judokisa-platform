@@ -175,7 +175,7 @@ describe("AC-REG-008 — The proposal is pre-selected", () => {
         await selected(eetu.getByLabel("Sarja", { exact: true })),
         "P11 · U11 pojat – Ehdotettu",
       );
-      assert.equal(await selected(eetu.getByLabel("Painoluokka")), "-30 kg");
+      assert.equal(await selected(eetu.getByLabel("Painoluokka")), "−30 kg");
       assert.equal(await eetu.getByLabel("Sähköposti").inputValue(), "sanna.lehtinen@example.com");
       assert.equal(
         await card(page, "Iida").getByLabel("Sähköposti").inputValue(),
@@ -225,8 +225,8 @@ describe("AC-REG-003 — Review, sending and confirmation", () => {
         await openForm(page, talvijudo);
         await choose(page, "Eetu", "Iida");
         await toReview(page);
-        await page.getByText("P11 · U11 pojat -30 kg").waitFor();
-        await page.getByText("T15 · U15 tytöt -44 kg").waitFor();
+        await page.getByText("P11 · U11 pojat −30 kg").waitFor();
+        await page.getByText("T15 · U15 tytöt −44 kg").waitFor();
         await page.getByRole("button", { name: "Vahvista 2 ilmoittautumista" }).dblclick();
         await page.getByRole("heading", { name: "2 ilmoittautumista vahvistettu" }).waitFor();
         assert.equal(await page.getByText("Ilmoitettu", { exact: true }).count(), 2);
@@ -263,10 +263,10 @@ describe("AC-REG-003 — Review, sending and confirmation", () => {
         await openForm(page, pohjoinen);
         await choose(page, "Eetu");
         await toReview(page);
-        await page.getByText("Jonotuslistalle", { exact: true }).waitFor();
+        await page.getByText("Jonoon", { exact: true }).waitFor();
         await page.getByRole("button", { name: "Vahvista ilmoittautuminen" }).click();
-        await page.getByRole("heading", { name: "1 jonotuslistalla" }).waitFor();
-        await page.getByText("Jonotuslistalla 7.").waitFor();
+        await page.getByRole("heading", { name: "1 jonossa" }).waitFor();
+        await page.getByText("Jonossa 7.").waitFor();
       });
     });
   });
@@ -377,7 +377,7 @@ describe("My registrations", () => {
         const card = group(page, talvijudo);
         await card.getByText("Muutokset ja peruutukset 5.12.2026").waitFor();
         // Entries withdrawn by earlier runs stay in the list.
-        await card.getByText("P11 · U11 pojat -30 kg").first().waitFor();
+        await card.getByText("P11 · U11 pojat −30 kg").first().waitFor();
         await card.getByText("Ilmoittaja: Sanna Lehtinen").first().waitFor();
         await card.getByRole("link", { name: "Muuta: Eetu Lehtinen" }).click();
         await page.getByLabel("Painoluokka").selectOption("-34");
@@ -390,7 +390,7 @@ describe("My registrations", () => {
           acceptWarnings: false,
         });
         await page.getByText("Muutokset on tallennettu.").waitFor();
-        await card.getByText("P11 · U11 pojat -34 kg").first().waitFor();
+        await card.getByText("P11 · U11 pojat −34 kg").first().waitFor();
         // The message isn't kept in the page's history.
         assert.equal(await page.evaluate(() => globalThis.history.state?.usr ?? null), null);
 
@@ -410,7 +410,7 @@ describe("My registrations", () => {
   it("AC-REG-014, AC-REG-019: shows the place in the queue and what is closed", async () => {
     await withSanna({}, async (page) => {
       await openMine(page);
-      await group(page, pohjoinen).getByText("Jonotuslistalla 3.").waitFor();
+      await group(page, pohjoinen).getByText("Jonossa 3.").waitFor();
       const lahti = group(page, "Lahden Marraskuun Judo 2026");
       await lahti.getByText("Muutosaika on päättynyt. Muissa muutoksissa").waitFor();
       assert.equal(await lahti.getByRole("button", { name: /^Peru/ }).count(), 0);
@@ -419,7 +419,7 @@ describe("My registrations", () => {
       assert.equal(await page.getByLabel("Sarja", { exact: true }).count(), 0);
       // Omat shows the next ones and the way here (BR-UI-012).
       await page.goto(origin + "/omat", { waitUntil: "networkidle" });
-      await mine(page).getByText("Jonotuslistalla 3.").waitFor();
+      await mine(page).getByText("Jonossa 3.").waitFor();
       await mine(page).getByRole("link", { name: "Kaikki ilmoittautumiset" }).click();
       await page.getByRole("heading", { name: "Tulevat kilpailut" }).waitFor();
     });
@@ -490,7 +490,7 @@ describe("My registrations", () => {
 
 // Slice 4 from end to end (delivery-plan.md, issue #349).
 describe("The family's registration", () => {
-  it("Sanna registers, changes and withdraws; Iida and the public list follow", async () => {
+  it("BR-REG-021, BR-REG-023: Sanna registers, changes and withdraws; Iida sees only her own entry", async () => {
     const competitors = "/kilpailut/tampereen-talvijudo-2026/kilpailijat";
     const publicText = async (page) => {
       await page.goto(origin + competitors, { waitUntil: "networkidle" });
@@ -527,11 +527,11 @@ describe("The family's registration", () => {
           assert.doesNotMatch(list, /Lehtinen Eetu/);
           assert.match(list, /Lehtinen Iida/);
 
-          // Her own entry, made by her guardian, and not her brother's (AC-REG-018).
+          // Her own entry, made by her guardian, and not her brother's (BR-REG-021, BR-REG-023).
           await iidas.goto(origin + "/omat/ilmoittautumiset", { waitUntil: "networkidle" });
           await iidas.getByRole("heading", { name: talvijudo }).waitFor();
           const hers = await iidas.getByRole("main").innerText();
-          assert.match(hers, /T15 · U15 tytöt -48 kg/);
+          assert.match(hers, /T15 · U15 tytöt −48 kg/);
           assert.match(hers, /Ilmoittaja: Sanna Lehtinen/);
           assert.doesNotMatch(hers, /Eetu/);
         });
@@ -680,7 +680,7 @@ describe("registration states", () => {
   it("says that a full competition has a waiting list and marks who is entered", async () => {
     await withSanna({}, async (page) => {
       await openForm(page, pohjoinen);
-      await page.getByText("Uudet ilmoittautumiset menevät jonotuslistalle").waitFor();
+      await page.getByText("Uudet ilmoittautumiset menevät jonoon").waitFor();
       await persons(page).getByText("Jo ilmoitettu").waitFor();
     });
   });

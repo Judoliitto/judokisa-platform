@@ -1,5 +1,6 @@
 // How the competitor tables say an entry: the columns, the phone row and the filters that the
 // public list (CompetitorList.tsx) and the organizers' list (manage/EntriesTable.tsx) share.
+import { displayWeightClass } from "@judokisa/format";
 import type { FilterTableColumn, FilterTableFilter, FilterTableItem } from "@judokisa/ui";
 import { useTranslations } from "use-intl";
 import {
@@ -33,7 +34,7 @@ export function useCompetitorCells(international: boolean) {
   const weight = (weightClass: string) =>
     weightClass === "open"
       ? t("openWeight")
-      : t("weightClass", { weight: weightClass.replace("-", "−") });
+      : t("weightClass", { weight: displayWeightClass(weightClass) });
   const category = ({ categoryCode, weightClass }: CompetitorRow) =>
     [categoryCode, weightClass !== null && weight(weightClass)].filter(Boolean).join(" ");
   const nationalities = ({ participants }: CompetitorRow) => [

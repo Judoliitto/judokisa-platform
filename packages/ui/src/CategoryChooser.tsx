@@ -10,7 +10,7 @@ export interface CategoryOption {
   eligible: boolean | null;
   /** Why the person isn't eligible, or what is unknown, shown while this one is chosen. */
   warnings?: readonly string[] | undefined;
-  /** E.g. "Sarja on täynnä. Eetu siirtyy jonotuslistalle.", shown while this one is chosen. */
+  /** E.g. "Sarja on täynnä. Eetu siirtyy jonoon.", shown while this one is chosen. */
   waitlistNote?: string | undefined;
 }
 

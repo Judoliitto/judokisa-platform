@@ -1,7 +1,8 @@
 // The organizers' Competitors tab (features/registration-organizers.md, AC-REG-101 to 103) in a
 // real browser against the running local stack started with the sample data's "today"
-// (README.md). The sample data gives these competitions no manager and no waiting list in manual
-// mode, so the tests arrange that in the database and put everything back.
+// (README.md). The acceptance criteria name Tampereen Talvijudo and Pohjoisen Judokisat, which the
+// sample data gives no manager and no promotion by hand, so the tests arrange that in the database
+// and put everything back.
 /* global fetch, AbortSignal, document -- Node.js 24 globals; document in the browser */
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
@@ -16,6 +17,7 @@ const id = (number) => `0193a5c0-0000-7000-8000-${String(number).padStart(12, "0
 const TAMPERE = id(202);
 const POHJOINEN = id(204);
 const LAHTI = id(201);
+const AURAJOKI = id(209);
 const LEENA = id(4106);
 const EETU = { person: id(4001), account: id(4100), club: id(1134), p11: id(40206) };
 // Made here and removed afterwards.
@@ -301,6 +303,21 @@ describe("the organizers' competitors", () => {
       assert.deepEqual(await names(page), queue.toSpliced(2, 1));
       await chooseStatus(page, "Ilmoittautuneet (180)");
       await row(page, "Lehtinen Iida").waitFor();
+    });
+  });
+
+  // The sample data's own case for promoting by hand (sample-data.md §8.2): nothing to arrange.
+  it("BR-REG-104: the manager of the sample KV competition can promote from its waiting list", async () => {
+    await onTab("Antti Salo", AURAJOKI, async (page) => {
+      await page.getByText("11 / 12 paikkaa käytössä").waitFor();
+      await row(page, "Ekvall Oskar").getByText("SWE", { exact: true }).waitFor();
+      await chooseStatus(page, "Jonossa (2)");
+      await page.getByText("1 paikka vapaana.").waitFor();
+      assert.deepEqual(await names(page), ["Petrauskas Mantas", "Rinne Petra"]);
+      for (const name of await names(page)) {
+        const promote = page.getByRole("button", { name: `Nosta kilpailuun: ${name}` });
+        assert.equal(await promote.isEnabled(), true);
+      }
     });
   });
 

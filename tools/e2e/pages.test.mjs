@@ -199,6 +199,22 @@ describe("AC-REG-020 — Public competitor list", () => {
   });
 });
 
+// The one competition of level KV in the sample data (sample-data.md §8.2).
+it("BR-REG-024: a level KV competition has the country as a column, FIN included", async () => {
+  await withContext({ viewport: { width: 1440, height: 900 } }, async (context) => {
+    const page = await context.newPage();
+    await open(page, {
+      path: "/kilpailut/aurajoen-judo-open-2027/kilpailijat",
+      shows: ["11 kilpailijaa", "2 jonossa. Jonossa olevien nimiä ei näytetä."],
+    });
+    const table = page.getByRole("table", { name: "Kilpailijat" });
+    await table.getByRole("columnheader", { name: /^Maa/ }).waitFor();
+    const countries = await table.locator("tbody tr > :nth-child(2)").allInnerTexts();
+    assert.deepEqual([...new Set(countries)].sort(), ["EST", "FIN", "NOR", "SWE"]);
+    assert.equal(countries.filter((code) => code === "FIN").length, 8);
+  });
+});
+
 describe("AC-REG-024 — Filtering and sorting the public competitor list", () => {
   const path = "/kilpailut/tampereen-talvijudo-2026/kilpailijat";
   const collator = new Intl.Collator("fi");

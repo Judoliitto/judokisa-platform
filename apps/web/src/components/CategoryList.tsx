@@ -1,3 +1,4 @@
+import { displayWeightClass } from "@judokisa/format";
 import { useLocale, useTranslations } from "use-intl";
 import { inLocale, type Category } from "../lib/competition";
 
@@ -67,7 +68,7 @@ export function CategoryList({
                     <span key={weight}>
                       {index > 0 && ", "}
                       <span className="whitespace-nowrap">
-                        {weight === "open" ? t("openWeight") : `${weight} kg`}
+                        {weight === "open" ? t("openWeight") : `${displayWeightClass(weight)} kg`}
                       </span>
                     </span>
                   ))}

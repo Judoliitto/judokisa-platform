@@ -31,6 +31,12 @@
   :where([data-tab-nav] ~ *, [data-tab-nav] ~ * *) {
     scroll-margin-top: var(--tab-nav-room, 0px);
   }
+  /* And of a table's sticky headings, which lie under the bar, or at the top without one. */
+  :where([data-sticky-headings] tbody *) {
+    scroll-margin-top: calc(
+      var(--tab-nav-room, 0px) + var(--table-head-height, 0px) + 2 * var(--focus-ring)
+    );
+  }
   /* Long Finnish words wrap with hyphens instead of being clipped (design-system.md §11). */
   h1,
   h2,

@@ -54,7 +54,7 @@ Not captured:
 
 | Screen | File (`-390.png`, `-1440.png`) | Shows |
 |---|---|---|
-| My registrations | `F4-my-registrations` | One page with three competitions: Tampereen Talvijudo 2026 (normal: "Ilmoitettu", "Muutokset 5.12.2026 asti", change and withdraw buttons), Pohjoisen Judokisat 2027 (waitlisted: "Jonotuslistalla 3."), Lahden Marraskuun Judo 2026 (after the changes deadline: "Muutosaika on päättynyt", no buttons) |
+| My registrations | `F4-my-registrations` | One page with three competitions: Tampereen Talvijudo 2026 (normal: "Ilmoitettu", "Muutokset 5.12.2026 asti", change and withdraw buttons), Pohjoisen Judokisat 2027 (waitlisted: "Jonotuslistalla 3."; the app says "Jonossa 3.", #418), Lahden Marraskuun Judo 2026 (after the changes deadline: "Muutosaika on päättynyt", no buttons) |
 | Withdraw question | `F4-my-registrations-withdraw` | Eetu's "Peru" in Tampere opened: "Perutaanko Eetun ilmoittautuminen?" with "Kyllä, peru" and "Peruuta" |
 
 The three My registrations states are rows on one page, so they share one file. The files are opened from the confirmation screen's "Omat ilmoittautumiset" button.

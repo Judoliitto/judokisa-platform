@@ -31,7 +31,8 @@
       "cancellation_reason_en": null,
       "completed_at": null,
       "created_at": "2026-08-15T09:00:00Z",
-      "updated_at": "2026-09-01T09:00:00Z"
+      "updated_at": "2026-09-01T09:00:00Z",
+      "waitlist_promotion": "automatic"
     },
     {
       "id": "0193a5c0-0000-7000-8000-000000000202",
@@ -62,7 +63,8 @@
       "cancellation_reason_en": null,
       "completed_at": null,
       "created_at": "2026-08-15T09:00:00Z",
-      "updated_at": "2026-09-01T09:00:00Z"
+      "updated_at": "2026-09-01T09:00:00Z",
+      "waitlist_promotion": "automatic"
     },
     {
       "id": "0193a5c0-0000-7000-8000-000000000203",
@@ -93,7 +95,8 @@
       "cancellation_reason_en": "The venue is not available.",
       "completed_at": null,
       "created_at": "2026-08-15T09:00:00Z",
-      "updated_at": "2026-11-10T09:00:00Z"
+      "updated_at": "2026-11-10T09:00:00Z",
+      "waitlist_promotion": "automatic"
     },
     {
       "id": "0193a5c0-0000-7000-8000-000000000204",
@@ -124,7 +127,8 @@
       "cancellation_reason_en": null,
       "completed_at": null,
       "created_at": "2026-08-15T09:00:00Z",
-      "updated_at": "2026-09-01T09:00:00Z"
+      "updated_at": "2026-09-01T09:00:00Z",
+      "waitlist_promotion": "automatic"
     },
     {
       "id": "0193a5c0-0000-7000-8000-000000000205",
@@ -155,7 +159,8 @@
       "cancellation_reason_en": null,
       "completed_at": null,
       "created_at": "2026-11-01T09:00:00Z",
-      "updated_at": "2026-11-01T09:00:00Z"
+      "updated_at": "2026-11-01T09:00:00Z",
+      "waitlist_promotion": "automatic"
     },
     {
       "id": "0193a5c0-0000-7000-8000-000000000206",
@@ -186,7 +191,8 @@
       "cancellation_reason_en": null,
       "completed_at": null,
       "created_at": "2026-08-15T09:00:00Z",
-      "updated_at": "2026-09-01T09:00:00Z"
+      "updated_at": "2026-09-01T09:00:00Z",
+      "waitlist_promotion": "automatic"
     },
     {
       "id": "0193a5c0-0000-7000-8000-000000000207",
@@ -217,7 +223,8 @@
       "cancellation_reason_en": null,
       "completed_at": "2026-10-18T09:00:00Z",
       "created_at": "2026-07-15T09:00:00Z",
-      "updated_at": "2026-10-18T09:00:00Z"
+      "updated_at": "2026-10-18T09:00:00Z",
+      "waitlist_promotion": "automatic"
     },
     {
       "id": "0193a5c0-0000-7000-8000-000000000208",
@@ -248,7 +255,40 @@
       "cancellation_reason_en": null,
       "completed_at": null,
       "created_at": "2026-09-15T09:00:00Z",
-      "updated_at": "2026-10-01T09:00:00Z"
+      "updated_at": "2026-10-01T09:00:00Z",
+      "waitlist_promotion": "automatic"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000000209",
+      "name": "Aurajoen Judo Open 2027",
+      "slug": "aurajoen-judo-open-2027",
+      "status": "published",
+      "level": "KV",
+      "area": "southwest",
+      "starts_on": "2027-11-06",
+      "ends_on": "2027-11-06",
+      "venue_name": "Aurajoen liikuntahalli",
+      "city": "Turku",
+      "registration_opens_at": "2026-10-31T22:00:00Z",
+      "registration_closes_at": "2027-10-24T20:59:00Z",
+      "changes_allowed_until": null,
+      "max_entries": 12,
+      "registered_count": 11,
+      "tatami_count": 2,
+      "weigh_in_fi": "la 6.11.2027 klo 7.30–8.30",
+      "weigh_in_en": "Sat 6.11.2027 7:30–8:30",
+      "entry_fee_fi": "40 € kilpailijalta",
+      "entry_fee_en": "40 € per competitor",
+      "payment_instructions_fi": "Tilisiirto: Turun Judoseura, tili FI00 0000 0000 0000 00 (esimerkki), viite: kilpailijan nimi. Maksa viimeistään 24.10.2027.",
+      "payment_instructions_en": "Bank transfer to Turun Judoseura, account FI00 0000 0000 0000 00 (example), reference: competitor's name. Pay by 24.10.2027.",
+      "published_at": "2026-10-01T09:00:00Z",
+      "cancelled_at": null,
+      "cancellation_reason_fi": null,
+      "cancellation_reason_en": null,
+      "completed_at": null,
+      "created_at": "2026-09-15T09:00:00Z",
+      "updated_at": "2026-10-01T09:00:00Z",
+      "waitlist_promotion": "manual"
     }
   ]
 }

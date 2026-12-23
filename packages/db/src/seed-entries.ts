@@ -79,6 +79,7 @@ export const longNames: [string, string, string, string, string, string][] = [
   ],
   [VANTAA, "N", "-63", "Aurora-Josefiina", "Niemelä-Vainionpää", "Lempäälän Syokonkan Judo"],
   [VANTAA, "P15", "-55", "Benjamin-Oliver", "Ahlström-Myllykoski", "Loimaan Kamppailu-Urheilijat"],
+  [VANTAA, "P13", "-42", "Konsta-Aleksanteri", "Pöyhönen-Hiltunen", "Nokian Judo"],
   [VANTAA, "T15", "-44", "Lakshmipriya", "Balasubramaniyan", "Gladiator Turku Judo-Samboseura"],
 ];
 
@@ -90,6 +91,7 @@ const registrationStarts: Record<string, string> = {
   "pohjoisen-judokisat-2027": "2026-10-01",
   "savon-judo-2026": "2026-09-01",
   [VANTAA]: "2026-11-01",
+  "aurajoen-judo-open-2027": "2026-11-01",
 };
 
 /** Ages in the competition year, and the grades of that age (null: not recorded). */
