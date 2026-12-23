@@ -131,7 +131,7 @@ Later, in an order decided when slice 5 ends:
 - `AC-API-002`
 - `AC-PRV-006`
 
-**Builds** (shared foundations first used here): the audit log written in the same transaction as the change, and the notification outbox with a local email adapter. The six standard info pages are created as drafts with titles only (Q103).
+**Builds** (shared foundations first used here): the audit log written in the same transaction as the change, and the hook for notifications (the outbox and local sending come in slice 5, ADR-0012). The six standard info pages are created as drafts with titles only (Q103).
 
 **How the work is split** (Markus, 21.12.2026): each capability has an API issue and a UI issue that the API issue blocks, an exception to AGENTS.md "Picking up work" item 2 for this slice, so the UI can run on a lighter agent tier. The prototype has no F8 screens, so the UI issues wait until Markus approves F8 mockups.
 
@@ -140,7 +140,7 @@ Later, in an order decided when slice 5 ends:
 - Cancellation notices to referees (`AC-CMP-020`, referee slice) and ending JudoShiai credentials when a competition is completed or cancelled (`AC-CMP-021`, results interface).
 - Video page blocks (they need info page blocks), referee setup, the info page editor, NTF-CMP-002 and NTF-CMP-003.
 - Cancellation notices to entries and staff (`AC-CMP-023`): they need email delivery on AWS (#212) and registered entries. Markus, 22.12.2026.
-- The scheduled completion job and job runner (`AC-CMP-022`, `AC-DEV-006`, NTF-CMP-004): parked until the infrastructure architecture is planned, with the email outbox (#212, #214). Markus, 21.12.2026.
+- The scheduled completion job and job runner (`AC-CMP-022`, `AC-DEV-006`, NTF-CMP-004): not built in this slice (Markus, 21.12.2026). ADR-0011 now plans them.
 
 ### Slice 3b — Phone navigation and Omat
 
