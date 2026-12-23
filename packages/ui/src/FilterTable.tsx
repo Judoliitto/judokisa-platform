@@ -190,7 +190,7 @@ export function FilterTable<Row>({
       options={view.options}
     />
   );
-  const padding = isDense ? "px-2 max-xl:px-1" : "px-3";
+  const padding = isDense ? "px-2" : "px-3";
   const sortOptions = columns.flatMap((column) =>
     column.compare
       ? (["ascending", "descending"] as const).map((direction) => ({

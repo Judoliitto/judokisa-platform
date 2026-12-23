@@ -42,6 +42,18 @@ export interface EntryActions {
   };
 }
 
+/** An address that doesn't fit on a line breaks before its @ rather than inside a word. */
+const emailText = (email: string) => {
+  const at = email.lastIndexOf("@");
+  return (
+    <>
+      {email.slice(0, at)}
+      <wbr />
+      {email.slice(at)}
+    </>
+  );
+};
+
 export function EntriesTable({
   competition,
   rows,
@@ -72,7 +84,7 @@ export function EntriesTable({
 
   const contact = ({ entry }: EntryRow) => (
     <span className="block min-w-0 wrap-anywhere">
-      <span className="block">{entry.contact.email ?? "–"}</span>
+      <span className="block">{entry.contact.email ? emailText(entry.contact.email) : "–"}</span>
       {entry.contact.phone && <span className="block text-muted">{entry.contact.phone}</span>}
       <span className="block text-muted">
         {t("registeredBy", {
