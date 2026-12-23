@@ -29,10 +29,15 @@ export interface Text {
 export interface NotificationDefinition<Event, Facts> {
   /**
    * Runs in the write transaction, and again when each message is sent (BR-NTF-009): it must give
-   * the same answer then, unless somebody's rights have changed. `today` is the Finnish date, for
-   * age rules.
+   * the same answer then, unless somebody's rights have changed. `today` is the Finnish date of
+   * `now`, for age rules.
    */
-  readonly recipients: (tx: Tx, event: Event, today: string) => Promise<readonly Found[]>;
+  readonly recipients: (
+    tx: Tx,
+    event: Event,
+    today: string,
+    now: Date,
+  ) => Promise<readonly Found[]>;
   /**
    * Whether the entries' own participants and contacts are told as such. They then keep their
    * message whatever has changed before it is sent (BR-NTF-009).
