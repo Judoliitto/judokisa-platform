@@ -2,6 +2,7 @@
 // accounts are found. Whoever acts for someone else is found only while they still may
 // (BR-AUTH-021, hard rule 4).
 import type { Tx } from "@judokisa/db";
+import { effectiveDelegation } from "../delegations/effective.ts";
 import { ageOn } from "../principal.ts";
 import type { RecipientRef } from "./message.ts";
 
@@ -35,29 +36,30 @@ export async function participants(tx: Tx, entryIds: readonly string[], today: s
   return rows.map((row) => ({ ...row, minor: isMinor(row.birth, today) }));
 }
 
-/** The effective guardians of the minors: an active link, until the 18th birthday. */
+/** The effective guardians of the minors, until the 18th birthday. */
 export async function guardians(
   tx: Tx,
   entryIds: readonly string[],
   today: string,
 ): Promise<EntryAccount[]> {
-  const { rows } = await tx.query<Row>(
-    `SELECT a.id AS account_id, ep.entry_id, i.email, c.date_of_birth::text AS birth
+  const { rows } = await tx.query<EntryAccount & Record<string, unknown>>(
+    `SELECT a.id AS account_id, ep.entry_id, i.email
        FROM entry_participants ep
        JOIN persons c ON c.id = ep.person_id
-       JOIN guardian_delegations d ON d.child_person_id = c.id AND d.status = 'active'
-       JOIN accounts a ON a.person_id = d.guardian_person_id AND a.status = 'active'
+       JOIN delegations d ON d.subject_person_id = c.id
+        AND ${effectiveDelegation("guardian", { link: "d", subject: "c", today: "$2" })}
+       JOIN accounts a ON a.person_id = d.delegate_person_id AND a.status = 'active'
        LEFT JOIN local_identities i ON i.id = a.local_subject
       WHERE ep.entry_id = ANY($1::uuid[])`,
-    [entryIds],
+    [entryIds, today],
   );
-  return rows.filter((row) => isMinor(row.birth, today));
+  return rows;
 }
 
 /**
  * The account that made each entry, once per participant, with the relationships it has to
- * that participant now. `represents`: a representative of a club where the participant is a
- * confirmed member and which they have not blocked (BR-ID-046).
+ * that participant now. `guardian`: an effective one. `represents`: a representative of a club
+ * where the participant is a confirmed member and which they have not blocked (BR-ID-046).
  */
 export async function registrants(tx: Tx, entryIds: readonly string[], today: string) {
   const { rows } = await tx.query<
@@ -72,9 +74,9 @@ export async function registrants(tx: Tx, entryIds: readonly string[], today: st
     `SELECT a.id AS account_id, e.id AS entry_id, i.email, c.date_of_birth::text AS birth,
             e.registered_via, a.person_id = c.id AS self,
             EXISTS (
-              SELECT 1 FROM guardian_delegations d
-               WHERE d.guardian_person_id = a.person_id AND d.child_person_id = c.id
-                 AND d.status = 'active') AS guardian,
+              SELECT 1 FROM delegations d
+               WHERE d.delegate_person_id = a.person_id AND d.subject_person_id = c.id
+                 AND ${effectiveDelegation("guardian", { link: "d", subject: "c", today: "$2" })}) AS guardian,
             EXISTS (
               SELECT 1 FROM club_memberships r
                 JOIN club_memberships m ON m.club_id = r.club_id
@@ -96,7 +98,7 @@ export async function registrants(tx: Tx, entryIds: readonly string[], today: st
        JOIN accounts a ON a.id = e.registered_by_account_id AND a.status = 'active'
        LEFT JOIN local_identities i ON i.id = a.local_subject
       WHERE e.id = ANY($1::uuid[])`,
-    [entryIds],
+    [entryIds, today],
   );
   return rows.map((row) => ({ ...row, minor: isMinor(row.birth, today) }));
 }
@@ -114,7 +116,7 @@ export async function registrantSideAndContacts(
   const registered = await registrants(tx, entryIds, today);
   const ended = new Set(
     registered
-      .filter((row) => !(row.self || (row.guardian && row.minor) || row.represents || row.staff))
+      .filter((row) => !(row.self || row.guardian || row.represents || row.staff))
       .map((row) => row.entry_id),
   );
   return withContacts(tx, entryIds, [

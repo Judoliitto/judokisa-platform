@@ -152,7 +152,7 @@ One person acting for another (§3 Delegation, §2.6).
 | ended_by_account_id, ended_at | id, timestamp | | Set when the delegation leaves `requested` or `active`; no account when a job ended it |
 | end_reason | enum(rejected, revoked, stepped_down, turned_18, request_expired, erased, merged) | | Set when the delegation leaves `requested` or `active` (features/delegations.md) |
 
-**Effective** only while `status = active` and, for guardians, before `valid_until` (§5 Delegation Rules). At most one non-ended delegation per (subject, delegate, type).
+**Effective** only while `status = active` and, for guardians, before the subject's 18th birthday by their date of birth (§5 Delegation Rules, authorization.md §6.1). At most one non-ended delegation per (subject, delegate, type).
 
 ### DelegationInvitation
 

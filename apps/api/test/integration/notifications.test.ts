@@ -10,6 +10,7 @@ import type { NotificationMessage } from "../../src/notifications/message.ts";
 import { renderMessage } from "../../src/notifications/render.ts";
 import { createNotifications } from "../../src/notifications/service.ts";
 import { noticesAfter, recordsByRecipient } from "../notices.ts";
+import { setDelegationStatus } from "../delegation-rows.ts";
 
 const db = throwAwayDatabase();
 const root = join(import.meta.dirname, "../../../..");
@@ -187,10 +188,9 @@ describe("notification service", () => {
   });
 
   it("AC-NTF-001: only an active guardian link counts", async () => {
-    for (const status of ["pending", "rejected", "revoked", "expired"]) {
-      const told = await toldAfter(
-        "UPDATE guardian_delegations SET status = $1 WHERE child_person_id = $2",
-        [status, iida],
+    for (const status of ["requested", "rejected", "revoked", "expired"] as const) {
+      const told = summary(
+        await noticesAfter(db.pool(), clock, event, (tx) => setDelegationStatus(tx, iida, status)),
       );
       assert.deepEqual(told[`account:${sanna}`], [eetuEntry], status);
     }

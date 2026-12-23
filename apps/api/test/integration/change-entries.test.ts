@@ -23,6 +23,8 @@ import type { EntryView } from "../../src/registration/entry-view.ts";
 import { routes } from "../../src/routes/index.ts";
 import { recordsByRecipient } from "../notices.ts";
 import { testIntegrations } from "../services.ts";
+import { insertDelegation, setDelegationStatus } from "../delegation-rows.ts";
+import { restoreTables, snapshotTables } from "../seeded-tables.ts";
 
 const db = throwAwayDatabase();
 const root = join(import.meta.dirname, "../../../..");
@@ -65,7 +67,7 @@ const RESTORED = [
   "entry_participants",
   "entry_extra_values",
   "extra_field_definitions",
-  "guardian_delegations",
+  "delegations",
   "person_club_blocks",
   "persons",
   "competition_staff",
@@ -285,8 +287,7 @@ describe("changing, withdrawing and promoting entries", () => {
     await query("UPDATE accounts SET persona_shortcut = true WHERE id = ANY($1::uuid[])", [
       [account.noora, account.riku],
     ]);
-    for (const table of RESTORED)
-      await query(`CREATE TABLE seeded_${table} AS SELECT * FROM ${table}`);
+    await snapshotTables(db.pool(), RESTORED);
     seeded = await countDifferences();
   });
   beforeEach(() => {
@@ -303,10 +304,7 @@ describe("changing, withdrawing and promoting entries", () => {
     assert.doesNotMatch(JSON.stringify(audited), personal);
     // The cached counts always follow the entries.
     assert.deepEqual(await countDifferences(), seeded);
-    for (const table of RESTORED) {
-      await query(`DELETE FROM ${table}`);
-      await query(`INSERT INTO ${table} SELECT * FROM seeded_${table}`);
-    }
+    await restoreTables(db.pool(), RESTORED);
     await query("DELETE FROM audit_entries");
     await query("DELETE FROM competition_creation_results");
   });
@@ -1557,11 +1555,7 @@ describe("changing, withdrawing and promoting entries", () => {
       });
 
       it("an Administrator who is the guardian is treated like the manager", async () => {
-        await query("INSERT INTO guardian_delegations VALUES ($1, $2, $3, 'active')", [
-          id(4690),
-          id(4008),
-          person.eetu,
-        ]);
+        await insertDelegation(db.pool(), id(4690), id(4008), person.eetu);
         const entryId = await registerEetu();
         at(LAST_MOMENT);
         await saved(await update(account.kaisa, entryId, { weightClass: "-34" }));
@@ -1628,11 +1622,7 @@ describe("changing, withdrawing and promoting entries", () => {
       });
 
       it("BR-AUTH-008: a manager whose guardian rights have ended acts only as staff", async () => {
-        await query("INSERT INTO guardian_delegations VALUES ($1, $2, $3, 'active')", [
-          id(4690),
-          id(4011),
-          person.aatu,
-        ]);
+        await insertDelegation(db.pool(), id(4690), id(4011), person.aatu);
         await staff(account.ville, "competition_manager", POHJOINEN);
         const { id: entryId } = await register(account.ville, POHJOINEN, {
           personId: person.aatu,
@@ -1688,18 +1678,12 @@ describe("changing, withdrawing and promoting entries", () => {
 
     it("BR-AUTH-021: Sanna loses Eetu's entry when the guardian link is revoked", async () => {
       const entryId = await registerEetu();
-      await query("UPDATE guardian_delegations SET status = 'revoked' WHERE child_person_id = $1", [
-        person.eetu,
-      ]);
+      await setDelegationStatus(db.pool(), person.eetu, "revoked");
       assert.deepEqual(await refused(await withdraw(account.sanna, entryId)), [404, "not_found"]);
     });
 
     it("BR-AUTH-008: Ville loses Aatu's entry at midnight on his 18th birthday, Finnish time", async () => {
-      await query("INSERT INTO guardian_delegations VALUES ($1, $2, $3, 'active')", [
-        id(4690),
-        id(4011),
-        person.aatu,
-      ]);
+      await insertDelegation(db.pool(), id(4690), id(4011), person.aatu);
       const { id: entryId } = await register(account.ville, POHJOINEN, {
         personId: person.aatu,
         clubId: club.tampere,

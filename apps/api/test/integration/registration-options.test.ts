@@ -18,6 +18,7 @@ import { createApp } from "../../src/app.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
 import { routes } from "../../src/routes/index.ts";
 import { testIntegrations } from "../services.ts";
+import { insertDelegation, type DelegationStatus } from "../delegation-rows.ts";
 
 const db = throwAwayDatabase();
 const root = join(import.meta.dirname, "../../../..");
@@ -139,15 +140,8 @@ const names = ({ items }: Options) => items.map(({ firstName }) => firstName);
 const codes = ({ categories }: Options, ids: (string | null)[]) =>
   ids.map((each) => categories.find((category) => category.id === each)?.code);
 
-async function link(linkId: number, guardianId: string, childId: string, status: string) {
-  await db
-    .pool()
-    .query("INSERT INTO guardian_delegations VALUES ($1, $2, $3, $4)", [
-      id(linkId),
-      guardianId,
-      childId,
-      status,
-    ]);
+async function link(linkId: number, guardianId: string, childId: string, status: DelegationStatus) {
+  await insertDelegation(db.pool(), id(linkId), guardianId, childId, { status });
 }
 
 describe("registration options", () => {
@@ -166,7 +160,7 @@ describe("registration options", () => {
     logs = [];
   });
   afterEach(async () => {
-    await db.pool().query("DELETE FROM guardian_delegations WHERE id >= $1", [id(4690)]);
+    await db.pool().query("DELETE FROM delegations WHERE id >= $1", [id(4690)]);
     const log = logs.join("\n");
     assert.ok(log.length > 0);
     assert.doesNotMatch(
@@ -362,7 +356,7 @@ describe("registration options", () => {
           await setPhone(person.onni, null);
           await setEmail(person.onni, null);
           assert.equal(await answer(), missing, "a guardian only");
-          await db.pool().query("DELETE FROM guardian_delegations WHERE id = $1", [id(4690)]);
+          await db.pool().query("DELETE FROM delegations WHERE id = $1", [id(4690)]);
         }
       } finally {
         await setPhone(person.mikko, null);
@@ -428,11 +422,11 @@ describe("registration options", () => {
       );
       const { rows } = await db
         .pool()
-        .query("SELECT status FROM guardian_delegations WHERE id = $1", [id(4690)]);
+        .query("SELECT status FROM delegations WHERE id = $1", [id(4690)]);
       assert.deepEqual(rows, [{ status: "active" }]);
     });
 
-    for (const status of ["pending", "requested", "rejected", "revoked", "expired"]) {
+    for (const status of ["requested", "rejected", "revoked", "expired"] as const) {
       it(`BR-AUTH-007: a ${status} guardian link gives nothing`, async () => {
         await link(4690, person.ville, person.aatu, status);
         assert.deepEqual(names(await options(account.ville)), ["Ville"]);
