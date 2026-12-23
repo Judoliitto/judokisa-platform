@@ -284,7 +284,7 @@ describe("AC-REG-003 — Review, sending and confirmation", () => {
           },
         });
       });
-    await withSanna({ prepare }, async (page) => {
+    await withSanna({ prepare, width: 320, height: 640, text: 200 }, async (page) => {
       await openForm(page, talvijudo);
       await choose(page, "Eetu", "Iida");
       await toReview(page);
@@ -305,6 +305,7 @@ describe("AC-REG-003 — Review, sending and confirmation", () => {
       // The one saved before stays on the confirmation.
       await page.getByText("2 ilmoittautumista vahvistettu").waitFor();
       assert.notEqual(keys[2], keys[1]);
+      await fits(page);
     });
   });
 

@@ -266,7 +266,7 @@ function FormSteps({
           doneLabel={t("done")}
         />
         <ActingFor label={t("registrant")} name={registrant} />
-        {options.registrationState === "full" && (
+        {options.registrationState === "full" && step !== 3 && (
           <Notice tone="warning" size="compact" title={t("competitionFull")}>
             {t("competitionFullText")}
           </Notice>
