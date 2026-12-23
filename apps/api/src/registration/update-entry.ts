@@ -82,6 +82,17 @@ async function checkCategory(
   return needsAcceptance;
 }
 
+async function viewOf(
+  tx: Tx,
+  principal: AccountPrincipal,
+  entryId: string,
+  now: Date,
+): Promise<EntryView> {
+  const view = await loadEntryView(tx, principal, entryId, now);
+  if (!view) throw new Error("Changed entry missing");
+  return view;
+}
+
 async function change(
   { clock, notifications }: Services,
   { principal, entryId, ifMatch, patch, dryRun }: Change,
@@ -96,6 +107,9 @@ async function change(
   const contactOnly = !choosesClass && extraValues === undefined;
   const refusal = changeRefusal(entry, staff, contactOnly, now);
   if (refusal) throw new EntryRefused(refusal);
+  // Only `acceptWarnings` was sent: nothing changes, so nothing is saved, audited or told.
+  if (contactOnly && contactEmail === undefined && contactPhone === undefined)
+    return viewOf(tx, principal, entryId, now);
 
   const warningsAccepted = choosesClass && (await checkCategory(tx, editable, patch, dryRun));
   const extraFields = extraValues === undefined ? [] : await loadExtraFieldRows(tx, competitionId);
@@ -165,8 +179,7 @@ async function change(
     });
   await notifications.notify(tx, { id: "NTF-REG-001", changed: [entryId] });
 
-  const view = await loadEntryView(tx, principal, entryId, now);
-  if (!view) throw new Error("Changed entry missing");
+  const view = await viewOf(tx, principal, entryId, now);
   if (dryRun) throw new DryRunResult({ ...view, version: ifMatch });
   return view;
 }

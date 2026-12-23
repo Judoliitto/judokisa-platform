@@ -2616,6 +2616,9 @@ components:
             endsOn: { $ref: '#/components/schemas/Date' }
             status: { $ref: '#/components/schemas/CompetitionStatus' }
             changesAllowedUntil:
+              description: |
+                As the organizer set it; null when not set (Q129). `canChangeCategory` and
+                `canWithdraw` tell what the caller may do now.
               oneOf:
                 - $ref: '#/components/schemas/Timestamp'
                 - type: 'null'

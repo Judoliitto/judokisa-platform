@@ -2,13 +2,14 @@
 // specs/permissions.yaml itself. For every active action and every role, a list covers:
 //   granted `all`: every record;
 //   granted `competition`: only the competitions where the role is held;
-//   granted only `own`, `self` or `club`: nothing yet (denied, never widened);
+//   granted `own` or `self`: only records about the caller and, with `own`, their children;
+//   granted `club`: only records about someone in the scope of the clubs where the role is held;
 //   not granted: nothing.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { parse } from "yaml";
-import { authorizeList, type AccountPrincipal, type Principal } from "./index.ts";
+import { authorize, authorizeList, type AccountPrincipal, type Principal } from "./index.ts";
 
 interface YamlRole {
   kind: string;
@@ -26,10 +27,14 @@ const matrix = parse(
 const COMPETITION_A = "0193b6e2-0000-7000-8000-00000000000a";
 const COMPETITION_B = "0193b6e2-0000-7000-8000-00000000000b";
 const CLUB_A = "0193b6e2-0000-7000-8000-0000000000c1";
+const CLUB_B = "0193b6e2-0000-7000-8000-0000000000c2";
+const SELF = "0193b6e2-0000-7000-8000-0000000000e1";
+const CHILD = "0193b6e2-0000-7000-8000-0000000000e2";
+const OTHER = "0193b6e2-0000-7000-8000-0000000000e3";
 const account: AccountPrincipal = {
   kind: "account",
   accountId: "0193b6e2-0000-7000-8000-0000000000a1",
-  personId: "0193b6e2-0000-7000-8000-0000000000e1",
+  personId: SELF,
   federationRoles: [],
   competitionRoles: [],
   clubRoles: [],
@@ -92,13 +97,21 @@ describe("generated list authorization from permissions.yaml", () => {
           assert.deepEqual(decision, { allowed: false, reason: "action_not_active" });
         } else if (scopes.includes("all")) {
           assert.deepEqual(decision, { allowed: true, filter: { all: true } });
-        } else if (scopes.includes("competition")) {
-          assert.deepEqual(decision, {
-            allowed: true,
-            filter: { all: false, competitionIds: [COMPETITION_A, COMPETITION_B] },
-          });
         } else {
-          assert.equal(decision.allowed, false);
+          const has = (...wanted: string[]) => wanted.some((scope) => scopes.includes(scope));
+          // An `own` or `club` grant may still lack a capability (authorization.md §6.3).
+          const covers = (facts: { personIds: string[]; clubIds?: string[] }) =>
+            authorize(principalWith(role), action.id, facts).allowed;
+          const competitionIds = has("competition") ? [COMPETITION_A, COMPETITION_B] : [];
+          const personIds = has("own", "self") && covers({ personIds: [SELF] }) ? [SELF] : [];
+          const clubIds =
+            has("club") && covers({ personIds: [OTHER], clubIds: [CLUB_A] }) ? [CLUB_A] : [];
+          if (competitionIds.length || personIds.length || clubIds.length)
+            assert.deepEqual(decision, {
+              allowed: true,
+              filter: { all: false, competitionIds, personIds, clubIds },
+            });
+          else assert.equal(decision.allowed, false);
         }
       });
     }
@@ -145,7 +158,29 @@ describe("list authorization invariants", () => {
     };
     assert.deepEqual(authorizeList(leena, "competition.edit_settings"), {
       allowed: true,
-      filter: { all: false, competitionIds: [COMPETITION_A] },
+      filter: { all: false, competitionIds: [COMPETITION_A], personIds: [], clubIds: [] },
+    });
+  });
+
+  it("BR-AUTH-016: a guardian's list covers their children, and a list may count only some scopes", () => {
+    const parent: AccountPrincipal = {
+      ...account,
+      federationRoles: ["administrator"],
+      competitionRoles: [{ role: "competition_manager", competitionId: COMPETITION_A }],
+      clubRoles: [{ role: "club_representative", clubId: CLUB_B }],
+      guardianFor: [CHILD],
+    };
+    assert.deepEqual(authorizeList(parent, "registration.view"), {
+      allowed: true,
+      filter: { all: true },
+    });
+    assert.deepEqual(authorizeList(parent, "registration.view", ["own", "club"]), {
+      allowed: true,
+      filter: { all: false, competitionIds: [], personIds: [SELF, CHILD], clubIds: [CLUB_B] },
+    });
+    assert.deepEqual(authorizeList({ kind: "visitor" }, "registration.view", ["own", "club"]), {
+      allowed: false,
+      reason: "not_granted",
     });
   });
 });

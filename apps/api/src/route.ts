@@ -1,7 +1,7 @@
 // How an operation is declared. Every route names its OpenAPI operationId and its
 // x-permission; the router (app.ts) authorizes it before the handler runs, and the contract
 // test (contract.test.ts) fails if it is missing from specs/api/openapi.yaml or differs there.
-import type { ActionId, ListFilter, Principal, ResourceFacts } from "@judokisa/authz";
+import type { ActionId, ListFilter, Principal, ResourceFacts, Scope } from "@judokisa/authz";
 import type { Clock, Pool, TransactionRunner, Tx } from "@judokisa/db";
 import type { Logger } from "@judokisa/log";
 import type { ApiProblem } from "./problem.ts";
@@ -78,9 +78,10 @@ interface RouteBase {
    * A list of records filtered in the query by the caller's grants (authorization.md §10):
    * the layer decides which records the caller covers, without a scope loader, and the handler
    * gets them as `listFilter`. A caller who covers none is denied. Not with `scope`, and never
-   * publicly cached: the answer depends on the caller.
+   * publicly cached: the answer depends on the caller. Scopes instead of `true`: only grants
+   * with these scopes count, for a list narrower than what the caller may open one by one.
    */
-  readonly list?: true;
+  readonly list?: true | readonly Scope[];
   /**
    * Served to a signed-in caller whose Person has no date of birth yet. Every other route
    * answers them 409 `date_of_birth_required` until it is entered (BR-ID-023, AC-ID-011).

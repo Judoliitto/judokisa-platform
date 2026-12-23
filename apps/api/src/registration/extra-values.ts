@@ -43,7 +43,7 @@ function fits(field: ExtraField, value: ExtraValue["value"]): boolean {
  * is one (Q118). Only the registrant side must fill them.
  */
 export function missingExtraFields(
-  fields: readonly ExtraField[],
+  fields: readonly Pick<ExtraField, "key" | "required">[],
   values: readonly ExtraValue[],
 ): string[] {
   const filled = new Set(
