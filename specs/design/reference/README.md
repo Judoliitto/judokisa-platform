@@ -68,13 +68,15 @@ The three My registrations states are rows on one page, so they share one file. 
 | Add child | `F4-family-add-child-choice` | The choice: "Luo uusi lapsi" or "Linkitä olemassa oleva lapsi" |
 | | `F4-family-add-child-form` | New child form, empty: name, date of birth, sex, club, belt, "Tallenna lapsi" |
 | | `F4-family-add-child-created` | After saving the new child: Oona Lehtinen listed as guardian, toast "Oona Lehtinen lisätty." |
-| | `F4-family-add-child-link-request` | Link form after a search found Oona Lehtinen: "Kuka vahvistaa linkin?" (club representative, other guardian, federation admin, the child with own login at 13+), "Lähetä linkityspyyntö" |
+| | `F4-family-add-child-link-request` | Link form after a search found Oona Lehtinen: "Kuka vahvistaa linkin?" (conflicts with the spec, see the note below; club representative, other guardian, federation admin, the child with own login at 13+), "Lähetä linkityspyyntö" |
 | Own profile ("Omat tiedot") | `F4-family-own-profile-adult` | Sanna, adult, signed in with Google: full form, "Tallenna" |
 | | `F4-family-own-profile-teen` | Aino, 15, signed in with email code: form with club, belt and default weight class |
 | Who can act for me | `F6-who-can-act-request-waiting` | Aino as a teen: Tiina Koskinen's guardian request, "Odottaa hyväksyntääsi", "Hyväksy" / "Hylkää"; the under-18 notice; trusted helpers locked until 18 |
 | | `F6-who-can-act-approved` | After "Hyväksy": Tiina Koskinen "Voimassa 21.5.2029 asti", toast "Huoltajalinkki hyväksytty." |
 
-The child in the link and create screens is Oona Lehtinen, a record only the prototype has (not in [sample-data.md](../../sample-data.md)); it is used as the prototype's own data. Her date of birth is 9.5.2019.
+The child in the link and create screens is Oona Lehtinen, the child record of [sample-data.md](../../sample-data.md) §1 (born 9.5.2019, Vantaan Jukara, not yet Sanna's child).
+
+**Conflict with the spec (the spec wins):** `F4-family-add-child-link-request` shows the matched record's name, date of birth and club, and the list "Kuka vahvistaa linkin?". [Delegations §5](../../features/delegations.md#5-ui-states) ("Possible existing record": no details of the record, and not who can confirm it) and BR-ID-031 forbid both. Build the screen without them; the reference is not the target for this part.
 
 **Family states of [delegations §5](../../features/delegations.md#5-ui-states) the prototype lacks** (checked in the prototype's account menus for Sanna, Aino and Mikko, and by signing up as a new user):
 
