@@ -1,0 +1,334 @@
+// The organizers' Competitors tab (features/registration-organizers.md, AC-REG-101 to 103) in a
+// real browser against the running local stack started with the sample data's "today"
+// (README.md). The sample data gives these competitions no manager and no waiting list in manual
+// mode, so the tests arrange that in the database and put everything back.
+/* global fetch, AbortSignal, document, window -- Node.js 24 globals; document in the browser */
+import assert from "node:assert/strict";
+import { after, before, describe, it } from "node:test";
+import { setTimeout as sleep } from "node:timers/promises";
+import { chromium } from "playwright";
+import { derivedUrls, localEnv, port } from "../dev/lib.mjs";
+import { createPool } from "../../packages/db/src/pool.ts";
+import { layoutProblems, setTextSize } from "./checks.mjs";
+
+const origin = `http://localhost:${String(port(localEnv(), "JUDOKISA_WEB_PORT"))}`;
+const id = (number) => `0193a5c0-0000-7000-8000-${String(number).padStart(12, "0")}`;
+const TAMPERE = id(202);
+const POHJOINEN = id(204);
+const LAHTI = id(201);
+const LEENA = id(4106);
+const EETU = { person: id(4001), account: id(4100), club: id(1134), p11: id(40206) };
+// Made here and removed afterwards.
+const EETU_ENTRY = id(990001);
+const STAFF_ROWS = [
+  [id(990101), TAMPERE],
+  [id(990102), POHJOINEN],
+];
+
+let browser;
+let db;
+let before204;
+
+const query = (text, values) => db.query(text, values);
+
+before(async () => {
+  const deadline = Date.now() + 180_000;
+  for (;;) {
+    const status = await fetch(origin, { signal: AbortSignal.timeout(30_000) }).then(
+      (response) => response.status,
+      () => 0,
+    );
+    if (status === 200) break;
+    if (Date.now() > deadline) assert.fail(`${origin} does not answer. Start "pnpm dev".`);
+    await sleep(1000);
+  }
+  browser = await chromium.launch();
+  db = createPool({ DATABASE_URL: derivedUrls(localEnv()).DATABASE_URL }, 1);
+  const { rows: competition } = await query(
+    "SELECT waitlist_promotion, registered_count FROM competitions WHERE id = $1",
+    [POHJOINEN],
+  );
+  const { rows: categories } = await query(
+    "SELECT id, registered_count FROM categories WHERE competition_id = $1",
+    [POHJOINEN],
+  );
+  const { rows: entries } = await query("SELECT * FROM entries WHERE competition_id = $1", [
+    POHJOINEN,
+  ]);
+  before204 = { competition: competition[0], categories, entries };
+
+  for (const [staffId, competitionId] of STAFF_ROWS) {
+    await query(
+      `INSERT INTO competition_staff (id, account_id, competition_id, role)
+       VALUES ($1, $2, $3, 'competition_manager') ON CONFLICT (id) DO NOTHING`,
+      [staffId, LEENA, competitionId],
+    );
+  }
+});
+
+after(async () => {
+  await browser?.close();
+  if (!db) return;
+  for (const [staffId] of STAFF_ROWS) {
+    await query("DELETE FROM competition_staff WHERE id = $1", [staffId]);
+  }
+  await removeEetu();
+  if (before204) {
+    const { competition, categories, entries } = before204;
+    await query(
+      "UPDATE competitions SET waitlist_promotion = $2, registered_count = $3 WHERE id = $1",
+      [POHJOINEN, competition.waitlist_promotion, competition.registered_count],
+    );
+    for (const category of categories) {
+      await query("UPDATE categories SET registered_count = $2 WHERE id = $1", [
+        category.id,
+        category.registered_count,
+      ]);
+    }
+    for (const entry of entries) {
+      await query(
+        `UPDATE entries SET status = $2, waitlisted_at = $3, withdrawn_at = $4,
+                withdrawn_by_account_id = $5, updated_at = $6 WHERE id = $1`,
+        [
+          entry.id,
+          entry.status,
+          entry.waitlisted_at,
+          entry.withdrawn_at,
+          entry.withdrawn_by_account_id,
+          entry.updated_at,
+        ],
+      );
+    }
+  }
+  await db.end();
+});
+
+const count = async (table, rowId, change) =>
+  query(`UPDATE ${table} SET registered_count = registered_count + $2 WHERE id = $1`, [
+    rowId,
+    change,
+  ]);
+
+/** Eetu Lehtinen in P11 -30, entered by Sanna, which the sample data leaves to be done. */
+async function addEetu() {
+  const at = "2026-11-10T12:00:00Z";
+  await query(
+    `INSERT INTO entries (id, competition_id, category_id, weight_class, status, club_id,
+                          contact_email, registered_by_account_id, registered_via, created_at,
+                          updated_at)
+     VALUES ($1, $2, $3, '-30', 'registered', $4, 'sanna.lehtinen@example.com', $5, 'guardian',
+             $6, $6)`,
+    [EETU_ENTRY, TAMPERE, EETU.p11, EETU.club, EETU.account, at],
+  );
+  await query(
+    `INSERT INTO entry_participants (id, entry_id, person_id, position, club_id_snapshot,
+                                     created_at, updated_at)
+     VALUES ($1, $1, $2, 1, $3, $4, $4)`,
+    [EETU_ENTRY, EETU.person, EETU.club, at],
+  );
+  await count("competitions", TAMPERE, 1);
+  await count("categories", EETU.p11, 1);
+}
+
+async function removeEetu() {
+  const { rows } = await query("SELECT category_id FROM entries WHERE id = $1", [EETU_ENTRY]);
+  if (!rows[0]) return;
+  await query("DELETE FROM entry_participants WHERE entry_id = $1", [EETU_ENTRY]);
+  await query("DELETE FROM entries WHERE id = $1", [EETU_ENTRY]);
+  await count("competitions", TAMPERE, -1);
+  await count("categories", rows[0].category_id, -1);
+}
+
+/** The competition's Competitors tab, signed in as the persona, closed after `run`. */
+async function onTab(persona, competitionId, run, { context: options, text } = {}) {
+  const context = await browser.newContext(options);
+  context.setDefaultTimeout(30_000);
+  try {
+    const page = await context.newPage();
+    if (text) await setTextSize(page, text);
+    await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: persona }).click();
+    await page.getByText("Kirjautuneena " + persona).waitFor();
+    await page.goto(`${origin}/hallinta/kilpailut/${competitionId}/kilpailijat`, {
+      waitUntil: "networkidle",
+    });
+    await page.getByRole("heading", { level: 2, name: "Kilpailijat" }).waitFor();
+    await run(page);
+  } finally {
+    await context.close();
+  }
+}
+
+const table = (page) => page.getByRole("table", { name: "Kilpailijat" });
+const row = (page, name) => table(page).getByRole("row", { name: new RegExp(name) });
+const shown = (page, text) => page.getByRole("status").getByText(text).waitFor();
+const chooseStatus = (page, label) => page.getByLabel("Tila").last().selectOption({ label });
+const focused = (page, label) =>
+  page.waitForFunction(
+    (wanted) => document.activeElement?.getAttribute("aria-label") === wanted,
+    label,
+  );
+/** The names on the waiting list, in the order shown. */
+const names = (page) => table(page).locator("tbody th").allInnerTexts();
+
+describe("the organizers' competitors", () => {
+  it("AC-REG-101: the manager sees every entry with contact details and flags", async () => {
+    await onTab("Leena Virtanen", TAMPERE, async (page) => {
+      const tab = page
+        .getByRole("navigation", { name: "Kilpailun hallinta" })
+        .getByRole("link", { name: "Kilpailijat" });
+      assert.equal(await tab.getAttribute("aria-current"), "page");
+      // All 231, so more than one page of the API's 200.
+      await shown(page, "231 kilpailijaa");
+      assert.equal(await table(page).locator("tbody tr").count(), 231);
+      const kasper = row(page, "Ojala Kasper");
+      await kasper.getByText("Ikä", { exact: true }).waitFor();
+      await kasper.getByText(/@example\.com/).waitFor();
+      await kasper.getByText(/^Ilmoittaja: Mikko Rantanen/).waitFor();
+      await row(page, "Järvinen Leevi").getByText("Lisenssi tarkistamatta").waitFor();
+
+      // The flag filter and the search by name, which stays in the browser.
+      const asked = [];
+      page.on("request", (request) => asked.push(request.url()));
+      await page.getByLabel("Huomiot").selectOption("age");
+      await row(page, "Ojala Kasper").waitFor();
+      await row(page, "Järvinen Leevi").waitFor({ state: "detached" });
+      await page.getByRole("button", { name: "Tyhjennä suodattimet" }).click();
+      await page.getByLabel("Hae nimellä").last().fill("järvinen leevi");
+      await shown(page, "/ 231 kilpailijaa");
+      assert.deepEqual(
+        asked.filter((url) => /rvinen|leevi/i.test(url)),
+        [],
+      );
+    });
+  });
+
+  it("AC-REG-101: someone without a role in the competition sees no list", async () => {
+    await onTab("Kaisa Nieminen", TAMPERE, async (page) => {
+      await shown(page, "kilpailijaa");
+    });
+    const context = await browser.newContext();
+    try {
+      const page = await context.newPage();
+      await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
+      await page.getByRole("button", { name: "Mikko Rantanen" }).click();
+      await page.getByText("Kirjautuneena Mikko Rantanen").waitFor();
+      await page.goto(`${origin}/hallinta/kilpailut/${TAMPERE}/kilpailijat`, {
+        waitUntil: "networkidle",
+      });
+      await page.getByRole("heading", { name: "Et hallinnoi tätä kilpailua." }).waitFor();
+      assert.equal(await page.getByRole("table").count(), 0);
+    } finally {
+      await context.close();
+    }
+  });
+
+  it("AC-REG-102: the manager moves Eetu Lehtinen from P11 -30 to P11 -34", async () => {
+    await addEetu();
+    try {
+      await onTab("Leena Virtanen", TAMPERE, async (page) => {
+        const edit = page.getByRole("button", { name: "Muokkaa: Lehtinen Eetu" });
+        const dialog = page.getByRole("dialog", { name: "Lehtinen Eetu" });
+
+        // Leaving the dialog gives the focus back to what opened it.
+        await edit.press("Enter");
+        await dialog.waitFor();
+        await page.keyboard.press("Escape");
+        await focused(page, "Muokkaa: Lehtinen Eetu");
+
+        // Someone else saved first: nothing is saved until the entry is read again.
+        await edit.press("Enter");
+        await query("UPDATE entries SET updated_at = updated_at + interval '1 s' WHERE id = $1", [
+          EETU_ENTRY,
+        ]);
+        await dialog.getByLabel("Paino").selectOption("-34");
+        await dialog.getByRole("button", { name: "Tallenna" }).click();
+        await dialog.getByText(/Joku muu muutti ilmoittautumista/).waitFor();
+        await dialog.getByRole("button", { name: "Lataa tallennetut tiedot" }).click();
+        await dialog.getByText(/Joku muu muutti/).waitFor({ state: "detached" });
+        assert.equal(await dialog.getByLabel("Paino").inputValue(), "-30");
+
+        await dialog.getByLabel("Paino").selectOption("-34");
+        await dialog.getByRole("button", { name: "Tallenna" }).click();
+        await shown(page, "Muutokset tallennettu: Lehtinen Eetu");
+        await row(page, "Lehtinen Eetu").getByText("P11 −34 kg").waitFor();
+        await focused(page, "Muokkaa: Lehtinen Eetu");
+      });
+    } finally {
+      await removeEetu();
+    }
+  });
+
+  it("AC-REG-102: a Competition Responsible only reads", async () => {
+    // Heidi Laine is Competition Responsible of Lahden Marraskuun Judo.
+    await onTab("Heidi Laine", LAHTI, async (page) => {
+      await shown(page, "164 kilpailijaa");
+      await table(page)
+        .getByText(/@example\.com/)
+        .first()
+        .waitFor();
+      assert.equal(await page.getByRole("button", { name: /^(Muokkaa|Nosta)/ }).count(), 0);
+    });
+  });
+
+  it("AC-REG-103: the manager promotes Iida Lehtinen, third on the waiting list", async () => {
+    await query("UPDATE competitions SET waitlist_promotion = 'manual' WHERE id = $1", [POHJOINEN]);
+    await onTab("Leena Virtanen", POHJOINEN, async (page) => {
+      await chooseStatus(page, "Jonossa (6)");
+      await page.getByText("Kilpailu on täynnä. Jonosta voi nostaa").waitFor();
+      const promote = page.getByRole("button", { name: "Nosta kilpailuun: Lehtinen Iida" });
+      assert.equal(await promote.isDisabled(), true);
+      const queue = await names(page);
+      assert.equal(queue[2], "Lehtinen Iida");
+
+      // Withdrawing frees a place: it is asked first, and the focus moves to the next row.
+      await chooseStatus(page, "Ilmoittautuneet (180)");
+      const buttons = table(page).getByRole("button", { name: /^Muokkaa: / });
+      const next = await buttons.nth(1).getAttribute("aria-label");
+      await buttons.first().click();
+      await page.getByRole("button", { name: "Peruuta ilmoittautuminen" }).click();
+      const confirm = page.getByRole("alertdialog");
+      await confirm.getByRole("button", { name: "Kyllä, peru" }).click();
+      await shown(page, /^Ilmoittautuminen peruttu: /);
+      await focused(page, next);
+      await page.getByText("179 / 180 paikkaa käytössä").waitFor();
+
+      await chooseStatus(page, "Jonossa (6)");
+      await page.getByText("1 paikka vapaana.").waitFor();
+      await promote.click();
+      await shown(page, "Nostettu jonosta kilpailuun: Lehtinen Iida");
+      await page.getByText("180 / 180 paikkaa käytössä").waitFor();
+      assert.deepEqual(await names(page), queue.toSpliced(2, 1));
+      await chooseStatus(page, "Ilmoittautuneet (180)");
+      await row(page, "Lehtinen Iida").waitFor();
+    });
+  });
+
+  it("AC-UI-006: the list and the dialog fit at 320 px, text at 200 %", async () => {
+    const context = { viewport: { width: 320, height: 844 } };
+    await onTab(
+      "Kaisa Nieminen",
+      LAHTI,
+      async (page) => {
+        await shown(page, "164 kilpailijaa");
+        // CI's browser has no Finnish hyphenation, so words must also fit without it.
+        await page.addStyleTag({ content: "* { hyphens: manual !important }" });
+        const outside = async () =>
+          (await layoutProblems(page)).filter(
+            (problem) =>
+              /reaches outside|scrolls sideways/.test(problem) &&
+              // The tabs are one row that scrolls sideways (design-system.md §5).
+              !/^<a> "(Asetukset|Sarjat|Lisäkentät|Kilpailijat|Henkilöstö|Video)"/.test(problem),
+          );
+        assert.deepEqual(await outside(), []);
+        await page
+          .getByRole("button", { name: /^Muokkaa: / })
+          .first()
+          .click();
+        await page.getByRole("dialog").waitFor();
+        assert.deepEqual(await outside(), []);
+      },
+      { context, text: 200 },
+    );
+  });
+});

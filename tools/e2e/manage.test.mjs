@@ -35,7 +35,8 @@ after(async () => {
  * (design-system.md §5), so a tab scrolled out of view is not one.
  */
 async function manageProblems(page) {
-  const tab = /^<a> "(Asetukset|Sarjat|Lisäkentät|Henkilöstö|Video)" reaches outside the page$/;
+  const tab =
+    /^<a> "(Asetukset|Sarjat|Lisäkentät|Kilpailijat|Henkilöstö|Video)" reaches outside the page$/;
   // CI's browser has no Finnish hyphenation, so words must also fit without it.
   await page.addStyleTag({ content: "* { hyphens: manual !important }" });
   return (await layoutProblems(page)).filter((problem) => !tab.test(problem));

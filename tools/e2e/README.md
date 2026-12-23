@@ -31,6 +31,7 @@ The test files run one at a time: they share one database and one API.
 | `AC-REG-003`, `AC-REG-007`, `AC-REG-012`, sending the form (`registration.test.mjs`) | A double press sends twice, a warning is sent unaccepted, the place on the waiting list is missing, or a retry sends more than the failed row. The entries made are withdrawn again |
 | The family's registration (`registration.test.mjs`) | What Sanna registers, changes and withdraws doesn't show the same way in My registrations, in Iida's own account and in the public list |
 | My registrations (`registration.test.mjs`) | Changing or withdrawing an entry fails, more than the change is sent, a changed entry or a full category has no message, a closed one can still be withdrawn, or the list, the form or Omat overflows |
+| `AC-REG-101` to `AC-REG-103`, the organizers' Competitors tab (`entries.test.mjs`), signed in as a persona | An entry, its contact details or flags are missing, a Competition Responsible is offered an action, a change or promotion fails, the focus is lost, or the list or dialog overflows. What the sample data lacks is added to the database and removed again |
 | `AC-UI-006` and the manager shell (`manage.test.mjs`), signed in as a persona | My competitions or the competition tabs don't open, a user who manages nothing sees the link, or a management page overflows |
 
 ## Adding a page
