@@ -172,9 +172,6 @@ function checkRequiredDependencies(services: Partial<Services>): void {
   if (typeof services.notifications?.notify !== "function") {
     throw new Error("Missing API dependency: notifications.notify");
   }
-  if (typeof services.recheckEligibility !== "function") {
-    throw new Error("Missing API dependency: recheckEligibility");
-  }
 }
 
 function errorProblem(error: Error, log: Logger): ApiProblem {
