@@ -225,7 +225,7 @@ export function PersonForm({
   );
 }
 
-function ExtraInput({
+export function ExtraInput({
   id,
   field,
   value,

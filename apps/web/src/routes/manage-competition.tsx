@@ -1,4 +1,4 @@
-// The management pages of one competition (F8): its header and the five tabs. The competition
+// The management pages of one competition (F8): its header and tabs. The competition
 // and its ETag are read here and shared with the tabs (lib/managed-competition.ts).
 import { useCallback, useContext, useEffect, useState } from "react";
 import { Button, Link, Skeleton, StatusBadge, TabNav } from "@judokisa/ui";
@@ -12,6 +12,7 @@ import { formatDateRange } from "../lib/dates";
 import {
   MANAGE_TABS,
   STATUS_TONE,
+  entryRights,
   manageCompetitionPath,
   myCompetitionsPath,
   type ManageTab,
@@ -20,6 +21,7 @@ import {
 import type { ManagedCompetitionContext } from "../lib/managed-competition";
 import { SessionContext } from "../lib/session";
 import type { PageHandle } from "../lib/navigation";
+import type { StaffMember } from "../lib/staff";
 import type { Route } from "./+types/manage-competition";
 
 export const handle: PageHandle = {
@@ -63,6 +65,7 @@ function Competition({ id }: { id: string }) {
   const locale = useLocale();
   const call = useAuthorized();
   const [state, setState] = useState<State>("loading");
+  const rights = useEntryRights(id);
 
   const read = useCallback(async (): Promise<State> => {
     try {
@@ -132,13 +135,48 @@ function Competition({ id }: { id: string }) {
     );
   }
 
-  const outlet: ManagedCompetitionContext = { ...state, apply, reload };
+  const outlet: ManagedCompetitionContext = { ...state, apply, reload, entryRights: rights };
   return (
     <>
       <Header competition={state.competition} />
-      <Tabs id={id} />
+      <Tabs id={id} showsEntries={rights === "manage" || rights === "read"} />
       <Outlet context={outlet} />
     </>
+  );
+}
+
+/** From the account's roles and the competition's staff list (BR-REG-101). */
+function useEntryRights(id: string): ManagedCompetitionContext["entryRights"] {
+  const account = useContext(SessionContext)?.session?.account;
+  const call = useAuthorized();
+  const [staff, setStaff] = useState<readonly StaffMember[] | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void call((headers) =>
+      browserApi.GET("/competitions/{competitionId}/staff", {
+        headers,
+        params: { path: { competitionId: id } },
+      }),
+    ).then(
+      ({ data: list }) => {
+        if (active) setStaff(list?.items ?? []);
+      },
+      () => {
+        if (active) setStaff([]);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [call, id]);
+
+  const roles = account?.roles ?? [];
+  if (roles.includes("administrator")) return "manage";
+  if (staff === null) return null;
+  return entryRights(
+    roles,
+    staff.filter((member) => member.accountId === account?.accountId).map(({ role }) => role),
   );
 }
 
@@ -189,7 +227,7 @@ function Header({ competition }: { competition: ManagedCompetition }) {
   );
 }
 
-function Tabs({ id }: { id: string }) {
+function Tabs({ id, showsEntries }: { id: string; showsEntries: boolean }) {
   const t = useTranslations("manage.shell");
   const locale = useLocale();
   const current =
@@ -200,7 +238,7 @@ function Tabs({ id }: { id: string }) {
     <TabNav
       label={t("tabsLabel")}
       overflow="scroll"
-      items={MANAGE_TABS.map((tab) => ({
+      items={MANAGE_TABS.filter((tab) => tab !== "competitors" || showsEntries).map((tab) => ({
         href: manageCompetitionPath(id, locale, tab),
         label: t(`tabs.${tab}`),
         current: tab === current,

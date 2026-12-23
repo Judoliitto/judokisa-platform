@@ -15,6 +15,7 @@ export {
   type FilterTableItem,
   type FilterTableProps,
   type FilterTableSort,
+  type FilterTableView,
   type SortDirection,
 } from "./FilterTable.tsx";
 export {

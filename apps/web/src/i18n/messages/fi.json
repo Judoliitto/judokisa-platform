@@ -477,6 +477,7 @@
         "settings": "Asetukset",
         "categories": "Sarjat",
         "extraFields": "Lisäkentät",
+        "competitors": "Kilpailijat",
         "staff": "Henkilöstö",
         "video": "Video"
       },
@@ -1006,6 +1007,103 @@
         "denied": "Sinulla ei ole oikeutta tähän muutokseen.",
         "failed": "Tallennus ei onnistunut. Yritä uudelleen."
       }
+    },
+    "competitors": {
+      "heading": "Kilpailijat",
+      "loading": "Ladataan kilpailijoita",
+      "loadFailed": "Kilpailijoiden lataaminen ei onnistunut. Yritä uudelleen.",
+      "retry": "Yritä uudelleen",
+      "denied": "Et hallinnoi tämän kilpailun ilmoittautumisia.",
+      "places": "{registered} / {max} paikkaa käytössä",
+      "none": "Ei vielä ilmoittautumisia.",
+      "noneOpens": "Ei vielä ilmoittautumisia. Ilmoittautuminen avautuu {date}.",
+      "free": "{count, plural, one {# paikka vapaana.} other {# paikkaa vapaana.}}",
+      "full": "Kilpailu on täynnä. Jonosta voi nostaa, kun paikka vapautuu.",
+      "automatic": "Jonosta nostetaan automaattisesti muutosten määräaikaan asti.",
+      "categoryFull": "Sarja on täynnä",
+      "status": "Tila",
+      "statusOption": {
+        "registered": "Ilmoittautuneet ({count})",
+        "waitlisted": "Jonossa ({count})",
+        "withdrawn": "Peruutetut ({count})",
+        "pending_confirmation": "Odottaa vahvistusta ({count})",
+        "removed": "Poistetut ({count})"
+      },
+      "statusName": {
+        "registered": "Ilmoittautunut",
+        "waitlisted": "Jonossa",
+        "withdrawn": "Peruutettu",
+        "pending_confirmation": "Odottaa vahvistusta",
+        "removed": "Poistettu"
+      },
+      "queuedAt": "Jonossa {position}.",
+      "queue": "Jono",
+      "queuePosition": "{position}.",
+      "flags": "Huomiot",
+      "allFlags": "Kaikki",
+      "anyFlag": "Mikä tahansa huomio",
+      "flagOption": "{flag} ({count})",
+      "flag": {
+        "age": "Ikä",
+        "gender": "Sukupuoli",
+        "dob_missing": "Syntymäaika puuttuu",
+        "licence_invalid": "Lisenssi ei voimassa",
+        "licence_unchecked": "Lisenssi tarkistamatta",
+        "extra_missing": "Lisätietoja puuttuu",
+        "pending_confirmation": "Vahvistus puuttuu"
+      },
+      "contact": "Yhteystiedot",
+      "registeredBy": "Ilmoittaja: {name} ({via})",
+      "via": {
+        "self": "itse",
+        "guardian": "huoltaja",
+        "coach": "valmentaja",
+        "trusted_helper": "luotettu avustaja",
+        "club_representative": "seuran edustaja",
+        "staff": "järjestäjä"
+      },
+      "extraValue": "{label}: {value}",
+      "actions": "Toiminnot",
+      "edit": "Muokkaa",
+      "editOf": "Muokkaa: {name}",
+      "promoteAction": "Nosta",
+      "promoteOf": "Nosta kilpailuun: {name}",
+      "promote": {
+        "done": "Nostettu jonosta kilpailuun: {name}",
+        "noFreePlace": "Kilpailussa tai sarjassa ei ole vapaata paikkaa.",
+        "automatic": "Jonosta nostetaan nyt automaattisesti, joten käsin ei voi nostaa.",
+        "conflict": "Ilmoittautuminen oli muuttunut, joten sitä ei nostettu. Tarkista tiedot ja yritä uudelleen.",
+        "statusChanged": "Ilmoittautuminen ei ole enää jonossa.",
+        "ended": "Kilpailu on päättynyt tai peruttu.",
+        "failed": "Nostaminen epäonnistui. Yritä uudelleen.",
+        "title": "Nostamista ei tehty"
+      },
+      "dialog": {
+        "close": "Sulje",
+        "cancel": "Kumoa",
+        "save": "Tallenna",
+        "registeredBy": "{club} · ilmoittanut {name} ({via})",
+        "identity": "Nimi, seura ja syntymäaika tulevat henkilön tiedoista, eikä niitä muuteta tässä.",
+        "category": "Sarja",
+        "weightClass": "Paino",
+        "email": "Yhteyssähköposti",
+        "phone": "Puhelin",
+        "optional": "valinnainen",
+        "withdraw": "Peruuta ilmoittautuminen",
+        "saved": "Muutokset tallennettu: {name}",
+        "saveFailed": "Muutoksia ei tallennettu",
+        "conflict": "Joku muu muutti ilmoittautumista, joten muutoksiasi ei tallennettu.",
+        "reload": "Lataa tallennetut tiedot"
+      },
+      "withdraw": {
+        "title": "Perutaanko ilmoittautuminen: {name}?",
+        "text": "Peruttua ilmoittautumista ei voi palauttaa.",
+        "confirm": "Kyllä, peru",
+        "keep": "Älä peru",
+        "done": "Ilmoittautuminen peruttu: {name}",
+        "conflict": "Ilmoittautuminen oli muuttunut, joten sitä ei peruttu. Sulje ja tarkista tiedot.",
+        "failed": "Peruminen epäonnistui. Yritä uudelleen."
+      }
     }
   },
   "omat": {
@@ -1200,7 +1298,9 @@
     "waitlistNote": "{count} jonossa. Jonossa olevien nimiä ei näytetä.",
     "kyu": "{number}. kyu",
     "dan": "{number}. dan",
-    "born": "s. {year}"
+    "born": "s. {year}",
+    "yes": "Kyllä",
+    "no": "Ei"
   },
   "myRegistrations": {
     "title": "Omat ilmoittautumiset",

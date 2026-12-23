@@ -12,15 +12,37 @@ export type CompetitionStatus = components["schemas"]["CompetitionStatus"];
 export type StaffRole = components["schemas"]["StaffRole"];
 export type FieldIssue = components["schemas"]["FieldIssue"];
 
-export const MANAGE_TABS = ["settings", "categories", "extraFields", "staff", "video"] as const;
+export const MANAGE_TABS = [
+  "settings",
+  "categories",
+  "extraFields",
+  "competitors",
+  "staff",
+  "video",
+] as const;
 export type ManageTab = (typeof MANAGE_TABS)[number];
 const TAB_PATHS: Record<ManageTab, string> = {
   settings: "",
   categories: "/sarjat",
   extraFields: "/lisakentat",
+  competitors: "/kilpailijat",
   staff: "/henkilosto",
   video: "/video",
 };
+
+/**
+ * What the caller may do with a competition's entries, to show or leave out the tab and its
+ * actions (BR-REG-101, BR-REG-103). The API checks the permission itself on every request.
+ */
+export function entryRights(
+  roles: readonly string[],
+  staffRoles: readonly string[],
+): "manage" | "read" | "none" {
+  if (roles.includes("administrator") || staffRoles.includes("competition_manager")) {
+    return "manage";
+  }
+  return staffRoles.includes("competition_responsible") ? "read" : "none";
+}
 
 /** `/hallinta/kilpailut`: the competitions the user manages. */
 export function myCompetitionsPath(locale: Locale): string {
