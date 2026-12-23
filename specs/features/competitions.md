@@ -462,7 +462,7 @@ Then NTF-CMP-001 goes to the 58 entries' contacts and to the competition's staff
 | Q83 — What the primary contact is used for (answered) | Reply-To of the competition's emails; not shown publicly | BR-CMP-025 |
 | Q84 — What copying the previous edition copies (answered) | Settings, categories, extra fields, key facts, referee need; dates +364 days; not staff, streams, invitation file, entries | BR-CMP-012 |
 | Q85 — Open-weight categories (answered) | An individual category may have the single weight class `open` | BR-CMP-016 |
-| Q98 — Tabs and overview parts whose features come in later slices (open) | The API lists every tab BR-CMP-005 allows; the page shows only the tabs whose pages are built (Overview, Video). No Register button, map embed or invitation link yet | BR-CMP-004, BR-CMP-005 |
+| Q98 — Tabs and overview parts whose features come in later slices (open) | The API lists every tab BR-CMP-005 allows; the page shows only the tabs whose pages are built (Overview, Competitors, Video). No map embed or invitation link yet | BR-CMP-004, BR-CMP-005 |
 | Q105 — Manual draft slug changes (open) | A different explicit slug in a draft gets 422. Former public addresses stay reserved | BR-CMP-015 |
 | Q103 — Standard info pages before the info pages feature (open) | A new competition gets the six standard pages as draft Page rows with titles only, no content and no editor | BR-CMP-011, AC-CMP-006 |
 | Q95 — Missing registration time (open) | A missing opening time counts as open, a missing closing time as not open | §3 registration state |

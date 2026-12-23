@@ -38,7 +38,10 @@ after(async () => {
 });
 
 /** A page signed in as Sanna Lehtinen, a parent of Eetu and Iida. */
-async function withSanna({ width = 390, height = 844, text = 100, prepare }, run) {
+const withSanna = (options, run) => signedIn("Sanna Lehtinen", options, run);
+
+/** A page of its own, signed in as the persona. */
+async function signedIn(name, { width = 390, height = 844, text = 100, prepare }, run) {
   const context = await browser.newContext({ viewport: { width, height } });
   context.setDefaultTimeout(30_000);
   try {
@@ -46,8 +49,8 @@ async function withSanna({ width = 390, height = 844, text = 100, prepare }, run
     if (text !== 100) await setTextSize(page, text);
     await prepare?.(page);
     await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
-    await page.getByRole("main").getByRole("button", { name: "Sanna Lehtinen" }).click();
-    await page.getByText("Kirjautuneena Sanna Lehtinen").waitFor();
+    await page.getByRole("main").getByRole("button", { name }).click();
+    await page.getByText(`Kirjautuneena ${name}`).waitFor();
     await run(page);
   } finally {
     await context.close();
@@ -465,6 +468,58 @@ describe("My registrations", () => {
       });
     });
   }
+});
+
+// Slice 4 from end to end (delivery-plan.md, issue #349).
+describe("The family's registration", () => {
+  it("Sanna registers, changes and withdraws; Iida and the public list follow", async () => {
+    const competitors = "/kilpailut/tampereen-talvijudo-2026/kilpailijat";
+    const publicText = async (page) => {
+      await page.goto(origin + competitors, { waitUntil: "networkidle" });
+      // The categories are closed until opened, and their text is still in the page.
+      return page.getByRole("main").textContent();
+    };
+    await withSanna({}, async (page) => {
+      await sending(page, async () => {
+        await openForm(page, talvijudo);
+        await choose(page, "Eetu", "Iida");
+        await toReview(page);
+        await page.getByRole("button", { name: /^Vahvista/ }).click();
+        await page.getByRole("heading", { name: "2 ilmoittautumista vahvistettu" }).waitFor();
+        await page.getByRole("main").getByRole("link", { name: "Omat ilmoittautumiset" }).click();
+        const change = (first) => page.getByRole("link", { name: `Muuta: ${first} Lehtinen` });
+        await change("Eetu").waitFor();
+
+        // Pohjoinen has a waiting-list entry of Iida's as well, later in the list.
+        await change("Iida").first().click();
+        await page.getByText(talvijudo).waitFor();
+        await page.getByLabel("Painoluokka").selectOption("-48");
+        await page.getByRole("button", { name: "Tallenna" }).click();
+        await page.getByText("Muutokset on tallennettu.").waitFor();
+
+        await signedIn("Iida Lehtinen", {}, async (iidas) => {
+          let list = await publicText(iidas);
+          assert.match(list, /Eetu Lehtinen/);
+          assert.match(list, /Iida Lehtinen/);
+
+          await page.getByRole("button", { name: "Peru: Eetu Lehtinen" }).click();
+          await page.getByRole("button", { name: "Kyllä, peru" }).click();
+          await page.getByText("Ilmoittautuminen on peruttu.").waitFor();
+          list = await publicText(iidas);
+          assert.doesNotMatch(list, /Eetu Lehtinen/);
+          assert.match(list, /Iida Lehtinen/);
+
+          // Her own entry, made by her guardian, and not her brother's (AC-REG-018).
+          await iidas.goto(origin + "/omat/ilmoittautumiset", { waitUntil: "networkidle" });
+          await iidas.getByRole("heading", { name: talvijudo }).waitFor();
+          const hers = await iidas.getByRole("main").innerText();
+          assert.match(hers, /T15 · U15 tytöt -48 kg/);
+          assert.match(hers, /Ilmoittaja: Sanna Lehtinen/);
+          assert.doesNotMatch(hers, /Eetu/);
+        });
+      });
+    });
+  });
 });
 
 describe("registration states", () => {
