@@ -1,4 +1,5 @@
-// The sticky tab bar of a competition (design-system.md §5, `TabNav`; WCAG 2.2 1.4.10 and 2.4.11), against the running local stack started with the sample data's "today" (README.md).
+// The sticky tab bar of a competition (design-system.md §5, `TabNav`; WCAG 2.2 1.4.10 and
+// 2.4.11), against the running local stack started with the sample data's "today" (README.md).
 /* global fetch, AbortSignal, document, window -- Node.js 24 globals; document in the browser */
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
@@ -120,10 +121,13 @@ describe("the competition's tab bar", () => {
 
   it("follows the window: no room is kept for it once the window is low", async () => {
     await withList({ width: 390, height: 844, text: 100 }, async (page) => {
-      const padding = () => page.evaluate(() => document.documentElement.style.scrollPaddingTop);
-      assert.match(await padding(), /px/);
+      const room = () =>
+        page.evaluate(() => document.documentElement.style.getPropertyValue("--tab-nav-room"));
+      assert.match(await room(), /px/);
       await page.setViewportSize({ width: 844, height: 390 });
-      await page.waitForFunction(() => document.documentElement.style.scrollPaddingTop === "");
+      await page.waitForFunction(
+        () => !document.documentElement.style.getPropertyValue("--tab-nav-room"),
+      );
       assert.ok((await barAfterScrolling(page)).bottom <= 0, "the bar scrolls away");
     });
   });

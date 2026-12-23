@@ -22,14 +22,21 @@ export interface TabNavProps {
 }
 
 /**
- * While the bar sticks, what takes focus scrolls clear of it (WCAG 2.4.11). Its height varies:
- * the tabs wrap with long names and large text.
+ * While the bar sticks, what takes focus after it scrolls clear of it (WCAG 2.4.11): styles.css
+ * gives that content this room as its scroll margin. The bar's height varies, as the tabs wrap
+ * with long names and large text. Not scroll padding on the page: with that, focusing a tab of
+ * the stuck bar would itself scroll the page.
  */
 function reserveSpace(bar: HTMLElement | null) {
-  document.documentElement.style.scrollPaddingTop =
-    bar && getComputedStyle(bar).position === "sticky"
-      ? `calc(${String(bar.offsetHeight)}px + 2 * var(--focus-ring))`
-      : "";
+  const { style } = document.documentElement;
+  if (bar && getComputedStyle(bar).position === "sticky") {
+    style.setProperty(
+      "--tab-nav-room",
+      `calc(${String(bar.offsetHeight)}px + 2 * var(--focus-ring))`,
+    );
+  } else {
+    style.removeProperty("--tab-nav-room");
+  }
 }
 
 /**
