@@ -200,7 +200,7 @@ It comes before slice 4 because slice 4's registration action bar and My registr
 - The public Competitors tab is one table with name, country (KV), club, grade, year of birth (Q130) and category with weight, filters by category, weight class and club, a search by name, and sorting by any column.
 - The seed has made-up entries for every counted competitor, so there are lists of different sizes to look at: 30 in Vantaan Kesäjudo 2027 and 164 in Lahden Marraskuun Judo 2026.
 
-**Agreed for build:** 23.12.2026. The screen is built after Markus has approved the mockup (`design/competitor-list-mockup.html`).
+**Agreed for build:** 23.12.2026. The screen follows the mockup `design/competitor-list-mockup.html`, which Markus approved on 23.12.2026.
 
 **Acceptance criteria:**
 - `AC-REG-024`
@@ -213,7 +213,7 @@ It comes before slice 4 because slice 4's registration action bar and My registr
 - My competitions has a Competitors tab for each competition: the same table component with every entry, its contact details and flags. The Competition Manager and Administrators edit and withdraw entries from it, also after the registrants' deadline. A Competition Responsible only reads.
 - The manager promotes from the waiting list. Without this, nobody can fill a free place in manual mode or after the changes deadline (Q128).
 
-**Agreed for build:** 23.12.2026. The screen is built after Markus has approved the mockup (`design/competitor-list-mockup.html`).
+**Agreed for build:** 23.12.2026. The screen follows the mockup `design/competitor-list-mockup.html`, which Markus approved on 23.12.2026.
 
 **Acceptance criteria:**
 - `AC-REG-101`, `AC-REG-102`, `AC-REG-103`
