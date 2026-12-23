@@ -8,7 +8,7 @@ import { nextUpdatedAt } from "../competitions/version.ts";
 import { problem } from "../problem.ts";
 import type { ApiResult, RequestContext, Services } from "../route.ts";
 import { changeCounts } from "./counts.ts";
-import { EntryRefused, loadEditableEntry, refusalProblem } from "./entry-access.ts";
+import { EntryRefused, entryIdOf, loadEditableEntry, refusalProblem } from "./entry-access.ts";
 import { withdrawalRefusal } from "./entry-rules.ts";
 import { loadEntryView, type EntryView } from "./entry-view.ts";
 import { promoteWaitlisted } from "./promotion.ts";
@@ -65,10 +65,10 @@ function withdraw(
 }
 
 export async function withdrawEntry(context: RequestContext): Promise<ApiResult> {
-  const { principal, params, services, ifMatch } = context;
+  const { principal, services, ifMatch } = context;
   if (principal.kind !== "account") throw problem(404, "not_found");
   try {
-    const entryId = params["entryId"] ?? "";
+    const entryId = entryIdOf(context);
     const entry = await withdraw(services, principal, entryId, requireIfMatch(ifMatch));
     return { body: entry, headers: { etag: entry.version } };
   } catch (error) {

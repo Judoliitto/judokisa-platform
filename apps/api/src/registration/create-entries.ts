@@ -247,6 +247,16 @@ export async function createEntriesScope(context: RequestContext): Promise<Resou
     : { competitionId };
 }
 
+/** The same for requests with the same fields and values, whatever the order of the properties. */
+function requestHashOf(competitionId: string, body: unknown): string {
+  const json = JSON.stringify([competitionId, body], (_key, value: unknown) =>
+    typeof value === "object" && value !== null && !Array.isArray(value)
+      ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)))
+      : value,
+  );
+  return createHash("sha256").update(json).digest("hex");
+}
+
 export async function createEntries(context: RequestContext): Promise<ApiResult> {
   const { principal, query, body, services, idempotencyKey } = context;
   if (principal.kind !== "account") throw problem(404, "not_found");
@@ -254,9 +264,7 @@ export async function createEntries(context: RequestContext): Promise<ApiResult>
   const dryRun = parseDryRun(query);
   const requestKey = dryRun ? null : requireIdempotencyKey(idempotencyKey);
   const items = parseNewEntries(body);
-  const requestHash = createHash("sha256")
-    .update(JSON.stringify([competitionId, body]))
-    .digest("hex");
+  const requestHash = requestHashOf(competitionId, body);
   const batch = await registerBatch(services, {
     principal,
     competitionId,
