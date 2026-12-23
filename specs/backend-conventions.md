@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **Requirements** | [§4.19 Open API](requirements/4.19-open-api.md), [§7 Maintainability](requirements/7-non-functional.md#maintainability) |
 | **Rationale** | [ADR-0010](adr/0010-backend-architecture.md) (Proposed) |
-| **Last updated** | 21.12.2026 |
+| **Last updated** | 23.12.2026 |
 
 Use the sections relevant to the operation you are changing. The [API conventions](api/conventions.md) describe what clients see. This guide describes how to implement that contract inside the API. Apply it incrementally within the issue's scope.
 
@@ -71,6 +71,8 @@ A repeated HTTP request is a separate concern. Follow [API conventions §7](api/
 Keep email, HTTP calls and other irreversible effects outside the retry callback. For reliable delivery, write an outbox record in the same transaction and let a worker deliver it after commit. Make delivery safe to repeat. Write required audit records in the transaction.
 
 Send notifications only through `notifications.notify(tx, event)` ([notifications.md](features/notifications.md)).
+
+Write scheduled jobs by the rules in [ADR-0011](adr/0011-scheduled-jobs.md#rules-for-every-job): find what is due from the data, check it again inside each transaction, and make a second run harmless.
 
 ## 8. Errors and logging
 

@@ -6,7 +6,7 @@
 | **Area code** | `AUTH` |
 | **Requirements** | [§2](requirements/2-roles-and-permissions.md), [§4.14](requirements/4.14-accounts-and-sign-in.md), [§4.16](requirements/4.16-identity-and-delegation.md), [§4.19](requirements/4.19-open-api.md), [§5 Age Rules](requirements/5-business-rules.md#age-rules), [§5 Delegation Rules](requirements/5-business-rules.md#delegation-rules) |
 | **Depends on** | [permissions.yaml](permissions.yaml), [domain-model.md](domain-model.md), [ADR-0004](adr/0004-identity-service.md), [architecture.md](architecture.md) |
-| **Last updated** | 20.12.2026 |
+| **Last updated** | 23.12.2026 |
 
 How every request is decided: who the caller is, which roles and relationships they have, and how `permissions.yaml` plus the delegation and age rules turn that into allow or deny. Feature specs refer here for "who may"; they define only their own `conditions`.
 
@@ -391,7 +391,7 @@ None. Delegation and role notifications belong to `features/identity-accounts.md
 ## 15. Audit, privacy and logging
 
 - Role, staff, club representative and delegation changes are audit-logged by the features that make them (§2.8), including the verification method and the acting app.
-- Every audited change records the principal: account, app client, and on whose behalf (`registered_via` / `via`).
+- Every audited change records the principal: account, app client, and on whose behalf (`registered_via` / `via`). A scheduled job has no principal and no role: it makes only the changes a business rule gives to it, and is recorded as `via` = `job:<name>` ([ADR-0011](adr/0011-scheduled-jobs.md)).
 - Denials are metrics, not audit entries, and contain no personal data.
 
 ## 16. Edge cases

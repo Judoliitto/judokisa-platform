@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **Requirements** | §3 Core Entities, §2.6, §2.8, §4.7, §4.12, §4.16–§4.19, §5 |
 | **Depends on** | ADR-0003 (Aurora DSQL, SQL subset), ADR-0004 (Cognito, own account ID), architecture.md |
-| **Last updated** | 19.12.2026 |
+| **Last updated** | 23.12.2026 |
 
 Entities, fields, types, constraints and state machines for the first implementation. Feature specs refer here instead of redefining data. Field-level rules that belong to one feature (validation messages, UI) stay in the feature spec.
 
@@ -401,7 +401,7 @@ Unlinked contestants (null person_id) are never shown on record pages (§4.17); 
 | NotificationPreference | notifications | account_id, kind, channel enum(email, push), enabled | |
 | OutboundMessage | notifications | notification_id (NTF-…), channel, recipient_account_id, recipient_email (PD, erased after 30 days), status enum(queued, sent, delivered, bounced, failed), provider_message_id | Delivery tracking and bounce handling (§7) |
 | GdprRequest | privacy | account_id, person_id, kind enum(export, deletion), status, requested_at, completed_at, export_storage_key | §4.14 |
-| AuditEntry | audit | occurred_at, actor_account_id, actor_app_client_id, on_behalf_of_person_id, via, action, entity_type, entity_id, before (json), after (json), verification_method | Append-only; §2.8. Before/after may hold PD — redaction on GDPR deletion in privacy-and-data.md. Retention 2 years (Q9) |
+| AuditEntry | audit | occurred_at, actor_account_id, actor_app_client_id, on_behalf_of_person_id, via, action, entity_type, entity_id, before (json), after (json), verification_method | Append-only; §2.8. A scheduled job has no actor, and `via` is `job:<name>` (ADR-0011). Before/after may hold PD — redaction on GDPR deletion in privacy-and-data.md. Retention 2 years (Q9) |
 
 ## 9. Content (module `content`)
 

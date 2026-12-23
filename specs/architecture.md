@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **Requirements** | §1, §4.7, §4.14, §4.19 (architecture requirements), §7 |
 | **Depends on** | ADR-0002 cloud provider (AWS), ADR-0003 database (Aurora DSQL), ADR-0004 identity service (Cognito) — all accepted |
-| **Last updated** | 21.12.2026 |
+| **Last updated** | 23.12.2026 |
 
 This document describes the system's building blocks and the rules that hold across all of them. Section 3 is the logical, provider-neutral architecture; section 4 maps it to AWS services (ADR-0002). Technology choices are made in ADRs (section 8), not here.
 
@@ -124,7 +124,7 @@ Use **AWS eu-north-1 (Stockholm)** and copy backups to a second EU region ([ADR-
 | Identity service | Cognito Essentials, behind our own sign-in screens; email one-time code, passkeys, Google, Apple, Microsoft (OpenID Connect federation) | ADR-0004 |
 | Results ingest | Same API (separate route group and credentials); raw uploads to S3 with versioning | ADR-0006 |
 | Live updates | Polling CloudFront-cached JSON; API Gateway WebSocket or AppSync Events only if needed | ADR-0006 |
-| Jobs and scheduler | EventBridge Scheduler, SQS, Lambda | Dead-letter queues with alerts |
+| Jobs and scheduler | EventBridge Scheduler starts one nightly Lambda function that runs our code; SQS keeps failed runs | [ADR-0011](adr/0011-scheduled-jobs.md). Dead-letter queue with alerts |
 | Notifications | SES; web push via VAPID from Lambda | |
 | Database | Aurora DSQL, after the spike in ADR-0003; fallback Aurora Serverless v2 with the Data API | ADR-0003 |
 | File storage | S3 + Lambda image processing | |
@@ -180,6 +180,7 @@ OWASP ASVS level 2 (§7). Architecture-level controls:
 | [ADR-0008](adr/0008-infrastructure-as-code-and-ci-cd.md) | IaC and CI/CD: Pulumi in TypeScript, state in S3 per account; GitHub Actions with OIDC | Accepted |
 | ADR-0009 | Usage analytics tool (level 1–2) | Planned, before beta |
 | [ADR-0010](adr/0010-backend-architecture.md) | Backend application architecture | Proposed |
+| [ADR-0011](adr/0011-scheduled-jobs.md) | Scheduled jobs: logic in the application, started by EventBridge Scheduler once a night | Accepted |
 
 ## 9. Open points
 
