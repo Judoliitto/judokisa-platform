@@ -149,6 +149,30 @@ export function canViewContact(principal: Principal, personId: string): boolean 
   );
 }
 
+/** What a caller may do with the entries of a competition as a whole, from the matrix alone. */
+export interface EntryRights {
+  /** See every entry (`registration.view_all`, BR-REG-101). */
+  readonly canView: boolean;
+  /** Change and withdraw any entry (`registration.edit`, BR-REG-103). */
+  readonly canEdit: boolean;
+  /** Promote from the waiting list by hand (`registration.manage_waitlist`, BR-REG-104). */
+  readonly canPromote: boolean;
+}
+
+/**
+ * The caller's rights over every entry of the competition, so that a client can show or leave out
+ * what they give. The entry's own person and club are no facts here, so rights over one's own or
+ * one's club's entries don't count. Each operation still authorizes its own request.
+ */
+export function entryRights(principal: Principal, competitionId: string): EntryRights {
+  const may = (action: ActionId) => authorize(principal, action, { competitionId }).allowed;
+  return {
+    canView: may("registration.view_all"),
+    canEdit: may("registration.edit"),
+    canPromote: may("registration.manage_waitlist"),
+  };
+}
+
 /** The results client's only actions (§3). */
 const RESULTS_CLIENT_ACTIONS: ReadonlySet<string> = new Set([
   "results.upload",

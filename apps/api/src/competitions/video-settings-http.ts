@@ -51,5 +51,5 @@ export async function updateCompetitionVideo({
   const result = await applyVideoSettings(transactions, clock, edit, settings);
   if (result.outcome === "unknown_tatami")
     invalid("streams/" + String(result.index) + "/tatamiNumber");
-  return managedResponse(result);
+  return managedResponse(principal, result);
 }

@@ -5,6 +5,7 @@ import type { ApiResult, RequestContext } from "../route.ts";
 import { LEVELS } from "./calendar.ts";
 import { createDraft, type NewCompetition } from "./creation.ts";
 import type { CreationKey } from "./creation-repository.ts";
+import { managedBody } from "./managed-http.ts";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const fields = ["name", "level", "startsOn", "endsOn"];
@@ -98,6 +99,6 @@ export async function createCompetition(
       etag: competition.version,
       location: API_BASE + "/manage/competitions/" + competition.id,
     },
-    body: competition,
+    body: managedBody(principal, competition),
   };
 }

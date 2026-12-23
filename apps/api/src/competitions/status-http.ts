@@ -26,7 +26,10 @@ export async function changeCompetitionStatus(
       ? { kind, reason: bilingual(object(body, ["reason"]).reason, "reason") }
       : { kind };
   try {
-    return managedResponse(await changeStatus(transactions, clock, edit, change, notifications));
+    return managedResponse(
+      principal,
+      await changeStatus(transactions, clock, edit, change, notifications),
+    );
   } catch (error) {
     if (error instanceof InvalidStatusChange) throw problem(409, "invalid_status_change");
     if (error instanceof CompetitionNotEnded) throw problem(409, "competition_not_ended");
