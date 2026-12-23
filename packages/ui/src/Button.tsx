@@ -2,12 +2,14 @@ import { useId, type ReactNode } from "react";
 import { Button as AriaButton, type ButtonProps as AriaButtonProps } from "react-aria-components";
 import { cx } from "./classes.ts";
 
-export type ButtonVariant = "primary" | "secondary" | "accent" | "danger" | "danger-outline";
+export type ButtonVariant =
+  "primary" | "secondary" | "accent" | "danger" | "danger-outline" | "text";
 
 export interface ButtonProps extends Omit<AriaButtonProps, "className" | "style" | "children"> {
   /**
    * primary: navy, skewed. secondary: outlined. accent: sky call to action on navy.
    * danger and danger-outline: what cannot be undone, e.g. cancelling a competition.
+   * text: underlined text without a box, for a small action beside other text.
    */
   variant?: ButtonVariant;
   children: ReactNode;
@@ -51,6 +53,11 @@ const VARIANTS: Record<ButtonVariant, { box: string; description: string; skewed
     description: "text-error-fg",
     skewed: false,
   },
+  text: {
+    box: "text-navy-600 underline underline-offset-2 data-hovered:text-navy-800 data-pressed:text-navy-800",
+    description: "text-muted",
+    skewed: false,
+  },
 };
 
 const DISABLED =
@@ -85,7 +92,8 @@ export function Button({
       })}
       {...(describedBy && { "aria-describedby": describedBy })}
       className={cx(
-        "inline-flex min-h-11 cursor-pointer items-center justify-center px-5 py-2 font-body text-body font-semibold",
+        "inline-flex min-h-11 cursor-pointer items-center justify-center py-2 font-body text-body font-semibold",
+        variant !== "text" && "px-5",
         box,
         skewed && "skew-control",
         DISABLED,

@@ -157,6 +157,13 @@ Where the prototype gives a range, slice 0a fixes one value per token and record
 | Account button | 216 px (13.5 rem), signed in or out; a longer name wraps | `w-account` |
 | Current row | 4 px `sky-500` edge inside, on `sky-50` | `shadow-current` |
 
+**Fixed in slice 4b** (competitor list mockup):
+
+| Token group | Value | Class |
+|---|---|---|
+| Line part | 160 px (10 rem): what a part keeps before the next wraps under it | `basis-line-part` |
+| Sticky table heading | 2 px `line` under it | `shadow-heading` |
+
 **Fixed in slice 3** (F8 mockup):
 
 | Token group | Value | Class |
@@ -209,6 +216,7 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | Avatar (picture or initials, several sizes) | Base | Profile picture / initials avatar | 2 |
 | Persona shortcuts (development only) | Domain | — | 2 |
 | Table (sortable, responsive) | Base | — | 3 |
+| Filterable, sortable table (competitor lists): `FilterTable` | Base | — | 4b |
 | Read-only field indicator | Base | Read-only field indicator | 3 |
 | "Acting for" indicator | Domain | Acting for indicator | 4 |
 | Person picker | Domain | Person picker | 4 |
@@ -226,7 +234,7 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 |---|---|---|
 | `PageShell` | 0a, 3b | The page frame and, when given `links`, the site's navigation (§5.3, props in §5.3.1). Until `apps/web` passes `links` (#311) it draws the app's own `nav` and `actions`, and the footer carries "Omat kilpailut" and "Seurat" (#190) |
 | `BottomNav`, `ValikkoSheet`, `AccountMenu` | 3b | The parts of the navigation (§5.3.1). `PageShell` draws them; screens don't place them |
-| `Button` | 0a, 2 | `primary`, `secondary`, `accent`; slice 2 adds an optional `description`, a `meta` line under the label that is the button's accessible description (the sign-in persona shortcuts). Slice 3 adds `danger` and `danger-outline`, and `disabledReason`: the button is disabled and the reason is shown under it as its description |
+| `Button` | 0a, 2, 4b | `primary`, `secondary`, `accent`; slice 4b adds `text`, underlined and without a box, for a small action such as "Clear filters"; slice 2 adds an optional `description`, a `meta` line under the label that is the button's accessible description (the sign-in persona shortcuts). Slice 3 adds `danger` and `danger-outline`, and `disabledReason`: the button is disabled and the reason is shown under it as its description |
 | `IconButton` | 0a | `plain`, `on-navy` |
 | `Link` | 0a, 1, 3b | `inline`, `standalone`, `header`, `nav`, `footer`; slice 1 adds `card` (the title link that makes a whole card clickable) and `button` (a link that looks like a secondary Button, e.g. "Show past competitions"). Keeps `lang` and `hreflang`. Slice 3 adds `section`, a row of `SectionNav`. Slice 3b adds `bar` and `barCurrent` (`BottomNav`), `row` (Valikko), `headerAction` (Haku), and `primary` and `accent`, which look like those Buttons |
 | `StatusBadge` | 1 | `success`, `warning`, `error`, `neutral`: a decorative 8 px dot and the status text in the set's foreground colour, on white (BR-UI-009) |
@@ -246,6 +254,7 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | `Notice` | 1, 3 | `info`, `warning`, `error`; `banner` or `block`. Slice 3 adds `size="compact"` (body-size title, an icon and a 4 px left edge, for forms, panels and dialogs), `actions`, and `isLive` for a notice that appears later: its live region is in the page first and the text follows 100 ms after, so that screen readers announce it (a server-rendered notice has its text at once) |
 | `Dialog`, `ConfirmDialog` | 3 | React Aria's modal dialog: a bottom sheet on the phone, a centred panel on the web with a navy top edge (red for `danger`). Focus is trapped and returns on close; Escape and the close button close it, a click outside does not. `ConfirmDialog` is an `alertdialog` with Cancel and confirm buttons, and can require a name to be typed first (`typed`). Slice 3b adds `uppercaseTitle` (Valikko) |
 | `Table` | 3 | A table with a caption and row headers from `md`; on the phone the same rows as a list. Sorting is added with the first screen that sorts |
+| `FilterTable` | 4b | Rows that the reader filters, searches and sorts in the browser; all of them are in the server-rendered page. From `lg` a table: every column with `compare` sorts from its heading (a button; `aria-sort` on the sorted column), headings stick under the tab bar, and the filters and the search are one row. Below `lg` a list of two lines per row (`item`: `title` and `titleEnd` in `text-athlete`, `detail` and `detailEnd` in `text-body`, `extra` for chips and row actions), and the search and one button that opens the filters and a sort choice. Parts that don't fit wrap; nothing is cut off. Each filter is a `Select`, and its choices may depend on the filters before it. The `summary` line is announced when it changes, has "Clear filters" while something is filtered, and no matches is said in the rows' place. A column without `compare` and with `isHeaderHidden` holds row actions |
 | `SectionNav` | 3 | The sections of a long page as links, each with an optional warning mark and word, e.g. "puuttuu" |
 | `ReadOnlyField`, `ReadOnlyNote` | 3 | A value on a surface box with its label, or "Ei asetettu"; the lock note of a section the reader may not change |
 | `Avatar` | 3 | A picture or initials, 44 px (`md`) or 40 px (`sm`); decorative unless given a `label` |

@@ -5,6 +5,8 @@ import { DESCRIPTION, ERROR, LabelText, type FieldLabelProps } from "./field-par
 export interface SelectOption {
   value: string;
   label: string;
+  /** The language of the label when it differs from the page's. */
+  lang?: string | undefined;
 }
 
 /** Options under a common label (`<optgroup>`). */
@@ -35,7 +37,7 @@ export interface SelectProps extends FieldLabelProps {
 
 function renderOption(option: SelectOption) {
   return (
-    <option key={option.value} value={option.value}>
+    <option key={option.value} value={option.value} lang={option.lang}>
       {option.label}
     </option>
   );
