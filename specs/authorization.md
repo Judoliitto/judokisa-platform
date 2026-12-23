@@ -166,7 +166,7 @@ Permission to call an operation does not mean every field is returned. Responses
 
 | View | Fields of a Person | Who gets it |
 |---|---|---|
-| **Public** | Name, club, nationality, category, results, public record (§4.17) | Everyone. Never date of birth or contact details (§4.14). Hidden public pages: only those with `own` |
+| **Public** | Name, club, nationality, category, results, public record (§4.17) | Everyone. Never the full date of birth or contact details (§4.14). Only a competition's competitor list adds grade and year of birth (Q130, working assumption). Hidden public pages: only those with `own` |
 | **Basic** | Public + date of birth, gender, grade, licence status, memberships | `own` (any delegation type), `club` scope, competition staff for persons entered in their competition, Administrators |
 | **Contact** | Basic + phone, email, postal address | The person, guardians, trusted helpers (`view_contact`); Administrators |
 | **Entry contact** | An entry's contact email and phone | The registrant; the participants and those with `view_contact` for them; holders of `registration.view_all` for that competition |

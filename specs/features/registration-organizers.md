@@ -61,7 +61,7 @@ Late entries and staff changes use `createEntries` and `updateEntry` from regist
 
 | Screen | State | What the user sees | Flow |
 |---|---|---|---|
-| Registrations | Normal | The "Competitors" tab of the competition in My competitions, built on the same table component as the public Competitors tab (Markus, 23.12.2026). Each row opens the entry for editing for those who may change it (BR-REG-103). Every column sorts. Mockup: design/competitor-list-mockup.html. Table (cards on a phone): name, club, category and weight, status, licence, flags, registered by and via. Counts per status. Filters; search | F8 |
+| Registrations | Normal | The "Competitors" tab of the competition in My competitions, built on the same table component as the public Competitors tab (Markus, 23.12.2026). Each row opens the entry for editing for those who may change it (BR-REG-103). Every column sorts. Mockup: design/competitor-list-mockup.html. Table (on a phone, the public list's two lines with the organizer's details below them): name, country as on the public list, club, grade, year of birth, category and weight in one column, status, licence, flags, registered by and via. Counts per status. Filters; search | F8 |
 | Registrations | Many flags | Flag chips with counts at the top ("12 licences unchecked", "3 eligibility") that filter the list | F8 |
 | Registrations | Empty | "No registrations yet. Registration opens 1.1.2027." | F8 |
 | Registrations | Waiting list | Tab with queue order; "Promote" per row (manual mode, or after the changes deadline) | F8 |

@@ -197,7 +197,7 @@ It comes before slice 4 because slice 4's registration action bar and My registr
 ### Slice 4b — F2 Public competitor list
 
 **Outcome:**
-- The public Competitors tab is one table with filters by category, weight class and club, a search by name, and sorting by any column.
+- The public Competitors tab is one table with name, country (KV), club, grade, year of birth (Q130) and category with weight, filters by category, weight class and club, a search by name, and sorting by any column.
 - The seed has made-up entries for every counted competitor, so there are lists of different sizes to look at: 30 in Vantaan Kesäjudo 2027 and 164 in Lahden Marraskuun Judo 2026.
 
 **Agreed for build:** 23.12.2026. The screen is built after Markus has approved the mockup (`design/competitor-list-mockup.html`).

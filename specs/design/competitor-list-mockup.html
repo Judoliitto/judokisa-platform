@@ -52,9 +52,16 @@ h2{font:italic 800 var(--section)/1.1 var(--disp);color:var(--navy);text-transfo
 .note{padding:.75rem 1rem;background:var(--surface);border-left:4px solid var(--sky);border-radius:3px;font-size:var(--meta)}
 table{display:none}
 .list{list-style:none;margin:0;padding:0;border-top:2px solid var(--line)}
-.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.125rem .75rem;padding:.625rem 0;border-bottom:1px solid var(--line);font-size:var(--meta)}
-.list .n{font-size:1rem;font-weight:700}.list .m{grid-column:1/-1;color:var(--muted)}.list .c{font-weight:700;color:var(--navy);text-align:right;white-space:nowrap}
-.list .x{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.375rem .75rem;align-items:center;overflow-wrap:anywhere}
+.list li{padding:.625rem 0;border-bottom:1px solid var(--line)}
+/* Two lines with the ends at both edges. A part that doesn't fit wraps; nothing is cut off. */
+.list .l{display:flex;flex-wrap:wrap;column-gap:.75rem;align-items:baseline}
+.list .l>:first-child{flex:1 1 10rem;min-width:0;overflow-wrap:anywhere}.list .l>:last-child{white-space:nowrap}
+.list .l1{font-size:1.1875rem;line-height:1.25;font-weight:700}.list .l1>:last-child{color:var(--navy)}
+.list .l2{margin-top:.125rem;line-height:1.4}
+.list .x{display:flex;flex-wrap:wrap;gap:.375rem .75rem;align-items:center;margin-top:.375rem}.list .x .chip{font-size:var(--meta)}
+.list .x .mail{flex:1 1 13rem;min-width:0;overflow-wrap:anywhere;line-height:1.4}
+.find{display:flex;flex-wrap:wrap;gap:.75rem;align-items:end}.find .f{flex:1 1 9rem}
+@media(max-width:63.99rem){.f>span,.head .muted{font-size:var(--meta)}.res,.btn,.lnk,.note{font-size:1rem}}
 .chip{display:inline-block;padding:0 .5rem;border-radius:3px;font-size:var(--label);font-weight:700;line-height:1.7;white-space:nowrap}
 .chip.ok{background:var(--okbg);color:var(--ok)}.chip.w{background:var(--warnbg);color:var(--warn)}.chip.n0{background:var(--neubg);color:var(--neu)}
 .empty{padding:1.5rem;background:var(--surface);border-radius:3px}
@@ -98,10 +105,14 @@ const LAST="Aalto Ahola Eskola Hakkarainen Halonen Harju Heikkilä Hiltunen Huht
 const BOYS="Aapo Anton Arttu Benjamin Elmeri Eemil Hugo Joel Kaapo Lenni Matias Niko Oiva Onni Paavo Rasmus Samuel Toivo Urho Viljami".split(" "),GIRLS="Aada Alma Elsa Enni Helmi Hilla Inka Kerttu Lilja Linnea Mila Nea Oona Pihla Ronja Seela Stella Tilda Vilma Viola".split(" ");
 const FACTS={LehtinenEetu:[2017,-5],LehtinenIida:[2012,-3],RantanenMikko:[1979,2],MäkeläJari:[1972,1],VirtanenLeena:[1981,1],LaineHeidi:[1988,1]};
 const KNOWN={big:["Lehtinen Eetu P11 -30 Vantaan Jukara","Nyström Oliver P11 -30 Kirkkonummen JS","Rautio Joona P11 -30 Lahden JS","Holmberg Max P11 -30 Shogun, Espoo","Kangas Emil P11 -34 Hyvinkään Judoseura","Pitkänen Luka P11 -34 Lahden JS","Lehtinen Iida T15 -44 Vantaan Jukara","Hirvonen Siiri T15 -44 Lahden JS","Ahonen Kerttu T15 -44 Riihimäen JS","Kettunen Alisa T15 -44 Tikkurilan Judokat","Väisänen Lumi T13 -40 Orimattilan JS","Rissanen Nella T13 -40 Kouvolan JS","Lampinen Juho M -73 Helsingin Judosport","Kärkkäinen Ville M -73 Hämeenlinnan JS"],kv:[],small:["Rantanen Mikko M -81 Tampereen Judo","Mäkelä Jari M -90 Turun Judoseura","Virtanen Leena N -63 Espoon JK","Laine Heidi N -57 Espoon JK"],org:[]};
+// Long but realistic names, made up like the rest: [last, first, category, weight, club, country].
+const LONG=[["Kuusikoski-Hämäläinen","Maximilian-Alexander",0,"-60","Hyvinkään Judoseura"],["Uusitalo-Kuusikallio","Wilhelmiina-Katariina",9,"-44","Hämeenlinnan JS"],["Ratnasingamoorthy","Venkatasubramanian",3,"-46","Gladiator Turku Judo-Samboseura"],["Järvenpää-Lindqvist","Anna-Sofia",6,"-57","Vantaan Jukara"]];
+const LONGER={big:[["Vanhanen-Rautiainen","Kristian-Valdemar",5,"-30","Kirkkonummen JS"]],kv:[["Papadimitrakopoulos","Konstantinos",0,"-60","Judo-Kan, Espoo","GRE"],["Bergström-Gyllenhammar","Carl-Johan",0,"-66","Stockholms Judoklubb","SWE"]],small:[],org:[["Bergström-Gyllenhammar","Carl-Johan",0,"-66","Stockholms Judoklubb","SWE"]]};
 function make(key,counts,seed){let s=seed;const r=n=>{s=(s*48271)%2147483647;return s%n};const used=new Set(),out=[];
  const year=key==="big"?2026:2027,AGE=[[21,38],[18,20],[15,17],[12,14],[12,13],[9,11],[21,34],[18,20],[15,17],[12,14],[12,13],[9,11]];
  const add=(last,first,cat,w,club,nat="FIN",born=0,grade=null)=>{used.add(last+first);const [lo,hi]=AGE[cat],n=out.length*7+last.length*3+first.length,age=lo+n%(hi-lo+1);if(!born)born=year-age;if(grade===null)grade=n%23===0?0:age<12?-6+n%2:age<15?-5+n%3:age<18?-3+n%3:[-2,-1,1,1,2,3][n%6];out.push({born,grade,id:out.length,last,first,cat,w,club,nat,st:"reg",q:0,flags:[],mail:(first+"."+last).toLowerCase().replace(/ä/g,"a").replace(/ö/g,"o")+"@example.com",tel:""})};
  for(const k of KNOWN[key]){const [l,f,c,w,...cl]=k.split(" ");add(l,f,CATS.findIndex(x=>x.code===c),w,cl.join(" "),"FIN",...(FACTS[l+f]||[]))}
+ for(const x of [...LONG,...LONGER[key]])add(...x);
  if(key==="kv")for(const x of [["Berglund","Axel",0,"-73"],["Nyberg","Moa",6,"-57"],["Sandgren","Elin",9,"-48"],["Lindqvist","Nils",2,"-66"]])add(...x,"Stockholms Judoklubb","SWE");
  if(key==="kv")for(const x of [["Harper","Owen",0,"-81"],["Whitfield","Grace",6,"-63"]])add(...x,"Budokwai, Lontoo","GBR");
  if(key==="big"||key==="org")add("Andersson","Erik",3,"-46","Stockholms Judoklubb","SWE");
@@ -134,8 +145,8 @@ function draw(){const p=pool(),o=scr.org,sorts=columns().map(k=>[k,COLS[k]]),fre
  const clubs=[...new Set(p.map(e=>e.club))].sort(col.compare).map(c=>[c,`${c} (${p.filter(e=>e.club===c).length})`]);
  $("#main").innerHTML=`<div class="head"><h2>Kilpailijat</h2>${o?`<span class="muted">${cnt("reg")} / ${MAX} paikkaa käytössä</span>`:wt?`<span class="muted">${wt} jonossa. Jonossa olevien nimiä ei näytetä.</span>`:""}</div>
  ${o&&f.st==="wait"?`<p class="note">${free>0?`${free} ${free===1?"paikka":"paikkaa"} vapaana.`:"Kilpailu on täynnä. Jonosta voi nostaa, kun paikka vapautuu."}</p>`:""}
- <div class="ponly" style="display:grid;gap:.75rem">${o?states(""):""}<label class="f"><span>Hae nimellä</span><input type="search" data-q value="${f.q}"></label>
- <button class="btn" data-open aria-expanded="${f.open}">Suodata ja järjestä${active()?` (${active()})`:""}</button></div>
+ <div class="ponly" style="display:grid;gap:.75rem">${o?states(""):""}<div class="find"><label class="f"><span>Hae nimellä</span><input type="search" data-q value="${f.q}"></label>
+ <button class="btn" data-open aria-expanded="${f.open}">Suodata ja järjestä${active()?` (${active()})`:""}</button></div></div>
  <div class="panel${f.open?" open":""}" style="--cols:${o?6:4}"><div class="fields">${o?states("webq"):""}<label class="f"><span>Sarja</span><select data-f="cat">${opts(CATS.map((c,i)=>{const w=o?0:scr.data.filter(e=>e.cat===i&&e.st==="wait").length;return [String(i),`${c.code} · ${c.name} (${p.filter(e=>e.cat===i).length}${w?`, jonossa ${w}`:""})`]}),f.cat,`Kaikki sarjat (${p.length})`)}</select></label>
  <label class="f"><span>Paino</span><select data-f="w">${opts(ws.map(w=>[w,kg(w)]),f.w,"Kaikki painot")}</select></label>
  <label class="f"><span>Seura</span><select data-f="club">${opts(clubs,f.club,"Kaikki seurat")}</select></label>
@@ -149,7 +160,7 @@ const flags=e=>e.flags.map(x=>`<span class="chip w">${x}</span>`).join(" ");
 const act=e=>!scr.edit||e.st==="out"?"":`<span class="acts">${e.st==="wait"?`<button class="btn p" data-up="${e.id}"${cnt("reg")>=MAX?" disabled":""}>Nosta<span class="sr"> kilpailuun: ${nm(e)}</span></button>`:""}<button class="btn" data-edit="${e.id}">Muokkaa<span class="sr"> ${nm(e)}</span></button></span>`;
 function out(){const r=rows(),n=pool().length,o=scr.org,keys=columns(),wc=!o&&f.cat!==""?scr.data.filter(e=>e.cat===+f.cat&&e.st==="wait").length:0,any=active()||f.q.trim();
  $("#out").innerHTML=`<div class="res"><span role="status">${any?`<b>${r.length}</b> / ${n} kilpailijaa${wc?` · sarjassa ${wc} jonossa`:""}`:`<b>${n}</b> kilpailijaa`}</span>${any?'<button class="lnk" data-clear>Tyhjennä suodattimet</button>':""}</div>`+(r.length?`<table class="${o?"org":""}"><caption class="sr">Kilpailijat</caption><thead><tr>${keys.map(k=>`<th scope="col"${f.sort===k?` aria-sort="${f.dir>0?"ascending":"descending"}"`:""}><button data-s="${k}">${COLS[k][0]} <span aria-hidden="true">${f.sort===k?(f.dir>0?"▲":"▼"):"↕"}</span></button></th>`).join("")}${scr.edit?'<th><span class="sr">Toiminnot</span></th>':""}</tr></thead><tbody>${r.map(e=>`<tr>${o&&f.st==="wait"?`<td>${e.q}.</td>`:""}<th scope="row">${nm(e)}</th>${scr.kv?`<td>${e.nat}</td>`:""}<td>${e.club}</td><td class="nw">${gr(e)}</td><td>${e.born}</td><td class="nw"><b>${cw(e)}</b></td>${o?`<td>${flags(e)}</td><td class="mail">${e.mail}${e.tel?`<br><span class="muted">${e.tel}</span>`:""}</td>`:""}${scr.edit?`<td>${act(e)}</td>`:""}</tr>`).join("")}</tbody></table>
- <ul class="list">${r.map(e=>`<li><span class="n">${nm(e)}</span><span class="c">${cw(e)}</span><span class="m">${scr.kv?e.nat+" · ":""}${e.club}</span><span class="m">${e.grade?gr(e)+" · ":""}s. ${e.born}</span>${o?`${e.st==="wait"||e.flags.length?`<span class="x">${e.st==="wait"?chip(e):""}${flags(e)}</span>`:""}<span class="x muted">${e.mail}${e.tel?" · "+e.tel:""}</span>${act(e)?`<span class="x">${act(e)}</span>`:""}`:""}</li>`).join("")}</ul>`:`<p class="empty">${n?"Yksikään kilpailija ei vastaa suodattimia.":"Ei kilpailijoita."}</p>`)}
+ <ul class="list">${r.map(e=>`<li><div class="l l1"><span>${nm(e)}</span><span>${cw(e)}</span></div><div class="l l2"><span>${scr.kv?e.nat+" · ":""}${e.club}</span><span>${e.grade?gr(e)+" · ":""}s. ${e.born}</span></div>${o?`${e.st==="wait"||e.flags.length?`<div class="x">${e.st==="wait"?chip(e):""}${flags(e)}</div>`:""}<div class="x"><span class="mail">${e.mail}${e.tel?"<br>"+e.tel:""}</span>${act(e)}</div>`:""}</li>`).join("")}</ul>`:`<p class="empty">${n?"Yksikään kilpailija ei vastaa suodattimia.":"Ei kilpailijoita."}</p>`)}
 function edit(e){const d=$("#dlg"),w=c=>CATS[c].w.map(x=>`<option value="${x}"${x===e.w?" selected":""}>${kg(x)}</option>`).join("");
  d.innerHTML=`<form method="dialog"><div><h3 id="dt">${nm(e)}</h3><p class="muted">${e.club} · ilmoittanut ${e.id%2?"huoltaja":"seuran edustaja"}</p></div><div>${chip(e)} ${flags(e)}</div>
  <div class="two"><label class="f"><span>Sarja</span><select name="cat">${CATS.map((c,i)=>`<option value="${i}"${i===e.cat?" selected":""}>${c.code} · ${c.name}</option>`).join("")}</select></label><label class="f"><span>Paino</span><select name="w">${w(e.cat)}</select></label>

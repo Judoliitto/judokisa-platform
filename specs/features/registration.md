@@ -86,7 +86,7 @@ Paths are under `/api/v1`. `POST` creates take an `Idempotency-Key`; state chang
 | My registrations | After the changes deadline | Read-only: "Changes are closed. Contact the organizer." | F4 |
 | My registrations | Empty | "No registrations yet. Find a competition." | F4 |
 | Withdraw | Confirm | "Withdraw Eetu from Tampereen Talvijudo 2026? You can register again while registration is open." | F4 |
-| Competitors tab | Normal | One table of all competitors: name, club, category, weight class, and the country code by BR-REG-024. Filters: category, weight class, club, and a search by name; the number of matches is shown. Every column sorts from its heading; on a phone from a "Sort" choice. Mockup: design/competitor-list-mockup.html. Registered and waitlisted count per category, no waitlisted names. On a phone the rows are a list and the filters stay usable (Markus, 23.12.2026; slice 4b) | F2 |
+| Competitors tab | Normal | One table of all competitors. Columns: name, country (international competitions only; otherwise a code other than FIN follows the name), club, grade, year of birth, and category with weight class in one column. Filters, each a drop-down list: category, weight class, club; and a search by name; the number of matches is shown. Every column sorts from its heading; on a phone from a "Sort" choice. Mockup: design/competitor-list-mockup.html. Registered and waitlisted count per category, no waitlisted names. On a phone each competitor has two lines that use the full width: name and category with weight class (`text-athlete`), then club and grade with year of birth (`text-body`). Long names wrap and are never cut off; with enlarged text the parts stack. The search and one button that opens the filters and sorting are on one row (Markus, 23.12.2026; slice 4b) | F2 |
 | Competitors tab | No matches | "No competitors match the filters." with "Clear filters" | F2 |
 | Competitors tab | Empty | "No competitors yet." | F2 |
 | Any | Permission denied / error | "You can't register this person." / "Couldn't save. Try again." | — |
@@ -145,7 +145,7 @@ Paths are under `/api/v1`. `POST` creates take an `Idempotency-Key`; state chang
 | `BR-REG-021` | An entry is visible to its registrant side, to the competition's staff and to Administrators; fields follow authorization.md §8 (entry contacts only to the registrant, those with `view_contact` for a participant, and `registration.view_all`) | §2.7, Q48 |
 | `BR-REG-022` | My registrations lists every entry the caller may see as registrant side, upcoming first by competition date, with status, queue position, deadlines and what the caller may still do | §4.3 |
 | `BR-REG-023` | A person's guardians and the person (with an account) see entries made for them by anyone, including a Club Representative; the registrant name is shown | §2.6, §2.8 |
-| `BR-REG-024` | The public competitor list is one table of the registered entries, with the registered and waitlisted count of every category. It can be filtered by category, weight class and club, searched by name and sorted by any column in both directions; the default order is category, weight class, last name. The number of matches is shown. Each entry has its category, weight class, name, club snapshot, nationality; kata pairs both names; teams the team name, club and member names. The nationality is a three-letter country code: shown for everyone in an international competition (level KV), otherwise only when it is not FIN (Q125). A cancelled competition has no public list: the page and the API answer 404 (Q124). A hidden public page doesn't hide the name here (privacy-and-data.md §11) | §4.3, §8, Q14 |
+| `BR-REG-024` | The public competitor list is one table of the registered entries, with the registered and waitlisted count of every category. It can be filtered by category, weight class and club, searched by name and sorted by any column in both directions; the default order is category, weight class, last name. The number of matches is shown. Category and weight class are shown together in one column, which sorts by category and then by weight, but each has its own filter. Each entry has its category, weight class, name, club snapshot, nationality, grade snapshot and year of birth (Q130, working assumption: for everyone, minors included; never the full date); kata pairs both names; teams the team name, club and member names. The nationality is a three-letter country code: shown for everyone in an international competition (level KV), otherwise only when it is not FIN (Q125). A missing grade or year of birth is left empty. A cancelled competition has no public list: the page and the API answer 404 (Q124). A hidden public page doesn't hide the name here (privacy-and-data.md §11) | §4.3, §8, Q14 |
 
 ### Confirmations
 
@@ -384,7 +384,8 @@ When a visitor opens the Competitors tab of Pohjoisen Judokisat 2027
 Then they see the registered count of every category, 180 in total
 And the sample competitors by category and weight class, with names and clubs
 And the T15 count of waitlisted entries, without names
-And no date of birth or contact details
+And their grades and years of birth
+And no full date of birth or contact details
 ```
 
 ### `AC-REG-024` — Filtering and sorting the public competitor list
@@ -396,7 +397,7 @@ Given a visitor is on the Competitors tab of Tampereen Talvijudo 2026
 When they filter by category T15 and club Tampereen Judo
 Then the table shows only the competitors of that club in T15, Sofia Lindqvist among them, and how many there are
 When they clear the filters and search for "lindqvist"
-Then Sofia Lindqvist is shown with her club, category and weight class
+Then Sofia Lindqvist is shown with her club, year of birth, category and weight class
 When they clear the search and sort by club, and then by club again
 Then the competitors are in the order of their clubs' names, first ascending and then descending
 ```
@@ -481,6 +482,7 @@ Then the competition's managers receive NTF-REG-004
 | Q127 — Registering without a missing date of birth the caller could add (answered) | The form asks for the date first | BR-REG-006 |
 | Q128 — A new entry while others are waiting (answered) | It takes a free place; in manual mode the manager is responsible for promoting | BR-REG-013, BR-REG-015 |
 | Q129 — No `changes_allowed_until` (open) | Until registration closes | BR-REG-015, BR-REG-017 |
+| Q130 — Year of birth and grade on the public list (open, privacy check) | Shown for everyone, minors included; never the full date | BR-REG-024 |
 | Q45 — Contact phone required? (answered) | Email required, phone optional | BR-REG-011 |
 | Q86 — Waiting list order, promotion window, leaving the list (answered) | One list per competition; automatic promotion until changes close; waitlisted may withdraw until the competition starts | BR-REG-015, BR-REG-019 |
 | Q88 — Contact email for a minor (answered) | The minor's own email, then a guardian's, then a typed parent's | BR-REG-011 |
