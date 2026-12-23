@@ -1585,6 +1585,48 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
+  /entries/{entryId}/promote:
+    parameters:
+      - name: entryId
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/Uuid' }
+    post:
+      operationId: promoteEntry
+      tags: [registration]
+      summary: Promote an entry from the waiting list
+      description: |
+        A Competition Manager of the entry's competition or an Administrator registers a waitlisted
+        entry, in any order, while both the competition and the category have a free place
+        (BR-REG-104). Otherwise 409 `no_free_place`; registering over capacity is not offered yet.
+        While the competition promotes automatically and changes are open, 409
+        `automatic_promotion`: the list's order decides (BR-REG-015). An entry that isn't
+        waitlisted gets 409 `invalid_status_change`, and one of a completed or cancelled
+        competition 409 `competition_ended`. The registrant side is told (NTF-REG-003).
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      x-permission: registration.manage_waitlist
+      x-public-api: first-party
+      x-audit: entry_promoted
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: Promoted. The entry is now registered.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Entry' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
 components:
 
   securitySchemes:
@@ -2584,7 +2626,7 @@ components:
         id: { $ref: '#/components/schemas/Uuid' }
         version:
           type: string
-          description: The entry's version, for `If-Match` on updateEntry and withdrawEntry.
+          description: The entry's version, for `If-Match` on updateEntry, withdrawEntry and promoteEntry.
         competitionId: { $ref: '#/components/schemas/Uuid' }
         categoryId: { $ref: '#/components/schemas/Uuid' }
         weightClass: { type: [string, 'null'], examples: ['-44'] }
