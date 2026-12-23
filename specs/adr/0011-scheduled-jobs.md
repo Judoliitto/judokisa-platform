@@ -70,7 +70,7 @@ GitHub Actions could also start the job, but production would then depend on the
 ### Failures and alerts
 
 1. If the function fails, Lambda runs it again up to two times. This is safe, because running twice is.
-2. If it still fails, or the schedule can't start it, the event goes to a dead-letter queue, and the "Failed jobs" alert fires.
+2. If it still fails, or the schedule can't start it, the event goes to one dead-letter queue, and the "Failed jobs" alert fires. This needs two settings that point to the same queue: the function's on-failure destination for runs that failed, and the schedule's dead-letter queue for runs that never started.
 3. A run that finishes writes a "finished" metric. If there is none in 26 hours, the "Retention or expiry job failed" alert fires. This also catches a schedule that was removed or switched off.
 
 ### Locally and in tests
@@ -103,7 +103,7 @@ Reminders that must leave at a certain hour don't fit a nightly run. They get th
 In slice 0b:
 - The schedule starts the function at 05:00 Finnish time, and a forced failure reaches the queue and raises the alert.
 - The alarm for a missing run works with a 26-hour window. If CloudWatch can't express that, use the closest window it supports.
-- **Rows per transaction:** the AWS documentation now gives 3,000 changed rows, not counting indexes. ADR-0003 and the specs that follow it say 10,000, counting them. The batches here fit both.
+- **Rows per transaction:** the AWS documentation now gives 3,000 changed rows, not counting indexes. ADR-0003 and the specs that follow it say 10,000, counting them. The batches here fit both. #474 corrects the specs.
 
 ## Sources
 

@@ -72,7 +72,7 @@ Every PD field is marked in domain-model.md. A new PD field must be added there,
 ### 4.1 Retention jobs
 
 - One job in the nightly run ([ADR-0011](adr/0011-scheduled-jobs.md)) applies every row of the table above whose deadline has passed.
-- It works in batches under 10,000 changed rows per transaction, is idempotent and safe to re-run (ADR-0003).
+- It works in batches of at most 500 rows per transaction, is idempotent and safe to re-run (ADR-0011).
 - It writes one audit entry per run with counts per data type — never the erased values.
 - A failed run alerts the operator (§7 Monitoring); the next run catches up.
 - Clearing a field sets it to null; the row and its status stay (no hard deletes, domain-model.md §1).
