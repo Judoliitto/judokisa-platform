@@ -5,9 +5,11 @@ import {
   createErrors,
   dayText,
   createIssues,
+  entryRightsFrom,
   manageCompetitionPath,
   managedCard,
   mayCreate,
+  readStaff,
   saveResult,
   slugPreview,
   statusActions,
@@ -124,5 +126,49 @@ describe("the status panel's actions (BR-CMP-020 to BR-CMP-022)", () => {
   it("dates are plain calendar days", () => {
     assert.equal(addDays("2026-12-28", 7), "2027-01-04");
     assert.equal(dayText("2026-11-02"), "2.11.2026");
+  });
+});
+
+describe("BR-REG-101: a failed read of the staff list", () => {
+  const leena = { accountId: "0193a5c0-0000-7000-8000-000000004106", roles: [] };
+  const items = [
+    {
+      id: "0193a5c0-0000-7000-8000-000000990101",
+      accountId: leena.accountId,
+      name: "Leena Virtanen",
+      role: "competition_manager" as const,
+      isPrimaryContact: false,
+    },
+  ];
+  const answer = (status: number) => () =>
+    Promise.resolve({
+      data: status === 200 ? { items } : undefined,
+      response: new Response(null, { status }),
+    });
+  const offline = () => Promise.reject(new TypeError("Failed to fetch"));
+
+  it("BR-REG-101: is its own state, not a lack of rights", async () => {
+    for (const request of [offline, answer(401), answer(429), answer(500), answer(503)]) {
+      assert.equal(entryRightsFrom(leena, await readStaff(request)), "failed");
+    }
+  });
+
+  it("BR-REG-101: reading again gives the rights", async () => {
+    let asked = 0;
+    const request = () => (++asked === 1 ? offline() : answer(200)());
+    assert.equal(entryRightsFrom(leena, await readStaff(request)), "failed");
+    assert.equal(entryRightsFrom(leena, await readStaff(request)), "manage");
+  });
+
+  it("BR-REG-101: a real answer without rights is still none", async () => {
+    for (const status of [400, 403, 404]) {
+      assert.equal(entryRightsFrom(leena, await readStaff(answer(status))), "none");
+    }
+    const mikko = { accountId: "0193a5c0-0000-7000-8000-000000004102", roles: [] };
+    assert.equal(entryRightsFrom(mikko, await readStaff(answer(200))), "none");
+  });
+
+  it("BR-REG-101: an Administrator needs no staff list", () => {
+    assert.equal(entryRightsFrom({ ...leena, roles: ["administrator"] }, "failed"), "manage");
   });
 });

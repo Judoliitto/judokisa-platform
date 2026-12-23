@@ -2,7 +2,7 @@
 import { useCallback, useState } from "react";
 import { useOutletContext } from "react-router";
 import { useAuthorized, type AuthHeaders } from "./authorized";
-import { entryRights, saveResult, type ManagedCompetition, type SaveResult } from "./manage";
+import { entryRightsFrom, saveResult, type ManagedCompetition, type SaveResult } from "./manage";
 
 export interface ManagedCompetitionContext {
   competition: ManagedCompetition;
@@ -10,8 +10,13 @@ export interface ManagedCompetitionContext {
   etag: string;
   /** Shows the competition as a successful edit returned it. */
   apply: (competition: ManagedCompetition, etag: string) => void;
-  /** What the caller may do with its entries; null until the staff list is read. */
-  entryRights: ReturnType<typeof entryRights> | null;
+  /**
+   * What the caller may do with its entries; null while the staff list is being read, "failed"
+   * when it couldn't be.
+   */
+  entryRights: ReturnType<typeof entryRightsFrom>;
+  /** Reads the staff list again after it failed. */
+  retryEntryRights: () => void;
   /** Reads the competition again, e.g. after a 412. */
   reload: () => Promise<void>;
 }
