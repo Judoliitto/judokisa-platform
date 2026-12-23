@@ -2,6 +2,7 @@
 // list"): the date block, the details line and the state, from a listCompetitions item.
 import type { CompetitionCardProps, StatusTone } from "@judokisa/ui";
 import type { components } from "@judokisa/api-client";
+import { deadlinePassed } from "@judokisa/format";
 import type { Locale } from "../i18n/locale.ts";
 import { pathInLocale } from "../i18n/locale.ts";
 import { dateBlockParts, formatDateRange, formatFinnishDay } from "./dates.ts";
@@ -32,7 +33,7 @@ export const FIRST_PAGE = 10;
  * can reopen registration (domain-model.md §4) without a closing time or after it has passed.
  */
 export function openUntil(closesAt: string | null, now: Date): string | null {
-  if (closesAt === null || new Date(closesAt).getTime() <= now.getTime()) return null;
+  if (closesAt === null || deadlinePassed(new Date(closesAt), now)) return null;
   return formatFinnishDay(closesAt);
 }
 

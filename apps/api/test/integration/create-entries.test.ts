@@ -425,10 +425,10 @@ describe("createEntries", () => {
         );
     });
 
-    it("AC-REG-002: closing time is exclusive, and also holds for staff and dry runs", async () => {
-      clock.set(new Date("2026-12-01T23:58:59+02:00"));
+    it("AC-REG-002: the closing minute is open, the next is closed, also for staff and dry runs", async () => {
+      clock.set(new Date("2026-12-01T23:59:59.5+02:00"));
       assert.equal(outcome(await registerOne(account.sanna, eetu())), "registered");
-      clock.set(new Date("2026-12-01T23:59:00+02:00"));
+      clock.set(new Date("2026-12-02T00:00:00+02:00"));
       for (const caller of [account.sanna, account.kaisa])
         for (const query of ["", "?dryRun=true"])
           assert.deepEqual(await code(await post(caller, { entries: [iida()] }, { query })), [

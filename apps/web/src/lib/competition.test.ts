@@ -95,7 +95,11 @@ describe("AC-CMP-003 — Registration state on the overview", () => {
     assert.equal(countdown(closes, new Date("2026-11-22T10:00:00+02:00")), null);
     assert.deepEqual(countdown(closes, new Date("2026-11-29T10:00:00+02:00")), {
       days: 2,
-      hours: 13,
+      hours: 14,
+    });
+    assert.deepEqual(countdown(closes, new Date("2026-12-01T23:59:59.5+02:00")), {
+      days: 0,
+      hours: 0,
     });
     assert.equal(countdown(closes, new Date("2026-12-02T00:00:00+02:00")), null);
   });

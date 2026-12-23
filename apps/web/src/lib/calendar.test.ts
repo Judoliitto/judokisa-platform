@@ -54,8 +54,15 @@ describe("calendar card", () => {
     const status = (registrationClosesAt: string | null, now: string) =>
       competitionCard(item({ registrationClosesAt }), "fi", texts, new Date(now)).status;
     assert.deepEqual(status("2026-12-01T21:59:00Z", "2026-12-02T08:00:00Z"), open);
-    assert.deepEqual(status("2026-12-01T21:59:00Z", "2026-12-01T21:59:00Z"), open);
+    assert.deepEqual(status("2026-12-01T21:59:00Z", "2026-12-01T22:00:00Z"), open);
     assert.deepEqual(status(null, "2026-11-15T12:00:00Z"), open);
+  });
+
+  it("BR-CMP-004: shows the closing day through the closing minute", () => {
+    assert.deepEqual(
+      competitionCard(item({}), "fi", texts, new Date("2026-12-01T21:59:59.500Z")).status,
+      competitionCard(item({}), "fi", texts, NOW).status,
+    );
   });
 
   it("links to the English competition page in English", () => {

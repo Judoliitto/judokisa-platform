@@ -144,7 +144,9 @@ describe("AC-REG-103 — Manual promotion", () => {
   it("AC-REG-103: offered in manual mode or after the changes deadline (Q131)", () => {
     assert.equal(promotesByHand(competition, before), false);
     assert.equal(promotesByHand({ ...competition, waitlistPromotion: "manual" }, before), true);
-    assert.equal(promotesByHand(competition, "2027-01-16T00:00:00Z"), true);
+    // 15.1.2027 at 23:59 is open through that minute, as in the API.
+    assert.equal(promotesByHand(competition, "2027-01-15T21:59:59.500Z"), false);
+    assert.equal(promotesByHand(competition, "2027-01-15T22:00:00Z"), true);
     // Without a deadline changes close with registration (Q129).
     assert.equal(
       promotesByHand({ ...competition, changesAllowedUntil: null }, "2027-01-02T00:00:00Z"),

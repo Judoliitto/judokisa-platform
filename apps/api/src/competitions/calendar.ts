@@ -1,4 +1,6 @@
 // Calendar filters, pagination and registration rules (BR-CMP-001–003).
+import { deadlinePassed } from "@judokisa/format";
+
 export const LEVELS = [
   "SM",
   "NSM",
@@ -67,17 +69,14 @@ export interface RegistrationFacts {
  */
 export function registrationState(facts: RegistrationFacts, now: Date): RegistrationState {
   if (facts.status !== "published" || facts.registrationOverride === "closed") return "closed";
-  const time = now.getTime();
   const notYet =
-    facts.registrationOverride === "none" &&
-    facts.opensAt !== null &&
-    time < facts.opensAt.getTime();
+    facts.registrationOverride === "none" && facts.opensAt !== null && now < facts.opensAt;
   if (notYet) return "not_open_yet";
   const open =
     facts.registrationOverride === "open" ||
     (facts.registrationOverride === "none" &&
       facts.closesAt !== null &&
-      time < facts.closesAt.getTime());
+      !deadlinePassed(facts.closesAt, now));
   if (!open) return "closed";
   return facts.maxEntries !== null && facts.registeredCount >= facts.maxEntries ? "full" : "open";
 }

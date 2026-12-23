@@ -261,7 +261,7 @@ Because typed-in names create a pending Club (Q29 working assumption), membershi
 
 Req *publish* = may be empty in a draft, required to publish (features/competitions.md BR-CMP-020).
 
-Derived: `registration_open(now)` = status `published` and (override `open`, or override `none` and opens_at ≤ now < closes_at). Entry count = active entries (section 5). No job flips these flags (architecture.md, jobs rule).
+Derived: `registration_open(now)` = status `published` and (override `open`, or override `none` and opens_at ≤ now and closes_at has not passed). A **deadline** (closes_at, changes_allowed_until) is entered and shown to the minute and is open through that whole minute: it has passed when now ≥ the start of the next minute, so 23:59 closes at 00:00:00. The stored value stays 23:59:00. Opening times are exact. Entry count = active entries (section 5). No job flips these flags (architecture.md, jobs rule).
 
 Child tables:
 

@@ -1,6 +1,7 @@
 // withdrawEntry (features/registration.md BR-REG-019). Withdrawn is final. The freed place goes
 // to the waiting list in the same transaction (BR-REG-015).
 import type { AccountPrincipal } from "@judokisa/authz";
+import { deadlinePassed } from "@judokisa/format";
 import { appendAudit } from "../audit.ts";
 import { requireIfMatch } from "../competitions/managed-http.ts";
 import { nextUpdatedAt } from "../competitions/version.ts";
@@ -51,7 +52,7 @@ function withdraw(
       after: { status: "withdrawn" },
     });
     await notifications.notify(tx, { id: "NTF-REG-001", withdrawn: [entryId] });
-    const late = registrationClosesAt !== null && now >= registrationClosesAt;
+    const late = registrationClosesAt !== null && deadlinePassed(registrationClosesAt, now);
     if (late && via !== "staff")
       await notifications.notify(tx, { id: "NTF-REG-004", entryIds: [entryId] });
     if (freesPlace)

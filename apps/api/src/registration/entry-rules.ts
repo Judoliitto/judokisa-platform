@@ -1,6 +1,7 @@
 // When an entry may be changed or withdrawn (features/registration.md BR-REG-017, BR-REG-019,
 // BR-REG-020). Pure rules: the write operations refuse by them, and reading an entry tells by
 // them what the caller may still do.
+import { deadlinePassed } from "@judokisa/format";
 import { finnishDate } from "../competitions/calendar.ts";
 
 export interface DeadlineFacts {
@@ -17,8 +18,11 @@ export interface DeadlineFacts {
 export type Refusal = "competition_ended" | "invalid_status_change" | "changes_closed";
 
 const final = ({ status }: DeadlineFacts) => status === "withdrawn" || status === "removed";
-const changesOpen = ({ changesCloseAt }: DeadlineFacts, now: Date) =>
-  changesCloseAt !== null && now < changesCloseAt;
+/** Also how long the waiting list is promoted automatically (BR-REG-015). */
+export const changesOpen = (
+  { changesCloseAt }: Pick<DeadlineFacts, "changesCloseAt">,
+  now: Date,
+): boolean => changesCloseAt !== null && !deadlinePassed(changesCloseAt, now);
 
 /**
  * Why the entry can't be changed now, or null. `staff` are the competition's managers and
