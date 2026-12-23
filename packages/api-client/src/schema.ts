@@ -1191,6 +1191,10 @@ export interface components {
       /** Format: uuid */
       clubId: string | null;
       competition: {
+        /**
+         * @description As the organizer set it; null when not set (Q129). `canChangeCategory` and
+         *     `canWithdraw` tell what the caller may do now.
+         */
         changesAllowedUntil: components["schemas"]["Timestamp"] | null;
         city: string | null;
         endsOn: components["schemas"]["Date"];

@@ -10,14 +10,15 @@ export interface DeadlineFacts {
   /** ISO dates. */
   readonly startsOn: string;
   readonly endsOn: string;
-  readonly changesAllowedUntil: Date | null;
+  /** When changes close: `changes_allowed_until`, or without one the closing time (Q129). */
+  readonly changesCloseAt: Date | null;
 }
 
 export type Refusal = "competition_ended" | "invalid_status_change" | "changes_closed";
 
 const final = ({ status }: DeadlineFacts) => status === "withdrawn" || status === "removed";
-const changesOpen = ({ changesAllowedUntil }: DeadlineFacts, now: Date) =>
-  changesAllowedUntil !== null && now < changesAllowedUntil;
+const changesOpen = ({ changesCloseAt }: DeadlineFacts, now: Date) =>
+  changesCloseAt !== null && now < changesCloseAt;
 
 /**
  * Why the entry can't be changed now, or null. `staff` are the competition's managers and
