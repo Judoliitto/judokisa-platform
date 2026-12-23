@@ -6,11 +6,19 @@ import { createRequestHandler, type ServerBuild } from "react-router";
 
 // The built Competitors page against a stand-in API: what it shows of an API answer.
 
-const participant = (firstName: string, lastName: string, nationality: string) => ({
+const participant = (
+  firstName: string,
+  lastName: string,
+  nationality: string,
+  grade: string | null = null,
+  birthYear: number | null = null,
+) => ({
   firstName,
   lastName,
   nationality,
   club: null,
+  grade,
+  birthYear,
 });
 
 const list = {
@@ -28,7 +36,7 @@ const list = {
         {
           weightClass: "-73",
           competitors: [
-            { participants: [participant("Joel", "Karppinen", "FIN")] },
+            { participants: [participant("Joel", "Karppinen", "FIN", "kyu3", 2001)] },
             { participants: [participant("Lauri", "Peltonen", "SWE")] },
           ],
         },
@@ -103,19 +111,30 @@ async function page(slug: string): Promise<{ status: number; text: string }> {
 }
 
 describe("BR-REG-024 — Nationality on the public competitor list", () => {
-  it("BR-REG-024: in a level KV competition every competitor's country code shows, FIN included", async () => {
+  it("BR-REG-024: in a level KV competition the country is a column, FIN included", async () => {
     const { status, text } = await page("kansainvalinen");
     assert.equal(status, 200);
-    assert.match(text, /Joel Karppinen \(FIN\)/);
-    assert.match(text, /Lauri Peltonen \(SWE\)/);
+    // A column of its own: every code in it, FIN included, and none after the name.
+    assert.match(text, /\nMaa\n/);
+    assert.match(text, /\nFIN\n/);
+    assert.match(text, /\nSWE\n/);
+    assert.doesNotMatch(text, /\((FIN|SWE)\)/);
+  });
+
+  it("BR-REG-024: grade, year of birth and weight class are in the server-rendered page", async () => {
+    const { text } = await page("kansallinen");
+    assert.match(text, /3\. kyu/);
+    assert.match(text, /s\. 2001/);
+    assert.match(text, /M −73 kg/);
+    assert.doesNotMatch(text, /kyu3/);
   });
 
   it("BR-REG-024: in other competitions only a code other than FIN shows", async () => {
     const { status, text } = await page("kansallinen");
     assert.equal(status, 200);
-    assert.match(text, /Joel Karppinen/);
+    assert.match(text, /Karppinen Joel/);
     assert.doesNotMatch(text, /\(FIN\)/);
-    assert.match(text, /Lauri Peltonen \(SWE\)/);
+    assert.match(text, /Peltonen Lauri \(SWE\)/);
   });
 });
 

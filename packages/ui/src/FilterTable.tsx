@@ -309,15 +309,11 @@ export function FilterTable<Row>({
               return (
                 <li key={rowKey(row)} className="border-b border-line py-2">
                   <div className="flex flex-wrap items-baseline gap-x-3 text-athlete font-bold">
-                    <div className="min-w-0 grow basis-line-part wrap-anywhere">
-                      {title}
-                    </div>
+                    <div className="min-w-0 grow basis-line-part wrap-anywhere">{title}</div>
                     <div className="text-navy-600">{titleEnd}</div>
                   </div>
                   <div className="flex flex-wrap items-baseline gap-x-3 text-body">
-                    <div className="min-w-0 grow basis-line-part wrap-anywhere">
-                      {detail}
-                    </div>
+                    <div className="min-w-0 grow basis-line-part wrap-anywhere">{detail}</div>
                     <div>{detailEnd}</div>
                   </div>
                   {extra && <div className="flex flex-wrap items-center gap-2 pt-2">{extra}</div>}

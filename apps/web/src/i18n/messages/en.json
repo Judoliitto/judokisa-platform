@@ -251,7 +251,8 @@
       "tab": "Tab {number}",
       "draft": "Draft",
       "loading": "Loading"
-    }
+    },
+    "filterTable": "Filterable table"
   },
   "video": {
     "title": "Video – {name}",

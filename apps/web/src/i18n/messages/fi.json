@@ -251,7 +251,8 @@
       "tab": "Välilehti {number}",
       "draft": "Luonnos",
       "loading": "Ladataan"
-    }
+    },
+    "filterTable": "Suodatettava taulukko"
   },
   "video": {
     "title": "Video – {name}",
