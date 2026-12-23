@@ -21,6 +21,9 @@ export default [
     // Search and the personal home, the bottom bar's Haku and Omat (design-system.md §5.3).
     route("haku", "routes/search.tsx"),
     route("omat", "routes/omat.tsx"),
+    // A profile: the user's own, or a person they act for (features/identity-accounts.md §5).
+    route("omat/tiedot", "routes/profile.tsx", { id: "own-profile" }),
+    route("omat/henkilot/:personId", "routes/profile.tsx"),
     // The user's own and their children's entries (ux-brief.md F4).
     route("omat/ilmoittautumiset", "routes/my-registrations.tsx"),
     route("omat/ilmoittautumiset/:entryId", "routes/change-registration.tsx"),
