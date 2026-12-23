@@ -1,4 +1,5 @@
-// Tests for the logging helper. Test data from specs/sample-data.md only.
+// Tests for the logging helper. Test data from specs/sample-data.md only. The registration half of
+// AC-PRV-005 is tested on the real handler, in apps/api/test/integration/create-entries.test.ts.
 //
 // The `@ts-expect-error` lines are the build half of AC-PRV-005: if the helper
 // ever starts accepting a Person object, an email address or a request body,
@@ -19,7 +20,6 @@ const eetu = {
   contactEmail: "sanna.lehtinen@example.com",
   contactPhone: "040 000 0001",
 };
-const competitionId = "0194a3c2-7b1e-7c3a-9f00-000000000201";
 const requestId = "0194a3c2-7b1e-7c3a-9f00-0000000000aa";
 
 const PERSONAL = [
@@ -61,21 +61,6 @@ function assertNoPersonalData(raw: string[]): void {
   }
 }
 
-/** A stand-in for the registration handler until it is built (slice 1, #32). */
-function processRegistration(log: Logger, person: typeof eetu): void {
-  const started = 0;
-  const entryId = logId("0194a3c2-7b1e-7c3a-9f00-000000000301");
-  log.info("request.received", { actionId: code("registration.create") });
-  log.info("registration.created", {
-    actionId: code("registration.create"),
-    personId: logId(person.id),
-    competitionId: logId(competitionId),
-    entryId,
-    outcome: code("accepted"),
-    durationMs: 12 - started,
-  });
-}
-
 describe("AC-PRV-005 Logs carry no personal data", () => {
   it("AC-PRV-005: the helper refuses a Person object, an email address or a request body", () => {
     const { log, raw, lines } = capture();
@@ -115,41 +100,6 @@ describe("AC-PRV-005 Logs carry no personal data", () => {
     for (const line of lines().slice(8, -1)) {
       assert.ok(Number(line["rejectedFields"]) >= 1, JSON.stringify(line));
     }
-  });
-
-  it("AC-PRV-005: a registration request's log lines contain only IDs, the action ID and the outcome", () => {
-    const { log, raw, lines } = capture();
-
-    processRegistration(log, eetu);
-
-    assertNoPersonalData(raw);
-    assert.equal(lines().length, 2);
-    for (const line of lines()) {
-      assert.equal(line["requestId"], requestId);
-      assert.equal(line["actionId"], "registration.create");
-      assert.equal(line["rejectedFields"], undefined);
-      for (const [key, value] of Object.entries(line)) {
-        if (key === "time" || key === "level" || key === "event") continue;
-        assert.ok(
-          key === "requestId" || key.endsWith("Id")
-            ? /^[0-9a-f-]{36}$/.test(String(value)) || key === "actionId"
-            : key === "outcome" || key === "durationMs",
-          `unexpected field ${key}`,
-        );
-      }
-    }
-    assert.deepEqual(lines()[1], {
-      time: "2027-03-01T10:00:00.000Z",
-      level: "info",
-      event: "registration.created",
-      requestId,
-      actionId: "registration.create",
-      personId: eetu.id,
-      competitionId,
-      entryId: "0194a3c2-7b1e-7c3a-9f00-000000000301",
-      outcome: "accepted",
-      durationMs: 12,
-    });
   });
 });
 
