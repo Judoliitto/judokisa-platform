@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Judokisa – kutsu omiin tunnuksiin, malli</title>
+<!--
+  Clickable mockup for slice 5: inviting a child to their own login (identity-accounts.md §5,
+  BR-ID-018, BR-ID-019), the invitation landing page, rejected and expired guardian requests and the
+  read-only "Who can act for me" (delegations.md §5). Not yet approved (#435). Open it from a checkout
+  after `pnpm install` (fonts from packages/ui's node_modules, the logo from packages/ui/assets).
+  Each state has its own address: #F4-… and #F6-…, listed in the bar at the top. Phone layout below
+  1024 px. Colours, fonts and sizes are the tokens of packages/ui/src/tokens.css. Real clubs, made-up
+  people. The dashed bar at the top belongs to the mockup, not to the design. No text may say that an
+  email was sent (ADR-0012).
+-->
+<style>
+@font-face{font-family:"Barlow";font-weight:400;src:url("../../packages/ui/node_modules/@fontsource/barlow/files/barlow-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;src:url("../../packages/ui/node_modules/@fontsource/barlow/files/barlow-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-weight:700;src:url("../../packages/ui/node_modules/@fontsource/barlow/files/barlow-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url("../../packages/ui/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:800;src:url("../../packages/ui/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-italic.woff2") format("woff2")}
+:root{--navy:#16447e;--navy8:#0e2d55;--sky:#17ace4;--sky50:#e3f5fc;--ink:#14202e;--muted:#4a5868;--strong:#7a8796;--line:#dde3ea;--surface:#f3f6f9;
+--ok:#17643f;--okbg:#e6f4ec;--warn:#8a4b00;--warnbg:#fff1d6;--err:#b3261e;--errbg:#fde8e8;--neu:#44515f;--neubg:#eef1f5;
+--body:"Barlow",system-ui,sans-serif;--disp:"Barlow Condensed","Barlow",system-ui,sans-serif;--title:1.875rem;--card:1.3125rem;--tab:1.0625rem;--text:1rem;--meta:.875rem;--label:.75rem}
+@media(min-width:64rem){:root{--title:2.75rem;--card:1.6875rem;--tab:1.1875rem;--text:1.0625rem;--meta:.9375rem;--label:.8125rem}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:400 var(--text)/1.5 var(--body);color:var(--ink);background:#fff;min-height:100vh;overflow-wrap:break-word}
+h1,h2,h3,p{margin:0}button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--navy);outline-offset:2px}.hdr :focus-visible{outline-color:#7fd3f2}
+.mock{display:flex;flex-wrap:wrap;gap:0 .75rem;align-items:center;padding:.25rem 1rem;border-bottom:2px dashed var(--strong);background:var(--warnbg);font-size:.875rem}
+.mock a{color:var(--navy);font-weight:600;padding:.25rem 0}.mock a[aria-current]{color:var(--ink);text-decoration:none;font-weight:700}
+.in{max-width:77.5rem;margin:0 auto;padding-inline:1rem}
+.hdr{background:var(--navy);color:#fff}.hdr .in{display:flex;align-items:center;min-height:3.5rem;gap:1.5rem}.hdr img{height:1.5rem}
+.hdr nav{display:none}.who{margin-left:auto;font-weight:700;text-align:right}
+main.in{padding-block:1rem 3rem;display:flex;flex-direction:column;gap:1rem}
+.back{align-self:flex-start;display:inline-flex;align-items:center;min-height:2.75rem;color:var(--navy);font-weight:600;text-decoration:none;margin-bottom:-.5rem}
+h1{font:italic 800 var(--title)/1.05 var(--disp);color:var(--navy);text-transform:uppercase;display:flex;gap:.625rem;align-items:stretch}
+h1::before{content:"";flex:none;width:.375rem;background:var(--sky);transform:skewX(-12deg);margin-left:.125rem}
+h2{font:italic 800 var(--card)/1.15 var(--disp)}
+.muted{color:var(--muted);font-size:var(--meta)}
+.grid{display:grid;gap:.75rem;align-items:start}
+.card{border:1px solid var(--line);border-radius:12px;padding:1rem;display:flex;flex-direction:column;gap:.75rem;min-width:0}
+.top{display:flex;gap:.75rem;align-items:center}.top>div{flex:1;min-width:0}
+.av{flex:none;width:2.75rem;height:2.75rem;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700}
+.chip{display:inline-block;padding:0 .5rem;border-radius:999px;font-size:var(--label);font-weight:700;line-height:1.8;white-space:nowrap}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.w{background:var(--warnbg);color:var(--warn)}.chip.n0{background:var(--neubg);color:var(--neu)}.chip.e{background:var(--errbg);color:var(--err)}.chip.me{background:var(--sky50);color:var(--navy8)}
+.sec{border-top:1px solid var(--line);padding-top:.75rem;display:flex;flex-direction:column;gap:.5rem;align-items:flex-start;font-size:var(--meta)}
+.addr{font-weight:700;overflow-wrap:anywhere}
+/* Skewed button: the shape is drawn behind the text, so the text stays upright. */
+.btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:2.75rem;padding:.25rem 1.25rem;border:0;background:none;color:var(--navy);font-weight:600;cursor:pointer;text-decoration:none;text-align:center}
+.btn::before{content:"";position:absolute;inset:0 .25rem;transform:skewX(-8deg);border:1.5px solid var(--navy);border-radius:3px;background:#fff;z-index:-1}
+.btn.p{color:#fff}.btn.p::before{background:var(--navy)}.btn.d{color:var(--err)}.btn.d::before{border-color:var(--err)}
+.btns{display:flex;flex-wrap:wrap;gap:.5rem}
+.lnk{display:inline-flex;align-items:center;min-height:2.75rem;color:var(--navy);font-weight:600}
+.note{padding:.75rem 1rem;background:var(--sky50);border-left:4px solid var(--sky);border-radius:3px}
+.status{padding:.5rem .75rem;background:var(--okbg);color:var(--ok);border-radius:3px;font-weight:600}
+/* Dialog: a sheet at the bottom on the phone, 560 px in the middle on the web. */
+.veil{position:fixed;inset:0;background:rgba(14,45,85,.6);display:flex;align-items:flex-end;justify-content:center;z-index:2}
+.dlg{background:#fff;width:100%;max-height:92%;overflow:auto;border-radius:12px 12px 0 0;padding:1.25rem 1rem;display:flex;flex-direction:column;gap:1rem}
+.dlg h2{color:var(--navy);text-transform:uppercase}
+.f{display:flex;flex-direction:column;gap:.25rem}.f label{font-weight:600}
+.f input{width:100%;min-height:3rem;padding:0 .875rem;border:1.5px solid var(--strong);border-radius:12px;background:#fff;font-size:1rem}
+.f input[aria-invalid]{border:2px solid var(--err)}
+.err{color:var(--err);font-weight:600;font-size:var(--meta)}
+.dlg .btns{justify-content:flex-end}
+.narrow{width:100%;max-width:26rem;margin:0 auto;display:flex;flex-direction:column;gap:1rem;padding-top:.5rem}
+.stack{display:flex;flex-direction:column;gap:.75rem}.stack .btn{width:100%;min-height:3rem}
+.or{display:flex;gap:.75rem;align-items:center;color:var(--muted);font-size:var(--meta)}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.wide{max-width:40rem;display:flex;flex-direction:column;gap:1.25rem}
+.group h2{color:var(--navy);text-transform:uppercase;border-bottom:2px solid var(--line);padding-bottom:.25rem}
+.row{display:flex;flex-wrap:wrap;gap:.5rem .75rem;align-items:center;padding:.75rem 0;border-bottom:1px solid var(--line)}.row b{flex:1 1 8rem}.row.muted{font-size:var(--text)}
+@media(min-width:48rem){.grid{grid-template-columns:1fr 1fr}.veil{align-items:center}.dlg{width:35rem;border-radius:12px;padding:1.5rem}}
+@media(min-width:64rem){
+.in{padding-inline:2.5rem}.hdr .in{height:4.5rem;gap:2rem}.hdr img{height:2rem}
+.hdr nav{display:flex;align-self:stretch;gap:2rem}.hdr nav span{display:flex;align-items:center;font:700 var(--tab) var(--disp);text-transform:uppercase;border-block:4px solid transparent}.hdr nav .on{border-bottom-color:var(--sky)}
+main.in{padding-block:1.5rem 4rem}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}}
+</style>
+</head>
+<body>
+<div class="mock" id="mock"><strong>Malli:</strong></div>
+<header class="hdr"><div class="in"><img src="../../packages/ui/assets/brand/judoliitto-logo-white.svg" alt="Suomen Judoliitto"><nav aria-label="Päävalikko"><span>Kilpailut</span><span>Seurat</span><span>Materiaalit</span><span id="omat">Omat</span></nav><span class="who" id="who"></span></div></header>
+<main class="in" id="main"></main>
+<div id="layer"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const chip=(c,t)=>`<span class="chip ${c}">${t}</span>`;
+const card=(initials,name,meta,badge,rest="")=>`<article class="card"><div class="top"><span class="av" aria-hidden="true">${initials}</span><div><h2>${name}</h2>${meta?`<p class="muted">${meta}</p>`:""}</div>${badge}</div>${rest}</article>`;
+const page=(title,intro,body,action="")=>`<a class="back" href="#F4-people">‹ Takaisin</a><h1>${title}</h1>${intro?`<p class="muted">${intro}</p>`:""}${action}${body}`;
+
+/* My people (Sanna) */
+const invite={
+ none:`<div class="sec"><p>Ei omaa tunnusta.</p><a class="btn" href="#F4-invite-form">Kutsu omiin tunnuksiin<span hidden>: Eetu</span></a></div>`,
+ pending:(msg="")=>`<div class="sec">${msg}<p>${chip("w","Kutsu odottaa")}</p><p class="addr">eetu.lehtinen@example.com</p><p class="muted">Eetu ei ole vielä tehnyt tunnusta. Kutsu on voimassa 6.12.2026 asti.</p><div class="btns"><a class="btn" href="#F4-invite-renewed" aria-label="Uusi kutsu: Eetu">Uusi kutsu</a><a class="btn d" href="#F4-invite-revoke" aria-label="Peru kutsu: Eetu">Peru kutsu</a></div></div>`};
+const people=eetu=>page("Omat henkilöt","Henkilöt, joiden puolesta voit toimia. Voit ilmoittaa heidät kilpailuihin.",`<div class="grid">
+${card("SL","Sanna Lehtinen","s. 14.6.1985",chip("me","Minä"))}
+${card("EL","Eetu Lehtinen","s. 14.3.2017 · Vantaan Jukara · 6. kyu",chip("ok","Huoltaja"),eetu)}
+${card("IL","Iida Lehtinen","s. 2.8.2012 · Vantaan Jukara · 3. kyu",chip("ok","Huoltaja"),`<div class="sec"><p>Iidalla on oma tunnus.</p></div>`)}
+</div>`,`<div><a class="btn p" href="#F4-people">+ Lisää lapsi</a></div>`);
+
+const dialog=(title,body)=>`<div class="veil"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt">${title}</h2>${body}</div></div>`;
+const form=(value,error)=>dialog("Kutsu Eetu omiin tunnuksiin",`<p>Omilla tunnuksilla Eetu näkee omat ilmoittautumisensa. Sinä pysyt huoltajana.</p>
+<div class="f"><label for="mail">Eetun sähköpostiosoite</label><input id="mail" type="email" autocomplete="off" value="${value}"${error?' aria-invalid="true" aria-describedby="me mh"':' aria-describedby="mh"'}>${error?`<p class="err" id="me" role="alert">${error}</p>`:""}<p class="muted" id="mh">Kutsun linkki on tarkoitettu vain tähän osoitteeseen. Se on voimassa 14 päivää ja toimii vain kerran.</p></div>
+<div class="btns"><a class="btn" href="#F4-people">Kumoa</a><a class="btn p" href="#F4-invite-pending">Tee kutsu</a></div>`);
+
+/* Invitation landing page */
+const narrow=body=>`<div class="narrow">${body}</div>`;
+const valid=narrow(`<h1>Tee omat tunnukset</h1>
+<p><b>Sanna</b> kutsui sinut Judokisaan, <b>Eetu</b>. Omilla tunnuksilla näet omat ilmoittautumisesi.</p>
+<div class="stack"><a class="btn" href="#F4-landing-valid">Jatka Googlella</a><a class="btn" href="#F4-landing-valid">Jatka Applella</a><a class="btn" href="#F4-landing-valid">Jatka Microsoftilla</a></div>
+<p class="or">tai</p>
+<div class="f"><label for="le">Sähköpostiosoite</label><input id="le" type="email" autocomplete="email"></div>
+<div class="stack"><a class="btn p" href="#F4-landing-valid">Jatka sähköpostilla</a></div>
+<p class="muted">Kutsu toimii vain kerran. Salasanaa ei tarvita.</p>
+<a class="lnk" href="#F4-landing-valid">Tietosuojaseloste</a>`);
+const dead=(title,why,extra="")=>narrow(`<h1>${title}</h1><p>${why}</p><div class="note"><h2>Pyydä uusi kutsu</h2><p>Pyydä uutta kutsua siltä, joka kutsui sinut.</p></div>${extra}<a class="lnk" href="#F4-landing-valid">Etusivulle</a>`);
+
+/* My people (Tiina): guardian requests */
+const request=(badge,text,button="")=>page("Omat henkilöt","Henkilöt, joiden puolesta voit toimia. Voit ilmoittaa heidät kilpailuihin.",`<div class="grid">
+${card("TK","Tiina Koskinen","",chip("me","Minä"))}
+${card("AK","Aino Koskinen","Huoltajapyyntö",badge,`<div class="sec">${text}${button}</div>`)}
+</div>`,`<div><a class="btn p" href="#F4-people">+ Lisää lapsi</a></div>`);
+
+/* Who can act for me (Eetu, under 13) */
+const group=(title,rows)=>`<section class="group"><h2>${title}</h2>${rows}</section>`,none=t=>`<div class="row muted">${t}</div>`;
+const who=page("Kuka voi toimia puolestani","",`<div class="wide"><p class="note"><b>Huoltajasi hoitaa nämä asiat.</b> Voit katsoa tiedot, mutta et muuttaa niitä.</p>
+${group("Huoltajat",`<div class="row"><span class="av" aria-hidden="true">SL</span><b>Sanna Lehtinen</b>${chip("ok","Huoltaja")}</div>`)}
+${group("Valmentajat",none("Ei valmentajia."))}
+${group("Seuran edustajat",`<div class="row"><b>Vantaan Jukara</b><span class="muted">Seuralla ei ole nyt edustajaa.</span></div>`)}
+${group("Estetyt seurat",none("Ei estettyjä seuroja."))}
+${group("Odottavat pyynnöt ja kutsut",none("Ei odottavia."))}
+</div>`).replace('href="#F4-people"','href="#F6-who-under-13"');
+
+const SCREENS={
+"F4-people":["Lapsen kortti","Sanna Lehtinen",people(invite.none)],
+"F4-invite-form":["Kutsulomake","Sanna Lehtinen",people(invite.none),form("")],
+"F4-invite-email-in-use":["Osoite käytössä","Sanna Lehtinen",people(invite.none),form("sanna.lehtinen@example.com","Tällä osoitteella on jo tunnus. Anna osoite, jolla ei ole tunnusta.")],
+"F4-invite-pending":["Kutsu odottaa","Sanna Lehtinen",people(invite.pending())],
+"F4-invite-renewed":["Uusi kutsu tehty","Sanna Lehtinen",people(invite.pending(`<p class="status" role="status">Uusi kutsu on tehty. Aiempi linkki ei enää toimi.</p>`))],
+"F4-invite-revoke":["Peru kutsu","Sanna Lehtinen",people(invite.pending()),dialog("Peru kutsu?",`<p>Eetun kutsun linkki lakkaa toimimasta. Voit tehdä uuden kutsun milloin tahansa.</p><div class="btns"><a class="btn" href="#F4-invite-pending">Älä peru</a><a class="btn d" href="#F4-people">Peru kutsu</a></div>`)],
+"F4-landing-valid":["Kutsusivu: voimassa","",valid],
+"F4-landing-expired":["vanhentunut","",dead("Kutsu on vanhentunut","Kutsun linkki on voimassa 14 päivää, ja tämä aika on kulunut.")],
+"F4-landing-used":["käytetty","",dead("Kutsu on jo käytetty","Kutsun linkki toimii vain kerran. Jos teit jo tunnuksen, kirjaudu sisään.",`<div class="stack"><a class="btn p" href="#F4-landing-used">Kirjaudu sisään</a></div>`)],
+"F4-landing-revoked":["peruttu","",dead("Kutsu on peruttu","Tämän kutsun linkki ei ole enää käytössä.")],
+"F4-request-pending":["Huoltajapyyntö odottaa","Tiina Koskinen",request(chip("w","Odottaa"),`<p>Odottaa vahvistusta.</p><p class="muted">Pyyntö on voimassa 10.12.2026 asti.</p>`,`<a class="btn d" href="#F4-request-pending" aria-label="Peru pyyntö: Aino Koskinen">Peru pyyntö</a>`)],
+"F4-request-rejected":["hylätty","Tiina Koskinen",request(chip("e","Hylätty"),`<p>Pyyntöä ei hyväksytty. Et voi toimia Ainon puolesta.</p><p class="muted">Ota yhteys seuraan tai Judoliittoon.</p>`)],
+"F4-request-expired":["vanhentunut","Tiina Koskinen",request(chip("n0","Vanhentunut"),`<p>Pyyntöä ei vahvistettu 30 päivässä. Et voi toimia Ainon puolesta.</p><p class="muted">Ota yhteys seuraan tai Judoliittoon.</p>`)],
+"F6-who-under-13":["Kuka voi toimia puolestani (alle 13 v)","Eetu Lehtinen",who]};
+
+$("#mock").insertAdjacentHTML("beforeend",Object.entries(SCREENS).map(([k,[t]])=>`<a href="#${k}">${t}</a>`).join(""));
+function go(){let k=location.hash.slice(1);if(!SCREENS[k])k="F4-people";const [,who_,main,layer=""]=SCREENS[k];
+ $("#who").textContent=who_||"Kirjaudu";$("#omat").className=who_?"on":"";$("#main").innerHTML=main;$("#layer").innerHTML=layer;
+ $("#main").inert=!!layer;
+ document.querySelectorAll(".mock a").forEach(a=>a.hash==="#"+k?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));scrollTo(0,0)}
+addEventListener("hashchange",go);go();
+</script>
+</body>
+</html>
