@@ -126,6 +126,8 @@ export const publicRoutes = [
   { path: "/en/haku?q=Lahti", locale: "en", shows: ["Lahden Marraskuun Judo 2026"] },
   { path: "/omat", locale: "fi", shows: ["Et ole kirjautunut sisään."] },
   { path: "/en/omat", locale: "en", shows: ["You are not signed in."] },
+  { path: "/omat/tiedot", locale: "fi", shows: ["Omat tiedot", "Kirjaudu ensin sisään."] },
+  { path: "/en/omat/tiedot", locale: "en", shows: ["My profile", "Sign in first."] },
   { path: "/seurat", locale: "fi", shows: ["Tampereen Judo", "Suomi"] },
   { path: "/seurat?q=Tampere", locale: "fi", shows: ["1 seura", "Tampereen Judo"] },
   { path: "/en/seurat", locale: "en", shows: ["Tampereen Judo", "Finland"] },
