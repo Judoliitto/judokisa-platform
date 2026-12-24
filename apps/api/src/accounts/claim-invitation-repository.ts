@@ -42,6 +42,15 @@ export async function loadClaimInvitation(db: Tx, key: Key): Promise<ClaimInvita
       : "tokenHash" in key
         ? ["t.token_hash = $1", key.tokenHash]
         : ["v.pending_person_id = $1", key.pendingFor];
+  return (await selectInvitations(db, condition, value))[0];
+}
+
+/** The pending invitations of these persons, overdue ones too: at most one each. */
+export const loadPendingClaimInvitations = (db: Tx, personIds: readonly string[]) =>
+  selectInvitations(db, "v.pending_person_id = ANY($1::uuid[])", personIds);
+
+/** The condition is a constant of this file with the parameter $1, never input. */
+async function selectInvitations(db: Tx, condition: string, value: unknown) {
   const { rows } = await db.query<ClaimInvitation>(
     `SELECT v.id, v.person_id AS "personId", v.kind, v.status, v.email, v.token_id AS "tokenId",
             v.created_at AS "createdAt", t.expires_at AS "expiresAt",
@@ -58,7 +67,7 @@ export async function loadClaimInvitation(db: Tx, key: Key): Promise<ClaimInvita
       WHERE ${condition}`,
     [value],
   );
-  return rows[0];
+  return rows;
 }
 
 /** Whether the one who invited could still do it today (Q138, BR-NTF-013). */
@@ -101,9 +110,10 @@ export interface NewInvitation {
   readonly id: string;
   readonly tokenId: string;
   readonly personId: string;
-  readonly kind: "guardian_invite" | "admin_invite";
+  readonly kind: InvitationKind;
   readonly email: string;
-  readonly invitedByAccountId: string;
+  /** Null when the system invites at 18. */
+  readonly invitedByAccountId: string | null;
 }
 
 /** Saves the invitation without a token: there is none until its message is sent. */

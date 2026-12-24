@@ -84,7 +84,7 @@ GitHub Actions could also start the job, but production would then depend on the
 
 | Job | Does | Rule |
 |---|---|---|
-| `family` | Ends guardian links at 18 and expires old guardian requests, with their notices and the claim invitation at 18 | BR-ID-035, BR-ID-041, BR-ID-043 |
+| `family` | Ends guardian links at 18 and expires old guardian requests, with their notices and the claim invitation at 18. Ends overdue claim invitations, and clears the names typed in requests 30 days after they ended | BR-ID-019, BR-ID-035, BR-ID-041, BR-ID-043 |
 | `complete-competitions` | Completes competitions 7 days after they end | BR-CMP-022 |
 | `retention` | Erases data whose time has passed | BR-PRV-002 |
 
