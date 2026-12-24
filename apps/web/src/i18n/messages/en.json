@@ -1514,12 +1514,31 @@
     "empty": "You don't act for anyone else yet.",
     "guardianCan": "As a guardian you can register your child for competitions, change and withdraw their registrations and keep their details up to date.",
     "stepDown": {
-      "button": "Step down as guardian",
-      "title": "Step down as guardian?",
-      "text": "You will no longer see or change their details, register them for competitions, or change and withdraw their registrations. Registrations already made stay in force. To become their guardian again, your request has to be confirmed.",
       "keep": "Keep",
-      "confirm": "Step down",
-      "failed": "Stepping down failed. Try again."
+      "guardian": {
+        "button": "Step down as guardian",
+        "title": "Step down as guardian?",
+        "text": "You will no longer see or change their details, register them for competitions, or change and withdraw their registrations. Registrations already made stay in force. To become their guardian again, your request has to be confirmed.",
+        "confirm": "Step down",
+        "failed": "Stepping down failed. Try again.",
+        "done": "You stepped down as guardian"
+      },
+      "coach": {
+        "button": "Step down as coach",
+        "title": "Step down as coach?",
+        "text": "You will no longer see their details, register them for competitions, or change and withdraw their registrations. Registrations already made stay in force. To become their coach again, you need a new invitation.",
+        "confirm": "Step down",
+        "failed": "Stepping down failed. Try again.",
+        "done": "You stepped down as coach"
+      },
+      "trusted_helper": {
+        "button": "Step down as trusted helper",
+        "title": "Step down as trusted helper?",
+        "text": "You will no longer see or change their details, register them for competitions, or change and withdraw their registrations. Registrations already made stay in force. To become their trusted helper again, you need a new invitation.",
+        "confirm": "Step down",
+        "failed": "Stepping down failed. Try again.",
+        "done": "You stepped down as trusted helper"
+      }
     },
     "cancel": {
       "button": "Cancel request",
@@ -1530,7 +1549,6 @@
       "failed": "Cancelling the request failed. Try again."
     },
     "message": {
-      "steppedDown": "You stepped down as guardian",
       "cancelled": "The request was cancelled",
       "changed": "This changed just now. Check it and try again if needed.",
       "ended": "This had already ended",

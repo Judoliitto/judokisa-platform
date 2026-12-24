@@ -14,6 +14,7 @@ import {
   fullName,
   gradeParts,
   personPath,
+  stepDownText,
   type FamilyPerson,
   type GuardianRequest,
   type MyPerson,
@@ -106,12 +107,12 @@ export function ChildCard({
         actions.includes("step_down") && (
           <Button
             variant="text"
-            aria-label={`${t("stepDown.button")}: ${name}`}
+            aria-label={`${t(stepDownText(relationship, "button"))}: ${name}`}
             onPress={() => {
               onStepDown(entry);
             }}
           >
-            {t("stepDown.button")}
+            {t(stepDownText(relationship, "button"))}
           </Button>
         )
       }
