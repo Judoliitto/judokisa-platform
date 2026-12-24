@@ -33,7 +33,7 @@ export async function loadDelegation(
 }
 
 /**
- * Locks the guardian link that gives the caller the right to decide. Without the lock, a decision
+ * Locks the guardian link that gives someone the right to decide or invite. Without the lock, a decision
  * and the end of that link would change different rows, and both could be saved whichever came
  * first. With it, a decision that comes second conflicts and is made again without the link.
  */
