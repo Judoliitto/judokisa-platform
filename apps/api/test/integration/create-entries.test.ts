@@ -400,7 +400,11 @@ describe("createEntries", () => {
     for (const line of lines)
       for (const [key, value] of Object.entries(line))
         assert.match(String(value), allowed[key] ?? /^(?!)/, `${key} in ${JSON.stringify(line)}`);
-    assert.doesNotMatch(logs.join("\n"), /Eetu|Lehtinen|Jukara|2017|@|040 000/);
+    // The IDs are random and could hold "2017" (#501). Each is a UUID, as checked above.
+    const rest = lines.map((line) =>
+      Object.entries(line).filter(([key]) => key !== "requestId" && key !== "accountId"),
+    );
+    assert.doesNotMatch(JSON.stringify(rest), /Eetu|Lehtinen|Jukara|2017|@|040 000/);
   });
 
   describe("AC-REG-002 — The registration window", () => {

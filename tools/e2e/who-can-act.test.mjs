@@ -3,6 +3,7 @@
 // pending request and no coach: the coach is added here, and both are put back afterwards.
 /* global fetch, AbortSignal -- Node.js 24 globals */
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { after, before, describe, it } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import { chromium } from "playwright";
@@ -16,6 +17,8 @@ const IIDA = id(4002);
 const MIKKO = id(4003);
 const SANNA_GUARDS_IIDA = id(4601);
 const TIINAS_REQUEST = id(4602);
+const AINO = id(4004);
+const TIINA = id(4013);
 // Made here and removed afterwards.
 const COACH_LINK = id(990201);
 
@@ -116,5 +119,87 @@ describe("Who can act for me", () => {
       [TIINAS_REQUEST],
     );
     assert.deepEqual(rows[0], { status: "active", verification_method: "athlete_approval" });
+  });
+});
+
+// The whole way from asking to seeing (features/delegations.md §5). The seed's request by Tiina is
+// set aside, so that she makes it herself, and put back as the seed has it.
+describe("AC-ID-018 — Asking to be the guardian of an existing child", () => {
+  let seeded;
+
+  /** Tiina as seeded: the request pending, and no date of birth (sample-data.md). */
+  async function putBack() {
+    await db.query(
+      "DELETE FROM delegations WHERE delegate_person_id = $1 AND subject_person_id = $2",
+      [TIINA, AINO],
+    );
+    const columns = Object.keys(seeded);
+    await db.query(
+      `INSERT INTO delegations (${columns.join(", ")})
+       VALUES (${columns.map((_, at) => `$${String(at + 1)}`).join(", ")})`,
+      Object.values(seeded),
+    );
+    await db.query("UPDATE persons SET date_of_birth = NULL WHERE id = $1", [TIINA]);
+  }
+
+  before(async () => {
+    const file = new URL("../../packages/db/seed/0011-delegations.json", import.meta.url);
+    const { rows } = JSON.parse(await readFile(file, "utf8"));
+    seeded = rows.find((row) => row.id === TIINAS_REQUEST);
+    await putBack();
+    await db.query("DELETE FROM delegations WHERE id = $1", [TIINAS_REQUEST]);
+  });
+  after(putBack);
+
+  it("AC-ID-018: Tiina asks and sees nothing of Aino until Aino approves", async () => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    context.setDefaultTimeout(30_000);
+    try {
+      const page = await context.newPage();
+      const open = (path) => page.goto(origin + path, { waitUntil: "networkidle" });
+      const main = page.getByRole("main");
+      const ainosCard = page.getByRole("article", { name: "Aino Koskinen" });
+
+      await open("/kirjaudu");
+      await page.getByLabel("Sähköpostiosoite").fill("tiina.koskinen@example.com");
+      await page.getByRole("button", { name: "Jatka", exact: true }).click();
+      // The seed has no date of birth for her, and the service asks for it first.
+      await page.getByRole("heading", { name: "Syntymäaika puuttuu" }).waitFor();
+      await page.getByLabel("Syntymäaika (p.k.vvvv)").fill("1.3.1985");
+      await page.getByRole("button", { name: "Tallenna" }).click();
+      await page.getByText("Kirjautuneena Tiina Koskinen").waitFor();
+
+      await open("/omat/henkilot/lisaa");
+      await page.getByLabel("Etunimi").fill("Aino");
+      await page.getByLabel("Sukunimi").fill("Koskinen");
+      await page.getByLabel("Syntymäaika (p.k.vvvv)").fill("21.5.2011");
+      await page.getByRole("radio", { name: "Tyttö" }).check({ force: true });
+      await page.getByRole("button", { name: "Tallenna lapsi" }).click();
+      await page.getByText("Aino Koskinen saattaa jo olla Judokisassa").waitFor();
+      await ainosCard.getByText("Odottaa vahvistusta.").waitFor();
+      // Nothing of the person who was found, and no way to it (BR-ID-031).
+      assert.doesNotMatch(await main.innerText(), /2011|kyu|Seinäjoen/);
+      assert.equal(await ainosCard.getByRole("link").count(), 0);
+      await open(`/omat/henkilot/${AINO}`);
+      await page.getByText("Henkilöä ei löytynyt").waitFor();
+      assert.doesNotMatch(await main.innerText(), /Aino|2011/);
+      await open("/omat/ilmoittautumiset");
+      await page.getByRole("heading", { level: 1 }).waitFor();
+      assert.doesNotMatch(await main.innerText(), /Aino/);
+
+      await onPage("Aino Koskinen", async (aino) => {
+        await aino.getByRole("button", { name: "Hyväksy: Tiina Koskinen" }).click();
+        const dialog = aino.getByRole("alertdialog");
+        await dialog.getByRole("button", { name: "Hyväksy huoltajaksi" }).click();
+        await aino.getByText("Huoltajalinkki hyväksytty.").waitFor();
+      });
+
+      await open("/omat/henkilot");
+      await ainosCard.getByText("Huoltaja", { exact: true }).waitFor();
+      await ainosCard.getByText("s. 21.5.2011", { exact: false }).waitFor();
+      await ainosCard.getByRole("link", { name: "Tiedot: Aino Koskinen" }).waitFor();
+    } finally {
+      await context.close();
+    }
   });
 });

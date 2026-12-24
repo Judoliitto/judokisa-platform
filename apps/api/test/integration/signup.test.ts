@@ -100,7 +100,10 @@ describe("sign-up with another email (S2-3)", () => {
     assert.equal(refused.status, 422);
     const problem = (await refused.json()) as Record<string, unknown>;
     assert.equal(problem["code"], "under_13_needs_guardian");
-    assert.doesNotMatch(JSON.stringify(problem), /Eetu|Lehtinen|2017/);
+    // The trace ID is random and could hold "2017" (#501).
+    const { traceId, ...rest } = problem;
+    assert.match(String(traceId), /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
+    assert.doesNotMatch(JSON.stringify(rest), /Eetu|Lehtinen|2017/);
 
     assert.deepEqual(await counts(), before);
     assert.equal(await identityExists(email), false);
