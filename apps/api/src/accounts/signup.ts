@@ -131,7 +131,7 @@ export async function insertAccountRow(
   tx: Tx,
   subject: string,
   { accountId, personId }: NewAccountIds,
-  createdBy: "self" | "claim_invitation",
+  createdBy: "self" | "guardian" | "administrator" | "claim_invitation",
 ): Promise<boolean> {
   const { rowCount } = await tx.query(
     `
