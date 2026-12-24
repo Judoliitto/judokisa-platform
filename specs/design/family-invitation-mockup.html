@@ -101,7 +101,7 @@ ${card("IL","Iida Lehtinen","s. 2.8.2012 · Vantaan Jukara · 3. kyu",chip("ok",
 
 const dialog=(title,body)=>`<div class="veil"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt">${title}</h2>${body}</div></div>`;
 const form=(value,error)=>dialog("Kutsu Eetu omiin tunnuksiin",`<p>Omilla tunnuksilla Eetu näkee omat ilmoittautumisensa. Sinä pysyt huoltajana.</p>
-<div class="f"><label for="mail">Eetun sähköpostiosoite</label><input id="mail" type="email" autocomplete="off" value="${value}"${error?' aria-invalid="true" aria-describedby="me mh"':' aria-describedby="mh"'}>${error?`<p class="err" id="me" role="alert">${error}</p>`:""}<p class="muted" id="mh">Kutsun linkki on tarkoitettu vain tähän osoitteeseen. Se on voimassa 14 päivää ja toimii vain kerran.</p></div>
+<div class="f"><label for="mail">Eetun sähköpostiosoite</label><input id="mail" type="email" autocomplete="off" value="${value}"${error?' aria-invalid="true" aria-describedby="me mh"':' aria-describedby="mh"'}>${error?`<p class="err" id="me" role="alert">${error}</p>`:""}<p class="muted" id="mh">Kutsun linkki on voimassa 14 päivää ja toimii vain kerran.</p></div>
 <div class="btns"><a class="btn" href="#F4-people">Peruuta</a><a class="btn p" href="#F4-invite-pending">Tee kutsu</a></div>`);
 
 /* Invitation landing page */
