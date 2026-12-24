@@ -51,7 +51,8 @@ export interface DueStep<Row> {
    */
   readonly change: (tx: Tx, rows: readonly Row[], now: Date) => Promise<void>;
   /**
-   * IDs per transaction: 1 by default, at most 500. Raise it only for erasing in bulk. If a
+   * IDs per transaction: 1 by default, at most 500. Raise it only for erasing in bulk, where
+   * `lockDue` returns one row per ID (the run's `skipped` count relies on it). If a
    * batch fails, its records are tried one at a time, so only the bad one is skipped.
    */
   readonly batchSize?: number;
