@@ -128,7 +128,7 @@ const audits = async () =>
     await db.pool().query<Record<string, unknown>>(
       `SELECT actor_account_id AS actor, on_behalf_of_person_id AS person, via, action,
                 entity_type AS type, entity_id AS id, before::json AS before, after::json AS after
-           FROM audit_entries ORDER BY audit_entries.id`,
+           FROM audit_entries ORDER BY occurred_at, entity_id`,
     )
   ).rows;
 const setBirth = (personId: string, birth: string | null) =>
