@@ -12,6 +12,7 @@ import {
   StatusBadge,
 } from "@judokisa/ui";
 import { useTranslations } from "use-intl";
+import { RevokeInvitationDialog } from "../my-people/InviteDialogs";
 import { browserApi } from "../../lib/api";
 import { useAuthorized } from "../../lib/authorized";
 import { formatFinnishDay } from "../../lib/dates";
@@ -30,13 +31,15 @@ interface Lists {
   toDecide: readonly RequestToDecide[];
 }
 
-type Result = "approved" | "rejected" | DecisionFailure;
+type Result = "approved" | "rejected" | "invitationRevoked" | "invitationEnded" | DecisionFailure;
 
 export function WhoCanAct({ personId, isOwn }: { personId: string; isOwn: boolean }) {
   const t = useTranslations("whoCanAct");
   const call = useAuthorized();
   const [state, setState] = useState<Lists | "failed" | "missing" | null>(null);
   const [approving, setApproving] = useState<Decision | null>(null);
+  const [revokingInvitation, setRevokingInvitation] = useState<string | null>(null);
+  const inviteText = useTranslations("invitation");
   const [result, setResult] = useState<Result | null>(null);
   const [pending, setPending] = useState(false);
   const message = useRef<HTMLDivElement>(null);
@@ -161,7 +164,8 @@ export function WhoCanAct({ personId, isOwn }: { personId: string; isOwn: boolea
         />
       ));
   const helpers = ofType("trusted_helper");
-  const succeeded = result === "approved" || result === "rejected";
+  const succeeded =
+    result === "approved" || result === "rejected" || result === "invitationRevoked";
 
   return (
     <div className="flex flex-col gap-5">
@@ -288,9 +292,39 @@ export function WhoCanAct({ personId, isOwn }: { personId: string; isOwn: boolea
                 {t("pending.badge")}
               </StatusBadge>
             }
+            {...(invitation.actions.includes("revoke") && {
+              actions: (
+                <Button
+                  variant="danger-outline"
+                  aria-label={`${inviteText("revoke")}: ${fullName(list.person)}`}
+                  onPress={() => {
+                    setResult(null);
+                    setRevokingInvitation(invitation.id);
+                  }}
+                >
+                  {inviteText("revoke")}
+                </Button>
+              ),
+            })}
           />
         )}
       </PeopleSection>
+      {revokingInvitation && (
+        <RevokeInvitationDialog
+          invitationId={revokingInvitation}
+          name={fullName(list.person)}
+          onClose={() => {
+            setRevokingInvitation(null);
+          }}
+          onDone={(outcome) => {
+            setRevokingInvitation(null);
+            void read().then((next) => {
+              if (next !== "failed") setState(next);
+              setResult(outcome === "done" ? "invitationRevoked" : "invitationEnded");
+            });
+          }}
+        />
+      )}
       <ConfirmDialog
         isOpen={approving !== null}
         onOpenChange={(open) => {
