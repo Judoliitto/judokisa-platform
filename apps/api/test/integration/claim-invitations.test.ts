@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { before, beforeEach, describe, it } from "node:test";
+import { setTimeout } from "node:timers/promises";
 import {
   createTransactionRunner,
   migrate,
@@ -222,7 +223,10 @@ function runnerWith(step: (statement: string) => Promise<unknown>) {
   };
   return createTransactionRunner(source);
 }
-/** Both transactions wait for each other the first time they come to the statement. */
+/**
+ * Both transactions wait for each other the first time they come to the statement. It must come
+ * before their first lock on a shared row: one would otherwise wait for the other for ever.
+ */
 function meetingAt(statement: RegExp) {
   let arrived = 0;
   const both = Promise.withResolvers<undefined>();
@@ -242,6 +246,17 @@ function changedBefore(change: () => Promise<unknown>) {
     done = true;
     await change();
   });
+}
+
+/** Makes the change on another connection once the transaction has taken its snapshot. */
+function changedAfterSnapshot(change: () => Promise<unknown>) {
+  let statements = 0;
+  const runner = runnerWith(async (text) => {
+    // BEGIN takes no snapshot; the first query does. Only the first attempt is disturbed.
+    if (statements > 2 || (statements === 0 && !text.startsWith("BEGIN"))) return;
+    if (statements++ === 2) await change();
+  });
+  return { runner, changed: () => statements > 2 };
 }
 
 const born = (date: string) =>
@@ -450,6 +465,28 @@ describe("own-login invitations", () => {
       assert.deepEqual(await statuses(), []);
     });
 
+    const ends: [string, Name, () => Promise<unknown>, string][] = [
+      ["a guardian whose link ends", "sanna", endLinks, "404 not_found"],
+      ["a guardian whose child turns 18", "sanna", () => born("2008-11-22"), "404 not_found"],
+      ["an Administrator who loses the role", "kaisa", () => loseRole("kaisa"), "404 not_found"],
+      ["a disabled guardian", "sanna", () => disable("sanna"), "401 unauthenticated"],
+      ["a disabled Administrator", "kaisa", () => disable("kaisa"), "401 unauthenticated"],
+    ];
+    for (const [who, by, change, expected] of ends) {
+      it(`${who} after the transaction's snapshot can't invite`, async () => {
+        await invite("sanna", home);
+        const race = changedAfterSnapshot(change);
+        const answer = await invite(by, invited, { app: api(race.runner) });
+        assert.ok(race.changed());
+        assert.equal(outcome(answer), expected);
+        // The earlier invitation isn't replaced.
+        assert.deepEqual(
+          (await invitations()).map(({ status, email }) => [status, email]),
+          [["pending", home]],
+        );
+      });
+    }
+
     it("only a person without an account, whatever the address", async () => {
       const answer = await invite("sanna", "sanna.lehtinen@example.com", { child: person("iida") });
       assert.equal(outcome(answer), "409 person_has_account");
@@ -557,6 +594,36 @@ describe("own-login invitations", () => {
         assert.deepEqual(await eetuAccounts(), []);
       });
     }
+
+    for (const [why, by, change] of cases) {
+      it(`${why} after the transaction's snapshot`, async () => {
+        const token = await invitedToken(by);
+        const child = await newIdentity(invited);
+        const before = await counts();
+        const race = changedAfterSnapshot(change);
+        const answer = await redeem(child, token, api(race.runner));
+        assert.ok(race.changed());
+        assert.equal(outcome(answer), "409 invitation_revoked");
+        assert.deepEqual(await counts(), before);
+        assert.deepEqual(await statuses(), ["pending"]);
+      });
+    }
+
+    it("the end of the link waits for a redemption that has begun", async () => {
+      const token = await invitedToken();
+      const child = await newIdentity(invited);
+      let ended = false;
+      let ending: Promise<unknown> | undefined;
+      const runner = runnerWith(async (text) => {
+        if (ending || !text.includes("INSERT INTO accounts")) return;
+        ending = endLinks().then(() => (ended = true));
+        await setTimeout(100);
+        assert.equal(ended, false);
+      });
+      assert.equal(outcome(await redeem(child, token, api(runner))), "201 ok");
+      assert.ok(ending);
+      await ending;
+    });
 
     it("the day before the 18th birthday it still works", async () => {
       const token = await invitedToken();
@@ -675,7 +742,7 @@ describe("own-login invitations", () => {
     it("two redemptions give one account", async () => {
       const token = await invitedToken();
       const [first, second] = [await newIdentity(invited), await newIdentity(home)];
-      const race = meetingAt(/INSERT INTO accounts/);
+      const race = meetingAt(/SELECT id FROM persons/);
       const answers = await Promise.all([
         redeem(first, token, api(race.runner)),
         redeem(second, token, api(race.runner)),
@@ -689,7 +756,7 @@ describe("own-login invitations", () => {
     it("one person's two requests with the same link give one account", async () => {
       const token = await invitedToken();
       const child = await newIdentity(invited);
-      const race = meetingAt(/INSERT INTO accounts/);
+      const race = meetingAt(/SELECT id FROM persons/);
       const app = api(race.runner);
       const answers = await Promise.all([redeem(child, token, app), redeem(child, token, app)]);
       assert.ok(race.met());
@@ -702,7 +769,7 @@ describe("own-login invitations", () => {
       const [pending] = await query<{ id: string }>("SELECT id FROM claim_invitations");
       const child = await newIdentity(invited);
       const guardian = await signedIn("sanna");
-      const race = meetingAt(/UPDATE claim_invitations/);
+      const race = meetingAt(/UPDATE claim_invitations|SELECT id FROM persons/);
       const app = api(race.runner);
       const [redeemed, revoked] = await Promise.all([
         redeem(child, token, app),
@@ -722,7 +789,7 @@ describe("own-login invitations", () => {
     });
 
     it("two invitations leave one that works", async () => {
-      const race = meetingAt(/INSERT INTO claim_invitations/);
+      const race = meetingAt(/FROM accounts WHERE person_id/);
       const app = api(race.runner);
       const answers = await Promise.all([
         invite("sanna", invited, { app }),

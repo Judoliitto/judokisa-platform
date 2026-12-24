@@ -16,6 +16,7 @@ import type { Services } from "../route.ts";
 import {
   emailInUse,
   endClaimInvitation,
+  holdInviterRight,
   identityEmail,
   insertClaimInvitation,
   invitationFirstNames,
@@ -40,6 +41,7 @@ export type InviteResult =
   | { readonly outcome: "created"; readonly invitation: PendingInvitationView }
   | {
       readonly outcome:
+        | "unauthenticated"
         | "not_found"
         | "forbidden"
         | "idempotency_key_reused"
@@ -133,7 +135,15 @@ export function createClaimInvitation(
 
     const { rows } = await tx.query("SELECT 1 FROM accounts WHERE person_id = $1", [personId]);
     if (rows.length) return { outcome: "person_has_account" };
+    // The router's check of the account was made before this transaction.
+    const active = await tx.query("SELECT 1 FROM accounts WHERE id = $1 AND status = 'active'", [
+      principal.accountId,
+    ]);
+    if (!active.rows.length) return { outcome: "unauthenticated" };
     if (await emailInUse(tx, email)) return { outcome: "email_in_use" };
+
+    const kind = via === "guardian" ? "guardian_invite" : "admin_invite";
+    await holdInviterRight(tx, { kind, personId }, principal);
 
     const actor = { accountId: principal.accountId, via };
     const earlier = await loadClaimInvitation(tx, { pendingFor: personId });
@@ -148,7 +158,7 @@ export function createClaimInvitation(
       id: nextId(),
       tokenId: nextId(),
       personId,
-      kind: via === "guardian" ? "guardian_invite" : "admin_invite",
+      kind,
       email,
       invitedByAccountId: principal.accountId,
     } as const;
@@ -247,6 +257,14 @@ export function redeemClaimInvitation(
     if (own.rows.length) return { outcome: "account_exists" };
     if (await emailInUse(tx, email)) return { outcome: "email_in_use" };
 
+    const { inviterAccountId, inviterPersonId } = invitation;
+    await holdInviterRight(
+      tx,
+      invitation,
+      inviterAccountId && inviterPersonId
+        ? { accountId: inviterAccountId, personId: inviterPersonId }
+        : null,
+    );
     const ids = { accountId, personId };
     if (!(await insertAccountRow(tx, subject, ids, "claim_invitation")))
       throw new Error("The invited person's account was not saved");

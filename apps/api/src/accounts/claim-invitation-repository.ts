@@ -1,6 +1,7 @@
 // The rows of `claim_invitations` with their `action_tokens`, and whether an invitation still
 // works. The notifications, the landing page and the redemption all take the answer from here.
 import type { Tx } from "@judokisa/db";
+import { holdGuardianLink } from "../delegations/delegation-repository.ts";
 import { isEffectiveGuardian } from "../delegations/effective.ts";
 import { belongsToFormerGuardian } from "../delegations/notices.ts";
 import { ageOn, finnishToday } from "../principal.ts";
@@ -104,6 +105,36 @@ export async function invitationState(
   const stands = await (kind === "turned_18" ? invitedAt18 : inviterMay)(db, invitation, today);
   if (!stands) return "revoked";
   return expiresAt.getTime() <= now.getTime() ? "expired" : "usable";
+}
+
+/**
+ * Locks what an invitation stands on: the inviter's guardian link and the person's date of birth,
+ * or the Administrator role, and the inviter's active account. The invitation and these are
+ * different rows, so without the locks both an invitation and the end of the inviter's right could
+ * be saved. With them, a change since this transaction's snapshot raises a conflict, and the next
+ * attempt decides without the right. A later change waits.
+ *
+ * Call it once the right has been read in the same transaction, and before any other change. The
+ * order is the person, the link, the account, the role and then the invitation and its token. The
+ * `family` job takes its locks in the same order, so neither can wait for the other in a circle.
+ * Each lock is taken by the primary key alone, as Aurora DSQL needs it.
+ */
+export async function holdInviterRight(
+  tx: Tx,
+  { kind, personId }: Pick<ClaimInvitation, "kind" | "personId">,
+  inviter: { readonly accountId: string; readonly personId: string } | null,
+): Promise<void> {
+  if (kind !== "admin_invite")
+    await tx.query("SELECT id FROM persons WHERE id = $1 FOR UPDATE", [personId]);
+  if (!inviter) return;
+  if (kind === "guardian_invite") await holdGuardianLink(tx, inviter.personId, personId);
+  await tx.query("SELECT id FROM accounts WHERE id = $1 FOR UPDATE", [inviter.accountId]);
+  if (kind !== "admin_invite") return;
+  const { rows } = await tx.query<{ id: string }>(
+    "SELECT id FROM federation_roles WHERE account_id = $1 AND role = 'administrator'",
+    [inviter.accountId],
+  );
+  await tx.query("SELECT id FROM federation_roles WHERE id = $1 FOR UPDATE", [rows[0]?.id]);
 }
 
 export interface NewInvitation {
