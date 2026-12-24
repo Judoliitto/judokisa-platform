@@ -2,11 +2,16 @@
 // or batch; recipients, duplicates and grouping are handled here, above the delivery port.
 import type { Clock, Tx } from "@judokisa/db";
 import { finnishToday } from "../principal.ts";
-import { catalog } from "./catalog.ts";
+import { catalog, type Catalog } from "./catalog.ts";
 import type { NotificationDelivery } from "./delivery.ts";
 import type { Found } from "./definition.ts";
 import type { EventOf, NotificationEvent, NotificationId } from "./events.ts";
-import type { Language, NotificationMessage, RecipientRef } from "./message.ts";
+import {
+  recipientId,
+  type Language,
+  type NotificationMessage,
+  type RecipientRef,
+} from "./message.ts";
 
 export interface Notifications {
   /**
@@ -16,8 +21,7 @@ export interface Notifications {
   readonly notify: (tx: Tx, event: NotificationEvent) => Promise<void>;
 }
 
-const recipientKey = (ref: RecipientRef) =>
-  ref.kind === "account" ? `account:${ref.accountId}` : `entry_contact:${ref.entryId}`;
+const recipientKey = (ref: RecipientRef) => `${ref.kind}:${recipientId(ref)}`;
 
 /** One message per recipient, with the records of every time it was found (BR-NTF-003). */
 export function groupByRecipient<Id extends NotificationId>(
@@ -50,6 +54,17 @@ export function groupByRecipient<Id extends NotificationId>(
   }));
 }
 
+/** The messages of an event by its recipient rule, on the Finnish date of `now`. */
+export async function findMessages<Id extends NotificationId>(
+  tx: Tx,
+  event: EventOf<Id>,
+  now: Date,
+  definitions: Catalog = catalog,
+): Promise<NotificationMessage<Id>[]> {
+  const found = await definitions[event.id].recipients(tx, event, finnishToday(now));
+  return groupByRecipient(event.id, found);
+}
+
 export function createNotifications(deps: {
   readonly clock: Clock;
   readonly delivery: NotificationDelivery;
@@ -59,12 +74,9 @@ export function createNotifications(deps: {
     throw new Error("Missing API dependency: delivery.enqueue");
   }
   return {
-    // Generic, so that an event stays paired with its own definition as events are added.
-    async notify<Id extends NotificationId>(tx: Tx, event: EventOf<Id>) {
-      const today = finnishToday(clock.now());
-      const found = await catalog[event.id].recipients(tx, event, today);
-      const messages = groupByRecipient(event.id, found);
-      if (messages.length) await delivery.enqueue(tx, messages);
+    async notify(tx, event) {
+      const messages = await findMessages(tx, event, clock.now());
+      if (messages.length) await delivery.enqueue(tx, event, messages);
     },
   };
 }

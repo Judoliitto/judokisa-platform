@@ -2,13 +2,13 @@
 // in the shell win. Like src/main.ts, this start file chooses the delivery adapter.
 import { runCli } from "../src/jobs/cli.ts";
 import { jobs } from "../src/jobs/index.ts";
-import { stubDelivery } from "../src/notifications/adapters/stub.ts";
+import { deliveryFor } from "../src/notifications/adapters/choose.ts";
 
 process.exitCode = await runCli({
   args: process.argv.slice(2),
   env: process.env,
   jobs,
-  delivery: stubDelivery,
+  delivery: deliveryFor,
   print: (line) => {
     console.error(line);
   },

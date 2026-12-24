@@ -6,7 +6,9 @@ import { localIdentity } from "./local-identity.ts";
 import { createTransactionRunner, createPool, type Pool } from "@judokisa/db";
 import { code, createLogger, errorFields } from "@judokisa/log";
 import { createApp } from "./app.ts";
-import { stubDelivery } from "./notifications/adapters/stub.ts";
+import { deliveryFor, emailAdapterFor } from "./notifications/adapters/choose.ts";
+import { startSending } from "./notifications/send-loop.ts";
+import { createSender } from "./notifications/sender.ts";
 import { createNotifications } from "./notifications/service.ts";
 import { readApiConfig } from "./config.ts";
 import { routes } from "./routes/index.ts";
@@ -34,7 +36,7 @@ const app = createApp({
     clock: config.clock,
     db,
     transactions,
-    notifications: createNotifications({ clock: config.clock, delivery: stubDelivery }),
+    notifications: createNotifications({ clock: config.clock, delivery: deliveryFor(config) }),
     ...(identity ? { identity } : {}),
   },
 });
@@ -50,9 +52,23 @@ const server = serve(
   },
 );
 
+// Set only locally: nothing else may start the sending in a process that keeps running.
+const sending = config.email
+  ? startSending(
+      createSender({
+        clock: config.clock,
+        transactions,
+        email: emailAdapterFor(config.email),
+        siteUrl: config.email.siteUrl,
+        log,
+      }),
+      log,
+    )
+  : undefined;
+
 const stop = (): void => {
   server.close();
-  void db.end();
+  void (sending?.stop() ?? Promise.resolve()).then(() => db.end());
 };
 process.on("SIGINT", stop);
 process.on("SIGTERM", stop);

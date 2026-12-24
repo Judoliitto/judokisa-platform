@@ -137,6 +137,7 @@ export const entriesSubmitted: NotificationDefinition<EventOf<"NTF-REG-001">, Re
       ...found(of(withdrawn), "withdrawnEntryId"),
     ];
   },
+  tellsEntrySide: true,
   facts,
   templates: {
     fi: (facts) => ({
@@ -153,6 +154,7 @@ export const entriesSubmitted: NotificationDefinition<EventOf<"NTF-REG-001">, Re
 export const entriesPromoted: NotificationDefinition<EventOf<"NTF-REG-003">, RegistrationFacts> = {
   recipients: async (tx, { entryIds }, today) =>
     found(await registrantSideAndContacts(tx, entryIds, today), "entryId"),
+  tellsEntrySide: true,
   facts,
   templates: {
     fi: (facts) => ({
@@ -185,6 +187,7 @@ export const entriesWithdrawnLate: NotificationDefinition<
       records: { entryId: [row.entry_id] },
     }));
   },
+  tellsEntrySide: false,
   facts,
   templates: {
     fi: (facts) => ({

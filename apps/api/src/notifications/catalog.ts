@@ -17,9 +17,11 @@ export interface Facts {
   "NTF-REG-004": RegistrationFacts;
 }
 
-export const catalog: {
+export type Catalog = {
   readonly [Id in NotificationId]: NotificationDefinition<EventOf<Id>, Facts[Id]>;
-} = {
+};
+
+export const catalog: Catalog = {
   "NTF-CMP-001": competitionCancelled,
   "NTF-REG-001": entriesSubmitted,
   "NTF-REG-003": entriesPromoted,

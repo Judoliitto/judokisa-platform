@@ -2,7 +2,11 @@
 import assert from "node:assert/strict";
 import { createTransactionRunner, type Clock, type Tx } from "@judokisa/db";
 import type { NotificationEvent } from "../src/notifications/events.ts";
-import type { NotificationMessage, RecordRefs } from "../src/notifications/message.ts";
+import {
+  recipientId,
+  type NotificationMessage,
+  type RecordRefs,
+} from "../src/notifications/message.ts";
 import { createNotifications } from "../src/notifications/service.ts";
 
 /** Raises the event after `change`, records its messages and rolls everything back. */
@@ -16,7 +20,7 @@ export async function noticesAfter(
   const notifications = createNotifications({
     clock,
     delivery: {
-      enqueue: (_tx, messages) => {
+      enqueue: (_tx, _event, messages) => {
         recorded = messages;
         return Promise.resolve();
       },
@@ -40,9 +44,7 @@ export const recordsByRecipient = <Value>(
 ): Record<string, Value> =>
   Object.fromEntries(
     messages.map(({ recipient, records }) => [
-      recipient.kind === "account"
-        ? `account:${recipient.accountId}`
-        : `entry_contact:${recipient.entryId}`,
+      `${recipient.kind}:${recipientId(recipient)}`,
       of(records),
     ]),
   );
