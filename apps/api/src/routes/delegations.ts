@@ -1,7 +1,9 @@
 // Who acts for whom (specs/features/delegations.md §4).
 import type { AccountPrincipal, Principal } from "@judokisa/authz";
 import { isUuidV7 } from "@judokisa/db";
+import { requireIdempotencyKey } from "../competitions/creation-http.ts";
 import { requireIfMatch } from "../competitions/managed-http.ts";
+import { addChild, isAdult } from "../delegations/add-child.ts";
 import {
   decideDelegation,
   delegationScope,
@@ -10,7 +12,10 @@ import {
 import { listMyPeople } from "../delegations/list-my-people.ts";
 import { listPersonDelegations } from "../delegations/list-person-delegations.ts";
 import { listRequestsToDecide } from "../delegations/list-requests-to-decide.ts";
-import { problem } from "../problem.ts";
+import { parseNewChild } from "../delegations/new-child-input.ts";
+import { finnishToday } from "../principal.ts";
+import { problem, problemCode } from "../problem.ts";
+import { requestHash } from "../request-hash.ts";
 import { defineRoute, type ApiResult, type RequestContext } from "../route.ts";
 
 /** A `/me` list is about the caller. */
@@ -55,6 +60,40 @@ const decide =
     }
   };
 
+async function addChildHandler(context: RequestContext): Promise<ApiResult> {
+  const { body, services, idempotencyKey } = context;
+  const principal = account(context.principal);
+  const key = requireIdempotencyKey(idempotencyKey);
+  if (!isAdult(principal.age)) throw problem(422, "delegate_too_young");
+  const child = parseNewChild(body, finnishToday(services.clock.now()));
+  const result = await addChild(services, {
+    principal,
+    child,
+    save: { key, requestHash: requestHash(body) },
+  });
+  switch (result.outcome) {
+    case "created":
+    case "requested":
+      return { status: 201, body: result };
+    case "delegate_too_young":
+      throw problem(422, "delegate_too_young");
+    case "club_not_approved":
+      throw problem(422, "validation_failed", {
+        errors: [{ pointer: "/clubId", code: problemCode("club_not_approved") }],
+      });
+    case "child_not_minor":
+      throw problem(422, "child_not_minor");
+    case "match_unclear":
+      throw problem(409, "match_unclear");
+    case "already_guardian":
+      throw problem(409, "already_guardian");
+    case "idempotency_key_reused":
+      throw problem(409, "idempotency_key_reused");
+    case "delegation_ended":
+      throw problem(409, "delegation_ended");
+  }
+}
+
 export const delegationRoutes = [
   defineRoute({
     operationId: "listMyPeople",
@@ -66,6 +105,14 @@ export const delegationRoutes = [
     handler: async ({ principal, services }) => ({
       body: await listMyPeople(services.db, account(principal), services.clock.now()),
     }),
+  }),
+  defineRoute({
+    operationId: "addChild",
+    method: "post",
+    path: "/me/people",
+    permission: "delegation.request",
+    // Every signed-in caller; the age rules and the matching are in the handler.
+    handler: addChildHandler,
   }),
   defineRoute({
     operationId: "listDelegationRequestsToDecide",

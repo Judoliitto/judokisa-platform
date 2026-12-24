@@ -70,6 +70,11 @@ const checks = (today: string): Record<PersonField, Check> => ({
   ),
 });
 
+/** One field on its own, for a new Person. */
+export function checkPersonField(field: PersonField, value: unknown, today: string): Checked {
+  return checks(today)[field](value);
+}
+
 /** The valid changes, or a thrown 422. `today` is the Finnish date. */
 export function parsePersonPatch(body: unknown, today: string): PersonPatch {
   if (!body || typeof body !== "object" || Array.isArray(body) || !Object.keys(body).length) {
