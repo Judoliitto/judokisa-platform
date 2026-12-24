@@ -78,6 +78,8 @@ The child in the link screens (`F4-family-my-people-pending`, `F4-family-add-chi
 
 **Conflict with the spec (the spec wins):** `F4-family-add-child-link-request` shows the matched record's name, date of birth and club, and the list "Kuka vahvistaa linkin?". [Delegations §5](../../features/delegations.md#5-ui-states) ("Possible existing record": no details of the record, and not who can confirm it) and BR-ID-031 forbid both. Build the screen without them; the reference is not the target for this part.
 
+**Conflict with the spec, add child (the spec wins):** `F4-family-add-child-choice` asks whether to create a child or link an existing one, and `F4-family-add-child-form` has a belt field. There is one form: `addChild` matches the entered child and answers which it was (BR-ID-031), and it takes no grade. The grade is set on the child's profile (Q141).
+
 **Conflict with the spec, pending card (the spec wins):** `F4-family-my-people-pending` shows the matched record's date of birth and club, and "Vantaan Jukara:n seuran edustaja" as who confirms the link. [Delegations §5](../../features/delegations.md#5-ui-states) (pending request: "not who can confirm it") and BR-ID-031 forbid both. The reference image is kept; build the pending card without these details and without the confirmer.
 
 **Family states of [delegations §5](../../features/delegations.md#5-ui-states) the prototype lacks** (checked in the prototype's account menus for Sanna, Aino and Mikko, and by signing up as a new user):

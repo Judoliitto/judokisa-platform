@@ -1530,5 +1530,72 @@
       "ended": "This had already ended",
       "refused": "You can no longer do this"
     }
+  },
+  "addChild": {
+    "title": "Add a child",
+    "intro": "Enter the child's details. If the child isn't in Judokisa yet, you become their guardian at once. If the child may already be in Judokisa, the guardianship has to be confirmed first.",
+    "loading": "Loading…",
+    "signInFirst": "Sign in first.",
+    "toSignIn": "Sign in",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "dateOfBirth": "Date of birth (d.m.yyyy)",
+    "gender": "Gender",
+    "genders": {
+      "man": "Boy",
+      "woman": "Girl",
+      "unspecified": "Unspecified"
+    },
+    "club": "Club (optional)",
+    "noClub": "No club",
+    "clubHint": "The club confirms the membership separately.",
+    "clubsFailed": "The clubs could not be loaded. You can add the child without a club.",
+    "save": "Save child",
+    "cancel": "Cancel",
+    "toMyPeople": "My people",
+    "errors": {
+      "required": "This is required.",
+      "too_long": "At most 100 characters.",
+      "invalid_date": "Enter the date as d.m.yyyy, for example 9.5.2019.",
+      "out_of_range": "Check the date of birth.",
+      "invalid_value": "Check this value.",
+      "club_not_approved": "This club can no longer be chosen. Choose another or leave it empty.",
+      "child_not_minor": "You can only add a person under 18."
+    },
+    "created": {
+      "title": "{name} added",
+      "text": "You are now their guardian."
+    },
+    "requested": {
+      "title": "{name} may already be in Judokisa",
+      "text": "Someone must confirm that you are their guardian first. The request is open for 30 days.",
+      "notYet": "You can register them for a competition only after that."
+    },
+    "failed": {
+      "unclear": {
+        "title": "The child could not be added",
+        "text": "We can't add {name} automatically. Contact the Judo Federation."
+      },
+      "alreadyGuardian": {
+        "title": "You are already the guardian",
+        "text": "{name} is already among your people."
+      },
+      "adultsOnly": {
+        "title": "The child could not be added",
+        "text": "Only an adult can add a child."
+      },
+      "ended": {
+        "title": "The guardianship or request has already ended",
+        "text": "Check how things stand and try again if needed."
+      },
+      "tooMany": {
+        "title": "Too many attempts",
+        "text": "Wait a moment and try again."
+      },
+      "other": {
+        "title": "Adding the child failed",
+        "text": "Try again."
+      }
+    }
   }
 }

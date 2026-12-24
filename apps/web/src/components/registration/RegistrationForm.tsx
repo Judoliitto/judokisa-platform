@@ -2,7 +2,7 @@
 // each one's category, weight class, extra fields and contact details, then the review and the
 // confirmation. What the user has chosen is held here, over all the steps. A user who can
 // register only themselves has no step for choosing persons.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import {
   ActingFor,
   ActionBar,
@@ -15,8 +15,10 @@ import {
 } from "@judokisa/ui";
 import { useSearchParams } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
+import { addChildPath } from "../../lib/add-child";
 import { browserApi } from "../../lib/api";
 import { useAuthorized } from "../../lib/authorized";
+import { useFamilyState } from "../../lib/family-state";
 import { dateAndTime, inLocale, type CompetitionOverview } from "../../lib/competition";
 import { myRegistrationsPath } from "../../lib/my-registrations";
 import {
@@ -30,6 +32,9 @@ import {
 } from "../../lib/registration";
 import type { SentEntry } from "../../lib/entry-submission";
 import { useTaskActionBar } from "../../lib/task-bar";
+import { SessionContext } from "../../lib/session";
+import { AddChildLink } from "../family/AddChildLink";
+import { AddedNotice } from "../family/AddedNotice";
 import { Confirmation } from "./Confirmation";
 import { PersonForm } from "./PersonForm";
 import { ReviewStep, type SentRequest } from "./ReviewStep";
@@ -163,7 +168,11 @@ function FormSteps({
   const mine = useTranslations("myRegistrations");
   const locale = useLocale();
   useTaskActionBar();
-  const [chosen, setChosen] = useState<string[]>([]);
+  const accountId = useContext(SessionContext)?.session?.account.accountId;
+  const canAddChild = useCanAddChild();
+  // Back from "Add child": who was chosen, a new child among them.
+  const carried = useFamilyState();
+  const [chosen, setChosen] = useState<string[]>(() => [...(carried?.chosen ?? [])]);
   const [missingChoice, setMissingChoice] = useState(false);
   // Counts the presses that couldn't go on: each takes the focus to what is wrong.
   const [refusals, setRefusals] = useState(0);
@@ -298,6 +307,15 @@ function FormSteps({
     goTo(2);
   }
 
+  const addChild = canAddChild && accountId !== undefined && (
+    <AddChildLink
+      variant="button"
+      href={addChildPath(locale, competition.slug)}
+      chosen={chosen}
+      accountId={accountId}
+    />
+  );
+
   const stepNames = [t("stepWho"), t("stepCategories"), t("stepConfirm")];
   const isNothingLeft = only !== null && step === 1 && nothingLeft(only);
 
@@ -311,6 +329,7 @@ function FormSteps({
           doneLabel={t("done")}
         />
         <ActingFor label={t("registrant")} name={registrant} />
+        {carried?.added && step !== 3 && <AddedNotice added={carried.added} isRegistering />}
         {options.registrationState === "full" && step !== 3 && !isNothingLeft && (
           <Notice tone="warning" size="compact" title={t("competitionFull")}>
             {t("competitionFullText")}
@@ -380,6 +399,7 @@ function FormSteps({
               }}
               errorMessage={missingChoice ? t("chooseOne") : undefined}
             />
+            {addChild}
             <ActionBar>
               <Button onPress={next}>{t("next")}</Button>
             </ActionBar>
@@ -390,6 +410,8 @@ function FormSteps({
               {t("detailsHeading")}
             </h3>
             <p className="text-meta text-muted">{t("retention")}</p>
+            {/* With only the user there is no step for choosing persons to put it on. */}
+            {only && addChild}
             {drafts.map(({ person, draft }) => (
               <PersonForm
                 key={person.personId}
@@ -447,6 +469,25 @@ function FormSteps({
       )}
     </div>
   );
+}
+
+/** Whether to offer "Add child": the API's answer. A failure just leaves the link out. */
+function useCanAddChild(): boolean {
+  const call = useAuthorized();
+  const [canAdd, setCanAdd] = useState(false);
+  useEffect(() => {
+    let active = true;
+    call((headers) => browserApi.GET("/me/people", { headers })).then(
+      ({ data }) => {
+        if (active) setCanAdd(data?.canAddChild ?? false);
+      },
+      () => undefined,
+    );
+    return () => {
+      active = false;
+    };
+  }, [call]);
+  return canAdd;
 }
 
 function isSaved({ result }: SentEntry): boolean {

@@ -5,11 +5,15 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { Button, Link, Notice, PersonCardGrid, Skeleton } from "@judokisa/ui";
 import { data } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
+import { AddChildLink } from "../components/family/AddChildLink";
+import { AddedNotice } from "../components/family/AddedNotice";
 import { ChildCard, MeCard, RequestCard } from "../components/my-people/PeopleCards";
 import { RevokeDialog, type Revoking } from "../components/my-people/RevokeDialog";
+import { addChildPath } from "../lib/add-child";
 import { browserApi } from "../lib/api";
 import { useAuthorized } from "../lib/authorized";
 import { webConfig } from "../lib/config.server";
+import { useFamilyState } from "../lib/family-state";
 import { fullName, type MyPeople as People } from "../lib/my-people";
 import { accountPath, omatPath, type PageHandle } from "../lib/navigation";
 import { SessionContext } from "../lib/session";
@@ -55,7 +59,9 @@ type Message = "steppedDown" | "cancelled" | "changed" | "ended" | "refused";
 
 function People() {
   const t = useTranslations("myPeople");
+  const locale = useLocale();
   const call = useAuthorized();
+  const added = useFamilyState()?.added;
   const [people, setPeople] = useState<People | "failed" | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [revoking, setRevoking] = useState<Revoking | null>(null);
@@ -127,10 +133,13 @@ function People() {
   }
 
   const isAlone = people.people.length === 0 && people.requests.length === 0;
+  const addChild = people.canAddChild && <AddChildLink href={addChildPath(locale)} />;
   return (
     <>
+      {added && !message && <AddedNotice added={added} />}
       <p className="text-meta text-muted">{t("intro")}</p>
-      {/* #448: the "Lisää lapsi" button goes here, when `people.canAddChild`. */}
+      {/* With nobody else yet, the action is in the empty state below. */}
+      {!isAlone && addChild}
       {notice}
       <PersonCardGrid>
         <MeCard person={people.me} />
@@ -167,6 +176,7 @@ function People() {
         <div className="flex max-w-side flex-col gap-2">
           <p className="font-bold">{t("empty")}</p>
           {people.canAddChild && <p>{t("guardianCan")}</p>}
+          {addChild}
         </div>
       )}
       {revoking && (
