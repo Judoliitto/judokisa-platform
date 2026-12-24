@@ -122,6 +122,25 @@ describe("Who can act for me", () => {
   });
 });
 
+describe("AC-ID-032 — Only an adult adds a child", () => {
+  for (const [persona, mayAdd] of [
+    ["Iida Lehtinen", false],
+    ["Sanna Lehtinen", true],
+  ]) {
+    it(`AC-ID-032: My people ${mayAdd ? "offers the link to" : "says why there is none for"} ${persona}`, async () => {
+      await onPage(persona, async (page) => {
+        await page.goto(origin + "/omat/henkilot", { waitUntil: "networkidle" });
+        const main = page.getByRole("main");
+        await page.getByRole("article", { name: persona }).waitFor();
+        const note = main.getByText("Vain täysi-ikäinen voi lisätä lapsen.");
+        assert.equal(await note.count(), mayAdd ? 0 : 1);
+        assert.equal(await main.getByRole("link", { name: "Lisää lapsi" }).count(), mayAdd ? 1 : 0);
+        assert.deepEqual(await layoutProblems(page), []);
+      });
+    });
+  }
+});
+
 // The whole way from asking to seeing (features/delegations.md §5). The seed's request by Tiina is
 // set aside, so that she makes it herself, and put back as the seed has it.
 describe("AC-ID-018 — Asking to be the guardian of an existing child", () => {

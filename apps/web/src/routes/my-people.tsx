@@ -94,6 +94,7 @@ function People() {
 
   // Own-login invitations: the dialog that is open, and what has just happened on which card.
   const inviteText = useTranslations("invitation");
+  const addChildText = useTranslations("addChild");
   const [inviting, setInviting] = useState<MyPerson | null>(null);
   const [revokingInvitation, setRevokingInvitation] = useState<MyPerson | null>(null);
   const [renewing, setRenewing] = useState<string | null>(null);
@@ -192,7 +193,12 @@ function People() {
   }
 
   const isAlone = people.people.length === 0 && people.requests.length === 0;
-  const addChild = people.canAddChild && <AddChildLink href={addChildPath(locale)} />;
+  // Why there is no link, in its place (BR-ID-050). The API decides who may add.
+  const addChild = people.canAddChild ? (
+    <AddChildLink href={addChildPath(locale)} />
+  ) : (
+    <p className="text-meta text-muted">{addChildText("failed.adultsOnly.text")}</p>
+  );
   return (
     <>
       {added && !message && <AddedNotice added={added} />}
