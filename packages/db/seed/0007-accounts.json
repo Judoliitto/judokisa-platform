@@ -208,6 +208,15 @@
       "persona_description_fi": null,
       "persona_description_en": null,
       "status": "active"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004117",
+      "person_id": "0193a5c0-0000-7000-8000-000000004038",
+      "local_subject": "0193a5c0-0000-7000-8000-000000004217",
+      "persona_shortcut": false,
+      "persona_description_fi": null,
+      "persona_description_en": null,
+      "status": "active"
     }
   ]
 }

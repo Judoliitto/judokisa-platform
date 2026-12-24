@@ -97,6 +97,22 @@
       "valid_until": "2031-04-08",
       "created_at": "2026-09-01T09:00:00Z",
       "updated_at": "2026-09-01T09:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004606",
+      "subject_person_id": "0193a5c0-0000-7000-8000-000000004023",
+      "delegate_person_id": "0193a5c0-0000-7000-8000-000000004038",
+      "type": "guardian",
+      "status": "active",
+      "requested_by_account_id": "0193a5c0-0000-7000-8000-000000004117",
+      "requested_at": "2026-09-01T09:00:00Z",
+      "requested_first_name": null,
+      "requested_last_name": null,
+      "verification_method": "created_person",
+      "approved_at": "2026-09-01T09:00:00Z",
+      "valid_until": "2027-03-09",
+      "created_at": "2026-09-01T09:00:00Z",
+      "updated_at": "2026-09-01T09:00:00Z"
     }
   ]
 }

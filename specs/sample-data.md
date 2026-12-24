@@ -27,7 +27,7 @@
 
 Email addresses, where a flow needs one, are `firstname.lastname@example.com` without Finnish letters (e.g. `jari.makela@example.com`). `example.com` is reserved and never delivers mail.
 
-**Gender** (registration needs it). Women: Sanna, Iida, Aino, Leena, Kaisa, Heidi and Tiina; Venla, Emma, Sofia, Ella and Saga (section 3); Katja and Nina; Noora, Anni and Sini (section 8). Men: everyone else.
+**Gender** (registration needs it). Women: Sanna, Iida, Aino, Leena, Kaisa, Heidi and Tiina; Venla, Emma, Sofia, Ella and Saga (section 3); Katja, Nina and Marjut; Noora, Anni and Sini (section 8). Men: everyone else.
 
 The seed saves a **default weight class** for Eetu (-30), Iida (-44), Aino (-57) and Mikko's club members (section 3). Sanna's phone number is the one in section 4; no one else has one.
 
@@ -154,7 +154,7 @@ The staff integration tests (AC-CMP-017) start Espoon Kevätjudo 2027 without Le
 
 The creation tests use **Espoon Syysjudo 2027** (Muu, 2.10.2027, AC-CMP-005). They reuse the name and date for the KV, Kata and Team variants and for simultaneous requests. These drafts exist only in the test database.
 
-The registration options tests give Aatu Mattila a guardian link from Ville Mattila, and Eetu Lehtinen a second one from Katja Salonen. They also let Elias Salonen block Tampereen Judo, request a membership in Vantaan Jukara and have the email elias.salonen@example.com. The entry tests let Sofia Lindqvist block Tampereen Judo. The delegation tests give Ville Mattila a link of each type and status to Aatu Mattila, and Aatu a guardian link from Katja Salonen. The `createEntries` tests give Aatu Mattila the same guardian link, remove Onni Heikkinen's date of birth, use the contact emails koti@example.com and toinen@example.com, and give Tampereen Talvijudo 2026 the AC-REG-011 select field `training_camp` and an optional text field `note` ("Note"). The entry change tests give Aatu Mattila the same guardian link, let Sofia Lindqvist block Tampereen Judo, make Leena Virtanen Competition Manager of Tampereen Talvijudo 2026 and Heidi Laine Competition Responsible of Pohjoisen Judokisat 2027, and give Tampereen Talvijudo 2026 a required checkbox `training_camp`, a text field `note` and a number field `grade_years`. They also make Sanna Lehtinen a Competition Manager of Tampereen Talvijudo 2026 and Pohjoisen Judokisat 2027, Noora Kinnunen, Riku Haapala and Ville Mattila Competition Managers of Pohjoisen Judokisat 2027, and Kaisa Nieminen a guardian of Eetu Lehtinen. They use the contact email koti@example.com. The tests of reading entries use the same guardian link, block, role, fields and contact email, remove Eetu Lehtinen's date of birth, and add Elias Salonen to his entry as a second participant. These changes apply only in the test database.
+The registration options tests give Aatu Mattila a guardian link from Ville Mattila, and Eetu Lehtinen a second one from Katja Salonen. They also let Elias Salonen block Tampereen Judo, request a membership in Vantaan Jukara and have the email elias.salonen@example.com. The entry tests let Sofia Lindqvist block Tampereen Judo. The delegation tests give Ville Mattila a link of each type and status to Aatu Mattila, and Aatu a guardian link from Katja Salonen. The expired status in that set is the expired request of these tests. They also insert Iida Lehtinen's coach link to Mikko Rantanen, which is shown by name and gives no rights (AC-ID-030). The seed has no coach link. The `createEntries` tests give Aatu Mattila the same guardian link, remove Onni Heikkinen's date of birth, use the contact emails koti@example.com and toinen@example.com, and give Tampereen Talvijudo 2026 the AC-REG-011 select field `training_camp` and an optional text field `note` ("Note"). The entry change tests give Aatu Mattila the same guardian link, let Sofia Lindqvist block Tampereen Judo, make Leena Virtanen Competition Manager of Tampereen Talvijudo 2026 and Heidi Laine Competition Responsible of Pohjoisen Judokisat 2027, and give Tampereen Talvijudo 2026 a required checkbox `training_camp`, a text field `note` and a number field `grade_years`. They also make Sanna Lehtinen a Competition Manager of Tampereen Talvijudo 2026 and Pohjoisen Judokisat 2027, Noora Kinnunen, Riku Haapala and Ville Mattila Competition Managers of Pohjoisen Judokisat 2027, and Kaisa Nieminen a guardian of Eetu Lehtinen. They use the contact email koti@example.com. The tests of reading entries use the same guardian link, block, role, fields and contact email, remove Eetu Lehtinen's date of birth, and add Elias Salonen to his entry as a second participant. These changes apply only in the test database.
 
 ### 2.5 Entries of Vantaan Kesäjudo 2027
 
@@ -239,8 +239,11 @@ Competition year 2026. Proposed category = saved default if eligible, otherwise 
 | Juha Räsänen | 6.2.1983 | Topias Räsänen |
 | Katja Salonen | 19.8.1984 | Elias Salonen |
 | Nina Berg | 27.10.1986 | Saga Berg |
+| Marjut Sorsa | 14.5.1978 | Kasper Ojala |
 
-Every active guardian link in the seed, Sanna's included, began on 1.9.2026 with the verification method `created_person` and is valid until the child's 18th birthday. Tiina Koskinen's request for Aino was made on 18.11.2026.
+Marjut Sorsa's address is `marjut.sorsa@example.com`. She is Kasper Ojala's only guardian in the seed. He is 17 today, so she acts for him until his 18th birthday on 9.3.2027, when her link ends (`BR-ID-041`; the exact date of birth decides).
+
+Every active guardian link in the seed, Sanna's and Marjut's included, began on 1.9.2026 with the verification method `created_person` and is valid until the child's 18th birthday. Tiina Koskinen's request for Aino was made on 18.11.2026.
 
 **Age boundaries** (hard rule 4). "Age (2026)" is the competition year minus the birth year and decides category eligibility only. Guardian rules use the exact date of birth, on the day in question:
 

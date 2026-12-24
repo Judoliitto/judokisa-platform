@@ -120,7 +120,7 @@ describe("effective delegations", () => {
         GROUP BY d.type, d.status ORDER BY d.status`,
     );
     assert.deepEqual(rows, [
-      { type: "guardian", status: "active", links: 5, until_18: true },
+      { type: "guardian", status: "active", links: 6, until_18: true },
       { type: "guardian", status: "requested", links: 1, until_18: null },
     ]);
   });
