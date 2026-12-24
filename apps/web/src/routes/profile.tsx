@@ -12,7 +12,7 @@ import type { Locale } from "../i18n/locale";
 import { webConfig } from "../lib/config.server";
 import { finnishToday } from "../lib/dates";
 import { myPeoplePath } from "../lib/my-people";
-import { accountPath, omatPath, type PageHandle } from "../lib/navigation";
+import { accountPath, omatPath, whoCanActPath, type PageHandle } from "../lib/navigation";
 import type { Person } from "../lib/profile";
 import { SessionContext } from "../lib/session";
 import type { Route } from "./+types/profile";
@@ -138,18 +138,25 @@ function LoadedPerson({
     );
   }
   return (
-    <ProfileForm
-      person={state}
-      isOwn={isOwn}
-      today={today}
-      cancelHref={cancelHref}
-      onPerson={setState}
-      reread={async () => {
-        const next = await read();
-        // A passing failure keeps the form and what was typed.
-        if (next !== "failed") setState(next);
-        return typeof next === "string" ? null : next;
-      }}
-    />
+    <>
+      <p>
+        <Link variant="standalone" href={whoCanActPath(locale, isOwn ? undefined : personId)}>
+          {t(isOwn ? "whoCanActOwn" : "whoCanAct")}
+        </Link>
+      </p>
+      <ProfileForm
+        person={state}
+        isOwn={isOwn}
+        today={today}
+        cancelHref={cancelHref}
+        onPerson={setState}
+        reread={async () => {
+          const next = await read();
+          // A passing failure keeps the form and what was typed.
+          if (next !== "failed") setState(next);
+          return typeof next === "string" ? null : next;
+        }}
+      />
+    </>
   );
 }
