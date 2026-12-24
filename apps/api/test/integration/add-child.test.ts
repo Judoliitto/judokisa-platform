@@ -116,7 +116,7 @@ const audits = () =>
     `SELECT actor_account_id AS actor, on_behalf_of_person_id AS person, via, action,
             entity_type AS type, entity_id AS id, before::json AS before, after::json AS after,
             verification_method AS method
-       FROM audit_entries ORDER BY id`,
+       FROM audit_entries ORDER BY occurred_at, entity_id`,
   );
 const guardianRows = (child: string) =>
   query(
