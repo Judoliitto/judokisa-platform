@@ -21,7 +21,7 @@ import { useAuthorized } from "../lib/authorized";
 import { webConfig } from "../lib/config.server";
 import { useFamilyState } from "../lib/family-state";
 import { createInvitation } from "../lib/invitation";
-import { fullName, type MyPeople as People, type MyPerson } from "../lib/my-people";
+import { fullName, stepDownText, type MyPeople as People, type MyPerson } from "../lib/my-people";
 import { accountPath, omatPath, type PageHandle } from "../lib/navigation";
 import { SessionContext } from "../lib/session";
 
@@ -65,7 +65,9 @@ export default function MyPeople() {
 const newKey = () => crypto.randomUUID();
 
 /** What has just happened, above the cards. */
-type Message = "steppedDown" | "cancelled" | "changed" | "ended" | "refused";
+type Message =
+  | { kind: "steppedDown"; relationship: MyPerson["relationship"] }
+  | { kind: "cancelled" | "changed" | "ended" | "refused" };
 
 function People() {
   const t = useTranslations("myPeople");
@@ -75,7 +77,7 @@ function People() {
   const [people, setPeople] = useState<People | "failed" | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [revoking, setRevoking] = useState<Revoking | null>(null);
-  const [message, setMessage] = useState<{ kind: Message; name: string } | null>(null);
+  const [message, setMessage] = useState<(Message & { name: string }) | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -163,7 +165,11 @@ function People() {
         tone={message.kind === "steppedDown" || message.kind === "cancelled" ? "info" : "error"}
         size="compact"
         isLive
-        title={t(`message.${message.kind}`)}
+        title={t(
+          message.kind === "steppedDown"
+            ? stepDownText(message.relationship, "done")
+            : `message.${message.kind}`,
+        )}
       >
         {message.name}
       </Notice>
@@ -215,9 +221,10 @@ function People() {
                 message: inviteText(`done.${invited.done}`),
               }),
             }}
-            onStepDown={({ delegationId, delegationVersion, person }) => {
+            onStepDown={({ delegationId, delegationVersion, person, relationship }) => {
               setRevoking({
                 kind: "stepDown",
+                relationship,
                 delegationId,
                 version: delegationVersion,
                 name: fullName(person),
@@ -282,8 +289,11 @@ function People() {
           }}
           onDone={(outcome) => {
             setInvited(null);
-            const done = revoking.kind === "stepDown" ? "steppedDown" : "cancelled";
-            setMessage({ kind: outcome === "done" ? done : outcome, name: revoking.name });
+            const done: Message =
+              revoking.kind === "stepDown"
+                ? { kind: "steppedDown", relationship: revoking.relationship }
+                : { kind: "cancelled" };
+            setMessage({ ...(outcome === "done" ? done : { kind: outcome }), name: revoking.name });
             setRevoking(null);
             focusMessage.current = true;
             setAttempt(attempt + 1);
