@@ -101,6 +101,44 @@ describe("pnpm job", () => {
   }
 });
 
+describe("the skipped count", () => {
+  const ids = [1, 2, 3].map((n) => `0193a5c0-0000-7000-8000-00000000f00${String(n)}`);
+  const count = async (
+    batchSize: number,
+    stillDue: (ids: readonly string[]) => readonly string[],
+  ) => {
+    const job: Job = {
+      name: "partly",
+      run: (run) =>
+        run.eachDue<string>({
+          name: "partly.change",
+          batchSize,
+          find: () => Promise.resolve(ids),
+          lockDue: (_tx, batch) => Promise.resolve(stillDue(batch)),
+          change: () => Promise.resolve(),
+        }),
+    };
+    const [result] = await runJobs([job], {
+      services: {
+        ...testServices("2026-11-22T10:00:00Z"),
+        transactions: {
+          write: (_name, fn) => fn({ query: () => assert.fail("no query expected") }),
+        },
+      },
+      log: createLogger({ sink: () => undefined }),
+    });
+    return [result?.changed, result?.skipped];
+  };
+
+  it("counts the records of a partly handled batch that were no longer due", async () => {
+    assert.deepEqual(await count(3, (batch) => batch.slice(0, 1)), [1, 2]);
+  });
+
+  it("is zero when one ID has several rows", async () => {
+    assert.deepEqual(await count(1, ([id = ""]) => [id, id]), [6, 0]);
+  });
+});
+
 describe("the time limit", () => {
   it("starts no new batch or job when little time is left, and fails the run", async () => {
     let remaining = reservedMs;

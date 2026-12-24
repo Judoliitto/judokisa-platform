@@ -130,6 +130,8 @@ export const publicRoutes = [
   { path: "/en/omat/tiedot", locale: "en", shows: ["My profile", "Sign in first."] },
   { path: "/omat/henkilot", locale: "fi", shows: ["Omat henkilöt", "Kirjaudu ensin sisään."] },
   { path: "/en/omat/henkilot", locale: "en", shows: ["My people", "Sign in first."] },
+  { path: "/omat/henkilot/lisaa", locale: "fi", shows: ["Lisää lapsi", "Kirjaudu ensin sisään."] },
+  { path: "/en/omat/henkilot/lisaa", locale: "en", shows: ["Add a child", "Sign in first."] },
   {
     path: "/omat/kuka-voi-toimia",
     locale: "fi",
