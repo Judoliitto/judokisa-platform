@@ -610,7 +610,7 @@ describe("email outbox", () => {
     const invitation = id("4981");
     const token = id("4982");
     const hashOf = (value: string) => createHash("sha256").update(value).digest("hex");
-    /** Test only: an invitation notice. #445 adds the real one. */
+    /** Test only: a small invitation notice. claim-invitations.test.ts tests the real one. */
     const definitions: Catalog = {
       ...catalog,
       "NTF-CMP-001": {
