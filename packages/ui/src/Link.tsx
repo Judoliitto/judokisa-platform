@@ -2,6 +2,14 @@ import { useRef, type ReactNode } from "react";
 import { mergeProps, useFocusRing, useHover, useLink, type AriaLinkOptions } from "react-aria";
 import { cx } from "./classes.ts";
 
+// What a link may hand to the app's router with the address (RouterProvider).
+declare module "react-aria-components" {
+  interface RouterConfig {
+    /** History state for the page the link opens: what must not be in an address. */
+    routerOptions: { state?: unknown };
+  }
+}
+
 export type LinkVariant =
   | "inline"
   | "standalone"

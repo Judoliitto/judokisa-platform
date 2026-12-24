@@ -1621,5 +1621,72 @@
       "failed": "Tallentaminen ei onnistunut. Yritä uudelleen."
     },
     "person": "Henkilö"
+  },
+  "addChild": {
+    "title": "Lisää lapsi",
+    "intro": "Anna lapsen tiedot. Jos lapsi ei ole vielä Judokisassa, sinusta tulee heti hänen huoltajansa. Jos lapsi saattaa jo olla Judokisassa, huoltajuus pitää ensin vahvistaa.",
+    "loading": "Ladataan…",
+    "signInFirst": "Kirjaudu ensin sisään.",
+    "toSignIn": "Kirjaudu",
+    "firstName": "Etunimi",
+    "lastName": "Sukunimi",
+    "dateOfBirth": "Syntymäaika (p.k.vvvv)",
+    "gender": "Sukupuoli",
+    "genders": {
+      "man": "Poika",
+      "woman": "Tyttö",
+      "unspecified": "Ei määritelty"
+    },
+    "club": "Seura (valinnainen)",
+    "noClub": "Ei seuraa",
+    "clubHint": "Seura vahvistaa jäsenyyden erikseen.",
+    "clubsFailed": "Seuroja ei voitu ladata. Voit lisätä lapsen ilman seuraa.",
+    "save": "Tallenna lapsi",
+    "cancel": "Peruuta",
+    "toMyPeople": "Omat henkilöt",
+    "errors": {
+      "required": "Tämä tieto tarvitaan.",
+      "too_long": "Enintään 100 merkkiä.",
+      "invalid_date": "Anna päivämäärä muodossa p.k.vvvv, esimerkiksi 9.5.2019.",
+      "out_of_range": "Tarkista syntymäaika.",
+      "invalid_value": "Tarkista tämä tieto.",
+      "club_not_approved": "Seuraa ei voi enää valita. Valitse toinen tai jätä tyhjäksi.",
+      "child_not_minor": "Voit lisätä vain alle 18-vuotiaan."
+    },
+    "created": {
+      "title": "{name} lisätty",
+      "text": "Olet nyt hänen huoltajansa."
+    },
+    "requested": {
+      "title": "{name} saattaa jo olla Judokisassa",
+      "text": "Jonkun täytyy ensin vahvistaa, että olet hänen huoltajansa. Pyyntö on voimassa 30 päivää.",
+      "notYet": "Voit ilmoittaa hänet kilpailuun vasta vahvistuksen jälkeen."
+    },
+    "failed": {
+      "unclear": {
+        "title": "Lasta ei voitu lisätä",
+        "text": "Emme voi lisätä lasta {name} automaattisesti. Ota yhteys Judoliittoon."
+      },
+      "alreadyGuardian": {
+        "title": "Olet jo huoltaja",
+        "text": "{name} on jo henkilöissäsi."
+      },
+      "adultsOnly": {
+        "title": "Lasta ei voitu lisätä",
+        "text": "Vain täysi-ikäinen voi lisätä lapsen."
+      },
+      "ended": {
+        "title": "Huoltajuus tai pyyntö on jo päättynyt",
+        "text": "Tarkista tilanne ja yritä tarvittaessa uudelleen."
+      },
+      "tooMany": {
+        "title": "Liian monta yritystä",
+        "text": "Odota hetki ja yritä uudelleen."
+      },
+      "other": {
+        "title": "Lapsen lisääminen epäonnistui",
+        "text": "Yritä uudelleen."
+      }
+    }
   }
 }
