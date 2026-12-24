@@ -334,7 +334,7 @@ Defined in `features/notifications.md`.
 
 ## 9. Audit, privacy and logging
 
-**Audit entries** (§2.8): account created (with `created_by`); identity claim requested, approved, rejected, cancelled; claim invitation created, accepted, revoked; Person merge from a claim; account blacklisted, unblacklisted, deactivated, reactivated. **Added to §2.8 by this spec:** sign-in email changes, sign-in method links and removals, and changes to identity fields (name, date of birth, gender, nationality, grade) — these protect the age rules and help investigate account takeover.
+**Audit entries** (§2.8): account created (with `created_by`); identity claim requested, approved, rejected, cancelled; claim invitation created, accepted, revoked, expired; Person merge from a claim; account blacklisted, unblacklisted, deactivated, reactivated. **Added to §2.8 by this spec:** sign-in email changes, sign-in method links and removals, and changes to identity fields (name, date of birth, gender, nationality, grade) — these protect the age rules and help investigate account takeover.
 
 **Personal data:** first-time profile fields (Person), sign-in email (Account), invited email (ClaimInvitation, erased when it ends). Under-13 sign-up attempts store nothing (BR-ID-012). Profile pictures: processed image only.
 

@@ -60,22 +60,28 @@ async function mayInvite(tx: Tx, principal: AccountPrincipal, personId: string, 
   } as const;
 }
 
-function auditInvitation(
+export function auditInvitation(
   tx: Tx,
-  action: "claim_invitation_created" | "claim_invitation_revoked" | "claim_invitation_accepted",
+  action:
+    | "claim_invitation_created"
+    | "claim_invitation_revoked"
+    | "claim_invitation_expired"
+    | "claim_invitation_accepted",
   { id, personId, kind }: Pick<ClaimInvitation, "id" | "personId" | "kind">,
-  actor: { readonly accountId: string; readonly via: string },
+  /** No account when a job made the change. */
+  actor: { readonly accountId: string | null; readonly via: string },
   now: Date,
 ) {
   const after = {
     claim_invitation_created: "pending",
     claim_invitation_revoked: "revoked",
+    claim_invitation_expired: "expired",
     claim_invitation_accepted: "accepted",
   }[action];
   return appendAudit(tx, {
     occurredAt: now,
     actorAccountId: actor.accountId,
-    ...(actor.via === "self" ? {} : { onBehalfOfPersonId: personId }),
+    ...(actor.via === "self" || actor.accountId === null ? {} : { onBehalfOfPersonId: personId }),
     via: actor.via,
     action,
     entityType: "claim_invitation",
