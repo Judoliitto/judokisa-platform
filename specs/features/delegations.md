@@ -321,6 +321,8 @@ Then only a guardian request is created, and the child's memberships don't chang
 - **Missing date of birth:** treated as a minor (authorization.md §7), so guardian links stay effective; the nightly job does not expire them until a date exists.
 - **Date of birth corrected across 18:** an Administrator-only change (BR-ID-025); the next request already uses the new date, and the job ends or keeps links accordingly.
 - **Request on a child who turns 18 while pending:** the request expires that day with `end_reason = turned_18`; the now-adult can invite the requester as a trusted helper.
+- **Overdue request that no job has ended yet:** the first attempt to approve, reject or cancel it answers 409 and also ends it, as the job would: `status = rejected` with `request_expired` or `turned_18`, no account in `ended_by_account_id`, an audit entry and `NTF-ID-010`. A guardian link past the 18th birthday is left to the job, which sends one notice for all of the person's links.
+- **A decision while the approver's own guardian link ends:** whichever is saved first counts. If the link ended first, the request is not decided and the answer is 404.
 - **Same person requested twice by the same requester:** one non-ended delegation per (subject, delegate, type) — the second request returns the existing one.
 - **Invitation accepted by someone who is already a delegate of that type:** the invitation is marked accepted and nothing new is created.
 - **Invitee is under 18:** acceptance fails with 422 `delegate_too_young` (BR-ID-036).

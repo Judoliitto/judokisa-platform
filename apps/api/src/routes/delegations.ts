@@ -1,11 +1,17 @@
 // Who acts for whom (specs/features/delegations.md §4).
 import type { AccountPrincipal, Principal } from "@judokisa/authz";
 import { isUuidV7 } from "@judokisa/db";
+import { requireIfMatch } from "../competitions/managed-http.ts";
+import {
+  decideDelegation,
+  delegationScope,
+  type Decision,
+} from "../delegations/decide-delegation.ts";
 import { listMyPeople } from "../delegations/list-my-people.ts";
 import { listPersonDelegations } from "../delegations/list-person-delegations.ts";
 import { listRequestsToDecide } from "../delegations/list-requests-to-decide.ts";
 import { problem } from "../problem.ts";
-import { defineRoute, type RequestContext } from "../route.ts";
+import { defineRoute, type ApiResult, type RequestContext } from "../route.ts";
 
 /** A `/me` list is about the caller. */
 const ownScope = ({ principal }: RequestContext) =>
@@ -15,6 +21,39 @@ function account(principal: Principal): AccountPrincipal {
   if (principal.kind !== "account") throw problem(401, "unauthenticated");
   return principal;
 }
+
+/** The link or request. Someone who has nothing to do with it gets 404, as for an unknown ID. */
+const decisionScope = ({ principal, params, services }: RequestContext) =>
+  delegationScope(services.db, principal, params["delegationId"] ?? "", services.clock.now());
+
+const decide =
+  (decision: Decision) =>
+  async ({ principal, params, ifMatch, services }: RequestContext): Promise<ApiResult> => {
+    const result = await decideDelegation(services, {
+      principal: account(principal),
+      delegationId: params["delegationId"] ?? "",
+      ifMatch: requireIfMatch(ifMatch),
+      decision,
+    });
+    switch (result.outcome) {
+      case "saved":
+        return { body: result.delegation, headers: { etag: result.delegation.version } };
+      case "not_found":
+        throw problem(404, "not_found");
+      case "forbidden":
+        throw problem(403, "forbidden");
+      case "version_mismatch":
+        throw problem(412, "version_mismatch", { headers: { etag: result.etag } });
+      case "request_not_pending":
+        throw problem(409, "request_not_pending");
+      case "request_expired":
+        throw problem(409, "request_expired");
+      case "request_pending":
+        throw problem(409, "request_pending");
+      case "delegation_ended":
+        throw problem(409, "delegation_ended");
+    }
+  };
 
 export const delegationRoutes = [
   defineRoute({
@@ -62,5 +101,29 @@ export const delegationRoutes = [
         services.clock.now(),
       ),
     }),
+  }),
+  defineRoute({
+    operationId: "approveDelegationRequest",
+    method: "post",
+    path: "/delegations/{delegationId}/approve",
+    permission: "delegation.manage",
+    scope: decisionScope,
+    handler: decide("approve"),
+  }),
+  defineRoute({
+    operationId: "rejectDelegationRequest",
+    method: "post",
+    path: "/delegations/{delegationId}/reject",
+    permission: "delegation.manage",
+    scope: decisionScope,
+    handler: decide("reject"),
+  }),
+  defineRoute({
+    operationId: "revokeDelegation",
+    method: "post",
+    path: "/delegations/{delegationId}/revoke",
+    permission: "delegation.manage",
+    scope: decisionScope,
+    handler: decide("end"),
   }),
 ];
