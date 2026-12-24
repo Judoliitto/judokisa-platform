@@ -112,7 +112,8 @@
     "menu": "Valikko",
     "closeMenu": "Sulje valikko",
     "tasks": "Tehtävät",
-    "createAccount": "Luo tili"
+    "createAccount": "Luo tili",
+    "people": "Omat henkilöt"
   },
   "footer": {
     "organisation": "Judokisa · Suomen Judoliitto",
@@ -1163,7 +1164,8 @@
     "noCompetitions": "Sinulla ei ole tulevia kilpailutehtäviä.",
     "allCompetitions": "Kaikki omat kilpailut",
     "accountHeading": "Tili",
-    "accountDescription": "Uloskirjautuminen ja testikäyttäjän vaihto"
+    "accountDescription": "Uloskirjautuminen ja testikäyttäjän vaihto",
+    "peopleDescription": "Lapsesi ja muut henkilöt, joiden puolesta toimit"
   },
   "search": {
     "title": "Haku",
@@ -1466,5 +1468,67 @@
     },
     "adminRequiredField": "Vain ylläpitäjä voi tehdä tämän muutoksen.",
     "clubReason": "Seuraa ei voi muuttaa tällä sivulla."
+  },
+  "myPeople": {
+    "title": "Omat henkilöt",
+    "intro": "Henkilöt, joiden puolesta voit toimia. Voit ilmoittaa heidät kilpailuihin.",
+    "signInFirst": "Kirjaudu ensin sisään.",
+    "toSignIn": "Kirjaudu",
+    "loading": "Ladataan henkilöitä…",
+    "loadFailed": "Henkilöiden lataaminen epäonnistui.",
+    "retry": "Yritä uudelleen",
+    "close": "Sulje",
+    "me": "Minä",
+    "relationship": {
+      "guardian": "Huoltaja",
+      "coach": "Valmentaja",
+      "trusted_helper": "Tukihenkilö"
+    },
+    "born": "s. {date}",
+    "clubRequested": "{name} (odottaa vahvistusta)",
+    "kyu": "{number}. kyu",
+    "dan": "{number}. dan",
+    "registrations": "Ilmoittautumiset",
+    "profile": "Tiedot",
+    "hasLogin": "{name} käyttää omaa tunnusta.",
+    "noLogin": "Ei omaa tunnusta.",
+    "invitePending": "Kutsu odottaa",
+    "inviteUntil": "{name} ei ole vielä tehnyt tunnusta. Kutsu on voimassa {date} asti.",
+    "guardianRequest": "Huoltajapyyntö",
+    "request": {
+      "pending": "Odottaa",
+      "rejected": "Hylätty",
+      "expired": "Vanhentunut",
+      "pendingText": "Odottaa vahvistusta.",
+      "rejectedText": "Pyyntöä ei hyväksytty. Et voi toimia hänen puolestaan.",
+      "expiredText": "Pyyntöä ei vahvistettu ajoissa. Et voi toimia hänen puolestaan.",
+      "openUntil": "Pyyntö on voimassa {date} asti.",
+      "contact": "Ota yhteys seuraan tai Judoliittoon."
+    },
+    "empty": "Et toimi vielä kenenkään muun puolesta.",
+    "guardianCan": "Huoltajana voit ilmoittaa lapsesi kilpailuihin, muuttaa ja perua hänen ilmoittautumisiaan ja pitää hänen tietonsa ajan tasalla.",
+    "stepDown": {
+      "button": "Lopeta huoltajuus",
+      "title": "Lopetetaanko huoltajuus?",
+      "text": "Et enää näe hänen tietojaan etkä voi muuttaa niitä, etkä voi ilmoittaa häntä kilpailuihin tai muuttaa ja perua hänen ilmoittautumisiaan. Jo tehdyt ilmoittautumiset jäävät voimaan. Jos haluat huoltajaksi uudelleen, pyyntösi täytyy vahvistaa.",
+      "keep": "Älä lopeta",
+      "confirm": "Lopeta huoltajuus",
+      "failed": "Huoltajuuden lopettaminen epäonnistui. Yritä uudelleen."
+    },
+    "cancel": {
+      "button": "Peru pyyntö",
+      "title": "Perutaanko huoltajapyyntö?",
+      "text": "Pyyntö poistuu, eikä sitä voi enää vahvistaa.",
+      "keep": "Älä peru",
+      "confirm": "Peru pyyntö",
+      "failed": "Pyynnön peruminen epäonnistui. Yritä uudelleen."
+    },
+    "message": {
+      "steppedDown": "Huoltajuus lopetettiin",
+      "cancelled": "Pyyntö peruttiin",
+      "changed": "Tiedot muuttuivat juuri äsken. Tarkista ne ja yritä tarvittaessa uudelleen.",
+      "ended": "Tämä oli jo päättynyt",
+      "refused": "Et voi enää tehdä tätä"
+    }
   }
 }
