@@ -26,6 +26,9 @@ export default [
     // The persons the user acts for, and their own guardian requests (features/delegations.md §5).
     route("omat/henkilot", "routes/my-people.tsx"),
     route("omat/henkilot/:personId", "routes/profile.tsx"),
+    // Who can act for the user, or for a child (ux-brief.md F6).
+    route("omat/kuka-voi-toimia", "routes/who-can-act.tsx", { id: "own-who-can-act" }),
+    route("omat/henkilot/:personId/kuka-voi-toimia", "routes/who-can-act.tsx"),
     // The user's own and their children's entries (ux-brief.md F4).
     route("omat/ilmoittautumiset", "routes/my-registrations.tsx"),
     route("omat/ilmoittautumiset/:entryId", "routes/change-registration.tsx"),
