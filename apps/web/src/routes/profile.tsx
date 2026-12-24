@@ -1,5 +1,5 @@
 // The profile screen (ux-brief.md F4, features/identity-accounts.md §5 "My profile"): the user's
-// own at /omat/tiedot, and a person they act for at /omat/henkilot/:personId. Rendered in the
+// own at /omat/tiedot, and a person they act for at /omat/henkilot/:personId, under My people. Rendered in the
 // browser: everything on it depends on the session.
 import { useCallback, useContext, useEffect, useState } from "react";
 import { Button, Link, Notice, Skeleton } from "@judokisa/ui";
@@ -8,8 +8,10 @@ import { useLocale, useTranslations } from "use-intl";
 import { ProfileForm } from "../components/profile/ProfileForm";
 import { browserApi } from "../lib/api";
 import { useAuthorized } from "../lib/authorized";
+import type { Locale } from "../i18n/locale";
 import { webConfig } from "../lib/config.server";
 import { finnishToday } from "../lib/dates";
+import { myPeoplePath } from "../lib/my-people";
 import { accountPath, omatPath, whoCanActPath, type PageHandle } from "../lib/navigation";
 import type { Person } from "../lib/profile";
 import { SessionContext } from "../lib/session";
@@ -17,8 +19,13 @@ import type { Route } from "./+types/profile";
 
 export const handle: PageHandle = {
   section: "personal",
-  back: ({ locale }) => omatPath(locale),
+  back: ({ locale, params }) => backPath(locale, params.personId),
 };
+
+/** Another person's profile is under My people; the user's own is under Omat. */
+function backPath(locale: Locale, personId: string | undefined): string {
+  return personId === undefined ? omatPath(locale) : myPeoplePath(locale);
+}
 
 export function loader() {
   if (webConfig.environment !== "local") throw data(null, { status: 404 });
@@ -52,6 +59,7 @@ export default function Profile({ params, loaderData }: Route.ComponentProps) {
           personId={personId}
           isOwn={isOwn}
           today={loaderData.today}
+          cancelHref={backPath(locale, params.personId)}
         />
       )}
     </div>
@@ -62,10 +70,12 @@ function LoadedPerson({
   personId,
   isOwn,
   today,
+  cancelHref,
 }: {
   personId: string;
   isOwn: boolean;
   today: string;
+  cancelHref: string;
 }) {
   const t = useTranslations("profile");
   const locale = useLocale();
@@ -138,6 +148,7 @@ function LoadedPerson({
         person={state}
         isOwn={isOwn}
         today={today}
+        cancelHref={cancelHref}
         onPerson={setState}
         reread={async () => {
           const next = await read();

@@ -7,6 +7,7 @@ import {
   delegationActions,
   type AccountPrincipal,
 } from "@judokisa/authz";
+import type { Tx } from "@judokisa/db";
 import { version } from "../competitions/version.ts";
 import { finnishToday } from "../principal.ts";
 import type { Database } from "../route.ts";
@@ -20,6 +21,25 @@ import { requestExpiresAt } from "./open-requests.ts";
 const SHOWN_AFTER_END_MS = 30 * 24 * 60 * 60 * 1000;
 
 export async function listMyPeople(db: Database, principal: AccountPrincipal, now: Date) {
+  const me = await loadFamilyPersons(db, [principal.personId]);
+  return {
+    me: me.get(principal.personId),
+    people: await loadPeople(db, principal, now),
+    requests: await loadOwnRequests(db, principal, now),
+    canAddChild: (principal.age ?? 0) >= 18,
+  };
+}
+
+/**
+ * The children whose effective guardian the caller is. With `onlyId`, the child of that link alone,
+ * also when it was made after the caller's rights were loaded (`addChild`).
+ */
+export async function loadPeople(
+  db: Tx,
+  caller: AccountPrincipal,
+  now: Date,
+  onlyId: string | null = null,
+) {
   const links = await db.query<{
     id: string;
     childId: string;
@@ -36,46 +56,44 @@ export async function listMyPeople(db: Database, principal: AccountPrincipal, no
        LEFT JOIN local_identities i ON i.id = a.local_subject
       WHERE d.delegate_person_id = $1
         AND ${effectiveDelegation("guardian", { link: "d", subject: "c", today: "$2" })}
+        AND ($3::uuid IS NULL OR d.id = $3)
       ORDER BY ${finnishOrderSql("c.last_name")}, ${finnishOrderSql("c.first_name")}, c.id`,
-    [principal.personId, finnishToday(now)],
+    [caller.personId, finnishToday(now), onlyId],
   );
   const childIds = links.rows.map(({ childId }) => childId);
-  const persons = await loadFamilyPersons(db, [principal.personId, ...childIds]);
+  // The query above has just found these links effective.
+  const principal = { ...caller, guardianFor: childIds };
+  const persons = await loadFamilyPersons(db, childIds);
   const invitable = childIds.filter(
     (childId) => authorize(principal, "claim_invitation.create", { personIds: [childId] }).allowed,
   );
   const invitations = await loadPendingInvitations(db, invitable, now);
 
-  return {
-    me: persons.get(principal.personId),
-    people: links.rows.map((link) => {
-      const mayInvite = invitable.includes(link.childId);
-      const invitation = invitations.get(link.childId);
-      const actions: string[] = [
-        ...delegationActions(principal, {
-          type: "guardian",
-          status: "active",
-          subjectPersonId: link.childId,
-          delegatePersonId: principal.personId,
-          requestedByAccountId: link.requestedByAccountId,
-        }),
-      ];
-      if (mayInvite && !link.accountId) actions.push("invite_to_own_login");
-      if (invitation) actions.push("revoke_invitation");
-      return {
-        person: persons.get(link.childId),
-        relationship: "guardian",
-        delegationId: link.id,
-        delegationVersion: version(link.updatedAt),
-        hasAccount: link.accountId !== null,
-        ...(canViewContact(principal, link.childId) ? { accountEmail: link.accountEmail } : {}),
-        ...(mayInvite ? { claimInvitation: invitationBody(invitation) } : {}),
-        actions,
-      };
-    }),
-    requests: await loadOwnRequests(db, principal, now),
-    canAddChild: (principal.age ?? 0) >= 18,
-  };
+  return links.rows.map((link) => {
+    const mayInvite = invitable.includes(link.childId);
+    const invitation = invitations.get(link.childId);
+    const actions: string[] = [
+      ...delegationActions(principal, {
+        type: "guardian",
+        status: "active",
+        subjectPersonId: link.childId,
+        delegatePersonId: principal.personId,
+        requestedByAccountId: link.requestedByAccountId,
+      }),
+    ];
+    if (mayInvite && !link.accountId) actions.push("invite_to_own_login");
+    if (invitation) actions.push("revoke_invitation");
+    return {
+      person: persons.get(link.childId),
+      relationship: "guardian",
+      delegationId: link.id,
+      delegationVersion: version(link.updatedAt),
+      hasAccount: link.accountId !== null,
+      ...(canViewContact(principal, link.childId) ? { accountEmail: link.accountEmail } : {}),
+      ...(mayInvite ? { claimInvitation: invitationBody(invitation) } : {}),
+      actions,
+    };
+  });
 }
 
 function invitationBody(invitation: PendingInvitation | undefined) {
@@ -89,7 +107,7 @@ function invitationBody(invitation: PendingInvitation | undefined) {
  * Only what the caller typed and when: nothing of the matched person, and nobody who decides or
  * decided (BR-ID-031). A request that a newer one or an active link replaces is left out.
  */
-async function loadOwnRequests(db: Database, principal: AccountPrincipal, now: Date) {
+export async function loadOwnRequests(db: Tx, principal: AccountPrincipal, now: Date) {
   const { rows } = await db.query<{
     id: string;
     status: "requested" | "rejected";

@@ -20,7 +20,6 @@ import { useNavigate } from "react-router";
 import { browserApi } from "../../lib/api";
 import { useAuthorized } from "../../lib/authorized";
 import { defaultCategories } from "../../lib/default-categories";
-import { omatPath } from "../../lib/navigation";
 import {
   draftOf,
   fieldErrors,
@@ -48,12 +47,15 @@ export function ProfileForm({
   person,
   isOwn,
   today,
+  cancelHref,
   onPerson,
   reread,
 }: {
   person: Person;
   isOwn: boolean;
   today: string;
+  /** Where Peruuta goes: the same place as Back. */
+  cancelHref: string;
   /** The person as saved, or "missing" or "hidden" when the user no longer sees them. */
   onPerson: (next: Person | "missing" | "hidden") => void;
   /** Reads the person again, e.g. after a refusal; null when that didn't give them. */
@@ -415,7 +417,7 @@ export function ProfileForm({
         )}
         {saved && <Notice tone="info" size="compact" isLive title={t("saved")} />}
       </div>
-      {canEdit && <SaveBar pending={pending} onCancel={() => void navigate(omatPath(locale))} />}
+      {canEdit && <SaveBar pending={pending} onCancel={() => void navigate(cancelHref)} />}
     </form>
   );
 }

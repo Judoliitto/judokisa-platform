@@ -86,6 +86,8 @@ The identity of an individual, with or without a login (§3 Person).
 | merged_into_person_id | id | | Set when merged away; the record then only redirects (§4.16) |
 | erased_at | timestamp | | GDPR deletion done; PD fields cleared, name kept per Q13 |
 
+`person_match_locks` (`date_of_birth` as the key, `created_at`, `updated_at`) has one row per date of birth that a new person was matched against. Whoever may create a Person after matching updates the row first, so that two cannot create the same person at once. It has no name or ID, and no `id` column.
+
 Derived: `age_on(date)` = full years at that date from `date_of_birth`; `is_minor(date)` = age_on < 18. Category eligibility uses birth year, not this (§5, section 11).
 
 **Duplicate key:** normalized first name + last name + date of birth + club (§4.16). Matches create a review item, not a constraint.

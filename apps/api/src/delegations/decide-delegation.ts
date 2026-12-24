@@ -110,7 +110,7 @@ export function decideDelegation(
 }
 
 /** The status as of now, or null when it has ended, also when no job has ended it yet. */
-function openStatus(stored: StoredDelegation, now: Date): "requested" | "active" | null {
+export function openStatus(stored: StoredDelegation, now: Date): "requested" | "active" | null {
   if (stored.type === "guardian" && !stored.subjectIsMinor) return null;
   if (stored.status === "requested")
     return requestExpiresAt(stored.requestedAt) > now ? "requested" : null;

@@ -23,6 +23,8 @@ export default [
     route("omat", "routes/omat.tsx"),
     // A profile: the user's own, or a person they act for (features/identity-accounts.md §5).
     route("omat/tiedot", "routes/profile.tsx", { id: "own-profile" }),
+    // The persons the user acts for, and their own guardian requests (features/delegations.md §5).
+    route("omat/henkilot", "routes/my-people.tsx"),
     route("omat/henkilot/:personId", "routes/profile.tsx"),
     // Who can act for the user, or for a child (ux-brief.md F6).
     route("omat/kuka-voi-toimia", "routes/who-can-act.tsx", { id: "own-who-can-act" }),
