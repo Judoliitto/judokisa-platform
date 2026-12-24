@@ -20,7 +20,7 @@ import { myPeoplePath } from "../lib/my-people";
 import { managedCard, myCompetitionsPath } from "../lib/manage";
 import { useManagedCardTexts } from "../lib/managed-card-texts";
 import { MyTasksContext } from "../lib/my-tasks";
-import { accountPath, type PageHandle } from "../lib/navigation";
+import { accountPath, whoCanActPath, type PageHandle } from "../lib/navigation";
 import { SessionContext } from "../lib/session";
 import type { Route } from "./+types/omat";
 
@@ -42,6 +42,7 @@ export default function Omat({ loaderData }: Route.ComponentProps) {
   const shell = useTranslations("manage.shell");
   const nav = useTranslations("nav");
   const signIn = useTranslations("signIn");
+  const whoCanAct = useTranslations("whoCanAct");
   const locale = useLocale() === "en" ? "en" : "fi";
   const context = useContext(SessionContext);
   const person = context?.session?.account.person;
@@ -104,6 +105,17 @@ export default function Omat({ loaderData }: Route.ComponentProps) {
                   <span className="block">{nav("people")}</span>
                   <span className="block text-meta font-regular text-muted">
                     {t("peopleDescription")}
+                  </span>
+                </span>
+                <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-navy-600" />
+              </Link>
+            </li>
+            <li>
+              <Link variant="row" href={whoCanActPath(locale)}>
+                <span className="min-w-0">
+                  <span className="block">{whoCanAct("ownTitle")}</span>
+                  <span className="block text-meta font-regular text-muted">
+                    {whoCanAct("omatDescription")}
                   </span>
                 </span>
                 <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-navy-600" />

@@ -18,7 +18,7 @@ Every feature tells people what happened through one service, so that who is tol
 **In scope**
 - The notification service, its delivery port and the texts
 - The outbox, sending, and the local inbox in Mailpit ([ADR-0012](../adr/0012-email-outbox-and-secret-links.md); built in slice 5)
-- `NTF-CMP-001`, `NTF-REG-001` to `NTF-REG-004`
+- `NTF-CMP-001`, `NTF-CMP-004`, `NTF-REG-001` to `NTF-REG-004`
 - `NTF-ID-007` to `NTF-ID-010`, `NTF-ID-013` and `NTF-ID-015`, for guardian links and claim invitations only
 
 **Out of scope** (with where it is handled, or why it is left out)
@@ -211,6 +211,8 @@ Then it refuses to start and names the setting
 | ID | Trigger | Recipients |
 |---|---|---|
 | `NTF-CMP-001` | A published competition was cancelled (competitions.md `BR-CMP-021`); a never-published draft notifies nobody | Contacts of registered and waitlisted entries (for minors also the people in `BR-NTF-005`), referees whose invitation is invited, offered, maybe or accepted (built with the referee feature), and the competition's staff |
+
+`NTF-CMP-004` is defined in [competitions.md](competitions.md) section 8 and built here: the Competition Managers with an active account, of a competition that the nightly job completed. One with no manager tells nobody.
 
 The registration notifications are defined in [registration.md](registration.md) section 8 and built here:
 

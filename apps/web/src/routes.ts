@@ -28,6 +28,9 @@ export default [
     // Add a child; with a competition's slug, returns to its registration.
     route("omat/henkilot/lisaa/:competition?", "routes/add-child.tsx"),
     route("omat/henkilot/:personId", "routes/profile.tsx"),
+    // Who can act for the user, or for a child (ux-brief.md F6).
+    route("omat/kuka-voi-toimia", "routes/who-can-act.tsx", { id: "own-who-can-act" }),
+    route("omat/henkilot/:personId/kuka-voi-toimia", "routes/who-can-act.tsx"),
     // The user's own and their children's entries (ux-brief.md F4).
     route("omat/ilmoittautumiset", "routes/my-registrations.tsx"),
     route("omat/ilmoittautumiset/:entryId", "routes/change-registration.tsx"),

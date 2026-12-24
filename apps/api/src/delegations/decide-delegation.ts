@@ -240,6 +240,8 @@ export async function endOverdueRequest(
   { notifications }: Notify,
   { id, subjectIsMinor, updatedAt }: StoredDelegation,
   now: Date,
+  /** The job that found it, if one did. */
+  via?: string,
 ): Promise<void> {
   const endReason = subjectIsMinor ? "request_expired" : "turned_18";
   await endDelegation(tx, {
@@ -253,6 +255,7 @@ export async function endOverdueRequest(
   await appendAudit(tx, {
     occurredAt: now,
     actorAccountId: null,
+    ...(via === undefined ? {} : { via }),
     action: "delegation_request_expired",
     entityType: "delegation",
     entityId: id,

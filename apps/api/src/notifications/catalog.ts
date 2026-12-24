@@ -3,6 +3,7 @@
 import type { NotificationDefinition } from "./definition.ts";
 import type { EventOf, NotificationId } from "./events.ts";
 import { competitionCancelled, type CancellationFacts } from "./ntf-cmp-001.ts";
+import { competitionAutoCompleted, type CompletionFacts } from "./ntf-cmp-004.ts";
 import {
   guardianLinkChanged,
   guardianRequestDecided,
@@ -20,6 +21,7 @@ import {
 
 export interface Facts {
   "NTF-CMP-001": CancellationFacts;
+  "NTF-CMP-004": CompletionFacts;
   "NTF-REG-001": RegistrationFacts;
   "NTF-REG-003": RegistrationFacts;
   "NTF-REG-004": RegistrationFacts;
@@ -37,6 +39,7 @@ export type Catalog = {
 
 export const catalog: Catalog = {
   "NTF-CMP-001": competitionCancelled,
+  "NTF-CMP-004": competitionAutoCompleted,
   "NTF-REG-001": entriesSubmitted,
   "NTF-REG-003": entriesPromoted,
   "NTF-REG-004": entriesWithdrawnLate,

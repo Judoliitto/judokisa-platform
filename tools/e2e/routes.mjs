@@ -132,6 +132,21 @@ export const publicRoutes = [
   { path: "/en/omat/henkilot", locale: "en", shows: ["My people", "Sign in first."] },
   { path: "/omat/henkilot/lisaa", locale: "fi", shows: ["Lisää lapsi", "Kirjaudu ensin sisään."] },
   { path: "/en/omat/henkilot/lisaa", locale: "en", shows: ["Add a child", "Sign in first."] },
+  {
+    path: "/omat/kuka-voi-toimia",
+    locale: "fi",
+    shows: ["Kuka voi toimia puolestani", "Kirjaudu ensin sisään."],
+  },
+  {
+    path: "/en/omat/kuka-voi-toimia",
+    locale: "en",
+    shows: ["Who can act for me", "Sign in first."],
+  },
+  {
+    path: "/omat/henkilot/0193a5c0-0000-7000-8000-000000004001/kuka-voi-toimia",
+    locale: "fi",
+    shows: ["Kirjaudu ensin sisään."],
+  },
   { path: "/seurat", locale: "fi", shows: ["Tampereen Judo", "Suomi"] },
   { path: "/seurat?q=Tampere", locale: "fi", shows: ["1 seura", "Tampereen Judo"] },
   { path: "/en/seurat", locale: "en", shows: ["Tampereen Judo", "Finland"] },

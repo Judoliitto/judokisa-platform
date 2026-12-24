@@ -1,9 +1,10 @@
 import type { AccountPrincipal } from "@judokisa/authz";
 import type { Clock, TransactionRunner, Tx } from "@judokisa/db";
 import { finnishToday } from "../principal.ts";
-import type { Services } from "../route.ts";
+import type { Database, Services } from "../route.ts";
 import { loadManagedCompetition } from "./managed-repository.ts";
 import { editCompetition, type ManagedCompetition } from "./management.ts";
+import { nextUpdatedAt } from "./version.ts";
 
 type Reason = NonNullable<ManagedCompetition["cancellationReason"]>;
 type Change = { kind: "publish" } | { kind: "complete" } | { kind: "cancel"; reason: Reason };
@@ -76,16 +77,63 @@ async function complete(tx: Tx, current: ManagedCompetition, now: Date, accountI
   // BR-CMP-022: from the end date in Finnish time. ISO dates compare as strings.
   if (finnishToday(now) < current.endsOn) throw new CompetitionNotEnded();
 
+  return markCompleted(tx, current.id, now, accountId);
+}
+
+/** The change itself, for a published competition. `accountId` is null when the job completes it. */
+async function markCompleted(tx: Tx, competitionId: string, now: Date, accountId: string | null) {
   // Registration closes by status (registrationState).
   await tx.query(
     `UPDATE competitions SET status = 'completed', completed_at = $2, completed_by_account_id = $3
       WHERE id = $1`,
-    [current.id, now, accountId],
+    [competitionId, now, accountId],
   );
   return {
-    before: { status: current.status, completedAt: null, completedByAccountId: null },
+    before: { status: "published", completedAt: null, completedByAccountId: null },
     after: { status: "completed", completedAt: now.toISOString(), completedByAccountId: accountId },
   };
+}
+
+/** BR-CMP-022: published, and `ends_on` at least 7 days before the Finnish date $1. */
+const overdue = "status = 'published' AND ends_on <= $1::date - 7";
+
+/** The competitions that nobody has completed in time, for the nightly job. */
+export async function findOverdueCompetitions(db: Database, now: Date): Promise<string[]> {
+  const { rows } = await db.query<{ id: string }>(
+    `SELECT id FROM competitions WHERE ${overdue} ORDER BY ends_on, id`,
+    [finnishToday(now)],
+  );
+  return rows.map(({ id }) => id);
+}
+
+export interface OverdueCompetition extends Record<string, unknown> {
+  readonly id: string;
+  readonly updatedAt: Date;
+}
+
+export async function lockOverdueCompetitions(tx: Tx, ids: readonly string[], now: Date) {
+  // Locked by the primary key alone, as Aurora DSQL needs it. The condition is read with the
+  // locked row, so a competition that a manager has completed meanwhile is left out.
+  const { rows } = await tx.query<OverdueCompetition & { due: boolean }>(
+    `SELECT id, updated_at AS "updatedAt", ${overdue} AS due FROM competitions
+      WHERE id = ANY($2::uuid[]) FOR UPDATE`,
+    [finnishToday(now), ids],
+  );
+  return rows.filter((row) => row.due);
+}
+
+/** Completes with no completing account, and moves the version on as an edit does. */
+export async function completeOverdueCompetition(
+  tx: Tx,
+  { id, updatedAt }: OverdueCompetition,
+  now: Date,
+) {
+  const delta = await markCompleted(tx, id, now, null);
+  await tx.query("UPDATE competitions SET updated_at = $2 WHERE id = $1", [
+    id,
+    nextUpdatedAt(updatedAt, now),
+  ]);
+  return { action: auditActions.complete, ...delta };
 }
 
 interface Edit {

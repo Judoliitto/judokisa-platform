@@ -1467,7 +1467,9 @@
       "other": "Saving failed. Try again."
     },
     "adminRequiredField": "Only an administrator can make this change.",
-    "clubReason": "The club can't be changed on this page."
+    "clubReason": "The club can't be changed on this page.",
+    "whoCanActOwn": "Who can act for me",
+    "whoCanAct": "Who can act for them"
   },
   "myPeople": {
     "title": "My people",
@@ -1529,7 +1531,96 @@
       "changed": "This changed just now. Check it and try again if needed.",
       "ended": "This had already ended",
       "refused": "You can no longer do this"
-    }
+    },
+    "whoCanAct": "Who can act"
+  },
+  "whoCanAct": {
+    "ownTitle": "Who can act for me",
+    "title": "Who can act for them",
+    "omatDescription": "Guardians, coaches and club representatives, and requests to decide",
+    "loading": "Loading…",
+    "signInFirst": "Sign in first.",
+    "toSignIn": "Go to sign-in",
+    "notFound": "Person not found",
+    "loadFailed": "Loading failed.",
+    "retry": "Try again",
+    "intro": "People and clubs that can register you for competitions or edit your details.",
+    "introOther": "People and clubs that can register this person for competitions or edit their details.",
+    "you": "You",
+    "types": {
+      "guardian": "Guardian",
+      "coach": "Coach",
+      "trusted_helper": "Trusted helper"
+    },
+    "administratorOnly": "Only an administrator can remove a guardian.",
+    "under13": {
+      "title": "Your guardian manages these.",
+      "text": "You can see the details but not change them."
+    },
+    "decide": {
+      "title": "Requests to decide",
+      "empty": "No requests to decide.",
+      "asksMine": "Asks to be your guardian · {date}",
+      "asksChild": "Asks to be a guardian of {name} · {date}",
+      "awaitsYou": "Waiting for your decision",
+      "mayMine": "A guardian can register you for competitions and change your details.",
+      "mayChild": "A guardian can register the child for competitions and change the child's details.",
+      "approve": "Approve",
+      "approveOne": "Approve: {name}",
+      "reject": "Reject",
+      "rejectOne": "Reject: {name}"
+    },
+    "guardians": {
+      "title": "Guardians",
+      "empty": "No guardians."
+    },
+    "coaches": {
+      "title": "Coaches",
+      "empty": "No coaches."
+    },
+    "helpers": {
+      "title": "Trusted helpers"
+    },
+    "representatives": {
+      "title": "Club representatives",
+      "empty": "No clubs whose representatives could act.",
+      "none": "The club has no representative now."
+    },
+    "blocked": {
+      "title": "Blocked clubs",
+      "empty": "No blocked clubs."
+    },
+    "pending": {
+      "title": "Pending requests and invitations",
+      "empty": "Nothing pending.",
+      "request": "Asks to be a guardian · {date}",
+      "invitation": "Invitation to their own login",
+      "until": "Valid until {date}",
+      "badge": "Waiting"
+    },
+    "confirm": {
+      "title": "Approve {name} as guardian?",
+      "close": "Close",
+      "cancel": "Cancel",
+      "confirm": "Approve as guardian",
+      "mine": {
+        "may": "As your guardian, {name} can register you for competitions, see and change your details (contact details too) and decide who else can act for you.",
+        "stays": "You can't remove a guardian before you turn 18. Only an administrator can."
+      },
+      "child": {
+        "may": "As a guardian, {name} can register {child} for competitions, see and change the child's details (contact details too) and decide who else can act for the child.",
+        "stays": "You can't remove another guardian, and the child can't remove a guardian before turning 18. Until then only an administrator can."
+      }
+    },
+    "results": {
+      "approved": "Guardian link approved.",
+      "rejected": "Request rejected.",
+      "expired": "The request had already expired. The page was updated.",
+      "changed": "The request had already been decided, ended or changed. The page was updated.",
+      "denied": "You can't decide this request. The page was updated.",
+      "failed": "Saving failed. Try again."
+    },
+    "person": "Person"
   },
   "addChild": {
     "title": "Add a child",
