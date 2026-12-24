@@ -113,7 +113,9 @@
     "closeMenu": "Sulje valikko",
     "tasks": "Tehtävät",
     "createAccount": "Luo tili",
-    "people": "Omat henkilöt"
+    "people": "Omat henkilöt",
+    "whoCanAct": "Kuka voi toimia puolestani",
+    "profile": "Omat tiedot"
   },
   "footer": {
     "organisation": "Judokisa · Suomen Judoliitto",
@@ -1165,7 +1167,9 @@
     "allCompetitions": "Kaikki omat kilpailut",
     "accountHeading": "Tili",
     "accountDescription": "Uloskirjautuminen ja testikäyttäjän vaihto",
-    "peopleDescription": "Lapsesi ja muut henkilöt, joiden puolesta toimit"
+    "peopleDescription": "Lapsesi ja muut henkilöt, joiden puolesta toimit",
+    "profileDescription": "Henkilö-, yhteys- ja judotiedot",
+    "pendingDecisions": "{count, plural, one {# päätettävä pyyntö} other {# päätettävää pyyntöä}}"
   },
   "search": {
     "title": "Haku",
