@@ -1,6 +1,7 @@
 // The family components (design-system.md §5) in the catalogue at /_dev/ui.
 // People and clubs from sample-data.md.
 import {
+  CountBadge,
   Button,
   Notice,
   PeopleRow,
@@ -24,6 +25,7 @@ const CLUB = "Vantaan Jukara";
 
 export function DevUiFamily({ pathname }: { pathname: string }) {
   const t = useTranslations("devUi.family");
+  const omat = useTranslations("omat");
   const badge = (tone: StatusTone, label: string) => (
     <StatusBadge tone={tone} variant="chip">
       {label}
@@ -150,6 +152,7 @@ export function DevUiFamily({ pathname }: { pathname: string }) {
         <PeopleSection headingLevel={3} title={t("representatives")} emptyText={t("noClubs")}>
           <PeopleRow name={CLUB} details={t("noRepresentative")} />
         </PeopleSection>
+        <CountBadge count={2} label={omat("pendingDecisions", { count: 2 })} />
         <ReadOnlyField
           label={t("birthDate")}
           value="14.3.2017"

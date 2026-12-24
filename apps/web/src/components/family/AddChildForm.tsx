@@ -230,7 +230,7 @@ export function AddChildForm({
         <Button
           variant="secondary"
           onPress={() => {
-            void navigate(returnPath, { state: { accountId, chosen } });
+            void navigate(returnPath, { replace: true, state: { accountId, chosen } });
           }}
         >
           {t("cancel")}

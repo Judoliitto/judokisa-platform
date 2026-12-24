@@ -197,6 +197,22 @@ describe("AC-ID-017 — A guardian's new child", () => {
   });
 });
 
+describe("Cancelling Add child", () => {
+  it("keeps who was chosen, and Back does not reopen the form", async () => {
+    await withSanna({}, async (page) => {
+      await openForm(page, talvijudo);
+      await checkbox(page, "Eetu").check({ force: true });
+      await page.getByRole("link", { name: "Lisää lapsi" }).click();
+      await page.getByRole("button", { name: "Peruuta" }).click();
+      await persons(page).waitFor();
+      assert.ok(await checkbox(page, "Eetu").isChecked());
+      await page.goBack({ waitUntil: "networkidle" });
+      await persons(page).waitFor();
+      assert.ok(!page.url().includes("/lisaa"), page.url());
+    });
+  });
+});
+
 describe("AC-REG-001 — Who can be registered", () => {
   it("AC-REG-001: Sanna can choose herself, Eetu and Iida, and must choose someone", async () => {
     await withSanna({}, async (page) => {

@@ -21,6 +21,7 @@ import { createApp } from "../../src/app.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
 import { EmailError, type Email } from "../../src/notifications/email.ts";
 import { outboxDelivery } from "../../src/notifications/outbox.ts";
+import { inviteAt18 } from "../../src/accounts/system-invitations.ts";
 import { createSender } from "../../src/notifications/sender.ts";
 import { createNotifications } from "../../src/notifications/service.ts";
 import { routes } from "../../src/routes/index.ts";
@@ -311,7 +312,7 @@ describe("own-login invitations", () => {
     assert.deepEqual(Object.keys(created.body), ["accessToken"]);
     assert.match(created.cookie ?? "", /HttpOnly/);
     const [own, ...others] = await eetuAccounts();
-    assert.deepEqual([own?.created_by, own?.email, others], ["claim_invitation", invited, []]);
+    assert.deepEqual([own?.created_by, own?.email, others], ["guardian", invited, []]);
     const me = await api().request("/api/v1/me", {
       headers: { authorization: `Bearer ${String(created.body["accessToken"])}` },
     });
@@ -457,6 +458,29 @@ describe("own-login invitations", () => {
         inviterFirstName: null,
       });
       assert.equal(outcome(await redeem(await newIdentity(invited), token)), "201 ok");
+      assert.equal((await eetuAccounts())[0]?.created_by, "administrator");
+    });
+
+    it("BR-ID-043: the account made from the invitation at 18 is marked as such", async () => {
+      await born("2000-01-01");
+      await endLinks();
+      await query("UPDATE persons SET email = $2 WHERE id = $1", [eetu, invited]);
+      await transactions.write("test.invite_at_18", (tx) =>
+        inviteAt18(
+          tx,
+          {
+            notifications: createNotifications({
+              clock,
+              delivery: outboxDelivery({ clock, siteUrl }),
+            }),
+          },
+          { personId: eetu, via: "job:family" },
+          clock.now(),
+        ),
+      );
+      await send();
+      assert.equal(outcome(await redeem(await newIdentity(invited), lastToken())), "201 ok");
+      assert.equal((await eetuAccounts())[0]?.created_by, "claim_invitation");
     });
 
     it("a guardian whose rights end after the router's check can't invite", async () => {

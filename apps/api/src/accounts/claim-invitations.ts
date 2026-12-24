@@ -28,6 +28,13 @@ import {
 import { claimTokenHash } from "./claim-token.ts";
 import { insertAccountRow } from "./signup.ts";
 
+/** `created_by` of the account made from each kind (identity-accounts.md section 3). */
+const createdBy = {
+  guardian_invite: "guardian",
+  admin_invite: "administrator",
+  turned_18: "claim_invitation",
+} as const satisfies Record<ClaimInvitation["kind"], string>;
+
 type Deps = Pick<Services, "transactions" | "clock" | "notifications">;
 
 export interface PendingInvitationView {
@@ -266,7 +273,7 @@ export function redeemClaimInvitation(
         : null,
     );
     const ids = { accountId, personId };
-    if (!(await insertAccountRow(tx, subject, ids, "claim_invitation")))
+    if (!(await insertAccountRow(tx, subject, ids, createdBy[invitation.kind])))
       throw new Error("The invited person's account was not saved");
     await endClaimInvitation(tx, invitation, { status: "accepted", accountId }, now);
     const actor = { accountId, via: "self" };

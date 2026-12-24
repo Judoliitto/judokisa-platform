@@ -121,3 +121,12 @@ describe("ReadOnlyField reason", () => {
     await assertAccessible();
   });
 });
+
+describe("CountBadge", () => {
+  it("shows the number, and gives a screen reader the words instead", async () => {
+    render(h(ui.CountBadge, { count: 2, label: "2 pyyntöä odottaa päätöstäsi" }));
+    assert.equal(screen.getByText("2").getAttribute("aria-hidden"), "true");
+    assert.ok(screen.getByText("2 pyyntöä odottaa päätöstäsi"));
+    await assertAccessible();
+  });
+});
