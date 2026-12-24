@@ -341,7 +341,7 @@ describe("complete-competitions job", () => {
           ? []
           : [[leenaEmail, "Kilpailu on merkitty päättyneeksi: Lahden Marraskuun Judo 2026"]],
       );
-      assert.match(emails[0]?.text ?? "päättyi 22.11.2026", /päättyi 22\.11\.2026/);
+      if (!lost) assert.match(emails[0]?.text ?? "", /päättyi 22\.11\.2026/);
       assert.deepEqual(await query("SELECT status FROM outbound_messages"), [
         { status: lost ? "dropped" : "sent" },
       ]);
