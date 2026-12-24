@@ -49,6 +49,8 @@ export const claimInvitationRoutes = [
         email: parseInvitedEmail(body),
       });
       switch (result.outcome) {
+        case "unauthenticated":
+          throw problem(401, "unauthenticated");
         case "not_found":
           throw problem(404, "not_found");
         case "forbidden":

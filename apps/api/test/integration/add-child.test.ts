@@ -477,7 +477,12 @@ describe("adding a child (S5-A4)", () => {
     const born = (dateOfBirth: string) => ({ ...newChild, dateOfBirth });
     await refused("422 child_not_minor", "sanna", born("2008-11-22"));
     await query("UPDATE persons SET date_of_birth = '2008-11-22' WHERE id = $1", [person("ella")]);
-    await refused("422 child_not_minor", "sanna", { ...ella, dateOfBirth: "2008-11-22" });
+    const adult = { ...ella, dateOfBirth: "2008-11-22" };
+    await refused("422 child_not_minor", "sanna", adult);
+    // Two adults who match: not match_unclear, which would tell that they are in Judokisa.
+    await secondElla();
+    await query("UPDATE persons SET date_of_birth = '2008-11-22' WHERE id = $1", [otherElla]);
+    await refused("422 child_not_minor", "sanna", adult);
     for (const body of [newChild, iida, eetu, { nonsense: true }])
       await refused("422 delegate_too_young", "iida", body);
     await created(await add("sanna", born("2008-11-23")));
