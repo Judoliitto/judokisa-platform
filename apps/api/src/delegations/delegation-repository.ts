@@ -76,7 +76,7 @@ export async function endDelegation(
   tx: Tx,
   change: {
     readonly id: string;
-    readonly status: "rejected" | "revoked";
+    readonly status: "rejected" | "revoked" | "expired";
     readonly endReason: "rejected" | "request_expired" | "turned_18" | "revoked" | "stepped_down";
     /** Null when nobody ended it, but time. */
     readonly endedByAccountId: string | null;

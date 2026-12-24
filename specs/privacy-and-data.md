@@ -72,7 +72,7 @@ Every PD field is marked in domain-model.md. A new PD field must be added there,
 
 ### 4.1 Retention jobs
 
-- One job in the nightly run ([ADR-0011](adr/0011-scheduled-jobs.md)) applies every row of the table above whose deadline has passed.
+- One job in the nightly run ([ADR-0011](adr/0011-scheduled-jobs.md)) applies every row of the table above whose deadline has passed. The `family` job does it for the ClaimInvitation email and the name typed in a guardian request.
 - It works in batches of at most 500 rows per transaction, is idempotent and safe to re-run (ADR-0011).
 - It writes one audit entry per batch with counts per data type, in the same transaction as the batch (`BR-PRV-008`) — never the erased values. The entry is about the run (`job_run`), so the entries of one run share its ID.
 - A failed run alerts the operator (§7 Monitoring); the next run catches up.
