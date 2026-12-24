@@ -91,7 +91,7 @@ describe("pnpm job", () => {
         args,
         env: { JUDOKISA_ENV: "local" },
         jobs: known,
-        delivery: stubDelivery,
+        delivery: () => stubDelivery,
         print: (line) => printed.push(line),
         logSink: () => assert.fail("no run may start"),
       });

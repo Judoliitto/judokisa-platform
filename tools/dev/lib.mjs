@@ -34,7 +34,7 @@ export function localEnv() {
 }
 
 /**
- * DATABASE_URL and SMTP_URL, built from the parts in `env`. Pass the same merged environment
+ * DATABASE_URL, SMTP_URL and JUDOKISA_MAILPIT_URL, built from the parts in `env`. Pass the same merged environment
  * that Compose gets (localEnv), so that a port set in the shell reaches the addresses too.
  */
 export function derivedUrls(env) {
@@ -44,6 +44,7 @@ export function derivedUrls(env) {
   return {
     DATABASE_URL: `postgres://${user}:${password}@localhost:${String(port(env, "JUDOKISA_PG_PORT"))}/${database}`,
     SMTP_URL: `smtp://localhost:${String(port(env, "JUDOKISA_SMTP_PORT"))}`,
+    JUDOKISA_MAILPIT_URL: `http://localhost:${String(port(env, "JUDOKISA_MAILPIT_PORT"))}`,
   };
 }
 

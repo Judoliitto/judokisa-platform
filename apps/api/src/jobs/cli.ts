@@ -13,7 +13,8 @@ export interface CliOptions {
   readonly args: readonly string[];
   readonly env: Env;
   readonly jobs: readonly Job[];
-  readonly delivery: Parameters<typeof createNotifications>[0]["delivery"];
+  /** Chosen by the start file, once the settings are read. */
+  readonly delivery: (config: ApiConfig) => Parameters<typeof createNotifications>[0]["delivery"];
   /** Where a refusal is printed. */
   readonly print: (line: string) => void;
   /** Where log lines go. Default: standard output. */
@@ -53,7 +54,7 @@ export async function runCli(options: CliOptions): Promise<0 | 1 | 2> {
         clock,
         db,
         transactions: createTransactionRunner(db, { forcedConflicts }),
-        notifications: createNotifications({ clock, delivery }),
+        notifications: createNotifications({ clock, delivery: delivery(config) }),
       },
       log: createLogger({ sink: logSink }),
     });

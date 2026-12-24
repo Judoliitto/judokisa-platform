@@ -102,7 +102,7 @@ async function send(
       notifications: createNotifications({
         clock,
         delivery: {
-          enqueue: (_tx, messages) => {
+          enqueue: (_tx, _event, messages) => {
             sent.push(...messages);
             return Promise.resolve();
           },

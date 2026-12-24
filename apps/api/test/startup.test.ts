@@ -92,6 +92,21 @@ describe("AC-DEV-004: development features refuse to start in staging", () => {
     }
   }
 
+  for (const environment of ["preview", "staging", "production"]) {
+    it(`AC-NTF-010: the API refuses to start in ${environment} with the Mailpit address set`, async () => {
+      const port = await freePort();
+      const result = await startApi({
+        JUDOKISA_ENV: environment,
+        JUDOKISA_MAILPIT_URL: "http://localhost:8025",
+        DATABASE_URL: "postgres://localhost:1/none",
+        PORT: String(port),
+      });
+      assert.notEqual(result.code, 0);
+      assert.match(result.output, /JUDOKISA_MAILPIT_URL/);
+      assert.doesNotMatch(result.output, /api\.started/);
+    });
+  }
+
   it("AC-DEV-004: a missing JUDOKISA_ENV counts as production", () => {
     assert.throws(
       () => readApiConfig({ JUDOKISA_CLOCK: "2027-03-01T23:59:00+02:00" }),

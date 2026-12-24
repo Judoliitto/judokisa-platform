@@ -56,6 +56,7 @@ export const competitionCancelled: NotificationDefinition<
   CancellationFacts
 > = {
   recipients,
+  tellsEntrySide: true,
   facts: async (tx, records) => {
     const { rows } = await tx.query<{
       name: string;
