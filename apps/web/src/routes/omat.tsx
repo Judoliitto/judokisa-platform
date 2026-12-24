@@ -20,7 +20,7 @@ import { myPeoplePath } from "../lib/my-people";
 import { managedCard, myCompetitionsPath } from "../lib/manage";
 import { useManagedCardTexts } from "../lib/managed-card-texts";
 import { MyTasksContext } from "../lib/my-tasks";
-import { accountPath, whoCanActPath, type PageHandle } from "../lib/navigation";
+import { accountPath, profilePath, whoCanActPath, type PageHandle } from "../lib/navigation";
 import { SessionContext } from "../lib/session";
 import type { Route } from "./+types/omat";
 
@@ -42,7 +42,6 @@ export default function Omat({ loaderData }: Route.ComponentProps) {
   const shell = useTranslations("manage.shell");
   const nav = useTranslations("nav");
   const signIn = useTranslations("signIn");
-  const whoCanAct = useTranslations("whoCanAct");
   const locale = useLocale() === "en" ? "en" : "fi";
   const context = useContext(SessionContext);
   const person = context?.session?.account.person;
@@ -111,11 +110,14 @@ export default function Omat({ loaderData }: Route.ComponentProps) {
               </Link>
             </li>
             <li>
-              <Link variant="row" href={whoCanActPath(locale)}>
+              <WhoCanActRow />
+            </li>
+            <li>
+              <Link variant="row" href={profilePath(locale)}>
                 <span className="min-w-0">
-                  <span className="block">{whoCanAct("ownTitle")}</span>
+                  <span className="block">{nav("profile")}</span>
                   <span className="block text-meta font-regular text-muted">
-                    {whoCanAct("omatDescription")}
+                    {t("profileDescription")}
                   </span>
                 </span>
                 <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-navy-600" />
@@ -136,6 +138,56 @@ export default function Omat({ loaderData }: Route.ComponentProps) {
         </section>
       </div>
     </div>
+  );
+}
+
+/**
+ * "Kuka voi toimia puolestani" with the number of requests the viewer may decide. No number at
+ * zero or when the requests can't be loaded; a screen reader hears the count in words.
+ */
+function WhoCanActRow() {
+  const t = useTranslations("omat");
+  const whoCanAct = useTranslations("whoCanAct");
+  const locale = useLocale() === "en" ? "en" : "fi";
+  const call = useAuthorized();
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    call((headers) => browserApi.GET("/me/delegation-requests", { headers })).then(
+      ({ data }) => {
+        if (active && data) setCount(data.items.length);
+      },
+      () => {},
+    );
+    return () => {
+      active = false;
+    };
+  }, [call]);
+
+  return (
+    <Link variant="row" href={whoCanActPath(locale)}>
+      <span className="min-w-0">
+        <span className="block">{whoCanAct("ownTitle")}</span>
+        <span className="block text-meta font-regular text-muted">
+          {whoCanAct("omatDescription")}
+        </span>
+      </span>
+      <span className="flex shrink-0 items-center gap-2">
+        {count > 0 && (
+          <>
+            <span
+              aria-hidden="true"
+              className="min-w-7 rounded-full border-2 border-navy-600 px-2 text-center font-bold text-navy-600"
+            >
+              {count}
+            </span>
+            <span className="sr-only">{t("pendingDecisions", { count })}</span>
+          </>
+        )}
+        <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-navy-600" />
+      </span>
+    </Link>
   );
 }
 

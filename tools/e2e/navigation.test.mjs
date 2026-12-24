@@ -101,6 +101,8 @@ describe("AC-UI-009 — Valikko by keyboard", () => {
       assert.deepEqual(await personal.getByRole("link").allTextContents(), [
         "Omat",
         "Omat henkilöt",
+        "Kuka voi toimia puolestani",
+        "Omat tiedot",
         "Omat ilmoittautumiset",
         "Omat kilpailut",
         "Tili",
