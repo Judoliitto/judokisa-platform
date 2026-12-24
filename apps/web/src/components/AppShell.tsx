@@ -79,7 +79,7 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
         };
 
   return (
-    <RouterProvider navigate={(path) => void navigate(path)} useHref={useHref}>
+    <RouterProvider navigate={(path, options) => void navigate(path, options)} useHref={useHref}>
       <PageShell
         skipLinkLabel={t("common.skipToContent")}
         home={{ href: homePath(locale), label: t("common.homeLink") }}
