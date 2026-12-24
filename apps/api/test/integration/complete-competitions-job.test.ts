@@ -74,7 +74,7 @@ const completions = () =>
   query(
     `SELECT entity_id AS id, entity_type AS type, actor_account_id AS actor, via,
             before::json AS before, after::json AS after
-       FROM audit_entries WHERE action = 'competition_completed' ORDER BY id`,
+       FROM audit_entries WHERE action = 'competition_completed' ORDER BY audit_entries.id`,
   );
 const manage = (competitionId: string, accountId = LEENA) =>
   query(

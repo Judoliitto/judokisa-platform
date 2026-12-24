@@ -95,7 +95,7 @@ const audits = () =>
   query(
     `SELECT action, via, actor_account_id AS actor, on_behalf_of_person_id AS person,
             entity_id AS id, before::json AS before, after::json AS after
-       FROM audit_entries ORDER BY id`,
+       FROM audit_entries ORDER BY audit_entries.id`,
   );
 const actions = async () => (await audits()).map(({ action }) => action);
 const invitations = () =>
