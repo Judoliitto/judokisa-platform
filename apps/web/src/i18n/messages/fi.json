@@ -1514,12 +1514,31 @@
     "empty": "Et toimi vielä kenenkään muun puolesta.",
     "guardianCan": "Huoltajana voit ilmoittaa lapsesi kilpailuihin, muuttaa ja perua hänen ilmoittautumisiaan ja pitää hänen tietonsa ajan tasalla.",
     "stepDown": {
-      "button": "Lopeta huoltajuus",
-      "title": "Lopetetaanko huoltajuus?",
-      "text": "Et enää näe hänen tietojaan etkä voi muuttaa niitä, etkä voi ilmoittaa häntä kilpailuihin tai muuttaa ja perua hänen ilmoittautumisiaan. Jo tehdyt ilmoittautumiset jäävät voimaan. Jos haluat huoltajaksi uudelleen, pyyntösi täytyy vahvistaa.",
       "keep": "Älä lopeta",
-      "confirm": "Lopeta huoltajuus",
-      "failed": "Huoltajuuden lopettaminen epäonnistui. Yritä uudelleen."
+      "guardian": {
+        "button": "Lopeta huoltajuus",
+        "title": "Lopetetaanko huoltajuus?",
+        "text": "Et enää näe hänen tietojaan etkä voi muuttaa niitä, etkä voi ilmoittaa häntä kilpailuihin tai muuttaa ja perua hänen ilmoittautumisiaan. Jo tehdyt ilmoittautumiset jäävät voimaan. Jos haluat huoltajaksi uudelleen, pyyntösi täytyy vahvistaa.",
+        "confirm": "Lopeta huoltajuus",
+        "failed": "Huoltajuuden lopettaminen epäonnistui. Yritä uudelleen.",
+        "done": "Huoltajuus lopetettiin"
+      },
+      "coach": {
+        "button": "Lopeta valmentajana toimiminen",
+        "title": "Lopetetaanko valmentajana toimiminen?",
+        "text": "Et enää näe hänen tietojaan, etkä voi ilmoittaa häntä kilpailuihin tai muuttaa ja perua hänen ilmoittautumisiaan. Jo tehdyt ilmoittautumiset jäävät voimaan. Jos haluat valmentajaksi uudelleen, tarvitset uuden kutsun.",
+        "confirm": "Lopeta valmentajana toimiminen",
+        "failed": "Valmentajana toimimisen lopettaminen epäonnistui. Yritä uudelleen.",
+        "done": "Valmentajana toimiminen lopetettiin"
+      },
+      "trusted_helper": {
+        "button": "Lopeta tukihenkilönä toimiminen",
+        "title": "Lopetetaanko tukihenkilönä toimiminen?",
+        "text": "Et enää näe hänen tietojaan etkä voi muuttaa niitä, etkä voi ilmoittaa häntä kilpailuihin tai muuttaa ja perua hänen ilmoittautumisiaan. Jo tehdyt ilmoittautumiset jäävät voimaan. Jos haluat tukihenkilöksi uudelleen, tarvitset uuden kutsun.",
+        "confirm": "Lopeta tukihenkilönä toimiminen",
+        "failed": "Tukihenkilönä toimimisen lopettaminen epäonnistui. Yritä uudelleen.",
+        "done": "Tukihenkilönä toimiminen lopetettiin"
+      }
     },
     "cancel": {
       "button": "Peru pyyntö",
@@ -1530,7 +1549,6 @@
       "failed": "Pyynnön peruminen epäonnistui. Yritä uudelleen."
     },
     "message": {
-      "steppedDown": "Huoltajuus lopetettiin",
       "cancelled": "Pyyntö peruttiin",
       "changed": "Tiedot muuttuivat juuri äsken. Tarkista ne ja yritä tarvittaessa uudelleen.",
       "ended": "Tämä oli jo päättynyt",

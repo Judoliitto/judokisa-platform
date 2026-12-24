@@ -1,19 +1,25 @@
-// Stepping down as a guardian and cancelling one's own request (BR-ID-039, BR-ID-040). Both end
+// Stepping down as a delegate and cancelling one's own request (BR-ID-039, BR-ID-040). Both end
 // something, so both are asked first, saying what ends. Both are `revokeDelegation`.
 import { useState } from "react";
 import { ConfirmDialog } from "@judokisa/ui";
 import { useTranslations } from "use-intl";
 import { browserApi } from "../../lib/api";
 import { useAuthorized } from "../../lib/authorized";
-import { revokeOutcome, type RevokeOutcome } from "../../lib/my-people";
+import {
+  revokeOutcome,
+  stepDownText,
+  type MyPerson,
+  type RevokeOutcome,
+} from "../../lib/my-people";
 
-export interface Revoking {
-  kind: "stepDown" | "cancel";
+export type Revoking = (
+  { kind: "stepDown"; relationship: MyPerson["relationship"] } | { kind: "cancel" }
+) & {
   delegationId: string;
   version: string;
   /** The person's full name; for a request, as the caller typed it. */
   name: string;
-}
+};
 
 export function RevokeDialog({
   revoking,
@@ -29,7 +35,9 @@ export function RevokeDialog({
   const call = useAuthorized();
   const [isPending, setPending] = useState(false);
   const [hasFailed, setFailed] = useState(false);
-  const { kind, delegationId, version, name } = revoking;
+  const { delegationId, version, name } = revoking;
+  const text = (part: "title" | "text" | "confirm" | "failed") =>
+    t(revoking.kind === "stepDown" ? stepDownText(revoking.relationship, part) : `cancel.${part}`);
 
   async function revoke() {
     if (isPending) return;
@@ -57,18 +65,18 @@ export function RevokeDialog({
       isOpen
       onOpenChange={onClose}
       tone="danger"
-      title={t(`${kind}.title`)}
+      title={text("title")}
       closeLabel={t("close")}
-      cancelLabel={t(`${kind}.keep`)}
-      confirmLabel={t(`${kind}.confirm`)}
+      cancelLabel={t(`${revoking.kind}.keep`)}
+      confirmLabel={text("confirm")}
       isPending={isPending}
       onConfirm={() => void revoke()}
     >
       <p className="font-bold">{name}</p>
-      <p>{t(`${kind}.text`)}</p>
+      <p>{text("text")}</p>
       {hasFailed && (
         <p role="alert" className="text-error-fg">
-          {t(`${kind}.failed`)}
+          {text("failed")}
         </p>
       )}
     </ConfirmDialog>

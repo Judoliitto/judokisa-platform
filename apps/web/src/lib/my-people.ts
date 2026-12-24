@@ -39,3 +39,12 @@ export function revokeOutcome(status: number): RevokeOutcome {
   if (status === 403) return "refused";
   return "failed";
 }
+
+/**
+ * The message under `myPeople` for one part of stepping down (BR-ID-039). Every delegate may step
+ * down, so each text names what the caller is to the person.
+ */
+export const stepDownText = (
+  relationship: MyPerson["relationship"],
+  part: "button" | "title" | "text" | "confirm" | "failed" | "done",
+) => `stepDown.${relationship}.${part}` as const;
