@@ -20,6 +20,7 @@ import {
 } from "../../lib/my-people";
 import { myRegistrationsPath } from "../../lib/my-registrations";
 import { pathInLocale } from "../../i18n/locale";
+import { whoCanActPath } from "../../lib/navigation";
 
 function Chip({ tone, children }: { tone: StatusTone; children: string }) {
   return (
@@ -43,13 +44,14 @@ function useDetails({ dateOfBirth, clubs, judoGrade }: FamilyPerson): string | u
   return parts.length > 0 ? parts.join(" · ") : undefined;
 }
 
-function useLinks(profileHref: string, name: string): PersonCardLink[] {
+function useLinks(profileHref: string, name: string, actingHref?: string): PersonCardLink[] {
   const t = useTranslations("myPeople");
   const locale = useLocale() === "en" ? "en" : "fi";
   return [
     // One list for everyone the caller registers, so each card's link leads to it.
     { href: myRegistrationsPath(locale), label: t("registrations") },
     { href: profileHref, label: t("profile") },
+    ...(actingHref ? [{ href: actingHref, label: t("whoCanAct") }] : []),
   ].map((link) => ({ ...link, accessibleName: `${link.label}: ${name}` }));
 }
 
@@ -83,7 +85,7 @@ export function ChildCard({
       name={name}
       details={useDetails(person)}
       badge={<Chip tone="success">{t(`relationship.${relationship}`)}</Chip>}
-      links={useLinks(personPath(person.id, locale), name)}
+      links={useLinks(personPath(person.id, locale), name, whoCanActPath(locale, person.id))}
     >
       {/* The login. #452 adds `actions` here: invite_to_own_login and, on a pending
           invitation, a new one and revoke_invitation, with a `message` after each. */}
