@@ -16,6 +16,7 @@ import {
   participantNames,
   type Entry,
 } from "../lib/my-registrations";
+import { myPeoplePath } from "../lib/my-people";
 import { managedCard, myCompetitionsPath } from "../lib/manage";
 import { useManagedCardTexts } from "../lib/managed-card-texts";
 import { MyTasksContext } from "../lib/my-tasks";
@@ -97,6 +98,17 @@ export default function Omat({ loaderData }: Route.ComponentProps) {
             {t("accountHeading")}
           </h2>
           <ul className="-mx-4">
+            <li>
+              <Link variant="row" href={myPeoplePath(locale)}>
+                <span className="min-w-0">
+                  <span className="block">{nav("people")}</span>
+                  <span className="block text-meta font-regular text-muted">
+                    {t("peopleDescription")}
+                  </span>
+                </span>
+                <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-navy-600" />
+              </Link>
+            </li>
             <li>
               <Link variant="row" href={accountPath(locale)}>
                 <span className="min-w-0">
