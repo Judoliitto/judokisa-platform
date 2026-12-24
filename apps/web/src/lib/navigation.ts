@@ -37,6 +37,14 @@ export function searchPath(locale: Locale): string {
 export function omatPath(locale: Locale): string {
   return pathInLocale("/omat", locale);
 }
+/** A person's profile; without an ID, the user's own. */
+export function profilePath(locale: Locale, personId?: string): string {
+  return pathInLocale(personId ? `/omat/henkilot/${personId}` : "/omat/tiedot", locale);
+}
+export function whoCanActPath(locale: Locale, personId?: string): string {
+  const base = personId ? `/omat/henkilot/${personId}` : "/omat";
+  return pathInLocale(`${base}/kuka-voi-toimia`, locale);
+}
 export function accountPath(locale: Locale): string {
   return pathInLocale("/kirjaudu", locale);
 }

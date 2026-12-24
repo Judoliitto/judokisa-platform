@@ -1465,6 +1465,96 @@
       "other": "Tallentaminen epäonnistui. Yritä uudelleen."
     },
     "adminRequiredField": "Vain ylläpitäjä voi tehdä tämän muutoksen.",
-    "clubReason": "Seuraa ei voi muuttaa tällä sivulla."
+    "clubReason": "Seuraa ei voi muuttaa tällä sivulla.",
+    "whoCanActOwn": "Kuka voi toimia puolestani",
+    "whoCanAct": "Kuka voi toimia hänen puolestaan"
+  },
+  "whoCanAct": {
+    "ownTitle": "Kuka voi toimia puolestani",
+    "title": "Kuka voi toimia hänen puolestaan",
+    "omatDescription": "Huoltajat, valmentajat ja seuran edustajat sekä päätettävät pyynnöt",
+    "loading": "Ladataan…",
+    "signInFirst": "Kirjaudu ensin sisään.",
+    "toSignIn": "Siirry kirjautumiseen",
+    "notFound": "Henkilöä ei löytynyt",
+    "loadFailed": "Tietojen lataaminen ei onnistunut.",
+    "retry": "Yritä uudelleen",
+    "intro": "Ihmiset ja seurat, jotka voivat ilmoittaa sinut kilpailuihin tai muokata tietojasi.",
+    "introOther": "Ihmiset ja seurat, jotka voivat ilmoittaa hänet kilpailuihin tai muokata hänen tietojaan.",
+    "you": "Sinä",
+    "types": {
+      "guardian": "Huoltaja",
+      "coach": "Valmentaja",
+      "trusted_helper": "Luotettu apulainen"
+    },
+    "administratorOnly": "Vain ylläpitäjä voi poistaa huoltajan.",
+    "under13": {
+      "title": "Huoltajasi hoitaa nämä asiat.",
+      "text": "Voit katsoa tiedot, mutta et muuttaa niitä."
+    },
+    "decide": {
+      "title": "Päätettävät pyynnöt",
+      "empty": "Ei päätettäviä pyyntöjä.",
+      "asksMine": "Pyytää huoltajaksesi · {date}",
+      "asksChild": "Pyytää huoltajaksi: {name} · {date}",
+      "awaitsYou": "Odottaa päätöstäsi",
+      "mayMine": "Huoltaja voi ilmoittaa sinut kilpailuihin ja muuttaa tietojasi.",
+      "mayChild": "Huoltaja voi ilmoittaa lapsen kilpailuihin ja muuttaa lapsen tietoja.",
+      "approve": "Hyväksy",
+      "approveOne": "Hyväksy: {name}",
+      "reject": "Hylkää",
+      "rejectOne": "Hylkää: {name}"
+    },
+    "guardians": {
+      "title": "Huoltajat",
+      "empty": "Ei huoltajia."
+    },
+    "coaches": {
+      "title": "Valmentajat",
+      "empty": "Ei valmentajia."
+    },
+    "helpers": {
+      "title": "Luotetut apulaiset"
+    },
+    "representatives": {
+      "title": "Seuran edustajat",
+      "empty": "Ei seuroja, joiden edustajat voisivat toimia.",
+      "none": "Seuralla ei ole nyt edustajaa."
+    },
+    "blocked": {
+      "title": "Estetyt seurat",
+      "empty": "Ei estettyjä seuroja."
+    },
+    "pending": {
+      "title": "Odottavat pyynnöt ja kutsut",
+      "empty": "Ei odottavia.",
+      "request": "Pyytää huoltajaksi · {date}",
+      "invitation": "Kutsu omaan tunnukseen",
+      "until": "Voimassa {date} asti",
+      "badge": "Odottaa"
+    },
+    "confirm": {
+      "title": "Hyväksytäänkö {name} huoltajaksi?",
+      "close": "Sulje",
+      "cancel": "Peruuta",
+      "confirm": "Hyväksy huoltajaksi",
+      "mine": {
+        "may": "{name} voi huoltajana ilmoittaa sinut kilpailuihin, nähdä ja muuttaa tietojasi (myös yhteystietoja) sekä päättää, kuka muu voi toimia puolestasi.",
+        "stays": "Et voi poistaa huoltajaa ennen kuin täytät 18 vuotta. Sen voi tehdä vain ylläpitäjä."
+      },
+      "child": {
+        "may": "{name} voi huoltajana ilmoittaa lapsen ({child}) kilpailuihin, nähdä ja muuttaa lapsen tietoja (myös yhteystietoja) sekä päättää, kuka muu voi toimia lapsen puolesta.",
+        "stays": "Et voi poistaa toista huoltajaa, ja lapsi voi poistaa huoltajan vasta, kun on täyttänyt 18 vuotta. Sitä ennen sen voi tehdä vain ylläpitäjä."
+      }
+    },
+    "results": {
+      "approved": "Huoltajalinkki hyväksytty.",
+      "rejected": "Pyyntö hylätty.",
+      "expired": "Pyyntö oli jo vanhentunut. Tiedot päivitettiin.",
+      "changed": "Pyyntö oli jo ratkaistu, päättynyt tai muuttunut. Tiedot päivitettiin.",
+      "denied": "Et voi päättää tästä pyynnöstä. Tiedot päivitettiin.",
+      "failed": "Tallentaminen ei onnistunut. Yritä uudelleen."
+    },
+    "person": "Henkilö"
   }
 }

@@ -34,6 +34,7 @@ The test files run one at a time: they share one database and one API.
 | `AC-REG-101` to `AC-REG-103`, the organizers' Competitors tab (`entries.test.mjs`), signed in as a persona | An entry, its contact details or flags are missing, a Competition Responsible is offered an action, a change or promotion fails, the focus is lost, or the list or dialog overflows. What the sample data lacks is added to the database and removed again |
 | The competition's tab bar (`tab-bar.test.mjs`), at 320 × 640 with 200 % text and at 390 × 844 | The bar sticks over a low window or not over a tall one, a focused control is under it or under a table's sticky headings, or the headings don't follow a bar of two rows |
 | `AC-UI-006` and the manager shell (`manage.test.mjs`), signed in as a persona | My competitions or the competition tabs don't open, a user who manages nothing sees the link, or a management page overflows |
+| `AC-ID-019`, `AC-ID-030`, Who can act for me (`who-can-act.test.mjs`), signed in as Iida and Aino | A guardian, coach or club is missing, a contact detail shows, a coach has an action, approving doesn't ask first or save, or the page or dialog is too wide. The coach link is added to the database and removed, and Tiina's request is put back |
 
 ## Adding a page
 
