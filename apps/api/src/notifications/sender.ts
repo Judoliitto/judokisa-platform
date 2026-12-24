@@ -13,14 +13,12 @@ import type { NotificationDefinition } from "./definition.ts";
 import { EmailError, type Email, type EmailAdapter } from "./email.ts";
 import type { EventOf, NotificationId } from "./events.ts";
 import type { NotificationMessage } from "./message.ts";
-import { findDueMessage, updateMessage, type DueMessage, type Outcome } from "./outbox.ts";
+import { findDueMessage, holdMs, updateMessage, type DueMessage, type Outcome } from "./outbox.ts";
 import { recordsStillTold } from "./recheck.ts";
 import { renderMessage } from "./render.ts";
 import { findMessages } from "./service.ts";
 
 const minuteMs = 60_000;
-/** How long a claimed message is kept from other senders. */
-const holdMs = 5 * minuteMs;
 /** One sending. Well inside the hold, so nobody else takes a message that is being sent. */
 const sendLimitMs = 30_000;
 /** After this, counted from the first attempt, a failed message is given up. */

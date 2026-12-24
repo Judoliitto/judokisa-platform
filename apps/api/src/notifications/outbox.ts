@@ -17,6 +17,8 @@ import {
 const dayMs = 24 * 60 * 60 * 1000;
 /** BR-NTF-011: how long an address is kept, and how long a message may wait for a sender. */
 export const addressKeptMs = 30 * dayMs;
+/** How long a claimed message is kept from other senders. */
+export const holdMs = 5 * 60 * 1000;
 
 /** The addresses at the time of the change: they may change before the message is sent. */
 async function addressesOf(tx: Tx, messages: readonly NotificationMessage[]) {

@@ -111,6 +111,39 @@ describe("retention job", () => {
     assert.deepEqual(await counts(), [{ addressesErased: 4, messagesGivenUp: 1 }]);
   });
 
+  it("BR-NTF-011: a message in a sender's hold is given up only after it", async () => {
+    const MINUTE = 60_000;
+    const at = (minutes: number) => new Date(NOW.getTime() + minutes * MINUTE);
+    const waiting = async (nextAttemptAt: Date, updatedAt: Date) => {
+      const id = await add("queued", ago(30), null);
+      await db
+        .pool()
+        .query("UPDATE outbound_messages SET next_attempt_at = $2, updated_at = $3 WHERE id = $1", [
+          id,
+          nextAttemptAt,
+          updatedAt,
+        ]);
+      return id;
+    };
+    // Claimed a moment ago, and held for 5 minutes.
+    const held = await waiting(at(4), at(-1));
+    // Failed a while ago: waits for a next attempt that no sender will make.
+    const retrying = await waiting(at(50), at(-10));
+    await run();
+    assert.equal((await row(held))?.status, "queued");
+    assert.match((await row(held))?.recipient_email ?? "", /@/);
+    assert.deepEqual(
+      [(await row(retrying))?.status, (await row(retrying))?.recipient_email],
+      ["failed", null],
+    );
+    clock.set(at(4));
+    await run();
+    assert.deepEqual(
+      [(await row(held))?.status, (await row(held))?.recipient_email],
+      ["failed", null],
+    );
+  });
+
   it("AC-NTF-009: a second run finds nothing, and a missed night is caught up", async () => {
     await add("sent", ago(20), ago(20));
     await run();
