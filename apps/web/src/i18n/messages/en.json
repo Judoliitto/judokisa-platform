@@ -112,7 +112,8 @@
     "menu": "Menu",
     "closeMenu": "Close menu",
     "tasks": "Tasks",
-    "createAccount": "Create account"
+    "createAccount": "Create account",
+    "people": "My people"
   },
   "footer": {
     "organisation": "Judokisa · Finnish Judo Federation",
@@ -1163,7 +1164,8 @@
     "noCompetitions": "You have no upcoming competition tasks.",
     "allCompetitions": "All my competitions",
     "accountHeading": "Account",
-    "accountDescription": "Sign out and switch test user"
+    "accountDescription": "Sign out and switch test user",
+    "peopleDescription": "Your children and others you act for"
   },
   "search": {
     "title": "Search",
@@ -1466,5 +1468,67 @@
     },
     "adminRequiredField": "Only an administrator can make this change.",
     "clubReason": "The club can't be changed on this page."
+  },
+  "myPeople": {
+    "title": "My people",
+    "intro": "People you can act for. You can register them for competitions.",
+    "signInFirst": "Sign in first.",
+    "toSignIn": "Sign in",
+    "loading": "Loading people…",
+    "loadFailed": "Loading the people failed.",
+    "retry": "Try again",
+    "close": "Close",
+    "me": "Me",
+    "relationship": {
+      "guardian": "Guardian",
+      "coach": "Coach",
+      "trusted_helper": "Trusted helper"
+    },
+    "born": "born {date}",
+    "clubRequested": "{name} (awaiting confirmation)",
+    "kyu": "{number}. kyu",
+    "dan": "{number}. dan",
+    "registrations": "Registrations",
+    "profile": "Profile",
+    "hasLogin": "{name} has their own login.",
+    "noLogin": "No own login.",
+    "invitePending": "Invitation pending",
+    "inviteUntil": "{name} has not created a login yet. The invitation is open until {date}.",
+    "guardianRequest": "Guardian request",
+    "request": {
+      "pending": "Pending",
+      "rejected": "Rejected",
+      "expired": "Expired",
+      "pendingText": "Waiting for confirmation.",
+      "rejectedText": "The request was not approved. You can't act for this person.",
+      "expiredText": "The request was not confirmed in time. You can't act for this person.",
+      "openUntil": "The request is open until {date}.",
+      "contact": "Contact the club or the federation."
+    },
+    "empty": "You don't act for anyone else yet.",
+    "guardianCan": "As a guardian you can register your child for competitions, change and withdraw their registrations and keep their details up to date.",
+    "stepDown": {
+      "button": "Step down as guardian",
+      "title": "Step down as guardian?",
+      "text": "You will no longer see or change their details, register them for competitions, or change and withdraw their registrations. Registrations already made stay in force. To become their guardian again, your request has to be confirmed.",
+      "keep": "Keep",
+      "confirm": "Step down",
+      "failed": "Stepping down failed. Try again."
+    },
+    "cancel": {
+      "button": "Cancel request",
+      "title": "Cancel the guardian request?",
+      "text": "The request is removed and can no longer be confirmed.",
+      "keep": "Keep",
+      "confirm": "Cancel request",
+      "failed": "Cancelling the request failed. Try again."
+    },
+    "message": {
+      "steppedDown": "You stepped down as guardian",
+      "cancelled": "The request was cancelled",
+      "changed": "This changed just now. Check it and try again if needed.",
+      "ended": "This had already ended",
+      "refused": "You can no longer do this"
+    }
   }
 }
