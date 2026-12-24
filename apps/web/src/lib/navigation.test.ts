@@ -27,6 +27,16 @@ describe("navigationLinks", () => {
     assert.equal(link.main, undefined);
   });
 
+  it("BR-UI-012: lists who can act for me and my profile for the signed-in, outside the bar", () => {
+    const links = navigationLinks("fi", label, { manages: false });
+    for (const href of ["/omat/kuka-voi-toimia", "/omat/tiedot"]) {
+      const link = links.find((candidate) => candidate.href === href);
+      assert.equal(link?.who, "signedIn");
+      assert.equal(link.section, "personal");
+      assert.equal(link.main, undefined);
+    }
+  });
+
   it("lists the competitions to manage only for someone who manages any", () => {
     const hrefs = (manages: boolean) =>
       navigationLinks("en", label, { manages }).map((link) => link.href);
