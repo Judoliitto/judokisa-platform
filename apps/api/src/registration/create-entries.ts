@@ -1,6 +1,5 @@
 // createEntries (features/registration.md §4): registers a batch of persons in a competition.
 // Every item is authorized and checked on its own, and a failed one doesn't fail the others.
-import { createHash } from "node:crypto";
 import type { AccountPrincipal, ResourceFacts } from "@judokisa/authz";
 import { isUuidV7, uuidv7Generator } from "@judokisa/db";
 import { registrationState } from "../competitions/calendar.ts";
@@ -13,6 +12,7 @@ import {
 } from "../competitions/creation-repository.ts";
 import { loadExtraFieldRows } from "../competitions/extra-field-repository.ts";
 import { problem, problemBody, type FieldIssue, type ProblemBody } from "../problem.ts";
+import { requestHash as requestHashOf } from "../request-hash.ts";
 import type { ApiResult, RequestContext, Services } from "../route.ts";
 import { loadRegistrants, registeredVia } from "./access.ts";
 import { changeCounts } from "./counts.ts";
@@ -247,16 +247,6 @@ export async function createEntriesScope(context: RequestContext): Promise<Resou
     : { competitionId };
 }
 
-/** The same for requests with the same fields and values, whatever the order of the properties. */
-function requestHashOf(competitionId: string, body: unknown): string {
-  const json = JSON.stringify([competitionId, body], (_key, value: unknown) =>
-    typeof value === "object" && value !== null && !Array.isArray(value)
-      ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)))
-      : value,
-  );
-  return createHash("sha256").update(json).digest("hex");
-}
-
 export async function createEntries(context: RequestContext): Promise<ApiResult> {
   const { principal, query, body, services, idempotencyKey } = context;
   if (principal.kind !== "account") throw problem(404, "not_found");
@@ -264,7 +254,7 @@ export async function createEntries(context: RequestContext): Promise<ApiResult>
   const dryRun = parseDryRun(query);
   const requestKey = dryRun ? null : requireIdempotencyKey(idempotencyKey);
   const items = parseNewEntries(body);
-  const requestHash = requestHashOf(competitionId, body);
+  const requestHash = requestHashOf([competitionId, body]);
   const batch = await registerBatch(services, {
     principal,
     competitionId,

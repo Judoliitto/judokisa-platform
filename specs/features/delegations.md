@@ -327,6 +327,9 @@ Then only a guardian request is created, and the child's memberships don't chang
 - **Invitation accepted by someone who is already a delegate of that type:** the invitation is marked accepted and nothing new is created.
 - **Invitee is under 18:** acceptance fails with 422 `delegate_too_young` (BR-ID-036).
 - **Club membership ends or the club is merged:** that club's representatives drop out of "Who can act for me"; a block on a merged club moves to the kept club.
+- **Two guardians add the same new child at the same moment:** one creates the child, the other gets a guardian request on them. Both transactions first update the row of the child's date of birth in `person_match_locks`, so the second runs again and finds the child.
+- **"Add child" again while an overdue request is still open:** the old request is ended as above, and a new one is made. A request that was rejected or cancelled doesn't stop a new one either.
+- **"Add child" repeated with the same `Idempotency-Key` after the request was approved:** 409 `already_guardian`. After the link or the request has ended: 409 `delegation_ended`.
 - **Guardian is blacklisted or deactivated:** the link stays but cannot be used while they cannot sign in; Administrators can revoke it.
 - **Custody dispute:** only an Administrator removes a guardian (BR-ID-039); the removed guardian is notified (NTF-ID-013).
 
