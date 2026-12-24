@@ -22,6 +22,17 @@ import { myRegistrationsPath } from "../../lib/my-registrations";
 import { pathInLocale } from "../../i18n/locale";
 import { whoCanActPath } from "../../lib/navigation";
 
+/** The own-login invitation on a card: what its buttons do and what has just happened. */
+export interface InvitationControls {
+  onInvite: (entry: MyPerson) => void;
+  onRenew: (entry: MyPerson) => void;
+  onRevoke: (entry: MyPerson) => void;
+  isRenewing: boolean;
+  message?: string | undefined;
+}
+
+export const inviteButtonId = (personId: string) => `invite-${personId}`;
+
 function Chip({ tone, children }: { tone: StatusTone; children: string }) {
   return (
     <StatusBadge tone={tone} variant="chip">
@@ -72,53 +83,106 @@ export function MeCard({ person }: { person: FamilyPerson }) {
 export function ChildCard({
   entry,
   onStepDown,
+  invitation,
 }: {
   entry: MyPerson;
   onStepDown: (entry: MyPerson) => void;
+  invitation: InvitationControls;
 }) {
   const t = useTranslations("myPeople");
   const locale = useLocale() === "en" ? "en" : "fi";
   const { person, relationship, hasAccount, accountEmail, claimInvitation, actions } = entry;
   const name = fullName(person);
+  const inviteText = useTranslations("invitation");
+  const canInvite = actions.includes("invite_to_own_login");
+  const canRevoke = actions.includes("revoke_invitation");
   return (
     <PersonCard
       name={name}
       details={useDetails(person)}
       badge={<Chip tone="success">{t(`relationship.${relationship}`)}</Chip>}
       links={useLinks(personPath(person.id, locale), name, whoCanActPath(locale, person.id))}
+      footer={
+        actions.includes("step_down") && (
+          <Button
+            variant="text"
+            aria-label={`${t("stepDown.button")}: ${name}`}
+            onPress={() => {
+              onStepDown(entry);
+            }}
+          >
+            {t("stepDown.button")}
+          </Button>
+        )
+      }
     >
-      {/* The login. #452 adds `actions` here: invite_to_own_login and, on a pending
-          invitation, a new one and revoke_invitation, with a `message` after each. */}
       {hasAccount ? (
-        <PersonCardSection address={accountEmail ?? undefined}>
+        <PersonCardSection
+          address={accountEmail ?? undefined}
+          {...(invitation.message && { message: invitation.message })}
+        >
           {t("hasLogin", { name: person.firstName })}
         </PersonCardSection>
       ) : claimInvitation ? (
         <PersonCardSection
+          {...(invitation.message && { message: invitation.message })}
           status={<Chip tone="warning">{t("invitePending")}</Chip>}
           address={claimInvitation.email}
           note={t("inviteUntil", {
             name: person.firstName,
             date: formatFinnishDay(claimInvitation.expiresAt),
           })}
+          {...((canInvite || canRevoke) && {
+            actions: (
+              <>
+                {canInvite && (
+                  <Button
+                    id={inviteButtonId(person.id)}
+                    variant="secondary"
+                    isPending={invitation.isRenewing}
+                    aria-label={`${inviteText("renew")}: ${name}`}
+                    onPress={() => {
+                      invitation.onRenew(entry);
+                    }}
+                  >
+                    {inviteText("renew")}
+                  </Button>
+                )}
+                {canRevoke && (
+                  <Button
+                    variant="danger-outline"
+                    aria-label={`${inviteText("revoke")}: ${name}`}
+                    onPress={() => {
+                      invitation.onRevoke(entry);
+                    }}
+                  >
+                    {inviteText("revoke")}
+                  </Button>
+                )}
+              </>
+            ),
+          })}
         />
       ) : (
-        <PersonCardSection>{t("noLogin")}</PersonCardSection>
-      )}
-      {actions.includes("step_down") && (
         <PersonCardSection
-          actions={
-            <Button
-              variant="danger-outline"
-              aria-label={`${t("stepDown.button")}: ${name}`}
-              onPress={() => {
-                onStepDown(entry);
-              }}
-            >
-              {t("stepDown.button")}
-            </Button>
-          }
-        />
+          {...(invitation.message && { message: invitation.message })}
+          {...(canInvite && {
+            actions: (
+              <Button
+                id={inviteButtonId(person.id)}
+                variant="secondary"
+                aria-label={`${inviteText("invite")}: ${name}`}
+                onPress={() => {
+                  invitation.onInvite(entry);
+                }}
+              >
+                {inviteText("invite")}
+              </Button>
+            ),
+          })}
+        >
+          {t("noLogin")}
+        </PersonCardSection>
       )}
     </PersonCard>
   );

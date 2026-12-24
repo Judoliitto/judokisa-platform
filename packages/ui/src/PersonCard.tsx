@@ -23,6 +23,8 @@ export interface PersonCardProps {
   links?: readonly PersonCardLink[];
   /** PersonCardSections: the login, an invitation or a request. */
   children?: ReactNode;
+  /** A quiet action, last on the card, e.g. a `text` Button to step down. */
+  footer?: ReactNode;
 }
 
 /** A person the user is or acts for (design-system.md §5; delegations.md §5 "My people"). */
@@ -33,6 +35,7 @@ export function PersonCard({
   headingLevel = 2,
   links = [],
   children,
+  footer,
 }: PersonCardProps) {
   const headingId = useId();
   const Heading = `h${String(headingLevel)}` as "h2" | "h3";
@@ -68,6 +71,7 @@ export function PersonCard({
           ))}
         </ul>
       )}
+      {footer !== undefined && footer !== false && <div className="flex">{footer}</div>}
     </article>
   );
 }

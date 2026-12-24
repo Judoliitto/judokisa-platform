@@ -7,14 +7,21 @@ import { data } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
 import { AddChildLink } from "../components/family/AddChildLink";
 import { AddedNotice } from "../components/family/AddedNotice";
-import { ChildCard, MeCard, RequestCard } from "../components/my-people/PeopleCards";
+import { InviteDialog, RevokeInvitationDialog } from "../components/my-people/InviteDialogs";
+import {
+  ChildCard,
+  MeCard,
+  RequestCard,
+  inviteButtonId,
+} from "../components/my-people/PeopleCards";
 import { RevokeDialog, type Revoking } from "../components/my-people/RevokeDialog";
 import { addChildPath } from "../lib/add-child";
 import { browserApi } from "../lib/api";
 import { useAuthorized } from "../lib/authorized";
 import { webConfig } from "../lib/config.server";
 import { useFamilyState } from "../lib/family-state";
-import { fullName, type MyPeople as People } from "../lib/my-people";
+import { createInvitation } from "../lib/invitation";
+import { fullName, type MyPeople as People, type MyPerson } from "../lib/my-people";
 import { accountPath, omatPath, type PageHandle } from "../lib/navigation";
 import { SessionContext } from "../lib/session";
 
@@ -54,6 +61,9 @@ export default function MyPeople() {
   );
 }
 
+/** A new idempotency key: a renewal is a new request every time. */
+const newKey = () => crypto.randomUUID();
+
 /** What has just happened, above the cards. */
 type Message = "steppedDown" | "cancelled" | "changed" | "ended" | "refused";
 
@@ -82,10 +92,59 @@ function People() {
     };
   }, [attempt, call]);
 
+  // Own-login invitations: the dialog that is open, and what has just happened on which card.
+  const inviteText = useTranslations("invitation");
+  const [inviting, setInviting] = useState<MyPerson | null>(null);
+  const [revokingInvitation, setRevokingInvitation] = useState<MyPerson | null>(null);
+  const [renewing, setRenewing] = useState<string | null>(null);
+  const [invited, setInvited] = useState<{
+    personId: string;
+    done: "created" | "renewed" | "revoked";
+  } | null>(null);
+  const focusInvite = useRef<string | null>(null);
+
+  function afterInvitation(personId: string, done: "created" | "renewed" | "revoked") {
+    setMessage(null);
+    setInvited({ personId, done });
+    focusInvite.current = personId;
+    setAttempt((current) => current + 1);
+  }
+
+  function invitationProblem(kind: "changed" | "ended" | "refused", person: MyPerson["person"]) {
+    setInvited(null);
+    setMessage({ kind, name: fullName(person) });
+    focusMessage.current = true;
+    setAttempt((current) => current + 1);
+  }
+
+  async function renew({ person, claimInvitation }: MyPerson) {
+    if (renewing || !claimInvitation) return;
+    setRenewing(person.id);
+    setInvited(null);
+    setMessage(null);
+    const outcome = await createInvitation(call, person.id, claimInvitation.email, newKey());
+    setRenewing(null);
+    if (outcome === "done") afterInvitation(person.id, "renewed");
+    else if (outcome === "ended" || outcome === "refused") invitationProblem(outcome, person);
+    else invitationProblem("changed", person);
+  }
+
   // After the list is read again the card's button may be gone: the focus goes to what says
   // how it went.
   const messageElement = useRef<HTMLDivElement>(null);
   const focusMessage = useRef(false);
+  useEffect(() => {
+    const personId = focusInvite.current;
+    if (personId === null) return;
+    focusInvite.current = null;
+    // After the dialog has given the focus back.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.getElementById(inviteButtonId(personId))?.focus();
+      });
+    });
+  }, [people]);
+
   useEffect(() => {
     if (!focusMessage.current) return;
     focusMessage.current = false;
@@ -147,6 +206,15 @@ function People() {
           <ChildCard
             key={entry.delegationId}
             entry={entry}
+            invitation={{
+              onInvite: setInviting,
+              onRevoke: setRevokingInvitation,
+              onRenew: (target) => void renew(target),
+              isRenewing: renewing === entry.person.id,
+              ...(invited?.personId === entry.person.id && {
+                message: inviteText(`done.${invited.done}`),
+              }),
+            }}
             onStepDown={({ delegationId, delegationVersion, person }) => {
               setRevoking({
                 kind: "stepDown",
@@ -179,6 +247,33 @@ function People() {
           {addChild}
         </div>
       )}
+      {inviting && (
+        <InviteDialog
+          entry={inviting}
+          onClose={() => {
+            setInviting(null);
+          }}
+          onDone={(outcome) => {
+            setInviting(null);
+            if (outcome === "done") afterInvitation(inviting.person.id, "created");
+            else invitationProblem(outcome, inviting.person);
+          }}
+        />
+      )}
+      {revokingInvitation?.claimInvitation && (
+        <RevokeInvitationDialog
+          invitationId={revokingInvitation.claimInvitation.id}
+          name={fullName(revokingInvitation.person)}
+          onClose={() => {
+            setRevokingInvitation(null);
+          }}
+          onDone={(outcome) => {
+            setRevokingInvitation(null);
+            if (outcome === "done") afterInvitation(revokingInvitation.person.id, "revoked");
+            else invitationProblem(outcome, revokingInvitation.person);
+          }}
+        />
+      )}
       {revoking && (
         <RevokeDialog
           revoking={revoking}
@@ -186,6 +281,7 @@ function People() {
             setRevoking(null);
           }}
           onDone={(outcome) => {
+            setInvited(null);
             const done = revoking.kind === "stepDown" ? "steppedDown" : "cancelled";
             setMessage({ kind: outcome === "done" ? done : outcome, name: revoking.name });
             setRevoking(null);

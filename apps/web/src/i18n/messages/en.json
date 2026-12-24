@@ -1622,7 +1622,9 @@
       "expired": "The request had already expired. The page was updated.",
       "changed": "The request had already been decided, ended or changed. The page was updated.",
       "denied": "You can't decide this request. The page was updated.",
-      "failed": "Saving failed. Try again."
+      "failed": "Saving failed. Try again.",
+      "invitationRevoked": "The invitation was cancelled",
+      "invitationEnded": "The invitation had already ended"
     },
     "person": "Person"
   },
@@ -1690,6 +1692,91 @@
       "other": {
         "title": "Adding the child failed",
         "text": "Try again."
+      }
+    }
+  },
+  "invitation": {
+    "invite": "Invite to own login",
+    "renew": "New invitation",
+    "revoke": "Cancel invitation",
+    "form": {
+      "title": "Invite {name} to their own login",
+      "text": "With their own login {name} sees their own registrations.",
+      "stays": "You stay their guardian.",
+      "email": "Email address of the person invited",
+      "hint": "The invitation link is valid for 14 days and works only once.",
+      "cancel": "Cancel",
+      "submit": "Create invitation",
+      "close": "Close",
+      "failed": "Creating the invitation failed. Try again.",
+      "tooMany": "Too many attempts. Wait a moment and try again.",
+      "errors": {
+        "required": "Enter an email address.",
+        "invalid": "Enter an email address like name@example.com.",
+        "tooLong": "The email address is too long.",
+        "inUse": "This address already has a login. Enter an address without one."
+      }
+    },
+    "revokeDialog": {
+      "title": "Cancel the invitation?",
+      "text": "The invitation link stops working. You can create a new invitation at any time.",
+      "keep": "Keep",
+      "confirm": "Cancel invitation",
+      "close": "Close",
+      "failed": "Cancelling the invitation failed. Try again."
+    },
+    "done": {
+      "created": "The invitation was created.",
+      "renewed": "A new invitation was created. The earlier link no longer works.",
+      "revoked": "The invitation was cancelled. The link no longer works."
+    },
+    "landing": {
+      "title": "Create your own login",
+      "invitedBy": "<b>{inviter}</b> invited you to Judokisa, <b>{name}</b>.",
+      "invitedByFederation": "The Judo Federation invited you to Judokisa, <b>{name}</b>.",
+      "what": "With your own login you see your own registrations.",
+      "email": "Email address",
+      "emailHint": "No sign-in code is needed locally.",
+      "continue": "Continue with email",
+      "once": "The invitation works only once. No password is needed.",
+      "checking": "Checking the invitation…",
+      "emailInvalid": "Enter an email address like name@example.com.",
+      "emailInUse": "This address already has a login. Enter an address without one.",
+      "unavailable": "You can't sign in with this account. Contact the federation.",
+      "failed": "Creating your login failed. Try again.",
+      "loadFailed": "Checking the invitation failed.",
+      "retry": "Try again",
+      "signedInTitle": "Sign out first",
+      "signedIn": "You are signed in. The invitation creates a new login, so sign out first.",
+      "signOut": "Sign out",
+      "signOutFailed": "Sign-out failed. Try again.",
+      "askTitle": "Ask for a new invitation",
+      "ask": "Ask the person who invited you for a new invitation.",
+      "signIn": "Sign in",
+      "home": "To the front page",
+      "expired": {
+        "title": "The invitation has expired",
+        "text": "The invitation link is valid for 14 days, and that time has passed."
+      },
+      "used": {
+        "title": "The invitation has been used",
+        "text": "The invitation link works only once. If you already created your login, sign in."
+      },
+      "revoked": {
+        "title": "The invitation was cancelled",
+        "text": "This invitation link is no longer in use."
+      },
+      "notFound": {
+        "title": "The invitation does not work",
+        "text": "This link is not in use. If you have a newer link, open that one."
+      },
+      "hasAccount": {
+        "title": "You already have a login",
+        "text": "You don't need this invitation. Sign in with your own login."
+      },
+      "noToken": {
+        "title": "Open the invitation link again",
+        "text": "The invitation can't be shown without its link. Open the link you got again."
       }
     }
   }

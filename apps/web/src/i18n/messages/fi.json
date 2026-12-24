@@ -1622,7 +1622,9 @@
       "expired": "Pyyntö oli jo vanhentunut. Tiedot päivitettiin.",
       "changed": "Pyyntö oli jo ratkaistu, päättynyt tai muuttunut. Tiedot päivitettiin.",
       "denied": "Et voi päättää tästä pyynnöstä. Tiedot päivitettiin.",
-      "failed": "Tallentaminen ei onnistunut. Yritä uudelleen."
+      "failed": "Tallentaminen ei onnistunut. Yritä uudelleen.",
+      "invitationRevoked": "Kutsu on peruttu",
+      "invitationEnded": "Kutsu oli jo päättynyt"
     },
     "person": "Henkilö"
   },
@@ -1690,6 +1692,91 @@
       "other": {
         "title": "Lapsen lisääminen epäonnistui",
         "text": "Yritä uudelleen."
+      }
+    }
+  },
+  "invitation": {
+    "invite": "Kutsu omiin tunnuksiin",
+    "renew": "Uusi kutsu",
+    "revoke": "Peru kutsu",
+    "form": {
+      "title": "Kutsu {name} omiin tunnuksiin",
+      "text": "Omilla tunnuksilla {name} näkee omat ilmoittautumisensa.",
+      "stays": "Sinä pysyt huoltajana.",
+      "email": "Kutsuttavan sähköpostiosoite",
+      "hint": "Kutsun linkki on voimassa 14 päivää ja toimii vain kerran.",
+      "cancel": "Peruuta",
+      "submit": "Tee kutsu",
+      "close": "Sulje",
+      "failed": "Kutsun tekeminen epäonnistui. Yritä uudelleen.",
+      "tooMany": "Liian monta yritystä. Odota hetki ja yritä uudelleen.",
+      "errors": {
+        "required": "Anna sähköpostiosoite.",
+        "invalid": "Anna sähköpostiosoite muodossa nimi@esimerkki.fi.",
+        "tooLong": "Sähköpostiosoite on liian pitkä.",
+        "inUse": "Tällä osoitteella on jo tunnus. Anna osoite, jolla ei ole tunnusta."
+      }
+    },
+    "revokeDialog": {
+      "title": "Peru kutsu?",
+      "text": "Kutsun linkki lakkaa toimimasta. Voit tehdä uuden kutsun milloin tahansa.",
+      "keep": "Älä peru",
+      "confirm": "Peru kutsu",
+      "close": "Sulje",
+      "failed": "Kutsun peruminen epäonnistui. Yritä uudelleen."
+    },
+    "done": {
+      "created": "Kutsu on tehty.",
+      "renewed": "Uusi kutsu on tehty. Aiempi linkki ei enää toimi.",
+      "revoked": "Kutsu on peruttu. Linkki ei enää toimi."
+    },
+    "landing": {
+      "title": "Tee omat tunnukset",
+      "invitedBy": "<b>{inviter}</b> kutsui sinut Judokisaan, <b>{name}</b>.",
+      "invitedByFederation": "Judoliitto kutsui sinut Judokisaan, <b>{name}</b>.",
+      "what": "Omilla tunnuksilla näet omat ilmoittautumisesi.",
+      "email": "Sähköpostiosoite",
+      "emailHint": "Paikallisesti kirjautumiskoodia ei tarvita.",
+      "continue": "Jatka sähköpostilla",
+      "once": "Kutsu toimii vain kerran. Salasanaa ei tarvita.",
+      "checking": "Tarkistetaan kutsua…",
+      "emailInvalid": "Anna sähköpostiosoite muodossa nimi@esimerkki.fi.",
+      "emailInUse": "Tällä osoitteella on jo tunnus. Anna osoite, jolla ei ole tunnusta.",
+      "unavailable": "Tällä tunnuksella ei voi kirjautua. Ota yhteyttä Judoliittoon.",
+      "failed": "Tunnuksen luominen epäonnistui. Yritä uudelleen.",
+      "loadFailed": "Kutsun tarkistaminen epäonnistui.",
+      "retry": "Yritä uudelleen",
+      "signedInTitle": "Kirjaudu ensin ulos",
+      "signedIn": "Olet kirjautuneena sisään. Kutsulla tehdään uudet tunnukset, joten kirjaudu ensin ulos.",
+      "signOut": "Kirjaudu ulos",
+      "signOutFailed": "Uloskirjautuminen epäonnistui. Yritä uudelleen.",
+      "askTitle": "Pyydä uusi kutsu",
+      "ask": "Pyydä uutta kutsua siltä, joka kutsui sinut.",
+      "signIn": "Kirjaudu sisään",
+      "home": "Etusivulle",
+      "expired": {
+        "title": "Kutsu on vanhentunut",
+        "text": "Kutsun linkki on voimassa 14 päivää, ja tämä aika on kulunut."
+      },
+      "used": {
+        "title": "Kutsu on jo käytetty",
+        "text": "Kutsun linkki toimii vain kerran. Jos teit jo tunnuksen, kirjaudu sisään."
+      },
+      "revoked": {
+        "title": "Kutsu on peruttu",
+        "text": "Tämän kutsun linkki ei ole enää käytössä."
+      },
+      "notFound": {
+        "title": "Kutsu ei toimi",
+        "text": "Tämä linkki ei ole käytössä. Jos sinulla on uudempi linkki, avaa se."
+      },
+      "hasAccount": {
+        "title": "Sinulla on jo tunnus",
+        "text": "Et tarvitse tätä kutsua. Kirjaudu sisään omalla tunnuksellasi."
+      },
+      "noToken": {
+        "title": "Avaa kutsun linkki uudelleen",
+        "text": "Kutsua ei voi näyttää ilman linkkiä. Avaa saamasi linkki uudelleen."
       }
     }
   }
