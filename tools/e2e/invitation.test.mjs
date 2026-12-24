@@ -9,6 +9,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { chromium } from "playwright";
 import { derivedUrls, localEnv, port } from "../dev/lib.mjs";
 import { createPool } from "../../packages/db/src/pool.ts";
+import { addElsa, ELSA, removeElsa } from "./added-child.mjs";
 
 const env = localEnv();
 const origin = `http://localhost:${String(port(env, "JUDOKISA_WEB_PORT"))}`;
@@ -89,21 +90,19 @@ async function signInAs(page, persona) {
   await page.getByText("Kirjautuneena " + persona).waitFor();
 }
 
-/** The ids of the messages to the invited address so far. */
-async function messages() {
-  const response = await fetch(
-    `${mailpit}/api/v1/search?query=${encodeURIComponent(`to:${EMAIL}`)}`,
-  );
+/** The ids of the messages to the address so far. */
+async function messages(to) {
+  const response = await fetch(`${mailpit}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`);
   return (await response.json()).messages ?? [];
 }
 
 /** Does `act`, then returns the token of the link in the message it makes to this site. */
-async function newToken(act) {
-  const seen = new Set((await messages()).map((message) => message.ID));
+async function newToken(act, to = EMAIL) {
+  const seen = new Set((await messages(to)).map((message) => message.ID));
   await act();
   const link = new RegExp(`${origin}/kutsu#([A-Za-z0-9_-]+)`);
   for (let attempt = 0; attempt < 60; attempt++) {
-    for (const { ID } of await messages()) {
+    for (const { ID } of await messages(to)) {
       if (seen.has(ID)) continue;
       const message = await (await fetch(`${mailpit}/api/v1/message/${ID}`)).json();
       const found = link.exec(message.Text);
@@ -303,6 +302,47 @@ describe("AC-ID-007 — Guardian invites a child to their own login", () => {
       assert.doesNotMatch(await page.locator("body").innerText(), NAMES);
       const { rows } = await db.query("SELECT id FROM accounts WHERE person_id = $1", [eetu]);
       assert.equal(rows.length, 0);
+    });
+  });
+});
+
+// The whole way of a child added just now, to an address that only this run uses, so that nothing
+// of an earlier run can be taken for this one's message.
+describe("AC-ID-007 — A new child gets their own login", () => {
+  const address = `elsa.lehtinen+${String(Date.now())}@example.com`;
+
+  before(() => removeElsa(db));
+  after(() => removeElsa(db));
+
+  it("AC-ID-007: Sanna adds Elsa and invites her, and the link works once", async () => {
+    let token;
+    await inBrowser(async (page) => {
+      await signInAs(page, "Sanna Lehtinen");
+      await open(page, "/omat/henkilot/lisaa");
+      await addElsa(page);
+      const card = page.getByRole("article", { name: ELSA.name });
+      await card.getByText("Ei omaa tunnusta.").waitFor();
+      token = await newToken(async () => {
+        await button(card, `Kutsu omiin tunnuksiin: ${ELSA.name}`).click();
+        const dialog = page.getByRole("dialog");
+        await dialog.getByLabel("Kutsuttavan sähköpostiosoite").fill(address);
+        await button(dialog, "Tee kutsu").click();
+        await card.getByText("Kutsu odottaa").waitFor();
+      }, address);
+    });
+    await inBrowser(async (page) => {
+      await open(page, `/kutsu#${token}`);
+      await page.getByText(`Sanna kutsui sinut Judokisaan, ${ELSA.firstName}.`).waitFor();
+      await page.getByLabel("Sähköpostiosoite").fill(address);
+      await button(page, "Jatka sähköpostilla").click();
+      await page.waitForURL(`${origin}/omat`);
+      await page.getByRole("banner").getByText(ELSA.name).first().waitFor({ state: "attached" });
+    });
+    await inBrowser(async (page) => {
+      await open(page, `/kutsu#${token}`);
+      await heading(page, "Kutsu on jo käytetty").waitFor();
+      assert.equal(await page.getByLabel("Sähköpostiosoite").count(), 0);
+      assert.doesNotMatch(await page.locator("body").innerText(), /Elsa|Sanna|Lehtinen/);
     });
   });
 });

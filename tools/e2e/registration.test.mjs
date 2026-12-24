@@ -7,7 +7,9 @@ import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import { chromium } from "playwright";
-import { localEnv, port } from "../dev/lib.mjs";
+import { derivedUrls, localEnv, port } from "../dev/lib.mjs";
+import { createPool } from "../../packages/db/src/pool.ts";
+import { addElsa, ELSA, removeElsa } from "./added-child.mjs";
 import { layoutProblems, setTextSize } from "./checks.mjs";
 
 const origin = `http://localhost:${String(port(localEnv(), "JUDOKISA_WEB_PORT"))}`;
@@ -148,6 +150,52 @@ async function fits(page) {
   });
   assert.deepEqual(await layoutProblems(page), []);
 }
+
+describe("AC-ID-017 — A guardian's new child", () => {
+  let db;
+  before(async () => {
+    db = createPool({ DATABASE_URL: derivedUrls(localEnv()).DATABASE_URL }, 1);
+    await removeElsa(db);
+  });
+  after(async () => {
+    if (!db) return;
+    await removeElsa(db);
+    await db.end();
+  });
+
+  it("AC-ID-017: Sanna adds Elsa from the registration form and registers her", async () => {
+    await withSanna({}, async (page) => {
+      await sending(page, async (sent) => {
+        await openForm(page, talvijudo);
+        await page.getByRole("link", { name: "Lisää lapsi" }).click();
+        await addElsa(page);
+        // Back on the form, with the new child chosen already.
+        await page.getByText(`${ELSA.name} lisätty`).waitFor();
+        assert.ok(await checkbox(page, ELSA.firstName).isChecked());
+        await next(page).click();
+        await detailsHeading(page).waitFor();
+        // Born 2019, she is too young for every category, so the choice is accepted as it is.
+        const elsa = card(page, ELSA.firstName);
+        await elsa.getByLabel("Sarja", { exact: true }).selectOption({ label: "T11 · U11 tytöt" });
+        await elsa.getByLabel("Painoluokka").selectOption({ index: 1 });
+        await toReview(page);
+        await page
+          .getByRole("checkbox", { name: `Ilmoitan silti: ${ELSA.name}` })
+          .check({ force: true });
+        await page.getByRole("button", { name: "Vahvista ilmoittautuminen" }).click();
+        await page.getByRole("heading", { name: "1 ilmoittautuminen vahvistettu" }).waitFor();
+        assert.equal(sent.length, 1);
+        const { rows } = await db.query(
+          `SELECT e.status FROM entries e
+             JOIN entry_participants ep ON ep.entry_id = e.id
+             JOIN persons p ON p.id = ep.person_id
+            WHERE p.first_name = 'Elsa' AND p.last_name = 'Lehtinen'`,
+        );
+        assert.deepEqual(rows, [{ status: "registered" }]);
+      });
+    });
+  });
+});
 
 describe("AC-REG-001 — Who can be registered", () => {
   it("AC-REG-001: Sanna can choose herself, Eetu and Iida, and must choose someone", async () => {
