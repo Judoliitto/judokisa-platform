@@ -3,6 +3,8 @@
 interface Events {
   /** A published competition was cancelled. */
   "NTF-CMP-001": { readonly competitionId: string };
+  /** The nightly job completed a competition. Not when a person did. */
+  "NTF-CMP-004": { readonly competitionId: string };
   /**
    * Entries of one competition were created, changed or withdrawn: raise once, after the
    * whole batch, with each entry in one list. A waitlisted entry (NTF-REG-002) is included.

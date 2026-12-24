@@ -17,7 +17,7 @@ import type { ManagedCompetition } from "../../src/competitions/management.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
 import { routes } from "../../src/routes/index.ts";
 
-// Completing by hand (#171). The daily job and NTF-CMP-004 are in #214.
+// Completing by hand (#171). The nightly job is tested in complete-competitions-job.test.ts.
 const root = join(import.meta.dirname, "../../../..");
 const clock = testClock(new Date("2026-11-22T10:00:00+02:00"));
 const LAHTI = "0193a5c0-0000-7000-8000-000000000201";
