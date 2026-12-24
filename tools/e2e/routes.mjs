@@ -14,6 +14,9 @@ export const publicRoutes = [
     shows: ["Tervetuloa Judokisaan", "Aloita kirjautumalla sisään"],
   },
   { path: "/en/tervetuloa", locale: "en", shows: ["Welcome to Judokisa", "Start by signing in"] },
+  // The page of an invitation's link without one: it asks to open the link again.
+  { path: "/kutsu", locale: "fi", shows: ["Avaa kutsun linkki uudelleen"] },
+  { path: "/en/kutsu", locale: "en", shows: ["Open the invitation link again"] },
   { path: "/syntymaaika", locale: "fi", shows: ["Syntymäaika puuttuu", "Kirjaudu ensin sisään."] },
   { path: "/en/syntymaaika", locale: "en", shows: ["Date of birth missing", "Sign in first."] },
   { path: "/omat/ilmoittautumiset", locale: "fi", shows: ["Kirjaudu ensin sisään."] },

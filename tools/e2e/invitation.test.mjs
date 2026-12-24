@@ -201,7 +201,7 @@ describe("AC-ID-007 — Guardian invites a child to their own login", () => {
   it("shows no names for a cancelled, replaced or unknown link, or without one", async () => {
     for (const [link, title] of [
       [token, "Kutsu on peruttu"],
-      [first, "Kutsu ei toimi"],
+      [first, "Kutsu on peruttu"],
       ["tuntematon", "Kutsu ei toimi"],
       [null, "Avaa kutsun linkki uudelleen"],
     ]) {

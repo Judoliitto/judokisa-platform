@@ -120,7 +120,7 @@ export function RevokeInvitationDialog({
   /** It was cancelled, or the screen is out of date. */
   onDone: (outcome: "done" | "ended" | "refused") => void;
 }) {
-  const t = useTranslations("invitation.revokeDialog");
+  const revokeText = useTranslations("invitation.revokeDialog");
   const call = useAuthorized();
   const [isPending, setPending] = useState(false);
   const [hasFailed, setFailed] = useState(false);
@@ -151,18 +151,18 @@ export function RevokeInvitationDialog({
       isOpen
       onOpenChange={onClose}
       tone="danger"
-      title={t("title")}
-      closeLabel={t("close")}
-      cancelLabel={t("keep")}
-      confirmLabel={t("confirm")}
+      title={revokeText("title")}
+      closeLabel={revokeText("close")}
+      cancelLabel={revokeText("keep")}
+      confirmLabel={revokeText("confirm")}
       isPending={isPending}
       onConfirm={() => void revoke()}
     >
       <p className="font-bold">{name}</p>
-      <p>{t("text")}</p>
+      <p>{revokeText("text")}</p>
       {hasFailed && (
         <p role="alert" className="text-error-fg">
-          {t("failed")}
+          {revokeText("failed")}
         </p>
       )}
     </ConfirmDialog>

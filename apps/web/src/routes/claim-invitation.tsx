@@ -337,6 +337,6 @@ export default function ClaimInvitation() {
 
 /** The same placeholder as at sign-up, until the privacy notice exists. */
 function PrivacyNote() {
-  const t = useTranslations("welcome");
-  return <p className="text-meta text-muted">{t("privacy")}</p>;
+  const signUpText = useTranslations("welcome");
+  return <p className="text-meta text-muted">{signUpText("privacy")}</p>;
 }
