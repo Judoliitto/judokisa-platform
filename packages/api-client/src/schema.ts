@@ -1263,7 +1263,9 @@ export interface paths {
      *
      *     422 `validation_failed` codes: `required` (null or empty where a value is needed), `too_long`,
      *     `invalid_date`, `out_of_range` (date of birth before 1.1.1900 or after today), `invalid_email`
-     *     and `invalid_value`. The order of checks is 404, 400 `if_match_required`, 422, 403, 412.
+     *     and `invalid_value`. The order of checks is 404, 400 `if_match_required`, 422, 403, 412. A
+     *     caller who may see the person but has no `profile.edit` right for them at all gets 403
+     *     first, whatever the request holds.
      *
      *     This operation is served to a caller whose own date of birth is missing; every other operation
      *     answers them 409 `date_of_birth_required`.
