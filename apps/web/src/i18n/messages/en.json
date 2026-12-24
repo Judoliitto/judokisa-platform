@@ -1399,5 +1399,72 @@
     "competitionEnded": "The competition has ended.",
     "withdrawRefused": "The registration was not withdrawn",
     "withdrawNotAllowed": "You can no longer withdraw this registration."
+  },
+  "profile": {
+    "ownTitle": "My profile",
+    "title": "Profile",
+    "intro": "These details are used in registrations. The default category and weight class pre-fill the registration form.",
+    "actingFor": "Acting for",
+    "viewing": "You are viewing",
+    "signInFirst": "Sign in first.",
+    "toSignIn": "Sign in",
+    "loading": "Loading the details…",
+    "loadFailed": "The details could not be loaded.",
+    "retry": "Try again",
+    "notFound": "Person not found",
+    "toOmat": "My pages",
+    "sections": {
+      "person": "Personal details",
+      "contact": "Contact details",
+      "judo": "Judo"
+    },
+    "fields": {
+      "firstName": "First name",
+      "lastName": "Last name",
+      "dateOfBirth": "Date of birth (d.m.yyyy)",
+      "gender": "Gender",
+      "nationality": "Nationality",
+      "phone": "Phone",
+      "email": "Email",
+      "club": "Club",
+      "judoGrade": "Grade",
+      "defaultCategoryCode": "Default category",
+      "defaultWeightClass": "Default weight class"
+    },
+    "nationalityHint": "Three-letter country code, for example FIN.",
+    "notSet": "Not set",
+    "noGrade": "–",
+    "noCategory": "No default category",
+    "noWeight": "No default weight class",
+    "noClub": "No club",
+    "clubRequested": "{name} (waiting for confirmation)",
+    "reasons": {
+      "guardian_only": "Only a guardian can change this.",
+      "account_email": "The account's sign-in address. It can't be changed on this page.",
+      "not_allowed": "You can only view this."
+    },
+    "errors": {
+      "required": "This is needed.",
+      "too_long": "The text is too long.",
+      "invalid_date": "Enter the date as d.m.yyyy, for example 14.6.1985.",
+      "out_of_range": "Check the date of birth.",
+      "invalid_email": "Check the email address.",
+      "invalid_value": "Check this value."
+    },
+    "save": "Save",
+    "cancel": "Cancel",
+    "saved": "The details were saved.",
+    "savedNoAccessTitle": "The details were saved",
+    "savedNoAccess": "By the date of birth the person is an adult, so you can no longer see their details.",
+    "failed": {
+      "title": "Nothing was saved",
+      "invalid": "Check the marked fields.",
+      "stale": "The details were just changed elsewhere. What you typed was kept: check it and save again.",
+      "forbidden": "You can't make all of these changes. The read-only fields say why. The rest of what you typed was kept.",
+      "adminRequired": "This change of the date of birth would move the person across the age limit of 13 or 18. Only an administrator can make it. Contact the Judo Federation.",
+      "other": "Saving failed. Try again."
+    },
+    "adminRequiredField": "Only an administrator can make this change.",
+    "clubReason": "The club can't be changed on this page."
   }
 }
