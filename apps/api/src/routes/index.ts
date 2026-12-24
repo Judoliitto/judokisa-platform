@@ -11,10 +11,12 @@ import { entryRoutes } from "./entries.ts";
 import { identityRoutes } from "./identity.ts";
 import { accountRoutes } from "./accounts.ts";
 import { personRoutes } from "./persons.ts";
+import { delegationRoutes } from "./delegations.ts";
 export const routes: readonly Route[] = [
   ...identityRoutes,
   ...accountRoutes,
   ...personRoutes,
+  ...delegationRoutes,
   ...competitionRoutes,
   ...clubRoutes,
   ...entryRoutes,
