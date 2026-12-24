@@ -51,7 +51,16 @@ export function accountPath(locale: Locale): string {
 }
 
 export type NavigationLabel =
-  "competitions" | "clubs" | "search" | "omat" | "people" | "registrations" | "mine" | "account";
+  | "competitions"
+  | "clubs"
+  | "search"
+  | "omat"
+  | "people"
+  | "whoCanAct"
+  | "profile"
+  | "registrations"
+  | "mine"
+  | "account";
 
 /** The links in the order shown. `manages`: the user may manage some competition (Q101). */
 export function navigationLinks(
@@ -78,6 +87,8 @@ export function navigationLinks(
     link("search", searchPath(locale), "search", "everyone", true),
     link("omat", omatPath(locale), "personal", "everyone", true),
     link("people", myPeoplePath(locale), "personal", "signedIn"),
+    link("whoCanAct", whoCanActPath(locale), "personal", "signedIn"),
+    link("profile", profilePath(locale), "personal", "signedIn"),
     link("registrations", myRegistrationsPath(locale), "personal", "signedIn"),
     ...(manages ? [link("mine", myCompetitionsPath(locale), "personal", "signedIn")] : []),
     link("account", accountPath(locale), "personal", "signedIn"),

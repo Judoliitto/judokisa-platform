@@ -113,7 +113,9 @@
     "closeMenu": "Close menu",
     "tasks": "Tasks",
     "createAccount": "Create account",
-    "people": "My people"
+    "people": "My people",
+    "whoCanAct": "Who can act for me",
+    "profile": "My profile"
   },
   "footer": {
     "organisation": "Judokisa · Finnish Judo Federation",
@@ -1165,7 +1167,9 @@
     "allCompetitions": "All my competitions",
     "accountHeading": "Account",
     "accountDescription": "Sign out and switch test user",
-    "peopleDescription": "Your children and others you act for"
+    "peopleDescription": "Your children and others you act for",
+    "profileDescription": "Personal, contact and judo details",
+    "pendingDecisions": "{count, plural, one {# request to decide} other {# requests to decide}}"
   },
   "search": {
     "title": "Search",
