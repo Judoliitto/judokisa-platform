@@ -56,7 +56,11 @@ export interface AccountPrincipal {
   readonly referee: boolean;
   /** Age in whole years from the exact date of birth, Europe/Helsinki; null if unknown (treated as a minor, §7). */
   readonly age: number | null;
-  /** Children with an active guardian delegation, evaluated on this request. */
+  /**
+   * Children with an effective guardian delegation (§6.1), evaluated on this request. Only
+   * guardians: a coach or trusted helper link gives no rights until they are built (Q135), and
+   * then needs its own capabilities (§6.2), not a place in this list.
+   */
   readonly guardianFor?: readonly string[];
 }
 
@@ -88,7 +92,7 @@ export type Decision =
   | { readonly allowed: false; readonly reason: DenyReason };
 
 /** Capabilities of §6.2 that the layer checks. */
-type Capability =
+export type Capability =
   | "register"
   | "view_contact"
   | "edit_contact"
@@ -102,12 +106,18 @@ type Capability =
  * Field-level rules (e.g. which profile fields) are conditions checked by the feature module
  * afterwards. `club_membership.manage` needs `manage_helpers` on the person side only; with
  * `club` scope it is the club's own action and needs no person capability.
+ *
+ * `delegation.manage` is not here: what it needs depends on the operation and the delegation's
+ * type. `delegationActions` (delegations.ts) decides on an existing link or request. Invitations to
+ * act for a person and club blocks have no rule yet: each needs a decision per type there when it
+ * is built (BR-ID-037, BR-ID-046). Not `hasPersonCapability`, which is also true for Administrators.
  */
 export const PERSON_CAPABILITY: Partial<Record<ActionId, Capability>> = {
   "registration.create": "register",
   "registration.edit": "register",
   "profile.edit": "edit_contact",
   "competitor_record.view_full": "view_full_record",
+  "claim_invitation.create": "add_guardian",
 };
 export const OWN_CAPABILITY: Partial<Record<ActionId, Capability>> = {
   ...PERSON_CAPABILITY,
@@ -136,17 +146,32 @@ export function selfHasCapability(capability: Capability, age: number | null): b
 }
 
 /**
+ * Whether the caller has the capability over the person as themselves (with the age limits of §7),
+ * as their guardian, who has every one, or as an Administrator. Only for which fields of a profile
+ * the caller sees or may change (§6.3, §8). It doesn't decide who may invite a delegate or block a
+ * club: §6.3 gives those to fewer callers. A Club Representative's or competition staff's rights
+ * are not counted: `authorize` decides those.
+ */
+export function hasPersonCapability(
+  principal: Principal,
+  capability: Capability,
+  personId: string,
+): boolean {
+  if (principal.kind !== "account") return false;
+  return (
+    (personId === principal.personId && selfHasCapability(capability, principal.age)) ||
+    (principal.guardianFor?.includes(personId) ?? false) ||
+    principal.federationRoles.includes("administrator")
+  );
+}
+
+/**
  * Whether the caller sees a person's phone, email and address (§8 "Contact": `view_contact`):
  * the person, their guardians and Administrators. A Club Representative or competition staff
  * role never gives it.
  */
 export function canViewContact(principal: Principal, personId: string): boolean {
-  return (
-    principal.kind === "account" &&
-    (personId === principal.personId ||
-      (principal.guardianFor?.includes(personId) ?? false) ||
-      principal.federationRoles.includes("administrator"))
-  );
+  return hasPersonCapability(principal, "view_contact", personId);
 }
 
 /** What a caller may do with the entries of a competition as a whole, from the matrix alone. */

@@ -22,6 +22,7 @@ import { createNotifications } from "../../src/notifications/service.ts";
 import { routes } from "../../src/routes/index.ts";
 import { recordsByRecipient } from "../notices.ts";
 import { testIntegrations } from "../services.ts";
+import { insertDelegation } from "../delegation-rows.ts";
 
 const db = throwAwayDatabase();
 const root = join(import.meta.dirname, "../../../..");
@@ -260,7 +261,7 @@ describe("createEntries", () => {
     await query("DELETE FROM audit_entries WHERE entity_type = 'entry'");
     await query("DELETE FROM competition_creation_results");
     await query("DELETE FROM extra_field_definitions WHERE competition_id = $1", [TALVIJUDO]);
-    await query("DELETE FROM guardian_delegations WHERE id >= $1", [id(4690)]);
+    await query("DELETE FROM delegations WHERE id >= $1", [id(4690)]);
     await query("UPDATE competitions SET registered_count = 231, max_entries = 250 WHERE id = $1", [
       TALVIJUDO,
     ]);
@@ -324,11 +325,7 @@ describe("createEntries", () => {
     });
 
     it("BR-AUTH-008: Ville can't register Aatu from his 18th birthday, although the link is active", async () => {
-      await query("INSERT INTO guardian_delegations VALUES ($1, $2, $3, 'active')", [
-        id(4690),
-        id(4011),
-        person.aatu,
-      ]);
+      await insertDelegation(db.pool(), id(4690), id(4011), person.aatu);
       // Pohjoisen Judokisat is open on both days.
       const aatu = entry(person.aatu, id(40402), "-73", club.tampere);
       clock.set(new Date("2026-12-12T00:00:00+02:00"));
@@ -338,14 +335,9 @@ describe("createEntries", () => {
       assert.equal(outcome(await registerOne(account.ville, aatu, options)), "waitlisted");
     });
 
-    for (const status of ["pending", "requested", "rejected", "revoked", "expired"]) {
+    for (const status of ["requested", "rejected", "revoked", "expired"] as const) {
       it(`BR-AUTH-007: a ${status} guardian link gives nothing`, async () => {
-        await query("INSERT INTO guardian_delegations VALUES ($1, $2, $3, $4)", [
-          id(4690),
-          id(4011),
-          person.aatu,
-          status,
-        ]);
+        await insertDelegation(db.pool(), id(4690), id(4011), person.aatu, { status });
         const aatu = entry(person.aatu, category.M21, "-73", null);
         assert.equal(outcome(await registerOne(account.ville, aatu)), "404 not_found");
       });

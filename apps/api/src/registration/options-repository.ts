@@ -153,21 +153,6 @@ export async function loadExistingEntries(
 }
 
 /**
- * Active guardian links, oldest first. The table has no time of approval, so the time-ordered
- * ID stands in for it (Q119). A link of an adult is still active here until the expiry job runs.
- */
-export async function loadGuardianLinks(db: Database, childIds: readonly string[]) {
-  const { rows } = await db.query<{ childId: string; guardianId: string }>(
-    `SELECT child_person_id AS "childId", guardian_person_id AS "guardianId"
-       FROM guardian_delegations
-      WHERE child_person_id = ANY($1::uuid[]) AND status = 'active'
-      ORDER BY id`,
-    [childIds],
-  );
-  return rows;
-}
-
-/**
  * The persons' own contact details: the account's email, or the one on a Person without an
  * account (domain-model.md §3). Ask only for persons whose details the caller may see.
  */

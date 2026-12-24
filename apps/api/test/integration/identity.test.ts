@@ -6,6 +6,7 @@ import { createTransactionRunner, migrate, readSeedSources, seed, testClock } fr
 import { throwAwayDatabase } from "@judokisa/db/testing";
 import { createApp } from "../../src/app.ts";
 import { testIntegrations } from "../services.ts";
+import { setDelegationStatus, type DelegationStatus } from "../delegation-rows.ts";
 import {
   localIdentity,
   accessVerifier,
@@ -78,7 +79,6 @@ describe("local sign-in", () => {
 
   it("BR-AUTH-007: only an active guardian delegation gives access", async () => {
     const aino = "0193a5c0-0000-7000-8000-000000004004";
-    const delegation = "0193a5c0-0000-7000-8000-000000004602";
     const resolve = credentialResolver({ clock, db: db.pool(), identity });
     const { accessToken } = await identity.signInEmail("tiina.koskinen@example.com");
     const allowed = async () => {
@@ -87,17 +87,12 @@ describe("local sign-in", () => {
       );
       return authorize(principal, "person.view", { personIds: [aino] }).allowed;
     };
-    const setStatus = async (status: string) => {
-      const { rowCount } = await db
-        .pool()
-        .query("UPDATE guardian_delegations SET status=$2 WHERE id=$1", [delegation, status]);
-      assert.equal(rowCount, 1);
-    };
+    const setStatus = (status: DelegationStatus) => setDelegationStatus(db.pool(), aino, status);
 
     // As seeded: Tiina's request for Aino waits for approval (sample-data.md §1).
     assert.equal(await allowed(), false, "as seeded");
     try {
-      for (const status of ["requested", "rejected", "revoked", "expired"]) {
+      for (const status of ["requested", "rejected", "revoked", "expired"] as const) {
         await setStatus(status);
         assert.equal(await allowed(), false, status);
       }
@@ -105,7 +100,7 @@ describe("local sign-in", () => {
       await setStatus("active");
       assert.equal(await allowed(), true, "active");
     } finally {
-      await setStatus("pending");
+      await setStatus("requested");
     }
   });
 

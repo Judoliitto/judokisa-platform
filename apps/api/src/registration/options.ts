@@ -11,6 +11,7 @@ import { registrationState } from "../competitions/calendar.ts";
 import { categoryItems } from "../competitions/categories.ts";
 import { loadExtraFieldRows } from "../competitions/extra-field-repository.ts";
 import { personEtag } from "../persons/date-of-birth.ts";
+import { loadGuardianLinks } from "../delegations/effective.ts";
 import { finnishToday } from "../principal.ts";
 import { problem, problemCode } from "../problem.ts";
 import type { ApiResult, Database, RequestContext } from "../route.ts";
@@ -23,7 +24,6 @@ import {
   loadCompetition,
   loadContacts,
   loadExistingEntries,
-  loadGuardianLinks,
   loadIndividualCategories,
   loadMemberships,
   loadPersons,
@@ -252,7 +252,7 @@ async function contactPrefill(
   today: string,
 ): Promise<(person: PersonRow) => ContactDetails> {
   const callerId = principal.personId;
-  const links = await loadGuardianLinks(db, personIds);
+  const links = await loadGuardianLinks(db, personIds, today);
   const sources = new Set([callerId, ...personIds, ...links.map(({ guardianId }) => guardianId)]);
   const contacts = await loadContacts(
     db,

@@ -2,6 +2,7 @@ import type { Principal, FederationRoleId, CompetitionRoleId } from "@judokisa/a
 import type { Services } from "./route.ts";
 import { problem } from "./problem.ts";
 import { isNewIdentity } from "./local-identity.ts";
+import { loadGuardedChildren } from "./delegations/effective.ts";
 
 export type PrincipalResolver = (request: Request) => Promise<Principal>;
 
@@ -64,12 +65,7 @@ export function credentialResolver({
         "SELECT club_id, representative FROM club_memberships WHERE person_id=$1 AND status='confirmed'",
         [account.person_id],
       ),
-      db.query<{ id: string; birth: string | null }>(
-        `SELECT p.id,p.date_of_birth::text AS birth
-      FROM guardian_delegations d JOIN persons p ON p.id=d.child_person_id
-      WHERE d.guardian_person_id=$1 AND d.status='active'`,
-        [account.person_id],
-      ),
+      loadGuardedChildren(db, account.person_id, today),
     ]);
     return {
       kind: "account",
@@ -82,9 +78,7 @@ export function credentialResolver({
       clubRoles: clubs.rows
         .filter((row) => row.representative)
         .map((row) => ({ role: "club_representative", clubId: row.club_id })),
-      guardianFor: children.rows
-        .filter((row) => (ageOn(row.birth, today) ?? 0) < 18)
-        .map((row) => row.id),
+      guardianFor: children,
     };
   };
 }

@@ -109,9 +109,11 @@ function principalWith(role: string): Principal {
 /**
  * §6.2 capabilities, for scoped grants whose relationship lacks the capability the action
  * needs: a Club Representative never has edit_contact, so `profile.edit` with club scope
- * would be denied. An adult athlete (age 30 above) has every capability the matrix asks for.
+ * would be denied. An adult athlete (age 30 above) has every capability the matrix asks for,
+ * except `add_guardian`: nobody invites themselves to their own login.
  */
 const CLUB_DENIED_ACTIONS = new Set(["profile.edit"]);
+const SELF_DENIED_ACTIONS = new Set(["claim_invitation.create"]);
 
 const roleIds = Object.keys(matrix.roles);
 
@@ -152,7 +154,9 @@ describe("generated authorization tests from permissions.yaml", () => {
           continue;
         }
         const coverable = scopes.filter(
-          (s) => !(s === "club" && CLUB_DENIED_ACTIONS.has(action.id)),
+          (s) =>
+            !(s === "club" && CLUB_DENIED_ACTIONS.has(action.id)) &&
+            !(s === "own" && SELF_DENIED_ACTIONS.has(action.id)),
         );
         it(`${role}: ${scopes.join("+")}, ${coverable.length > 0 ? "allowed inside" : "missing capability"}, denied outside`, () => {
           assert.equal(authorize(principal, action.id, inside).allowed, coverable.length > 0);

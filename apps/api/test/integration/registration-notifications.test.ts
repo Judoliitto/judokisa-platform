@@ -16,6 +16,7 @@ import { throwAwayDatabase } from "@judokisa/db/testing";
 import type { NotificationEvent } from "../../src/notifications/events.ts";
 import { renderMessage } from "../../src/notifications/render.ts";
 import { noticesAfter, recordsByRecipient } from "../notices.ts";
+import { setDelegationStatus } from "../delegation-rows.ts";
 
 const db = throwAwayDatabase();
 const root = join(import.meta.dirname, "../../../..");
@@ -166,13 +167,10 @@ describe("registration notifications", () => {
   });
 
   it("AC-REG-021: a guardian link that is not active and a disabled account give nothing", async () => {
-    for (const status of ["pending", "rejected", "revoked", "expired"]) {
+    for (const status of ["requested", "rejected", "revoked", "expired"] as const) {
       const messages = await told(changed(second), async (tx) => {
         await siblings(tx);
-        await tx.query("UPDATE guardian_delegations SET status = $1 WHERE child_person_id = $2", [
-          status,
-          iida,
-        ]);
+        await setDelegationStatus(tx, iida, status);
       });
       assert.deepEqual(Object.keys(messages), [`account:${iidaAccount}`], status);
     }

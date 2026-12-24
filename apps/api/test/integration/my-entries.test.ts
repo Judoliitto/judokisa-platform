@@ -19,6 +19,8 @@ import type { EntryView } from "../../src/registration/entry-view.ts";
 import { encodeCursor } from "../../src/paging.ts";
 import { routes } from "../../src/routes/index.ts";
 import { testIntegrations } from "../services.ts";
+import { insertDelegation, setDelegationStatus } from "../delegation-rows.ts";
+import { restoreTables, snapshotTables } from "../seeded-tables.ts";
 
 const db = throwAwayDatabase();
 const root = join(import.meta.dirname, "../../../..");
@@ -62,7 +64,7 @@ const RESTORED = [
   "entry_participants",
   "entry_extra_values",
   "extra_field_definitions",
-  "guardian_delegations",
+  "delegations",
   "person_club_blocks",
   "persons",
   "competition_staff",
@@ -162,8 +164,7 @@ describe("reading entries", () => {
     await seed(transactions, join(root, "packages/db/seed"), await readSeedSources(root));
     identity = await localIdentity(clock, transactions);
     await query("UPDATE accounts SET persona_shortcut = true WHERE id = $1", [account.katja]);
-    for (const table of RESTORED)
-      await query(`CREATE TABLE seeded_${table} AS SELECT * FROM ${table}`);
+    await snapshotTables(db.pool(), RESTORED);
   });
   beforeEach(() => {
     clock.set(TODAY);
@@ -176,10 +177,7 @@ describe("reading entries", () => {
       logs.join("\n"),
       /@|040 000|Sanna|Lehtinen|Eetu|Iida|Elias|Salonen|Mikko|Rantanen|vegaani/,
     );
-    for (const table of RESTORED) {
-      await query(`DELETE FROM ${table}`);
-      await query(`INSERT INTO ${table} SELECT * FROM seeded_${table}`);
-    }
+    await restoreTables(db.pool(), RESTORED);
   });
   after(() => {
     clock.set(TODAY);
@@ -218,22 +216,15 @@ describe("reading entries", () => {
 
     it("BR-AUTH-009: a guardian link that is not active shows nothing", async () => {
       const entryId = await registerElias();
-      for (const status of ["pending", "requested", "rejected", "revoked", "expired"]) {
-        await query("UPDATE guardian_delegations SET status = $2 WHERE child_person_id = $1", [
-          person.elias,
-          status,
-        ]);
+      for (const status of ["requested", "rejected", "revoked", "expired"] as const) {
+        await setDelegationStatus(db.pool(), person.elias, status);
         assert.deepEqual(await everything(account.katja), [], status);
         assert.equal((await get(account.katja, `/entries/${entryId}`)).status, 404, status);
       }
     });
 
     it("BR-AUTH-008: Ville loses Aatu's entry at midnight on his 18th birthday, Finnish time", async () => {
-      await query("INSERT INTO guardian_delegations VALUES ($1, $2, $3, 'active')", [
-        id(4690),
-        person.ville,
-        person.aatu,
-      ]);
+      await insertDelegation(db.pool(), id(4690), person.ville, person.aatu);
       const entryId = await register(account.ville, POHJOINEN, {
         personId: person.aatu,
         clubId: club.tampere,

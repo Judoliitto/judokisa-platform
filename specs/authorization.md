@@ -98,7 +98,7 @@ Creating a record is checked against the record that would be created: e.g. `reg
 
 A Delegation is in the caller's acts-for set only when **all** hold (§5 Delegation Rules, hard rule 4):
 - `status = active` — requested, rejected, revoked and expired give nothing;
-- for `guardian`: today (Europe/Helsinki) is before `valid_until` (the subject's 18th birthday). This is evaluated at request time; the nightly status change to `expired` is for notifications and the audit log, not for access;
+- for `guardian`: today (Europe/Helsinki) is before the subject's 18th birthday, by their exact date of birth now. `valid_until` stores that date for display and jobs, and never decides access: it can be out of date after a correction. This is evaluated at request time; the nightly status change to `expired` is for notifications and the audit log, not for access;
 - the subject person is not erased or merged away (a merged person's delegations are moved to the kept person by the merge).
 
 ### 6.2 Capabilities
@@ -128,7 +128,7 @@ The §2.6 table as capabilities. A relationship gives only the capabilities tick
 | `club_membership.manage` (person side, `own`) | `manage_helpers` | Only the side that did not start a request confirms it (features/clubs.md BR-CLB-006) |
 | Reading a Person's contact fields | `view_contact` | Section 8 |
 
-`delegation.manage` in detail:
+`delegation.manage` in detail. The authorization layer decides it per delegation, by its type and the caller's place in it (`packages/authz/src/delegations.ts`): a caller whom neither the subject nor their own delegate role covers gets 404, one who is covered but may not do the operation gets 403.
 
 | Operation | Who may |
 |---|---|
