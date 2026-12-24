@@ -3,7 +3,15 @@
 // the browser: everything on it depends on the session, and the server sends the same page to
 // everyone.
 import { useContext, useEffect, useState } from "react";
-import { Card, CardRow, ChevronRight, CompetitionCard, Link, Skeleton } from "@judokisa/ui";
+import {
+  Card,
+  CardRow,
+  ChevronRight,
+  CompetitionCard,
+  CountBadge,
+  Link,
+  Skeleton,
+} from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
 import { EntryBadge } from "../components/my-registrations/EntryBadge";
 import { browserApi } from "../lib/api";
@@ -110,7 +118,7 @@ export default function Omat({ loaderData }: Route.ComponentProps) {
               </Link>
             </li>
             <li>
-              <WhoCanActRow />
+              <WhoCanActRow key={context.session?.account.accountId} />
             </li>
             <li>
               <Link variant="row" href={profilePath(locale)}>
@@ -174,17 +182,7 @@ function WhoCanActRow() {
         </span>
       </span>
       <span className="flex shrink-0 items-center gap-2">
-        {count > 0 && (
-          <>
-            <span
-              aria-hidden="true"
-              className="min-w-7 rounded-full border-2 border-navy-600 px-2 text-center font-bold text-navy-600"
-            >
-              {count}
-            </span>
-            <span className="sr-only">{t("pendingDecisions", { count })}</span>
-          </>
-        )}
+        {count > 0 && <CountBadge count={count} label={t("pendingDecisions", { count })} />}
         <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-navy-600" />
       </span>
     </Link>

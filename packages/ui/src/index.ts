@@ -105,5 +105,6 @@ export {
 } from "./PeopleSection.tsx";
 export { PersonPicker, type PersonOption, type PersonPickerProps } from "./PersonPicker.tsx";
 export { Steps, type StepsProps } from "./Steps.tsx";
+export { CountBadge, type CountBadgeProps } from "./CountBadge.tsx";
 export { RouterProvider } from "react-aria-components";
 export * from "./icons.ts";
