@@ -4,6 +4,14 @@ import type { NotificationDefinition } from "./definition.ts";
 import type { EventOf, NotificationId } from "./events.ts";
 import { competitionCancelled, type CancellationFacts } from "./ntf-cmp-001.ts";
 import {
+  guardianLinkChanged,
+  guardianRequestDecided,
+  guardianRequested,
+  guardiansEndedAt18,
+  type GuardianLinkFacts,
+} from "./ntf-id-delegations.ts";
+import { invitationAccepted, invitedToClaim, type InvitationFacts } from "./ntf-id-invitations.ts";
+import {
   entriesPromoted,
   entriesSubmitted,
   entriesWithdrawnLate,
@@ -15,6 +23,12 @@ export interface Facts {
   "NTF-REG-001": RegistrationFacts;
   "NTF-REG-003": RegistrationFacts;
   "NTF-REG-004": RegistrationFacts;
+  "NTF-ID-007": InvitationFacts;
+  "NTF-ID-008": InvitationFacts;
+  "NTF-ID-009": GuardianLinkFacts;
+  "NTF-ID-010": GuardianLinkFacts;
+  "NTF-ID-013": GuardianLinkFacts;
+  "NTF-ID-015": GuardianLinkFacts;
 }
 
 export type Catalog = {
@@ -26,4 +40,10 @@ export const catalog: Catalog = {
   "NTF-REG-001": entriesSubmitted,
   "NTF-REG-003": entriesPromoted,
   "NTF-REG-004": entriesWithdrawnLate,
+  "NTF-ID-007": invitedToClaim,
+  "NTF-ID-008": invitationAccepted,
+  "NTF-ID-009": guardianRequested,
+  "NTF-ID-010": guardianRequestDecided,
+  "NTF-ID-013": guardianLinkChanged,
+  "NTF-ID-015": guardiansEndedAt18,
 };

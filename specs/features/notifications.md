@@ -7,7 +7,7 @@
 | **Requirements** | [§6 Email](../requirements/6-integrations.md), [§6 Web Push](../requirements/6-integrations.md), [§3 Person](../requirements/3-core-entities.md) |
 | **UX flows** | None |
 | **Depends on** | [domain-model.md](../domain-model.md), [backend-conventions.md](../backend-conventions.md) |
-| **Last updated** | 23.12.2026 |
+| **Last updated** | 24.12.2026 |
 
 ## 1. Goal
 
@@ -19,11 +19,13 @@ Every feature tells people what happened through one service, so that who is tol
 - The notification service, its delivery port and the texts
 - The outbox, sending, and the local inbox in Mailpit ([ADR-0012](../adr/0012-email-outbox-and-secret-links.md); built in slice 5)
 - `NTF-CMP-001`, `NTF-REG-001` to `NTF-REG-004`
+- `NTF-ID-007` to `NTF-ID-010`, `NTF-ID-013` and `NTF-ID-015`, for guardian links and claim invitations only
 
 **Out of scope** (with where it is handled, or why it is left out)
 - SES, what starts the sending on AWS, dead letters, alerts and bounces (#212). Until then messages leave only locally, and no screen says that a message was sent
 - Web push, calendar files, notification preferences and the account's language preference: not built yet
 - Raising `NTF-REG-001` to `NTF-REG-004`: the registration operations
+- Raising the `NTF-ID` notifications, and making the link of `NTF-ID-007`: the account and delegation operations and the nightly job
 - Sign-in codes, which the identity service sends ([identity-accounts.md](identity-accounts.md) `NTF-ID-001`)
 - Other notifications: defined in their feature specs and built with the feature
 - Referees as recipients of `NTF-CMP-001`: the referee feature
@@ -75,6 +77,12 @@ None.
 | `BR-NTF-010` | A secret link is made when its message is sent. Only the hash of its token is stored. The token is never in the outbox, a queue, a log, an error or an API answer | [ADR-0012](../adr/0012-email-outbox-and-secret-links.md) §3, hard rule 5 |
 | `BR-NTF-011` | The address on a message is erased 30 days after it was sent, dropped or given up. A message that is still waiting 30 days after it was stored, because no sender ran, becomes `failed` and loses its address too. The rest of the row stays | §7 Privacy by Design, Q49 |
 | `BR-NTF-012` | The Mailpit adapter works only in the local environment (BR-DEV-005). Where no email adapter is set, messages are neither stored nor sent | Hard rule 2, developer-experience.md §5.8 |
+| `BR-NTF-013` | `NTF-ID-007` goes to the invited address while the invitation is pending and its link has not expired, the person has no account, and whoever invited could still do it: an effective guardian or an Administrator, with an active account. An invitation at 18 goes only to an adult, and never to the address of an account of their guardian or former guardian. `NTF-ID-008` goes to whoever invited, on the same condition about them, and to nobody for an invitation at 18 | identity-accounts.md BR-ID-018 to BR-ID-020, delegations.md BR-ID-043, Q138 |
+| `BR-NTF-014` | `NTF-ID-009` goes to everyone who may approve the request when it is made and still may when it is sent: the child from 13, the child's effective guardians and the Administrators, never the requester. The authorization layer's own rule decides. Club Representatives are added when clubs can vouch (Q134) | delegations.md BR-ID-033, BR-ID-035, authorization.md §6.3 |
+| `BR-NTF-015` | `NTF-ID-010` goes only to the requester. The text tells the outcome, and for a request that was not approved the name the requester typed, while it is kept. It never tells anything of the matched Person, nor who decided or could decide. A request that ended because the child turned 18 has the same text as an expired one. An approval is told only while the link is effective, and a cancelled request is not told | delegations.md BR-ID-031, BR-ID-034 |
+| `BR-NTF-016` | `NTF-ID-013` tells of a guardian link that began or ended: the child if they have an account, the guardian of the link, and the child's other effective guardians. A new link is told only while it is effective. From the child's 18th birthday only the person themselves is told of an ended one. The guardian whose link ended gets the child's first name only. A request that never became a link, and the end at 18 (`NTF-ID-015`), are not told here. Coach and helper links are added when they are built (Q135) | delegations.md §8, hard rule 4 |
+| `BR-NTF-017` | `NTF-ID-015` goes to the person, if they have an account, and to the guardians whose links ended at 18. It is the only message a former guardian gets about an adult. The recipients come from the ended links, so it still reaches them when it is sent later. It is not sent if a corrected date of birth makes the person a minor again. The former guardian's text says that the person can create their own login if they don't have one, and never whether they have one or were invited | delegations.md BR-ID-041, BR-ID-043, hard rule 4 |
+| `BR-NTF-018` | The subject of an `NTF-ID` message holds no name, because phones show subjects on a locked screen | §7 Privacy by Design |
 
 Disabled accounts are not recipients. An entry contact is used as stored on the entry (registration.md `BR-REG-011`).
 
@@ -209,6 +217,14 @@ The registration notifications are defined in [registration.md](registration.md)
 - `NTF-REG-001` lists the new, changed and withdrawn entries of the batch that concern the recipient, with their status. A waitlisted entry (`NTF-REG-002`) is a status in that list, not a message of its own. Recipients: `BR-NTF-007`.
 - `NTF-REG-003` lists the promoted entries. Recipients: `BR-NTF-007`.
 - `NTF-REG-004` lists the entries that the registrant side withdrew after `registration_closes_at`. `NTF-REG-001` is raised too. Recipients: the competition's Competition Managers.
+
+The `NTF-ID` notifications are defined in [identity-accounts.md](identity-accounts.md) section 8 and [delegations.md](delegations.md) section 8. Those built here:
+
+- `NTF-ID-007` and `NTF-ID-008` hold the invitation. Recipients: `BR-NTF-013`.
+- `NTF-ID-009` holds the request. Recipients: `BR-NTF-014`.
+- `NTF-ID-010` holds the request. Recipients: `BR-NTF-015`.
+- `NTF-ID-013` holds the link, as created or as ended. Recipients: `BR-NTF-016`.
+- `NTF-ID-015` is raised once per person, with all their links that ended at 18. Recipients: `BR-NTF-017`.
 
 The three `NTF-REG` events hold entry IDs of one competition only. Their recipients are covered by `AC-REG-021` to `AC-REG-023`, which stay open until SES delivers on AWS (#212). The outbox and the local sending are built in slice 5 (ADR-0012).
 

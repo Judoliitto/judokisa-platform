@@ -61,7 +61,7 @@ export async function findMessages<Id extends NotificationId>(
   now: Date,
   definitions: Catalog = catalog,
 ): Promise<NotificationMessage<Id>[]> {
-  const found = await definitions[event.id].recipients(tx, event, finnishToday(now));
+  const found = await definitions[event.id].recipients(tx, event, finnishToday(now), now);
   return groupByRecipient(event.id, found);
 }
 

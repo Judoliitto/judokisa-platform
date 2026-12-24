@@ -19,6 +19,24 @@ interface Events {
    * (the caller checks the time). NTF-REG-001 is raised as well.
    */
   "NTF-REG-004": { readonly entryIds: readonly string[] };
+  /** A claim invitation was made. Raise after it and its action token have been saved. */
+  "NTF-ID-007": { readonly invitationId: string };
+  /** A claim invitation was accepted. */
+  "NTF-ID-008": { readonly invitationId: string };
+  /** A guardian request was made on an existing person. */
+  "NTF-ID-009": { readonly delegationId: string };
+  /** A guardian request was approved, rejected or expired. Not when the requester cancelled it. */
+  "NTF-ID-010": { readonly delegationId: string };
+  /**
+   * A guardian link became active, or an active one was ended by a person. Not the end at 18
+   * (NTF-ID-015), nor a request that never became a link.
+   */
+  "NTF-ID-013": { readonly created: string } | { readonly ended: string };
+  /**
+   * The nightly job ended a person's guardian links at 18: once per person, with every link it
+   * ended (`status = expired`, `end_reason = turned_18`), and without ended requests.
+   */
+  "NTF-ID-015": { readonly delegationIds: readonly string[] };
 }
 
 export type NotificationId = keyof Events;
