@@ -22,7 +22,7 @@ export interface JobResult {
   readonly ok: boolean;
   /** Rows changed. */
   readonly changed: number;
-  /** IDs of the transactions that found nothing still due. */
+  /** IDs that were found due but had nothing left to do in their transaction. */
   readonly skipped: number;
   /** IDs whose change failed. They are still due in the next run. */
   readonly failed: number;
@@ -87,7 +87,8 @@ async function runJob(job: Job, options: RunOptions): Promise<JobResult> {
       return rows.length;
     });
     counts.changed += changed;
-    if (changed === 0) counts.skipped += ids.length;
+    // With one ID per transaction there may be many rows; in a batch each ID is one row.
+    counts.skipped += Math.max(0, ids.length - changed);
   }
 
   async function eachDue<Row>(step: DueStep<Row>) {
