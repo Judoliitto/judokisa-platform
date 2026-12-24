@@ -96,7 +96,8 @@ export interface CreationKey {
     | "competition.create_kv"
     | "category.create"
     | "competition_staff.add"
-    | "entry.create";
+    | "entry.create"
+    | "delegation.request";
   key: string;
 }
 
