@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **Requirements** | [§1](requirements/1-overview.md), [§7](requirements/7-non-functional.md) |
 | **Depends on** | Every feature spec it lists; developer-experience.md; ADR-0003, ADR-0004, ADR-0007, ADR-0008 |
-| **Last updated** | 23.12.2026 |
+| **Last updated** | 25.12.2026 |
 
 This file says **what** is built and in which order: slices, the acceptance criteria that define each one, and what is left out. GitHub says **who and when**: issues, assignments and the project board. Tests say **what is done**. See AGENTS.md "Picking up work".
 
@@ -51,7 +51,7 @@ Later, in an order decided when slice 5 ends:
 - coaches and trusted helpers, including `AC-AUTH-008`, `AC-AUTH-009` and `AC-AUTH-016`;
 - results interface (F2, needs ADR-0006), including `AC-CMP-021`;
 - Google, Apple and Microsoft sign-in;
-- clubs and memberships management;
+- clubs and memberships, parked until we know what SuomiSport provides (see [Parked slices](#parked-slices--clubs-and-suomisport));
 - referees (F7), including `AC-CMP-020`;
 - info pages;
 - administration (F10).
@@ -288,6 +288,24 @@ Deferred until after slice 2 and availability of the AWS account (Markus, 20.12.
 | Cognito email-code sign-in: API in eu-north-1 on Essentials, SES sender, code lifetime and resend limits, request quotas, Finnish and English texts | architecture.md §9, identity-accounts.md |
 
 Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL subset. Both the DSQL plan and its Aurora PostgreSQL fallback accept that code, so the DSQL spike can come later without rework.
+
+### Parked slices — Clubs and SuomiSport
+
+**Not agreed for build. Don't pick these up.** Markus parked them on 25.12.2026 until we know whether Judokisa gets people's clubs from SuomiSport (Q15, Q146, Q147). If it does, §5 SuomiSport-owned Fields makes the club read-only in Judokisa, and most of "My clubs" isn't needed. They get a number and a place in the order when Markus takes them up.
+
+**Until then** nobody can change a club in Judokisa. A guardian can choose one when adding a child. An adult who signs up can't compete for a club, and a child who changes clubs stays in the old one.
+
+| Slice | Outcome | Acceptance criteria | What the answer changes |
+|---|---|---|---|
+| Clubs from SuomiSport | A person's club comes from SuomiSport and is shown as such | Written when the sync is taken off hold (§4.9, Q21) | Built only if SuomiSport provides the clubs |
+| My clubs | The person, if 13 or older, or their guardian sees the person's clubs, asks to join an approved club, cancels a request and leaves a club | `AC-CLB-007`, `AC-CLB-009`, `AC-CLB-010`, `AC-CLB-011`, `AC-CLB-019`, `AC-CLB-020` | Built if SuomiSport doesn't provide the clubs, or comes too late. Otherwise perhaps only for people who aren't in SuomiSport |
+| Club representatives' tools | Becoming a representative, the member and previous competitor lists, adding and confirming members, club names typed in by users, vouching for guardians and club blocks | `AC-CLB-002` to `AC-CLB-006`, `AC-CLB-008`, `AC-CLB-012` to `AC-CLB-017`, `AC-ID-020`, `AC-ID-029` | Representatives are needed either way. Adding and confirming members may not be |
+
+**If "My clubs" is taken up as it is**, decide first:
+- Confirming and rejecting would work only through the API, for representatives and Administrators, until the representatives' tools are built. Nobody is notified (`NTF-CLB-001` to `NTF-CLB-003`), so a request can wait long. The person can compete for the club meanwhile (BR-CLB-008); its representatives can't act for them.
+- Only clubs in the list can be chosen.
+- No prototype shows the screens, so they need a mockup that Markus has reviewed.
+- The database allows one membership row per person and club, so rejoining a club while keeping the history needs a migration.
 
 ## 4. Progress
 
