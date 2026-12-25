@@ -31,9 +31,12 @@ import {
   type Person,
   type PersonField,
   type ProfileDraft,
+  type TextField as TextFieldName,
 } from "../../lib/profile";
 import { SessionContext, readAccount } from "../../lib/session";
 import { useTaskActionBar } from "../../lib/task-bar";
+import { ProfileSection } from "./ProfileSection";
+import { PublicProfile } from "./PublicProfile";
 
 const GENDERS = ["man", "woman", "unspecified"] as const;
 const GRADES = [
@@ -41,6 +44,8 @@ const GRADES = [
   ...["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"].map((number) => `dan${number}`),
 ];
 
+/** The fields with a label and a text of their own; the picture is chosen in PublicProfile. */
+type LabelledField = Exclude<TextFieldName, "avatar">;
 type Failure = "invalid" | "stale" | "forbidden" | "adminRequired" | "other";
 
 export function ProfileForm({
@@ -104,9 +109,12 @@ export function ProfileForm({
     }
   }, [failure]);
 
-  function change(field: PersonField, value: string) {
+  function changeDraft(changes: Partial<ProfileDraft>) {
     setSaved(false);
-    setEdits((before) => ({ ...before, [field]: value }));
+    setEdits((before) => ({ ...before, ...changes }));
+  }
+  function change(field: LabelledField, value: string) {
+    changeDraft({ [field]: value });
   }
 
   function typedDate(): string {
@@ -200,7 +208,11 @@ export function ProfileForm({
   };
 
   /** The field as an input, or its value with the reason it can't be changed. */
-  function field(name: PersonField, input: () => ReactNode, shown: string = draftOf(person)[name]) {
+  function field(
+    name: LabelledField,
+    input: () => ReactNode,
+    shown: string = draftOf(person)[name],
+  ) {
     if (mayEdit(person, name)) return input();
     return (
       <ReadOnlyField
@@ -213,7 +225,7 @@ export function ProfileForm({
   }
 
   const text = (
-    name: PersonField,
+    name: LabelledField,
     props: { type?: "email" | "tel"; autoComplete?: string; description?: string } = {},
   ) =>
     field(name, () => (
@@ -266,12 +278,27 @@ export function ProfileForm({
     >
       {!isOwn && <ActingFor label={canEdit ? t("actingFor") : t("viewing")} name={name} />}
       <div className="flex items-center gap-4">
-        <Avatar name={name} tone="solid" />
+        <Avatar
+          name={name}
+          tone="solid"
+          size="xl"
+          avatar={person.avatar}
+          avatarBelt={person.avatarBelt}
+        />
         <p className="min-w-0 text-card-title font-extrabold italic">{name}</p>
       </div>
       {seesContact && <p className="text-meta text-muted">{t("intro")}</p>}
 
-      <Section title={t("sections.person")}>
+      <PublicProfile
+        person={person}
+        isOwn={isOwn}
+        draft={draft}
+        gradeName={gradeName(person.judoGrade ?? "")}
+        avatarError={fieldError("avatar").errorMessage}
+        onChange={changeDraft}
+      />
+
+      <ProfileSection title={t("sections.person")}>
         {text("firstName", { autoComplete: "given-name" })}
         {text("lastName", { autoComplete: "family-name" })}
         {field("dateOfBirth", () => (
@@ -321,16 +348,16 @@ export function ProfileForm({
           genders(person.gender),
         )}
         {text("nationality", { description: t("nationalityHint") })}
-      </Section>
+      </ProfileSection>
 
       {seesContact && (
-        <Section title={t("sections.contact")}>
+        <ProfileSection title={t("sections.contact")}>
           {text("phone", { type: "tel", autoComplete: "tel" })}
           {text("email", { type: "email", autoComplete: "email" })}
-        </Section>
+        </ProfileSection>
       )}
 
-      <Section title={t("sections.judo")}>
+      <ProfileSection title={t("sections.judo")}>
         <ReadOnlyField
           label={t("fields.club")}
           value={clubs}
@@ -407,7 +434,7 @@ export function ProfileForm({
             ),
             weightName(person.defaultWeightClass ?? ""),
           )}
-      </Section>
+      </ProfileSection>
 
       <div ref={outcome} className="flex flex-col gap-4 empty:hidden">
         {failure && (
@@ -419,15 +446,6 @@ export function ProfileForm({
       </div>
       {canEdit && <SaveBar pending={pending} onCancel={() => void navigate(cancelHref)} />}
     </form>
-  );
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="flex flex-col gap-4 border-t border-line pt-3">
-      <h2 className="text-label font-extrabold tracking-wide text-muted uppercase">{title}</h2>
-      {children}
-    </section>
   );
 }
 

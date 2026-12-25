@@ -17,6 +17,8 @@ const FIELDS = [
   "email",
   "defaultCategoryCode",
   "defaultWeightClass",
+  "avatar",
+  "publicPageVisible",
 ] as const;
 
 // Iida Lehtinen as she sees herself: identity fields are a guardian's (AC-ID-010).
@@ -34,8 +36,13 @@ const iida: Person = {
   email: "iida.lehtinen@example.com",
   defaultCategoryCode: null,
   defaultWeightClass: "-44",
+  avatar: null,
+  avatarBelt: "green",
+  publicPageVisible: true,
   fieldRights: FIELDS.map((field) =>
-    ["phone", "defaultCategoryCode", "defaultWeightClass"].includes(field)
+    ["phone", "defaultCategoryCode", "defaultWeightClass", "avatar", "publicPageVisible"].includes(
+      field,
+    )
       ? { field, canEdit: true, reason: null }
       : { field, canEdit: false, reason: field === "email" ? "account_email" : "guardian_only" },
   ),
@@ -62,6 +69,29 @@ describe("patchOf", () => {
     assert.deepEqual(patchOf(editable, edits, isoFromFinnishDate), {
       patch: { defaultWeightClass: null, dateOfBirth: "2012-08-03", nationality: "SWE" },
     });
+  });
+
+  it("AC-REC-007: sends the avatar's name and never a belt, and null for the initials", () => {
+    const fox: Person = { ...iida, avatar: "fox", publicPageVisible: false };
+    const patchFor = (person: Person, edits: Parameters<typeof patchOf>[1]) =>
+      patchOf(person, edits, isoFromFinnishDate);
+    assert.deepEqual(patchFor(iida, { avatar: "fox" }), { patch: { avatar: "fox" } });
+    assert.deepEqual(patchFor(fox, { avatar: "" }), { patch: { avatar: null } });
+    assert.deepEqual(patchFor(fox, { avatar: "fox", publicPageVisible: false }), { patch: null });
+    assert.deepEqual(patchFor(fox, { publicPageVisible: true }), {
+      patch: { publicPageVisible: true },
+    });
+  });
+
+  it("AC-REC-008: sends neither for someone who may not change them", () => {
+    const child: Person = {
+      ...iida,
+      fieldRights: FIELDS.map((field) => ({ field, canEdit: false, reason: "guardian_only" })),
+    };
+    assert.deepEqual(
+      patchOf(child, { avatar: "fox", publicPageVisible: false }, isoFromFinnishDate),
+      { patch: null },
+    );
   });
 
   it("refuses an emptied name or date and a date that is none", () => {

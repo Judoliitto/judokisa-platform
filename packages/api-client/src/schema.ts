@@ -1295,7 +1295,8 @@ export interface paths {
      * Change a person's profile
      * @description Changes the fields that are sent (features/identity-accounts.md BR-ID-022 to BR-ID-025). Each
      *     needs its capability (authorization.md §6.2): `edit_identity` for name, date of birth, gender,
-     *     nationality and grade, `edit_contact` for the rest. `getPerson` tells which ones the caller may
+     *     nationality and grade, `edit_public_profile` for avatar and visibility (BR-REC-010) and
+     *     `edit_contact` for the rest. `getPerson` tells which ones the caller may
      *     change, in `fieldRights`.
      *
      *     One field that the caller may not change refuses the whole request, and nothing is saved
@@ -1311,7 +1312,7 @@ export interface paths {
      *
      *     422 `validation_failed` codes: `required` (null or empty where a value is needed), `too_long`,
      *     `invalid_date`, `out_of_range` (date of birth before 1.1.1900 or after today), `invalid_email`
-     *     and `invalid_value`. The order of checks is 404, 400 `if_match_required`, 422, 403, 412. A
+     *     and `invalid_value` (also an avatar that doesn't exist or names a belt). The order of checks is 404, 400 `if_match_required`, 422, 403, 412. A
      *     caller who may see the person but has no `profile.edit` right for them at all gets 403
      *     first, whatever the request holds.
      *
@@ -1401,6 +1402,11 @@ export interface components {
      * @enum {string}
      */
     Area: "southwest" | "west" | "north" | "east" | "southeast" | "south";
+    /**
+     * @description A ready-made avatar (BR-REC-007).
+     * @enum {string}
+     */
+    AvatarName: "gi" | "short-hair" | "ponytail" | "fox" | "bear";
     /** @description One item's outcome in a batch operation; the batch never fails as a whole for one bad item (conventions §8). */
     BatchItemResult: {
       id?: components["schemas"]["Uuid"];
@@ -1411,6 +1417,11 @@ export interface components {
       problem?: components["schemas"]["Problem"];
       warnings?: components["schemas"]["Warning"][];
     };
+    /**
+     * @description The belt colour of a grade, worked out by the backend (BR-REC-022).
+     * @enum {string}
+     */
+    BeltColour: "white" | "yellow" | "orange" | "green" | "blue" | "brown" | "black";
     CancelCompetition: {
       /** @description Public text, Finnish required (BR-CMP-021). No personal data. */
       reason: components["schemas"]["LText"];
@@ -2017,7 +2028,8 @@ export interface components {
       field: components["schemas"]["PersonField"];
       /**
        * @description Why the caller can't change the field; null when they can.
-       *     `guardian_only`: it is the caller's own, and until they are 18 a guardian changes it.
+       *     `guardian_only`: it is the caller's own, and until they are 18 a guardian changes it;
+       *     `avatar` and `publicPageVisible` until they are 13 (BR-REC-010).
        *     `account_email`: the address of the person's account, changed only by the account holder
        *     with a code (BR-ID-024). `not_allowed`: the caller may only look.
        * @enum {string|null}
@@ -2364,6 +2376,13 @@ export interface components {
      *     caller without the contact view (authorization.md §8).
      */
     Person: {
+      /** @description The ready-made avatar; null for initials (BR-REC-007). */
+      avatar: components["schemas"]["AvatarName"] | null;
+      /**
+       * @description The belt of the person's grade, white without one (BR-REC-022). Given also without an
+       *     avatar, so that the choices can be shown with it. It can't be changed.
+       */
+      avatarBelt: components["schemas"]["BeltColour"];
       /** @description By name. */
       clubs: components["schemas"]["PersonClub"][];
       /**
@@ -2397,6 +2416,8 @@ export interface components {
        */
       nationality: string;
       phone?: string | null;
+      /** @description False when the public competitor page is hidden (BR-REC-009). */
+      publicPageVisible: boolean;
       /** @description The same value as the `ETag`, for `If-Match` on `updatePerson`. */
       version: string;
     };
@@ -2491,7 +2512,9 @@ export interface components {
       | "phone"
       | "email"
       | "defaultCategoryCode"
-      | "defaultWeightClass";
+      | "defaultWeightClass"
+      | "avatar"
+      | "publicPageVisible";
     /** @description A name and nothing else (BR-ID-048). */
     PersonName: {
       firstName: string;
@@ -2502,6 +2525,8 @@ export interface components {
      *     category and weight class are saved as given and not checked against any competition.
      */
     PersonPatch: {
+      /** @description Null for initials. The belt can't be chosen (BR-REC-022). */
+      avatar?: components["schemas"]["AvatarName"] | null;
       dateOfBirth?: components["schemas"]["Date"];
       defaultCategoryCode?: string | null;
       defaultWeightClass?: string | null;
@@ -2514,6 +2539,7 @@ export interface components {
       /** @description IOC code. */
       nationality?: string;
       phone?: string | null;
+      publicPageVisible?: boolean;
     };
     PersonSummary: {
       firstName: string;

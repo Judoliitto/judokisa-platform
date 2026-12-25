@@ -1,4 +1,4 @@
-// updatePerson (features/identity-accounts.md BR-ID-022 to BR-ID-025, BR-AUTH-020): everything
+// updatePerson (features/identity-accounts.md BR-ID-022 to BR-ID-025, BR-REC-010, BR-AUTH-020): everything
 // that is sent is saved in one transaction, or nothing.
 import { authorize, type AccountPrincipal, type Principal } from "@judokisa/authz";
 import type { Clock, TransactionRunner, Tx } from "@judokisa/db";
@@ -8,8 +8,8 @@ import { finnishToday } from "../principal.ts";
 import { problemCode, type FieldIssue } from "../problem.ts";
 import { personEtag } from "./date-of-birth.ts";
 import {
+  AUDITED_FIELDS,
   fieldRefusal,
-  IDENTITY_FIELDS,
   needsAdministrator,
   PERSON_FIELDS,
   personView,
@@ -78,8 +78,8 @@ export function updatePerson(
     if (changed.length > 0) {
       const changes = pick(patch, changed);
       await saveProfile(tx, personId, changes, nextUpdatedAt(person.updatedAt ?? new Date(0), now));
-      const identity = IDENTITY_FIELDS.filter((field) => changed.includes(field));
-      if (identity.length > 0) {
+      const audited = AUDITED_FIELDS.filter((field) => changed.includes(field));
+      if (audited.length > 0) {
         const via = relationship(caller, personId);
         await appendAudit(tx, {
           occurredAt: now,
@@ -89,8 +89,8 @@ export function updatePerson(
           action: "person_changed",
           entityType: "person",
           entityId: personId,
-          before: pick(person, identity),
-          after: pick(patch, identity),
+          before: pick(person, audited),
+          after: pick(patch, audited),
         });
       }
     }

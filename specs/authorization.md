@@ -6,7 +6,7 @@
 | **Area code** | `AUTH` |
 | **Requirements** | [§2](requirements/2-roles-and-permissions.md), [§4.14](requirements/4.14-accounts-and-sign-in.md), [§4.16](requirements/4.16-identity-and-delegation.md), [§4.19](requirements/4.19-open-api.md), [§5 Age Rules](requirements/5-business-rules.md#age-rules), [§5 Delegation Rules](requirements/5-business-rules.md#delegation-rules) |
 | **Depends on** | [permissions.yaml](permissions.yaml), [domain-model.md](domain-model.md), [ADR-0004](adr/0004-identity-service.md), [architecture.md](architecture.md) |
-| **Last updated** | 24.12.2026 |
+| **Last updated** | 25.12.2026 |
 
 How every request is decided: who the caller is, which roles and relationships they have, and how `permissions.yaml` plus the delegation and age rules turn that into allow or deny. Feature specs refer here for "who may"; they define only their own `conditions`.
 
@@ -109,7 +109,8 @@ The §2.6 table as capabilities. A relationship gives only the capabilities tick
 |---|---|---|---|---|---|
 | `register` — create, edit, withdraw entries | ✓ | ✓ (any age) | ✓ | ✓ | ✓ |
 | `view_contact` — see the person's phone, email, address | ✓ | ✓ | – | ✓ | – |
-| `edit_contact` — phone, email, address, picture, defaults, settings (Judokisa-only fields) | ✓ | ✓ | – | ✓ | – |
+| `edit_contact` — phone, email, address, defaults, settings (Judokisa-only fields) | ✓ | ✓ | – | ✓ | – |
+| `edit_public_profile` — picture and the public page's visibility (features/competitor-record.md `BR-REC-010`). For a child under 13 with a login, only a guardian or an Administrator | ✓ | 13+ only | – | ✓ (13+ only) | – |
 | `edit_identity` — name, date of birth, gender, nationality, grade (non-SuomiSport fields once sync exists) | ✓ | 18+ only | – | – | – |
 | `manage_helpers` — add and remove coaches and trusted helpers; block club representatives | ✓ | 13+ only | – | – | – |
 | `add_guardian` — invite or approve another guardian; invite the child to claim their account | ✓ | – | – | – | – |
@@ -122,7 +123,7 @@ The §2.6 table as capabilities. A relationship gives only the capabilities tick
 | Action | Needs | Extra rules |
 |---|---|---|
 | `registration.create`, `registration.edit` | `register` | |
-| `profile.edit` | `edit_contact` and/or `edit_identity`, per field changed | A request that changes a field the caller may not change is denied as a whole, not partly applied |
+| `profile.edit` | `edit_contact`, `edit_public_profile` and/or `edit_identity`, per field changed | A request that changes a field the caller may not change is denied as a whole, not partly applied |
 | `delegation.manage` | depends on the delegation type (below) | |
 | `competitor_record.view_full` | `view_full_record` | |
 | `club_membership.manage` (person side, `own`) | `manage_helpers` | Only the side that did not start a request confirms it (features/clubs.md BR-CLB-006) |
@@ -153,8 +154,8 @@ All ages use the exact date of birth, evaluated in Europe/Helsinki; a person bor
 |---|---|
 | Subject under 18 | Guardians have every capability; the athlete's own capabilities are limited per section 6.2 |
 | Subject reaches 18 | Guardian delegations stop being effective that day (00:00 Finnish time), whether or not the expiry job has run |
-| Athlete under 13 with a login (created by a guardian) | May register themselves and edit their contact details; cannot manage helpers, block clubs, approve requests or approve apps |
-| Athlete 13–17 | May also manage coaches, block clubs and approve guardian requests; cannot edit identity fields or remove a guardian |
+| Athlete under 13 with a login (created by a guardian) | May register themselves and edit their contact details; cannot change their picture or the visibility of their public page (only a guardian or an Administrator, `BR-REC-010`), manage helpers, block clubs, approve requests or approve apps |
+| Athlete 13–17 | May also change their picture and visibility, manage coaches, block clubs and approve guardian requests; cannot edit identity fields or remove a guardian |
 | Athlete 18+ | Full control of their own data; guardians gone; may add trusted helpers |
 | Minor's contacts | Where a feature sends to "the person", a minor's notifications go to guardians (and the athlete if they have a login) — defined in `features/notifications.md`, not here |
 
@@ -167,7 +168,7 @@ Permission to call an operation does not mean every field is returned. Responses
 | View | Fields of a Person | Who gets it |
 |---|---|---|
 | **Public** | Name, club, nationality, category, results, public record (§4.17) | Everyone. Never the full date of birth or contact details (§4.14). Only a competition's competitor list adds grade and year of birth (Q130, working assumption). Hidden public pages: only those with `own` |
-| **Basic** | Public + date of birth, gender, grade, licence status, memberships | `own` (any delegation type), `club` scope, competition staff for persons entered in their competition, Administrators |
+| **Basic** | Public + date of birth, gender, grade, licence status, memberships, picture, and whether the public page is visible | `own` (any delegation type), `club` scope, competition staff for persons entered in their competition, Administrators |
 | **Contact** | Basic + phone, email, postal address | The person, guardians, trusted helpers (`view_contact`); Administrators |
 | **Entry contact** | An entry's contact email and phone | The registrant; the participants and those with `view_contact` for them; holders of `registration.view_all` for that competition |
 | **Referee contact** | A referee's phone and email | `referee.view_contact_details` (all referees); `referee_invitation.view_competition` (only referees invited to or offering for that competition, §4.2) |

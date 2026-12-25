@@ -1,6 +1,7 @@
 // The rules of a person's profile without a database (BR-ID-022 to BR-ID-025).
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { avatarOf, beltOf } from "../src/persons/avatar.ts";
 import { crossesAgeLimit } from "../src/persons/date-of-birth.ts";
 import { parsePersonPatch } from "../src/persons/profile-input.ts";
 import { ApiProblem } from "../src/problem.ts";
@@ -30,6 +31,32 @@ describe("BR-ID-025: crossing 13 or 18 today", () => {
     it(title, () => {
       assert.equal(crossesAgeLimit(from, to, today), crosses);
     });
+});
+
+describe("BR-REC-022: the belt of a grade", () => {
+  const belts: [string | null, string][] = [
+    [null, "white"],
+    ["kyu6", "white"],
+    ["kyu5", "yellow"],
+    ["kyu4", "orange"],
+    ["kyu3", "green"],
+    ["kyu2", "blue"],
+    ["kyu1", "brown"],
+    ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((dan): [string, string] => [
+      `dan${String(dan)}`,
+      "black",
+    ]),
+  ];
+  for (const [grade, belt] of belts)
+    it(`${String(grade)}: ${belt}`, () => {
+      assert.equal(beltOf(grade), belt);
+    });
+
+  it("reads only the names it knows from the stored key", () => {
+    assert.equal(avatarOf("avatar:short-hair"), "short-hair");
+    for (const key of [null, "fox", "avatar:", "avatar:brown", "avatar:fox-brown", "pictures/1"])
+      assert.equal(avatarOf(key), null);
+  });
 });
 
 describe("updatePerson's body", () => {
@@ -84,6 +111,11 @@ describe("updatePerson's body", () => {
     [{ email: "" }, "/email", "invalid_email"],
     [{ defaultCategoryCode: "T 15" }, "/defaultCategoryCode", "invalid_value"],
     [{ defaultWeightClass: "44" }, "/defaultWeightClass", "invalid_value"],
+    [{ avatar: "cat" }, "/avatar", "invalid_value"],
+    [{ avatar: "fox-green" }, "/avatar", "invalid_value"],
+    [{ avatar: ["fox"] }, "/avatar", "invalid_value"],
+    [{ publicPageVisible: "false" }, "/publicPageVisible", "invalid_value"],
+    [{ publicPageVisible: null }, "/publicPageVisible", "required"],
   ];
   for (const [body, pointer, issue] of cases)
     it(`${JSON.stringify(body).slice(0, 40)}: ${issue}`, () => {
