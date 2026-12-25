@@ -97,7 +97,7 @@ These operations go into `api/openapi.yaml` when this spec is approved. The `clu
 | My clubs | Empty | "No clubs yet." and "join a club" | F4, F6 |
 | My clubs | End membership | Asks first: the club's representatives can no longer act for the person, and entries already made keep the club | F4, F6 |
 | My clubs | Club wants to add you | "Tampereen Judo wants to add Onni as a member. Its representatives could then register him and see his date of birth, grade and results, but not your contact details." Buttons "confirm" and "reject" | F6 |
-| Join a club | Form | Club picker with search; "My club isn't listed" lets the user type a name (BR-CLB-002) | F4, F6 |
+| Join a club | Form | Club picker with search. "My club isn't listed" lets the user type a name (BR-CLB-002); it comes with the club representatives' tools, not with "My clubs" (delivery-plan.md, Parked slices) | F4, F6 |
 | Join a club | Pending club | "We've added [name] to the club list. The federation will check it." | F4, F6 |
 | Become a club representative | Form and sent | Club picker (approved clubs only) and an optional message. Sent: "The club's representatives or the federation will confirm your request." | F5 |
 | Become a club representative | Under 18 | The form is not offered. "Club representatives must be at least 18." | F5 |
@@ -439,3 +439,5 @@ Then the membership is requested, started by the person
 | Q77 — Who may become a Club Representative (answered) | Any signed-in adult may request it; approved by a representative of the club or by an Administrator; 30-day expiry | BR-CLB-015, BR-CLB-016 |
 | Q78 — Ending the representative role (answered) | Step down or Administrator removal; no end date; no membership needed | BR-CLB-017 |
 | Q79 — Club memberships from migrated data (open, Later) | None are created; previous competitors from the last three calendar years | BR-CLB-014, BR-CLB-019 |
+| Q146 — Whether clubs come from SuomiSport (open) | None is built; the clubs slices are parked | BR-CLB-005 to BR-CLB-014 |
+| Q147 — What Judokisa still decides if they do (open) | Read-only when from SuomiSport; these rules for everyone else | BR-CLB-006, BR-CLB-008, BR-CLB-011 |

@@ -39,7 +39,6 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 4c | F8 Organizer's competitor list | A competition's organizers see and edit every entry in the same table, and promote from the waiting list | Agreed 23.12.2026 |
 | 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets their own login, and guardian rights end at 18. The first nightly jobs and local email | Agreed 23.12.2026 |
 | 5b | Omat navigation | Omat is the hub of the personal pages: a shorter menu, a way back from every subpage on the web, and an Omat page in four groups | Agreed 25.12.2026 |
-| 5c | My clubs | A person or their guardian sees the person's clubs, asks to join one and leaves one | Markus agrees it by merging the PR that adds it |
 
 Later, in an order decided when slice 5 ends:
 
@@ -52,7 +51,7 @@ Later, in an order decided when slice 5 ends:
 - coaches and trusted helpers, including `AC-AUTH-008`, `AC-AUTH-009` and `AC-AUTH-016`;
 - results interface (F2, needs ADR-0006), including `AC-CMP-021`;
 - Google, Apple and Microsoft sign-in;
-- the rest of clubs and memberships: the club representatives' tools, club names typed in by users, and becoming a representative;
+- clubs and memberships, parked until we know what SuomiSport provides (see [Parked slices](#parked-slices--clubs-and-suomisport));
 - referees (F7), including `AC-CMP-020`;
 - info pages;
 - administration (F10).
@@ -264,28 +263,6 @@ It comes before slice 4 because slice 4's registration action bar and My registr
 
 **Not in this slice:** the empty sections of "Kuka voi toimia puolestani", and new blocks on Omat (following, results).
 
-### Slice 5c — My clubs
-
-**Why now:** nobody can change a club in Judokisa. An adult who signs up can't compete for a club, and a child who changes clubs stays in the old one. The rest of clubs.md can wait.
-
-**Outcome:**
-- The profile's club field leads to "Seurat", where the person, if 13 or older, or their guardian sees each club and its status, asks to join an approved club, cancels a request and leaves a club.
-- A requested club can be chosen in registration at once (BR-CLB-008). Entries already made keep their club (BR-CLB-011).
-- The club's representatives and Administrators confirm and reject requests, only through the API. The representatives get access to the person only when the request is confirmed.
-
-**Agreed for build:** Markus agrees this slice by merging the PR that adds it. The screens wait for a mockup that he has reviewed, because no prototype shows them. The API doesn't wait.
-
-**Acceptance criteria:**
-- `AC-CLB-007`, `AC-CLB-009`, `AC-CLB-010`, `AC-CLB-011`, `AC-CLB-019`, `AC-CLB-020`
-
-**Builds:** `listPersonClubMemberships`, `requestClubMembership` (with `clubId` only), `confirmClubMembership`, `rejectClubMembership` and `endClubMembership`; the end fields of ClubMembership, and a database key that lets a person rejoin a club they left; the screens "My clubs" and "Join a club".
-
-**Known gaps:**
-- No screen shows a club or an Administrator the waiting requests, and nobody is notified of them (`NTF-CLB-001` to `NTF-CLB-003`). A request can wait until the representatives' tools are built. The person can still compete for the club; the club's representatives can't act for them. No screen says that the club has been told.
-- A club that isn't in the list can't be typed in.
-
-**Not in this slice:** typed club names and merging clubs (`AC-CLB-002`, `AC-CLB-003`), members added by a club (`AC-CLB-004`, `AC-CLB-005`, `AC-CLB-006`), the review queue (`AC-CLB-008`), the member and previous competitor lists (`AC-CLB-012`, `AC-CLB-013`), Club Representatives (`AC-CLB-014` to `AC-CLB-017`), and asking for a club at sign-up.
-
 ### Slice 0b — Cloud foundation
 
 Deferred until after slice 2 and availability of the AWS account (Markus, 20.12.2026). Slice 0b adds Cognito email-code sign-in to the account flow built in slice 2 (AC-ID-001) and verifies that the preview API rejects a token from the slice 2 local issuer (AC-DEV-003).
@@ -311,6 +288,24 @@ Deferred until after slice 2 and availability of the AWS account (Markus, 20.12.
 | Cognito email-code sign-in: API in eu-north-1 on Essentials, SES sender, code lifetime and resend limits, request quotas, Finnish and English texts | architecture.md §9, identity-accounts.md |
 
 Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL subset. Both the DSQL plan and its Aurora PostgreSQL fallback accept that code, so the DSQL spike can come later without rework.
+
+### Parked slices — Clubs and SuomiSport
+
+**Not agreed for build. Don't pick these up.** Markus parked them on 25.12.2026 until we know whether Judokisa gets people's clubs from SuomiSport (Q15, Q146, Q147). If it does, §5 SuomiSport-owned Fields makes the club read-only in Judokisa, and most of "My clubs" isn't needed. They get a number and a place in the order when Markus takes them up.
+
+**Until then** nobody can change a club in Judokisa. A guardian can choose one when adding a child. An adult who signs up can't compete for a club, and a child who changes clubs stays in the old one.
+
+| Slice | Outcome | Acceptance criteria | What the answer changes |
+|---|---|---|---|
+| Clubs from SuomiSport | A person's club comes from SuomiSport and is shown as such | Written when the sync is taken off hold (§4.9, Q21) | Built only if SuomiSport provides the clubs |
+| My clubs | The person, if 13 or older, or their guardian sees the person's clubs, asks to join an approved club, cancels a request and leaves a club | `AC-CLB-007`, `AC-CLB-009`, `AC-CLB-010`, `AC-CLB-011`, `AC-CLB-019`, `AC-CLB-020` | Built if SuomiSport doesn't provide the clubs, or comes too late. Otherwise perhaps only for people who aren't in SuomiSport |
+| Club representatives' tools | Becoming a representative, the member and previous competitor lists, adding and confirming members, club names typed in by users, vouching for guardians and club blocks | `AC-CLB-002` to `AC-CLB-006`, `AC-CLB-008`, `AC-CLB-012` to `AC-CLB-017`, `AC-ID-020`, `AC-ID-029` | Representatives are needed either way. Adding and confirming members may not be |
+
+**If "My clubs" is taken up as it is**, decide first:
+- Confirming and rejecting would work only through the API, for representatives and Administrators, until the representatives' tools are built. Nobody is notified (`NTF-CLB-001` to `NTF-CLB-003`), so a request can wait long. The person can compete for the club meanwhile (BR-CLB-008); its representatives can't act for them.
+- Only clubs in the list can be chosen.
+- No prototype shows the screens, so they need a mockup that Markus has reviewed.
+- The database allows one membership row per person and club, so rejoining a club while keeping the history needs a migration.
 
 ## 4. Progress
 
