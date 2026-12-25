@@ -1,5 +1,5 @@
 {
-  "source": "specs/sample-data.md §1, §3, §8",
+  "source": "specs/sample-data.md §1, §3, §8, §6",
   "table": "persons",
   "rows": [
     {
@@ -523,6 +523,42 @@
       "first_name": "Marjut",
       "last_name": "Sorsa",
       "date_of_birth": "1978-05-14",
+      "gender": "woman",
+      "judo_grade": null,
+      "phone": null,
+      "default_weight_class": null,
+      "referee_level": null,
+      "nationality": null
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004045",
+      "first_name": "Milla",
+      "last_name": "Hyvönen",
+      "date_of_birth": "2010-02-17",
+      "gender": "woman",
+      "judo_grade": null,
+      "phone": null,
+      "default_weight_class": null,
+      "referee_level": null,
+      "nationality": null
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004046",
+      "first_name": "Pinja",
+      "last_name": "Kallio",
+      "date_of_birth": "2011-09-08",
+      "gender": "woman",
+      "judo_grade": null,
+      "phone": null,
+      "default_weight_class": null,
+      "referee_level": null,
+      "nationality": null
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004047",
+      "first_name": "Ronja",
+      "last_name": "Saarinen",
+      "date_of_birth": "2010-06-25",
       "gender": "woman",
       "judo_grade": null,
       "phone": null,

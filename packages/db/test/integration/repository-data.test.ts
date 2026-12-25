@@ -27,8 +27,15 @@ describe("the repository's migrations and seed", () => {
       .query<{ name: string; status: string }>(
         "SELECT name, status FROM competitions ORDER BY starts_on, name",
       );
-    // sample-data.md §2: ten competitions, one of each state the calendar must handle.
+    // sample-data.md §2: ten competitions, one of each state the calendar must handle, and §6:
+    // the six past ones of Aino Koskinen's record.
     assert.deepEqual(rows, [
+      { name: "Pohjanmaan Kevätjudo 2024", status: "completed" },
+      { name: "Vaasan Syysjudo 2024", status: "completed" },
+      { name: "Tampereen Talvijudo 2024", status: "completed" },
+      { name: "Pohjanmaan Kevätjudo 2025", status: "completed" },
+      { name: "Savon Judo 2025", status: "completed" },
+      { name: "Espoon Kevätjudo 2026", status: "completed" },
       { name: "Savon Judo 2026", status: "completed" },
       { name: "Lahden Marraskuun Judo 2026", status: "published" },
       { name: "Tampereen Talvijudo 2026", status: "published" },
