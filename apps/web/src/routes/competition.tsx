@@ -10,6 +10,7 @@ import {
   tabLinks,
   type CompetitionOverview,
   type CompetitionTab,
+  competitionPath,
 } from "../lib/competition";
 import { formatDateRange } from "../lib/dates";
 import { pathInLocale } from "../i18n/locale";
@@ -24,7 +25,9 @@ import type { Route } from "./+types/competition";
 
 export const handle: PageHandle = {
   section: "competitions",
-  back: ({ locale }) => homePath(locale),
+  back: ({ locale }) => ({ href: homePath(locale), name: "nav.competitions" }),
+  // The breadcrumb in the header band, on every tab.
+  ownBackLink: true,
 };
 
 export async function loader({ params, request }: Route.LoaderArgs) {
@@ -91,9 +94,18 @@ export default function CompetitionLayout({ loaderData }: Route.ComponentProps) 
                   /
                 </span>
               </li>
-              <li aria-current="page" className="text-on-navy-muted">
-                {competition.name}
-              </li>
+              {current === "overview" ? (
+                <li aria-current="page" className="text-on-navy-muted">
+                  {competition.name}
+                </li>
+              ) : (
+                <li>
+                  {/* The page above the other tabs (BR-UI-014). */}
+                  <Link variant="onNavy" href={competitionPath(competition.slug, locale)}>
+                    {competition.name}
+                  </Link>
+                </li>
+              )}
             </ol>
           </nav>
           <p className="text-label font-extrabold tracking-wide text-sky-300 uppercase">{label}</p>

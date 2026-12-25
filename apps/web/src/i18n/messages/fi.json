@@ -9,7 +9,9 @@
     "siteName": "Judokisa",
     "languageName": "Suomi",
     "otherLanguageName": "English",
-    "back": "Takaisin"
+    "back": "Takaisin",
+    "backTo": "Takaisin: {name}",
+    "competition": "Kilpailu"
   },
   "home": {
     "title": "Judokisa – Suomen Judoliiton kilpailut",

@@ -58,7 +58,7 @@ export { HiddenField, type HiddenFieldProps } from "./HiddenField.tsx";
 export { IconButton, type IconButtonProps, type IconButtonVariant } from "./IconButton.tsx";
 export { Link, type LinkProps, type LinkVariant } from "./Link.tsx";
 export { Notice, type NoticeProps, type NoticeTone } from "./Notice.tsx";
-export { PageShell, type PageShellProps } from "./PageShell.tsx";
+export { PageShell, type PageBack, type PageShellProps } from "./PageShell.tsx";
 export { BottomNav, type BottomNavProps } from "./BottomNav.tsx";
 export { ValikkoSheet, type ValikkoSheetProps } from "./ValikkoSheet.tsx";
 export { AccountMenu, type AccountMenuProps } from "./AccountMenu.tsx";

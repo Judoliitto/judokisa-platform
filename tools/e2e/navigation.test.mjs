@@ -1,7 +1,8 @@
-// AC-UI-008, AC-UI-009 and AC-UI-010 (design-system.md §8): the navigation in a real browser,
-// against the running local stack started with the sample data's "today" (README.md).
+// AC-UI-008, AC-UI-009, AC-UI-010 and AC-UI-012 (design-system.md §8): the navigation in a real
+// browser, against the running local stack started with the sample data's "today" (README.md).
 /* global fetch, AbortSignal, document -- Node.js 24 globals; document in the browser */
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { after, before, describe, it } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import { chromium } from "playwright";
@@ -10,6 +11,11 @@ import { layoutProblems } from "./checks.mjs";
 
 const origin = `http://localhost:${String(port(localEnv(), "JUDOKISA_WEB_PORT"))}`;
 const phone = { width: 390, height: 844 };
+const web = { width: 1440, height: 900 };
+// The names are the pages' titles in the catalogue, so a rename carries over.
+const fi = JSON.parse(
+  readFileSync(new URL("../../apps/web/src/i18n/messages/fi.json", import.meta.url), "utf8"),
+);
 const video = "/kilpailut/lahden-marraskuun-judo-2026/video";
 let browser;
 
@@ -250,6 +256,95 @@ describe("Tehtävät (ux-brief.md §3b)", () => {
       await page.getByRole("link", { name: "Kaikki tehtävät" }).waitFor();
       await barValikko(page).click();
       await valikko(page).getByRole("link", { name: "Omat kilpailut", exact: true }).waitFor();
+    });
+  });
+});
+
+describe("AC-UI-012 — A subpage leads back to the page above it", () => {
+  const people = fi.myPeople.title;
+  const omat = fi.omat.title;
+
+  /** Sanna signed in, on Eetu's profile opened from its address, with no history behind it. */
+  async function onEetusProfile(viewport, run) {
+    await withPage(viewport, async (page) => {
+      await open(page, "/kirjaudu");
+      await page.getByRole("button", { name: "Sanna Lehtinen" }).click();
+      await page.getByText("Kirjautuneena Sanna Lehtinen").waitFor();
+      await open(page, "/omat/henkilot");
+      const href = await page
+        .getByRole("article", { name: "Eetu Lehtinen" })
+        .locator('a[href^="/omat/henkilot/"]:not([href$="kuka-voi-toimia"])')
+        .first()
+        .getAttribute("href");
+      await open(page, href);
+      await page.getByRole("heading", { level: 1 }).waitFor();
+      await run(page);
+    });
+  }
+
+  const heading = (page, name) => page.getByRole("heading", { level: 1, name, exact: true });
+  // Omat greets the person, so it is told by its address.
+  async function onOmat(page) {
+    await page.waitForURL(`${origin}/omat`);
+    await page.getByRole("main").getByRole("heading", { level: 1 }).waitFor();
+  }
+  const main = (page) => page.getByRole("main");
+  const header = (page) => page.getByRole("banner");
+  const arrow = (page, name) =>
+    header(page).getByRole("link", { name: fi.common.backTo.replace("{name}", name) });
+
+  /** The link is above the title, and the first thing in the page's content. */
+  async function isAboveTitle(page, link) {
+    const [linkBox, titleBox] = await Promise.all([
+      link.boundingBox(),
+      main(page).getByRole("heading", { level: 1 }).boundingBox(),
+    ]);
+    assert.ok(linkBox.y + linkBox.height <= titleBox.y + 1, "the link is above the title");
+  }
+
+  it("AC-UI-012: on the web a link above the title names the page above", async () => {
+    await onEetusProfile(web, async (page) => {
+      const toPeople = main(page).getByRole("link", { name: people, exact: true });
+      await toPeople.waitFor();
+      await isAboveTitle(page, toPeople);
+      assert.equal(
+        await header(page)
+          .getByRole("link", { name: /^Takaisin/ })
+          .count(),
+        0,
+      );
+      assert.deepEqual(await layoutProblems(page), []);
+      // By keyboard.
+      await toPeople.focus();
+      await page.keyboard.press("Enter");
+      await heading(page, people).waitFor();
+
+      const toOmat = main(page).getByRole("link", { name: omat, exact: true });
+      await isAboveTitle(page, toOmat);
+      await toOmat.click();
+      await onOmat(page);
+      await main(page)
+        .getByRole("link", { name: omat, exact: true })
+        .waitFor({ state: "detached" });
+    });
+  });
+
+  it("AC-UI-012: on a phone Back is in the header, with no link above the title", async () => {
+    await onEetusProfile(phone, async (page) => {
+      const none = async (name) => {
+        assert.equal(await main(page).getByRole("link", { name, exact: true }).count(), 0);
+      };
+      await arrow(page, people).waitFor();
+      await none(people);
+      await arrow(page, people).click();
+      await heading(page, people).waitFor();
+      await none(omat);
+      await arrow(page, omat).click();
+      await onOmat(page);
+      // The arrow goes once Omat has rendered, which may be after the address changes.
+      await header(page)
+        .getByRole("link", { name: /^Takaisin/ })
+        .waitFor({ state: "detached" });
     });
   });
 });

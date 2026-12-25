@@ -27,8 +27,11 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
   const locale: Locale = isLocale(current) ? current : "fi";
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
-  const page = pageHandle(useMatches());
+  const matches = useMatches();
+  const page = pageHandle(matches);
   const params = useParams();
+  const above = page.back?.({ locale, params, matches });
+  const aboveName = above && (typeof above.name === "string" ? t(above.name) : above.name.text);
   const [taskBar, setTaskBar] = useState(false);
   // Omat reads the tasks again on arrival, so that it shows what was just changed.
   const tasks = useMyTasks(account.session, pathname === omatPath(locale));
@@ -97,8 +100,15 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
         section={page.section}
         currentHref={pathname}
         bottomNav={page.bottomNav !== false && !taskBar}
-        {...(page.back
-          ? { back: { href: page.back({ locale, params }), label: t("common.back") } }
+        {...(above && aboveName
+          ? {
+              back: {
+                href: above.href,
+                label: aboveName,
+                arrowLabel: t("common.backTo", { name: aboveName }),
+                arrowOnly: page.ownBackLink === true,
+              },
+            }
           : {})}
         {...(session ? { session } : {})}
         language={{

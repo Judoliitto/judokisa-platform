@@ -34,6 +34,17 @@ interface PageShellBaseProps {
   children: ReactNode;
 }
 
+/** Where Back goes: an arrow in the phone header, and a link above the title on the web. */
+export interface PageBack {
+  href: string;
+  /** The name of the page it goes to, e.g. "Omat": the web link's text. */
+  label: string;
+  /** The phone arrow's accessible name, which says where it goes, e.g. "Takaisin: Omat". */
+  arrowLabel: string;
+  /** The page draws its own way back on the web, e.g. a breadcrumb: no second link there. */
+  arrowOnly?: boolean;
+}
+
 /** The site's navigation, drawn by PageShell from one list of links (design-system.md §5.3). */
 interface NavigationProps {
   /** The app's one list of links, in the order shown. */
@@ -49,8 +60,8 @@ interface NavigationProps {
   session?: NavigationSession;
   language?: NavigationLanguage;
   labels: NavigationLabels;
-  /** On subpages: Back in the phone header, with its accessible name, e.g. "Takaisin". */
-  back?: { href: string; label: string };
+  /** On subpages: the link to the page above (BR-UI-014). */
+  back?: PageBack;
   /**
    * False on a page with no bottom bar: the video page, or a task with its own action bar. The
    * phone header then has the Valikko button (BR-UI-011).
@@ -181,7 +192,7 @@ export function PageShell(props: PageShellProps) {
         <div className={CONTAINER}>
           {back && (
             <div className="-mr-4 -ml-3 flex lg:hidden">
-              <Link variant="header" href={back.href} aria-label={back.label}>
+              <Link variant="header" href={back.href} aria-label={back.arrowLabel}>
                 <ChevronLeft aria-hidden="true" className="size-6" />
               </Link>
             </div>
@@ -211,6 +222,17 @@ export function PageShell(props: PageShellProps) {
         </div>
       </header>
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-hidden">
+        {back && !back.arrowOnly && (
+          // Takes back most of the page's top padding, so the title follows the link closely.
+          <div className="mx-auto -mb-8 hidden max-w-page px-4 pt-5 lg:flex lg:px-10">
+            <div className="relative -ml-1 flex min-w-0">
+              <Link variant="back" href={back.href}>
+                <ChevronLeft aria-hidden="true" className="size-5 shrink-0" />
+                {back.label}
+              </Link>
+            </div>
+          </div>
+        )}
         {children}
       </main>
       <footer data-surface="navy" className="bg-navy-800 text-meta text-on-navy-muted">

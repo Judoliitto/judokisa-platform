@@ -12,11 +12,42 @@ export interface PageHandle {
   section?: NavigationSection;
   /** False on the video page and where a task has its own action bar (BR-UI-011). */
   bottomNav?: boolean;
-  /** On subpages: where Back in the phone header goes. */
-  back?: (context: {
-    locale: Locale;
-    params: Readonly<Record<string, string | undefined>>;
-  }) => string;
+  /** On subpages: the page above, where Back goes (BR-UI-014). */
+  back?: (context: BackContext) => BackTarget;
+  /** The page draws its own way back on the web, a breadcrumb: Back stays in the phone header. */
+  ownBackLink?: boolean;
+}
+
+export interface BackContext {
+  locale: Locale;
+  params: Readonly<Record<string, string | undefined>>;
+  matches: readonly { loaderData?: unknown }[];
+}
+
+export interface BackTarget {
+  href: string;
+  /** The message with the page's name, or a name from the page's data. */
+  name: BackName | { text: string };
+}
+
+export type BackName =
+  | "common.competition"
+  | "manage.shell.heading"
+  | "myPeople.title"
+  | "myRegistrations.title"
+  | "nav.competitions"
+  | "omat.title"
+  | "profile.title";
+
+/** Back from a page under a competition: the competition, by name once it has loaded. */
+export function competitionBack({ locale, params, matches }: BackContext): BackTarget {
+  const name = matches
+    .map((match) => match.loaderData as { competition?: { name?: string } } | undefined)
+    .find((data) => data?.competition?.name)?.competition?.name;
+  return {
+    href: pathInLocale(`/kilpailut/${params["slug"] ?? ""}`, locale),
+    name: name ? { text: name } : "common.competition",
+  };
 }
 
 /**
