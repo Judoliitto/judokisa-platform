@@ -17,6 +17,8 @@ export interface TableRow {
   id: string;
   /** The cells by column key. */
   cells: Readonly<Record<string, ReactNode>>;
+  /** The row on the phone, in place of its cells under one another. Says what they say. */
+  phone?: ReactNode;
 }
 
 export interface TableProps {
@@ -77,25 +79,30 @@ export function Table({ caption, columns, rows }: TableProps) {
       <ul aria-label={caption} className="md:hidden">
         {rows.map((row) => (
           <li key={row.id} className="flex flex-col gap-1 border-b border-line py-3">
-            {columns
-              .filter((column) => column.isRowHeader)
-              .map((column) => (
-                <div key={column.key} className="font-bold">
-                  {row.cells[column.key]}
-                </div>
-              ))}
-            <dl className="flex flex-col gap-1 text-meta">
-              {columns
-                .filter((column) => !column.isRowHeader)
-                .map((column) => (
-                  <div key={column.key} className="flex flex-wrap items-center gap-x-2">
-                    <dt className={cx("text-muted", column.isHeaderHidden && "sr-only")}>
-                      {column.header}
-                    </dt>
-                    <dd className="min-w-0">{row.cells[column.key]}</dd>
-                  </div>
-                ))}
-            </dl>
+            {row.phone ?? (
+              <>
+                {" "}
+                {columns
+                  .filter((column) => column.isRowHeader)
+                  .map((column) => (
+                    <div key={column.key} className="font-bold">
+                      {row.cells[column.key]}
+                    </div>
+                  ))}
+                <dl className="flex flex-col gap-1 text-meta">
+                  {columns
+                    .filter((column) => !column.isRowHeader)
+                    .map((column) => (
+                      <div key={column.key} className="flex flex-wrap items-center gap-x-2">
+                        <dt className={cx("text-muted", column.isHeaderHidden && "sr-only")}>
+                          {column.header}
+                        </dt>
+                        <dd className="min-w-0">{row.cells[column.key]}</dd>
+                      </div>
+                    ))}
+                </dl>
+              </>
+            )}
           </li>
         ))}
       </ul>

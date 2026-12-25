@@ -301,7 +301,8 @@
       "loading": "Loading"
     },
     "filterTable": "Filterable table",
-    "classTiles": "Weight class tiles"
+    "classTiles": "Weight class tiles",
+    "record": "Record statistics"
   },
   "video": {
     "title": "Video – {name}",
@@ -1464,6 +1465,28 @@
     "born": "b. {year}",
     "yes": "Yes",
     "no": "No"
+  },
+  "competitorRecord": {
+    "title": "{name} – Judokisa",
+    "achievements": "Achievements",
+    "competitions": "Competitions",
+    "place": "{place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} place",
+    "winsByScore": "Wins by score",
+    "scores": {
+      "ippon": "Ippon",
+      "wazaAri": "Waza-ari",
+      "yuko": "Yuko",
+      "other": "Other",
+      "notAvailable": "Not known"
+    },
+    "historyCaption": "Competition history",
+    "date": "Date",
+    "competition": "Competition",
+    "category": "Category",
+    "club": "Club",
+    "placement": "Place",
+    "empty": "No results yet.",
+    "emptyText": "Results appear here after the first competition."
   },
   "myRegistrations": {
     "title": "Registrations",

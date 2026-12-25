@@ -17,6 +17,8 @@ export default [
       route("video", "routes/competition-video.tsx"),
       route("ilmoittautuminen", "routes/competition-registration.tsx"),
     ]),
+    // A competitor's public page (features/competitor-record.md §5).
+    route("kilpailijat/:personId", "routes/competitor.tsx"),
     route("seurat", "routes/clubs.tsx"),
     // Search and the personal home, the bottom bar's Haku and Omat (design-system.md §5.3).
     route("haku", "routes/search.tsx"),

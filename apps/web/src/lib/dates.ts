@@ -10,6 +10,12 @@ function parseDate(value: string): Date {
   return new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
 }
 
+/** A day without its weekday: "2026-10-17" → "17.10.2026". */
+export function formatDay(value: string): string {
+  const date = parseDate(value);
+  return `${day(date)}.${month(date)}.${year(date)}`;
+}
+
 function weekday(date: Date, locale: Locale): string {
   return new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(date);
 }
