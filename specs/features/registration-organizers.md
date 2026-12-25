@@ -245,18 +245,27 @@ Then it is not shown after the next run
 Unless one of the Ellas' names changes
 ```
 
-### `AC-REG-111` — Exports
+### `AC-REG-111` — JudoShiai file
 
-Verifies: `BR-REG-113`, `BR-REG-114`
+Verifies: `BR-REG-114`
 
 ```gherkin
 When Leena downloads the JudoShiai file for Tampereen Talvijudo 2026
 Then it has one row per registered individual entry and none for waitlisted or withdrawn ones
 And Eetu Lehtinen's row has his entry ID in the ID column and birth year 2017
-When she downloads the Excel export
-Then it includes the contact email of each entry
 When the JudoShiai Operator of the competition asks for the JudoShiai file
 Then the request is denied with 403
+```
+
+### `AC-REG-121` — Excel export
+
+Split from `AC-REG-111` on 26.12.2026. Not in slice 7.
+
+Verifies: `BR-REG-113`
+
+```gherkin
+When Leena downloads the Excel export of Tampereen Talvijudo 2026
+Then it includes the contact email of each entry
 ```
 
 ### `AC-REG-112` — Merging two weight classes

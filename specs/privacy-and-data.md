@@ -199,7 +199,7 @@ Rules for every level:
 - Public pages show a competitor's full name, club and category — also for minors (Q14) — never the full date of birth or contact details.
 - A competition's competitor list also shows grade and year of birth, for minors too. This is a **working assumption** that needs a privacy check before launch (Q130).
 - A hidden competitor page (§4.17) is not shown; the person's name still appears in competition results.
-- Competition and result pages may be indexed by search engines. Individual competitor pages carry `noindex` (Q52).
+- Competition and result pages may be indexed by search engines. Individual competitor pages carry `noindex` (Q52), and so do the class pages of results, which show matches (Q159).
 
 ## 12. Environments and test data
 

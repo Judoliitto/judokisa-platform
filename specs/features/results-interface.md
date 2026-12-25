@@ -6,24 +6,25 @@
 | **Area code** | `RES` |
 | **Requirements** | [§4.7](../requirements/4.07-results-and-video.md) (results interface, results view), [§3 Match History](../requirements/3-core-entities.md#match-history), [§6 JudoShiai](../requirements/6-integrations.md#judoshiai-competition-management-software) |
 | **UX flows** | F2 step 5, F8 step 7 |
-| **Depends on** | [domain-model.md](../domain-model.md) §7, [competitor-record.md](competitor-record.md), [competitions.md](competitions.md) (BR-CMP-005), [competition-completion.md](competition-completion.md), [registration-organizers.md](registration-organizers.md) (BR-REG-114, BR-REG-120), [authorization.md](../authorization.md) §3, [privacy-and-data.md](../privacy-and-data.md) §11, [research/judoshiai-integration.md](../research/judoshiai-integration.md) |
-| **Last updated** | 25.12.2026 |
+| **Depends on** | [domain-model.md](../domain-model.md) §7, [results-judoshiai-files.md](results-judoshiai-files.md) (reading JudoShiai's files), [competitor-record.md](competitor-record.md), [competitions.md](competitions.md) (BR-CMP-005), [competition-completion.md](competition-completion.md), [registration-organizers.md](registration-organizers.md) (BR-REG-114, BR-REG-120), [authorization.md](../authorization.md) §3, [privacy-and-data.md](../privacy-and-data.md) §11, [research/judoshiai-integration.md](../research/judoshiai-integration.md) |
+| **Last updated** | 26.12.2026 |
 
 ## 1. Goal
 
-Show the results of a competition so that a parent finds a child's placement in seconds and can follow how each class was decided. The results come from the files JudoShiai writes after the event. The same data shape and components are meant to serve live results later.
+Show the results of a competition so that a parent finds a child's placement in seconds and can follow how each class was decided. In this slice the results come from the files JudoShiai writes after the event. The data model, API and pages don't depend on that: the same ones are meant to serve live results later, from another source.
 
 ## 2. Scope
 
-**In scope** (proposed for slice 7; nothing here is agreed for build)
+**In scope** (slice 7)
 - Public Tulokset tab at `/kilpailut/<slug>/tulokset`: every class with its placements
 - Class page at `/kilpailut/<slug>/tulokset/<classKey>`: placements and matches, drawn as a bracket or a pool table when the structure is known
-- Upload of a "Print All" folder in the browser: check, preview, publish, replace
+- Upload of the results in the browser: check, preview, publish, replace. In this slice they are the files of a JudoShiai "Print All" folder
+- Import of such a folder with a local command, for development and trial runs
 - Linking results to persons by entry ID, so that competitor pages show them
-- Medal table by club (optional, Q160)
+- Medal table by club (last and optional, Q160)
 
 **Out of scope**
-- Live results, the match list, a venue uploader and JudoShiai credentials: a later slice, after ADR-0006 (Q61). `AC-CMP-021` and `AC-AUTH-012` belong there
+- Live results, a real-time API, the match list, a venue uploader and JudoShiai credentials: a later slice, after ADR-0006 (Q61). `AC-CMP-021` and `AC-AUTH-012` belong there
 - The JudoShiai file with entry IDs: registration-organizers.md (`AC-REG-111`, `AC-REG-117`), built in the same slice
 - Results from the current system (`features/migration.md`), the review queue, linking a result by hand, and reports of a wrong result (§4.17)
 - Kata and team results: only individual classes are imported
@@ -31,40 +32,21 @@ Show the results of a competition so that a parent finds a child's placement in 
 
 ## 3. Data
 
-### 3.1 The files
+### 3.1 Neutral results
 
-JudoShiai's "Print All" folder. The format is described in the research note and in [the test files' README](../../packages/db/seed/judoshiai/README.md).
+Results are described in Judokisa's own terms. Where they come from doesn't matter to the tables, the API or the pages (Markus, 26.12.2026). An adapter for each source gives this to one import service:
 
-| File | Needed | Used for |
-|---|---|---|
-| `info.json` | Yes | Checking that the files are from this competition |
-| `categories.json` | Yes | The class name of each match, and whether the class is finished. `matches.json` gives only the class number |
-| `competitors.json` | Yes | Name, club and the entry ID (`id`) |
-| `results.json` | Yes | Placements. It lists only those who got one |
-| `matches.json` | Yes | Matches. Written only with "Create Statistics" ticked |
-| Others | No | Not stored. The medal table is calculated from the placements |
+| Part | Content |
+|---|---|
+| Source | Which kind of source it is, for now `judoshiai_files` |
+| Class | Key, name as received, state, draw structure if known |
+| Competitor | Name and club as received, and the entry ID if the source gives one |
+| Match | Key, number, both competitors, state (scheduled, in progress, finished), winner, score and shidos per side, win reason, technique type, golden score, duration; phase or pool, round and slot |
+| Placement | Competitor and position |
 
-**Not in the files:** the draw system, pools, round and bracket position. They are worked out by `BR-RES-014`.
+Everything a source may lack is optional: structure, phase, round, slot, score, reason and time. Keys stay the same between sendings (`BR-RES-030`), so writing again never duplicates, and a single match can be updated later without changing the tables. Tables: domain-model.md §7. The only adapter in this slice reads JudoShiai's files: [results-judoshiai-files.md](results-judoshiai-files.md).
 
-**The `id` field.** JudoShiai has one free-text ID per competitor, and its CSV import fills it from the "ID" column. It is therefore the *same field* in two uses: in files from the current system it may hold a licence number, and in files made from Judokisa's export it holds the entry ID (BR-REG-114, Q62). The value alone tells which, so only an entry ID of this competition is used (`BR-RES-021`). `coachid`, `belt` and `yob` (written by newer versions) are never imported.
-
-### 3.2 Changes to the data model
-
-Made in domain-model.md §7 by the issues that build them.
-
-| Entity | Field | Notes |
-|---|---|---|
-| ResultsUpload | `uploaded_by_account_id` *(new)*; `app_client_id` nullable | One of the two is set: a person now, a results client later |
-| ResultsUpload | `kind` value `final_files` *(new)* | One upload is the whole set of files. `storage_key` names their folder |
-| ResultsUpload | `report` json *(new)* | Counts and warning codes with class names. No names of people |
-| CompetitionResults *(new)* | `competition_id`, `current_upload_id`, `published_at` | Which upload is shown. Changing it is what publishes (`BR-RES-024`) |
-| ResultClass *(new)* | `upload_id`, `key`, `name_as_received`, `category_id` (nullable), `weight_class`, `status`, `competitor_count`, `structure` | One JudoShiai category. `structure` is the kind in section 3.3 |
-| Match, Placement | `result_class_id` *(new)*; `category_id` nullable | Nullable because of `BR-RES-022`; the record queries must then read classes without a category |
-| Match | `bracket_part`, `bracket_position`, `pool` *(new)* | Set by `BR-RES-014`, null when unknown. `round` is set too |
-| Match | Unique key gets `source_upload_id` | Old and new rows exist side by side while results are replaced |
-| Win code table | Winning score comes from the scores | The correction announced in competitor-record.md §3 |
-
-### 3.3 The shape the pages draw
+### 3.2 The shape the pages draw
 
 `getClassResults` answers with one document. The components draw it without knowing where it came from. A live source can fill the same shape with unfinished matches.
 
@@ -110,18 +92,18 @@ Matches in `rounds` are listed from the top of the bracket down, byes included. 
 | operationId | Method and path | Permission action | Public API (§4.19)? | Notes |
 |---|---|---|---|---|
 | `listCompetitionResults` | `GET /competitions/{competitionId}/results` | `competition.view_public` | Public read | Every class with its placements. `x-cache: public-live` |
-| `getClassResults` | `GET /competitions/{competitionId}/results/{classKey}` | `competition.view_public` | No | Section 3.3. `x-cache: public-live`. Not offered to outside apps while Q159 is open |
-| `getClubMedals` | `GET /competitions/{competitionId}/club-medals` | `competition.view_public` | Public read | Optional, Q160. `x-cache: public-live` |
+| `getClassResults` | `GET /competitions/{competitionId}/results/{classKey}` | `competition.view_public` | No | Section 3.2. `x-cache: public-live`. Not offered to outside apps (Q159) |
+| `getClubMedals` | `GET /competitions/{competitionId}/club-medals` | `competition.view_public` | Public read | Optional. `x-cache: public-live` |
 | `uploadResults` | `POST /competitions/{competitionId}/results-uploads` | `results.upload` | No | `multipart/form-data` with the files. `?dryRun=true` checks without publishing. `acceptedWarnings` lists the warning codes the user accepted. `If-Match` names the results being replaced |
 | `listResultsUploads` | `GET /competitions/{competitionId}/results-uploads` | `results.view_upload_status` | No | Uploads newest first: when, by whom, counts, warnings, which one is shown. `x-cache: private` |
 
 Added to `api/openapi.yaml` by the issues that build them.
 
-**Permissions:** every action exists already. One **proposed change** to `permissions.yaml`, for Markus to decide with Q161: the condition "Access ends when the competition is Completed" of `results.upload` should say that it applies to the JudoShiai Operator and results clients, not to Administrators.
+**Permissions:** every action exists already. Q161 changed one condition of `results.upload`: access ends at completion for the JudoShiai Operator and results clients, not for Administrators.
 
 ## 5. UI states
 
-Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots](../design/reference/README.md#results-of-a-past-competition-slice-7-draft). It draws the public pages and, for later, live results. **The upload screens and the "Kesken" state are not drawn yet.** The words follow the glossary: P15 is a *sarja*, P15 -50 a *painoluokka*.
+Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots](../design/reference/README.md#results-of-a-past-competition-slice-7). It draws the public pages and, for later, live results. **The upload screens and the "Kesken" state are not drawn yet:** they get a mockup, reviewed by Markus, before they are built. Only the upload screens speak of files or JudoShiai. The words follow the glossary: P15 is a *sarja*, P15 -50 a *painoluokka*.
 
 | Screen | State | What the user sees | Flow |
 |---|---|---|---|
@@ -134,8 +116,8 @@ Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots]
 | Class page | Two pools | Placements, then semi-finals and final, then both pool tables and their matches | F2 |
 | Class page | Best of three | Placements and the matches | F2 |
 | Class page | Structure unknown | Placements and the matches in number order, with "Ottelukaaviota ei ole saatavilla" | F2 |
-| Class page | One competitor | The placement if the files give one, otherwise "Ei tuloksia"; and that no matches were fought | F2 |
-| Class page | Matches not public | Placements only. Built only if Q159 is answered so | F2 |
+| Class page | One competitor | The placement if there is one, otherwise "Ei tuloksia"; and that no matches were fought | F2 |
+| Class page | Matches not public | Placements only. For an age group limited by `BR-RES-003`; none is at first | F2 |
 | Upload | Empty | What to do in JudoShiai: Print All with "Create Statistics" ticked. Choose the files | F8 |
 | Upload | Checked | Numbers of classes, competitors, matches and linked competitors; warnings, each to be accepted; "Julkaise tulokset" | F8 |
 | Upload | Refused | What is wrong and how to fix it. The published results stay | F8 |
@@ -148,49 +130,48 @@ Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots]
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-RES-001` | Results are public when the competition is `published` or `completed` and an upload has been published for it. Then the Tulokset tab shows. Otherwise the tab is absent and its addresses and operations answer 404, also for a cancelled competition | §4.7, BR-CMP-005 |
-| `BR-RES-002` | The tab lists every class of the shown upload with its places 1–3. The class page and the API give all placements received, in order of position, and the class page also names the competitors who got none. Shared places have the same number. Judokisa never calculates, corrects or fills in a placement | §4.7 |
-| `BR-RES-003` | The class page also shows every match: both contestants, winner, winning score, scores and shidos, golden score and duration. Whether matches are public is decided in one place in the backend, so an answer can limit them to placements for all classes or for some age groups | §4.7, Q159 (working assumption) |
-| `BR-RES-004` | Of a competitor, the public answers hold name, club and, when the name is to be linked, `publicPageId`. They hold no entry ID, JudoShiai ID, licence number, year of birth or grade, and don't say that a competitor is unlinked | §4.14, `BR-REC-012` |
+| `BR-RES-001` | Results are public when the competition is `published` or `completed` and results have been published for it. Then the Tulokset tab shows. Otherwise the tab is absent and its addresses and operations answer 404, also for a cancelled competition | §4.7, BR-CMP-005 |
+| `BR-RES-002` | The tab lists every class of the shown results with its places 1–3. The class page and the API give all placements received, in order of position, and the class page also names the competitors who got none. Shared places have the same number. Judokisa never calculates, corrects or fills in a placement | §4.7 |
+| `BR-RES-003` | The class page also shows every match: both contestants, winner, winning score, scores and shidos, golden score and duration, as far as they are known. Whether matches are public is decided in one place in the backend, so an answer can limit them to placements for all classes or for some age groups | §4.7, Q159 |
+| `BR-RES-004` | Of a competitor, the public answers hold name, club and, when the name is to be linked, `publicPageId`. They hold no entry ID, ID from the source, licence number, year of birth or grade, and don't say that a competitor is unlinked | §4.14, `BR-REC-012` |
 | `BR-RES-005` | A name links to the person's public page if the result is linked and they have a page (`BR-REC-003`). An unlinked, hidden or erased person's name is plain text, with nothing to tell these apart | §4.17, Q13 |
-| `BR-RES-006` | JudoShiai writes last names in capitals. A linked competitor whose name matches is shown with the spelling of their entry. Otherwise a name in capitals is shown with only the first letter of each part as a capital. The received name is kept | Assumption A5 |
-| `BR-RES-007` | Class pages answer `X-Robots-Tag: noindex` and are in no sitemap. No page or operation gathers one person's matches from the public results | Q159 (working assumption), `BR-REC-002` |
+| `BR-RES-006` | Names may be received in capitals, as JudoShiai writes last names. A linked competitor whose name matches is shown with the spelling of their entry. Otherwise a name in capitals is shown with only the first letter of each part as a capital. The received name is kept | Assumption A5 |
+| `BR-RES-007` | Class pages answer `X-Robots-Tag: noindex` and are in no sitemap. No page or operation gathers one person's matches from the public results | Q159, `BR-REC-002` |
+
+**Next to `BR-REC-002`, which stays as it is:** a competitor page never tells of a loss, a match or an opponent. A class page shows how that class was decided, so a loss can be seen there, as in the hall. The two stay apart: nothing collects one person's matches or losses for the public. A privacy check comes before launch (Q11, Q130).
 
 ### Drawing a class
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-RES-008` | A knock-out is drawn as a bracket from the first round to the final, with byes marked. Repechage and bronze matches are shown apart, as brackets that lead to each bronze match. If they don't form such brackets, they are listed in number order. The page doesn't state which repechage rule was used, because the files don't tell | §4.7, F2 |
+| `BR-RES-008` | A knock-out is drawn as a bracket from the first round to the final, with byes marked. Repechage and bronze matches are shown apart, as brackets that lead to each bronze match. If they don't form such brackets, they are listed in number order. The page doesn't state which repechage rule was used, because that isn't known | §4.7, F2 |
 | `BR-RES-009` | A pool is drawn as a table of who met whom, with wins and points. A single pool is ordered by the received placements | §4.7, F2 |
-| `BR-RES-010` | With two pools, the files don't give the order within each pool. It is calculated: wins, then points (10, 7, 5, 1 as received), then the match between two who are still equal. Three or more still equal share a rank. Who went on is read from the semi-finals. The page says that the order is calculated | Assumption A4 |
+| `BR-RES-010` | With two pools, the order within each pool isn't received. It is calculated: wins, then points (10, 7, 5, 1 as received), then the match between two who are still equal. Three or more still equal share a rank. Who went on is read from the semi-finals. The page says that the order is calculated | Assumption A4 |
 | `BR-RES-011` | If the structure is unknown, the class shows its placements and all its matches in number order. A bracket is never guessed | §4.7 |
-| `BR-RES-012` | Winner, winning score and the reason for "other" follow `BR-REC-014` and `BR-REC-015`, in the same code as the competitor pages. Results pages show "other" by its reason, such as "Luovutus"; the private record shows "Muu (luovutus)". Blue is JudoShiai's first contestant, white the second | §4.7, §4.17 |
+| `BR-RES-012` | Winner, winning score and the reason for "other" follow `BR-REC-014` and `BR-REC-015`, in the same code as the competitor pages. Results pages show "other" by its reason, such as "Luovutus"; the private record shows "Muu (luovutus)". Contestant 1 is blue, contestant 2 white | §4.7, §4.17 |
 | `BR-RES-013` | The bracket and the pool table can be read in full with a keyboard and a screen reader, and at 390 px without losing information. Winner and judogi colour are never shown by colour alone | §7 Accessibility |
-| `BR-RES-014` | The structure is worked out from the class's own matches when they are imported, by the steps in section 6.1, and checked against the placements. If any check fails, the structure is `unknown` | Q162 (working assumption) |
+| `BR-RES-014` | The structure is worked out from the class's own matches when they are imported without one, by the steps in section 6.1, and checked against the placements. If any check fails, the structure is `unknown` | Q162 |
 
 ### Upload
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-RES-015` | The JudoShiai Operator of the competition, and Administrators, may upload. The operator's right ends when the competition is completed or cancelled; Administrators can still correct a completed one. The Competition Manager and Responsible see the uploads | §4.7, §2.7, Q161 (working assumption) |
+| `BR-RES-015` | The JudoShiai Operator of the competition, and Administrators, may upload. The operator's right ends when the competition is completed or cancelled; Administrators can still correct a completed one. The Competition Manager and Responsible see the uploads | §4.7, §2.7, Q161 |
 | `BR-RES-016` | Uploading is possible from the first day of a `published` competition and for a `completed` one. Otherwise 409 `results_not_open` | §4.7 |
-| `BR-RES-017` | An upload is refused with 422, and nothing changes, if a file in section 3.1 is missing, isn't JSON of the expected form, or the files are over 5 MB in all; if the date of `info.json` can be read and is outside the competition's dates; or if a match or placement refers to a class that is in no file | §4.7 |
-| `BR-RES-018` | These are warnings, and publishing needs each to be accepted: placements that disagree with the matches (an old `matches.json`), a competitor who is in no file, competitors without a link, classes that match none in Judokisa, unfinished classes, a date that can't be read, and classes of the shown results that are missing from the new ones | §4.7 |
-| `BR-RES-019` | A competitor who is in no file, for example because JudoShiai's privacy setting left them out, is shown as "Nimi ei saatavilla" without a club or a link | Research §4.5, Q67 |
-| `BR-RES-020` | Scores, points and time are read as in research §4.3. Golden score is `legend & 0x300 = 0x100`, and the time is then shown as the length of golden score alone. A win by one point without a deciding score is a decision (assumption A10). Win codes 1 to 4 give the technique type; higher codes aren't trusted. A loser with three shidos has hansoku-make. A match is a walkover when the winner has an ippon, the time is 0 and the code is 9 or 12. A contestant numbered 1 is nobody: a bye when the other side is a competitor, and no match when both sides are nobody | §3 Match History, Q60, assumptions A2 and A3 |
-| `BR-RES-021` | A competitor is linked when `id` is the ID of an individual entry in this competition, in any status, and the received first or last name equals the entry's, ignoring case and accents. If neither name matches, or `id` is anything else, they are not linked and there is a warning. The unknown value is stored only in the upload's file, never in a table, answer or log. Names are never used to find a person. (tools/judoshiai-mock.md §8 still mentions matching by name and club; that belongs to a review queue.) | §4.17, Q62, assumption A1 |
-| `BR-RES-022` | A class is matched to a category and weight class of the competition by its name, ignoring spaces and case. A class that matches none is still shown, under the name received, and counts in the records of linked competitors as an individual class | Q163 (working assumption) |
-| `BR-RES-023` | Publishing replaces all results of the competition, also seeded ones. Each upload is the whole result, never an addition | §4.7, Q66 |
+| `BR-RES-018` | These are warnings, and publishing needs each to be accepted: placements that disagree with the matches (for example from an old file), a competitor who is in no file, competitors without a link, classes that match none in Judokisa, unfinished classes, a date that can't be read, and classes of the shown results that are missing from the new ones | §4.7 |
+| `BR-RES-021` | A competitor is linked when the received ID is the ID of an individual entry in this competition, in any status, and the received first or last name equals the entry's, ignoring case and accents. If neither name matches, or the ID is anything else, they are not linked and there is a warning. The unknown value is stored only in the kept upload, never in a table, answer or log. Names are never used to find a person. (tools/judoshiai-mock.md §8 still mentions matching by name and club; that belongs to a review queue.) | §4.17, Q62, assumption A1 |
+| `BR-RES-022` | A class made, joined or renamed at the venue is published under the name received, and the uploader is warned. A class is matched to a category and weight class of the competition by its name, ignoring spaces and case. A class that matches none is still shown, under the name received, and counts in the records of linked competitors as an individual class | Q163 |
+| `BR-RES-023` | Results from files are always the whole result: publishing them replaces everything the competition has, also seeded results, and never adds to it. This is a rule of file imports, not of the data model, which also allows one match to be updated | §4.7, Q66 |
 | `BR-RES-024` | Readers see either the old results or the new ones, never a mixture, also when an import fails half-way. An upload whose `If-Match` isn't the shown one is refused with 412 | §4.7, ADR-0003 |
 | `BR-RES-025` | Uploading the files that are already shown changes nothing. Uploading an earlier version again shows it again. Neither makes duplicates | §4.7 |
-| `BR-RES-026` | The needed files of every published upload are kept unchanged in file storage. They are never public. All results can be rebuilt from them. A refused or only checked upload is not kept | §4.7, §7 |
-| `BR-RES-027` | Competitor pages and private records use only the shown upload. Their figures change with it | §4.17, `BR-REC-018` |
+| `BR-RES-026` | The files of every upload published in the browser are kept unchanged in file storage. They are never public. Its results can be rebuilt from them. A refused or only checked upload is not kept | §4.7, §7 |
+| `BR-RES-027` | Competitor pages and private records use only the shown results. Their figures change with it | §4.17, `BR-REC-018` |
 
 ### Medal table
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-RES-028` | The medal table counts places 1, 2 and 3 per club, both of two shared thirds included. Clubs are ordered by gold, then silver, then bronze; equal clubs share a rank. A linked competitor counts for the club of their entry, others for the club name received | Q160 (working assumption) |
+| `BR-RES-028` | The medal table counts places 1, 2 and 3 per club, both of two shared thirds included. Clubs are ordered by gold, then silver, then bronze; equal clubs share a rank. A linked competitor counts for the club of their entry, others for the club name received | Q160 |
 
 ### 6.1 Working out the structure
 
@@ -203,7 +184,7 @@ Written from the general rules of pools and knock-outs. **JudoShiai's own tables
 5. **Knock-out:** go through the matches in number order. A match belongs to the main bracket while everyone in it is unbeaten, and its round is the number of wins behind them, with a bye as a win. The first round's order is the match numbers; later matches take their place from the two they come from. All other matches are repechage, or bronze when the winner is placed 3rd and has no later match. A repechage or bronze match is fed by the repechage matches its contestants won just before it; its round is the number of repechage wins behind it.
 6. **Checks:** every main match is fed by the right two matches, the last one is the only final, and its winner and loser are placed 1st and 2nd. Up to 32 competitors.
 
-Everything else is `unknown`, for example a class in which both contestants of a main match were disqualified. For live results, step 5 also needs the unplayed matches; that is settled with ADR-0006.
+Everything else is `unknown`, for example a class in which both contestants of a main match were disqualified. A source that gives the structure itself doesn't need these steps. For live results, step 5 also needs the unplayed matches; that is settled with ADR-0006.
 
 *Tried 25.12.2026 with a throwaway script: right for the five classes of the `completed` test files, and for 2,000 made-up brackets of 8 to 32 without repechage. Real files, and repechage above 8 competitors, are not tried yet.*
 
@@ -292,7 +273,7 @@ And Nelli Rantakallio is linked and her page is hidden, and Ronja Saarinen is no
 When a visitor opens T18 -57
 Then only Aino's name of the three is a link
 And in the API answer Nelli and Ronja have the same fields
-And the answer holds no entry ID, JudoShiai ID, year of birth or grade
+And the answer holds no entry ID, ID from the source, year of birth or grade
 ```
 
 ### `AC-RES-009` — Names are readable
@@ -466,35 +447,19 @@ None.
 - One entry ID on two competitors, because the operator copied a child into a second class: both are linked if the name matches.
 - The competition lasts two days and is uploaded after the first: finished classes show placements, the others "Kesken".
 - Two class names that give the same `classKey`: the later one gets a number at the end. `+` becomes `plus`, so M +100 is `m-plus100`.
-- More rows than one transaction may change: 3,000 is the limit (ADR-0003), and replacing 1,100 matches and 600 placements passes it. The new rows are written in batches, `current_upload_id` is changed last, and old rows are removed afterwards.
+- More rows than one transaction may change: 3,000 is the limit (ADR-0003), and replacing 1,100 matches and 600 placements passes it. The new rows are written in batches, `current_result_set_id` is changed last, and old rows are removed afterwards.
 
-### Assumptions
-
-| # | Assumption | If it is wrong | How it is checked |
-|---|---|---|---|
-| A1 | Operators import Judokisa's CSV, and the entry ID comes back in `competitors.json` | Results show but link to nobody | Take the slice's file through a real JudoShiai with made-up people |
-| A2 | A third shido is hansoku-make although the file has no mark for it | Such wins show as Ippon | JudoShiai run; Q31, Q34 |
-| A3 | A walkover is an ippon with time 0 and code 9 or 12 | Walkovers show as Ippon, or the reverse | JudoShiai run; Q65 |
-| A4 | Order within each of two pools: wins, points, then the mutual match. JudoShiai's source does the same, but can also separate three equal ones by time or weight, which the files don't tell | The table could show another order than the hall. Placements are not affected | JudoShiai run |
-| A5 | Changing capitals to ordinary spelling is right for most names | A name such as "von Essen" or "McKay" is misspelt when unlinked | Seen in the preview |
-| A6 | Match numbers follow the order in which matches depend on each other | More classes fall back to the list | Bigger test brackets; JudoShiai run |
-| A7 | One JudoShiai database per competition | The second upload would replace the first; the missing-classes warning shows it | Q63 |
-| A8 | The files fit in 5 MB | Large competitions are refused | The largest known export has about 1,100 match rows, well below it |
-| A9 | Live results can fill the shape in section 3.3 | The shape changes; the components take the same parts | ADR-0006 |
-| A10 | In golden score `time` counts only golden score, as in the test files; a 1-point win is a decision | A wrong time or reason is shown | JudoShiai run |
+Assumptions about JudoShiai's files (A1 to A10): [results-judoshiai-files.md](results-judoshiai-files.md#8-assumptions).
 
 ## 11. Open questions
 
-| Question | Working assumption built | Affects |
+| Question | Built | Affects |
 |---|---|---|
-| Q159 — Are matches and brackets public? | Yes, on class pages that aren't indexed or offered to outside apps, with one place to limit them | BR-RES-003, BR-RES-007 |
-| Q160 — Medal table by club | Yes, as the last and optional step | BR-RES-028 |
-| Q161 — Who uploads and corrects | Operator until completion, then Administrators | BR-RES-015 |
-| Q162 — Which draw systems are drawn | Pool, two pools, best of three, and knock-out up to 32. Others as a list | BR-RES-014 |
-| Q163 — Classes made or joined in JudoShiai | Shown under the name received, and counted in records | BR-RES-022 |
+| Q159 — Are matches and brackets public? (answered) | Yes, on class pages that aren't indexed or offered to outside apps, with one place to limit them | BR-RES-003, BR-RES-007 |
+| Q160 — Medal table by club (answered) | Yes, as the last and optional step | BR-RES-028 |
+| Q161 — Who uploads and corrects (answered) | Operator until completion, then Administrators | BR-RES-015 |
+| Q162 — Which draw systems are drawn (answered) | Pool, two pools, best of three, and knock-out up to 32. Others as a list | BR-RES-014 |
+| Q163 — Classes made or joined in JudoShiai (answered) | Shown under the name received after a warning, and counted in records | BR-RES-022 |
 | Q13 — Names in results after deletion | Results keep the name | BR-RES-005 |
-| Q31, Q34, Q60, Q65 — Walkovers, byes and other ways of winning | As competitor-record.md; in a bye one side is nobody | BR-RES-012, BR-RES-020 |
-| Q63 — Several databases | **Not supported in this slice**, although Q63's assumption allows it. One set of files is the whole result | BR-RES-023 |
-| Q66 — Redraws and corrections | The newest upload replaces everything | BR-RES-023 |
-| Q68 — JudoShiai versions | The files carry no version, so only their form is checked | BR-RES-017 |
+| Q66 — Redraws and corrections | The newest files replace everything | BR-RES-023 |
 | Q11, Q130 — Privacy of minors | Checked before launch | BR-RES-003 |

@@ -40,8 +40,8 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets their own login, and guardian rights end at 18. The job runner and local email | 23.12.2026 | Delivered |
 | 5b | Omat navigation | Omat is the hub of the personal pages, with a shorter menu and a way back from every subpage (Q144) | 25.12.2026 | Delivered |
 | 0b | Cloud foundation | Pulumi stacks, CI deploys, preview and staging; the AWS verifications; real email-code sign-in with Cognito | Not yet | Waits for the AWS account |
-| 6 | F9 Competitor pages | Everyone who has competed has a public page and a private record with wins and losses, and an avatar | With the approval of its criteria | Next |
-| 7 | F8, F2 Results after the event | Anyone can see a past competition's placements, brackets and pools. Results are uploaded from JudoShiai after the event, link to competitor pages, and the JudoShiai export carries the entry IDs | Not yet | Plan waits for Markus's review |
+| 6 | F9 Competitor pages | Everyone who has competed has a public page and a private record with wins and losses, and an avatar | 25.12.2026 | Delivered |
+| 7 | F8, F2 Results after the event | Anyone can see a past competition's placements, matches, brackets and pools. Results are uploaded from JudoShiai after the event and link to competitor pages, and the JudoShiai file carries the entry IDs | 26.12.2026 | Next |
 
 **Later**, in an order still to be decided. IDs are the acceptance criteria already written; the rest need a spec first.
 
@@ -49,12 +49,12 @@ This file says **what** is built and in which order: slices, the acceptance crit
   - email delivery on AWS with SES, dead letters and bounces (#212), and the notices that wait for it: `AC-REG-021`, `AC-REG-022`, `AC-REG-023`, `AC-CMP-023`. Until then no screen says that an email was sent. Needs slice 0b;
   - identity claims (#560): `AC-ID-004`, `AC-ID-005`, `AC-ID-006`;
   - erasing contact details 3 months after a competition: `AC-PRV-001`. The job runner exists.
-- **Following** in two tiers (§4.18), with its Omat blocks and "Show only followed". Needs slice 6 and a feature spec.
+- **Following** in two tiers (§4.18), with its Omat blocks and "Show only followed". Needs a feature spec.
 - **Live results and match list** (F2, needs ADR-0006), including `AC-CMP-021` and "match coming up" notifications.
-- **Organizer tools:** moving an entry into a full category (`AC-REG-015`), registering and promoting over capacity (`AC-REG-106`), licence checks (`AC-REG-108`), late entries, adding and removing entries, closing registration by hand, Analyze.
+- **Organizer tools:** the Excel export (`AC-REG-121`), moving an entry into a full category (`AC-REG-015`), registering and promoting over capacity (`AC-REG-106`), licence checks (`AC-REG-108`), late entries, adding and removing entries, closing registration by hand, Analyze.
 - **Competition setup:** copying the previous edition (`AC-CMP-007`), info pages and their editor, content blocks on the video page, NTF-CMP-002 and NTF-CMP-003.
 - **Bulk, kata and team registration** (F5).
-- **Coaches and trusted helpers:** `AC-ID-023`, `AC-ID-024`, `AC-ID-026`, `AC-ID-028`, `AC-AUTH-008`, `AC-AUTH-009`, `AC-AUTH-016`; the notification fix #372 belongs here.
+- **Coaches and trusted helpers:** `AC-ID-023`, `AC-ID-024`, `AC-ID-026`, `AC-ID-028`, `AC-AUTH-008`, `AC-AUTH-009`, `AC-AUTH-016`; the notification fix #372 belongs here. Until then coaches and trusted helpers get neither a person's private competitor record nor its settings (avatar and public page visibility) (Q135).
 - **Clubs:** the slices in [Parked slices](#parked-slices--clubs-and-suomisport), and the public club page with its members-only list (#316), which needs a requirements change first.
 - **Sign-in:** Google, Apple and Microsoft (`AC-ID-002`), passkeys, changing the sign-in email.
 - **Referees** (F7), including `AC-CMP-020`, and **administration** (F10).
@@ -93,7 +93,7 @@ Sections of delivered slices keep only their acceptance criteria and what still 
 
 **Still applies:**
 - New links go to the one list that feeds Valikko, the header and the account menu, by the rules BR-UI-011 and BR-UI-012.
-- Haku searches competitions only. Competitor and club search come with their pages.
+- Haku searches competitions and competitors. Club search comes with the club pages.
 - The F1, F3 and F8 reference screenshots at 390 px are older than this navigation (design-system.md §5.3).
 
 ### Slice 4 — F4 Registration
@@ -108,7 +108,7 @@ Sections of delivered slices keep only their acceptance criteria and what still 
 
 **Acceptance criteria:** `AC-REG-024`
 
-**Still applies:** the screen follows `design/competitor-list-mockup.html`. Names in the list are not links yet.
+**Still applies:** the screen follows `design/competitor-list-mockup.html`. A name links to the competitor's public page when there is a visible one.
 
 ### Slice 4c — F8 Organizer's competitor list
 
@@ -128,7 +128,7 @@ Sections of delivered slices keep only their acceptance criteria and what still 
 
 **Still applies:**
 - Nightly jobs are started by hand with `pnpm job` (ADR-0011), and email goes to Mailpit. The schedule on AWS comes with slice 0b (#214), delivery with #212.
-- The profile has no picture, public page visibility or change of sign-in email.
+- The profile has no change of sign-in email.
 
 **Known gaps** (Markus, 23.12.2026):
 - When a child already has a record but no guardian, and is under 13 or has no account, only an Administrator can approve the guardian request, and only through the API (Q134).
@@ -168,95 +168,85 @@ Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL s
 
 ### Slice 6 — F9 Competitor pages
 
-**Agreed for build:** by Markus's approval of the pull request that added these criteria. The screens follow `design/competitor-pages-mockup.html`.
-
 **Acceptance criteria:** `AC-REC-001`, `AC-REC-002`, `AC-REC-003`, `AC-REC-004`, `AC-REC-005`, `AC-REC-006`, `AC-REC-007`, `AC-REC-008`, `AC-REC-009`, `AC-REC-010`, `AC-REC-011`, `AC-REC-012`, `AC-REC-013`, `AC-REC-014`, `AC-REC-015`, `AC-REC-016`, `AC-REC-017`, `AC-REC-018`
 
-**Outcome:**
-- **Public page**, no sign-in: avatar, name, club, competitions with placements, podium counts and wins by winning score (§4.17). Names in the public competitor lists link to it, and Haku finds competitors.
-- **Private record** for the athlete, their guardians and others who may see it: the same, plus losses, win percentage and every match with its opponent, result and winning score. A guardian opens it from Henkilöt, the athlete from Omat.
-- **Avatar:** the person, or a guardian for a child under 13, picks one from a ready-made set. Its belt follows the person's grade. Without a choice the initials stay.
-- **Visibility:** the athlete or a guardian can hide the public page. It then disappears from Haku and the links.
-
-**Data:** the Match and Placement tables, filled from the seed only (sample-data.md §6). Most of Aino's past competitions must be added to the seed first. Slice 7 brings real results. Entries in past competitions show without a placement until then.
-
-**Already there:** the F9 flow in the design prototype, the permission actions `competitor_page.view_public` and `competitor_record.view_full`, the `Avatar` component, and Aino Koskinen's record in the sample data.
+**Still applies:**
+- The screens follow `design/competitor-pages-mockup.html`.
+- Matches and placements come from the seed only (sample-data.md §6). Slice 7 brings real results; until then entries in other past competitions show without a placement.
+- Coaches and trusted helpers don't get the private record or its settings (avatar and public page visibility) until those roles are built (Q135).
 
 **Decided** (Markus, 25.12.2026):
 - Losses are shown only in the private record (Q32).
 - The project draws the avatars itself, so they are free of royalties. The first set is a judo gi, two judoka, a fox and a bear, each in seven belt colours. The person's grade decides the belt (Q153). Photos come in a later slice.
 - Yuko is shown like the other scores, because the IJF brought it back in 2025.
 
-**Check before launch, not before building:** a page that collects a child's results in one place goes further than a name in a list, so it belongs in the privacy check of Q11 and Q130.
+**Check before launch:**
+- A page that collects a child's results in one place goes further than a name in a list, so it belongs in the privacy check of Q11 and Q130.
+- The public competitor search needs a decision on a rate limit (#642).
 
-**Not in this slice:** photos and picture reports, head-to-head, season filters, reporting a wrong or missing result, following, results from the current system.
+**Left out:** photos and picture reports, head-to-head, season filters, reporting a wrong or missing result, following, results from the current system.
 
 ### Slice 7 — F8, F2 Results after the event
 
-**Agreed for build:** not yet. This is a proposal for Markus's review, together with [features/results-interface.md](features/results-interface.md) (Draft) and the [mockup](design/results-mockup.html). No issues are opened before he agrees.
+**Agreed for build:** 26.12.2026, when Markus merges the pull request with this plan. Specs: [results-interface.md](features/results-interface.md) and [results-judoshiai-files.md](features/results-judoshiai-files.md). The public pages follow the [mockup](design/results-mockup.html), variant B.
 
-**Outcome:** anyone can open a past competition, find a class and see its placements and how it was decided, as a bracket, a pool table or a list of matches. The files JudoShiai writes with "Print All" are uploaded after the event, and competitor pages show the results.
-
-**Three parts, in this order**, after a short check of JudoShiai's real files (step 7.0). Each can be shown on its own and is agreed separately if Markus prefers.
+**Outcome:** anyone can open a past competition, find a class and see its placements and matches, as a bracket, a pool table or a list. Results are uploaded after the event, and competitor pages show them.
 
 | Part | What it gives | Acceptance criteria |
 |---|---|---|
-| 7a Seeing results | The public pages, on made-up results loaded by the real import code | `AC-RES-001` to `AC-RES-011`, `AC-RES-016`, `AC-RES-017`, `AC-RES-019`; optional `AC-RES-023` |
-| 7b Uploading | Check, preview, publish and correct in the browser | `AC-RES-012` to `AC-RES-015`, `AC-RES-018`, `AC-RES-020` to `AC-RES-022` |
+| 7a Seeing results | The public pages, on made-up results loaded by the real import code | `AC-RES-001`, `AC-RES-002`, `AC-RES-003`, `AC-RES-004`, `AC-RES-005`, `AC-RES-006`, `AC-RES-007`, `AC-RES-008`, `AC-RES-009`, `AC-RES-010`, `AC-RES-011`, `AC-RES-016`, `AC-RES-017`, `AC-RES-019`, `AC-RES-024`, `AC-RES-025`, `AC-RES-026`; last and optional `AC-RES-023` |
+| 7b Uploading | Check, preview, publish and correct in the browser | `AC-RES-012`, `AC-RES-013`, `AC-RES-014`, `AC-RES-015`, `AC-RES-018`, `AC-RES-020`, `AC-RES-021`, `AC-RES-022` |
 | 7c JudoShiai file | The CSV with entry IDs and the out-of-date warning; makes the merged classes of slice 4d usable | `AC-REG-111`, `AC-REG-117`, `AC-AUTH-006` |
 
-**Why this order:**
-- **7a first:** the pictures are what needs Markus's eye, and they decide the data shape that live results should share. The import code comes first inside 7a, so nothing is thrown away.
-- **7b next:** it adds only the way in. Before it, no real results can arrive.
-- **7c last, or beside 7a:** it touches other files and can be built at any time. **For a real competition it is needed first:** without entry IDs in JudoShiai, results show but link to nobody. If a pilot competition gets a date, 7c goes first.
+**Decided** (Markus, 26.12.2026):
+- **Results are our own model, not JudoShiai's files.** Tables, API and pages use Judokisa's terms. One adapter knows the file format and hands neutral results to one import service. A real-time API can later be a second adapter (`BR-RES-029`). It isn't designed or built here.
+- Results can be imported with a local command, so the pages and trial runs don't wait for 7b.
+- **Real JudoShiai files never enter the repository.** Trial runs use invented people (`BR-RES-032`).
+- Matches and brackets are public, with limits (Q159). The medal table is last and optional (Q160). The operator uploads until completion, then an Administrator (Q161). Four draw systems are drawn (Q162). Classes made in JudoShiai are published with a warning to the uploader (Q163).
+- The Excel export is split from `AC-REG-111` into `AC-REG-121`, for a later slice.
+
+**Order:** 7a, 7b, 7c, after a check of JudoShiai's real files (7.0). 7c touches other files and can be built beside 7a. For a real competition it is needed first: without entry IDs in JudoShiai, results link to nobody. If a pilot competition gets a date, 7c goes first.
 
 **Steps.** Each is about one issue and one pull request. Models are the grades of AGENTS.md; "Stronger" is for work where a quiet mistake is costly.
 
 | Step | Work | Main files | Criteria | After | Model |
 |---|---|---|---|---|---|
-| 7.0 | *Check, no product code:* run a real JudoShiai with made-up people: import a CSV with entry IDs, fight classes of 2 to 32 competitors, "Print All". Correct the test files, their README and assumptions A1–A4, A6 and A10 of results-interface.md | `packages/db` test files, research note | None. Done when each assumption is confirmed or corrected | — | General-purpose |
-| 7.1 | Read and check JudoShiai files, decode scores, work out the structure. Pure code without a database | new `packages/results` | Unit tests for `BR-RES-012`, `BR-RES-014`, `BR-RES-017` to `BR-RES-020` | 7.0 | Stronger |
-| 7.2a | Tables; import with linking and replacing in batches | `packages/db`, `apps/api/src/results` (import) | `AC-RES-016`, `AC-RES-020` (import part) | 7.1 | Stronger |
-| 7.2b | Records read the shown upload; a made-up competition with varied classes in sample-data.md and the seed | `apps/api/src/records`, `packages/db` seed, sample-data.md | `AC-RES-019` | 7.2a | Stronger |
-| 7.3 | `listCompetitionResults` and `getClassResults`, with name links and the one rule for what is public; `getCompetition` gives the tab | `apps/api/src/results` (read), `openapi.yaml` | API part of `AC-RES-001`, `AC-RES-002`, `AC-RES-008`, `AC-RES-009` | 7.2b; Q159 | Stronger |
-| 7.4 | Components: match, bracket, pool table, placements | `packages/ui`, design-system.md | Component tests for `BR-RES-008` to `BR-RES-013` | Mockup agreed | General-purpose |
+| 7.0 | *Check, no product code:* run a real JudoShiai with made-up people: import a CSV with entry IDs, fight classes of 2 to 32 competitors, "Print All". Correct the test files, their README and assumptions A1–A4, A6 and A10 of results-judoshiai-files.md | `packages/db` test files, research note | None. Done when each assumption is confirmed or corrected | — | General-purpose |
+| 7.1 | The neutral results; the JudoShiai file adapter, alone in its own folder; working out the structure from neutral matches. Pure code without a database | new `packages/results` | Unit tests for `BR-RES-012`, `BR-RES-014`, `BR-RES-017` to `BR-RES-020`, `BR-RES-029`, `BR-RES-030` | 7.0 | Stronger |
+| 7.2a | Tables; the one import service with linking and replacing in batches; the local import command | `packages/db`, `apps/api/src/results` (import) | `AC-RES-016`, `AC-RES-020` (import part), `AC-RES-024` (import part), `AC-RES-025`, `AC-RES-026` | 7.1 | Stronger |
+| 7.2b | Records read the shown results, and the win reason instead of JudoShiai's win code; a made-up competition with varied classes in sample-data.md and the seed | `apps/api/src/records`, `packages/db` seed, sample-data.md | `AC-RES-019` | 7.2a | Stronger |
+| 7.3 | `listCompetitionResults` and `getClassResults`, with name links and the one rule for what is public; `getCompetition` gives the tab | `apps/api/src/results` (read), `openapi.yaml` | API part of `AC-RES-001`, `AC-RES-002`, `AC-RES-008`, `AC-RES-009`, `AC-RES-024` | 7.2b | Stronger |
+| 7.4 | Components: match, bracket, pool table, placements | `packages/ui`, design-system.md | Component tests for `BR-RES-008` to `BR-RES-013` | — | General-purpose |
 | 7.5 | Tulokset tab: classes, placements, category choice and search | `apps/web` tab route | `AC-RES-001`, `AC-RES-002`, `AC-RES-017` | 7.3, 7.4 | General-purpose |
 | 7.6 | Class page: bracket, pools, list | `apps/web` class route | `AC-RES-003` to `AC-RES-011` | 7.3, 7.4 | General-purpose |
-| 7.7 | *Optional:* medal table by club | API read, tab | `AC-RES-023` | 7.5; Q160 | Lightweight |
-| 7.8 | File storage behind an interface, a local folder until slice 0b; `uploadResults` with dry run, `listResultsUploads` | `apps/api/src/results` (upload), `apps/api/src/storage`, `openapi.yaml` | `AC-RES-012`, `AC-RES-020`, `AC-RES-021`, `AC-RES-022` | 7.2a; Q161 | Stronger |
-| 7.9 | Upload screens for the operator and Administrators | `apps/web` management route | `AC-RES-013`, `AC-RES-014`, `AC-RES-015`, `AC-RES-018` | 7.8; its mockup, which is not drawn yet | General-purpose |
+| 7.7 | File storage behind an interface, a local folder until slice 0b; `uploadResults` with dry run, `listResultsUploads`, on the same adapter and import service | `apps/api/src/results` (upload), `apps/api/src/storage`, `openapi.yaml` | `AC-RES-012`, `AC-RES-020`, `AC-RES-021`, `AC-RES-022` | 7.2a | Stronger |
+| 7.8 | *Mockup, no product code:* the upload screens, and a class that isn't finished ("Kesken"). **Markus reviews it** | `specs/design` | None | — | General-purpose |
+| 7.9 | Upload screens for the operator and Administrators | `apps/web` management route | `AC-RES-013`, `AC-RES-014`, `AC-RES-015`, `AC-RES-018` | 7.7, 7.8 approved | General-purpose |
 | 7.10 | JudoShiai CSV, record of downloads, out-of-date check | `apps/api/src/registration`, `packages/db`, `openapi.yaml` | `AC-REG-111`, `AC-REG-117`, `AC-AUTH-006` | —; the column check of 7.0 before it is done | General-purpose |
 | 7.11 | Download and warning on the organizers' Competitors tab | `apps/web` manage-competitors | Screen part of `AC-REG-117` | 7.10 | Lightweight |
-| 7.12 | The whole flow end to end; reference screenshots; the same flow once through JudoShiai with Judokisa's own CSV | `tools/e2e` | All | 7.6, 7.9, 7.11 | General-purpose |
+| 7.12 | The whole flow end to end; reference screenshots; a trial run through JudoShiai with Judokisa's own CSV and invented people | `tools/e2e` | All but `AC-RES-023` | 7.6, 7.9, 7.11 | General-purpose |
+| 7.13 | *Last and optional:* medal table by club | API read, tab | `AC-RES-023` | 7.5, 7.12 | Lightweight |
 
 **In parallel** (at most three at a time):
-1. 7.0, 7.4 and 7.10 share no product files. 7.1 follows 7.0.
+1. 7.0, 7.4 and 7.10 share no product files. 7.8 can take any free place, early, so that Markus's review doesn't hold up 7.9. 7.1 follows 7.0.
 2. 7.2a, then 7.2b, and 7.11. The migrations of 7.2a and 7.10 only add files; the later one takes the next numbers.
-3. 7.3 and 7.8 both add to `openapi.yaml` and the route list, additions only. The second merges main and runs the checks again.
+3. 7.3 and 7.7 both add to `openapi.yaml` and the route list, additions only. The second merges main and runs the checks again.
 4. 7.5, 7.6 and 7.9 are separate routes. All add to the translation files, additions only.
 
-**Decide first** (recommendations in open-questions.md):
-- Q159: are matches and brackets public? It decides whether 7.4 and 7.6 are built as drawn. *Recommendation: yes, with limits.*
-- Q160: a medal table by club? *Recommendation: yes, last and optional.*
-- Q161: who uploads, and who corrects after completion? *Recommendation: the operator until completion, then an Administrator.*
-- Q162: which draw systems are drawn? *Recommendation: the four common ones; others as a list.*
-- Q163: classes made in JudoShiai. *Recommendation: publish them under their own name.*
-- `AC-REG-111` also asks for the Excel export, which results don't need. *Recommendation: split it into a criterion of its own, for a later slice.*
-
-**Why the check comes first:** the test files were written from JudoShiai's source, not by running it, and 7.1 and every later step are tested against them. JudoShiai was already run locally on 19.12.2026, so the check is small. If the timer's buttons can't be automated, a person presses them once. The form of the files was checked against one real export of the current system on 25.12.2026; no data from it was kept. How a walkover and a third shido are marked, what the time means in golden score, and that the entry ID comes back, are not confirmed.
+**Why the check comes first:** the test files were written from JudoShiai's source, not by running it, and 7.1 and every later step are tested against them. JudoShiai was already run locally on 19.12.2026, so the check is small. If the timer's buttons can't be automated, a person presses them once. The form of the files was checked against one real export of the current system on 25.12.2026; no data from it was kept. How a walkover and a third shido are marked, what the time means in golden score, and that the entry ID comes back, are not confirmed. If part of the check has to wait, 7.1 goes on with the written assumptions, because only the file adapter would change.
 
 **Known when planning:**
-- The seeded matches have no source, so an import would put duplicates beside them. Publishing therefore replaces everything for the competition (`BR-RES-023`).
+- The seeded matches have no source, so an import would put duplicates beside them. A file import therefore replaces everything for the competition (`BR-RES-023`).
 - In the files, Aino's opponents in Savon Judo 2026 have no entry ID, while the seed links them. Step 7.2b therefore uses a competition of its own for the demo data, so the criteria of slice 6 stay true.
 - In a bracket of eight the first round is the quarter-final. sample-data.md §6.3 calls Aino's first match in Savon Judo 2026 "Round 1", so that row changes in step 7.2b.
 - A real competition can pass the limit of 3,000 changed rows in one transaction (ADR-0003), so replacing is done in batches (`BR-RES-024`).
 - JudoShiai's bracket tables are GPL and are not copied. The structure is worked out from the matches (results-interface.md §6.1).
 
-**Ready for live results later:** the data shape, the components, the decoding and the linking. New then: the sender, its credentials, unplayed matches and automatic updating (Q61, ADR-0006).
+**Ready for live results later:** the tables, the import service, the linking, the API and the components. New then: the real-time API and its adapter, the sender, its credentials and automatic updating (Q61, ADR-0006).
 
-**Not in this slice:** live results, the match list, several JudoShiai databases for one competition (Q63), taking results down, results from the current system, the review queue for unlinked results, following.
+**Not in this slice:** live results, a real-time API, the Excel export (`AC-REG-121`), the match list, several JudoShiai databases for one competition (Q63), taking results down, results from the current system, the review queue for unlinked results, following.
 
-When the AWS account is ready, slice 0b can run before, between or after slices 6 and 7.
+When the AWS account is ready, slice 0b can run before or after slice 7.
 
 ### Parked slices — Clubs and SuomiSport
 

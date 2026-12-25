@@ -177,9 +177,9 @@ Source: the mockup [omat-navigation-mockup.html](../omat-navigation-mockup.html)
 
 Re-run: `node tools/prototype-screenshots/capture-omat-navigation-mockup.mjs` (all), or add names.
 
-## Results of a past competition (slice 7, draft)
+## Results of a past competition (slice 7)
 
-Source: the mockup [results-mockup.html](../results-mockup.html), **waiting for Markus's review**. Spec: [results-interface.md](../../features/results-interface.md). Finnish, phone 390 px and web 1440 px. All people and results are made up. The upload screens are not drawn yet.
+Source: the mockup [results-mockup.html](../results-mockup.html), Markus chose variant B, with matches, on 26.12.2026. Spec: [results-interface.md](../../features/results-interface.md). Finnish, phone 390 px and web 1440 px. All people and results are made up. The upload screens get their own mockup before they are built.
 
 | Name (`-390.png`, `-1440.png`) | Shows |
 |---|---|
@@ -188,8 +188,8 @@ Source: the mockup [results-mockup.html](../results-mockup.html), **waiting for 
 | `results-bracket8`, `-bracket8-byes`, `-bracket16`, `-bracket32`, `-bracket32-full` | Knock-outs. 390 only: `results-bracket16-chart`, `results-bracket32-first-round` |
 | `results-pool`, `-pool5`, `-two-pools`, `-best-of-three` | Other draw systems |
 | `results-match`, `results-match-rows` | Match details, and every kind of match row |
-| `results-clubs` | Medal table by club: a proposal (Q160) |
-| `results-a-overview`, `-a-bracket16`, `-a-bracket32`, `-a-pool` | Variant A of Q159 |
+| `results-clubs` | Medal table by club: last and optional (Q160) |
+| `results-a-overview`, `-a-bracket16`, `-a-bracket32`, `-a-pool` | Variant A of Q159, not chosen. Also what an age group limited to placements would look like |
 | `results-live-overview`, `-live-category`, `-live-pool` | **Later, not slice 7:** the same components during a competition |
 | `results-state-not-uploaded`, `-state-no-results`, `-state-draw-unknown`, `-state-no-hits` | Special states |
 

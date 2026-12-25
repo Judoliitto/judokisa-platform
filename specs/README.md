@@ -65,6 +65,7 @@ Status: **Planned** (not started) · **Draft** (being written) · **Review** (re
 | [features/registration-organizers.md](features/registration-organizers.md) | §4.3 staff list, licence check, Analyze, close and reopen, late entries, removal; §4.4 exports incl. JudoShiai | F8 | Draft |
 | [features/registration-bulk-kata-team.md](features/registration-bulk-kata-team.md) | §4.4 bulk and Excel, §4.5 kata pairs, §4.6 teams | F5 | Draft |
 | [features/results-interface.md](features/results-interface.md) | §4.7 upload and results view, §3 Match History | F2, F8 | Draft |
+| [features/results-judoshiai-files.md](features/results-judoshiai-files.md) | §4.7, §6 JudoShiai: reading JudoShiai's result files into Judokisa's own results | F8 | Draft |
 | [features/competitor-record.md](features/competitor-record.md) | §4.17 public page, private record, visibility; §3 avatars. Later: §4.18 (following, match list) | F9 | Draft |
 | features/open-api.md | §4.19 (public read, app register) | — | Planned |
 | features/referees.md | §4.2, §5 Referee Invitation States | F7, F8 | Planned |

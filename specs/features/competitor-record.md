@@ -42,7 +42,7 @@ Match, Placement and Person are defined in domain-model.md. This feature only re
 |---|---|---|
 | Person | `profile_picture_key` *(new column)* | `avatar:gi`, `avatar:short-hair`, `avatar:ponytail`, `avatar:fox`, `avatar:bear`, or null for initials. The belt is not stored: it comes from `judo_grade` when read (`BR-REC-022`) |
 | Person | `public_page_visible` *(new column)* | Null reads as visible, so existing rows need no update |
-| Match | *new table* | domain-model.md §7. `source_upload_id` and `round` may be null: seeded matches have no upload, and JudoShiai's files give no round |
+| Match | *new table* | domain-model.md §7. The source and `round` may be null: seeded matches have no source, and a source may give no round |
 | Placement | *new table* | domain-model.md §7 |
 | PersonRecordSummary | *not built* | The figures are calculated when read. Add the cached table only if that is too slow |
 
@@ -54,7 +54,7 @@ Match, Placement and Person are defined in domain-model.md. This feature only re
 
 **Seed:** sample-data.md §6 lists Aino's full record: her totals, her seven competitions, all 23 matches and the Person records of the three opponents linked to their results. The seed holds them, and the totals in §6.1, §6.2 and §6.4 must hold.
 
-**To correct in domain-model.md §7 (slice 7):** its table derives the winning score from the win code. JudoShiai's win codes are reliable only from 0 to 4, so `BR-REC-015` uses the scores instead.
+**Slice 7** replaces the win code in the tables with a win reason and a technique type (domain-model.md §7). The rules below then read those; what they say doesn't change.
 
 ## 4. API
 

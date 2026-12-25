@@ -339,47 +339,38 @@ Capacity counts entries with status `registered` per competition and per categor
 
 ## 7. Results and records (module `results`, `records`)
 
+Results are described in Judokisa's own terms, whatever source they come from. Each source has an adapter, and one import service writes the tables (features/results-interface.md §3.1). JudoShiai's own values stay in its adapter.
+
 ### ResultsUpload (source of truth)
 
-Every upload from JudoShiai is stored unchanged so everything below can be regenerated (§4.7, §7).
+Every upload is stored unchanged so everything below can be regenerated (§4.7, §7).
 
 | Field | Type | Req | Notes |
 |---|---|---|---|
 | competition_id | id | ✓ | |
-| app_client_id | id | ✓ | The competition-scoped JudoShiai client |
-| kind | enum(draw, match_order, match_results, standings) | ✓ | Final list depends on ADR-0006 (Q36) |
+| result_set_id | id | ✓ | The results it was read into |
+| uploaded_by_account_id, app_client_id | id | | A person or a results client. Both null for a local import |
 | content_hash | text | ✓ | Unique with competition_id → idempotent re-sends |
-| storage_key | text | ✓ | Raw payload in versioned object storage |
+| storage_key | text | | As received, in versioned object storage. Null for a local import |
 | status | enum(received, processed, failed) | ✓ | |
+| report | json | | Counts and warning codes with class names. No names of people |
 | error_code | text | | No PD in errors |
 | received_at, processed_at | timestamp | | |
 
-Migrated result files from the current system are stored the same way with `kind` per file and a `migration` client.
+What live uploads and files migrated from the current system add is decided with ADR-0006 and `features/migration.md`.
 
 ### Derived, regenerable
 
 | Table | Fields | Notes |
 |---|---|---|
-| Match | competition_id, category_id, weight_class, round (round_1, round_2, quarter_final, semi_final, bronze, final, repechage; null when not given), tatami, sequence, status enum(scheduled, in_progress, finished), contestant1/2_entry_id (nullable), contestant1/2_person_id (nullable), contestant1/2_name_as_received, contestant1/2_club_as_received, winner (1, 2, null), contestant1/2_ippon, _waza_ari, _yuko, _shido (counts) and _hansoku_make (bool), the scores as received and null without score data, contestant1/2_points, win_code enum (JudoShiai, see below), golden_score bool, duration_s, is_bye, source_upload_id, source_key (both null for seeded matches) | Compatible with JudoShiai (Q64): contestant 1 = JudoShiai "blue", contestant 2 = "white". Entry is linked through the entry ID that Judokisa wrote into JudoShiai's ID column (Q62); name and club are kept as received. `source_key` = upload source + JudoShiai category index + match number (unique within one JudoShiai database; Q63) → upsert. Byes not counted, walkovers count, disqualification = loss (Q31, Q34) |
-| Placement | competition_id, category_id, weight_class, position, entry_id (nullable), person_id (nullable), name_as_received, club_as_received, entry_type | Ties share a position (two 3rds) |
+| ResultSet | competition_id, source enum(judoshiai_files) | One consistent set of a competition's results and where it came from. A file import makes a new set; a live source could keep updating one |
+| CompetitionResults | competition_id (unique), current_result_set_id, published_at | Which set is shown. Changing it is what publishes |
+| ResultClass | result_set_id, source_key, slug, name_as_received, category_id (nullable), weight_class, status enum(scheduled, in_progress, finished), competitor_count, structure enum(knockout, pool, two_pools, best_of_three, unknown) | Unique (result_set_id, source_key). category_id is null when it matches no category (Q163) |
+| Match | competition_id, result_set_id, result_class_id, category_id (nullable), weight_class, phase enum(main, pool, repechage, bronze), pool, round (round_1, round_2, quarter_final, semi_final, bronze, final, repechage), slot, tatami, sequence, status enum(scheduled, in_progress, finished), contestant1/2_entry_id, contestant1/2_person_id, contestant1/2_name_as_received, contestant1/2_club_as_received, winner (1, 2, null), contestant1/2_ippon, _waza_ari, _yuko, _shido (counts) and _hansoku_make (bool), contestant1/2_points, win_reason, technique_type enum(throw, hold, choke, armlock), golden_score bool, duration_s, is_bye, source_key | Contestant 1 is blue, 2 white. Phase, pool, round and slot are null when unknown, scores without score data. Points are judo's 10, 7, 5 and 1. Unique (result_set_id, source_key) → upsert, also of one match. Linked through the entry ID (Q62); name and club kept as received. Seeded rows have no set or class and count only while the competition has no shown set. Byes not counted, walkovers count, disqualification = loss (Q31, Q34) |
+| Placement | competition_id, result_set_id, result_class_id, category_id (nullable), weight_class, position, entry_id (nullable), person_id (nullable), name_as_received, club_as_received, entry_type | Ties share a position (two 3rds) |
 | PersonRecordSummary *(cached)* | person_id, season, competitions, golds, silvers, bronzes, wins, losses, wins_ippon, wins_waza_ari, wins_yuko, wins_other | Rebuilt from Match and Placement |
 
-**JudoShiai enumerations (Q64).** Match results keep JudoShiai's own values as received; Judokisa only derives display groups from them.
-
-| `win_code` (JudoShiai) | Derived `winning_score` | Derived `technique_type` |
-|---|---|---|
-| throw_ippon, hold_ippon, choke_ippon, armlock_ippon | ippon | throw, hold, choke, armlock |
-| ippon, waza_ari_awasete_ippon, gs_ippon | ippon | — |
-| throw_waza_ari, hold_waza_ari | waza_ari | throw, hold |
-| waza_ari, gs_waza_ari | waza_ari | — |
-| yuko, gs_yuko | yuko | — |
-| sogo_gachi, hansoku_make, direct_hansoku_make, double_hansoku_make, kiken_gachi, fusen_gachi, decision, gs_decision, golden_score_one_point, shido, both_no_show | other (reason = the win code) | — |
-| unknown | unknown | — |
-
-- If JudoShiai sends no win code (0), it is derived from the scores the winner has over the loser: ippon (or the hansoku-make flag on the loser) = ippon or other (hansoku-make), waza-ari = waza-ari, yuko = yuko, none = decision, or shido when only the shidos differ. JudoShiai's points agree: 10 / 7 / 5 / 1, hikiwake 11 each (confirmed in a test run, Q60).
-- The win code is stored as received even when it doesn't match the scores (JudoShiai doesn't check it); such matches are flagged for review, not corrected.
-- Technique names (e.g. o-soto-gari) are not stored; JudoShiai does not record them.
-- Which "other" codes records show separately is Q65.
+**How a match was won:** `win_reason` is score, walkover, withdrawal, hansoku_make, decision, shido, both_no_show or unknown. The winning score is worked out from the scores, never stored (competitor-record.md `BR-REC-015`). Values that contradict each other are kept as received. Technique names (e.g. o-soto-gari) are not stored. Which "other" reasons records show separately is Q65. The tables of slice 6 still have JudoShiai's `win_code`; slice 7 replaces it.
 
 Unlinked contestants (null person_id) are never shown on record pages (§4.17); uncertain links go to the review queue (section 8).
 
