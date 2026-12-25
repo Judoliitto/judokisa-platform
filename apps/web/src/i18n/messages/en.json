@@ -829,7 +829,7 @@
       "create": "Add category",
       "cancel": "Cancel",
       "remove": "Delete category",
-      "hasEntries": "{count, plural, =0 {The category has entries. Move or withdraw them first.} one {# entry. Move or withdraw it first.} other {# entries. Move or withdraw them first.}}",
+      "hasEntries": "{count, plural, =0 {This category has entries. They have to be moved to another category before this one can be deleted. Withdrawing is not enough: withdrawn entries also prevent deleting.} one {# entry. It has to be moved to another category before this one can be deleted. Withdrawing is not enough: withdrawn entries also prevent deleting.} other {# entries. They have to be moved to another category before this one can be deleted. Withdrawing is not enough: withdrawn entries also prevent deleting.}}",
       "saved": "Saved",
       "added": "Category added",
       "deleted": "Category deleted",
@@ -845,7 +845,8 @@
         "added": "{label} added",
         "removed": "{label} removed",
         "lockedMark": "Locked",
-        "onlyEnded": "Only withdrawn or removed entries: {classes}."
+        "onlyEnded": "Only withdrawn or removed entries: {classes}.",
+        "count": "{count, plural, one {# registered} other {# registered}}"
       },
       "errors": {
         "required": "Fill in this field.",
@@ -871,19 +872,18 @@
       "failures": {
         "denied": "You aren't allowed to make this change.",
         "failed": "Saving failed. Try again.",
-        "entries": "The category has entries. Move or withdraw them first.",
+        "entries": "This category has entries. They have to be moved to another category before this one can be deleted. Withdrawing is not enough: withdrawn entries also prevent deleting.",
         "classEntries": "An entry arrived in weight class {classes}, so it can't be removed. The class is back in the list. Your changes are not saved yet: save again."
       },
       "entriesCapacity": "{count} / {max} entries",
       "classes": {
         "list": "{code}: weight classes",
-        "weight": "{weight} kg",
+        "unit": "kg",
         "open": "Open weight",
         "competitors": "{count, plural, one {# competitor} other {# competitors}}",
-        "empty": "Empty",
-        "few": "Few competitors",
-        "fewTitle": "{count, plural, one {# weight class has} other {# weight classes have}} only 1–2 competitors.",
-        "fewText": "Open a class to see its competitors and move them to another class."
+        "few": "{count, plural, one {# competitor} other {# competitors}}, few competitors",
+        "empty": "no competitors",
+        "waiting": "nobody registered, {count} on the waiting list"
       },
       "unfinished": {
         "label": "Unfinished move",
@@ -892,6 +892,16 @@
         "ready": "You can now move them to {code}.",
         "back": "Back to the move",
         "continue": "Continue the move"
+      },
+      "maxOnly": "max {max}",
+      "helpClasses": "Choose a weight class to see its competitors.",
+      "legend": {
+        "label": "Legend",
+        "count": "Weight and number of competitors",
+        "fewRange": "1–2",
+        "few": "Few competitors ({count, plural, one {# class} other {# classes}})",
+        "none": "No competitors",
+        "waiting": "Only on the waiting list"
       }
     },
     "staff": {

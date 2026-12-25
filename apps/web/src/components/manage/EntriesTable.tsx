@@ -259,7 +259,7 @@ export function EntriesTable({
       }}
       columns={columns}
       filters={filters}
-      initialChoices={entryFilterChoices(search)}
+      givenChoices={entryFilterChoices(search)}
       selection={{
         selected,
         onChange: onSelect,

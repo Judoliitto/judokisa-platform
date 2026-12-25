@@ -244,24 +244,20 @@ describe("FilterTable's selection", () => {
 
 describe("FilterTable's first choices", () => {
   it("shows them filtered, and ignores a value that isn't offered", () => {
-    render(
-      h(ui.FilterTable<Row>, { ...props, initialChoices: { category: "T15", weight: "-48" } }),
-    );
+    render(h(ui.FilterTable<Row>, { ...props, givenChoices: { category: "T15", weight: "-48" } }));
     assert.equal(select("Sarja").value, "T15");
     assert.deepEqual(names(), ["Lindqvist Sofia"]);
   });
 
   it("ignores an unknown category and a weight class of another one", () => {
-    render(h(ui.FilterTable<Row>, { ...props, initialChoices: { category: "X", other: "y" } }));
+    render(h(ui.FilterTable<Row>, { ...props, givenChoices: { category: "X", other: "y" } }));
     assert.equal(select("Sarja").value, "");
     assert.equal(names().length, 3);
     assert.equal(screen.queryByRole("button", { name: "Tyhjennä suodattimet" }), null);
   });
 
   it("drops a weight class that the chosen category doesn't have", () => {
-    render(
-      h(ui.FilterTable<Row>, { ...props, initialChoices: { category: "T15", weight: "-30" } }),
-    );
+    render(h(ui.FilterTable<Row>, { ...props, givenChoices: { category: "T15", weight: "-30" } }));
     assert.equal(select("Paino").value, "");
     assert.equal(names().length, 2);
   });

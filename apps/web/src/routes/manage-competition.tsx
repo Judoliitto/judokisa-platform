@@ -2,7 +2,7 @@
 // and its ETag are read here and shared with the tabs (lib/managed-competition.ts).
 import { useCallback, useContext, useEffect, useState } from "react";
 import { Button, Link, Skeleton, StatusBadge, TabNav } from "@judokisa/ui";
-import { Outlet, data, useMatches } from "react-router";
+import { Outlet, data, useLocation, useMatches } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
 import { pathInLocale } from "../i18n/locale";
 import { browserApi } from "../lib/api";
@@ -101,6 +101,11 @@ function Competition({ id }: { id: string }) {
   const apply = useCallback((competition: ManagedCompetition, etag: string) => {
     setState({ competition, etag });
   }, []);
+  // Set while rendering, so that the tab that opens next already sees it.
+  const { pathname } = useLocation();
+  const [openedAt] = useState(pathname);
+  const [hasChangedTab, setChangedTab] = useState(false);
+  if (!hasChangedTab && pathname !== openedAt) setChangedTab(true);
   const move = useMoveState(typeof state === "string" ? undefined : state.competition.categories);
 
   if (typeof state === "string") {
@@ -138,7 +143,7 @@ function Competition({ id }: { id: string }) {
     );
   }
 
-  const outlet: ManagedCompetitionContext = { ...state, apply, reload, move };
+  const outlet: ManagedCompetitionContext = { ...state, apply, reload, hasChangedTab, move };
   return (
     <>
       <Header competition={state.competition} />

@@ -13,6 +13,11 @@ export interface ManagedCompetitionContext {
   apply: (competition: ManagedCompetition, etag: string) => void;
   /** Reads the competition again, e.g. after a 412. */
   reload: () => Promise<void>;
+  /**
+   * Another tab has been open since the page read the competition, so what has changed meanwhile
+   * isn't in it.
+   */
+  hasChangedTab: boolean;
   /** The selection and the unfinished move, which outlast a change of tab (BR-REG-122). */
   move: MoveController;
 }

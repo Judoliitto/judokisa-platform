@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   addWeight,
+  classBadge,
   hasFewCompetitors,
   weightLabel,
   weightsError,
@@ -50,5 +51,19 @@ describe("locked and small classes", () => {
 
   it("AC-REG-118: 1 or 2 registered entries are few, 0 and 3 are not", () => {
     assert.deepEqual([0, 1, 2, 3].map(hasFewCompetitors), [false, true, true, false]);
+  });
+});
+
+describe("the badge of a weight class", () => {
+  const badge = (registeredCount: number, waitlistedCount: number) =>
+    classBadge({ registeredCount, waitlistedCount });
+
+  it("BR-REG-121: counts the registered, and those waiting only when nobody is registered", () => {
+    assert.deepEqual(badge(5, 2), { kind: "count", count: 5 });
+    assert.deepEqual(badge(3, 0), { kind: "count", count: 3 });
+    assert.deepEqual(badge(2, 4), { kind: "few", count: 2 });
+    assert.deepEqual(badge(1, 0), { kind: "few", count: 1 });
+    assert.deepEqual(badge(0, 2), { kind: "waiting", count: 2 });
+    assert.deepEqual(badge(0, 0), { kind: "none", count: 0 });
   });
 });

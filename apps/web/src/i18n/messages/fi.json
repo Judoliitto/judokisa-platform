@@ -829,7 +829,7 @@
       "create": "Lisää sarja",
       "cancel": "Peruuta",
       "remove": "Poista sarja",
-      "hasEntries": "{count, plural, =0 {Sarjassa on ilmoittautumisia. Siirrä tai peru ne ensin, niin voit poistaa sarjan.} one {# ilmoittautuminen. Siirrä tai peru se ensin, niin voit poistaa sarjan.} other {# ilmoittautumista. Siirrä tai peru ne ensin, niin voit poistaa sarjan.}}",
+      "hasEntries": "{count, plural, =0 {Sarjassa on ilmoittautumisia. Ne pitää siirtää toiseen sarjaan ennen poistamista. Peruminen ei riitä: myös perutut ilmoittautumiset estävät poistamisen.} one {# ilmoittautuminen. Se pitää siirtää toiseen sarjaan ennen poistamista. Peruminen ei riitä: myös perutut ilmoittautumiset estävät poistamisen.} other {# ilmoittautumista. Ne pitää siirtää toiseen sarjaan ennen poistamista. Peruminen ei riitä: myös perutut ilmoittautumiset estävät poistamisen.}}",
       "saved": "Tallennettu",
       "added": "Sarja lisätty",
       "deleted": "Sarja poistettu",
@@ -845,7 +845,8 @@
         "added": "{label} lisätty",
         "removed": "{label} poistettu",
         "lockedMark": "Lukittu",
-        "onlyEnded": "Vain peruttuja tai poistettuja ilmoittautumisia: {classes}."
+        "onlyEnded": "Vain peruttuja tai poistettuja ilmoittautumisia: {classes}.",
+        "count": "{count, plural, one {# ilmoittautunut} other {# ilmoittautunutta}}"
       },
       "errors": {
         "required": "Täytä tämä kenttä.",
@@ -871,19 +872,18 @@
       "failures": {
         "denied": "Sinulla ei ole oikeutta tähän muutokseen.",
         "failed": "Tallennus ei onnistunut. Yritä uudelleen.",
-        "entries": "Sarjassa on ilmoittautumisia. Siirrä tai peru ne ensin.",
+        "entries": "Sarjassa on ilmoittautumisia. Ne pitää siirtää toiseen sarjaan ennen poistamista. Peruminen ei riitä: myös perutut ilmoittautumiset estävät poistamisen.",
         "classEntries": "Ilmoittautuminen ehti painoluokkaan {classes}, joten sitä ei voi poistaa. Luokka palautettiin listalle. Muutoksiasi ei ole vielä tallennettu: tallenna uudelleen."
       },
       "entriesCapacity": "{count} / {max} ilm.",
       "classes": {
         "list": "{code}: painoluokat",
-        "weight": "{weight} kg",
+        "unit": "kg",
         "open": "Avoin paino",
         "competitors": "{count, plural, one {# kilpailija} other {# kilpailijaa}}",
-        "empty": "Tyhjä",
-        "few": "Vähän kilpailijoita",
-        "fewTitle": "{count, plural, one {# painoluokassa} other {# painoluokassa}} on vain 1–2 kilpailijaa.",
-        "fewText": "Avaa luokka, niin näet kilpailijat ja voit siirtää heidät toiseen luokkaan."
+        "few": "{count, plural, one {# kilpailija} other {# kilpailijaa}}, vähän kilpailijoita",
+        "empty": "ei kilpailijoita",
+        "waiting": "ei ilmoittautuneita, {count} jonossa"
       },
       "unfinished": {
         "label": "Kesken oleva siirto",
@@ -892,6 +892,16 @@
         "ready": "Voit nyt siirtää heidät sarjaan {code}.",
         "back": "Palaa siirtoon",
         "continue": "Jatka siirtoa"
+      },
+      "maxOnly": "enintään {max}",
+      "helpClasses": "Valitse painoluokka, niin näet sen kilpailijat.",
+      "legend": {
+        "label": "Selite",
+        "count": "Paino ja kilpailijoiden määrä",
+        "fewRange": "1–2",
+        "few": "Vähän kilpailijoita ({count, plural, one {# luokka} other {# luokkaa}})",
+        "none": "Ei kilpailijoita",
+        "waiting": "Vain jonossa olevia"
       }
     },
     "staff": {

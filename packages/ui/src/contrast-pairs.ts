@@ -87,6 +87,12 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
     kind: "text",
     use: "StatusBadge chip neutral",
   },
+  // ClassTiles: the number in its badge and the weight of an empty or a draft class
+  { foreground: "ink", background: "surface", kind: "text", use: "ClassTiles number, draft" },
+  { foreground: "warning-fg", background: "warning-bg", kind: "text", use: "ClassTiles few" },
+  { foreground: "muted", background: "surface", kind: "text", use: "ClassTiles empty class" },
+  { foreground: "muted", background: "neutral-bg", kind: "text", use: "ClassTiles zero" },
+  { foreground: "navy-600", background: "sky-50", kind: "text", use: "ClassTiles waiting" },
   // TabNav (Link variant tab)
   { foreground: "muted", background: "bg", kind: "text", use: "TabNav tab" },
   { foreground: "navy-600", background: "bg", kind: "text", use: "TabNav current tab" },
