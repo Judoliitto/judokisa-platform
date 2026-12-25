@@ -102,6 +102,12 @@ async function manager(accountId: string, runner = transactions) {
         body: JSON.stringify(settings),
       });
     },
+    publish(etag: string, id = ESPOO) {
+      return app.request(`/api/v1/competitions/${id}/publish`, {
+        method: "POST",
+        headers: { authorization, "if-match": etag },
+      });
+    },
     save(venueName: string, etag?: string) {
       return patch("logistics", { venueName }, etag);
     },
@@ -181,6 +187,7 @@ describe("versioned and audited competition edits", () => {
         canEditLogistics: false,
         canEditVideo: true,
         canChangeKvLevel: false,
+        canChangeStatus: false,
       },
     });
   });
@@ -318,6 +325,7 @@ describe("versioned and audited competition edits", () => {
           canEditLogistics: true,
           canEditVideo: false,
           canChangeKvLevel: false,
+          canChangeStatus: true,
         };
         if (result.outcome === "ok")
           assert.deepEqual({ ...result.competition, entryRights, editRights }, final);
@@ -551,21 +559,23 @@ describe("versioned and audited competition edits", () => {
 
   it("the caller's edit rights are what the edit operations allow them (BR-CMP-007, BR-CMP-014)", async () => {
     const settings = { canEditSettings: true, canEditLogistics: true };
+    const manages = { ...settings, canChangeStatus: true };
     const none = {
       canEditSettings: false,
       canEditLogistics: false,
       canEditVideo: false,
       canChangeKvLevel: false,
+      canChangeStatus: false,
     };
     const cases = [
-      [ADMIN, ESPOO, { ...settings, canEditVideo: true, canChangeKvLevel: true }],
-      [LEENA, ESPOO, { ...none, ...settings }],
+      [ADMIN, ESPOO, { ...manages, canEditVideo: true, canChangeKvLevel: true }],
+      [LEENA, ESPOO, { ...none, ...manages }],
       [HEIDI, LAHTI, { ...none, canEditLogistics: true }],
       [SANNA, LAHTI, { ...none, canEditVideo: true }],
       [PETRI, ESPOO, none],
       // A Commission member sees every competition, and edits the one they manage.
       [ANTTI, ESPOO, none],
-      [ANTTI, AURAJOKI, { ...none, ...settings, canChangeKvLevel: true }],
+      [ANTTI, AURAJOKI, { ...none, ...manages, canChangeKvLevel: true }],
     ] as const;
     for (const [account, id, expected] of cases) {
       const caller = await manager(account);
@@ -589,6 +599,7 @@ describe("versioned and audited competition edits", () => {
           canEditLogistics: await allowed(caller.patch("logistics", { tatamiCount: 4 }, old, id)),
           canEditVideo: await allowed(caller.putVideo({ layout: "grid", streams: [] }, old, id)),
           canChangeKvLevel: await allowed(changeLevel(level === "KV" ? "SC" : "KV", version), 200),
+          canChangeStatus: await allowed(caller.publish(old, id)),
         },
         expected,
         message,

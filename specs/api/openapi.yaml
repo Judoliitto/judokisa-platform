@@ -3526,13 +3526,14 @@ components:
         Which parts of the competition's setup the caller may edit, by the permission matrix alone:
         to show the other parts read-only (BR-CMP-014). Not part of the competition's `version`.
         Every operation checks its own permission.
-      required: [canEditSettings, canEditLogistics, canEditVideo, canChangeKvLevel]
+      required: [canEditSettings, canEditLogistics, canEditVideo, canChangeKvLevel, canChangeStatus]
       additionalProperties: false
       properties:
         canEditSettings: { type: boolean, description: 'Edit the settings, categories and extra fields (`competition.edit_settings`).' }
         canEditLogistics: { type: boolean, description: 'Edit the logistics (`competition.edit_logistics`).' }
         canEditVideo: { type: boolean, description: 'Edit the video page (`video.manage`).' }
         canChangeKvLevel: { type: boolean, description: 'Change the level to or from KV (BR-CMP-007).' }
+        canChangeStatus: { type: boolean, description: 'Publish, cancel and complete (`competition.change_status`). Whether the competition''s status allows it is a separate question.' }
     StaffRole:
       type: string
       enum: [competition_manager, competition_responsible, judoshiai_operator, video_operator]

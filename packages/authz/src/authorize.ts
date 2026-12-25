@@ -208,6 +208,8 @@ export interface EditRights {
   readonly canEditVideo: boolean;
   /** Change the level to or from KV: a settings edit that also needs `competition.create_kv` (BR-CMP-007). */
   readonly canChangeKvLevel: boolean;
+  /** `competition.change_status`: publish, cancel and complete (BR-CMP-020 to BR-CMP-022). */
+  readonly canChangeStatus: boolean;
 }
 
 /**
@@ -222,6 +224,7 @@ export function editRights(principal: Principal, competitionId: string): EditRig
     canEditLogistics: may("competition.edit_logistics"),
     canEditVideo: may("video.manage"),
     canChangeKvLevel: canEditSettings && may("competition.create_kv"),
+    canChangeStatus: may("competition.change_status"),
   };
 }
 

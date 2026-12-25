@@ -18,6 +18,7 @@ Part of the competition area. Its IDs stay in that area (`BR-CMP-024` to `BR-CMP
 | Staff | Normal | Rows by role: name, role, primary contact star. "Add", "Remove" for those who may assign | F8 |
 | Staff | No manager | Warning: "This competition has no competition manager." | F8 |
 | Video settings | Normal | Layout choice, one URL field per tatami (up to 4), block editor, preview | F8 |
+| Video settings | Read-only | For those who may not edit the video: the layout and the addresses as text, with "Only the video operator can change this" | F8 |
 | Video settings | Invalid URL | "Use a YouTube or Vimeo address." | F8 |
 
 ## 2. Business rules

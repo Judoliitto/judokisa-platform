@@ -3,9 +3,10 @@
 // BR-CMP-027). The blocks next to the streams come with the info pages, not here (see the pull
 // request).
 import { useState } from "react";
-import { Button, Notice, RadioGroup, TextField } from "@judokisa/ui";
+import { Button, Notice, RadioGroup, ReadOnlyField, TextField } from "@judokisa/ui";
 import { useTranslations } from "use-intl";
 import { ConflictNotice } from "../components/ConflictNotice";
+import { SectionFrame } from "../components/settings/Section";
 import { browserApi } from "../lib/api";
 import {
   draftTatami,
@@ -44,6 +45,8 @@ export default function ManageVideo() {
   const { save, pending, conflict, reloadAfterConflict } = useVersionedSave();
   const [outcome, setOutcome] = useState<Outcome | null>(null);
 
+  if (!competition.editRights.canEditVideo) return <VideoReadOnly competition={competition} />;
+
   async function saveVideo(settings: VideoSettings) {
     const result = await save((headers, ifMatch) =>
       browserApi.PUT("/competitions/{competitionKey}/video", {
@@ -72,6 +75,35 @@ export default function ManageVideo() {
       }}
       onReloadAfterConflict={() => void reloadAfterConflict()}
     />
+  );
+}
+
+/** What the video page holds, for those who may open the tab but not edit it (BR-CMP-014). */
+function VideoReadOnly({ competition }: { competition: ManagedCompetition }) {
+  const t = useTranslations("manage.video");
+  const tatami = draftTatami(competition.video.streams, tatamiCountShown(competition.tatamiCount));
+  const layout = competition.video.layout === "grid" ? "layouts.grid" : "layouts.single";
+
+  return (
+    <div className="mx-auto flex max-w-page flex-col gap-8 px-4 py-8 lg:px-10">
+      <SectionFrame id="video-layout" title={t("layoutHeading")} note={t("operatorOnly")}>
+        <ReadOnlyField label={t("layoutLabel")} value={t(layout)} emptyText="" />
+      </SectionFrame>
+      <SectionFrame id="video-links" title={t("linksHeading")} note={t("operatorOnly")}>
+        {tatami.length === 0 ? (
+          <p>{t("noTatamiCount")}</p>
+        ) : (
+          tatami.map((each) => (
+            <ReadOnlyField
+              key={each.tatami}
+              label={t("tatami", { number: each.tatami })}
+              value={each.url}
+              emptyText={t("noAddress")}
+            />
+          ))
+        )}
+      </SectionFrame>
+    </div>
   );
 }
 
