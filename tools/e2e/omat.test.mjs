@@ -1,0 +1,164 @@
+// AC-UI-013 (design-system.md §8): Omat's groups in a real browser, against the running local
+// stack started with the sample data's "today" (README.md). Nothing is changed.
+/* global fetch, AbortSignal -- Node.js 24 globals */
+import assert from "node:assert/strict";
+import { after, before, describe, it } from "node:test";
+import { setTimeout as sleep } from "node:timers/promises";
+import { chromium } from "playwright";
+import { localEnv, port } from "../dev/lib.mjs";
+import { layoutProblems } from "./checks.mjs";
+
+const origin = `http://localhost:${String(port(localEnv(), "JUDOKISA_WEB_PORT"))}`;
+let browser;
+
+before(async () => {
+  const deadline = Date.now() + 180_000;
+  for (;;) {
+    const status = await fetch(origin, { signal: AbortSignal.timeout(30_000) }).then(
+      (response) => response.status,
+      () => 0,
+    );
+    if (status === 200) break;
+    if (Date.now() > deadline) assert.fail(`${origin} does not answer. Start "pnpm dev".`);
+    await sleep(1000);
+  }
+  browser = await chromium.launch();
+  // The development server bundles dependencies on first use and may then reload the page.
+  const page = await browser.newPage();
+  for (const path of ["/kirjaudu", "/omat"]) {
+    await page.goto(origin + path, { waitUntil: "networkidle" });
+  }
+  await page.close();
+});
+
+after(async () => {
+  await browser?.close();
+});
+
+/** Omat, signed in as the persona, on a phone. */
+async function onOmat(persona, run, { prepare } = {}) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  context.setDefaultTimeout(30_000);
+  try {
+    const page = await context.newPage();
+    await prepare?.(page);
+    await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: persona }).click();
+    await page.getByText("Kirjautuneena " + persona).waitFor();
+    await page.goto(origin + "/omat", { waitUntil: "networkidle" });
+    const main = page.getByRole("main");
+    await main.getByRole("heading", { level: 2, name: "Henkilöt" }).waitFor();
+    await run(page, main);
+  } finally {
+    await context.close();
+  }
+}
+
+const group = (main, name) => main.getByRole("region", { name, exact: true });
+const groups = (main) => main.getByRole("heading", { level: 2 }).allTextContents();
+
+describe("AC-UI-013 — Omat shows the groups that apply", () => {
+  it("AC-UI-013: lists a parent's children, each linking to their profile", async () => {
+    await onOmat("Sanna Lehtinen", async (page, main) => {
+      const people = group(main, "Henkilöt");
+      for (const child of ["Eetu Lehtinen", "Iida Lehtinen"]) {
+        const href = await people.getByRole("link", { name: child }).getAttribute("href");
+        assert.match(href, /^\/omat\/henkilot\/[0-9a-f-]{36}$/);
+      }
+      assert.deepEqual(await groups(main), ["Ilmoittautumiset", "Tehtävät", "Henkilöt", "Tili"]);
+      assert.deepEqual(await layoutProblems(page), []);
+
+      await people.getByRole("link", { name: "Eetu Lehtinen" }).click();
+      await page.waitForURL(/\/omat\/henkilot\/[0-9a-f-]{36}$/);
+      await page.getByText("Toimit henkilön puolesta: Eetu Lehtinen").waitFor();
+    });
+  });
+
+  it("AC-UI-013: leaves Tehtävät out for a teen and counts the waiting guardian request", async () => {
+    await onOmat("Aino Koskinen", async (page, main) => {
+      const row = group(main, "Henkilöt").getByRole("link", {
+        name: "Kuka voi toimia puolestani",
+      });
+      await row.getByText("1 päätettävä pyyntö").waitFor();
+      await row.getByText("Huoltajapyyntö odottaa päätöstäsi").waitFor();
+      assert.deepEqual(await groups(main), ["Ilmoittautumiset", "Henkilöt", "Tili"]);
+      assert.deepEqual(await layoutProblems(page), []);
+    });
+  });
+
+  it("AC-UI-013: lists an organizer's upcoming competition and links to all tasks", async () => {
+    await onOmat("Leena Virtanen", async (page, main) => {
+      const tasks = group(main, "Tehtävät");
+      await tasks.getByRole("link", { name: /Espoon Kevätjudo 2027/ }).waitFor();
+      await tasks.getByRole("link", { name: "Kaikki tehtävät" }).waitFor();
+      assert.deepEqual(await layoutProblems(page), []);
+    });
+  });
+});
+
+describe("Omat's groups (design-system.md §5.3)", () => {
+  // Sanna has a task on the sample data's "today", so the empty list is made here.
+  it("says that nothing is ahead to someone with only past tasks, and keeps the link", async () => {
+    const prepare = (page) =>
+      page.route("**/manage/competitions?*", (route) =>
+        route.fulfill({ json: { items: [], nextCursor: null } }),
+      );
+    await onOmat(
+      "Sanna Lehtinen",
+      async (_page, main) => {
+        const tasks = group(main, "Tehtävät");
+        await tasks.getByText("Ei tulevia tehtäviä.").waitFor();
+        await tasks.getByRole("link", { name: "Kaikki tehtävät" }).waitFor();
+      },
+      { prepare },
+    );
+  });
+
+  // A request gives no access (BR-ID-031), so whoever it names is no person in the list.
+  it("lists nobody for a pending guardian request", async () => {
+    const prepare = (page) =>
+      page.route("**/me/people", async (route) => {
+        const response = await route.fetch();
+        const body = await response.json();
+        const requests = [
+          {
+            id: "0193a5c0-0000-7000-8000-000000009999",
+            firstName: "Aino",
+            lastName: "Koskinen",
+            state: "pending",
+            createdAt: "2026-11-20T10:00:00+02:00",
+            expiresAt: "2026-12-20T10:00:00+02:00",
+            version: "1",
+            canCancel: true,
+          },
+        ];
+        await route.fulfill({ response, json: { ...body, requests } });
+      });
+    await onOmat(
+      "Sanna Lehtinen",
+      async (_page, main) => {
+        const people = group(main, "Henkilöt");
+        await people.getByRole("link", { name: "Eetu Lehtinen" }).waitFor();
+        assert.equal(await people.getByRole("link", { name: /Aino/ }).count(), 0);
+      },
+      { prepare },
+    );
+  });
+
+  it("claims neither people nor an empty task list when they can't be read", async () => {
+    const prepare = async (page) => {
+      await page.route("**/me/people", (route) => route.abort());
+      await page.route("**/manage/competitions?*", (route) => route.abort());
+    };
+    await onOmat(
+      "Sanna Lehtinen",
+      async (_page, main) => {
+        await group(main, "Henkilöt").getByRole("alert").waitFor();
+        await group(main, "Tehtävät").getByRole("alert").waitFor();
+        assert.equal(await main.getByText("Ei tulevia tehtäviä.").count(), 0);
+        await group(main, "Henkilöt").getByRole("link", { name: "Kaikki henkilöt" }).waitFor();
+      },
+      { prepare },
+    );
+  });
+});
