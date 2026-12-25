@@ -317,7 +317,9 @@
       "tabs": "Scrolling tabs",
       "tab": "Tab {number}",
       "draft": "Draft",
-      "loading": "Loading"
+      "loading": "Loading",
+      "switch": "Switch",
+      "pictures": "Choice by picture"
     },
     "filterTable": "Filterable table",
     "classTiles": "Weight class tiles",
@@ -1574,7 +1576,9 @@
     "sections": {
       "person": "Personal details",
       "contact": "Contact details",
-      "judo": "Judo"
+      "judo": "Judo",
+      "avatar": "Profile picture",
+      "visibility": "Visibility"
     },
     "fields": {
       "firstName": "First name",
@@ -1588,6 +1592,24 @@
       "judoGrade": "Grade",
       "defaultCategoryCode": "Default category",
       "defaultWeightClass": "Default weight class"
+    },
+    "avatarChoice": {
+      "label": "Choose a picture",
+      "current": "Picture",
+      "initials": "Initials",
+      "shownOwn": "Shown on your public competitor page and in search.",
+      "shown": "Shown on the person's public competitor page and in search.",
+      "beltOwn": "The belt colour comes from your grade: {grade}, {belt}.",
+      "belt": "The belt colour comes from the grade: {grade}, {belt}.",
+      "noGrade": "The belt colour comes from the grade. Without a grade the belt is white.",
+      "preview": "This is how the picture looks small, in lists."
+    },
+    "publicPage": {
+      "label": "Public competitor page",
+      "on": "Visible",
+      "off": "Hidden",
+      "hintOwn": "While the page is hidden, it isn't shown, search doesn't find you and your name isn't a link. Your name still appears in competitor lists and results.",
+      "hint": "While the page is hidden, it isn't shown, search doesn't find the person and the name isn't a link. The name still appears in competitor lists and results."
     },
     "nationalityHint": "Three-letter country code, for example FIN.",
     "notSet": "Not set",

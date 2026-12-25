@@ -19,6 +19,7 @@ import {
   SectionNav,
   Skeleton,
   TabNav,
+  Switch,
   Table,
   TextArea,
   TextField,
@@ -47,6 +48,17 @@ export function DevUiF8({ pathname, today }: { pathname: string; today: string }
           { value: "b", label: t("optionB") },
         ]}
       />
+      <RadioGroup
+        label={t("pictures")}
+        variant="pictures"
+        defaultValue="fox"
+        options={AVATAR_NAMES.map((name) => ({
+          value: name,
+          label: avatar(`names.${name}`),
+          picture: <Avatar name="Leena Virtanen" size="lg" avatar={name} avatarBelt="blue" />,
+        }))}
+      />
+      <Switch label={t("switch")} description={t("hint")} defaultSelected />
       <TextArea label={t("textArea")} name="sample-textarea" rows={3} />
       <TextField
         label={t("affix")}

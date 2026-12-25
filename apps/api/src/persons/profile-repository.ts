@@ -10,6 +10,7 @@ import { isEffectiveGuardian } from "../delegations/effective.ts";
 import { ageOn } from "../principal.ts";
 import { loadRegistrants } from "../registration/access.ts";
 import { finnishOrderSql } from "../search.ts";
+import { avatarOf, pictureKeyOf } from "./avatar.ts";
 import {
   PERSON_FIELDS,
   type PersonClub,
@@ -29,6 +30,8 @@ const COLUMNS: Record<PersonField, string> = {
   email: "email",
   defaultCategoryCode: "default_category_code",
   defaultWeightClass: "default_weight_class",
+  avatar: "profile_picture_key",
+  publicPageVisible: "public_page_visible",
 };
 
 /**
@@ -63,21 +66,27 @@ export async function loadPersonResource(
 }
 
 export async function loadProfile(db: Tx, personId: string): Promise<PersonProfile | null> {
-  const { rows } = await db.query<{ [Key in keyof PersonProfile]: PersonProfile[Key] }>(
+  type Row = Omit<PersonProfile, "avatar"> & { readonly pictureKey: string | null };
+  const { rows } = await db.query<{ [Key in keyof Row]: Row[Key] }>(
     `SELECT p.id, p.updated_at AS "updatedAt", p.first_name AS "firstName",
             p.last_name AS "lastName", p.date_of_birth::text AS "dateOfBirth",
             COALESCE(p.gender, 'unspecified') AS gender,
             COALESCE(p.nationality, 'FIN') AS nationality, p.judo_grade AS "judoGrade", p.phone,
             CASE WHEN a.id IS NULL THEN p.email ELSE i.email END AS email,
             p.default_category_code AS "defaultCategoryCode",
-            p.default_weight_class AS "defaultWeightClass", a.id IS NOT NULL AS "hasAccount"
+            p.default_weight_class AS "defaultWeightClass",
+            p.profile_picture_key AS "pictureKey",
+            COALESCE(p.public_page_visible, true) AS "publicPageVisible",
+            a.id IS NOT NULL AS "hasAccount"
        FROM persons p
        LEFT JOIN accounts a ON a.person_id = p.id
        LEFT JOIN local_identities i ON i.id = a.local_subject
       WHERE p.id = $1`,
     [personId],
   );
-  return rows[0] ?? null;
+  if (!rows[0]) return null;
+  const { pictureKey, ...person } = rows[0];
+  return { ...person, avatar: avatarOf(pictureKey) };
 }
 
 /** The person's memberships that have not ended, by the club's name. */
@@ -129,6 +138,8 @@ export async function saveProfile(
   await tx.query(`UPDATE persons SET ${["updated_at = $2", ...columns].join(", ")} WHERE id = $1`, [
     personId,
     updatedAt,
-    ...fields.map((field) => changes[field]),
+    ...fields.map((field) =>
+      field === "avatar" ? pictureKeyOf(changes.avatar ?? null) : changes[field],
+    ),
   ]);
 }
