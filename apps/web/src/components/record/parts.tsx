@@ -69,29 +69,45 @@ export function WinsByScore({ wins }: { wins: Achievements["winsByScore"] }) {
   );
 }
 
-/** The competitions, newest first as the API gives them. */
-export function CompetitionHistory({ rows }: { rows: readonly HistoryRow[] }) {
-  const t = useTranslations("competitorRecord");
+/** "T18 −57 kg": the category's code, with its name as the explanation, and the weight class. */
+export function CategoryName({
+  category: { code, name },
+  weightClass,
+}: Pick<HistoryRow, "category" | "weightClass">) {
   const weights = useTranslations("competitors");
-  const locale = useLocale();
+  const { text, finnishOnly } = inLocale(name, useLocale());
+  const weight =
+    weightClass === null
+      ? null
+      : weightClass === "open"
+        ? weights("openWeight")
+        : weights("weightClass", { weight: displayWeightClass(weightClass) });
+  return (
+    <>
+      <abbr title={text} lang={finnishOnly ? "fi" : undefined} className="no-underline">
+        {code}
+      </abbr>
+      {weight !== null && ` ${weight}`}
+    </>
+  );
+}
 
-  const category = ({ category: { code, name }, weightClass }: HistoryRow) => {
-    const { text, finnishOnly } = inLocale(name, locale);
-    const weight =
-      weightClass === null
-        ? null
-        : weightClass === "open"
-          ? weights("openWeight")
-          : weights("weightClass", { weight: displayWeightClass(weightClass) });
-    return (
-      <>
-        <abbr title={text} lang={finnishOnly ? "fi" : undefined} className="no-underline">
-          {code}
-        </abbr>
-        {weight !== null && ` ${weight}`}
-      </>
-    );
-  };
+/** A last column of the page's own, from its own kind of row. */
+export interface HistoryColumn<Row> {
+  readonly header: string;
+  readonly cell: (row: Row) => ReactNode;
+}
+
+/** The competitions, newest first as the API gives them. */
+export function CompetitionHistory<Row extends HistoryRow>({
+  rows,
+  column,
+}: {
+  rows: readonly Row[];
+  column?: HistoryColumn<Row>;
+}) {
+  const t = useTranslations("competitorRecord");
+  const category = (row: HistoryRow) => <CategoryName {...row} />;
   const medal = ({ placement }: HistoryRow) =>
     placement === null ? (
       <span className="inline-flex size-8 shrink-0 items-center justify-center">–</span>
@@ -108,6 +124,7 @@ export function CompetitionHistory({ rows }: { rows: readonly HistoryRow[] }) {
         { key: "category", header: t("category") },
         { key: "club", header: t("club") },
         { key: "placement", header: t("placement") },
+        ...(column ? [{ key: "own", header: column.header }] : []),
       ]}
       rows={rows.map((row) => ({
         id: [row.competition.id, row.category.code, row.weightClass].join("/"),
@@ -117,11 +134,12 @@ export function CompetitionHistory({ rows }: { rows: readonly HistoryRow[] }) {
           category: category(row),
           club: row.club ?? "–",
           placement: medal(row),
+          ...(column && { own: column.cell(row) }),
         },
         phone: (
           <div className="flex gap-3">
             {medal(row)}
-            <div className="flex min-w-0 flex-col wrap-anywhere hyphens-auto">
+            <div className="flex min-w-0 grow flex-col wrap-anywhere hyphens-auto">
               <p className="font-display text-card-title font-extrabold italic">
                 {row.competition.name}
               </p>
@@ -130,6 +148,14 @@ export function CompetitionHistory({ rows }: { rows: readonly HistoryRow[] }) {
               </p>
               {row.club !== null && <p className="text-meta text-muted">{row.club}</p>}
             </div>
+            {column && (
+              <div className="shrink-0 text-right">
+                {column.cell(row)}
+                <p aria-hidden="true" className="text-meta text-muted">
+                  {column.header}
+                </p>
+              </div>
+            )}
           </div>
         ),
       }))}

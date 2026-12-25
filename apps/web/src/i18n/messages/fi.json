@@ -1301,7 +1301,9 @@
     "whoCanActDescription": "Huoltajat, valmentajat ja seurat",
     "requestsWaiting": "{count, plural, one {Huoltajapyyntö odottaa päätöstäsi} other {# huoltajapyyntöä odottaa päätöstäsi}}",
     "profile": "Omat tiedot",
-    "signInDetails": "Kirjautuminen"
+    "signInDetails": "Kirjautuminen",
+    "record": "Kilpailuhistoria",
+    "recordDescription": "Kilpailut, ottelut ja tilastot"
   },
   "search": {
     "title": "Haku",
@@ -1509,6 +1511,81 @@
     "empty": "Ei vielä tuloksia.",
     "emptyText": "Tulokset näkyvät tässä ensimmäisen kilpailun jälkeen."
   },
+  "privateRecord": {
+    "title": "Kilpailuhistoria",
+    "loading": "Ladataan kilpailuhistoriaa…",
+    "loadFailed": "Kilpailuhistorian lataaminen epäonnistui.",
+    "retry": "Yritä uudelleen",
+    "signInFirst": "Kirjaudu ensin sisään.",
+    "toSignIn": "Siirry kirjautumiseen",
+    "actingFor": "Toimit henkilön puolesta",
+    "whoSees": "Tämän näkevät vain sinä ja ne, jotka voivat toimia puolestasi, sekä seurasi edustajat ja ylläpitäjät. Tappiot ja ottelut eivät näy julkisesti.",
+    "whoSeesOther": "Tämän näkevät vain {name} ja ne, jotka voivat toimia hänen puolestaan, sekä hänen seuransa edustajat ja ylläpitäjät. Tappiot ja ottelut eivät näy julkisesti.",
+    "summary": "Yhteenveto",
+    "wins": "Voitot",
+    "losses": "Tappiot",
+    "winPercentage": "Voitto-%",
+    "percentage": "{value} %",
+    "publicPage": "Näytä julkinen sivu",
+    "hiddenTitle": "Julkinen sivusi on piilotettu",
+    "hiddenTitleOther": "Julkinen sivu on piilotettu",
+    "hiddenText": "Sivua ei näytetä kenellekään, eikä sitä löydy haulla.",
+    "toSetting": "Siirry asetukseen",
+    "tabsLabel": "Historian sivut",
+    "tabs": {
+      "competitions": "Kilpailut",
+      "matches": "Ottelut"
+    },
+    "winsLosses": "V–T",
+    "winsLossesText": "{wins, plural, one {# voitto} other {# voittoa}}, {losses, plural, one {# tappio} other {# tappiota}}",
+    "groupRecord": "voitot–tappiot {wins}–{losses}",
+    "noMatches": "Ei vielä otteluita.",
+    "result": {
+      "win": "Voitto",
+      "loss": "Tappio",
+      "none": "Ei voittajaa"
+    },
+    "unnamed": "Nimeä ei saatavilla",
+    "score": "Pisteet",
+    "technique": "Tekniikka",
+    "round": "Kierros",
+    "scores": {
+      "ippon": "Ippon",
+      "waza_ari": "Waza-ari",
+      "yuko": "Yuko",
+      "other": "Muu",
+      "not_available": "Tietoja ei saatavilla"
+    },
+    "otherBecause": "Muu ({reason})",
+    "reasons": {
+      "walkover": "luovutus",
+      "hansoku_make": "hansoku-make",
+      "direct_hansoku_make": "hansoku-make",
+      "double_hansoku_make": "hansoku-make molemmille",
+      "sogo_gachi": "sogo-gachi",
+      "kiken_gachi": "keskeytys",
+      "decision": "tuomariäänestys",
+      "gs_decision": "tuomariäänestys jatkoajalla",
+      "golden_score_one_point": "jatkoaika",
+      "shido": "shido",
+      "both_no_show": "kumpikaan ei saapunut"
+    },
+    "techniques": {
+      "throw": "Heitto",
+      "hold": "Sidonta",
+      "choke": "Kuristus",
+      "armlock": "Käsilukko"
+    },
+    "rounds": {
+      "round_1": "1. kierros",
+      "round_2": "2. kierros",
+      "quarter_final": "Puolivälierä",
+      "semi_final": "Välierä",
+      "bronze": "Pronssiottelu",
+      "final": "Finaali",
+      "repechage": "Keräily"
+    }
+  },
   "myRegistrations": {
     "title": "Ilmoittautumiset",
     "intro": "Kaikki ilmoittautumiset, jotka olet tehnyt tai jotka koskevat sinua tai lapsiasi.",
@@ -1669,6 +1746,7 @@
     "kyu": "{number}. kyu",
     "dan": "{number}. dan",
     "registrations": "Ilmoittautumiset",
+    "record": "Kilpailuhistoria",
     "profile": "Tiedot",
     "hasLogin": "{name} käyttää omaa tunnusta.",
     "noLogin": "Ei omaa tunnusta.",

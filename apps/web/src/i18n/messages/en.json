@@ -1301,7 +1301,9 @@
     "whoCanActDescription": "Guardians, coaches and clubs",
     "requestsWaiting": "{count, plural, one {A guardian request is waiting for your decision} other {# guardian requests are waiting for your decision}}",
     "profile": "My profile",
-    "signInDetails": "Sign-in"
+    "signInDetails": "Sign-in",
+    "record": "Competition record",
+    "recordDescription": "Competitions, matches and statistics"
   },
   "search": {
     "title": "Search",
@@ -1509,6 +1511,81 @@
     "empty": "No results yet.",
     "emptyText": "Results appear here after the first competition."
   },
+  "privateRecord": {
+    "title": "Competition record",
+    "loading": "Loading the competition record…",
+    "loadFailed": "The competition record could not be loaded.",
+    "retry": "Try again",
+    "signInFirst": "Sign in first.",
+    "toSignIn": "Go to sign-in",
+    "actingFor": "Acting for",
+    "whoSees": "Only you, those who can act for you, your club's representatives and administrators see this. Losses and matches are not public.",
+    "whoSeesOther": "Only {name}, those who can act for them, their club's representatives and administrators see this. Losses and matches are not public.",
+    "summary": "Summary",
+    "wins": "Wins",
+    "losses": "Losses",
+    "winPercentage": "Win %",
+    "percentage": "{value}%",
+    "publicPage": "Show the public page",
+    "hiddenTitle": "Your public page is hidden",
+    "hiddenTitleOther": "The public page is hidden",
+    "hiddenText": "The page isn't shown to anyone, and search doesn't find it.",
+    "toSetting": "Go to the setting",
+    "tabsLabel": "Record pages",
+    "tabs": {
+      "competitions": "Competitions",
+      "matches": "Matches"
+    },
+    "winsLosses": "W–L",
+    "winsLossesText": "{wins, plural, one {# win} other {# wins}}, {losses, plural, one {# loss} other {# losses}}",
+    "groupRecord": "wins–losses {wins}–{losses}",
+    "noMatches": "No matches yet.",
+    "result": {
+      "win": "Win",
+      "loss": "Loss",
+      "none": "No winner"
+    },
+    "unnamed": "Name not available",
+    "score": "Score",
+    "technique": "Technique",
+    "round": "Round",
+    "scores": {
+      "ippon": "Ippon",
+      "waza_ari": "Waza-ari",
+      "yuko": "Yuko",
+      "other": "Other",
+      "not_available": "Not available"
+    },
+    "otherBecause": "Other ({reason})",
+    "reasons": {
+      "walkover": "walkover",
+      "hansoku_make": "hansoku-make",
+      "direct_hansoku_make": "hansoku-make",
+      "double_hansoku_make": "hansoku-make for both",
+      "sogo_gachi": "sogo-gachi",
+      "kiken_gachi": "withdrawal",
+      "decision": "decision",
+      "gs_decision": "decision in golden score",
+      "golden_score_one_point": "golden score",
+      "shido": "shido",
+      "both_no_show": "neither showed up"
+    },
+    "techniques": {
+      "throw": "Throw",
+      "hold": "Hold-down",
+      "choke": "Choke",
+      "armlock": "Armlock"
+    },
+    "rounds": {
+      "round_1": "Round 1",
+      "round_2": "Round 2",
+      "quarter_final": "Quarter-final",
+      "semi_final": "Semi-final",
+      "bronze": "Bronze match",
+      "final": "Final",
+      "repechage": "Repechage"
+    }
+  },
   "myRegistrations": {
     "title": "Registrations",
     "intro": "All registrations that you have made or that concern you or your children.",
@@ -1669,6 +1746,7 @@
     "kyu": "{number}. kyu",
     "dan": "{number}. dan",
     "registrations": "Registrations",
+    "record": "Competition record",
     "profile": "Profile",
     "hasLogin": "{name} has their own login.",
     "noLogin": "No own login.",

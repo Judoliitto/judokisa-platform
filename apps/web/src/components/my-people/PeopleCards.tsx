@@ -13,15 +13,13 @@ import { formatFinnishDay } from "../../lib/dates";
 import {
   fullName,
   gradeParts,
-  personPath,
   stepDownText,
   type FamilyPerson,
   type GuardianRequest,
   type MyPerson,
 } from "../../lib/my-people";
 import { myRegistrationsPath } from "../../lib/my-registrations";
-import { pathInLocale } from "../../i18n/locale";
-import { whoCanActPath } from "../../lib/navigation";
+import { profilePath, recordPath, whoCanActPath } from "../../lib/navigation";
 
 /** The own-login invitation on a card: what its buttons do and what has just happened. */
 export interface InvitationControls {
@@ -56,27 +54,27 @@ function useDetails({ dateOfBirth, clubs, judoGrade }: FamilyPerson): string | u
   return parts.length > 0 ? parts.join(" · ") : undefined;
 }
 
-function useLinks(profileHref: string, name: string, actingHref?: string): PersonCardLink[] {
+function useLinks(name: string, personId?: string): PersonCardLink[] {
   const t = useTranslations("myPeople");
   const locale = useLocale() === "en" ? "en" : "fi";
   return [
     // One list for everyone the caller registers, so each card's link leads to it.
     { href: myRegistrationsPath(locale), label: t("registrations") },
-    { href: profileHref, label: t("profile") },
-    ...(actingHref ? [{ href: actingHref, label: t("whoCanAct") }] : []),
+    { href: recordPath(locale, personId), label: t("record") },
+    { href: profilePath(locale, personId), label: t("profile") },
+    ...(personId ? [{ href: whoCanActPath(locale, personId), label: t("whoCanAct") }] : []),
   ].map((link) => ({ ...link, accessibleName: `${link.label}: ${name}` }));
 }
 
 export function MeCard({ person }: { person: FamilyPerson }) {
   const t = useTranslations("myPeople");
-  const locale = useLocale() === "en" ? "en" : "fi";
   const name = fullName(person);
   return (
     <PersonCard
       name={name}
       details={useDetails(person)}
       badge={<Chip tone="info">{t("me")}</Chip>}
-      links={useLinks(pathInLocale("/omat/tiedot", locale), name)}
+      links={useLinks(name)}
     />
   );
 }
@@ -91,7 +89,6 @@ export function ChildCard({
   invitation: InvitationControls;
 }) {
   const t = useTranslations("myPeople");
-  const locale = useLocale() === "en" ? "en" : "fi";
   const { person, relationship, hasAccount, accountEmail, claimInvitation, actions } = entry;
   const name = fullName(person);
   const inviteText = useTranslations("invitation");
@@ -102,7 +99,7 @@ export function ChildCard({
       name={name}
       details={useDetails(person)}
       badge={<Chip tone="success">{t(`relationship.${relationship}`)}</Chip>}
-      links={useLinks(personPath(person.id, locale), name, whoCanActPath(locale, person.id))}
+      links={useLinks(name, person.id)}
       footer={
         actions.includes("step_down") && (
           <Button
