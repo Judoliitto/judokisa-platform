@@ -7,7 +7,7 @@
 | **Requirements** | [§2.4](../requirements/2-roles-and-permissions.md#24-club-roles), [§2.7](../requirements/2-roles-and-permissions.md#27-permission-matrix) club rows, [§3 Club](../requirements/3-core-entities.md#club), [§3 Person](../requirements/3-core-entities.md#person) (club memberships), [§5 First Version Without SuomiSport Sync](../requirements/5-business-rules.md#first-version-without-suomisport-sync), [§5 Delegation Rules](../requirements/5-business-rules.md#delegation-rules), [§4.4](../requirements/4.04-bulk-registration.md) (previous competitors) |
 | **UX flows** | F5 step 1 |
 | **Depends on** | [authorization.md](../authorization.md) §5–§8, [domain-model.md](../domain-model.md) §3, [features/identity-accounts.md](identity-accounts.md) (person matching), [features/delegations.md](delegations.md) (club blocks, vouching) |
-| **Last updated** | 19.12.2026 |
+| **Last updated** | 25.12.2026 |
 
 ## 1. Goal
 
@@ -92,7 +92,10 @@ These operations go into `api/openapi.yaml` when this spec is approved. The `clu
 | Previous competitors | Normal | Name, last competition and date, last category. "Add as member" per row, and for many rows at once | F5 |
 | Previous competitors | Empty | "Nobody has competed for the club in the last three years." | F5 |
 | Club representatives | Normal | Active representatives (name, since when). Pending requests with "approve" and "reject". "Step down" on one's own row | F5 |
-| My clubs | Normal | For the person or a child: each membership with its status (member, waiting for the club, the club wants to add you), "end membership", and "join a club" | F4, F6 |
+| Profile | Club field | The clubs, a requested one marked "waiting for the club", and a link to "My clubs". Someone who may not act on the person side sees the clubs without the link | F4, F6 |
+| My clubs | Normal | For the person or a child: each membership with its status (member, waiting for the club, the club wants to add you), "end membership" or, for a request, "cancel the request", and "join a club". Opened from the profile, and Back leads there | F4, F6 |
+| My clubs | Empty | "No clubs yet." and "join a club" | F4, F6 |
+| My clubs | End membership | Asks first: the club's representatives can no longer act for the person, and entries already made keep the club | F4, F6 |
 | My clubs | Club wants to add you | "Tampereen Judo wants to add Onni as a member. Its representatives could then register him and see his date of birth, grade and results, but not your contact details." Buttons "confirm" and "reject" | F6 |
 | Join a club | Form | Club picker with search; "My club isn't listed" lets the user type a name (BR-CLB-002) | F4, F6 |
 | Join a club | Pending club | "We've added [name] to the club list. The federation will check it." | F4, F6 |
@@ -223,7 +226,7 @@ And her membership in Tampereen Judo is confirmed
 Verifies: `BR-CLB-008`, `BR-CLB-006`
 
 ```gherkin
-Given Topias Räsänen has a membership in Tampereen Judo that he requested and that is not yet confirmed
+Given Topias Räsänen has a membership in Tampereen Judo that his guardian requested and that is not yet confirmed
 When Mikko Rantanen tries to register him for Tampereen Talvijudo 2026
 Then the request is denied
 But Topias's profile shows Tampereen Judo as his club, marked "waiting for the club"
@@ -365,6 +368,35 @@ Then Lauri has no membership in Tampereen Judo
 And he appears in Tampereen Judo's previous competitors list
 ```
 
+### `AC-CLB-019` — Changing clubs
+
+Verifies: `BR-CLB-005`, `BR-CLB-008`, `BR-CLB-011`
+
+```gherkin
+Given Iida Lehtinen (age 14) is a confirmed member of Vantaan Jukara
+And she has an entry in Lahden Marraskuun Judo 2026 with Vantaan Jukara as its club
+When she asks to join Tampereen Judo
+Then "My clubs" shows Vantaan Jukara as a member and Tampereen Judo as waiting for the club
+And a new registration for her can name either club
+When she ends her membership in Vantaan Jukara
+Then a new registration for her can name Tampereen Judo but not Vantaan Jukara
+And her entry in Lahden Marraskuun Judo 2026 still has Vantaan Jukara as its club
+```
+
+### `AC-CLB-020` — Cancelling a request and asking again
+
+Verifies: `BR-CLB-005`, `BR-CLB-011`, `BR-CLB-012`
+
+```gherkin
+Given Sanna Lehtinen has asked for Eetu Lehtinen to join Tampereen Judo
+When she asks for the same club again
+Then Eetu still has one membership in Tampereen Judo that is not ended
+When she cancels the request
+Then Tampereen Judo is no longer among Eetu's clubs
+When she asks to join Tampereen Judo for him again
+Then the membership is requested, started by the person
+```
+
 ## 8. Notifications
 
 | ID | Trigger | Recipients |
@@ -388,7 +420,7 @@ And he appears in Tampereen Judo's previous competitors list
 
 - **Turning 13:** from that day the athlete with an account is on the person side, so a club-started request now waits for them or a guardian. Requests made before then stay valid.
 - **The guardian link becomes active after a club-started membership was confirmed at once:** the membership stays confirmed. The guardian sees it in "My clubs" and can end it.
-- **The same person is added by two representatives of the same club at once:** there is one non-ended membership per (person, club), so the second request returns the first.
+- **The same person is added by two representatives of the same club at once:** there is one non-ended membership per (person, club), so the second request returns the first. The same holds when the person side asks twice.
 - **The athlete blocks the club while a request is pending:** the request stays, but confirming it gives no scope while the block lasts (BR-ID-046).
 - **The person is merged:** memberships move to the kept person. Two memberships in the same club combine as in BR-CLB-003.
 - **The person is erased (GDPR):** memberships end with `end_reason = erased`.

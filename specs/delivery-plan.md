@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **Requirements** | [§1](requirements/1-overview.md), [§7](requirements/7-non-functional.md) |
 | **Depends on** | Every feature spec it lists; developer-experience.md; ADR-0003, ADR-0004, ADR-0007, ADR-0008 |
-| **Last updated** | 23.12.2026 |
+| **Last updated** | 25.12.2026 |
 
 This file says **what** is built and in which order: slices, the acceptance criteria that define each one, and what is left out. GitHub says **who and when**: issues, assignments and the project board. Tests say **what is done**. See AGENTS.md "Picking up work".
 
@@ -39,6 +39,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 4c | F8 Organizer's competitor list | A competition's organizers see and edit every entry in the same table, and promote from the waiting list | Agreed 23.12.2026 |
 | 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets their own login, and guardian rights end at 18. The first nightly jobs and local email | Agreed 23.12.2026 |
 | 5b | Omat navigation | Omat is the hub of the personal pages: a shorter menu, a way back from every subpage on the web, and an Omat page in four groups | Agreed 25.12.2026 |
+| 5c | My clubs | A person or their guardian sees the person's clubs, asks to join one and leaves one | Markus agrees it by merging the PR that adds it |
 
 Later, in an order decided when slice 5 ends:
 
@@ -51,7 +52,7 @@ Later, in an order decided when slice 5 ends:
 - coaches and trusted helpers, including `AC-AUTH-008`, `AC-AUTH-009` and `AC-AUTH-016`;
 - results interface (F2, needs ADR-0006), including `AC-CMP-021`;
 - Google, Apple and Microsoft sign-in;
-- clubs and memberships management;
+- the rest of clubs and memberships: the club representatives' tools, club names typed in by users, and becoming a representative;
 - referees (F7), including `AC-CMP-020`;
 - info pages;
 - administration (F10).
@@ -262,6 +263,28 @@ It comes before slice 4 because slice 4's registration action bar and My registr
 - `AC-UI-011`, `AC-UI-012`, `AC-UI-013`
 
 **Not in this slice:** the empty sections of "Kuka voi toimia puolestani", and new blocks on Omat (following, results).
+
+### Slice 5c — My clubs
+
+**Why now:** nobody can change a club in Judokisa. An adult who signs up can't compete for a club, and a child who changes clubs stays in the old one. The rest of clubs.md can wait.
+
+**Outcome:**
+- The profile's club field leads to "Seurat", where the person, if 13 or older, or their guardian sees each club and its status, asks to join an approved club, cancels a request and leaves a club.
+- A requested club can be chosen in registration at once (BR-CLB-008). Entries already made keep their club (BR-CLB-011).
+- The club's representatives and Administrators confirm and reject requests, only through the API. The representatives get access to the person only when the request is confirmed.
+
+**Agreed for build:** Markus agrees this slice by merging the PR that adds it. The screens wait for a mockup that he has reviewed, because no prototype shows them. The API doesn't wait.
+
+**Acceptance criteria:**
+- `AC-CLB-007`, `AC-CLB-009`, `AC-CLB-010`, `AC-CLB-011`, `AC-CLB-019`, `AC-CLB-020`
+
+**Builds:** `listPersonClubMemberships`, `requestClubMembership` (with `clubId` only), `confirmClubMembership`, `rejectClubMembership` and `endClubMembership`; the end fields of ClubMembership, and a database key that lets a person rejoin a club they left; the screens "My clubs" and "Join a club".
+
+**Known gaps:**
+- No screen shows a club or an Administrator the waiting requests, and nobody is notified of them (`NTF-CLB-001` to `NTF-CLB-003`). A request can wait until the representatives' tools are built. The person can still compete for the club; the club's representatives can't act for them. No screen says that the club has been told.
+- A club that isn't in the list can't be typed in.
+
+**Not in this slice:** typed club names and merging clubs (`AC-CLB-002`, `AC-CLB-003`), members added by a club (`AC-CLB-004`, `AC-CLB-005`, `AC-CLB-006`), the review queue (`AC-CLB-008`), the member and previous competitor lists (`AC-CLB-012`, `AC-CLB-013`), Club Representatives (`AC-CLB-014` to `AC-CLB-017`), and asking for a club at sign-up.
 
 ### Slice 0b — Cloud foundation
 
