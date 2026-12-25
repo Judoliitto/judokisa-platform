@@ -44,6 +44,13 @@ export default function Omat({ loaderData }: Route.ComponentProps) {
   const locale = useLocale() === "en" ? "en" : "fi";
   const context = useContext(SessionContext);
   const person = context?.session?.account.person;
+  const accountId = context?.session?.account.accountId;
+  // On a phone Tehtävät is above Henkilöt and Tili: they wait until it is known whether it is
+  // there and how tall it is, so that no row moves under the user's finger. Once shown, they stay.
+  const tasks = useContext(MyTasksContext);
+  const [settledFor, setSettledFor] = useState<string>();
+  if (accountId && tasks.state !== "loading" && settledFor !== accountId) setSettledFor(accountId);
+  const waiting = settledFor !== accountId;
 
   if (context?.restoring || !person) {
     return (
@@ -92,7 +99,7 @@ export default function Omat({ loaderData }: Route.ComponentProps) {
           <MyRegistrationsBlock key={context.session?.account.accountId} />
           <TasksBlock />
         </div>
-        <div className="flex min-w-0 flex-col gap-8 lg:flex-1">
+        <div className={`min-w-0 flex-col gap-8 lg:flex lg:flex-1 ${waiting ? "hidden" : "flex"}`}>
           <PeopleBlock key={context.session?.account.accountId} />
           <AccountBlock />
         </div>

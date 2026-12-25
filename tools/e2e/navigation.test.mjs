@@ -417,3 +417,45 @@ describe("AC-UI-012 — A subpage leads back to the page above it", () => {
     });
   });
 });
+
+describe("AC-UI-012 — the account page leads back to Omat only when signed in", () => {
+  const above = (page, name) => page.getByRole("main").getByRole("link", { name, exact: true });
+  const arrow = (page, name) => page.getByRole("banner").getByRole("link", { name, exact: true });
+  const languages = [
+    { path: "/kirjaudu", omat: "/omat", title: "Omat", back: "Takaisin: Omat" },
+    { path: "/en/kirjaudu", omat: "/en/omat", title: "My page", back: "Back: My page" },
+  ];
+
+  for (const [name, viewport] of [
+    ["web", web],
+    ["phone", phone],
+  ]) {
+    it(`AC-UI-012: on the ${name}, signed out and signed in`, async () => {
+      await withPage(viewport, async (page) => {
+        const backLinks = async ({ title, back }) => [
+          await above(page, title).filter({ visible: true }).count(),
+          await arrow(page, back).filter({ visible: true }).count(),
+        ];
+        for (const language of languages) {
+          await open(page, language.path);
+          assert.deepEqual(await backLinks(language), [0, 0], `signed out, ${language.path}`);
+        }
+        await open(page, "/kirjaudu");
+        await page.getByRole("button", { name: "Sanna Lehtinen" }).click();
+        await page.getByText("Kirjautuneena Sanna Lehtinen").waitFor();
+        for (const language of languages) {
+          await open(page, language.path);
+          const link = (viewport === web ? above : arrow)(
+            page,
+            viewport === web ? language.title : language.back,
+          );
+          await link.waitFor();
+          assert.deepEqual(await backLinks(language), viewport === web ? [1, 0] : [0, 1]);
+          assert.deepEqual(await layoutProblems(page), []);
+          await link.click();
+          await page.waitForURL(origin + language.omat);
+        }
+      });
+    });
+  }
+});

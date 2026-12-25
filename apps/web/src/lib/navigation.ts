@@ -12,8 +12,8 @@ export interface PageHandle {
   section?: NavigationSection;
   /** False on the video page and where a task has its own action bar (BR-UI-011). */
   bottomNav?: boolean;
-  /** On subpages: the page above, where Back goes (BR-UI-014). */
-  back?: (context: BackContext) => BackTarget;
+  /** On subpages: the page above, where Back goes (BR-UI-014). Nothing where there is none. */
+  back?: (context: BackContext) => BackTarget | undefined;
   /** The page draws its own way back on the web, a breadcrumb: Back stays in the phone header. */
   ownBackLink?: boolean;
 }
@@ -22,6 +22,8 @@ export interface BackContext {
   locale: Locale;
   params: Readonly<Record<string, string | undefined>>;
   matches: readonly { loaderData?: unknown }[];
+  /** False also until the session is known. */
+  signedIn: boolean;
 }
 
 export interface BackTarget {

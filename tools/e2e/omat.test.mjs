@@ -162,3 +162,59 @@ describe("Omat's groups (design-system.md §5.3)", () => {
     );
   });
 });
+
+describe("Omat while the tasks load (BR-UI-015)", () => {
+  /** Where each link and heading of the page is now, hidden ones left out. */
+  async function positions(main) {
+    const found = new Map();
+    for (const element of await main.locator("a, h1, h2").all()) {
+      const box = await element.boundingBox();
+      if (box) found.set(await element.textContent(), Math.round(box.y));
+    }
+    return found;
+  }
+
+  for (const [persona, expected] of [
+    ["Aino Koskinen", ["Ilmoittautumiset", "Henkilöt", "Tili"]],
+    ["Leena Virtanen", ["Ilmoittautumiset", "Tehtävät", "Henkilöt", "Tili"]],
+  ]) {
+    it(`moves nothing shown to ${persona} when the tasks arrive`, async () => {
+      const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      context.setDefaultTimeout(30_000);
+      try {
+        const page = await context.newPage();
+        await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
+        await page.getByRole("button", { name: persona }).click();
+        await page.getByText("Kirjautuneena " + persona).waitFor();
+        await page.waitForLoadState("networkidle");
+
+        const held = Promise.withResolvers();
+        await page.route("**/manage/competitions?*", async (route) => {
+          await held.promise;
+          await route.continue();
+        });
+        const asked = page.waitForRequest("**/manage/competitions?*");
+        await page.goto(origin + "/omat");
+        await asked;
+        const main = page.getByRole("main");
+        const registrations = group(main, "Ilmoittautumiset");
+        await registrations.getByRole("status").waitFor({ state: "detached" });
+        const before = await positions(main);
+        assert.ok(before.has("Kaikki ilmoittautumiset"));
+        assert.deepEqual(await groups(main), ["Ilmoittautumiset", "Tehtävät"]);
+
+        held.resolve();
+        await group(main, "Henkilöt").getByRole("link", { name: "Kaikki henkilöt" }).waitFor();
+        await page.waitForLoadState("networkidle");
+        assert.deepEqual(await groups(main), expected);
+        const after = await positions(main);
+        // Tehtävät goes for someone who manages nothing: its heading is not a row to tap.
+        for (const [name, y] of before) {
+          if (name !== "Tehtävät") assert.equal(after.get(name), y, `${name} moved`);
+        }
+      } finally {
+        await context.close();
+      }
+    });
+  }
+});
