@@ -3,7 +3,7 @@
 // (README.md). The acceptance criteria name Tampereen Talvijudo and Pohjoisen Judokisat, which the
 // sample data gives no manager and no promotion by hand, so the tests arrange that in the database
 // and put everything back.
-/* global fetch, AbortSignal, document, getComputedStyle -- Node.js 24 globals; the last two in the browser */
+/* global fetch, AbortSignal, document, getComputedStyle, URLSearchParams -- Node.js 24 globals; the last two in the browser */
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -452,7 +452,6 @@ describe("the organizers' competitors", () => {
       await page.getByLabel("Hae nimellä").last().fill("ojala kasper");
       await bar(page).getByText("1 ei näy nykyisillä suodattimilla").waitFor();
       await tick(selectAll(page));
-      await tick(selectAll(page));
       // Only the row shown left the selection.
       await bar(page).getByText("1 valittu").first().waitFor();
       assert.ok(!page.url().includes("Ojala"), "nothing about the selection in the address");
@@ -523,12 +522,21 @@ describe("the organizers' competitors", () => {
   it("AC-REG-118: the address opens the tab filtered to a category and weight class", async () => {
     await onTab("Leena Virtanen", TAMPERE, async (page) => {
       const address = `${origin}/hallinta/kilpailut/${TAMPERE}/kilpailijat`;
-      await page.goto(`${address}?sarja=${EETU.p11}&paino=-34`, { waitUntil: "networkidle" });
+      await page.goto(`${address}?sarja=${EETU.p11}`, { waitUntil: "networkidle" });
+      await shown(page, "/ 231 kilpailijaa");
+      // A weight class of P11 that the sample data has competitors in.
+      const weights = page.getByLabel("Paino");
+      const weight = await weights.locator("option").nth(1).getAttribute("value");
+
+      await page.goto(`${address}?${new URLSearchParams({ sarja: EETU.p11, paino: weight })}`, {
+        waitUntil: "networkidle",
+      });
       await shown(page, "/ 231 kilpailijaa");
       assert.equal(await page.getByLabel("Sarja", { exact: true }).inputValue(), EETU.p11);
-      assert.equal(await page.getByLabel("Paino").inputValue(), "-34");
-      for (const text of await table(page).locator("tbody tr").allInnerTexts()) {
-        assert.match(text, /P11 −34 kg/);
+      assert.equal(await weights.inputValue(), weight);
+      const rows = await table(page).locator("tbody tr").allInnerTexts();
+      for (const text of rows) {
+        assert.ok(text.includes(`P11 ${weight.replace("-", "−")} kg`), text);
       }
 
       await page.goto(`${address}?sarja=tuntematon&paino=-999`, { waitUntil: "networkidle" });
