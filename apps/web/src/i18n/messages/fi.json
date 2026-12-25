@@ -300,7 +300,8 @@
       "draft": "Luonnos",
       "loading": "Ladataan"
     },
-    "filterTable": "Suodatettava taulukko"
+    "filterTable": "Suodatettava taulukko",
+    "classTiles": "Painoluokkaruudut"
   },
   "video": {
     "title": "Video – {name}",
@@ -836,13 +837,15 @@
         "title": "Painoluokat",
         "list": "Sarjan painoluokat",
         "remove": "Poista painoluokka {label}",
-        "locked": "Painoluokkaa ei voi poistaa, kun sarjassa on ilmoittautumisia. Siirrä tai peru ilmoittautumiset ensin.",
+        "locked": "Lukittua painoluokkaa ei voi poistaa, koska siinä on ilmoittautumisia.",
         "new": "Lisää painoluokka",
         "placeholder": "esim. -70",
         "add": "Lisää",
         "help": "Painoluokat järjestetään nousevaan järjestykseen. Viimeinen voi olla +-luokka, jonka raja on sama kuin edellisen. Avoin sarja: kirjoita open.",
         "added": "{label} lisätty",
-        "removed": "{label} poistettu"
+        "removed": "{label} poistettu",
+        "lockedMark": "Lukittu",
+        "onlyEnded": "Vain peruttuja tai poistettuja ilmoittautumisia: {classes}."
       },
       "errors": {
         "required": "Täytä tämä kenttä.",
@@ -868,7 +871,19 @@
       "failures": {
         "denied": "Sinulla ei ole oikeutta tähän muutokseen.",
         "failed": "Tallennus ei onnistunut. Yritä uudelleen.",
-        "entries": "Sarjassa on ilmoittautumisia. Siirrä tai peru ne ensin."
+        "entries": "Sarjassa on ilmoittautumisia. Siirrä tai peru ne ensin.",
+        "classEntries": "Ilmoittautuminen ehti painoluokkaan {classes}, joten sitä ei voi poistaa. Luokka palautettiin listalle. Muutoksiasi ei ole vielä tallennettu: tallenna uudelleen."
+      },
+      "entriesCapacity": "{count} / {max} ilm.",
+      "classes": {
+        "list": "{code}: painoluokat",
+        "weight": "{weight} kg",
+        "open": "Avoin paino",
+        "competitors": "{count, plural, one {# kilpailija} other {# kilpailijaa}}",
+        "empty": "Tyhjä",
+        "few": "Vähän kilpailijoita",
+        "fewTitle": "{count, plural, one {# painoluokassa} other {# painoluokassa}} on vain 1–2 kilpailijaa.",
+        "fewText": "Avaa luokka, niin näet kilpailijat ja voit siirtää heidät toiseen luokkaan."
       },
       "unfinished": {
         "label": "Kesken oleva siirto",

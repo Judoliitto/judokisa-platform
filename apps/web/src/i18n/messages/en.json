@@ -300,7 +300,8 @@
       "draft": "Draft",
       "loading": "Loading"
     },
-    "filterTable": "Filterable table"
+    "filterTable": "Filterable table",
+    "classTiles": "Weight class tiles"
   },
   "video": {
     "title": "Video – {name}",
@@ -836,13 +837,15 @@
         "title": "Weight classes",
         "list": "The category's weight classes",
         "remove": "Remove weight class {label}",
-        "locked": "A weight class can't be removed while the category has entries. Move or withdraw the entries first.",
+        "locked": "A locked weight class can't be removed because it has entries.",
         "new": "Add weight class",
         "placeholder": "e.g. -70",
         "add": "Add",
         "help": "Weight classes are sorted from light to heavy. The last may be a + class with the same limit as the one before it. Open category: type open.",
         "added": "{label} added",
-        "removed": "{label} removed"
+        "removed": "{label} removed",
+        "lockedMark": "Locked",
+        "onlyEnded": "Only withdrawn or removed entries: {classes}."
       },
       "errors": {
         "required": "Fill in this field.",
@@ -868,7 +871,19 @@
       "failures": {
         "denied": "You aren't allowed to make this change.",
         "failed": "Saving failed. Try again.",
-        "entries": "The category has entries. Move or withdraw them first."
+        "entries": "The category has entries. Move or withdraw them first.",
+        "classEntries": "An entry arrived in weight class {classes}, so it can't be removed. The class is back in the list. Your changes are not saved yet: save again."
+      },
+      "entriesCapacity": "{count} / {max} entries",
+      "classes": {
+        "list": "{code}: weight classes",
+        "weight": "{weight} kg",
+        "open": "Open weight",
+        "competitors": "{count, plural, one {# competitor} other {# competitors}}",
+        "empty": "Empty",
+        "few": "Few competitors",
+        "fewTitle": "{count, plural, one {# weight class has} other {# weight classes have}} only 1–2 competitors.",
+        "fewText": "Open a class to see its competitors and move them to another class."
       },
       "unfinished": {
         "label": "Unfinished move",
