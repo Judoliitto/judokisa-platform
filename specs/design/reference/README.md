@@ -43,7 +43,7 @@ Not captured:
 | Choose persons | `F4-register-choose-persons` | Step 1 on Tampereen Talvijudo 2026, nothing chosen yet |
 | Per-person form | `F4-register-person-form` | Step 2 for Eetu and Iida: category and weight per person, contact details |
 | Ineligible category | `F4-register-ineligible-category` | Eetu (9 years old) in U21 miehet: amber warning, registration still allowed |
-| Full competition | `F4-register-full-competition` | Pohjoisen Judokisat 2027 is full: notice "Kilpailu on täynnä", button "Ilmoittaudu jonotuslistalle" |
+| Full competition | `F4-register-full-competition` | Pohjoisen Judokisat 2027 is full: step 1 with the notice "Kilpailu on täynnä" and the button "Seuraava". Reached with "Ilmoittaudu jonotuslistalle" on the overview |
 | Review | `F4-register-review` | Step 3 "Tarkista ja vahvista" for Tampere, two persons |
 | Confirmation | `F4-register-confirmation` | Two registrations confirmed, change and cancel dates |
 | Waitlisted confirmation | `F4-register-waitlisted-confirmation` | Eetu on the Pohjoisen waiting list, position 7 |
