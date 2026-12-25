@@ -47,6 +47,7 @@ export {
   type RadioGroupVariant,
   type RadioOption,
 } from "./RadioGroup.tsx";
+export { Switch, type SwitchProps } from "./Switch.tsx";
 export { TextArea, type TextAreaProps } from "./TextArea.tsx";
 export { CapacityBar, type CapacityBarProps } from "./CapacityBar.tsx";
 export { Button, type ButtonProps, type ButtonVariant } from "./Button.tsx";

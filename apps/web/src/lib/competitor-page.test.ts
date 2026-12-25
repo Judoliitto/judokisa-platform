@@ -12,6 +12,7 @@ const AINO = id("4004");
 const NO_RESULTS = id("4005");
 const UNSCORED = id("4006");
 const HIDDEN = id("4007");
+const WITH_AVATAR = id("4008");
 const UNKNOWN = id("ffff");
 const FAILS = id("eeee");
 
@@ -26,7 +27,8 @@ const row = (name: string, date: string, weightClass: string | null, placement: 
 const aino = {
   firstName: "Aino",
   lastName: "Koskinen",
-  avatar: "some-picture",
+  avatar: null,
+  avatarBelt: null,
   clubs: [{ id: id("1"), name: "Seinäjoen JS" }],
   summary: {
     competitions: 2,
@@ -44,6 +46,7 @@ const none = { competitions: 0, firstPlaces: 0, secondPlaces: 0, thirdPlaces: 0 
 const noWins = { ippon: 0, wazaAri: 0, yuko: 0, other: 0, notAvailable: 0 };
 const answers: Record<string, unknown> = {
   [AINO]: aino,
+  [WITH_AVATAR]: { ...aino, avatar: "fox", avatarBelt: "brown" },
   [NO_RESULTS]: { ...aino, summary: { ...none, winsByScore: noWins }, history: [] },
   [UNSCORED]: {
     ...aino,
@@ -96,8 +99,13 @@ describe("AC-REC-001 — Public page shows the achievements", () => {
     assert.match(text, /−57 kg/);
     assert.match(html, /aria-label="1\. sija"/);
     assert.doesNotMatch(text, /Ei tiedossa/);
-    // Initials: which pictures there are isn't settled (#609, #614).
     assert.match(text, /\nAK\n/);
+  });
+
+  it("AC-REC-007: the chosen avatar with its belt in place of the initials", async () => {
+    const { html, text } = await open(WITH_AVATAR);
+    assert.match(html, /<svg[^>]*>[\s\S]*fill-belt-brown/);
+    assert.doesNotMatch(text, /\nAK\n/);
   });
 
   it("BR-REC-016: wins without score data have a group of their own", async () => {

@@ -95,7 +95,7 @@ describe("RadioGroup", () => {
     { value: "single", label: "Yksi kerrallaan" },
   ];
 
-  for (const variant of ["list", "pills", "tiles"] as const) {
+  for (const variant of ["list", "pills", "tiles", "pictures"] as const) {
     it(`${variant}: arrow keys choose, and the group and options are named`, async () => {
       const changes: string[] = [];
       render(
@@ -124,6 +124,30 @@ describe("RadioGroup", () => {
     const group = screen.getByRole("radiogroup");
     assert.equal(group.getAttribute("aria-invalid"), "true");
     assert.ok(description(group).includes("Valitse yksi"));
+  });
+});
+
+describe("Switch", () => {
+  it("is a named switch that Space turns, with its description read", async () => {
+    const changes: boolean[] = [];
+    render(
+      h(ui.Switch, {
+        label: "Julkinen kilpailijasivu",
+        description: "Kun sivu on piilotettu, sitä ei näytetä.",
+        defaultSelected: true,
+        onChange: (value) => changes.push(value),
+      }),
+    );
+    const control = screen.getByRole("switch", { name: "Julkinen kilpailijasivu" });
+    assert.equal(description(control), "Kun sivu on piilotettu, sitä ei näytetä.");
+    assert.equal(input(control).checked, true);
+    const keyboard = user();
+    await keyboard.tab();
+    await keyboard.keyboard(" ");
+    assert.equal(input(control).checked, false);
+    await keyboard.click(screen.getByText("Julkinen kilpailijasivu"));
+    assert.deepEqual(changes, [false, true]);
+    await assertAccessible();
   });
 });
 

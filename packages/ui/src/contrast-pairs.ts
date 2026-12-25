@@ -174,6 +174,14 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   },
   { foreground: "on-navy", background: "navy-600", kind: "non-text", use: "Checkbox mark" },
   {
+    foreground: "on-navy",
+    background: "navy-600",
+    kind: "non-text",
+    use: "RadioGroup pictures mark",
+  },
+  { foreground: "bg", background: "navy-600", kind: "non-text", use: "Switch knob, on" },
+  { foreground: "bg", background: "border-strong", kind: "non-text", use: "Switch knob, off" },
+  {
     foreground: "border-strong",
     background: "bg",
     kind: "non-text",

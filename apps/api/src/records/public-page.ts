@@ -3,6 +3,8 @@
 // loss, a match or an opponent, or that something was left out (BR-REC-001, BR-REC-002).
 import { isUuidV7 } from "@judokisa/db";
 import { ltext } from "../competitions/overview.ts";
+import { avatarOf } from "../persons/avatar.ts";
+import { beltOf } from "../persons/belt.ts";
 import { problem } from "../problem.ts";
 import type { ApiResult, Database, RequestContext } from "../route.ts";
 import { finnishOrderSql } from "../search.ts";
@@ -14,6 +16,8 @@ export interface PublicCompetitor {
   readonly firstName: string;
   readonly lastName: string;
   readonly pictureKey: string | null;
+  /** Only for the belt of a chosen avatar; never in the answer. */
+  readonly judoGrade: string | null;
   /** Those with a confirmed membership, in alphabetical order. */
   readonly clubs: readonly { readonly id: string; readonly name: string }[];
 }
@@ -25,7 +29,7 @@ async function loadPublicCompetitor(
 ): Promise<PublicCompetitor | null> {
   const { rows } = await db.query<Omit<PublicCompetitor, "clubs">>(
     `SELECT p.first_name AS "firstName", p.last_name AS "lastName",
-            p.profile_picture_key AS "pictureKey"
+            p.profile_picture_key AS "pictureKey", p.judo_grade AS "judoGrade"
        FROM persons p
       WHERE p.id = $1 AND ${publicPageCondition("p")}`,
     [personId],
@@ -42,16 +46,16 @@ async function loadPublicCompetitor(
   return { ...person, clubs };
 }
 
-/** The ready-made picture's name; any other kind of picture key stays here. */
-export const avatarName = (key: string | null) => /^avatar:(.+)$/.exec(key ?? "")?.[1] ?? null;
-
 export function competitorPage(person: PublicCompetitor, record: PublicRecord) {
   const { summary, history } = record;
   const { winsByScore } = summary;
+  const avatar = avatarOf(person.pictureKey);
   return {
     firstName: person.firstName,
     lastName: person.lastName,
-    avatar: avatarName(person.pictureKey),
+    avatar,
+    // Without an avatar there is no belt to draw, and it would tell of the grade.
+    avatarBelt: avatar && beltOf(person.judoGrade),
     clubs: person.clubs.map(({ id, name }) => ({ id, name })),
     summary: {
       competitions: summary.competitions,

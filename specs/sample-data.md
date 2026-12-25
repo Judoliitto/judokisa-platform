@@ -160,7 +160,7 @@ The registration options tests give Aatu Mattila a guardian link from Ville Matt
 
 The management page browser tests give Lahden Marraskuun Judo 2026 the optional select field `tatami` ("Tatami", options "1" and "2") for the read-only view, and Espoon Kevätjudo 2027 19 optional text fields, "Kysymys 1" to "Kysymys 19", to try the limit of 20 extra fields (BR-CMP-018). They remove the fields again.
 
-The browser tests run against the local database and put it back. They add Elsa Lehtinen from the “Add child” form, register her in Tampereen Talvijudo 2026, invite her to elsa.lehtinen+<number of the run>@example.com and remove her again. For `AC-ID-018` they set Tiina Koskinen’s request for Aino aside, give Tiina the date of birth 1.3.1985 and have them ask again.
+The browser tests run against the local database and put it back. They add Elsa Lehtinen from the “Add child” form, register her in Tampereen Talvijudo 2026, invite her to elsa.lehtinen+<number of the run>@example.com and remove her again. For `AC-ID-018` they set Tiina Koskinen’s request for Aino aside, give Tiina the date of birth 1.3.1985 and have them ask again. For `AC-REC-007` and `AC-REC-008` they change Iida's and Eetu's pictures and visibility and Iida's grade, and give Eetu his own login with eetu.lehtinen@example.com. The profile's integration tests do the same in the test database, lift the block of Saga Berg's guardian and move Iida's date of birth to try the age limit.
 
 ### 2.5 Entries of Vantaan Kesäjudo 2027
 
