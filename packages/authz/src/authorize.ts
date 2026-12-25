@@ -96,6 +96,7 @@ export type Capability =
   | "register"
   | "view_contact"
   | "edit_contact"
+  | "edit_public_profile"
   | "edit_identity"
   | "manage_helpers"
   | "add_guardian"
@@ -138,6 +139,7 @@ export function selfHasCapability(capability: Capability, age: number | null): b
       return true;
     case "edit_identity":
       return years >= 18;
+    case "edit_public_profile":
     case "manage_helpers":
       return years >= 13;
     case "add_guardian":

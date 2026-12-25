@@ -38,6 +38,7 @@ interface Page {
   firstName: string;
   lastName: string;
   avatar: string | null;
+  avatarBelt: string | null;
   clubs: { id: string; name: string }[];
   summary: {
     competitions: number;
@@ -193,12 +194,35 @@ describe("getCompetitorPage on the seeded database", () => {
       }
     });
 
-    it("gives the name of a ready-made picture, and no other picture key", async () => {
-      assert.equal((await page(AINO)).avatar, null);
-      await sql("UPDATE persons SET profile_picture_key = 'avatar:x' WHERE id = $1", [AINO]);
-      assert.equal((await page(AINO)).avatar, "x");
-      await sql("UPDATE persons SET profile_picture_key = 'uploads/1.jpg' WHERE id = $1", [AINO]);
-      assert.equal((await page(AINO)).avatar, null);
+    it("AC-REC-007: the avatar with the belt of the grade, and neither without an avatar", async () => {
+      const picture = async () => {
+        const { avatar, avatarBelt } = await page(AINO);
+        return [avatar, avatarBelt];
+      };
+      const { rows } = await sql("SELECT judo_grade AS grade FROM persons WHERE id = $1", [AINO]);
+      const { grade } = rows[0] as { grade: string };
+      const setKey = (key: string | null) =>
+        sql("UPDATE persons SET profile_picture_key = $2 WHERE id = $1", [AINO, key]);
+      const setGrade = (next: string | null) =>
+        sql("UPDATE persons SET judo_grade = $2 WHERE id = $1", [AINO, next]);
+      try {
+        assert.equal(grade, "kyu1");
+        assert.deepEqual(await picture(), [null, null]);
+        await setKey("avatar:fox");
+        assert.deepEqual(await picture(), ["fox", "brown"]);
+        assert.doesNotMatch((await get(AINO)).text, /kyu|grade/i);
+        await setGrade("dan1");
+        assert.deepEqual(await picture(), ["fox", "black"]);
+        await setGrade(null);
+        assert.deepEqual(await picture(), ["fox", "white"]);
+        for (const key of ["avatar:x", "uploads/1.jpg"]) {
+          await setKey(key);
+          assert.deepEqual(await picture(), [null, null], key);
+        }
+      } finally {
+        await setKey(null);
+        await setGrade(grade);
+      }
     });
   });
 
@@ -215,6 +239,7 @@ describe("getCompetitorPage on the seeded database", () => {
     it("AC-REC-002: the answer has exactly the fields of BR-REC-001", async () => {
       assert.deepEqual([...new Set(fields(await page(AINO)))].sort(), [
         ".avatar",
+        ".avatarBelt",
         ".clubs[].id",
         ".clubs[].name",
         ".firstName",

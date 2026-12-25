@@ -1,6 +1,7 @@
 // The body of updatePerson. Problems name fields and codes only, never the values.
 import { dateOfBirthIssue, genders } from "../accounts/signup.ts";
 import { problem, problemCode, type FieldIssue } from "../problem.ts";
+import { AVATAR_NAMES } from "./avatar.ts";
 import { PERSON_FIELDS, type PersonField, type PersonPatch } from "./profile.ts";
 
 const GRADES: readonly string[] = [
@@ -9,11 +10,13 @@ const GRADES: readonly string[] = [
 ];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-type Checked = { readonly value: string | null } | { readonly issue: Omit<FieldIssue, "pointer"> };
+type Issue = { readonly issue: Omit<FieldIssue, "pointer"> };
+type Checked = { readonly value: string | null } | Issue;
 type Check = (value: unknown) => Checked;
+type TextField = Exclude<PersonField, "publicPageVisible">;
 
-const required: Checked = { issue: { code: problemCode("required") } };
-const invalid: Checked = { issue: { code: problemCode("invalid_value") } };
+const required: Issue = { issue: { code: problemCode("required") } };
+const invalid: Issue = { issue: { code: problemCode("invalid_value") } };
 
 /** Trimmed text of at most `max` characters that the database can store. */
 const text =
@@ -45,7 +48,7 @@ const name = needed((value) =>
   text(100)(typeof value === "string" ? value.replace(/\s+/g, " ") : value),
 );
 
-const checks = (today: string): Record<PersonField, Check> => ({
+const checks = (today: string): Record<TextField, Check> => ({
   firstName: name,
   lastName: name,
   dateOfBirth: (value) => {
@@ -68,10 +71,19 @@ const checks = (today: string): Record<PersonField, Check> => ({
   defaultWeightClass: optional(
     matching(text(20), (value) => /^(open|[-+]\d{1,3}(\.\d)?)$/.test(value)),
   ),
+  avatar: (value) =>
+    value === null || AVATAR_NAMES.some((name) => name === value)
+      ? { value: value as string | null }
+      : invalid,
 });
 
+function checkVisible(value: unknown): { readonly value: boolean } | Issue {
+  if (value === null) return required;
+  return typeof value === "boolean" ? { value } : invalid;
+}
+
 /** One field on its own, for a new Person. */
-export function checkPersonField(field: PersonField, value: unknown, today: string): Checked {
+export function checkPersonField(field: TextField, value: unknown, today: string): Checked {
   return checks(today)[field](value);
 }
 
@@ -94,9 +106,10 @@ export function parsePersonPatch(body: unknown, today: string): PersonPatch {
   }
   const check = checks(today);
   const errors: FieldIssue[] = [];
-  const patch: Record<string, string | null> = {};
+  const patch: Record<string, string | boolean | null> = {};
   for (const [key, value] of sent) {
-    const checked = check[key as PersonField](value);
+    const field = key as PersonField;
+    const checked = field === "publicPageVisible" ? checkVisible(value) : check[field](value);
     if ("issue" in checked) errors.push({ pointer: "/" + key, ...checked.issue });
     else patch[key] = checked.value;
   }

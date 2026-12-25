@@ -41,16 +41,29 @@ const accounts = {
   leena: id(4106),
   kaisa: id(4108),
   ville: id(4111),
+  eetu: id(4190),
   tiina: id(4113),
   marjut: id(4117),
+  nina: id(4116),
 };
 type Caller = keyof typeof accounts;
 const link = id(4690);
+
 const unknownPerson = id(99_999);
 
 const IDENTITY = ["firstName", "lastName", "dateOfBirth", "gender", "nationality", "judoGrade"];
 const CONTACT = ["phone", "email", "defaultCategoryCode", "defaultWeightClass"];
-const BASIC_KEYS = ["id", "version", ...IDENTITY, "clubs", "fieldRights"].sort();
+const PUBLIC_PROFILE = ["avatar", "publicPageVisible"];
+const ALL_FIELDS = [...IDENTITY, ...CONTACT, ...PUBLIC_PROFILE];
+const BASIC_KEYS = [
+  "id",
+  "version",
+  ...IDENTITY,
+  ...PUBLIC_PROFILE,
+  "avatarBelt",
+  "clubs",
+  "fieldRights",
+].sort();
 
 interface PersonBody extends Record<string, unknown> {
   version: string;
@@ -222,6 +235,9 @@ describe("getPerson and updatePerson (S5-A2)", () => {
         email: null,
         defaultCategoryCode: null,
         defaultWeightClass: "-30",
+        avatar: null,
+        avatarBelt: "white",
+        publicPageVisible: true,
       });
       assert.deepEqual(
         (clubs as { status: string }[]).map(({ status }) => status),
@@ -229,7 +245,7 @@ describe("getPerson and updatePerson (S5-A2)", () => {
       );
       assert.deepEqual(
         fieldRights,
-        [...IDENTITY, ...CONTACT].map((field) => ({ field, canEdit: true, reason: null })),
+        ALL_FIELDS.map((field) => ({ field, canEdit: true, reason: null })),
       );
     });
 
@@ -240,7 +256,7 @@ describe("getPerson and updatePerson (S5-A2)", () => {
         IDENTITY.includes(field) ? "guardian_only" : field === "email" ? "account_email" : null;
       assert.deepEqual(
         fieldRights,
-        [...IDENTITY, ...CONTACT].map((field) => ({
+        ALL_FIELDS.map((field) => ({
           field,
           canEdit: reason(field) === null,
           reason: reason(field),
@@ -254,7 +270,11 @@ describe("getPerson and updatePerson (S5-A2)", () => {
       assert.deepEqual(Object.keys(person).sort(), BASIC_KEYS);
       assert.deepEqual(
         person.fieldRights,
-        IDENTITY.map((field) => ({ field, canEdit: false, reason: "not_allowed" })),
+        [...IDENTITY, ...PUBLIC_PROFILE].map((field) => ({
+          field,
+          canEdit: false,
+          reason: "not_allowed",
+        })),
       );
     });
 
@@ -607,6 +627,237 @@ describe("getPerson and updatePerson (S5-A2)", () => {
       assert.deepEqual(
         fieldRights.filter(({ canEdit }) => !canEdit).map(({ field }) => field),
         ["email"],
+      );
+    });
+  });
+
+  describe("avatar and public page visibility (BR-REC-007, BR-REC-010, BR-REC-022)", () => {
+    const rightsOf = ({ fieldRights }: PersonBody) =>
+      Object.fromEntries(
+        fieldRights
+          .filter(({ field }) => PUBLIC_PROFILE.includes(field))
+          .map(({ field, reason }) => [field, reason]),
+      );
+    const both = { avatar: "fox", publicPageVisible: false };
+    const refusedAsChild = ["/avatar guardian_only", "/publicPageVisible guardian_only"];
+
+    /** Eetu's own login; removed again with its sessions. */
+    async function withEetusLogin(run: () => Promise<void>) {
+      const pool = db.pool();
+      await pool.query(
+        "INSERT INTO local_identities (id, email) VALUES ($1, 'eetu.lehtinen@example.com')",
+        [accounts.eetu],
+      );
+      await pool.query(
+        "INSERT INTO accounts (id, person_id, local_subject, status) VALUES ($1, $2, $1, 'active')",
+        [accounts.eetu, eetu],
+      );
+      try {
+        await run();
+      } finally {
+        await pool.query("DELETE FROM audit_entries");
+        await pool.query("DELETE FROM sessions WHERE account_id = $1", [accounts.eetu]);
+        await pool.query("DELETE FROM accounts WHERE id = $1", [accounts.eetu]);
+        await pool.query("DELETE FROM local_identities WHERE id = $1", [accounts.eetu]);
+      }
+    }
+
+    it("AC-REC-007: the chosen avatar has the belt of the grade, now and after it changes", async () => {
+      const before = await get("iida", iida);
+      assert.deepEqual([before["avatar"], before["avatarBelt"]], [null, "green"]);
+
+      const saved = await patch("iida", iida, { avatar: "fox" });
+      assert.equal(saved.status, 200);
+      const chosen = (await saved.json()) as PersonBody;
+      assert.deepEqual([chosen["avatar"], chosen["avatarBelt"]], ["fox", "green"]);
+      assert.equal((await stored(iida))["profile_picture_key"], "avatar:fox");
+      assert.equal(chosen["judoGrade"], "kyu3");
+
+      for (const [judoGrade, belt] of [
+        ["kyu2", "blue"],
+        [null, "white"],
+      ] as const) {
+        assert.equal((await patch("sanna", iida, { judoGrade })).status, 200);
+        const person = await get("iida", iida);
+        assert.deepEqual([person["avatar"], person["avatarBelt"]], ["fox", belt]);
+      }
+
+      assert.equal((await patch("iida", iida, { avatar: null })).status, 200);
+      assert.equal((await get("iida", iida))["avatar"], null);
+      assert.equal((await stored(iida))["profile_picture_key"], null);
+    });
+
+    it("AC-REC-007: every avatar can be chosen; an unknown one or a belt is refused with 422", async () => {
+      for (const avatar of ["gi", "short-hair", "ponytail", "fox", "bear"]) {
+        assert.equal((await patch("iida", iida, { avatar })).status, 200, avatar);
+        assert.equal((await get("iida", iida))["avatar"], avatar);
+      }
+      for (const avatar of ["cat", "fox-green", "fox:green", "avatar:fox", "green", "", 1])
+        await assertRefused(iida, () => patch("iida", iida, { avatar }), 422, "validation_failed", [
+          "/avatar invalid_value",
+        ]);
+      await assertRefused(
+        iida,
+        () => patch("iida", iida, { avatar: "fox", avatarBelt: "black" }),
+        422,
+        "unknown_field",
+        ["/avatarBelt unknown_field"],
+      );
+    });
+
+    it("AC-REC-008: a child under 13 with a login can't change them, a guardian can", async () => {
+      await withEetusLogin(async () => {
+        assert.deepEqual(rightsOf(await get("eetu", eetu)), {
+          avatar: "guardian_only",
+          publicPageVisible: "guardian_only",
+        });
+        for (const [field, value] of Object.entries(both))
+          await assertRefused(
+            eetu,
+            // With a field he may change: nothing is saved.
+            () => patch("eetu", eetu, { [field]: value, phone: "040 000 0002" }),
+            403,
+            "forbidden",
+            [`/${field} guardian_only`],
+          );
+
+        const saved = await patch("sanna", eetu, both);
+        assert.equal(saved.status, 200);
+        const person = await get("eetu", eetu);
+        assert.deepEqual([person["avatar"], person["publicPageVisible"]], ["fox", false]);
+        // Not even back to the start.
+        await assertRefused(
+          eetu,
+          () => patch("eetu", eetu, { avatar: null, publicPageVisible: true }),
+          403,
+          "forbidden",
+          refusedAsChild,
+        );
+      });
+    });
+
+    it("AC-REC-008: a Club Representative can change neither", async () => {
+      // Saga's guardian has blocked the club's representatives: she looks unknown.
+      await assertRefused(saga, () => patch("mikko", saga, both), 404, "not_found");
+      const { rows } = await db
+        .pool()
+        .query<Record<string, unknown>>("DELETE FROM person_club_blocks RETURNING *");
+      try {
+        assert.deepEqual(rightsOf(await get("mikko", saga)), {
+          avatar: "not_allowed",
+          publicPageVisible: "not_allowed",
+        });
+        for (const [field, value] of Object.entries(both))
+          await assertRefused(
+            saga,
+            () => patch("mikko", saga, { [field]: value }),
+            403,
+            "forbidden",
+          );
+      } finally {
+        for (const row of rows) {
+          const columns = Object.keys(row);
+          await db.pool().query(
+            `INSERT INTO person_club_blocks (${columns.join(", ")})
+             VALUES (${columns.map((_, index) => `$${String(index + 1)}`).join(", ")})`,
+            Object.values(row),
+          );
+        }
+      }
+      assert.equal((await patch("nina", saga, both)).status, 200);
+    });
+
+    const birthdays: [string, string, string, string][] = [
+      ["an ordinary day", "2013-11-22", "2026-11-21T23:59:59+02:00", "2026-11-22T00:00:00+02:00"],
+      // Q42: 28 February in a common year.
+      ["29 February", "2016-02-29", "2029-02-27T23:59:59+02:00", "2029-02-28T00:00:00+02:00"],
+    ];
+    for (const [title, birth, dayBefore, birthday] of birthdays)
+      it(`AC-REC-008: the 13th birthday decides, at 00:00 Finnish time: ${title}`, async () => {
+        await setBirth(iida, birth);
+        clock.set(new Date(dayBefore));
+        assert.deepEqual(rightsOf(await get("iida", iida)), {
+          avatar: "guardian_only",
+          publicPageVisible: "guardian_only",
+        });
+        await assertRefused(
+          iida,
+          () => patch("iida", iida, both),
+          403,
+          "forbidden",
+          refusedAsChild,
+        );
+        assert.equal((await patch("sanna", iida, { avatar: "bear" })).status, 200);
+
+        clock.set(new Date(birthday));
+        assert.deepEqual(rightsOf(await get("iida", iida)), {
+          avatar: null,
+          publicPageVisible: null,
+        });
+        assert.equal((await patch("iida", iida, both)).status, 200);
+        // From 13 to 17 the guardian still may, and the latest change applies.
+        assert.equal((await patch("sanna", iida, { publicPageVisible: true })).status, 200);
+        assert.equal((await get("iida", iida))["publicPageVisible"], true);
+      });
+
+    it("AC-REC-008: without a date of birth the person counts as under 13", async () => {
+      await setBirth(iida, null);
+      await assertRefused(iida, () => patch("iida", iida, both), 403, "forbidden", refusedAsChild);
+      // Entering the date in the same request doesn't help: the rights are those before it.
+      await assertRefused(
+        iida,
+        () => patch("iida", iida, { ...both, dateOfBirth: "2000-08-02" }),
+        403,
+        "forbidden",
+        refusedAsChild,
+      );
+      assert.equal((await patch("sanna", iida, both)).status, 200);
+      assert.equal((await patch("kaisa", iida, { avatar: null })).status, 200);
+    });
+
+    it("hard rule 4: only an active guardian link gives the right", async () => {
+      const pool = db.pool();
+      for (const status of ["requested", "rejected", "revoked", "expired"] as const) {
+        await insertDelegation(pool, link, ville, eetu, { status });
+        await assertRefused(eetu, () => patch("ville", eetu, both), 404, "not_found");
+        await pool.query("DELETE FROM delegations WHERE id = $1", [link]);
+      }
+      // A coach's and a trusted helper's link gives nothing until they are built (Q135).
+      for (const type of ["coach", "trusted_helper"] as const) {
+        await insertDelegation(pool, link, ville, eetu, { type });
+        await assertRefused(eetu, () => patch("ville", eetu, both), 404, "not_found");
+        await pool.query("DELETE FROM delegations WHERE id = $1", [link]);
+      }
+      await insertDelegation(pool, link, ville, eetu);
+      assert.equal((await patch("ville", eetu, both)).status, 200);
+    });
+
+    it("audits what changed as person_changed, and logs no values", async () => {
+      assert.equal((await patch("kaisa", eetu, both)).status, 200);
+      assert.equal((await patch("sanna", eetu, { avatar: "fox", phone: null })).status, 200);
+      assert.deepEqual(await audits(), [
+        {
+          actor: accounts.kaisa,
+          person: eetu,
+          via: "administrator",
+          action: "person_changed",
+          type: "person",
+          id: eetu,
+          before: { avatar: null, publicPageVisible: true },
+          after: { avatar: "fox", publicPageVisible: false },
+        },
+      ]);
+      assert.doesNotMatch(logs.join("\n"), /fox|Lehtinen/);
+    });
+
+    it("needs the current version, as every change does", async () => {
+      const missing = await call("sanna", "PATCH", eetu, { body: both });
+      await assertProblem(missing, 400, "if_match_required");
+      await assertRefused(
+        eetu,
+        () => patch("sanna", eetu, both, { ifMatch: '"1"' }),
+        412,
+        "version_mismatch",
       );
     });
   });

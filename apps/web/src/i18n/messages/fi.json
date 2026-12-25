@@ -317,7 +317,9 @@
       "tabs": "Vierivät välilehdet",
       "tab": "Välilehti {number}",
       "draft": "Luonnos",
-      "loading": "Ladataan"
+      "loading": "Ladataan",
+      "switch": "Kytkin",
+      "pictures": "Valinta kuvista"
     },
     "filterTable": "Suodatettava taulukko",
     "classTiles": "Painoluokkaruudut",
@@ -1651,7 +1653,9 @@
     "sections": {
       "person": "Henkilötiedot",
       "contact": "Yhteystiedot",
-      "judo": "Judo"
+      "judo": "Judo",
+      "avatar": "Profiilikuva",
+      "visibility": "Näkyvyys"
     },
     "fields": {
       "firstName": "Etunimi",
@@ -1665,6 +1669,24 @@
       "judoGrade": "Vyöarvo",
       "defaultCategoryCode": "Oletussarja",
       "defaultWeightClass": "Oletuspainoluokka"
+    },
+    "avatarChoice": {
+      "label": "Valitse kuva",
+      "current": "Kuva",
+      "initials": "Nimikirjaimet",
+      "shownOwn": "Näkyy julkisella kilpailijasivullasi ja haussa.",
+      "shown": "Näkyy henkilön julkisella kilpailijasivulla ja haussa.",
+      "beltOwn": "Vyön väri tulee vyöarvostasi: {grade}, {belt}.",
+      "belt": "Vyön väri tulee vyöarvosta: {grade}, {belt}.",
+      "noGrade": "Vyön väri tulee vyöarvosta. Ilman vyöarvoa vyö on valkoinen.",
+      "preview": "Näin kuva näkyy pienenä listoissa."
+    },
+    "publicPage": {
+      "label": "Julkinen kilpailijasivu",
+      "on": "Näkyy",
+      "off": "Piilotettu",
+      "hintOwn": "Kun sivu on piilotettu, sitä ei näytetä, sinua ei löydy haulla eikä nimeäsi linkitetä. Nimesi näkyy silti kilpailulistoissa ja tuloksissa.",
+      "hint": "Kun sivu on piilotettu, sitä ei näytetä, henkilöä ei löydy haulla eikä nimeä linkitetä. Nimi näkyy silti kilpailulistoissa ja tuloksissa."
     },
     "nationalityHint": "Kolmikirjaiminen maakoodi, esimerkiksi FIN.",
     "notSet": "Ei asetettu",

@@ -16,6 +16,7 @@ import {
   canViewContact,
   editRights,
   entryRights,
+  hasPersonCapability,
   type AccountPrincipal,
   type Principal,
   type ResourceFacts,
@@ -299,6 +300,22 @@ describe("principal restrictions (authorization.md §3)", () => {
         role,
       );
     }
+  });
+
+  it("BR-REC-010: picture and visibility need 13 years, a guardian or an Administrator", () => {
+    const signedIn = principalWith("signed_in") as AccountPrincipal;
+    const may = (principal: Principal, personId = PERSON_SELF) =>
+      hasPersonCapability(principal, "edit_public_profile", personId);
+    for (const [age, expected] of [
+      [null, false],
+      [12, false],
+      [13, true],
+      [30, true],
+    ] as const)
+      assert.equal(may({ ...signedIn, age }), expected, String(age));
+    assert.equal(may({ ...signedIn, guardianFor: [PERSON_OTHER] }, PERSON_OTHER), true);
+    for (const role of roleIds)
+      assert.equal(may(principalWith(role), PERSON_OTHER), role === "administrator", role);
   });
 
   it("rights over a competition's entries follow the matrix on that competition only", () => {

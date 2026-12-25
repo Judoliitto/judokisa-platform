@@ -357,7 +357,8 @@ paths:
       description: |
         Changes the fields that are sent (features/identity-accounts.md BR-ID-022 to BR-ID-025). Each
         needs its capability (authorization.md §6.2): `edit_identity` for name, date of birth, gender,
-        nationality and grade, `edit_contact` for the rest. `getPerson` tells which ones the caller may
+        nationality and grade, `edit_public_profile` for avatar and visibility (BR-REC-010) and
+        `edit_contact` for the rest. `getPerson` tells which ones the caller may
         change, in `fieldRights`.
 
         One field that the caller may not change refuses the whole request, and nothing is saved
@@ -373,7 +374,7 @@ paths:
 
         422 `validation_failed` codes: `required` (null or empty where a value is needed), `too_long`,
         `invalid_date`, `out_of_range` (date of birth before 1.1.1900 or after today), `invalid_email`
-        and `invalid_value`. The order of checks is 404, 400 `if_match_required`, 422, 403, 412. A
+        and `invalid_value` (also an avatar that doesn't exist or names a belt). The order of checks is 404, 400 `if_match_required`, 422, 403, 412. A
         caller who may see the person but has no `profile.edit` right for them at all gets 403
         first, whatever the request holds.
 
@@ -2546,12 +2547,20 @@ components:
           type: string
           description: '`requested` until the club confirms it.'
           enum: [requested, confirmed]
+    AvatarName:
+      type: string
+      description: A ready-made avatar (BR-REC-007).
+      enum: [gi, short-hair, ponytail, fox, bear]
+    BeltColour:
+      type: string
+      description: The belt colour of a grade, worked out by the backend (BR-REC-022).
+      enum: [white, yellow, orange, green, blue, brown, black]
     PersonField:
       type: string
       description: A field that `updatePerson` takes.
       enum:
         [firstName, lastName, dateOfBirth, gender, nationality, judoGrade, phone, email,
-         defaultCategoryCode, defaultWeightClass]
+         defaultCategoryCode, defaultWeightClass, avatar, publicPageVisible]
     FieldRight:
       type: object
       required: [field, canEdit, reason]
@@ -2563,7 +2572,8 @@ components:
           type: [string, 'null']
           description: |
             Why the caller can't change the field; null when they can.
-            `guardian_only`: it is the caller's own, and until they are 18 a guardian changes it.
+            `guardian_only`: it is the caller's own, and until they are 18 a guardian changes it;
+            `avatar` and `publicPageVisible` until they are 13 (BR-REC-010).
             `account_email`: the address of the person's account, changed only by the account holder
             with a code (BR-ID-024). `not_allowed`: the caller may only look.
           enum: [guardian_only, account_email, not_allowed, null]
@@ -2573,8 +2583,8 @@ components:
         A person as the caller may see them. The fields that are not required are left out for a
         caller without the contact view (authorization.md §8).
       required:
-        [id, version, firstName, lastName, dateOfBirth, gender, nationality, judoGrade, clubs,
-         fieldRights]
+        [id, version, firstName, lastName, dateOfBirth, gender, nationality, judoGrade, avatar,
+         avatarBelt, publicPageVisible, clubs, fieldRights]
       additionalProperties: false
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
@@ -2598,6 +2608,19 @@ components:
           type: array
           description: By name.
           items: { $ref: '#/components/schemas/PersonClub' }
+        avatar:
+          description: The ready-made avatar; null for initials (BR-REC-007).
+          oneOf:
+            - $ref: '#/components/schemas/AvatarName'
+            - type: 'null'
+        avatarBelt:
+          $ref: '#/components/schemas/BeltColour'
+          description: |
+            The belt of the person's grade, white without one (BR-REC-022). Given also without an
+            avatar, so that the choices can be shown with it. It can't be changed.
+        publicPageVisible:
+          type: boolean
+          description: False when the public competitor page is hidden (BR-REC-009).
         phone: { type: [string, 'null'] }
         email:
           type: [string, 'null']
@@ -2640,6 +2663,12 @@ components:
           type: [string, 'null']
           pattern: '^(open|[-+]\d{1,3}(\.\d)?)$'
           maxLength: 20
+        avatar:
+          description: Null for initials. The belt can't be chosen (BR-REC-022).
+          oneOf:
+            - $ref: '#/components/schemas/AvatarName'
+            - type: 'null'
+        publicPageVisible: { type: boolean }
     DelegationType:
       type: string
       enum: [guardian, coach, trusted_helper]
@@ -4323,16 +4352,23 @@ components:
 
     CompetitorPage:
       type: object
-      required: [firstName, lastName, avatar, clubs, summary, history]
+      required: [firstName, lastName, avatar, avatarBelt, clubs, summary, history]
       additionalProperties: false
       properties:
         firstName: { type: string }
         lastName: { type: string }
         avatar:
-          type: [string, 'null']
-          description: >-
-            The name of the chosen ready-made picture, or null for initials. The set of names may
-            grow; show initials for one you don't know.
+          description: |
+            The chosen ready-made picture, or null for initials. The set of names may grow; show
+            initials for one you don't know.
+          oneOf:
+            - $ref: '#/components/schemas/AvatarName'
+            - type: 'null'
+        avatarBelt:
+          description: The belt to draw on the avatar (BR-REC-022). Null without an avatar.
+          oneOf:
+            - $ref: '#/components/schemas/BeltColour'
+            - type: 'null'
         clubs:
           type: array
           description: Clubs with a confirmed membership, in alphabetical order.

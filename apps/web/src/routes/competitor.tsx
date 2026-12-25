@@ -44,7 +44,7 @@ export function headers({ loaderHeaders, errorHeaders }: Route.HeadersArgs) {
 
 export default function CompetitorPage({ loaderData }: Route.ComponentProps) {
   const t = useTranslations("competitorRecord");
-  const { firstName, lastName, clubs, summary, history } = loaderData;
+  const { firstName, lastName, avatar, avatarBelt, clubs, summary, history } = loaderData;
   const name = `${firstName} ${lastName}`;
 
   return (
@@ -53,8 +53,7 @@ export default function CompetitorPage({ loaderData }: Route.ComponentProps) {
       <meta name="robots" content="noindex" />
       {/* With large text the name goes under the avatar. */}
       <div className="flex flex-wrap items-center gap-4">
-        {/* The ready-made pictures come with #614; until then everyone has initials. */}
-        <Avatar name={name} tone="solid" size="xl" />
+        <Avatar name={name} tone="solid" size="xl" avatar={avatar} avatarBelt={avatarBelt} />
         <div className="flex min-w-0 grow basis-line-part flex-col gap-1">
           <h1 className="font-display text-title font-extrabold wrap-anywhere hyphens-auto text-navy-600 uppercase italic">
             {name}

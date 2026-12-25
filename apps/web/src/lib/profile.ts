@@ -9,8 +9,13 @@ export type PersonPatch = components["schemas"]["PersonPatch"];
 export type PersonField = components["schemas"]["PersonField"];
 type Problem = components["schemas"]["Problem"];
 
-/** The form's values as text; "" is empty. The date is d.m.yyyy, as the date field has it. */
-export type ProfileDraft = Record<PersonField, string>;
+export type TextField = Exclude<PersonField, "publicPageVisible">;
+
+/**
+ * The form's values: text, where "" is empty, and whether the public page is shown. The date is
+ * d.m.yyyy, as the date field has it. An empty avatar is the initials.
+ */
+export type ProfileDraft = Record<TextField, string> & { publicPageVisible: boolean };
 
 export function finnishDate(iso: string): string {
   const [year, month, day] = iso.split("-");
@@ -29,6 +34,8 @@ export function draftOf(person: Person): ProfileDraft {
     email: person.email ?? "",
     defaultCategoryCode: person.defaultCategoryCode ?? "",
     defaultWeightClass: person.defaultWeightClass ?? "",
+    avatar: person.avatar ?? "",
+    publicPageVisible: person.publicPageVisible,
   };
 }
 
@@ -57,11 +64,15 @@ export function patchOf(
   isoFromFinnishDate: (text: string) => string | null,
 ): { patch: PersonPatch | null } | { errors: FieldErrors } {
   const before = draftOf(person);
-  const patch: Record<string, string | null> = {};
+  const patch: Record<string, string | boolean | null> = {};
   const errors: FieldErrors = {};
   for (const [name, typed] of Object.entries(edits)) {
     const field = name as PersonField;
     if (!mayEdit(person, field)) continue;
+    if (typeof typed === "boolean") {
+      if (typed !== before[field]) patch[field] = typed;
+      continue;
+    }
     const value = field === "nationality" ? typed.trim().toUpperCase() : typed.trim();
     if (value === before[field]) continue;
     if (field === "dateOfBirth") {
