@@ -222,7 +222,7 @@ Lists are filtered **in the query** by the caller's scope, not by loading everyt
 | `BR-AUTH-014` | Personal data fields are returned only per the views in section 8 | §4.14, §2.7 |
 | `BR-AUTH-015` | A resource the caller may not see returns 404, identical to a non-existent one | Org security rules (IDOR) |
 | `BR-AUTH-016` | Lists contain only items the caller may see, filtered in the query | Section 10 |
-| `BR-AUTH-017` | A results client acts only on its own competition, only for results actions, and stops working when the competition is completed | §4.7 |
+| `BR-AUTH-017` | A results client acts only on its own competition, only for results actions, and stops working when the competition is completed. The JudoShiai Operator's right to upload ends then too; Administrators can still upload corrections (features/results-interface.md BR-RES-015) | §4.7, Q161 |
 | `BR-AUTH-018` | An action token allows only its one operation on its one record, until it expires, is used (where single-use) or is revoked | §4.14 |
 | `BR-AUTH-019` | The Maintainer role gives no access to competition, registration or personal data | §2.2 |
 | `BR-AUTH-020` | A profile change containing any field the caller may not change is refused as a whole | Section 6.3 |

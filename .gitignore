@@ -10,3 +10,15 @@ coverage/
 .env.*.local
 .react-router/
 artifacts/
+# JudoShiai result files hold real people's data. Only the made-up fixtures are committed
+# (specs/features/results-judoshiai-files.md BR-RES-032).
+local-imports/
+competitors.json
+results.json
+matches.json
+categories.json
+medals.json
+statistics.json
+nextmatches.json
+info.json
+!packages/db/seed/judoshiai/**

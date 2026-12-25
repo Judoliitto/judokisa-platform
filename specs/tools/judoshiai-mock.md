@@ -71,7 +71,7 @@ A scenario is a text file (YAML) in the repository under `tools/judoshiai-mock/s
 Default encoding, confirmed by a JudoShiai test run (research 4.3):
 
 - score = `ippon<<16 | waza_ari<<12 | yuko<<8 | hm<<3 | shidos`
-- points: ippon 10, waza-ari 7, yuko 5, decision or fewer shidos 1, hikiwake 11 / 11
+- points (JudoShiai's codes for how the match was won, not standings points): ippon 10, waza-ari 7, yuko 5, decision or fewer shidos 1, hikiwake 11 / 11
 - hansoku-make: `8` on the loser's score and the ippon bit on the winner's
 - date: Unix time in seconds (UTC) when the result was stored; corrections overwrite it
 - the win code is not checked against the scores; scenarios may send inconsistent pairs on purpose

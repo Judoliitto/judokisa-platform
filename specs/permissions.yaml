@@ -510,7 +510,7 @@ actions:
       judoshiai_operator: competition
     conditions:
       - Also allowed for competition-scoped app-to-app credentials issued to the JudoShiai Operator (§4.7, §4.19)
-      - Access ends when the competition is Completed (§4.7)
+      - For the JudoShiai Operator and results clients, access ends when the competition is Completed or Cancelled; Administrators can still correct a Completed one (§4.7, Q161)
 
   - id: results.view_upload_status
     prd_row: View results upload status

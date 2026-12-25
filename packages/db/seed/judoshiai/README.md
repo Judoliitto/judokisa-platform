@@ -74,7 +74,7 @@ or ID.
 | `category`, `number` | Category `ix` and match number. Together they identify a match. The round is not given |
 | `comp1`, `comp2` | Blue and white, as competitor `ix`. **1 = nobody** (a bye), 0 = not known yet |
 | `score1`, `score2` | `ippon << 16 \| waza-ari << 12 \| yuko << 8 \| hansoku-make 8 \| shidos (0–7)` |
-| `points1`, `points2` | Who won: 10 ippon, 7 waza-ari, 5 yuko, 1 decision or fewer shidos. 0 and 0 = not fought |
+| `points1`, `points2` | Who won, and a code for how (not standings points): 10 ippon, 7 waza-ari, 5 yuko, 1 decision or fewer shidos. 0 and 0 = not fought |
 | `time` | Seconds |
 | `flags` | 0 |
 | `date` | Unix time in seconds when the result was stored |
