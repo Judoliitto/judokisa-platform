@@ -14,14 +14,18 @@ export const testJobs = [
   ...Array.from({ length: shardCount }, (_, index) => `Browser tests ${String(index + 1)}`),
 ];
 
+/** Markdown the seed is checked against (`seedSources` in packages/db/src/seed.ts, hard rule 3). */
+const readByTests = ["specs/sample-data.md", "specs/appendix-clubs.md"];
+
 /**
  * Files no test reads. Everything else is code, also openapi.yaml and permissions.yaml, which
  * tests and generated code read.
  */
 export const isDocumentation = (path) =>
-  path.endsWith(".md") ||
-  path.startsWith("specs/design/") ||
-  path.startsWith("tools/prototype-screenshots/");
+  !readByTests.includes(path) &&
+  (path.endsWith(".md") ||
+    path.startsWith("specs/design/") ||
+    path.startsWith("tools/prototype-screenshots/"));
 
 /** Whether one run of the workflow passed every test job. */
 export const passedAll = (jobs) =>

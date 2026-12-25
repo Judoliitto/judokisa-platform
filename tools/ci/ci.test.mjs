@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
+import { seedSources } from "../../packages/db/src/seed.ts";
 import { decide, isDocumentation, passedAll, testJobs } from "./scope.mjs";
 import { shardCount, shards, testFiles } from "./shards.mjs";
 
@@ -22,6 +23,7 @@ describe("BR-OPS-013: which files are documentation", () => {
   for (const path of [
     "specs/api/openapi.yaml",
     "specs/permissions.yaml",
+    ...seedSources,
     "apps/web/src/root.tsx",
     ".github/workflows/checks.yml",
     "pnpm-lock.yaml",

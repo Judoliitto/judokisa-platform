@@ -78,7 +78,7 @@ Redeploy the previous release. Because migrations are backwards compatible for o
 
 Every check runs on every pull request and blocks merge on failure, except that tests are skipped when nothing they cover changed (BR-OPS-013):
 
-- **Only documentation changed:** a pull request skips the unit, integration and browser tests. Documentation is Markdown, `specs/design/` and `tools/prototype-screenshots/`. Everything else is code, also `api/openapi.yaml` and `permissions.yaml`. The other checks and the agent review still run.
+- **Only documentation changed:** a pull request skips the unit, integration and browser tests. Documentation is Markdown, `specs/design/` and `tools/prototype-screenshots/`. Everything else is code, also `api/openapi.yaml`, `permissions.yaml`, and `sample-data.md` and `appendix-clubs.md`, which the seed is checked against. The other checks and the agent review still run.
 - **Already tested:** a push to the main branch skips the integration and browser tests when they passed on the same files, or on a commit since which only documentation changed. A skipped or cancelled run doesn't count as passed.
 - **In doubt, the tests run.**
 
