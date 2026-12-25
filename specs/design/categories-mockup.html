@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Judokisa – Sarjat-välilehden malli</title>
+<!--
+  Clickable mockup of the whole Categories tab: order, add, edit and delete (features/competitions.md
+  BR-CMP-016, BR-CMP-017) with the entries of each weight class (registration-organizers.md
+  BR-REG-121, BR-REG-123), and adding a missing class in the middle of a move (BR-REG-122). Approved
+  by Markus on 25.12.2026. Built on merge-classes-mockup.html, whose move dialog it includes. Open it
+  from a checkout after `pnpm install`. Screens: #categories, #edit, #add, #delete, #flow,
+  #competitors. Phone layout below 1024 px. Real clubs, made-up people. The dashed bar at the top
+  belongs to the mockup.
+-->
+<style>
+@font-face{font-family:"Barlow";font-weight:400;src:url("../../packages/ui/node_modules/@fontsource/barlow/files/barlow-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;src:url("../../packages/ui/node_modules/@fontsource/barlow/files/barlow-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-weight:700;src:url("../../packages/ui/node_modules/@fontsource/barlow/files/barlow-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url("../../packages/ui/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:800;src:url("../../packages/ui/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-italic.woff2") format("woff2")}
+:root{--navy:#16447e;--navy8:#0e2d55;--sky:#17ace4;--sky3:#7fd3f2;--sky50:#e3f5fc;--onmuted:#c9d6e6;--ink:#14202e;--muted:#4a5868;--strong:#7a8796;--line:#dde3ea;--surface:#f3f6f9;
+--ok:#17643f;--okbg:#e6f4ec;--warn:#8a4b00;--warnbg:#fff1d6;--warnbar:#e09200;--err:#b3261e;--neu:#44515f;--neubg:#eef1f5;
+--body:"Barlow",system-ui,sans-serif;--disp:"Barlow Condensed","Barlow",system-ui,sans-serif;--title:1.875rem;--section:1.625rem;--tab:1.0625rem;--text:1rem;--meta:.875rem;--label:.75rem}
+@media(min-width:64rem){:root{--title:3.375rem;--section:2rem;--tab:1.1875rem;--text:1.0625rem;--meta:.9375rem;--label:.8125rem}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:400 var(--text)/1.5 var(--body);color:var(--ink);background:#fff}
+h1,h2,h3,p{margin:0}button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mock{display:flex;flex-wrap:wrap;gap:.25rem .75rem;align-items:center;padding:.5rem 1rem;border-bottom:2px dashed var(--strong);background:var(--warnbg);font-size:.875rem}
+.mock a{color:var(--navy);font-weight:600;padding:.25rem 0}.mock a[aria-current]{color:var(--ink);text-decoration:none;font-weight:700}
+.in{max-width:77.5rem;margin:0 auto;padding-inline:1rem}
+.hdr,.band{background:var(--navy);color:#fff}.hdr .in{display:flex;align-items:center;min-height:3.5rem;gap:1.5rem}.hdr img{height:1.5rem}
+.hdr nav{display:none}.who{margin-left:auto;font-weight:700}
+.band .in{padding-block:.5rem 1.25rem}.kick{font-size:var(--label);font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--sky3)}
+.band h1{font:italic 800 var(--title)/1.05 var(--disp);margin-block:.25rem .5rem}
+.tabs{border-bottom:1px solid var(--line)}.tabs .in{display:flex;overflow-x:auto;scrollbar-width:none;padding-inline:.5rem}
+.tabs span{display:flex;align-items:center;height:3rem;padding:0 .75rem;font:700 var(--tab) var(--disp);text-transform:uppercase;color:var(--muted);white-space:nowrap;border-bottom:4px solid transparent}
+.tabs .on{color:var(--navy);border-color:var(--navy)}
+main.in{padding-block:1.5rem 3rem;display:flex;flex-direction:column;gap:1rem}
+h2{font:italic 800 var(--section)/1.1 var(--disp);color:var(--navy);text-transform:uppercase}
+.head{display:flex;flex-wrap:wrap;gap:.25rem 1rem;align-items:baseline}.muted{color:var(--muted);font-size:var(--meta)}
+.seg{display:flex;flex-wrap:wrap;gap:.5rem}
+.fields{display:grid;gap:.75rem}.f{display:flex;flex-direction:column;gap:.25rem;min-width:0}
+.f>span{font-size:var(--label);font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.f input,.f select{width:100%;min-height:2.75rem;padding:0 .75rem;border:1.5px solid var(--strong);border-radius:3px;background:#fff;font-size:1rem}
+.panel{display:none}.panel.open{display:block}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:0 1rem;border:1.5px solid var(--navy);border-radius:3px;background:#fff;color:var(--navy);font-weight:600;cursor:pointer;font-size:var(--meta)}
+.btn.p{background:var(--navy);color:#fff}.btn.d{border-color:var(--err);color:var(--err)}.btn[disabled]{background:var(--neubg);border-color:var(--line);color:#6b7785;cursor:not-allowed}
+.lnk{border:0;background:none;color:var(--navy);font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer;min-height:2.75rem;padding:0;font-size:var(--meta)}
+.res{display:flex;flex-wrap:wrap;gap:0 1rem;align-items:center;min-height:2.75rem;font-size:var(--meta)}
+.note{padding:.75rem 1rem;background:var(--surface);border-left:4px solid var(--sky);border-radius:3px;font-size:var(--meta)}
+table{display:none}
+.list{list-style:none;margin:0;padding:0;border-top:2px solid var(--line)}
+.list li{padding:.625rem 0;border-bottom:1px solid var(--line)}
+/* Two lines with the ends at both edges. A part that doesn't fit wraps; nothing is cut off. */
+.list .l{display:flex;flex-wrap:wrap;column-gap:.75rem;align-items:baseline}
+.list .l>:first-child{flex:1 1 10rem;min-width:0;overflow-wrap:anywhere}.list .l>:last-child{white-space:nowrap}
+.list .l1{font-size:1.1875rem;line-height:1.25;font-weight:700}.list .l1>:last-child{color:var(--navy)}
+.list .l2{margin-top:.125rem;line-height:1.4}
+.list .x{display:flex;flex-wrap:wrap;gap:.375rem .75rem;align-items:center;margin-top:.375rem}.list .x .chip{font-size:var(--meta)}
+.list .x .mail{flex:1 1 13rem;min-width:0;overflow-wrap:anywhere;line-height:1.4}
+.find{display:flex;flex-wrap:wrap;gap:.75rem;align-items:end}.find .f{flex:1 1 9rem}
+@media(max-width:63.99rem){.f>span,.head .muted{font-size:var(--meta)}.res,.btn,.lnk,.note{font-size:1rem}}
+.chip{display:inline-block;padding:0 .5rem;border-radius:3px;font-size:var(--label);font-weight:700;line-height:1.7;white-space:nowrap}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.w{background:var(--warnbg);color:var(--warn)}.chip.n0{background:var(--neubg);color:var(--neu)}
+.empty{padding:1.5rem;background:var(--surface);border-radius:3px}
+.acts{display:flex;gap:.5rem;align-items:center}
+dialog{border:0;border-radius:12px;padding:1.25rem;width:min(35rem,calc(100vw - 2rem));color:var(--ink)}dialog::backdrop{background:rgba(14,45,85,.6)}
+dialog form{display:flex;flex-direction:column;gap:1rem}dialog h3{font:italic 800 1.625rem/1.1 var(--disp);color:var(--navy)}
+.two{display:grid;gap:1rem}
+@media(max-width:63.99rem){.webq{display:none}}
+@media(min-width:48rem){.two{grid-template-columns:1fr 1fr}}
+@media(min-width:64rem){
+.in{padding-inline:2.5rem}.hdr .in{height:4.5rem;gap:2rem}.hdr img{height:2rem}
+.hdr nav{display:flex;align-self:stretch;gap:2rem}.hdr nav span{display:flex;align-items:center;font:700 var(--tab) var(--disp);text-transform:uppercase;border-block:4px solid transparent}.hdr nav .on{border-bottom-color:var(--sky)}
+.band .in{padding-block:1.5rem 2rem}.band h1{text-transform:uppercase}.tabs .in{padding-inline:2rem}.tabs span{height:3.5rem;padding:0 1rem}
+main.in{padding-block:2.5rem 3rem}
+.ponly{display:none!important}.panel{display:block}
+.panel .fields{grid-template-columns:repeat(var(--cols,4),minmax(0,1fr))}
+.list{display:none}table{display:table;width:100%;border-collapse:collapse;font-size:var(--meta)}
+thead th{position:sticky;top:0;background:#fff;text-align:left;padding:0;box-shadow:inset 0 -2px var(--line);z-index:1}
+thead button{display:flex;align-items:center;gap:.25rem;width:100%;min-height:2.75rem;padding:0 .75rem;border:0;background:none;font-size:var(--label);font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);cursor:pointer;white-space:nowrap}
+thead button:hover,thead [aria-sort] button{color:var(--navy)}thead [aria-sort]{background:var(--sky50)}
+tbody th,tbody td{text-align:left;padding:.5rem .75rem;border-bottom:1px solid var(--line);overflow-wrap:break-word}tbody th{font-weight:700}
+td:has(.acts){width:1%;white-space:nowrap}tbody tr:hover>*{background:var(--surface)}td.nw{white-space:nowrap}.org tbody th,.org tbody td{padding-inline:.5rem}.org thead button{padding-inline:.5rem}
+td .btn{padding-inline:.75rem}}
+@media(max-width:80rem){.org td.mail{overflow-wrap:anywhere}.org tbody th,.org tbody td,.org thead button{padding-inline:.25rem}}
+/* Added for merging classes. */
+body{padding-bottom:5rem}
+.bar{position:fixed;inset:auto 0 0;z-index:5;display:flex;background:#fff;border-top:1px solid var(--line)}
+.bar span{flex:1;min-height:4rem;display:flex;align-items:center;justify-content:center;font-size:var(--label);font-weight:600;color:var(--muted);position:relative}
+.bar .on{color:var(--navy);font-weight:700}.bar .on::before{content:"";position:absolute;inset:0 1.25rem auto;height:4px;background:var(--sky)}
+.sel{position:fixed;inset:auto 0 0;z-index:6;background:var(--navy);color:#fff;box-shadow:0 -4px 16px rgba(14,45,85,.25)}
+.sel .in{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;padding-block:.75rem}.sel p{flex:1 1 12rem;line-height:1.3}.sel p span{display:block;font-size:var(--meta);color:var(--onmuted)}
+.sel .btn{border-color:#fff}.sel .btn.p{background:#fff;color:var(--navy)}.sel .btn.g{background:transparent;color:#fff}.sel :focus-visible{outline-color:#fff}
+.tabs button{display:flex;align-items:center;height:3rem;padding:0 .75rem;font:700 var(--tab) var(--disp);text-transform:uppercase;color:var(--muted);white-space:nowrap;border:0;border-bottom:4px solid transparent;background:none;cursor:pointer}.tabs button.on{color:var(--navy);border-color:var(--navy)}
+.ck{display:inline-flex;align-items:center;justify-content:center;gap:.75rem;min-width:2.75rem;min-height:2.75rem;cursor:pointer}.ck input{width:1.25rem;height:1.25rem;margin:0;accent-color:var(--navy);flex:none}
+.ck.t{justify-content:flex-start;font-weight:600}
+.list li.pick{display:grid;grid-template-columns:2.75rem minmax(0,1fr);column-gap:.25rem}.list li.pick>.ck{align-self:start;margin-top:-.5rem}.list li.on,tbody tr.on>*{background:var(--sky50)}
+.done{padding:.75rem 1rem;background:var(--okbg);color:var(--ok);font-weight:600;border-radius:3px}
+dialog{padding:0;width:min(42rem,calc(100vw - 2rem));max-height:92vh;border-radius:3px;border-top:4px solid var(--navy)}
+dialog[open]{display:flex;flex-direction:column}dialog form{gap:0;min-height:0;flex:1}
+.dh{display:flex;justify-content:space-between;align-items:start;gap:1rem;padding:1.25rem 1.5rem 0}.dh h3{padding-top:.5rem}.x0{border:0;background:none;width:2.75rem;height:2.75rem;font-size:1.5rem;color:var(--navy);cursor:pointer;flex:none}
+.db{display:flex;flex-direction:column;gap:1rem;padding:1rem 1.5rem;overflow:auto;min-height:0}
+.df{display:flex;gap:.75rem;justify-content:flex-end;padding:1rem 1.5rem;border-top:1px solid var(--line)}
+.warnbox{border:1px solid var(--warnbar);border-left-width:4px;background:var(--warnbg);border-radius:3px;padding:.75rem 1rem;font-size:var(--meta)}.warnbox h4{margin:0;font-size:1rem;color:var(--warn)}.warnbox ul{margin:.25rem 0;padding-left:1.25rem}
+.warnbox .er{color:var(--err);font-weight:600}.errbox{border:1px solid var(--err);border-left-width:4px;background:#fdecea;color:var(--err);border-radius:3px;padding:.75rem 1rem;font-size:var(--meta)}.errbox h4{margin:0;font-size:1rem}
+.pv{border:1px solid var(--line);border-radius:3px}.pv header{display:flex;flex-wrap:wrap;gap:0 1rem;justify-content:space-between;align-items:baseline;padding:.625rem 1rem;background:var(--surface)}.pv h4{margin:0;font-size:1.0625rem;color:var(--navy)}
+.pv ul{list-style:none;margin:0;padding:0}.pv li{display:flex;flex-wrap:wrap;gap:0 .75rem;align-items:baseline;justify-content:space-between;padding:.5rem 1rem;border-top:1px solid var(--line);font-size:var(--meta)}.pv li>span:first-child{flex:1 1 12rem;min-width:0;overflow-wrap:anywhere}.pv li b{font-size:1rem}.pv li small{display:block;font-size:inherit;color:var(--muted)}
+.cats{list-style:none;margin:0;padding:0;display:grid;gap:.75rem}.cats>li{border:1px solid var(--line);border-radius:3px;padding:.75rem 1rem;display:grid;gap:.5rem}
+.ch{display:flex;flex-wrap:wrap;gap:0 1rem;align-items:baseline}.ch b{font:800 1.5rem/1.2 var(--disp);color:var(--navy)}.ch .muted:last-child{margin-left:auto}
+.cls{display:flex;flex-wrap:wrap;gap:.5rem}.cl{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:2.75rem;min-width:5.25rem;padding:.25rem .625rem;border:1.5px solid var(--line);border-radius:3px;background:#fff;font-size:var(--meta);line-height:1.3;text-align:left}
+button.cl{cursor:pointer;color:var(--navy)}button.cl:hover{border-color:var(--navy)}.cl b{font-size:1rem}.cl.few{background:var(--warnbg);border-color:var(--warnbar);color:var(--warn)}.cl.none{color:var(--muted);background:var(--surface)}
+@media(max-width:63.99rem){dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:12px 12px 0 0;border-top:0}.dh,.db{padding-inline:1.25rem}.df{flex-direction:column-reverse;padding-inline:1.25rem}.tabs button{flex:none}.warnbox,.errbox,.pv li{font-size:1rem}.sel .btn{flex:1 1 auto}}
+@media(min-width:64rem){body{padding-bottom:6rem}.tabs button{height:3.5rem;padding:0 1rem}.org td.c,.org th.c{width:2.75rem;padding:0}.org td.mail{overflow-wrap:anywhere}}
+@media(max-height:30rem){dialog form{overflow:auto}.db{overflow:visible}}
+/* Added for the whole Categories tab. */
+.cats>li{position:relative;grid-template-columns:minmax(0,1fr) auto;column-gap:.75rem;align-items:center}.cats>li>.cls{grid-column:1/-1}.cats>li.moved,.cats>li.drag{background:var(--sky50)}
+.cats>li.ed{display:block;padding:0;border:0}.cats .to::after{content:"";position:absolute;inset-inline:0;height:4px;background:var(--navy)}.cats .to.up::after{top:-.6rem}.cats .to.dn::after{bottom:-.6rem}
+.tools{display:flex;align-items:center}.ic{display:inline-flex;align-items:center;justify-content:center;width:2.75rem;height:2.75rem;border:0;border-radius:3px;background:none;color:var(--navy);cursor:pointer;flex:none}.ic:hover{background:var(--surface)}.ic[disabled]{color:#9aa5b1;cursor:not-allowed;background:none}.ic svg,.lock svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.grip{cursor:grab;touch-action:none;color:var(--muted)}
+.editor{border:2px solid var(--navy);border-radius:3px;padding:1.25rem 1.5rem;display:flex;flex-direction:column;gap:1.25rem;background:#fff}.editor h3{font:italic 800 1.5rem/1.1 var(--disp);color:var(--navy)}.editor form{display:flex;flex-direction:column;gap:1.25rem}
+.g3{display:grid;gap:1rem;align-items:start}.editor .f small{color:var(--muted);font-size:var(--meta)}.editor .f .er,.editor .er{color:var(--err);font-weight:600;font-size:var(--meta)}.editor input[aria-invalid]{border-color:var(--err)}
+fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-weight:600;padding:0;margin-bottom:.5rem}
+.pills{display:flex;flex-wrap:wrap;gap:.5rem}.pills label{position:relative;display:flex;align-items:center;min-height:2.75rem;padding:0 1rem;border:1.5px solid var(--strong);border-radius:3px;cursor:pointer;font-weight:600}.pills input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}.pills label:has(:checked){background:var(--navy);border-color:var(--navy);color:#fff}.pills label:has(:focus-visible){outline:2px solid var(--navy);outline-offset:2px}
+.wl{list-style:none;margin:0 0 .75rem;padding:0;display:flex;flex-wrap:wrap;gap:.5rem}.wl li{display:flex;align-items:center;gap:.25rem;min-height:2.75rem;padding-left:.75rem;border:1.5px solid var(--strong);border-radius:3px}.wl small{color:var(--muted);font-size:var(--meta)}.lock{display:inline-flex;width:2.75rem;justify-content:center;color:var(--muted)}
+.addw{display:flex;flex-wrap:wrap;gap:.75rem;align-items:end}.addw .f{flex:0 1 14rem}
+.resume{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between;padding:.75rem 1rem;background:var(--sky50);border-left:4px solid var(--sky);border-radius:3px}.resume p{flex:1 1 16rem}
+.ti{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between}
+@media(max-width:63.99rem){.cats>li{grid-template-columns:minmax(0,1fr)}.tools{margin-left:-.75rem}.ch .muted:last-child{margin-left:0}.editor{padding:1.25rem 1rem}}
+@media(min-width:64rem){.g3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="mock"><strong>Malli:</strong>
+<a href="#categories">Sarjat</a><a href="#edit">Muokkaa sarjaa</a><a href="#add">Lisää sarja</a><a href="#delete">Poista sarja</a><a href="#flow">Koko kulku: siirto, uusi sarja, siirto valmis</a><a href="#competitors">Kilpailijat</a><button class="lnk" data-reset>Palauta alkutila</button></div>
+<header class="hdr"><div class="in"><img src="../../packages/ui/assets/brand/judoliitto-logo-white.svg" alt="Suomen Judoliitto"><nav aria-label="Päävalikko"><span>Kilpailut</span><span>Seurat</span><span>Materiaalit</span><span class="on">Omat</span></nav><span class="who">Leena Virtanen</span></div></header>
+<div class="band"><div class="in"><p class="kick">SC · Länsi-Suomi</p><h1>Tampereen Talvijudo 2026</h1><p>la 12.12.2026 · Hervannan liikuntahalli, Tampere</p></div></div>
+<div class="tabs"><div class="in" id="tabs"></div></div>
+<main class="in" id="main"></main>
+<div id="foot"></div>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const CATS=[["M","Miehet","-60 -66 -73 -81 -90 -100 +100"],["M21","U21 miehet","-55 -60 -66 -73 -81 -90 +90"],["P18","U18 pojat","-45 -50 -60 -66 -73 -81 +81"],["P15","U15 pojat","-34 -38 -42 -46 -50 -55 -60 -66 +66"],["P13","U13 pojat","-30 -34 -38 -42 -46 -50 -55 +55"],["P11","U11 pojat","-27 -30 -34 -38 -42 -46 -50 -55 +55"],["N","Naiset","-48 -52 -57 -63 -70 -78 +78"],["N21","U21 naiset","-48 -52 -57 -63 -70 +70"],["T18","U18 tytöt","-44 -48 -52 -57 -63 +63"],["T15","U15 tytöt","-32 -36 -40 -44 -48 -52 -57 -63 +63"],["T13","U13 tytöt","-28 -32 -36 -40 -44 -48 -52 +52"],["T11","U11 tytöt","-25 -28 -32 -36 -40 -44 -48 -52 +52"]].map(([code,name,w])=>({code,name,w:w.split(" ")}));
+const CLUBS="Espoon JK|Heinolan Judo|Helsingin Judosport|Hyvinkään Judoseura|Hämeenlinnan JS|Judo-Kan, Espoo|Kirkkonummen JS|Kouvolan JS|Lahden JS|Nokian Judo|Orimattilan JS|Oulun JK|Riihimäen JS|Seinäjoen JS|Shogun, Espoo|Tampereen Judo|Tikkurilan Judokat|Turun Judoseura|Vantaan Jukara".split("|");
+const LAST="Aalto Ahola Eskola Hakkarainen Halonen Harju Heikkilä Hiltunen Huhtala Jokinen Kallio Karppinen Kettula Koskela Laaksonen Lahtinen Leino Lindholm Manninen Mustonen Niemelä Nurmi Ollila Paananen Pesonen Rantala Rinne Saarela Salmi Sundström Toivonen Tuomi Uusitalo Vainikka Vuori Ylönen".split(" ");
+const BOYS="Aapo Anton Arttu Benjamin Elmeri Eemil Hugo Joel Kaapo Lenni Matias Niko Oiva Onni Paavo Rasmus Samuel Toivo Urho Viljami".split(" "),GIRLS="Aada Alma Elsa Enni Helmi Hilla Inka Kerttu Lilja Linnea Mila Nea Oona Pihla Ronja Seela Stella Tilda Vilma Viola".split(" ");
+// Category limits of requirements §3: [min, max, gender].
+const LIM0=[[15,0,"m"],[18,21,"m"],[15,18,"m"],[13,15,"m"],[11,13,"m"],[9,11,"m"],[15,0,"n"],[15,21,"n"],[15,18,"n"],[13,15,"n"],[11,13,"n"],[9,11,"n"]];
+const CATS0=CATS.map(c=>({...c})),LIM=[];let order=[];
+const YEAR=2026,MAX=250,P18=2,P15=3,P13=4,P11=5;
+const KNOWN=[["Lehtinen","Eetu",P11,"-30","Vantaan Jukara",2017,-5],["Heikkinen","Onni",P11,"-34","Tampereen Judo",2016,-5],["Laine","Veeti",P11,"-38","Tampereen Judo",2015,-5],["Järvinen","Leevi",P13,"-46","Tampereen Judo",2013,-4],["Salonen","Elias",P15,"-50","Tampereen Judo",2012,-3],["Salonen","Elias",P18,"-50","Tampereen Judo",2012,-3],["Hakala","Niilo",P18,"-66","Tampereen Judo",2010,-2],["Ojala","Kasper",1,"-73","Tampereen Judo",2009,-1],["Lindqvist","Sofia",9,"-48","Tampereen Judo",2012,-3]];
+// Registered entries per category from sample-data.md §2.3, spread over the weight classes here.
+const SPREAD=["2 4 5 5 3 2 1","1 3 4 5 3 1 1","2 5 6 6 4 2 1","2 4 5 6 6 5 3 2 1","1 5 6 7 6 4 2 1","2 5 1 6 6 5 3 1 1","1 2 2 2 1 1 0","1 2 2 1 1 1","2 3 3 2 1 1","1 2 3 4 3 2 1 1 1","1 2 3 2 2 1 1 0","1 2 2 2 1 1 1 0 0"].map(x=>x.split(" ").map(Number));
+let E,capacity;
+function build(){let s=23;const r=n=>{s=(s*48271)%2147483647;return s%n},used=new Set(KNOWN.map(k=>k[0]+k[1]));E=[];capacity={};CATS.splice(0,CATS.length,...CATS0.map(c=>({...c,w:[...c.w]})));LIM.splice(0,LIM.length,...LIM0);order=CATS.map((c,i)=>i);ed=null;ret=null;note=null;moved=null;
+ const add=(last,first,cat,w,club,born,grade)=>E.push({id:E.length,person:last+first,last,first,cat,w,club,born,grade,g:LIM[cat][2],v:1,over:false,licence:E.length%9===4,mail:(first+"."+last).toLowerCase().replace(/ä/g,"a").replace(/ö/g,"o")+"@example.com"});
+ KNOWN.forEach(k=>add(...k));
+ CATS.forEach((c,i)=>c.w.forEach((w,j)=>{while(E.filter(e=>e.cat===i&&e.w===w).length<SPREAD[i][j]){const names=i<6?BOYS:GIRLS;let l,f;do{l=LAST[r(LAST.length)];f=names[r(names.length)]}while(used.has(l+f));used.add(l+f);const lo=LIM[i][0]+(i===0||i===6?4:0),hi=LIM[i][1]||34,age=lo+r(hi-lo+1);add(l,f,i,w,CLUBS[r(CLUBS.length)],YEAR-age,age<12?-6+r(2):age<15?-5+r(3):age<18?-3+r(3):1+r(3))}}))}
+const col=new Intl.Collator("fi"),weight=w=>w==="open"?0:(w[0]==="+"?1000:0)+Number(w.slice(1));
+const kg=w=>w==="open"?"Avoin":w.replace("-","−").replace(".",",")+" kg",nm=e=>e.last+" "+e.first,gr=e=>`${Math.abs(e.grade)}. ${e.grade<0?"kyu":"dan"}`,cls=(c,w)=>CATS[c].code+" "+kg(w),cw=e=>cls(e.cat,e.w);
+const byName=(a,b)=>col.compare(nm(a),nm(b)),at=i=>order.indexOf(i),byDefault=(a,b)=>at(a.cat)-at(b.cat)||weight(a.w)-weight(b.w)||byName(a,b);
+const inCat=c=>E.filter(e=>e.cat===c),inCls=(c,w)=>E.filter(e=>e.cat===c&&e.w===w);
+const plural=(n,one,many)=>`${n} ${n===1?one:many}`;
+const bad=(e,c)=>{const a=YEAR-e.born,[lo,hi,g]=LIM[c];return [a<lo||(hi&&a>hi)?"age":"",(g!=="b"&&e.g!==g)?"gender":""].filter(Boolean)};
+const flags=e=>[...(e.licence?["Lisenssi tarkistamatta"]:[]),...(bad(e,e.cat).length?["Ikä"]:[]),...(e.over?["Yli enimmäismäärän"]:[])].map(x=>`<span class="chip w">${x}</span>`).join(" ");
+const COLS={name:["Nimi",byName],club:["Seura",(a,b)=>col.compare(a.club,b.club)],grade:["Vyöarvo",(a,b)=>a.grade-b.grade],born:["Synt.vuosi",(a,b)=>a.born-b.born],cat:["Sarja ja paino",(a,b)=>at(a.cat)-at(b.cat)||weight(a.w)-weight(b.w)],flags:["Huomiot",(a,b)=>flags(b).length-flags(a).length],mail:["Yhteystiedot",(a,b)=>col.compare(a.mail,b.mail)]};
+let tab,f,sel,msg,conflict,M,ed,D,ret,note,moved;
+const fresh=()=>({cat:"",w:"",club:"",q:"",sort:"cat",dir:1,open:false});
+const active=()=>[f.cat,f.w,f.club].filter(x=>x!=="").length;
+const rows=()=>{const q=f.q.trim().toLowerCase().split(/\s+/);return E.filter(e=>(f.cat===""||e.cat===+f.cat)&&(!f.w||e.w===f.w)&&(!f.club||e.club===f.club)&&q.every(t=>nm(e).toLowerCase().includes(t))).sort((a,b)=>f.dir*COLS[f.sort][1](a,b)||byDefault(a,b))};
+const opts=(list,v,all)=>(all===undefined?"":`<option value="">${all}</option>`)+list.map(([k,t])=>`<option value="${k}"${String(k)===String(v)?" selected":""}>${t}</option>`).join("");
+function page(){
+ $("#tabs").innerHTML=["Asetukset","Sarjat","Lisäkentät","Kilpailijat","Henkilöstö","Video"].map(t=>`<button data-tab="${t}"${t===tab?' class="on" aria-current="page"':""}>${t}</button>`).join("");
+ tab==="Sarjat"?categories():competitors();foot()}
+function foot(){const n=sel.size,shown=tab==="Kilpailijat"?rows().filter(e=>sel.has(e.id)).length:0,hid=n-shown;
+ $("#foot").innerHTML=n&&tab==="Kilpailijat"?`<section class="sel" aria-label="Valitut kilpailijat"><div class="in"><p role="status"><b>${plural(n,"valittu","valittua")}</b>${hid?`<span>${hid} ei näy nykyisillä suodattimilla</span>`:""}</p><button class="btn g" data-none>Tyhjennä valinta</button><button class="btn p" data-move>Siirrä luokkaan…</button></div></section>`:`<nav class="bar ponly" aria-label="Päävalikko"><span>Kilpailut</span><span>Haku</span><span class="on">Omat</span><span>Valikko</span></nav>`}
+const I={grip:'<path d="M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01" stroke-width="3"/>',up:'<path d="m18 15-6-6-6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',pen:'<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.500z"/>',bin:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>'},svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+const GEN={n:"Naiset",m:"Miehet",b:"Molemmat"},esc=x=>String(x??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;"),ages=([lo,hi])=>lo&&hi?`${lo}–${hi} v`:lo?`${lo}– v`:hi?`–${hi} v`:"";
+const low=n=>n===1||n===2;
+function row(i,k){const c=CATS[i],n=inCat(i).length;return `<li data-cat="${i}"${moved===i?' class="moved"':""}><div class="ch"><b>${esc(c.code)}</b><span>${esc(c.name)}</span><span class="muted">${[ages(LIM[i]),GEN[LIM[i][2]],c.type==="kata"?"Kata":c.type==="team"?"Joukkue":""].filter(Boolean).join(" · ")}</span><span class="muted">${n}${capacity[i]?` / ${capacity[i]}`:""} ilm.</span></div>
+ <div class="tools"><span class="ic grip" data-grip="${i}" aria-hidden="true">${svg("grip")}</span><button class="ic" data-step="-1" data-i="${i}" aria-label="Siirrä ${esc(c.code)} ylös"${k?"":" disabled"}>${svg("up")}</button><button class="ic" data-step="1" data-i="${i}" aria-label="Siirrä ${esc(c.code)} alas"${k<order.length-1?"":" disabled"}>${svg("down")}</button><button class="ic" data-ed="${i}" aria-label="Muokkaa sarjaa ${esc(c.code)}">${svg("pen")}</button><button class="ic" data-del="${i}" aria-label="Poista sarja ${esc(c.code)}"${n?" disabled":""}>${svg("bin")}</button></div>
+ ${c.w.length?`<div class="cls">${c.w.map(w=>{const m=inCls(i,w).length;return m?`<button class="cl${low(m)?" few":""}" data-class="${i},${w}"><b>${kg(w)}</b><span>${plural(m,"kilpailija","kilpailijaa")}</span>${low(m)?"<span>Vähän</span>":""}</button>`:`<span class="cl none"><b>${kg(w)}</b><span>Tyhjä</span></span>`}).join("")}</div>`:""}</li>`}
+function categories(){const few=order.reduce((s,i)=>s+CATS[i].w.filter(w=>low(inCls(i,w).length)).length,0);
+ $("#main").innerHTML=`<div class="ti"><div class="head"><h2>Sarjat</h2><span class="muted">${plural(order.length,"sarja","sarjaa")} · ${E.length} ilmoittautunutta</span></div><button class="btn p" data-add${ed==="new"?" disabled":""}>+ Lisää sarja</button></div>
+ ${ret?`<section class="resume" aria-label="Kesken oleva siirto"><p><b>Siirto on kesken: ${plural(sel.size,"kilpailija","kilpailijaa")} valittu.</b> ${ret.target===undefined?"Lisää sarja tai painoluokka ja jatka sitten siirtoa.":`Voit nyt siirtää heidät sarjaan ${esc(CATS[ret.target].code)}.`}</p><button class="btn${ret.target===undefined?"":" p"}" data-resume>${ret.target===undefined?"Palaa siirtoon":"Jatka siirtoa"}</button></section>`:""}
+ <p class="muted">Siirrä sarjaa vetämällä tai nuolipainikkeilla. Ikä lasketaan syntymävuodesta kilpailuvuonna ${YEAR}. Sarjaa, jossa on ilmoittautumisia, ei voi poistaa.</p>
+ ${few?`<p class="note"><b>${few} painoluokassa on vain 1–2 kilpailijaa.</b> Avaa luokka, niin näet kilpailijat ja voit siirtää heidät toiseen luokkaan.</p>`:""}
+ ${note?`<p class="done" role="status" tabindex="-1" id="note">${esc(note)}</p>`:""}<p class="sr" role="status" id="say"></p>
+ <ul class="cats" aria-label="Sarjat kilpailujärjestyksessä">${order.map((i,k)=>ed===i?`<li class="ed" data-cat="${i}">${editor()}</li>`:row(i,k)).join("")}</ul>${ed==="new"?editor():""}`}
+// The editor. D: what has been typed, so that adding a weight class keeps the rest.
+function openEd(i){ed=i;note=null;moved=null;const c=CATS[i],L=LIM[i]||[];D=i==="new"?{type:"ind",code:"",fi:"",en:"",min:"",max:"",cap:"",g:"n",w:[],t:"",e:{}}:{type:c.type||"ind",code:c.code,fi:c.name,en:c.en||"",min:L[0]||"",max:L[1]||"",cap:capacity[i]||"",g:L[2],w:[...c.w],t:"",e:{}};page();$('[data-d="code"]').focus();$(".editor").scrollIntoView({block:"nearest"})}
+function editor(){const isNew=ed==="new",n=isNew?0:inCat(ed).length,fld=(k,label,hint,extra="")=>`<label class="f"><span>${label}</span><input data-d="${k}" value="${esc(D[k])}"${extra}${D.e[k]?` aria-invalid="true" aria-describedby="e-${k}"`:""}>${D.e[k]?`<em class="er" id="e-${k}">${D.e[k]}</em>`:""}${hint?`<small>${hint}</small>`:""}</label>`;
+ const pills=(k,title,list)=>`<fieldset><legend>${title}</legend><div class="pills">${list.map(([v,t])=>`<label><input type="radio" name="${k}" data-d="${k}" value="${v}"${D[k]===v?" checked":""}>${t}</label>`).join("")}</div></fieldset>`,has=w=>isNew?0:inCls(ed,w).length;
+ return `<section class="editor" aria-labelledby="et"><div class="ti"><h3 id="et">${isNew?"Uusi sarja":`Muokkaa sarjaa ${esc(CATS[ed].code)}`}</h3>${isNew?"":`<span class="muted">${plural(n,"ilmoittautunut","ilmoittautunutta")}</span>`}</div>
+ ${n?`<p class="note"><b>Ilmoittautuneet pysyvät sarjassa.</b> Jos muutat ikää tai sukupuolta, ilmoittautuneiden kelpoisuus tarkistetaan uudelleen ja ristiriidat merkitään. Ketään ei siirretä eikä poisteta.</p>`:""}
+ <form data-form="cat" novalidate>${isNew?pills("type","Sarjan tyyppi",[["ind","Henkilökohtainen"],["kata","Kata"],["team","Joukkue"]]):""}
+ <div class="g3">${fld("code","Koodi","Kirjaimet, numerot ja yhdysmerkki.")}${fld("fi","Nimi suomeksi")}${fld("en","Nimi englanniksi (valinnainen)")}${fld("min","Ikä vähintään, vuotta (valinnainen)","",' inputmode="numeric"')}${fld("max","Ikä enintään, vuotta (valinnainen)","",' inputmode="numeric"')}${fld("cap","Kapasiteetti (valinnainen)","Rajan alittaminen ei siirrä ketään jonoon.",' inputmode="numeric" placeholder="Ei rajaa"')}</div>
+ ${pills("g","Sukupuoli",[["n","Naiset"],["m","Miehet"],["b","Molemmat"]])}
+ ${D.type==="ind"?`<fieldset><legend>Painoluokat</legend><ul class="wl" aria-label="Sarjan painoluokat">${D.w.map(w=>`<li><b>${kg(w)}</b>${isNew?"":`<small>${has(w)||"tyhjä"}</small>`}${has(w)?`<span class="lock">${svg("lock")}<span class="sr">Lukittu, luokassa on ilmoittautumisia</span></span>`:`<button type="button" class="ic" data-rmw="${w}" aria-label="Poista painoluokka ${kg(w)}">${svg("x")}</button>`}</li>`).join("")}</ul>
+ ${D.w.some(has)?'<p class="muted" style="margin-bottom:.75rem">Lukittua painoluokkaa ei voi poistaa, koska siinä on ilmoittautumisia. Siirrä tai peru ne ensin. Tyhjän luokan voi poistaa.</p>':""}
+ <div class="addw"><label class="f"><span>Lisää painoluokka</span><input data-d="t" value="${esc(D.t)}" placeholder="esim. -70"${D.e.w?' aria-invalid="true" aria-describedby="e-w"':""}></label><button type="button" class="btn" data-addw>+ Lisää</button></div>${D.e.w?`<p class="er" id="e-w" role="alert">${D.e.w}</p>`:""}
+ <p class="muted">Painoluokat järjestetään nousevaan järjestykseen. Viimeinen voi olla +-luokka, jonka raja on sama kuin edellisen. Avoin sarja: kirjoita open.</p></fieldset>`:""}
+ <div class="seg"><button class="btn p">${isNew?"Lisää sarja":"Tallenna sarja"}</button><button type="button" class="btn" data-cancel>Peruuta</button></div></form>
+ ${isNew?"":`<div><button class="btn d" data-del="${ed}"${n?" disabled":""}>Poista sarja</button>${n?`<p class="muted">${plural(n,"ilmoittautuminen","ilmoittautumista")}. Siirrä tai peru ${n===1?"se":"ne"} ensin, niin voit poistaa sarjan.</p>`:""}</div>`}</section>`}
+// The rules of apps/web/src/lib/weight-classes.ts.
+function addW(){const l=D.t.trim().toLowerCase().replace("−","-").replace(",",".");D.e.w="";
+ if(l!=="open"&&!/^[-+]\d{1,3}(\.\d)?$/.test(l))D.e.w="Kirjoita esimerkiksi -70, +70 tai open.";else if(D.w.includes(l))D.e.w="Painoluokka on jo listalla.";else if(D.w.length&&(l==="open"||D.w.includes("open")))D.e.w="Avoimessa sarjassa ei ole muita painoluokkia.";else if(l[0]==="+"&&D.w.some(x=>x[0]==="+"))D.e.w="Sarjassa voi olla vain yksi +-luokka.";
+ else{D.w=[...D.w,l].sort((a,b)=>weight(a)-weight(b));D.t=""}return !D.e.w}
+function saveCat(){D.e={};const num=(k)=>{if(D[k]==="")return 0;if(!/^\d+$/.test(D[k]))D.e[k]="Anna kokonaisluku.";return Number(D[k])},lo=num("min"),hi=num("max"),cap=num("cap");
+ if(!D.code.trim())D.e.code="Täytä tämä kenttä.";else if(!/^[A-Za-z0-9-]{1,20}$/.test(D.code.trim()))D.e.code="Käytä enintään 20 merkkiä: kirjaimia, numeroita ja yhdysmerkkiä.";else if(order.some(i=>i!==ed&&CATS[i].code===D.code.trim()))D.e.code="Koodi on jo käytössä tässä kilpailussa.";
+ if(!D.fi.trim())D.e.fi="Täytä tämä kenttä.";if(lo&&hi&&lo>hi)D.e.max="Ylärajan pitää olla vähintään alaraja.";
+ if(D.type==="ind"&&(!D.t.trim()||addW())){const p=D.w.at(-1);if(!D.w.length)D.e.w="Lisää vähintään yksi painoluokka.";else if(p[0]==="+"&&(D.w.length<2||p.slice(1)!==D.w.at(-2).slice(1)))D.e.w="+-luokan rajan pitää olla sama kuin edellisen luokan, ja sen pitää olla viimeinen."}
+ for(const k in D.e)if(!D.e[k])delete D.e[k];
+ if(Object.keys(D.e).length){page();$(".editor [aria-invalid]")?.focus();return}
+ const isNew=ed==="new",i=isNew?CATS.length:ed;CATS[i]={code:D.code.trim(),name:D.fi.trim(),en:D.en.trim(),type:D.type,w:D.type==="ind"?D.w:[]};LIM[i]=[lo,hi,D.g];capacity[i]=cap;if(isNew)order.push(i);if(ret&&D.type==="ind")ret.target=i;
+ ed=null;moved=i;note=isNew?`Sarja ${CATS[i].code} lisätty.`:`Sarja ${CATS[i].code} tallennettu.`;page();(ret&&$("[data-resume]")||$(`[data-ed="${i}"]`)).focus();$(ret?".resume":`[data-cat="${i}"]`).scrollIntoView({block:"center"})}
+function askDel(i){const d=$("#dlg");d.innerHTML=`<form data-form="del" data-i="${i}" style="border-top:0"><div class="dh"><h3 id="dt">Poista sarja ${esc(CATS[i].code)}?</h3><button type="button" class="x0" data-close aria-label="Sulje">×</button></div><div class="db"><p>Sarja ja sen painoluokat poistetaan. Tätä ei voi perua.</p></div><div class="df"><button type="button" class="btn" data-close>Peruuta</button><button class="btn p" style="background:var(--err);border-color:var(--err)">Poista sarja</button></div></form>`;d.showModal()}
+function delCat(i){order=order.filter(x=>x!==i);if(f.cat!==""&&+f.cat===i)f=fresh();if(ret?.target===i)delete ret.target;note=`Sarja ${CATS[i].code} poistettu.`;ed=null;moved=null;$("#dlg").close();page();$("#note").focus()}
+function place(i,to,focus){const from=at(i);if(to<0||to>=order.length||to===from)return;order.splice(from,1);order.splice(to,0,i);moved=i;note=null;page();$("#say").textContent=`${CATS[i].code} siirretty sijalle ${to+1}/${order.length}`;
+ if(focus){const b=$(`[data-step="${focus}"][data-i="${i}"]`);(b.disabled?$(`[data-step="${-focus}"][data-i="${i}"]`):b).focus()}}
+let drag=null;const rowsEl=()=>[...document.querySelectorAll(".cats>li")];
+const spot=y=>rowsEl().filter(x=>{const b=x.getBoundingClientRect();return +x.dataset.cat!==drag.i&&y>b.top+b.height/2}).length;
+document.addEventListener("pointerdown",ev=>{const g=ev.target.closest("[data-grip]");if(!g||ev.button)return;ev.preventDefault();g.setPointerCapture(ev.pointerId);drag={i:+g.dataset.grip,to:at(+g.dataset.grip)};g.closest("li").classList.add("drag")});
+document.addEventListener("pointermove",ev=>{if(!drag)return;if(ev.clientY<64)scrollBy(0,-16);else if(ev.clientY>innerHeight-64)scrollBy(0,16);drag.to=spot(ev.clientY);const from=at(drag.i);rowsEl().forEach((x,k)=>{x.classList.toggle("to",k===drag.to&&k!==from);x.classList.toggle("up",k<from);x.classList.toggle("dn",k>from)})});
+document.addEventListener("pointerup",()=>{if(!drag)return;const d=drag;drag=null;if(d.to===at(d.i))page();else place(d.i,d.to)});document.addEventListener("pointercancel",()=>{if(drag){drag=null;page()}});
+document.addEventListener("input",ev=>{const k=ev.target.dataset.d;if(k)D[k]=ev.target.value});
+document.addEventListener("change",ev=>{if(ev.target.dataset.d==="type"){page();$('[data-d="type"]:checked').focus()}});
+document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.dataset.d==="t"){ev.preventDefault();if(D.t.trim())addW();page();$('[data-d="t"]').focus()}});
+document.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const d=b.dataset;
+ if("add" in d)openEd("new");else if("ed" in d)openEd(+d.ed);else if("del" in d)askDel(+d.del);else if("step" in d)place(+d.i,at(+d.i)+Number(d.step),Number(d.step));
+ else if("addw" in d){if(D.t.trim())addW();page();$('[data-d="t"]').focus()}else if("rmw" in d){D.w=D.w.filter(w=>w!==d.rmw);D.e.w="";page();$('[data-d="t"]').focus()}
+ else if("cancel" in d){const i=ed;ed=null;page();$(i==="new"?"[data-add]":`[data-ed="${i}"]`).focus()}
+ else if("resume" in d){const t=ret.target;ret=null;ed=null;note=null;tab="Kilpailijat";page();if(t===undefined)openMove();else{const big=Math.max(...[...sel].map(i=>weight(E[i].w)));openMove(t,CATS[t].w.find(w=>weight(w)>=big)||CATS[t].w.at(-1))}}});
+function competitors(){const ws=[...new Set((f.cat===""?order.map(i=>CATS[i]):[CATS[f.cat]]).flatMap(c=>c.w))].sort((a,b)=>weight(a)-weight(b)),clubs=[...new Set(E.map(e=>e.club))].sort(col.compare);
+ $("#main").innerHTML=`<div class="head"><h2>Kilpailijat</h2><span class="muted">${E.length} / ${MAX} paikkaa käytössä</span></div>
+ ${msg?`<p class="done" role="status" tabindex="-1" id="msg">${msg}</p>`:""}
+ <div class="ponly find"><label class="f"><span>Hae nimellä</span><input type="search" data-q value="${f.q}"></label><button class="btn" data-open aria-expanded="${f.open}">Suodata ja järjestä${active()?` (${active()})`:""}</button></div>
+ <div class="panel${f.open?" open":""}" style="--cols:4"><div class="fields"><label class="f"><span>Sarja</span><select data-f="cat">${opts(order.map(i=>[i,`${CATS[i].code} · ${CATS[i].name} (${inCat(i).length})`]),f.cat,`Kaikki sarjat (${E.length})`)}</select></label>
+ <label class="f"><span>Paino</span><select data-f="w">${opts(ws.map(w=>[w,kg(w)+(f.cat===""?"":` (${inCls(+f.cat,w).length})`)]),f.w,"Kaikki painot")}</select></label>
+ <label class="f"><span>Seura</span><select data-f="club">${opts(clubs.map(c=>[c,c]),f.club,"Kaikki seurat")}</select></label>
+ <label class="f webq"><span>Hae nimellä</span><input type="search" data-q value="${f.q}"></label>
+ <label class="f ponly"><span>Järjestä</span><select data-sort>${Object.entries(COLS).flatMap(([k,[t]])=>[1,-1].map(d=>`<option value="${k},${d}"${f.sort===k&&f.dir===d?" selected":""}>${t} ${d>0?"↑":"↓"}</option>`)).join("")}</select></label></div></div><div id="out"></div>`;out()}
+const box=e=>`<label class="ck"><input type="checkbox" data-id="${e.id}"${sel.has(e.id)?" checked":""}><span class="sr">Valitse ${nm(e)}, ${cw(e)}</span></label>`;
+function out(){const r=rows(),any=active()||f.q.trim(),keys=Object.keys(COLS),on=r.filter(e=>sel.has(e.id)).length;
+ $("#out").innerHTML=`<div class="res"><span role="status">${any?`<b>${r.length}</b> / ${E.length} kilpailijaa`:`<b>${E.length}</b> kilpailijaa`}</span>${any?'<button class="lnk" data-clear>Tyhjennä suodattimet</button>':""}</div>`+(r.length?`<label class="ck t ponly"><input type="checkbox" data-all${on===r.length?" checked":""}>Valitse kaikki näkyvät (${r.length})</label>
+ <table class="org"><caption class="sr">Kilpailijat</caption><thead><tr><th class="c"><label class="ck"><input type="checkbox" data-all${on===r.length?" checked":""}><span class="sr">Valitse kaikki näkyvät (${r.length})</span></label></th>${keys.map(k=>`<th scope="col"${f.sort===k?` aria-sort="${f.dir>0?"ascending":"descending"}"`:""}><button data-s="${k}">${COLS[k][0]} <span aria-hidden="true">${f.sort===k?(f.dir>0?"▲":"▼"):"↕"}</span></button></th>`).join("")}<th><span class="sr">Toiminnot</span></th></tr></thead>
+ <tbody>${r.map(e=>`<tr${sel.has(e.id)?' class="on"':""} data-row="${e.id}"><td class="c">${box(e)}</td><th scope="row">${nm(e)}</th><td>${e.club}</td><td class="nw">${gr(e)}</td><td>${e.born}</td><td class="nw"><b>${cw(e)}</b></td><td>${flags(e)}</td><td class="mail">${e.mail}</td><td><button class="btn" data-stub>Muokkaa<span class="sr"> ${nm(e)}</span></button></td></tr>`).join("")}</tbody></table>
+ <ul class="list">${r.map(e=>`<li class="pick${sel.has(e.id)?" on":""}" data-row="${e.id}">${box(e)}<div><div class="l l1"><span>${nm(e)}</span><span>${cw(e)}</span></div><div class="l l2"><span>${e.club}</span><span>${gr(e)} · s. ${e.born}</span></div>${flags(e)?`<div class="x">${flags(e)}</div>`:""}<div class="x"><span class="mail">${e.mail}</span><button class="btn" data-stub>Muokkaa<span class="sr"> ${nm(e)}</span></button></div></div></li>`).join("")}</ul>`:'<p class="empty">Yksikään kilpailija ei vastaa suodattimia.</p>');
+ document.querySelectorAll("[data-all]").forEach(x=>x.indeterminate=on>0&&on<r.length)}
+// The move dialog. M: the target, what has been accepted, who is left out, and whether to show what is missing.
+function openMove(cat,w){const chosen=E.filter(e=>sel.has(e.id)).sort(byDefault),last=chosen.at(-1);
+ M={ids:chosen.map(e=>e.id),cat:cat??last.cat,w:w??last.w,elig:false,over:false,show:false,failed:false};render();const d=$("#dlg");if(!d.open)d.showModal()}
+function facts(){const all=M.ids.map(i=>E[i]),stay=all.filter(e=>e.cat===M.cat&&e.w===M.w),rest=all.filter(e=>!stay.includes(e));
+ // Already entered in the target category, or two entries of one person moving into it.
+ const seen=new Set(),dup=rest.filter(e=>{if(e.cat===M.cat)return false;const has=E.some(o=>o.id!==e.id&&o.person===e.person&&o.cat===M.cat)||seen.has(e.person);seen.add(e.person);return has});
+ const go=rest.filter(e=>!dup.includes(e)),into=go.filter(e=>e.cat!==M.cat),warn=into.filter(e=>bad(e,M.cat).length),cap=capacity[M.cat]||0,free=cap?Math.max(0,cap-inCat(M.cat).length):Infinity,over=Math.max(0,into.length-free);
+ return {stay,dup,go,into,warn,cap,free,over}}
+function render(focus){const F=facts(),d=$("#dlg"),c=CATS[M.cat],[lo,hi,g]=LIM[M.cat],n=F.go.length,after=[...F.go.toSorted(byName),...inCls(M.cat,M.w).sort(byName)],top=$(".db",d)?.scrollTop||0;
+ const box=(name,on,label,err)=>`<label class="ck t"><input type="checkbox" data-ok="${name}"${on?" checked":""}${err?' aria-invalid="true" aria-describedby="er-'+name+'"':""}>${label}</label>${err?`<p class="er" id="er-${name}" role="alert">${err}</p>`:""}`;
+ const age=F.warn.some(e=>bad(e,M.cat).includes("age")),gen=F.warn.some(e=>bad(e,M.cat).includes("gender"));
+ d.innerHTML=`<form><div class="dh"><h3 id="dt">Siirrä luokkaan</h3><button type="button" class="x0" data-close aria-label="Sulje">×</button></div><div class="db"><p>${plural(M.ids.length,"kilpailija","kilpailijaa")} valittu${F.stay.length?`, joista ${F.stay.length} on jo tässä luokassa`:""}.</p>
+ ${M.failed?`<div class="errbox" role="alert"><h4>Ketään ei siirretty</h4><p>Joku muu muutti ilmoittautumisia sillä välin. Tiedot on nyt päivitetty. Tarkista luokka ja yritä uudelleen.</p></div>`:""}
+ <div class="two"><label class="f"><span>Uusi sarja</span><select data-t="cat">${opts(order.filter(i=>CATS[i].w.length).map(i=>[i,`${CATS[i].code} · ${CATS[i].name}`]),M.cat)}</select></label><label class="f"><span>Uusi paino</span><select data-t="w">${opts(c.w.map(w=>[w,`${kg(w)} (nyt ${inCls(M.cat,w).length})`]),M.w)}</select></label></div>
+ <p class="muted">Puuttuuko sopiva sarja tai painoluokka? <button type="button" class="lnk" data-newcat>Lisää se Sarjat-välilehdellä</button></p>
+ ${F.dup.length?`<div class="warnbox"><h4>${F.dup.length===1?"Yksi on jo ilmoittautunut":F.dup.length+" on jo ilmoittautunut"} sarjaan ${c.code}</h4><ul>${F.dup.map(e=>`<li><b>${nm(e)}</b>, nyt ${cw(e)}</li>`).join("")}</ul><p>Samalla henkilöllä voi olla sarjassa vain yksi ilmoittautuminen.</p>${box("dup",M.dup,F.dup.length===1?"Jätä pois siirrosta":"Jätä heidät pois siirrosta",M.show&&!M.dup?"Jätä pois siirrosta tai valitse toinen sarja.":"")}</div>`:""}
+ ${F.warn.length?`<div class="warnbox"><h4>${plural(F.warn.length,"kilpailija ei","kilpailijaa ei")} vastaa sarjan rajoja</h4><p>${age?`Sarjan ikäraja on ${lo&&hi?`${lo}–${hi}`:hi?`enintään ${hi}`:`vähintään ${lo}`} vuotta vuonna ${YEAR}. `:""}${gen?`Sarja on ${g==="m"?"miehille ja pojille":"naisille ja tytöille"}.`:""}</p><ul>${F.warn.map(e=>`<li><b>${nm(e)}</b>, s. ${e.born}, nyt ${cw(e)}</li>`).join("")}</ul>${box("elig",M.elig,"Siirrä silti",M.show&&!M.elig?"Hyväksy ensin varoitus tai vaihda sarja.":"")}</div>`:""}
+ ${F.over?`<div class="warnbox"><h4>Sarja ${c.code} täyttyy</h4><p>${F.free?`Sarjassa on ${plural(F.free,"vapaa paikka","vapaata paikkaa")}, ja siihen siirtyy ${F.into.length}.`:"Sarjassa ei ole vapaita paikkoja."} Enimmäismäärä ${F.cap} ylittyy ${F.over}:lla.</p>${box("over",M.over,"Siirrä yli enimmäismäärän",M.show&&!M.over?"Hyväksy ylitys tai vaihda sarja.":"")}</div>`:""}
+ <section class="pv" aria-label="Luokka siirron jälkeen"><header><h4>${cls(M.cat,M.w)} siirron jälkeen</h4><span class="muted">${plural(after.length,"kilpailija","kilpailijaa")}</span></header><ul>${after.map(e=>`<li><span><b>${nm(e)}</b><small>${e.club} · ${gr(e)} · s. ${e.born}</small></span>${F.go.includes(e)?`<span class="chip ok">Siirtyy, nyt ${e.cat===M.cat?kg(e.w):cw(e)}</span>`:""}</li>`).join("")||"<li>Luokassa ei ole kilpailijoita.</li>"}</ul></section>
+ <p class="muted">${n?"Siirrosta lähtee ilmoittajille viesti, jossa on vanha ja uusi luokka. Tyhjäksi jäävät luokat säilyvät.":"Kaikki valitut ovat jo tässä luokassa. Valitse toinen luokka."}</p></div>
+ <div class="df"><button type="button" class="btn" data-close>Kumoa</button><button class="btn p"${n?"":" disabled"}>${n?`Siirrä ${plural(n,"kilpailija","kilpailijaa")}`:"Siirrä"}</button></div></form>`;
+ $(".db",d).scrollTop=top;if(focus)$(focus,d)?.focus()}
+function submit(){const F=facts();if((F.dup.length&&!M.dup)||(F.warn.length&&!M.elig)||(F.over&&!M.over)){M.show=true;render("[aria-invalid]");$("[aria-invalid]")?.scrollIntoView({block:"center"});return}
+ if(conflict){conflict=false;const o=F.go[0];E[o.id].v++;M.failed=true;M.show=false;render();$(".db").scrollTop=0;return}
+ F.go.forEach(e=>{const moved=e.cat!==M.cat;e.over=moved&&F.over>0&&F.into.indexOf(e)>=F.free;e.cat=M.cat;e.w=M.w});
+ msg=`${plural(F.go.length,"kilpailija","kilpailijaa")} siirretty luokkaan ${cls(M.cat,M.w)}.`+(F.dup.length?` Siirtämättä jäi ${F.dup.map(nm).join(", ")}.`:"");
+ sel=new Set();ret=null;$("#dlg").close();page();$("#msg").focus()}
+document.addEventListener("submit",ev=>{ev.preventDefault();const k=ev.target.dataset.form;k==="cat"?saveCat():k==="del"?delCat(+ev.target.dataset.i):submit()});
+document.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const d=b.dataset;
+ if("reset" in d){build();go()}
+ else if("tab" in d){if(d.tab==="Sarjat"||d.tab==="Kilpailijat"){tab=d.tab;msg="";note=null;ed=null;page();$(`[data-tab="${tab}"]`).focus()}else alert("Tämä välilehti ei ole mukana mallissa.")}
+ else if("stub" in d)alert("Muokkaus toimii kuten nyt. Se ei ole mukana mallissa.");
+ else if("class" in d){const [c,w]=d.class.split(",");f=fresh();f.cat=c;f.w=w;tab="Kilpailijat";msg="";page();scrollTo(0,0)}
+ else if("s" in d){f.dir=f.sort===d.s?-f.dir:1;f.sort=d.s;out();$(`[data-s="${d.s}"]`).focus()}
+ else if("open" in d){f.open=!f.open;page();$("[data-open]").focus()}
+ else if("clear" in d){f={...fresh(),open:f.open};page()}
+ else if("none" in d){sel=new Set();out();foot()}
+ else if("move" in d){msg="";openMove()}
+ else if("newcat" in d){$("#dlg").close();ret={};tab="Sarjat";ed=null;note=null;page();scrollTo(0,0);$("[data-add]").focus()}
+ else if("close" in d)$("#dlg").close()});
+document.addEventListener("input",ev=>{const t=ev.target;if("q" in t.dataset){f.q=t.value;document.querySelectorAll("[data-q]").forEach(x=>{if(x!==t)x.value=t.value});out();foot()}});
+document.addEventListener("change",ev=>{const t=ev.target,d=t.dataset;
+ if("id" in d){t.checked?sel.add(+d.id):sel.delete(+d.id);document.querySelectorAll(`[data-row="${d.id}"]`).forEach(x=>{x.classList.toggle("on",t.checked);$("input",x).checked=t.checked});const r=rows(),on=r.filter(e=>sel.has(e.id)).length;document.querySelectorAll("[data-all]").forEach(x=>{x.checked=on===r.length;x.indeterminate=on>0&&on<r.length});foot()}
+ else if("all" in d){rows().forEach(e=>t.checked?sel.add(e.id):sel.delete(e.id));out();foot();[...document.querySelectorAll("[data-all]")].find(x=>x.offsetParent)?.focus()}
+ else if(d.f){f[d.f]=t.value;if(d.f==="cat"&&f.cat!==""&&!CATS[f.cat].w.includes(f.w))f.w="";page();$(`[data-f="${d.f}"]`).focus()}
+ else if("sort" in d){[f.sort,f.dir]=t.value.split(",");f.dir=+f.dir;out()}
+ else if(d.t){if(d.t==="cat"){M.cat=+t.value;const ws=CATS[M.cat].w;if(!ws.includes(M.w))M.w=ws.find(w=>w[0]==="-"&&weight(w)>=weight(M.w))||ws.at(-1)}else M.w=t.value;M.elig=M.over=M.dup=M.show=M.failed=false;render(`[data-t="${d.t}"]`)}
+ else if(d.ok){M[d.ok]=t.checked;render(`[data-ok="${d.ok}"]`)}});
+function go(){const s=location.hash.slice(1)||"categories",d=$("#dlg");if(d.open)d.close();f=fresh();sel=new Set();msg="";conflict=s==="conflict";tab=["categories","edit","add","delete"].includes(s)?"Sarjat":"Kilpailijat";
+ const pick=(...ids)=>ids.forEach(i=>sel.add(i));
+ if(s!=="competitors"&&s!=="categories")build();ed=null;ret=null;note=null;moved=null;
+ if(s==="flow")pick(...inCls(P13,"-55").map(e=>e.id),...inCls(P13,"+55").map(e=>e.id));
+ if(s==="delete"){CATS.push({code:"P13-15",name:"U13–U15 pojat",type:"ind",w:["-60","+60"]});LIM.push([11,15,"m"]);order.splice(5,0,CATS.length-1)}
+ page();scrollTo(0,0);document.querySelectorAll(".mock a").forEach(a=>a.hash==="#"+s?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+ if(s==="flow")openMove();if(s==="edit")openEd(P11);if(s==="add")openEd("new");if(s==="delete"){const i=CATS.length-1;$(`[data-cat="${i}"]`).scrollIntoView({block:"center"});askDel(i)}}
+addEventListener("hashchange",go);build();go();
+</script>
+</body>
+</html>

@@ -37,6 +37,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 4 | F4 Registration | An adult registers themselves, and a guardian registers their children, with capacity, a waiting list, withdrawal and My registrations | Agreed 22.12.2026 |
 | 4b | F2 Public competitor list | Anyone can filter, search and sort the competitors of a competition | Agreed 23.12.2026 |
 | 4c | F8 Organizer's competitor list | A competition's organizers see and edit every entry in the same table, and promote from the waiting list | Agreed 23.12.2026 |
+| 4d | F8 Merging classes | A competition's manager merges weight classes and categories that have too few competitors | Agreed 25.12.2026 |
 | 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets their own login, and guardian rights end at 18. The first nightly jobs and local email | Agreed 23.12.2026 |
 | 5b | Omat navigation | Omat is the hub of the personal pages: a shorter menu, a way back from every subpage on the web, and an Omat page in four groups | Agreed 25.12.2026 |
 
@@ -220,6 +221,22 @@ It comes before slice 4 because slice 4's registration action bar and My registr
 - `AC-REG-101`, `AC-REG-102`, `AC-REG-103`
 
 **Not in this slice:** marking licences (`AC-REG-108`), late entries, adding a competitor, registering over capacity, removing entries, closing registration by hand, Analyze and exports.
+
+### Slice 4d — F8 Merging classes
+
+**Outcome:**
+- On the organizer's Competitors tab the Competition Manager and Administrators select several entries and move them to one weight class, also after registration has closed. They see the resulting class and every warning first. Everyone is moved or nobody is, and each family gets one message.
+- The Categories tab shows the entries of each weight class, marks the small ones, and opens a class in the Competitors tab.
+- When the right class is missing, they add it on the Categories tab and continue the same move. Weight classes without entries can be removed.
+
+**Agreed for build:** 25.12.2026. The move follows the mockup `design/merge-classes-mockup.html` and the Categories tab `design/categories-mockup.html`. Markus approved both on 25.12.2026.
+
+**Acceptance criteria:**
+- `AC-REG-112`, `AC-REG-113`, `AC-REG-114`, `AC-REG-115`, `AC-REG-116`, `AC-REG-118`, `AC-REG-119`, `AC-REG-120`
+
+**Builds:** the staff-only permission action `registration.move`.
+
+**Not in this slice:** the JudoShiai export and its out-of-date warning (`AC-REG-111`, `AC-REG-117`), which organizers need before they can use merged classes at a competition; registering and promoting over capacity one entry at a time (`AC-REG-106`).
 
 ### Slice 5 — F4, F6 Family
 

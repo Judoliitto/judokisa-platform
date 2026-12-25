@@ -49,6 +49,7 @@ Give the people running a competition one place to see every entry with its prob
 | `exportCompetitionEntries` | `GET /competitions/{competitionId}/entries/export` | `registration.view_all` | No | Excel file (BR-REG-113) |
 | `exportJudoShiaiFile` | `POST /competitions/{competitionId}/judoshiai-exports` | `registration.view_all` | No | Answers with the CSV (BR-REG-114) and records the download (BR-REG-120), so it isn't a GET; Q70 |
 | `getJudoShiaiExportState` | `GET /competitions/{competitionId}/judoshiai-export-state` | `registration.view_all` | No | When and by whom the file was last downloaded, and whether it is out of date (BR-REG-120) |
+| `moveEntries` | `POST /competitions/{competitionId}/entry-moves` | `registration.move` | No | BR-REG-115 to BR-REG-118. The resource is the competition in the path; every entry must belong to it. Body: 1–100 entries, each with its ID and version, the target `categoryId` and `weightClass`, `acceptWarnings`, `overCapacity`. `dryRun` returns the same checks without saving; the dialog uses it for its preview |
 | `setLicenseStatuses` | `POST /competitions/{competitionId}/license-checks` | `competitor_license.mark_checked` | No | Batch of participant IDs with `valid`, `invalid` or `unchecked` |
 | `runAnalyze` | `POST /competitions/{competitionId}/analyze` | `registration.analyze` | No | Returns the new run |
 | `getLatestAnalyze` | `GET /competitions/{competitionId}/analyze` | `registration.view_all` | No | |
@@ -57,8 +58,6 @@ Give the people running a competition one place to see every entry with its prob
 | `promoteEntry` | `POST /entries/{entryId}/promote` | `registration.manage_waitlist` | No | `If-Match`. 409 `no_free_place` when the competition or the category is full, `automatic_promotion` while BR-REG-015 promotes automatically (Q131). Optional `overCapacity` (BR-REG-107) comes with AC-REG-106 |
 | `removeEntry` | `POST /entries/{entryId}/remove` | `registration.remove` | No | |
 | `createCompetitionPerson` | `POST /competitions/{competitionId}/persons` | `registration.create_person` | No | BR-REG-106 |
-
-**Moving several entries (planned):** `moveEntries`, `POST /competitions/{competitionId}/entry-moves`, not in the public API (BR-REG-115 to BR-REG-118). Body: 1–100 entries, each with its ID and version, the target `categoryId` and `weightClass`, `acceptWarnings`, `overCapacity`. `dryRun` returns the same checks without saving; the dialog uses it for its preview. It needs its own permission action, granted only to the competition's Competition Managers and to Administrators, with the competition in the path as the resource. The action for editing one entry doesn't fit: registrants and Club Representatives hold it too. Markus approves the new action in `permissions.yaml` together with the slice, and until then the operation isn't built.
 
 Late entries and staff changes use `createEntries` and `updateEntry` from registration.md; the staff rules below are conditions on those operations.
 
@@ -84,6 +83,9 @@ Late entries and staff changes use `createEntries` and `updateEntry` from regist
 | Move to class | Target category full | "P15 has room for 1 more. Move 3 over capacity?" with a checkbox | F8 |
 | Move to class | Someone else changed an entry | "The entries have changed. Check the selection and try again." Nobody was moved | F8 |
 | Categories | Small classes | Each weight class shows its registered entries. A class with 1 or 2 is marked "Few competitors"; choosing a class opens the Competitors tab filtered to it | F8 |
+| Categories | Whole tab | Mockup: design/categories-mockup.html, with ordering, adding, editing and deleting as in competitions.md §5 | F8 |
+| Categories | Unfinished move | "Move not finished: 3 competitors selected. Add a category or weight class, then continue the move", with "Back to the move". When a category has been added or changed: "You can now move them to P13-15", with "Continue the move", which opens the dialog with that category chosen | F8 |
+| Category editor | Some classes have entries | A lock on each class with entries, and its number of registered entries; the others can be removed. "A locked weight class can't be removed because it has entries." A class with only withdrawn or removed entries says so | F8 |
 | Any | Permission denied | "You don't manage registrations for this competition." | — |
 
 ## 6. Business rules
@@ -111,6 +113,8 @@ Late entries and staff changes use `createEntries` and `updateEntry` from regist
 | `BR-REG-119` | A move sends NTF-REG-001 as one batch: one message per recipient, with the old and new class of each entry that concerns them. Each entry gets its own audit entry with the class before and after; entries of one move share a move ID | §2.8, §4.3 |
 | `BR-REG-120` | Classes are merged in Judokisa before the competitors are imported into JudoShiai. Each download of the JudoShiai file is recorded. The file is out of date when one generated now would differ from the last one downloaded, whatever the reason (a move, withdrawal, late entry, corrected name or renamed category). Organizers then see a warning until they download it again; nothing is blocked. Judokisa knows only about the download, not whether the file was imported | §6 JudoShiai; Markus, 25.12.2026 |
 | `BR-REG-121` | The Categories tab shows the registered entries of each weight class and marks classes with 1 or 2 as having few competitors. It shows no names | §4.3, Q148 |
+| `BR-REG-122` | An organizer who leaves a move to add a missing category or weight class can continue it: the selected entries stay selected, and the Categories tab says how many are waiting and leads back to the move. The unfinished move lives only in the open page. It is never saved or put in the address, and it ends when the organizer clears the selection, reloads the page or leaves the management of that competition. The move itself is checked like any other (BR-REG-115) | Markus, 25.12.2026 |
+| `BR-REG-123` | The category editor locks only the weight classes that have entries in any status, as BR-CMP-017 says; the others can be removed, such as those a merge left empty. A class whose only entries are withdrawn or removed shows none registered but stays locked, and the editor says why | BR-CMP-017; Markus, 25.12.2026 |
 
 **Planning note (Q122), not a rule yet:** when "add competitor" is planned, it needs a person search by full name plus birth year or club, which shows only name, birth year and club. It also needs adding several people before saving. A Competition Manager finds one person at a time and never gets a club's whole list.
 
@@ -344,6 +348,35 @@ When Leena opens the Categories tab
 Then P11 -34 shows 1 entry and is marked as having few competitors, and P11 -30 is not
 When she chooses P11 -34
 Then the Competitors tab opens, filtered to P11 -34
+```
+
+### `AC-REG-119` — Adding a missing class in the middle of a move
+
+Verifies: `BR-REG-116`, `BR-REG-122`
+
+```gherkin
+Given Leena has selected 3 entries, and the category P13-15 doesn't exist
+When she chooses "New category" in the move dialog
+Then the Categories tab opens and says that a move of 3 competitors is not finished
+When she adds P13-15 and continues the move
+Then the dialog opens with the same 3 entries and P13-15 chosen
+When she reloads the page instead
+Then nothing is selected, and no entry has changed
+```
+
+### `AC-REG-120` — Removing the weight classes a merge left empty
+
+Verifies: `BR-REG-123`
+
+```gherkin
+Given P11 -34 has no entries, P11 -30 has only a withdrawn entry, and P11 -38 has registered entries
+When Leena edits P11
+Then she can remove -34, but -30 and -38 are locked
+And the editor says that -30 has only withdrawn or removed entries
+When she removes -34 and saves
+Then P11 no longer has the weight class -34, and every entry stays where it was
+When instead an entry lands in -34 before she saves
+Then the request is denied with 409 "category_has_entries", and -34 stays
 ```
 
 ## 8. Notifications

@@ -254,6 +254,18 @@ actions:
       Covers editing and withdrawing. "Remove" in the §2.7 row means withdraw;
       removing an entry made by mistake is registration.remove.
 
+  - id: registration.move
+    prd_row: Edit / remove registrations
+    grants:
+      administrator: all
+      competition_manager: competition
+    conditions:
+      - No moves after the competition is completed or cancelled (BR-REG-103)
+    notes: >-
+      Moving several entries to one weight class at once, to merge classes
+      (features/registration-organizers.md BR-REG-115). Staff only: registrants
+      and Club Representatives change their entries one at a time with registration.edit.
+
   - id: registration.view
     prd_row: "§4.3 View a registration (My registrations, club entries)"
     grants:
