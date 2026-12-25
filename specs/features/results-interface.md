@@ -103,7 +103,7 @@ Added to `api/openapi.yaml` by the issues that build them.
 
 ## 5. UI states
 
-Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots](../design/reference/README.md#results-of-a-past-competition-slice-7). It draws the public pages and, for later, live results. **The upload screens and the "Kesken" state are not drawn yet:** they get a mockup, reviewed by Markus, before they are built. Only the upload screens speak of files or JudoShiai. The words follow the glossary: P15 is a *sarja*, P15 -50 a *painoluokka*.
+Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots](../design/reference/README.md#results-of-a-past-competition-slice-7). It draws the public pages and, for later, live results. **The upload screens and the "Kesken" state are not drawn yet:** they get a mockup, reviewed by an independent agent, before they are built. Only the upload screens speak of files or JudoShiai. The words follow the glossary: P15 is a *sarja*, P15 -50 a *painoluokka*.
 
 | Screen | State | What the user sees | Flow |
 |---|---|---|---|

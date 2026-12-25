@@ -68,7 +68,8 @@ The results pages, the demo data and trial runs use it, so they don't wait for t
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-RES-032` | Real JudoShiai files, and anything copied from them, never enter the repository, tests, fixtures, screenshots, issues, pull requests or CI. Trial runs use invented people. The repository holds JudoShiai files only in `packages/db/seed/judoshiai`, where a generator makes them | Hard rule 3; Markus, 26.12.2026 |
+| `BR-RES-032` | Real JudoShiai files, and anything copied from them, never enter the repository, tests, fixtures, screenshots, issues, pull requests or CI. Trial runs use invented people; only the check of `BR-RES-033` reads real files. The repository holds JudoShiai files only in `packages/db/seed/judoshiai`, where a generator makes them | Hard rule 3; Markus, 26.12.2026 |
+| `BR-RES-033` | The reader may be checked against real files on a developer's computer. The files are read into memory and only parsed: nothing is written to disk, a database or file storage. The output has only counts and error types, with no names, IDs or other values from the files, and so do logs, issues and pull requests about it. It is started by hand and refuses to run in CI | Markus, 26.12.2026 |
 
 **Guard:** `.gitignore` ignores the folder `local-imports/`, where files for a local import belong, and JudoShiai's file names everywhere except the fixture folder. The fixtures' own test fails when a file there differs from what the generator writes.
 
@@ -105,6 +106,18 @@ When JudoShiai's result files are copied to "local-imports" or any other folder 
 Then git ignores them
 When a file in the fixture folder is replaced or edited by hand
 Then the fixtures' test fails
+```
+
+### `AC-RES-027` — Checking real files leaves nothing behind
+Verifies: `BR-RES-033`
+```gherkin
+Given a test server that serves the "completed" and "invalid-unknown-competitor" files
+When a developer runs the check against each
+Then it prints counts of classes, competitors, matches and placements, and error types with their counts
+And the output has no name, club, ID or other value from the files
+And no file, table row or stored upload was written
+When it is started in CI
+Then it refuses to run
 ```
 
 ## 8. Assumptions
