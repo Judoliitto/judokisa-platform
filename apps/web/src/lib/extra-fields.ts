@@ -7,6 +7,12 @@ import type { components } from "@judokisa/api-client";
 export type ExtraFieldDefinition = components["schemas"]["ExtraFieldDefinition"];
 export type ExtraFieldType = ExtraFieldDefinition["type"];
 
+/**
+ * A competition has at most this many extra fields (BR-CMP-018). The API refuses a longer list
+ * (openapi.yaml `maxItems`), which the generated client does not carry.
+ */
+export const MAX_EXTRA_FIELDS = 20;
+
 export const FIELD_TYPES = [
   "text",
   "number",
