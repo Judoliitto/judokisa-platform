@@ -51,10 +51,11 @@ export default function CompetitorPage({ loaderData }: Route.ComponentProps) {
     <div className="mx-auto flex w-full max-w-page flex-col gap-6 px-4 py-6 lg:px-10 lg:py-10">
       <title>{t("title", { name })}</title>
       <meta name="robots" content="noindex" />
-      <div className="flex items-center gap-4">
+      {/* With large text the name goes under the avatar. */}
+      <div className="flex flex-wrap items-center gap-4">
         {/* The ready-made pictures come with #614; until then everyone has initials. */}
-        <Avatar name={name} tone="solid" />
-        <div className="flex min-w-0 flex-col gap-1">
+        <Avatar name={name} tone="solid" size="xl" />
+        <div className="flex min-w-0 grow basis-line-part flex-col gap-1">
           <h1 className="font-display text-title font-extrabold wrap-anywhere hyphens-auto text-navy-600 uppercase italic">
             {name}
           </h1>

@@ -81,7 +81,6 @@ export function Table({ caption, columns, rows }: TableProps) {
           <li key={row.id} className="flex flex-col gap-1 border-b border-line py-3">
             {row.phone ?? (
               <>
-                {" "}
                 {columns
                   .filter((column) => column.isRowHeader)
                   .map((column) => (
