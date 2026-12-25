@@ -68,7 +68,7 @@ CI and deploys authenticate to AWS with short-lived federated credentials (OpenI
 - One DDL statement per migration step; only the SQL subset of ADR-0003.
 - **Until production:** any change is allowed; dev and beta data may be wiped and re-seeded (AGENTS.md Compatibility).
 - **After production:** forward-only, and every migration keeps the previous code version working (expand, then contract in a later release), so a code rollback never needs a database rollback.
-- Data backfills run as batched, idempotent jobs under 10,000 rows per transaction, not inside the migration.
+- Data backfills run as batched, idempotent jobs of at most 3,000 rows per transaction, not inside the migration.
 
 ### 5.3 Rollback
 
