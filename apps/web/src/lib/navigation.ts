@@ -76,6 +76,11 @@ export function omatPath(locale: Locale): string {
 export function profilePath(locale: Locale, personId?: string): string {
   return pathInLocale(personId ? `/omat/henkilot/${personId}` : "/omat/tiedot", locale);
 }
+/** The part of the profile where the public page is hidden and shown. */
+export const VISIBILITY_SECTION = "nakyvyys";
+export function visibilityPath(locale: Locale, personId?: string): string {
+  return `${profilePath(locale, personId)}#${VISIBILITY_SECTION}`;
+}
 export function whoCanActPath(locale: Locale, personId?: string): string {
   const base = personId ? `/omat/henkilot/${personId}` : "/omat";
   return pathInLocale(`${base}/kuka-voi-toimia`, locale);

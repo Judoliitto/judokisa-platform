@@ -163,6 +163,7 @@ describe("getCompetitorRecord on the seeded database", () => {
         firstName: "Aino",
         lastName: "Koskinen",
         avatar: null,
+        avatarBelt: null,
         clubs: [{ id: SEINAJOEN_JS, name: "Seinäjoen JS" }],
       });
       assert.equal(body.publicPage, "visible");
@@ -212,6 +213,14 @@ describe("getCompetitorRecord on the seeded database", () => {
         [match.result, match.round, match.winningScore, match.otherReason, match.techniqueType],
         ["win", null, "not_available", null, null],
       );
+    });
+
+    it("BR-REC-022: the avatar comes with the belt of her grade", async () => {
+      await query("UPDATE persons SET profile_picture_key = 'avatar:fox' WHERE id = $1", [
+        person("aino"),
+      ]);
+      const { avatar, avatarBelt } = (await record("aino", "aino")).person;
+      assert.deepEqual([avatar, avatarBelt], ["fox", "brown"]);
     });
 
     it("BR-REC-009: a hidden page is told, and the record stays the same", async () => {

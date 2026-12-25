@@ -203,8 +203,11 @@ describe("The private record's states (features/competitor-record.md §5)", () =
         await main.getByText("Julkinen sivusi on piilotettu").waitFor();
         assert.equal(await main.getByRole("link", { name: "Näytä julkinen sivu" }).count(), 0);
         const setting = main.getByRole("link", { name: "Siirry asetukseen" });
-        assert.equal(await setting.getAttribute("href"), "/omat/tiedot");
+        assert.equal(await setting.getAttribute("href"), "/omat/tiedot#nakyvyys");
         assert.deepEqual(await layoutProblems(page), []);
+        await setting.click();
+        await page.waitForURL(`${origin}/omat/tiedot#nakyvyys`);
+        await page.locator("#nakyvyys:focus").getByRole("switch").waitFor();
       },
       { change: (record) => ({ ...record, publicPage: "hidden" }) },
     );

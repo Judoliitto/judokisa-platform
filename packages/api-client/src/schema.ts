@@ -1858,7 +1858,9 @@ export interface components {
       matches: components["schemas"]["CompetitorMatch"][];
       person: {
         /** @description As in `CompetitorPage`. */
-        avatar: string | null;
+        avatar: components["schemas"]["AvatarName"] | null;
+        /** @description The belt to draw on the avatar (BR-REC-022). Null without an avatar. */
+        avatarBelt: components["schemas"]["BeltColour"] | null;
         /** @description Clubs with a confirmed membership, in alphabetical order. */
         clubs: components["schemas"]["ClubRef"][];
         firstName: string;

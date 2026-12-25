@@ -33,7 +33,7 @@ interface RecordPerson extends PublicCompetitor {
 async function loadRecordPerson(db: Database, personId: string): Promise<RecordPerson | null> {
   const { rows } = await db.query<Omit<RecordPerson, "clubs">>(
     `SELECT p.id, p.first_name AS "firstName", p.last_name AS "lastName",
-            p.profile_picture_key AS "pictureKey",
+            p.profile_picture_key AS "pictureKey", p.judo_grade AS "judoGrade",
             CASE WHEN NOT COALESCE(p.public_page_visible, true) THEN 'hidden'
                  WHEN ${competitorCondition("p")} THEN 'visible'
                  ELSE 'none' END AS "publicPage"
@@ -82,6 +82,7 @@ function recordView(
       firstName: page.firstName,
       lastName: page.lastName,
       avatar: page.avatar,
+      avatarBelt: page.avatarBelt,
       clubs: page.clubs,
     },
     publicPage: person.publicPage,

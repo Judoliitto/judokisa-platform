@@ -12,7 +12,7 @@ import {
 } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
 import { fullName } from "../../lib/my-people";
-import { competitorPath, profilePath } from "../../lib/navigation";
+import { competitorPath, visibilityPath } from "../../lib/navigation";
 import {
   RECORD_TABS,
   recordTabPath,
@@ -48,7 +48,13 @@ export function PrivateRecord({
         <p className="text-meta text-muted">{t("title")}</p>
         {/* With large text the name goes under the avatar, as on the public page. */}
         <div className="flex flex-wrap items-center gap-4">
-          <Avatar name={name} tone="solid" size="xl" />
+          <Avatar
+            name={name}
+            tone="solid"
+            size="xl"
+            avatar={person.avatar}
+            avatarBelt={person.avatarBelt}
+          />
           <div className="flex min-w-0 grow basis-line-part flex-col gap-1">
             <h1 className="font-display text-title font-extrabold text-navy-600 uppercase italic">
               {name}
@@ -164,7 +170,7 @@ function PublicPage({ record, isOwn }: { record: CompetitorRecord; isOwn: boolea
       size="compact"
       title={isOwn ? t("hiddenTitle") : t("hiddenTitleOther")}
       actions={
-        <Link variant="action" href={profilePath(locale, isOwn ? undefined : person.id)}>
+        <Link variant="action" href={visibilityPath(locale, isOwn ? undefined : person.id)}>
           {t("toSetting")}
         </Link>
       }
