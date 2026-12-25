@@ -175,7 +175,7 @@ Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL s
 **Outcome:**
 - **Public page**, no sign-in: avatar, name, club, competitions with placements, podium counts and wins by winning score (§4.17). Names in the public competitor lists link to it, and Haku finds competitors.
 - **Private record** for the athlete, their guardians and others who may see it: the same, plus losses, win percentage and every match with its opponent, result and winning score. A guardian opens it from Henkilöt, the athlete from Omat.
-- **Avatar:** the person, or a guardian for a child under 13, picks one from a ready-made set. Without a choice the initials stay.
+- **Avatar:** the person, or a guardian for a child under 13, picks one from a ready-made set. Its belt follows the person's grade. Without a choice the initials stay.
 - **Visibility:** the athlete or a guardian can hide the public page. It then disappears from Haku and the links.
 
 **Data:** the Match and Placement tables, filled from the seed only (sample-data.md §6). Most of Aino's past competitions must be added to the seed first. Slice 7 brings real results. Entries in past competitions show without a placement until then.
@@ -184,7 +184,7 @@ Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL s
 
 **Decided** (Markus, 25.12.2026):
 - Losses are shown only in the private record (Q32).
-- The project draws the avatars itself, so they are free of royalties. The first set is a judo gi in different belt colours. Photos come in a later slice.
+- The project draws the avatars itself, so they are free of royalties. The first set is a judo gi, two judoka, a fox and a bear, each in seven belt colours. The person's grade decides the belt (Q153). Photos come in a later slice.
 - Yuko is shown like the other scores, because the IJF brought it back in 2025.
 
 **Check before launch, not before building:** a page that collects a child's results in one place goes further than a name in a list, so it belongs in the privacy check of Q11 and Q130.

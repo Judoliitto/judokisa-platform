@@ -35,7 +35,7 @@ Most people in Judokisa are children. The system keeps only the personal data it
 
 | Category | Where (domain-model.md) | Public? | Notes |
 |---|---|---|---|
-| Identity | Person: name, date of birth, gender, nationality, grade | Name, club, nationality (§4.14); on competitor lists also grade and year of birth (Q130) | The full date of birth is never public |
+| Identity | Person: name, date of birth, gender, nationality, grade | Name, club, nationality (§4.14); on competitor lists also grade and year of birth (Q130); the belt of a chosen avatar shows the current grade (`BR-REC-022`) | The full date of birth is never public |
 | Contact | Person: phone, email, postal address; Account notification email | No | Visible per authorization.md §8 (Q48) |
 | Profile picture | Person `profile_picture_key`, File storage | Yes (if set) | Resized, metadata stripped (§3) |
 | Relationships | Delegation, ClubMembership, ClubRepresentative, PersonClubBlock | No | |
