@@ -49,7 +49,7 @@ Match, Placement and Person are defined in domain-model.md. This feature only re
 
 **Terms used in the rules:**
 - **Counted match:** defined in `BR-REC-013`.
-- **Competitor:** a person with an individual entry in status `registered` in a competition that is `published` or `completed`, or with a placement or counted match linked to them.
+- **Competitor:** a person with an individual entry in status `registered` in a competition that is `published` or `completed`, or with a counted match or a placement in an individual category of such a competition linked to them.
 
 **Seed:** sample-data.md §6 has Aino's totals and 8 of her 23 matches. The seed issue adds the six missing competitions, the other 15 matches, and Person records for the opponents that the tests link to, first to sample-data.md and then to the seed. The totals in §6.1, §6.2 and §6.4 must still hold.
 
@@ -128,8 +128,8 @@ Added to `api/openapi.yaml` by the issues that build them.
 | ID | Rule | Source |
 |---|---|---|
 | `BR-REC-013` | A **counted match** is a finished match with two contestants in an individual category of a `published` or `completed` competition, linked to the person. Byes, scheduled and unfinished matches, and kata and team categories are not counted | §4.17, Q31 (working assumption) |
-| `BR-REC-014` | The points decide the winner. A walkover is a win for one and a loss for the other. A disqualification is a loss; if both are disqualified, both lose. A match with no winner for any other reason counts as neither | §4.17, Q31 (working assumption) |
-| `BR-REC-015` | The scores decide the winning score, in this order: the loser has hansoku-make, or the match is marked as a walkover: **other**; the winner has an ippon or two waza-ari: **ippon**; more waza-ari than the loser: **waza-ari**; more yuko: **yuko**; otherwise **other**. Without score data it is **not available**. The win code only adds detail: the walkover mark, the reason for "other" and the technique type | §4.17, Q34, Q65 (working assumptions) |
+| `BR-REC-014` | The points decide the winner. A walkover is a win for one and a loss for the other. A disqualification is a loss; if both are disqualified, both lose. A match with no winner for any other reason counts as neither: it is listed without a win or loss | §4.17, Q31 (working assumption) |
+| `BR-REC-015` | The scores decide the winning score, in this order: the loser has hansoku-make, or the match is marked as a walkover: **other**; the winner has an ippon or two waza-ari: **ippon**; more waza-ari than the loser: **waza-ari**; more yuko: **yuko**; otherwise **other**. Without score data it is **not available**. The win code only adds detail: the walkover mark (`fusen_gachi`), the reason for "other" and the technique type | §4.17, Q34, Q65 (working assumptions) |
 | `BR-REC-016` | Wins by winning score add up to all wins. "Not available" is a group of its own, shown only when it isn't zero | §4.17 |
 | `BR-REC-017` | Win percentage is wins / (wins + losses), rounded to a whole number, halves up. With no wins or losses there is no percentage: the API gives null and the page "–" | §4.17 |
 | `BR-REC-018` | The number of competitions is the number of different competitions where the person has a placement or a counted match. Two categories in one competition are two rows in the history but one competition | §4.17 |
