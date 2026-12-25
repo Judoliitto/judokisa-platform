@@ -465,4 +465,4 @@ Then NTF-CMP-001 goes to the 58 entries' contacts and to the competition's staff
 | Q98 — Tabs and overview parts whose features come in later slices (open) | The API lists every tab BR-CMP-005 allows; the page shows only the tabs whose pages are built (Overview, Competitors, Video). No map embed or invitation link yet | BR-CMP-004, BR-CMP-005 |
 | Q105 — Manual draft slug changes (open) | A different explicit slug in a draft gets 422. Former public addresses stay reserved | BR-CMP-015 |
 | Q103 — Standard info pages before the info pages feature (open) | A new competition gets the six standard pages as draft Page rows with titles only, no content and no editor | BR-CMP-011, AC-CMP-006 |
-| Q95 — Missing registration time (open) | A missing opening time counts as open, a missing closing time as not open | §3 registration state |
+| Q95 — Missing registration time (answered) | A missing opening time counts as open, a missing closing time as not open | §3 registration state |

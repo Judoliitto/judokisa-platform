@@ -134,7 +134,7 @@ Re-run: `pnpm screenshots:f8-mockup` (all) or `node tools/prototype-screenshots/
 
 ## Own-login invitation and family states (slice 5, #435)
 
-Source: the mockup [family-invitation-mockup.html](../family-invitation-mockup.html), not yet approved. Finnish, phone 390 px and web 1440 px. Each name below has `-390.png` and `-1440.png`.
+Source: the mockup [family-invitation-mockup.html](../family-invitation-mockup.html), approved by Markus on 24.12.2026. Finnish, phone 390 px and web 1440 px. Each name below has `-390.png` and `-1440.png`.
 
 | State | Screenshots |
 |---|---|
