@@ -7,7 +7,8 @@ import {
   type Capability,
   type Principal,
 } from "@judokisa/authz";
-import { beltOf, type AvatarName } from "./avatar.ts";
+import type { AvatarName } from "./avatar.ts";
+import { beltOf } from "./belt.ts";
 import { crossesAgeLimit, personEtag } from "./date-of-birth.ts";
 
 /** Fields that need `edit_identity`. */

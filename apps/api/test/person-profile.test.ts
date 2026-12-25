@@ -1,7 +1,8 @@
 // The rules of a person's profile without a database (BR-ID-022 to BR-ID-025).
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { avatarOf, beltOf } from "../src/persons/avatar.ts";
+import { avatarOf } from "../src/persons/avatar.ts";
+import { beltOf } from "../src/persons/belt.ts";
 import { crossesAgeLimit } from "../src/persons/date-of-birth.ts";
 import { parsePersonPatch } from "../src/persons/profile-input.ts";
 import { ApiProblem } from "../src/problem.ts";

@@ -28,6 +28,9 @@ export {
 export { Dialog, type DialogProps, type DialogTone } from "./Dialog.tsx";
 export { ReadOnlyField, ReadOnlyNote, type ReadOnlyFieldProps } from "./ReadOnlyField.tsx";
 export { SectionNav, type SectionNavItem, type SectionNavProps } from "./SectionNav.tsx";
+export { BarList, type BarListItem, type BarListProps } from "./BarList.tsx";
+export { Medal, type MedalProps } from "./Medal.tsx";
+export { StatTiles, type StatTile, type StatTilesProps } from "./StatTiles.tsx";
 export { Table, type TableColumn, type TableProps, type TableRow } from "./Table.tsx";
 export {
   BilingualField,

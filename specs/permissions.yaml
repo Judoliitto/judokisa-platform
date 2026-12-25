@@ -93,7 +93,7 @@ actions:
     prd_row: View public competitor pages (competition record)
     grants: { public: all }
     conditions:
-      - Only persons whose public competitor page is visible (§4.17); hidden pages are visible to those who can act for the person
+      - Only persons whose public competitor page is visible (§4.17); a hidden page is visible to nobody, including the person and those who can act for them (BR-REC-009)
 
   - id: competitor_record.view_full
     prd_row: View full competitor record (match history, head-to-head)
