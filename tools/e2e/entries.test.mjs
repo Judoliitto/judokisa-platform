@@ -31,7 +31,16 @@ let browser;
 let db;
 let before204;
 
-const query = (text, values) => db.query(text, values);
+/** The running API writes too, e.g. as it sends a message: a conflicting statement runs again. */
+async function query(text, values) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await db.query(text, values);
+    } catch (error) {
+      if (error.code !== "40001" || attempt === 5) throw error;
+    }
+  }
+}
 
 before(async () => {
   const deadline = Date.now() + 180_000;
