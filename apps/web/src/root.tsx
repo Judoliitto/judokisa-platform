@@ -27,6 +27,11 @@ export function loader() {
   return { local: webConfig.environment === "local" };
 }
 
+/** What a page sets on the error it throws, e.g. its 404: the error page is drawn here. */
+export function headers({ errorHeaders }: Route.HeadersArgs) {
+  return errorHeaders ?? new Headers();
+}
+
 export function Layout({ children }: { children: ReactNode }) {
   // The language comes from the address, so the error page is translated too.
   const locale = localeFromPath(useLocation().pathname);

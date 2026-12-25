@@ -121,6 +121,25 @@
     "organisation": "Judokisa · Finnish Judo Federation",
     "timeNote": "Times in Finnish time · dates d.m.yyyy"
   },
+  "avatar": {
+    "label": "{name}, {belt}",
+    "names": {
+      "gi": "Judo gi",
+      "short-hair": "Judoka with short hair",
+      "ponytail": "Judoka with a ponytail",
+      "fox": "Fox",
+      "bear": "Bear"
+    },
+    "belts": {
+      "white": "white belt",
+      "yellow": "yellow belt",
+      "orange": "orange belt",
+      "green": "green belt",
+      "blue": "blue belt",
+      "brown": "brown belt",
+      "black": "black belt"
+    }
+  },
   "devUi": {
     "title": "Component catalogue – Judokisa",
     "heading": "Component catalogue",
@@ -301,7 +320,8 @@
       "loading": "Loading"
     },
     "filterTable": "Filterable table",
-    "classTiles": "Weight class tiles"
+    "classTiles": "Weight class tiles",
+    "record": "Record statistics"
   },
   "video": {
     "title": "Video – {name}",
@@ -1470,6 +1490,28 @@
     "born": "b. {year}",
     "yes": "Yes",
     "no": "No"
+  },
+  "competitorRecord": {
+    "title": "{name} – Judokisa",
+    "achievements": "Achievements",
+    "competitions": "Competitions",
+    "place": "{place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} place",
+    "winsByScore": "Wins by score",
+    "scores": {
+      "ippon": "Ippon",
+      "wazaAri": "Waza-ari",
+      "yuko": "Yuko",
+      "other": "Other",
+      "notAvailable": "Not known"
+    },
+    "historyCaption": "Competition history",
+    "date": "Date",
+    "competition": "Competition",
+    "category": "Category",
+    "club": "Club",
+    "placement": "Place",
+    "empty": "No results yet.",
+    "emptyText": "Results appear here after the first competition."
   },
   "myRegistrations": {
     "title": "Registrations",

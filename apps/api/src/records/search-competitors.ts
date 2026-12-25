@@ -3,6 +3,7 @@
 import type { Database } from "../route.ts";
 import { finnishOrderSql, fold, foldSql } from "../search.ts";
 import { publicPageCondition } from "./competitor.ts";
+import { avatarName } from "./public-page.ts";
 
 export const COMPETITOR_LIMIT = 20;
 /** Of the words of a search together. */
@@ -66,7 +67,7 @@ export async function findCompetitors(
       personId: person.id,
       firstName: person.first_name,
       lastName: person.last_name,
-      avatar: /^avatar:(.+)$/.exec(person.picture_key ?? "")?.[1] ?? null,
+      avatar: avatarName(person.picture_key),
       clubs: clubs
         .filter((club) => club.person_id === person.id)
         .map(({ id, name: clubName }) => ({ id, name: clubName })),

@@ -878,6 +878,29 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/competitors/{personId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * A competitor's public page
+     * @description A person's name, clubs, avatar and achievements (BR-REC-001). Only a competitor has a page;
+     *     a hidden page, an erased person, a person who has never competed and an unknown ID all get
+     *     the same 404, also for the person and those who act for them (BR-REC-003, BR-REC-009). The
+     *     same for every caller (BR-API-007).
+     */
+    get: operations["getCompetitorPage"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/competitors/search": {
     parameters: {
       query?: never;
@@ -1614,6 +1637,26 @@ export interface components {
     CompetitionEntryList: components["schemas"]["PageInfo"] & {
       items: components["schemas"]["CompetitionEntry"][];
     };
+    CompetitionHistoryRow: {
+      category: {
+        code: string;
+        name: components["schemas"]["LText"];
+      };
+      /** @description The club's name at the time. */
+      club: string | null;
+      competition: {
+        id: components["schemas"]["Uuid"];
+        name: string;
+        slug: string;
+      };
+      /**
+       * Format: date
+       * @description The competition's first day.
+       */
+      date: string;
+      placement: number | null;
+      weightClass: string | null;
+    };
     /**
      * @description Competition level (requirements §5 Competition Levels).
      * @enum {string}
@@ -1757,6 +1800,32 @@ export interface components {
       layout: components["schemas"]["VideoLayout"];
       /** @description In tatami order. Empty when no stream is set. */
       streams: components["schemas"]["VideoStream"][];
+    };
+    CompetitorAchievements: {
+      competitions: number;
+      firstPlaces: number;
+      secondPlaces: number;
+      thirdPlaces: number;
+      /** @description Wins over the whole career by winning score (BR-REC-015, BR-REC-016). */
+      winsByScore: {
+        ippon: number;
+        /** @description Wins received without score data. */
+        notAvailable: number;
+        other: number;
+        wazaAri: number;
+        yuko: number;
+      };
+    };
+    CompetitorPage: {
+      /** @description The name of the chosen ready-made picture, or null for initials. The set of names may grow; show initials for one you don't know. */
+      avatar: string | null;
+      /** @description Clubs with a confirmed membership, in alphabetical order. */
+      clubs: components["schemas"]["ClubRef"][];
+      firstName: string;
+      /** @description One item per category and weight class of a competition, newest first. */
+      history: components["schemas"]["CompetitionHistoryRow"][];
+      lastName: string;
+      summary: components["schemas"]["CompetitorAchievements"];
     };
     CompetitorSearch: {
       q: string;
@@ -4332,6 +4401,33 @@ export interface operations {
       };
       400: components["responses"]["BadRequest"];
       422: components["responses"]["UnprocessableContent"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  getCompetitorPage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        personId: components["schemas"]["Uuid"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The page. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CompetitorPage"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
       500: components["responses"]["InternalError"];
       503: components["responses"]["ServiceUnavailable"];

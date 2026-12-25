@@ -121,6 +121,25 @@
     "organisation": "Judokisa · Suomen Judoliitto",
     "timeNote": "Ajat Suomen aikaa · päivämäärät p.k.vvvv"
   },
+  "avatar": {
+    "label": "{name}, {belt}",
+    "names": {
+      "gi": "Judopuku",
+      "short-hair": "Judoka, lyhyet hiukset",
+      "ponytail": "Judoka, poninhäntä",
+      "fox": "Kettu",
+      "bear": "Karhu"
+    },
+    "belts": {
+      "white": "valkoinen vyö",
+      "yellow": "keltainen vyö",
+      "orange": "oranssi vyö",
+      "green": "vihreä vyö",
+      "blue": "sininen vyö",
+      "brown": "ruskea vyö",
+      "black": "musta vyö"
+    }
+  },
   "devUi": {
     "title": "Komponenttikirjasto – Judokisa",
     "heading": "Komponenttikirjasto",
@@ -301,7 +320,8 @@
       "loading": "Ladataan"
     },
     "filterTable": "Suodatettava taulukko",
-    "classTiles": "Painoluokkaruudut"
+    "classTiles": "Painoluokkaruudut",
+    "record": "Kilpailijan tilastot"
   },
   "video": {
     "title": "Video – {name}",
@@ -1470,6 +1490,28 @@
     "born": "s. {year}",
     "yes": "Kyllä",
     "no": "Ei"
+  },
+  "competitorRecord": {
+    "title": "{name} – Judokisa",
+    "achievements": "Saavutukset",
+    "competitions": "Kilpailut",
+    "place": "{place}. sija",
+    "winsByScore": "Voitot pistein",
+    "scores": {
+      "ippon": "Ippon",
+      "wazaAri": "Waza-ari",
+      "yuko": "Yuko",
+      "other": "Muu",
+      "notAvailable": "Ei tiedossa"
+    },
+    "historyCaption": "Kilpailuhistoria",
+    "date": "Päivä",
+    "competition": "Kilpailu",
+    "category": "Sarja",
+    "club": "Seura",
+    "placement": "Sijoitus",
+    "empty": "Ei vielä tuloksia.",
+    "emptyText": "Tulokset näkyvät tässä ensimmäisen kilpailun jälkeen."
   },
   "myRegistrations": {
     "title": "Ilmoittautumiset",

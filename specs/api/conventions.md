@@ -126,8 +126,8 @@ Public operations accept requests with no credential at all (authorization.md §
 
 | Response | `Cache-Control` | Notes |
 |---|---|---|
-| Public, slowly changing (competition list, info pages, competitor pages) | `public, max-age=60, stale-while-revalidate=300` | Cached by CloudFront |
-| Public, live (match list, results of a running competition) | `public, max-age=5` | Polled by pages (ADR-0006) |
+| Public, slowly changing (competition list, info pages) | `public, max-age=60, stale-while-revalidate=300` | Cached by CloudFront |
+| Public, live (match list, results of a running competition, competitor pages) | `public, max-age=5` | The match list and results are polled by pages (ADR-0006); a hidden competitor page is gone within 10 seconds (BR-REC-008) |
 | Anything that depends on who asks, and every error | `private, no-store` | Never cached by CloudFront |
 
 Public responses never depend on who is asking, so they are identical for all visitors and safe to cache: a signed-in user or app reading a public operation gets the same body and headers as a visitor. A response never sets a cookie or `Vary` when it is public. Each operation's cache class is set with `x-cache: public-slow | public-live | private` in openapi.yaml.

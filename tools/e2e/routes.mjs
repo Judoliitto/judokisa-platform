@@ -130,6 +130,24 @@ export const publicRoutes = [
     locale: "fi",
     shows: ["Kilpailu on päättynyt"],
   },
+  // Aino Koskinen's public competitor page (AC-REC-001). Her competitions show as a list on the
+  // phone and a table on the web; competitor-page.test.mjs checks them.
+  {
+    path: "/kilpailijat/0193a5c0-0000-7000-8000-000000004004",
+    locale: "fi",
+    shows: ["Aino Koskinen", "Seinäjoen JS", "Voitot pistein", "Waza-ari"],
+  },
+  {
+    path: "/en/kilpailijat/0193a5c0-0000-7000-8000-000000004004",
+    locale: "en",
+    shows: ["Aino Koskinen", "Wins by score"],
+  },
+  // Iida Lehtinen is entered but has no results yet.
+  {
+    path: "/kilpailijat/0193a5c0-0000-7000-8000-000000004002",
+    locale: "fi",
+    shows: ["Iida Lehtinen", "Ei vielä tuloksia."],
+  },
   { path: "/haku", locale: "fi", shows: ["Hae kilpailijoita nimellä"] },
   // Searches have no address of their own (BR-REC-011).
   {

@@ -59,6 +59,12 @@ describe("AC-REC-011 — Searching for a competitor in Haku", () => {
       assert.equal(await aino(page).getAttribute("href"), AINO);
       await page.getByText("Seinäjoen JS").first().waitFor();
       await page.getByText("Ei kilpailuja haulla ”koski ai”.").waitFor();
+
+      // The link opens the competitor's page, and Back returns to the results.
+      await aino(page).click();
+      await page.getByRole("heading", { level: 1, name: "Aino Koskinen" }).waitFor();
+      await page.goBack();
+      await aino(page).waitFor();
       assert.ok(addresses.some((address) => address.endsWith("/api/v1/competitors/search")));
       assertNotInAddresses(page, addresses);
     });

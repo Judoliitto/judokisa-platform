@@ -38,6 +38,7 @@ export type BackName =
   | "myPeople.title"
   | "myRegistrations.title"
   | "nav.competitions"
+  | "nav.search"
   | "omat.title"
   | "profile.title";
 

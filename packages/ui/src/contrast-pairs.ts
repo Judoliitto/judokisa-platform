@@ -190,6 +190,18 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   },
   { foreground: "navy-600", background: "sky-50", kind: "text", use: "Avatar initials" },
   { foreground: "navy-600", background: "bg", kind: "text", use: "Avatar on navy, Dialog title" },
+  // Ready-made avatars: the ink outline carries the drawing on every ground, so that a belt
+  // shows on the gi whatever its colour. The knot of the black belt is drawn in grey.
+  { foreground: "ink", background: "sky-300", kind: "non-text", use: "Avatar outline" },
+  { foreground: "ink", background: "sky-200", kind: "non-text", use: "Avatar outline" },
+  { foreground: "ink", background: "avatar-gi", kind: "non-text", use: "Avatar belt outline" },
+  {
+    foreground: "ink",
+    background: "avatar-gi-shade",
+    kind: "non-text",
+    use: "Avatar belt outline in shade",
+  },
+  { foreground: "disabled", background: "belt-black", kind: "non-text", use: "Avatar black knot" },
   { foreground: "warning-fg", background: "bg", kind: "text", use: "SectionNav marker" },
   {
     foreground: "warning-fg",
@@ -251,6 +263,14 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   { foreground: "on-navy", background: "navy-600", kind: "text", use: "Avatar solid initials" },
   { foreground: "navy-800", background: "sky-50", kind: "text", use: "StatusBadge info chip" },
   { foreground: "success-fg", background: "success-bg", kind: "text", use: "PersonCard message" },
+  // Record statistics: Medal, StatTiles and BarList
+  { foreground: "ink", background: "medal-gold", kind: "text", use: "Medal 1st" },
+  { foreground: "ink", background: "medal-silver", kind: "text", use: "Medal 2nd" },
+  { foreground: "ink", background: "medal-bronze", kind: "text", use: "Medal 3rd" },
+  { foreground: "neutral-fg", background: "neutral-bg", kind: "text", use: "Medal, other places" },
+  { foreground: "navy-600", background: "surface", kind: "text", use: "StatTiles value" },
+  { foreground: "muted", background: "surface", kind: "text", use: "StatTiles label" },
+  { foreground: "navy-600", background: "neutral-bg", kind: "non-text", use: "BarList bar" },
   // VideoPlayer placeholder (the tatami label is large text on navy-800)
   { foreground: "on-navy", background: "navy-800", kind: "large-text", use: "VideoPlayer label" },
   {
