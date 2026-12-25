@@ -64,7 +64,7 @@ Status: **Planned** (not started) · **Draft** (being written) · **Review** (re
 | [features/registration-organizers.md](features/registration-organizers.md) | §4.3 staff list, licence check, Analyze, close and reopen, late entries, removal; §4.4 exports incl. JudoShiai | F8 | Draft |
 | [features/registration-bulk-kata-team.md](features/registration-bulk-kata-team.md) | §4.4 bulk and Excel, §4.5 kata pairs, §4.6 teams | F5 | Draft |
 | features/results-interface.md | §4.7 upload and results view, §3 Match History | F2 | Planned |
-| features/competitor-record.md | §4.17, §4.18 (following, match list) | F2, F9 | Planned |
+| [features/competitor-record.md](features/competitor-record.md) | §4.17 public page, private record, visibility; §3 avatars. Later: §4.18 (following, match list) | F9 | Draft |
 | features/open-api.md | §4.19 (public read, app register) | — | Planned |
 | features/referees.md | §4.2, §5 Referee Invitation States | F7, F8 | Planned |
 | features/info-pages.md | §4.12, §4.13 | F1, F8 | Planned |
@@ -183,7 +183,7 @@ Terms used in specs and code. Finnish terms are the federation's own vocabulary;
 | JudoShiai | JudoShiai | Desktop competition management software that produces draws and results |
 | Results interface | — | How JudoShiai sends live data to Judokisa (§4.7) |
 | Match list | — | Upcoming matches per tatami, from the results interface (§4.18) |
-| Ippon, Waza-ari, Yuko | — | Winning scores. Yuko only in results before 2017 |
+| Ippon, Waza-ari, Yuko | — | Winning scores. Yuko was not in use from 2017 to 2024 |
 | Kata | Kata | Forms competition, performed by pairs |
 | Kyu / Dan | Kyu / Dan | Judo grades: 6th kyu to 10th dan |
 | SM | Suomen mestaruus | Finnish Championships |
