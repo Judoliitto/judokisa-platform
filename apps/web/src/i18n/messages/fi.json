@@ -1588,7 +1588,6 @@
     },
     "decide": {
       "title": "Päätettävät pyynnöt",
-      "empty": "Ei päätettäviä pyyntöjä.",
       "asksMine": "Pyytää huoltajaksesi · {date}",
       "asksChild": "Pyytää huoltajaksi: {name} · {date}",
       "awaitsYou": "Odottaa päätöstäsi",
@@ -1600,32 +1599,40 @@
       "rejectOne": "Hylkää: {name}"
     },
     "guardians": {
-      "title": "Huoltajat",
-      "empty": "Ei huoltajia."
+      "title": "Huoltajat"
     },
     "coaches": {
-      "title": "Valmentajat",
-      "empty": "Ei valmentajia."
+      "title": "Valmentajat"
     },
     "helpers": {
       "title": "Luotetut apulaiset"
     },
     "representatives": {
       "title": "Seuran edustajat",
-      "empty": "Ei seuroja, joiden edustajat voisivat toimia.",
       "none": "Seuralla ei ole nyt edustajaa."
     },
     "blocked": {
-      "title": "Estetyt seurat",
-      "empty": "Ei estettyjä seuroja."
+      "title": "Estetyt seurat"
     },
     "pending": {
       "title": "Odottavat pyynnöt ja kutsut",
-      "empty": "Ei odottavia.",
       "request": "Pyytää huoltajaksi · {date}",
       "invitation": "Kutsu omaan tunnukseen",
       "until": "Voimassa {date} asti",
       "badge": "Odottaa"
+    },
+    "nothing": {
+      "own": "Sinulla ei ole {kinds}.",
+      "other": "Hänellä ei ole {kinds}.",
+      "join": "{kinds}, {kind}",
+      "joinLast": "{kinds} eikä {kind}",
+      "kinds": {
+        "guardians": "huoltajia",
+        "coaches": "valmentajia",
+        "representatives": "seuran edustajia",
+        "blocked": "estettyjä seuroja",
+        "pending": "odottavia pyyntöjä"
+      }
     },
     "confirm": {
       "title": "Hyväksytäänkö {name} huoltajaksi?",

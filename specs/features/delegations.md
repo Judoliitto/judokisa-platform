@@ -85,7 +85,7 @@ Added to `api/openapi.yaml` when this spec is approved.
 | My people → pending request | Pending / rejected / expired | "Waiting for confirmation" and the date it expires, not who can confirm it; "cancel request"; on rejection or expiry, "contact the club or the federation" | F4 |
 | Requests to decide | List / empty | For athletes 13+ and guardians: "Tiina Koskinen asks to be your guardian" — approve / reject | F6 |
 | Club guardian requests | List / empty | For Club Representatives: requester's name and the member's name — vouch; no other details | F5 |
-| Who can act for me | Normal | Sections: guardians, coaches, trusted helpers, club representatives (by club, with "block"), blocked clubs ("unblock"), pending requests and invitations. Actions only where the viewer may take them; others show why not | F6 |
+| Who can act for me | Normal | Sections: guardians, coaches, trusted helpers, club representatives (by club, with "block"), blocked clubs ("unblock"), pending requests and invitations. Only a section with something in it has a heading; one line after them names the empty kinds (never trusted helpers, which only an adult has). Actions only where the viewer may take them; others show why not | F6 |
 | Who can act for me | Under 13 with own login | Read-only list; "your guardian manages these" | F6 |
 | Invite | Form / sent | Type (only the types the viewer may add), email; pending invitation with resend and revoke | F6 |
 | Invitation landing | Valid / expired / used / revoked | "Sanna Lehtinen invites you to be Iida Lehtinen's coach" — sign in to accept, or decline | — |

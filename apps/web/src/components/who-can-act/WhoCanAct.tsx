@@ -1,5 +1,6 @@
 // The content of "Who can act for me": the requests to decide, then everyone who can act for the
-// person, blocked clubs and what is pending (BR-ID-047). Names only. A link is ended in My people.
+// person, blocked clubs and what is pending (BR-ID-047), and one line for the kinds there are none
+// of. Names only. A link is ended in My people.
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActingFor,
@@ -18,7 +19,9 @@ import { useAuthorized } from "../../lib/authorized";
 import { formatFinnishDay } from "../../lib/dates";
 import {
   decisionFailure,
+  emptyKinds,
   fullName,
+  nothingSentence,
   splitRequests,
   type Decision,
   type DecisionFailure,
@@ -35,6 +38,7 @@ type Result = "approved" | "rejected" | "invitationRevoked" | "invitationEnded" 
 
 export function WhoCanAct({ personId, isOwn }: { personId: string; isOwn: boolean }) {
   const t = useTranslations("whoCanAct");
+  const nothingText = useTranslations("whoCanAct.nothing");
   const call = useAuthorized();
   const [state, setState] = useState<Lists | "failed" | "missing" | null>(null);
   const [approving, setApproving] = useState<Decision | null>(null);
@@ -163,7 +167,10 @@ export function WhoCanAct({ personId, isOwn }: { personId: string; isOwn: boolea
             })}
         />
       ));
+  const guardians = ofType("guardian");
+  const coaches = ofType("coach");
   const helpers = ofType("trusted_helper");
+  const nothing = nothingSentence(nothingText, emptyKinds(list, toDecide), list.isMe);
   const succeeded =
     result === "approved" || result === "rejected" || result === "invitationRevoked";
 
@@ -189,7 +196,7 @@ export function WhoCanAct({ personId, isOwn }: { personId: string; isOwn: boolea
         <p className="text-muted">{t(list.isMe ? "intro" : "introOther")}</p>
       )}
       {decisions.length > 0 && (
-        <PeopleSection title={t("decide.title")} emptyText={t("decide.empty")}>
+        <PeopleSection title={t("decide.title")} emptyText="">
           {decisions.map((decision) => (
             <PeopleRow
               key={decision.id}
@@ -239,76 +246,89 @@ export function WhoCanAct({ personId, isOwn }: { personId: string; isOwn: boolea
           ))}
         </PeopleSection>
       )}
-      <PeopleSection title={t("guardians.title")} emptyText={t("guardians.empty")}>
-        {ofType("guardian")}
-      </PeopleSection>
-      <PeopleSection title={t("coaches.title")} emptyText={t("coaches.empty")}>
-        {ofType("coach")}
-      </PeopleSection>
-      {/* Only an adult has them, so an empty list is left out instead of judging the age here. */}
+      {/* Only what has something in it; the line at the end names the rest (#543). */}
+      {guardians.length > 0 && (
+        <PeopleSection title={t("guardians.title")} emptyText="">
+          {guardians}
+        </PeopleSection>
+      )}
+      {coaches.length > 0 && (
+        <PeopleSection title={t("coaches.title")} emptyText="">
+          {coaches}
+        </PeopleSection>
+      )}
       {helpers.length > 0 && (
         <PeopleSection title={t("helpers.title")} emptyText="">
           {helpers}
         </PeopleSection>
       )}
-      <PeopleSection title={t("representatives.title")} emptyText={t("representatives.empty")}>
-        {list.clubs.map(({ club, representatives }) => (
-          <PeopleRow
-            key={club.id}
-            name={club.name}
-            {...(representatives.length > 0
-              ? { details: representatives.map(fullName).join(", ") }
-              : {
-                  badge: <span className="text-meta text-muted">{t("representatives.none")}</span>,
-                })}
-          />
-        ))}
-      </PeopleSection>
-      <PeopleSection title={t("blocked.title")} emptyText={t("blocked.empty")}>
-        {list.blockedClubs.map((club) => (
-          <PeopleRow key={club.id} name={club.name} />
-        ))}
-      </PeopleSection>
-      <PeopleSection title={t("pending.title")} emptyText={t("pending.empty")}>
-        {waiting.map((request) => (
-          <PeopleRow
-            key={request.id}
-            avatar
-            name={fullName(request.requester)}
-            details={t("pending.request", { date: formatFinnishDay(request.requestedAt) })}
-            badge={
-              <StatusBadge tone="warning" variant="chip">
-                {t("pending.badge")}
-              </StatusBadge>
-            }
-          />
-        ))}
-        {invitation && (
-          <PeopleRow
-            name={t("pending.invitation")}
-            details={t("pending.until", { date: formatFinnishDay(invitation.expiresAt) })}
-            badge={
-              <StatusBadge tone="warning" variant="chip">
-                {t("pending.badge")}
-              </StatusBadge>
-            }
-            {...(invitation.actions.includes("revoke") && {
-              actions: (
-                <Button
-                  variant="danger-outline"
-                  aria-label={`${inviteText("revoke")}: ${fullName(list.person)}`}
-                  onPress={() => {
-                    setResult(null);
-                    setRevokingInvitation(invitation.id);
-                  }}
-                >
-                  {inviteText("revoke")}
-                </Button>
-              ),
-            })}
-          />
-        )}
-      </PeopleSection>
+      {list.clubs.length > 0 && (
+        <PeopleSection title={t("representatives.title")} emptyText="">
+          {list.clubs.map(({ club, representatives }) => (
+            <PeopleRow
+              key={club.id}
+              name={club.name}
+              {...(representatives.length > 0
+                ? { details: representatives.map(fullName).join(", ") }
+                : {
+                    badge: (
+                      <span className="text-meta text-muted">{t("representatives.none")}</span>
+                    ),
+                  })}
+            />
+          ))}
+        </PeopleSection>
+      )}
+      {list.blockedClubs.length > 0 && (
+        <PeopleSection title={t("blocked.title")} emptyText="">
+          {list.blockedClubs.map((club) => (
+            <PeopleRow key={club.id} name={club.name} />
+          ))}
+        </PeopleSection>
+      )}
+      {(waiting.length > 0 || invitation) && (
+        <PeopleSection title={t("pending.title")} emptyText="">
+          {waiting.map((request) => (
+            <PeopleRow
+              key={request.id}
+              avatar
+              name={fullName(request.requester)}
+              details={t("pending.request", { date: formatFinnishDay(request.requestedAt) })}
+              badge={
+                <StatusBadge tone="warning" variant="chip">
+                  {t("pending.badge")}
+                </StatusBadge>
+              }
+            />
+          ))}
+          {invitation && (
+            <PeopleRow
+              name={t("pending.invitation")}
+              details={t("pending.until", { date: formatFinnishDay(invitation.expiresAt) })}
+              badge={
+                <StatusBadge tone="warning" variant="chip">
+                  {t("pending.badge")}
+                </StatusBadge>
+              }
+              {...(invitation.actions.includes("revoke") && {
+                actions: (
+                  <Button
+                    variant="danger-outline"
+                    aria-label={`${inviteText("revoke")}: ${fullName(list.person)}`}
+                    onPress={() => {
+                      setResult(null);
+                      setRevokingInvitation(invitation.id);
+                    }}
+                  >
+                    {inviteText("revoke")}
+                  </Button>
+                ),
+              })}
+            />
+          )}
+        </PeopleSection>
+      )}
+      {nothing !== null && <p className="text-muted">{nothing}</p>}
       {revokingInvitation && (
         <RevokeInvitationDialog
           invitationId={revokingInvitation}
