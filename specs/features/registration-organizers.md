@@ -49,6 +49,7 @@ Give the people running a competition one place to see every entry with its prob
 | `exportCompetitionEntries` | `GET /competitions/{competitionId}/entries/export` | `registration.view_all` | No | Excel file (BR-REG-113) |
 | `exportJudoShiaiFile` | `POST /competitions/{competitionId}/judoshiai-exports` | `registration.view_all` | No | Answers with the CSV (BR-REG-114) and records the download (BR-REG-120), so it isn't a GET; Q70 |
 | `getJudoShiaiExportState` | `GET /competitions/{competitionId}/judoshiai-export-state` | `registration.view_all` | No | When and by whom the file was last downloaded, and whether it is out of date (BR-REG-120) |
+| `moveEntries` | `POST /competitions/{competitionId}/entry-moves` | `registration.move` | No | BR-REG-115 to BR-REG-118. The resource is the competition in the path; every entry must belong to it. Body: 1–100 entries, each with its ID and version, the target `categoryId` and `weightClass`, `acceptWarnings`, `overCapacity`. `dryRun` returns the same checks without saving; the dialog uses it for its preview |
 | `setLicenseStatuses` | `POST /competitions/{competitionId}/license-checks` | `competitor_license.mark_checked` | No | Batch of participant IDs with `valid`, `invalid` or `unchecked` |
 | `runAnalyze` | `POST /competitions/{competitionId}/analyze` | `registration.analyze` | No | Returns the new run |
 | `getLatestAnalyze` | `GET /competitions/{competitionId}/analyze` | `registration.view_all` | No | |
@@ -57,8 +58,6 @@ Give the people running a competition one place to see every entry with its prob
 | `promoteEntry` | `POST /entries/{entryId}/promote` | `registration.manage_waitlist` | No | `If-Match`. 409 `no_free_place` when the competition or the category is full, `automatic_promotion` while BR-REG-015 promotes automatically (Q131). Optional `overCapacity` (BR-REG-107) comes with AC-REG-106 |
 | `removeEntry` | `POST /entries/{entryId}/remove` | `registration.remove` | No | |
 | `createCompetitionPerson` | `POST /competitions/{competitionId}/persons` | `registration.create_person` | No | BR-REG-106 |
-
-**Moving several entries (planned):** `moveEntries`, `POST /competitions/{competitionId}/entry-moves`, not in the public API (BR-REG-115 to BR-REG-118). Body: 1–100 entries, each with its ID and version, the target `categoryId` and `weightClass`, `acceptWarnings`, `overCapacity`. `dryRun` returns the same checks without saving; the dialog uses it for its preview. It needs its own permission action, granted only to the competition's Competition Managers and to Administrators, with the competition in the path as the resource. The action for editing one entry doesn't fit: registrants and Club Representatives hold it too. Markus approves the new action in `permissions.yaml` together with the slice, and until then the operation isn't built.
 
 Late entries and staff changes use `createEntries` and `updateEntry` from registration.md; the staff rules below are conditions on those operations.
 

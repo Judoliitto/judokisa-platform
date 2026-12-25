@@ -139,6 +139,12 @@ export const actions = {
     open: [],
     conditions: true,
   },
+  "registration.move": {
+    status: "active",
+    grants: { administrator: "all", competition_manager: "competition" },
+    open: [],
+    conditions: true,
+  },
   "registration.view": {
     status: "active",
     grants: {
