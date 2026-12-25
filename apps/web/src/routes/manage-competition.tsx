@@ -18,6 +18,7 @@ import {
   type ManagedCompetition,
 } from "../lib/manage";
 import type { ManagedCompetitionContext } from "../lib/managed-competition";
+import { useMoveState } from "../lib/move-state";
 import { SessionContext } from "../lib/session";
 import type { PageHandle } from "../lib/navigation";
 import type { Route } from "./+types/manage-competition";
@@ -100,6 +101,7 @@ function Competition({ id }: { id: string }) {
   const apply = useCallback((competition: ManagedCompetition, etag: string) => {
     setState({ competition, etag });
   }, []);
+  const move = useMoveState(typeof state === "string" ? undefined : state.competition.categories);
 
   if (typeof state === "string") {
     return (
@@ -136,7 +138,7 @@ function Competition({ id }: { id: string }) {
     );
   }
 
-  const outlet: ManagedCompetitionContext = { ...state, apply, reload };
+  const outlet: ManagedCompetitionContext = { ...state, apply, reload, move };
   return (
     <>
       <Header competition={state.competition} />

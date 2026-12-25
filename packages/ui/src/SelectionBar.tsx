@@ -13,6 +13,8 @@ export interface SelectionBarProps {
   hidden?: ReactNode;
   clearLabel: string;
   onClear: () => void;
+  /** What to do with the chosen rows: buttons for a navy surface, after "Clear". */
+  actions?: ReactNode;
 }
 
 /**
@@ -28,6 +30,7 @@ export function SelectionBar({
   hidden,
   clearLabel,
   onClear,
+  actions,
 }: SelectionBarProps) {
   const ref = useRef<HTMLDivElement>(null);
   const isShown = count > 0;
@@ -55,9 +58,12 @@ export function SelectionBar({
         )}
       </p>
       {isShown && (
-        <Button variant="secondary-on-navy" onPress={onClear}>
-          {clearLabel}
-        </Button>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Button variant="secondary-on-navy" onPress={onClear}>
+            {clearLabel}
+          </Button>
+          {actions}
+        </div>
       )}
     </div>
   );

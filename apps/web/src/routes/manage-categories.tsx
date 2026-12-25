@@ -8,6 +8,7 @@ import { CategoryEditor, type Category } from "../components/categories/Category
 import { CategoryRow } from "../components/categories/CategoryRow";
 import { DeleteCategory } from "../components/categories/DeleteCategory";
 import { ConflictNotice } from "../components/ConflictNotice";
+import { UnfinishedMove } from "../components/manage/UnfinishedMove";
 import { browserApi } from "../lib/api";
 import { webConfig } from "../lib/config.server";
 import { useManagedCompetition, useVersionedSave } from "../lib/managed-competition";
@@ -164,6 +165,7 @@ export default function ManageCategories() {
           </span>
         )}
       </div>
+      <UnfinishedMove />
       <p className="text-meta text-muted">{t(edit ? "help" : "ageHelp", { year })}</p>
       {edit && saved.some((category) => category.hasEntries) && (
         <p className="text-meta text-muted">{t("locked")}</p>
