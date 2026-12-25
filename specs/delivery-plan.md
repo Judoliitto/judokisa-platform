@@ -206,15 +206,21 @@ Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL s
 
 **Acceptance criteria:** `AC-REG-111`, `AC-REG-117`, `AC-AUTH-006`, and new ones for the import and the Results tab, written in `features/results-interface.md` (area code `RES`).
 
-**Why not live results:** JudoShiai can't call an HTTPS API, so live results need a program at the venue or a change in JudoShiai (Q36, Q61), and ADR-0006. The final files need neither. The import reads the same data, so the live interface can reuse its tables and linking.
+**Why not live results:** JudoShiai can't call an HTTPS API, so live results need a program at the venue or a change in JudoShiai (Q36, Q61), and ADR-0006. The final files need neither. The import reads the same data, so the live interface can reuse its tables, linking and score decoding. Only the receiving side is new.
 
 **Builds** (shared foundation first used here): file storage behind an interface, a local folder until slice 0b, for keeping every upload unchanged (§4.7).
+
+**Needs before it can be agreed:** one real "Print All" folder from a Finnish competition, to confirm the format. It holds real people's data, so it is checked locally and never goes into the repository.
 
 **Decide first:**
 - Is an upload after the event enough as a first step? §4.7 asks for real time. *Proposal: yes, with live results in a later slice.*
 - The operator's access ends when the competition is completed. *Proposal: later corrections go through an Administrator.*
 
-**Known limits:** `matches.json` has no round and is written only when "Create Statistics" is ticked. Entries added by hand in JudoShiai have no entry ID, so they show in the results but on no competitor page.
+**What the files allow** (checked against the JudoShiai source, 25.12.2026):
+- They hold every placement and match, with opponent, winner and winning score. There is no round.
+- `matches.json` is written only when the operator ticks "Create Statistics". Without the tick an old `matches.json` can stay beside new results, so the import compares placements with matches and warns when they disagree.
+- The winner comes from the points and the winning score from the scores. The win code is reliable only for 0 to 4, so the mapping in domain-model.md §7 must change before the build. The technique type is known only for ippons marked with it.
+- Competitors added by hand at the venue have no entry ID. They show in the results but on no competitor page.
 
 **Not in this slice:** live results, the match list, results from the current system, the review queue for unlinked results.
 
