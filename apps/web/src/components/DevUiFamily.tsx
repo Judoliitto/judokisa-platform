@@ -9,6 +9,7 @@ import {
   PersonCard,
   PersonCardGrid,
   PersonCardSection,
+  PersonLinkRow,
   ReadOnlyField,
   StatusBadge,
   type StatusTone,
@@ -152,6 +153,7 @@ export function DevUiFamily({ pathname }: { pathname: string }) {
         <PeopleSection headingLevel={3} title={t("representatives")} emptyText={t("noClubs")}>
           <PeopleRow name={CLUB} details={t("noRepresentative")} />
         </PeopleSection>
+        <PersonLinkRow href={pathname} name={AINO} details="Seinäjoen JS" />
         <CountBadge count={2} label={omat("pendingDecisions", { count: 2 })} />
         <ReadOnlyField
           label={t("birthDate")}

@@ -856,6 +856,51 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/competitions/search": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Find public competitions for Haku
+     * @description Public competitions (BR-CMP-001) whose name or city contains `q`, ignoring case and
+     *     accents, in the order of `listCompetitions`; at most 50 upcoming and 50 past. In place of
+     *     `listCompetitions` so that what is typed in Haku is in no address (BR-REC-011).
+     */
+    post: operations["searchCompetitions"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/competitors/search": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Find competitors
+     * @description Persons with a public page (BR-REC-003) whose names have a part starting with every word of
+     *     `q`, ignoring case and accents. The words have at least 3 characters together (422
+     *     otherwise). At most 20, in alphabetical order by last and first name (BR-REC-011). The text
+     *     is in the body, not the URL (conventions §8), and never logged.
+     */
+    post: operations["searchCompetitors"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/delegations/{delegationId}/approve": {
     parameters: {
       query?: never;
@@ -1634,6 +1679,15 @@ export interface components {
       venueName: string | null;
       weighIn: components["schemas"]["LText"] | null;
     };
+    CompetitionSearch: {
+      q: string;
+    };
+    CompetitionSearchResult: {
+      /** @description More than these matched. */
+      hasMore: boolean;
+      past: components["schemas"]["CompetitionSummary"][];
+      upcoming: components["schemas"]["CompetitionSummary"][];
+    };
     /**
      * @description The fields of `competition.edit_settings`; send only those that change, `null` clears an
      *     optional one. Categories and extra fields have their own operations.
@@ -1703,6 +1757,23 @@ export interface components {
       layout: components["schemas"]["VideoLayout"];
       /** @description In tatami order. Empty when no stream is set. */
       streams: components["schemas"]["VideoStream"][];
+    };
+    CompetitorSearch: {
+      q: string;
+    };
+    CompetitorSearchItem: {
+      /** @description The name of the chosen ready-made picture, or null for initials. The set of names may grow; show initials for one you don't know. */
+      avatar: string | null;
+      /** @description Clubs with a confirmed membership, in alphabetical order. */
+      clubs: components["schemas"]["ClubRef"][];
+      firstName: string;
+      lastName: string;
+      personId: components["schemas"]["Uuid"];
+    };
+    CompetitorSearchResult: {
+      /** @description More than these matched. */
+      hasMore: boolean;
+      items: components["schemas"]["CompetitorSearchItem"][];
     };
     /** @description An entry's contact email and phone (BR-REG-011). Personal data. */
     ContactDetails: {
@@ -4231,6 +4302,64 @@ export interface operations {
       401: components["responses"]["Unauthorized"];
       403: components["responses"]["Forbidden"];
       409: components["responses"]["Conflict"];
+      422: components["responses"]["UnprocessableContent"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  searchCompetitions: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CompetitionSearch"];
+      };
+    };
+    responses: {
+      /** @description The competitions found. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CompetitionSearchResult"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      422: components["responses"]["UnprocessableContent"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  searchCompetitors: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CompetitorSearch"];
+      };
+    };
+    responses: {
+      /** @description The competitors found. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CompetitorSearchResult"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
       422: components["responses"]["UnprocessableContent"];
       429: components["responses"]["TooManyRequests"];
       500: components["responses"]["InternalError"];

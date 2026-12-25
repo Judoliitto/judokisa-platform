@@ -7,6 +7,7 @@ export {
   type ReorderableListProps,
 } from "./ReorderableList.tsx";
 export { Avatar, type AvatarProps } from "./Avatar.tsx";
+export { PersonLinkRow, type PersonLinkRowProps } from "./PersonLinkRow.tsx";
 export {
   FilterTable,
   type FilterTableChoices,

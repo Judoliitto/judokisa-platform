@@ -949,6 +949,65 @@ paths:
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /competitors/search:
+    post:
+      operationId: searchCompetitors
+      tags: [competitor-record]
+      summary: Find competitors
+      description: |
+        Persons with a public page (BR-REC-003) whose names have a part starting with every word of
+        `q`, ignoring case and accents. The words have at least 3 characters together (422
+        otherwise). At most 20, in alphabetical order by last and first name (BR-REC-011). The text
+        is in the body, not the URL (conventions §8), and never logged.
+      x-permission: competitor_page.view_public
+      x-public-api: first-party
+      security: [{}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CompetitorSearch' }
+      responses:
+        '200':
+          description: The competitors found.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CompetitorSearchResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /competitions/search:
+    post:
+      operationId: searchCompetitions
+      tags: [competitions]
+      summary: Find public competitions for Haku
+      description: |
+        Public competitions (BR-CMP-001) whose name or city contains `q`, ignoring case and
+        accents, in the order of `listCompetitions`; at most 50 upcoming and 50 past. In place of
+        `listCompetitions` so that what is typed in Haku is in no address (BR-REC-011).
+      x-permission: competition.view_public
+      x-public-api: first-party
+      security: [{}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CompetitionSearch' }
+      responses:
+        '200':
+          description: The competitions found.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CompetitionSearchResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
   /competitions/{competitionKey}:
     get:
       operationId: getCompetition
@@ -3045,6 +3104,60 @@ components:
         `not_open_yet` before `registrationOpensAt`, otherwise `closed`. Cancelled and completed
         competitions are `closed`.
       enum: [not_open_yet, open, full, closed]
+    # --- Search in Haku (features/competitor-record.md) ---------------------
+
+    CompetitorSearch:
+      type: object
+      required: [q]
+      additionalProperties: false
+      properties:
+        q: { type: string, minLength: 3, maxLength: 100 }
+    CompetitorSearchResult:
+      type: object
+      required: [items, hasMore]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          maxItems: 20
+          items: { $ref: '#/components/schemas/CompetitorSearchItem' }
+        hasMore: { type: boolean, description: More than these matched. }
+    CompetitorSearchItem:
+      type: object
+      required: [personId, firstName, lastName, avatar, clubs]
+      additionalProperties: false
+      properties:
+        personId: { $ref: '#/components/schemas/Uuid' }
+        firstName: { type: string }
+        lastName: { type: string }
+        avatar:
+          type: [string, 'null']
+          description: >-
+            The name of the chosen ready-made picture, or null for initials. The set of names may
+            grow; show initials for one you don't know.
+        clubs:
+          type: array
+          description: Clubs with a confirmed membership, in alphabetical order.
+          items: { $ref: '#/components/schemas/ClubRef' }
+    CompetitionSearch:
+      type: object
+      required: [q]
+      additionalProperties: false
+      properties:
+        q: { type: string, minLength: 1, maxLength: 100 }
+    CompetitionSearchResult:
+      type: object
+      required: [upcoming, past, hasMore]
+      additionalProperties: false
+      properties:
+        upcoming:
+          type: array
+          items: { $ref: '#/components/schemas/CompetitionSummary' }
+        past:
+          type: array
+          items: { $ref: '#/components/schemas/CompetitionSummary' }
+        hasMore: { type: boolean, description: More than these matched. }
+
     CompetitionSummary:
       type: object
       description: A competition in the calendar list (features/competitions.md §5 "Competition list").

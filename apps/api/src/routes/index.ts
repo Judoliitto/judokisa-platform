@@ -13,6 +13,7 @@ import { accountRoutes } from "./accounts.ts";
 import { claimInvitationRoutes } from "./claim-invitations.ts";
 import { personRoutes } from "./persons.ts";
 import { delegationRoutes } from "./delegations.ts";
+import { searchRoutes } from "./search.ts";
 export const routes: readonly Route[] = [
   ...identityRoutes,
   ...accountRoutes,
@@ -23,4 +24,5 @@ export const routes: readonly Route[] = [
   ...clubRoutes,
   ...entryRoutes,
   ...competitorRoutes,
+  ...searchRoutes,
 ];

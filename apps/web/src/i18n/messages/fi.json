@@ -1283,14 +1283,20 @@
   },
   "search": {
     "title": "Haku",
-    "description": "Hae judokilpailuja nimellä tai paikkakunnalla.",
-    "label": "Hae kilpailua",
+    "description": "Hae judokilpailijoita nimellä ja judokilpailuja nimellä tai paikkakunnalla.",
+    "label": "Hae kilpailuja ja kilpailijoita",
     "submit": "Hae",
-    "intro": "Hae kilpailuja nimellä tai paikkakunnalla.",
-    "results": "Kilpailut",
-    "count": "{count, plural, one {# kilpailu} other {# kilpailua}}",
-    "none": "Yksikään kilpailu ei vastaa hakua.",
-    "truncated": "Kaikkia osumia ei näytetä. Tarkenna hakua."
+    "intro": "Hae kilpailijoita nimellä ja kilpailuja nimellä tai paikkakunnalla.",
+    "competitors": "Kilpailijat",
+    "competitions": "Kilpailut",
+    "competitorCount": "{count, plural, one {# kilpailija} other {# kilpailijaa}}",
+    "competitionCount": "{count, plural, one {# kilpailu} other {# kilpailua}}",
+    "noCompetitors": "Ei kilpailijoita haulla ”{q}”.",
+    "noCompetitions": "Ei kilpailuja haulla ”{q}”.",
+    "tooShort": "Kilpailijoiden hakuun tarvitaan vähintään 3 kirjainta.",
+    "narrow": "Tarkenna hakua",
+    "searching": "Haetaan",
+    "failed": "Haku ei onnistunut. Yritä uudelleen."
   },
   "registration": {
     "title": "Ilmoittautuminen – {name}",
