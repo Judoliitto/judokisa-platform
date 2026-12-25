@@ -54,7 +54,7 @@ Match, Placement and Person are defined in domain-model.md. This feature only re
 
 **Seed:** sample-data.md §6 lists Aino's full record: her totals, her seven competitions, all 23 matches and the Person records of the three opponents linked to their results. The seed holds them, and the totals in §6.1, §6.2 and §6.4 must hold.
 
-**Slice 7** replaces the win code in the tables with a win reason and a technique type (domain-model.md §7). The rules below then read those; what they say doesn't change.
+**Slice 7** replaces the win code and JudoShiai's points in the tables with the winner, a win reason and a technique type (domain-model.md §7). The rules below then read those; what they say doesn't change.
 
 ## 4. API
 

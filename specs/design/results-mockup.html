@@ -143,7 +143,7 @@
   th{font-size:var(--text-label);color:var(--color-muted);text-align:left;padding:.5rem .25rem;border-bottom:1px solid var(--color-border);font-weight:700}
   td,tbody th{padding:.5rem .25rem;border-bottom:1px solid var(--color-line);vertical-align:middle}
   tbody th{font-size:var(--text-body);color:var(--color-ink);font-weight:600;overflow-wrap:anywhere;line-height:1.25} .c{text-align:center;font-variant-numeric:tabular-nums} thead .medal{width:1.75rem;height:1.75rem}
-  .pool{table-layout:fixed;min-width:21rem} .pool .r{width:1.5rem} .pool .x{width:1.75rem} .pool .s{width:2.5rem} .pool tbody th{hyphens:auto;font-size:var(--text-meta)} .pool td,.pool th{padding-inline:.125rem} .pool td.w{font-weight:700;color:var(--color-success-fg);background:var(--color-success-bg)} .pool td.l{color:var(--color-muted)} .pool td.d{background:var(--color-line)} .pool .go{font-size:var(--text-label);font-weight:700;color:var(--color-navy-600)}
+  .pool{table-layout:fixed;min-width:21rem} .pool .r{width:1.5rem} .pool .x{width:1.9rem} .pool .s{width:2.5rem} .pool tbody th{hyphens:auto;font-size:var(--text-meta)} .pool td,.pool th{padding-inline:.125rem} .pool td.w{font-size:var(--text-meta);border-inline:1px solid var(--color-surface,#fff);font-weight:700;color:var(--color-success-fg);background:var(--color-success-bg)} .pool td.l{color:var(--color-muted)} .pool td.d{background:var(--color-line)} .pool .go{font-size:var(--text-label);font-weight:700;color:var(--color-navy-600)}
   .pool td.n{background:var(--color-success-bg)}
   .pools{display:grid;gap:1.5rem;grid-template-columns:minmax(0,1fr)} .pool .nm{padding:.25rem 0}
 
@@ -162,7 +162,7 @@
     .band>div{padding:1.25rem 2.5rem 2rem} .tabs ul{padding:0 1.75rem} .tabs a{min-height:3.5rem}
     main{padding:2.5rem} .ftr div{padding-inline:2.5rem}
     .cards,.rgrid,.cat{grid-template-columns:repeat(3,minmax(0,1fr))} .cards{gap:1.5rem}
-    .pools.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5rem} .pool tbody th{font-size:var(--text-body)} .pool .x{width:3.5rem} .pool .r{width:3rem} .pool .s{width:4rem}
+    .pools.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5rem} .pool tbody th,.pool td.w{font-size:var(--text-body)} .pool .x{width:3.5rem} .pool .r{width:3rem} .pool .s{width:4rem}
     .kids .sd,.bx .sd{min-height:2.5rem} dialog{margin:auto;border-radius:3px} .dlg{padding:1.5rem} .dlg h2{font-size:1.625rem}
     .narrow{max-width:48rem}
   }
@@ -188,13 +188,14 @@ const SECONDS=a=>/1[13]$/.test(a)?120:/15$/.test(a)?180:240;
 /* 66 categories, 600 competitors: the size to design for (more than Savon Judo 2026's 142 in sample-data.md). */
 const PLAN={M:"-60:4 -66:8 -73:12 -81:13 -90:9 -100:5",M21:"-66:6 -73:9 -81:8 -90:4",P18:"-45:4 -50:6 -60:10 -66:14 -73:12 -81:9 +81:5",P15:"-38:9 -42:13 -46:16 -50:7 -55:21 -60:19 -66:11 +66:8",P13:"-30:6 -34:12 -38:24 -42:29 -46:15 -50:10 -55:8 +55:5",P11:"-27:9 -30:17 -34:16 -38:12 -42:8 -46:7 -50:6",N:"-52:4 -57:8 -63:9 -70:3",N21:"-57:5 -63:6",T18:"-44:3 -48:7 -52:9 -57:8 -63:10",T15:"-36:4 -40:8 -44:13 -48:12 -52:9 -57:6",T13:"-36:9 -40:2 -44:8 -48:6 +52:1",T11:"-28:5 -32:8 -36:8 -40:3"};
 
-/* Results: [ippon, waza-ari, yuko, shido, hansoku-make] for winner and loser, points, golden score, walkover */
-const R=(w,W,L,pts,t,x={})=>({w,W,L,pts,t,...x});
-const ipp=(w,t,L=[0,0,0,0,0])=>R(w,[1,0,0,0,0],L,10,t), waz=(w,t,gs,L=[0,0,1,1,0])=>R(w,[0,1,gs?0:1,0,0],gs?[0,0,0,0,0]:L,7,t,{gs}), wat=(w,t,gs)=>R(w,[0,1,0,0,0],[0,0,0,0,0],7,t,{gs}), ihd=(w,t)=>ipp(w,t,[0,0,0,1,0]), yuk=(w,t,gs)=>R(w,[0,0,1,0,0],[0,0,0,1,0],5,t,{gs}),
-  dec=(w,t)=>R(w,[0,0,0,0,0],[0,0,0,0,0],1,t,{gs:1}), hm=(w,t)=>R(w,[1,0,0,0,0],[0,0,0,0,1],10,t), sh3=(w,t)=>R(w,[1,0,0,0,0],[0,0,0,3,0],10,t), wo=w=>R(w,[1,0,0,0,0],[0,0,0,0,0],10,0,{wo:1});
+/* Results: [ippon, waza-ari, yuko, shido, hansoku-make] for winner and loser, golden score, walkover */
+const R=(w,W,L,t,x={})=>({w,W,L,t,...x});
+const ipp=(w,t,L=[0,0,0,0,0])=>R(w,[1,0,0,0,0],L,t), waz=(w,t,gs,L=[0,0,1,1,0])=>R(w,[0,1,gs?0:1,0,0],gs?[0,0,0,0,0]:L,t,{gs}), wat=(w,t,gs)=>R(w,[0,1,0,0,0],[0,0,0,0,0],t,{gs}), ihd=(w,t)=>ipp(w,t,[0,0,0,1,0]), yuk=(w,t,gs)=>R(w,[0,0,1,0,0],[0,0,0,1,0],t,{gs}),
+  dec=(w,t)=>R(w,[0,0,0,0,0],[0,0,0,0,0],t,{gs:1}), hm=(w,t)=>R(w,[1,0,0,0,0],[0,0,0,0,1],t), sh3=(w,t)=>R(w,[1,0,0,0,0],[0,0,0,3,0],t), wo=w=>R(w,[1,0,0,0,0],[0,0,0,0,0],0,{wo:1});
 /* BR-REC-015: the winning score comes from the scores */
 const kind=r=>r.wo?"Luovutus":r.L[4]||r.L[3]===3?"Hansoku-make":r.W[0]||r.W[1]>1?"Ippon":r.W[1]>r.L[1]?"Waza-ari":r.W[2]>r.L[2]?"Yuko":"Tuomariäänestys";
-const POINTS={Luovutus:10,"Hansoku-make":10,Ippon:10,"Waza-ari":7,Yuko:5,"Tuomariäänestys":1};
+/* BR-RES-034: standings points in a pool, from the Finnish competition rules §3.2. Only the winner's deciding score counts (Q164) */
+const POINTS={Luovutus:100,"Hansoku-make":100,Ippon:100,"Waza-ari":10,Yuko:1,"Tuomariäänestys":0},points=r=>POINTS[kind(r)];
 const randomResult=(r,w,full)=>{const x=r(),t=15+Math.floor(r()*(full-25)),g=8+Math.floor(r()*110);
   return x<.36?ipp(w,t):x<.47?ipp(w,t,[0,0,1,1,0]):x<.52?ipp(w,t,[0,1,0,0,0]):x<.70?waz(w,full,0,r()<.5?[0,0,1,1,0]:[0,0,0,2,0]):x<.76?waz(w,g,1):x<.86?yuk(w,full,0):x<.89?yuk(w,g,1):x<.92?dec(w,g):x<.95?sh3(w,t):x<.975?hm(w,t):wo(w)};
 
@@ -223,17 +224,20 @@ function knockout(cat,slots,decide){
 }
 const PAIRS={3:"12 13 23",4:"12 34 13 24 14 23",5:"12 34 51 23 45 13 24 35 41 52"};
 const pairs=n=>PAIRS[n].split(" ").map(p=>[p[0]-1,p[1]-1]);
+const poolPairs=(n,sys)=>{if(sys!=="dpool")return pairs(n);const a=Math.ceil(n/2),A=pairs(a),B=pairs(n-a).map(p=>p.map(x=>x+a)),seq=[];while(A.length||B.length){if(A.length)seq.push(A.shift());if(B.length)seq.push(B.shift())}return seq};
+/* The Finnish order: wins, points, then the match between two who are equal. Time and weight are not worked out here:
+   made-up results that would need them are drawn again */
 function standings(cat,idx,ms){
   const s=idx.map(i=>({i,w:0,p:0,n:0}));
-  ms.forEach(m=>{if(!m.res)return;const w=sideOf(m,true),l=sideOf(m,false),a=s.find(x=>x.i===w);a.w++;a.p+=m.res.pts;a.n++;s.find(x=>x.i===l).n++});
+  ms.forEach(m=>{if(!m.res)return;const w=sideOf(m,true),l=sideOf(m,false),a=s.find(x=>x.i===w);a.w++;a.p+=points(m.res);a.n++;s.find(x=>x.i===l).n++});
   const beat=(a,b)=>ms.some(m=>m.res&&sideOf(m,true)===a&&sideOf(m,false)===b);
   s.sort((a,b)=>b.w-a.w||b.p-a.p||(beat(a.i,b.i)?-1:beat(b.i,a.i)?1:a.i-b.i));
   s.clear=s.every((x,k)=>!k||x.w!==s[k-1].w||x.p!==s[k-1].p);s.strict=s.every((x,k)=>!k||x.w!==s[k-1].w||x.p!==s[k-1].p||(beat(s[k-1].i,x.i)&&!(s[k+1]&&s[k+1].w===x.w&&s[k+1].p===x.p)));return s;
 }
 function pool(cat,decide){const M=cat.m={};pairs(cat.n).forEach((c,k)=>{const m=M[k+1]={no:k+1,round:"Pooli",c};m.res=decide(m)});
   cat.pools=[{name:"Pooli",ms:Object.values(M)}];cat.pools[0].table=standings(cat,cat.comps.map((_,i)=>i),cat.pools[0].ms);if(cat.pools[0].ms.every(m=>m.res))cat.places=cat.pools[0].table.map((s,k)=>[k+1,s.i]);return cat.pools[0].table.strict}
-function dpool(cat,decide){const M=cat.m={},a=Math.ceil(cat.n/2),A=pairs(a),B=pairs(cat.n-a).map(p=>p.map(x=>x+a)),seq=[];while(A.length||B.length){if(A.length)seq.push(["A",A.shift()]);if(B.length)seq.push(["B",B.shift()])}
-  let no=0;for(const[p,c]of seq){const m=M[++no]={no,round:"Pooli "+p,pool:p,c};m.res=decide(m)}
+function dpool(cat,decide){const M=cat.m={},a=Math.ceil(cat.n/2),seq=poolPairs(cat.n,"dpool");
+  let no=0;for(const c of seq){const p=c[0]<a?"A":"B";const m=M[++no]={no,round:"Pooli "+p,pool:p,c};m.res=decide(m)}
   cat.pools=["A","B"].map(p=>{const ms=Object.values(M).filter(m=>m.pool===p);return{name:"Pooli "+p,ms,table:standings(cat,cat.comps.map((_,i)=>i).filter(i=>p==="A"?i<a:i>=a),ms)}});
   if(!cat.pools.every(p=>p.table.clear))return false;const[X,Y]=cat.pools.map(p=>p.table);
   cat.semi=no+1;[[X[0].i,Y[1].i,"Poolin A voittaja","Poolin B toinen"],[Y[0].i,X[1].i,"Poolin B voittaja","Poolin A toinen"]].forEach(([b,w])=>{const m=M[++no]={no,round:"Välierä",src:["P","P"],c:[b,w]};m.res=decide(m)});
@@ -262,7 +266,9 @@ function build(age,w,n,used){
     if(F)comps=F.c.split(";").map(person);else{comps=PUT[id]?[person(PUT[id][0])]:[];
       while(comps.length<n){const name=(/^[MP]/.test(age)?MEN:WOMEN)[Math.floor(r()*24)]+" "+LAST[Math.floor(r()*40)];if(used.has(name)||names.has(name))continue;names.add(name);comps.push({name,club:CLUBS[Math.floor(r()**1.2*24*.999)*7%24],link:r()>.12})}}
     cat={id,age,w,n,sys,size,comps,m:{},places:[]};const fav=PUT[id]?.[1]?0:-1;
-    const decide=m=>F?F.r[m.no-1]:randomResult(r,m.c[0]===fav?1:m.c[1]===fav?2:r()<.5?1:2,SECONDS(age));
+    /* Who doesn't come to a match can't go on in the class, so a made-up walkover is only in the loser's last match */
+    const lastFor=(m,i)=>sys==="ko"?/^(Keräily|Pronssi|Finaali)/.test(m.round):!/^Pooli/.test(m.round)||!poolPairs(n,sys).slice(m.no).some(c=>c.includes(i));
+    const decide=m=>{if(F)return F.r[m.no-1];const x=randomResult(r,m.c[0]===fav?1:m.c[1]===fav?2:r()<.5?1:2,SECONDS(age));return x.wo&&!lastFor(m,m.c[2-x.w])?ipp(x.w,30):x};
     let ok=true;if(sys==="ko"){let slots=F?.slots;if(!slots){const half=size/2,byes=KO[size].order.slice(0,size-n);let k=0;const rest=comps.map((_,i)=>i);slots=Array.from({length:half},(_,s)=>byes.includes(s+1)?[rest[k++],null]:[rest[k++],rest[k++]])}knockout(cat,slots,decide)}
     else if(sys==="pool")ok=pool(cat,decide);else if(sys==="dpool")ok=dpool(cat,decide);else if(sys==="best3")best3(cat,decide);
     if(ok){names.forEach(x=>used.add(x));break}
@@ -271,13 +277,16 @@ function build(age,w,n,used){
 }
 const played=cat=>Object.values(cat.m).filter(m=>m.res);
 function verify(cat){const e=(ok,t)=>check(ok,cat.id+": "+t),ms=Object.values(cat.m);
-  played(cat).forEach(m=>{const r=m.res;e(r.pts===POINTS[kind(r)],`match ${m.no} points ${r.pts} / ${kind(r)}`);e(m.c[0]!==m.c[1]&&m.c.every(x=>cat.comps[x]),`match ${m.no} sides`);e(!r.wo||r.t===0,"walkover time")});
+  played(cat).forEach(m=>{const r=m.res;e(points(r)!=null,`match ${m.no} points / ${kind(r)}`);e(m.c[0]!==m.c[1]&&m.c.every(x=>cat.comps[x]),`match ${m.no} sides`);e(!r.wo||r.t===0,"walkover time")});
   if(cat.sys==="ko")ms.forEach(m=>m.org.forEach((o,s)=>{if(!o)return;const f=cat.m[o],want=m.src[s][0]==="W";e(m.c[s]===sideOf(f,want),`match ${m.no} side ${s} does not follow from ${o}`)}));
   if(cat.live)return;
   if(cat.sys==="ko"){const losses=i=>played(cat).filter(m=>sideOf(m,false)===i).length;cat.places.forEach(([p,i])=>e(p===1?losses(i)===0:p<=3?losses(i)===1:p===5?losses(i)>=1&&losses(i)<=2:losses(i)===2||cat.n<8,`place ${p} losses ${losses(i)}`));
     e(ms.every(m=>m.res||m.bye),"unplayed match");e(JSON.stringify(cat.places.map(p=>p[0]))==="[1,2,3,3,5,5,7,7]"||cat.id==="P15-50"&&cat.places.length===7,"places "+cat.places.map(p=>p[0]));
     e(cat.comps.every((_,i)=>ms.some(m=>m.c.includes(i))),"competitor without match")}
-  if(cat.pools)cat.pools.forEach(p=>{const k=p.table.length;e(p.ms.length===k*(k-1)/2&&new Set(p.ms.map(m=>[...m.c].sort()+"")).size===p.ms.length,"round robin")});
+  if(cat.pools)cat.pools.forEach(p=>{const k=p.table.length;e(p.ms.length===k*(k-1)/2&&new Set(p.ms.map(m=>[...m.c].sort()+"")).size===p.ms.length,"round robin");
+    e(p.table.reduce((a,x)=>a+x.p,0)===p.ms.reduce((a,m)=>a+points(m.res),0),"points sum");e(p.table.every((x,j)=>!j||x.w<p.table[j-1].w||x.w===p.table[j-1].w&&x.p<=p.table[j-1].p),"pool order");e(k<=5,"pool of more than five");
+    p.ms.forEach((m,j)=>m.res.wo&&e(!p.ms.slice(j+1).some(x=>x.c.includes(sideOf(m,false))),`match ${m.no} walkover, but the loser goes on`))});
+  if(cat.sys==="dpool"){const[f,s2,s1]=ms.slice(-3).reverse(),[A,B]=cat.pools.map(p=>p.table);e(s1.c+""===[A[0].i,B[1].i]+""&&s2.c+""===[B[0].i,A[1].i]+"","semi-finals cross the pools");e(cat.places.filter(p=>p[0]===3).map(p=>p[1])+""===[sideOf(s1,false),sideOf(s2,false)]+""&&f.round==="Finaali","bronze to both losing semi-finalists")}
   e(new Set(cat.places.map(p=>p[1])).size===cat.places.length,"placed twice")}
 
 const used=new Set(Object.values(FIXED).flatMap(f=>f.c.split(";").map(s=>s.split("|")[0])));
@@ -361,10 +370,10 @@ function knock(cat){const v=q.get("view")||(innerWidth>=1024?"chart":"rounds");
 
 /* Pool: grid and standings in one table; rows and columns in the order of the standings */
 function poolTable(cat,p,adv){const T=p.table,find=(a,b)=>p.ms.find(m=>m.c.includes(a)&&m.c.includes(b));
-  const cell=(a,b)=>{if(a===b)return'<td class="d"><span class="sr">–</span></td>';const m=find(a,b);if(m.now)return'<td class="c n"><span class="dot" style="display:inline-block"></span><span class="sr">Käynnissä</span></td>';if(!m.res)return'<td class="c"><span class="sr">Ei vielä oteltu</span></td>';const w=sideOf(m,true)===a;return w?`<td class="c w">${m.res.pts}<span class="sr"> pistettä, voitto, ${kind(m.res)}</span></td>`:'<td class="c l">0<span class="sr">, tappio</span></td>'};
+  const cell=(a,b)=>{if(a===b)return'<td class="d"><span class="sr">–</span></td>';const m=find(a,b);if(m.now)return'<td class="c n"><span class="dot" style="display:inline-block"></span><span class="sr">Käynnissä</span></td>';if(!m.res)return'<td class="c"><span class="sr">Ei vielä oteltu</span></td>';const w=sideOf(m,true)===a;return w?`<td class="c w">${points(m.res)}<span class="sr"> sijoituspistettä, voitto, ${kind(m.res)}</span></td>`:'<td class="c l"><span aria-hidden="true">–</span><span class="sr">Tappio</span></td>'};
   return`<div class="scroll" style="padding:0" tabindex="0" role="region" aria-label="${p.name}, taulukko"><table class="pool"><caption class="sr">${p.name}: ${cat.live?"tilanne":"lopputilanne"} ja keskinäiset ottelut</caption><thead><tr><th class="r" scope="col"><span class="sr">Sija poolissa</span></th><th scope="col">Kilpailija</th>${T.map((t,k)=>`<th class="x c" scope="col"><span aria-hidden="true">${k+1}</span><span class="sr">Vastaan ${esc(cat.comps[t.i].name)}</span></th>`).join("")}<th class="s c" scope="col"><abbr title="Voitot">Voitot</abbr></th><th class="s c" scope="col"><abbr title="Pisteet">Pist.</abbr></th></tr></thead>
   <tbody>${T.map((t,k)=>`<tr><td><b>${k+1}.</b></td><th scope="row">${nm(cat.comps[t.i])}<span class="meta web">${esc(cat.comps[t.i].club)}</span>${adv&&k<2?'<span class="go"> Jatkoon</span>':""}</th>${T.map(u=>cell(t.i,u.i)).join("")}<td class="c"><b>${t.w}</b></td><td class="c">${t.p}</td></tr>`).join("")}</tbody></table></div>`}
-const poolNote=two=>`<p class="meta" style="margin-top:.5rem">Rivillä kilpailijan pisteet kutakin vastustajaa vastaan: ippon, hansoku-make ja luovutus 10, waza-ari 7, yuko 5, tuomariäänestys 1. Voitot ratkaisevat ennen pisteitä.${two?" Poolien järjestys on laskettu otteluista.":""}</p>`;
+const poolNote=two=>`<p class="meta" style="margin-top:.5rem">Ruudussa on voitosta saadut sijoituspisteet, ei ottelun tulos. Ippon, hansoku-make ja luovutus 100, waza-ari 10, yuko 1, tuomariäänestys 0. Järjestys: voitot, pisteet, keskinäinen ottelu.${two?" Poolien järjestys on laskettu otteluista.":""}</p>`;
 const list=(cat,ms,round)=>`<ul class="rgrid">${ms.map(m=>`<li>${box(cat,m,{round})}</li>`).join("")}</ul>`;
 function pools(cat){const two=cat.pools.length>1,ms=Object.values(cat.m);
   const fin=two?`<section><h2>Jatko-ottelut</h2><div style="margin-top:.75rem">${innerWidth>=1024?chart(cat,ms.length,["Välierä","Finaali"],"Jatko-ottelut"):`<h3>Finaali</h3>${list(cat,ms.slice(-1))}<h3 style="margin-top:1rem">Välierät</h3>${list(cat,ms.slice(-3,-1))}`}</div></section>`:"";
@@ -422,7 +431,7 @@ function dialog(cat,m){const r=m.res,cols=["Ippon","Waza-ari","Yuko","Shido"],w=
 /* ---------- 3. Screens ---------- */
 const byId=id=>COMP.cats.find(c=>c.id===id)||COMP.cats[0];
 const pastCat=(id,o)=>({cat:1,html:()=>category(byId(id),o)});
-const kinds=()=>{const seen=new Map,want=[["Ippon",m=>kind(m.res)==="Ippon"&&m.res.L[3]<3&&m.res.L[1]],["Waza-ari",m=>kind(m.res)==="Waza-ari"&&!m.res.gs&&m.res.L[3]],["Yuko",m=>kind(m.res)==="Yuko"&&!m.res.gs],["Jatkoaika (golden score)",m=>m.res.gs&&kind(m.res)==="Yuko"],["Tuomariäänestys",m=>m.res.pts===1],["Kolme shidoa",m=>m.res.L[3]===3],["Hansoku-make",m=>m.res.L[4]],["Luovutus",m=>m.res.wo]];
+const kinds=()=>{const seen=new Map,want=[["Ippon",m=>kind(m.res)==="Ippon"&&m.res.L[3]<3&&m.res.L[1]],["Waza-ari",m=>kind(m.res)==="Waza-ari"&&!m.res.gs&&m.res.L[3]],["Yuko",m=>kind(m.res)==="Yuko"&&!m.res.gs],["Jatkoaika (golden score)",m=>m.res.gs&&kind(m.res)==="Yuko"],["Tuomariäänestys",m=>kind(m.res)==="Tuomariäänestys"],["Kolme shidoa",m=>m.res.L[3]===3],["Hansoku-make",m=>m.res.L[4]],["Luovutus",m=>m.res.wo]];
   want.forEach(([t,f])=>{for(const c of CATS){const m=played(c).find(f);if(m){seen.set(t,[c,m]);return}}});return[...seen].map(([t,[c,m]])=>[t,box(c,m)])};
 const liveKinds=()=>{const c=LIVE.cats[1];return[["Käynnissä (myöhemmin)",box(c,c.m[18])],["Seuraavaksi (myöhemmin)",box(c,c.m[19])],["Tulossa (myöhemmin)",box(c,c.m[23])]]};
 const noneNote=`<div class="note">${i("info")}<div><b>Kilpailu on päättynyt</b><p>Tuloksia ei ole vielä julkaistu.</p></div></div>`;

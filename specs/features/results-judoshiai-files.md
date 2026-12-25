@@ -50,11 +50,11 @@ JudoShiai's "Print All" folder. The format is described in the research note and
 |---|---|---|
 | `BR-RES-017` | An upload is refused with 422, and nothing changes, if a needed file in section 3 is missing, isn't JSON of the expected form, or the files are over 5 MB in all; if the date of `info.json` can be read and is outside the competition's dates; or if a match or placement refers to a class that is in no file | §4.7 |
 | `BR-RES-019` | A competitor who is in no file, for example because JudoShiai's privacy setting left them out, is shown as "Nimi ei saatavilla" without a club or a link | Research §4.5, Q67 |
-| `BR-RES-020` | Scores, points and time are read as in research §4.3. The points tell the winner. Golden score is `legend & 0x300 = 0x100`, and the time is then shown as the length of golden score alone. A win by one point without a deciding score is a decision (assumption A10). Win codes 1 to 4 give the technique type; higher codes aren't trusted, except for the walkover below. A loser with three shidos has hansoku-make. A match is a walkover when the winner has an ippon, the time is 0 and the code is 9 or 12. A contestant numbered 1 is nobody: a bye when the other side is a competitor, and no match when both sides are nobody | §3 Match History, Q60, assumptions A2 and A3 |
+| `BR-RES-020` | Scores, points and time are read as in research §4.3. JudoShiai's points (10, 7, 5, 1; 11 for a draw) are codes for how the match was won, not standings points: the adapter reads from them who won and by which deciding score, and passes no number on. Standings points are `BR-RES-034`. Golden score is `legend & 0x300 = 0x100`, and the time is then shown as the length of golden score alone. A win with code 1 and without a deciding score is a decision (assumption A10). Win codes 1 to 4 give the technique type; higher codes aren't trusted, except for the walkover below. A loser with three shidos has hansoku-make. A match is a walkover when the winner has an ippon, the time is 0 and the code is 9 or 12. A contestant numbered 1 is nobody: a bye when the other side is a competitor, and no match when both sides are nobody | §3 Match History, Q60, assumptions A2 and A3 |
 
 Linking to entries, matching classes to categories and working out the structure use neutral results only, so they are in results-interface.md (`BR-RES-021`, `BR-RES-022`, `BR-RES-014`).
 
-**Win codes.** The adapter gives a win reason (domain-model.md §7), never the code: `walkover` and `hansoku_make` as in `BR-RES-020`; `decision` for a win by one point without a deciding score; otherwise `score`, or `unknown` when nothing tells.
+**Win codes.** The adapter gives a win reason (domain-model.md §7), never the code: `walkover` and `hansoku_make` as in `BR-RES-020`; `decision` for a win with code 1 and without a deciding score; otherwise `score`, or `unknown` when nothing tells.
 
 ## 5. Importing without the upload screen
 
@@ -127,13 +127,14 @@ Then it refuses to run
 | A1 | Operators import Judokisa's CSV, and the entry ID comes back in `competitors.json` | Results show but link to nobody | Take the slice's file through a real JudoShiai with made-up people |
 | A2 | A third shido is hansoku-make although the file has no mark for it | Such wins show as Ippon | JudoShiai run; Q31, Q34 |
 | A3 | A walkover is an ippon with time 0 and code 9 or 12 | Walkovers show as Ippon, or the reverse | JudoShiai run; Q65 |
-| A4 | Order within each of two pools: wins, points, then the mutual match. JudoShiai's source does the same, but can also separate three equal ones by time or weight, which the files don't tell | The table could show another order than the hall. Placements are not affected | JudoShiai run |
+| A4 | Order within each of two pools: wins, points, then the mutual match. JudoShiai's source does the same with 100, 10, 1 and 0 by default, but the operator can change these values, and settings let it separate three equal ones by score, time or weight, which the files don't tell | The table could show another order or other points than the hall. Placements are not affected | JudoShiai run |
 | A5 | Changing capitals to ordinary spelling is right for most names | A name such as "von Essen" or "McKay" is misspelt when unlinked | Seen in the preview |
 | A6 | Match numbers follow the order in which matches depend on each other | More classes fall back to the list | Bigger test brackets; JudoShiai run |
 | A7 | One JudoShiai database per competition | The second upload would replace the first; the missing-classes warning shows it | Q63 |
 | A8 | The files fit in 5 MB | Large competitions are refused | The largest known export has about 1,100 match rows, well below it |
 | A9 | Live results can fill the shape in results-interface.md §3.2 | The shape changes; the components take the same parts | ADR-0006 |
-| A10 | In golden score `time` counts only golden score, as in the test files; a 1-point win is a decision | A wrong time or reason is shown | JudoShiai run |
+| A10 | In golden score `time` counts only golden score, as in the test files; a win with code 1 is a decision | A wrong time or reason is shown | JudoShiai run |
+| A11 | The files don't mark a withdrawal from a pool. It is read from a walkover before the competitor's last match, or from an unfought match in a finished pool | Matches that the hall voided would count in the table, for example when an injured competitor missed only the last one. The received places still stand | JudoShiai run |
 
 ## 9. Open questions
 

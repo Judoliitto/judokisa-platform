@@ -82,7 +82,7 @@ structure:
     - { matches: [7, 8] }
   bronze: [9, 10]
   pools:                   # pool and two_pools
-    - { name: A, matches: [1, 2], rows: [{ ref: c1, wins: 3, points: 27, rank: 1 }] }
+    - { name: A, matches: [1, 2], rows: [{ ref: c1, wins: 3, points: 200, rank: 1, withdrew: false }] }   # points and withdrew: BR-RES-034, BR-RES-035
 ```
 
 Matches in `rounds` are listed from the top of the bracket down, byes included. Position *n* of a round is fed by positions 2*n*−1 and 2*n* of the round before it.
@@ -112,7 +112,9 @@ Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots]
 | Tulokset | Class not finished | The class without placements, "Kesken" | F2 |
 | Tulokset | Search finds nothing | "Ei osumia haulla …" | F2 |
 | Class page | Knock-out | Placements, then the matches as a bracket ("Kaavio", first at 1440 px) or round by round ("Kierroksittain", first at 390 px), then repechage and bronze matches | F2 |
-| Class page | Pool | Placements, then the pool table and its matches | F2 |
+| Class page | Pool | Placements, then the pool table and its matches. A note under the table gives the points and the order, and says that the cells hold standings points, not match scores | F2 |
+| Class page | Pool, order not explained | The places as received. When wins, points and the mutual match don't give that order, the note says "Sijoitus tulospalvelun mukaan" | F2 |
+| Class page | Pool, a competitor withdrew | Their matches are listed but marked as not counted, and their row has no wins or points. Not drawn in the mockup yet (step 7.8) | F2 |
 | Class page | Two pools | Placements, then semi-finals and final, then both pool tables and their matches | F2 |
 | Class page | Best of three | Placements and the matches | F2 |
 | Class page | Structure unknown | Placements and the matches in number order, with "Ottelukaaviota ei ole saatavilla" | F2 |
@@ -133,7 +135,7 @@ Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots]
 | `BR-RES-001` | Results are public when the competition is `published` or `completed` and results have been published for it. Then the Tulokset tab shows. Otherwise the tab is absent and its addresses and operations answer 404, also for a cancelled competition | §4.7, BR-CMP-005 |
 | `BR-RES-002` | The tab lists every class of the shown results with its places 1–3. The class page and the API give all placements received, in order of position, and the class page also names the competitors who got none. Shared places have the same number. Judokisa never calculates, corrects or fills in a placement | §4.7 |
 | `BR-RES-003` | The class page also shows every match: both contestants, winner, winning score, scores and shidos, golden score and duration, as far as they are known. Whether matches are public is decided in one place in the backend, so an answer can limit them to placements for all classes or for some age groups | §4.7, Q159 |
-| `BR-RES-004` | Of a competitor, the public answers hold name, club and, when the name is to be linked, `publicPageId`. They hold no entry ID, ID from the source, licence number, year of birth or grade, and don't say that a competitor is unlinked | §4.14, `BR-REC-012` |
+| `BR-RES-004` | Of a competitor, the public answers hold name, club and, when the name is to be linked, `publicPageId`. They hold no entry ID, ID from the source, licence number, year of birth, grade or weigh-in weight, and don't say that a competitor is unlinked | §4.14, `BR-REC-012` |
 | `BR-RES-005` | A name links to the person's public page if the result is linked and they have a page (`BR-REC-003`). An unlinked, hidden or erased person's name is plain text, with nothing to tell these apart | §4.17, Q13 |
 | `BR-RES-006` | Names may be received in capitals, as JudoShiai writes last names. A linked competitor whose name matches is shown with the spelling of their entry. Otherwise a name in capitals is shown with only the first letter of each part as a capital. The received name is kept | Assumption A5 |
 | `BR-RES-007` | Class pages answer `X-Robots-Tag: noindex` and are in no sitemap. No page or operation gathers one person's matches from the public results | Q159, `BR-REC-002` |
@@ -145,8 +147,10 @@ Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots]
 | ID | Rule | Source |
 |---|---|---|
 | `BR-RES-008` | A knock-out is drawn as a bracket from the first round to the final, with byes marked. Repechage and bronze matches are shown apart, as brackets that lead to each bronze match. If they don't form such brackets, they are listed in number order. The page doesn't state which repechage rule was used, because that isn't known | §4.7, F2 |
-| `BR-RES-009` | A pool is drawn as a table of who met whom, with wins and points. A single pool is ordered by the received placements | §4.7, F2 |
-| `BR-RES-010` | With two pools, the order within each pool isn't received. It is calculated: wins, then points (10, 7, 5, 1 as received), then the match between two who are still equal. Three or more still equal share a rank. Who went on is read from the semi-finals. The page says that the order is calculated | Assumption A4 |
+| `BR-RES-009` | A pool is drawn as a table of who met whom, with wins and standings points (`BR-RES-034`). A single pool is always in the order of the received placements. The wins and points only explain it: if they, and the match between two who are equal, give another order, the received one stays and the page says "Sijoitus tulospalvelun mukaan". It doesn't say whether time or weight decided, and weigh-in weights are never published | §4.7, F2, Finnish competition rules §3.2 |
+| `BR-RES-010` | With two pools, the order within each pool isn't received. It is calculated: wins, then standings points (`BR-RES-034`), then the match between two who are still equal. Three or more still equal share a rank, because time and weight aren't used. Who went on is read from the semi-finals; if they disagree with the calculated order, those who went on are listed first, the winner before the second. The page says that the order is calculated | Finnish competition rules §3.2, assumption A4 |
+| `BR-RES-034` | **Standings points** come from the winning score of each won match: ippon 100, waza-ari 10, yuko 1, decision 0. A win by hansoku-make, three shidos or walkover counts as ippon. Only the winner's deciding score counts (Q164). The values are a rule of the competition rules, kept in one place in the results code. They are not read from a source, and a source's own codes for how a match was won are never shown or added up. If a won match has no known winning score, the pool shows wins but no points | [Finnish competition rules](https://judokisa.fi/media/documents/Kilpailumaaraykset_2025_valmi.pdf) 1.1.2025 §3.2; IJF SOR (2026) 2.5.5.1 for the decision |
+| `BR-RES-035` | When a competitor withdraws from a pool or doesn't come to a match, all their matches in that pool are void: no one gets wins or points from them. If it happened in their last pool match, all count. A source that tells of a withdrawal is followed. Otherwise a competitor of a finished pool counts as withdrawn if they lost by walkover before their last match, or have a match that was not fought. The matches are still listed, and competitor records don't change (`BR-REC-013`) | Finnish competition rules §2.6, §2.7, assumption A11 |
 | `BR-RES-011` | If the structure is unknown, the class shows its placements and all its matches in number order. A bracket is never guessed | §4.7 |
 | `BR-RES-012` | Winner, winning score and the reason for "other" follow `BR-REC-014` and `BR-REC-015`, in the same code as the competitor pages. Results pages show "other" by its reason, such as "Luovutus"; the private record shows "Muu (luovutus)". Contestant 1 is blue, contestant 2 white | §4.7, §4.17 |
 | `BR-RES-013` | The bracket and the pool table can be read in full with a keyboard and a screen reader, and at 390 px without losing information. Winner and judogi colour are never shown by colour alone | §7 Accessibility |
@@ -158,7 +162,7 @@ Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots]
 |---|---|---|
 | `BR-RES-015` | The JudoShiai Operator of the competition, and Administrators, may upload. The operator's right ends when the competition is completed or cancelled; Administrators can still correct a completed one. The Competition Manager and Responsible see the uploads | §4.7, §2.7, Q161 |
 | `BR-RES-016` | Uploading is possible from the first day of a `published` competition and for a `completed` one. Otherwise 409 `results_not_open` | §4.7 |
-| `BR-RES-018` | These are warnings, and publishing needs each to be accepted: placements that disagree with the matches (for example from an old file), a competitor who is in no file, competitors without a link, classes that match none in Judokisa, unfinished classes, a date that can't be read, and classes of the shown results that are missing from the new ones | §4.7 |
+| `BR-RES-018` | These are warnings, and publishing needs each to be accepted: placements that disagree with the matches (for example from an old file; in a pool only when someone with fewer counted wins is placed higher, since points, time and weight can explain the rest), a competitor who is in no file, competitors without a link, classes that match none in Judokisa, unfinished classes, a date that can't be read, and classes of the shown results that are missing from the new ones | §4.7 |
 | `BR-RES-021` | A competitor is linked when the received ID is the ID of an individual entry in this competition, in any status, and the received first or last name equals the entry's, ignoring case and accents. If neither name matches, or the ID is anything else, they are not linked and there is a warning. The unknown value is stored only in the kept upload, never in a table, answer or log. Names are never used to find a person. (tools/judoshiai-mock.md §8 still mentions matching by name and club; that belongs to a review queue.) | §4.17, Q62, assumption A1 |
 | `BR-RES-022` | A class made, joined or renamed at the venue is published under the name received, and the uploader is warned. A class is matched to a category and weight class of the competition by its name, ignoring spaces and case. A class that matches none is still shown, under the name received, and counts in the records of linked competitors as an individual class | Q163 |
 | `BR-RES-023` | Results from files are always the whole result: publishing them replaces everything the competition has, also seeded results, and never adds to it. This is a rule of file imports, not of the data model, which also allows one match to be updated | §4.7, Q66 |
@@ -178,11 +182,13 @@ Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots]
 Written from the general rules of pools and knock-outs. **JudoShiai's own tables are not used:** they are part of a GPL-3.0-or-later program and must not be copied into this EUPL-1.2 project (AGENTS.md, Licences). Working from the results also avoids needing one table for each national repechage variant.
 
 1. Leave out matches with nobody on either side.
-2. **Best of three:** two competitors, two or three matches.
-3. **Pool:** 3 to 7 competitors, and every pair has met exactly once.
-4. **Two pools:** the matches before the last stage split the competitors into two groups in which every pair has met exactly once. The last stage is two semi-finals between the groups and a final, with or without a bronze match.
+2. **Best of three:** two competitors, two or three matches. Two competitors with one match is a single final, which step 5 draws: Finnish championships and international events use it.
+3. **Pool:** 3 to 7 competitors, and every pair has exactly one match, fought or not (`BR-RES-035`). Finnish rules use a pool for up to five; larger ones are accepted because JudoShiai allows them.
+4. **Two pools:** the matches before the last stage split the competitors into two groups in which every pair has exactly one match, fought or not. The last stage is two semi-finals, each between the winner of one group and the second of the other, and a final. Both losing semi-finalists get bronze; a bronze match is accepted if there is one.
 5. **Knock-out:** go through the matches in number order. A match belongs to the main bracket while everyone in it is unbeaten, and its round is the number of wins behind them, with a bye as a win. The first round's order is the match numbers; later matches take their place from the two they come from. All other matches are repechage, or bronze when the winner is placed 3rd and has no later match. A repechage or bronze match is fed by the repechage matches its contestants won just before it; its round is the number of repechage wins behind it.
 6. **Checks:** every main match is fed by the right two matches, the last one is the only final, and its winner and loser are placed 1st and 2nd. Up to 32 competitors.
+
+The number of competitors never decides the structure alone. By the Finnish rules a class of 6 to 10 is either two pools (at most five in each) or a knock-out, as the organizer chooses.
 
 Everything else is `unknown`, for example a class in which both contestants of a main match were disqualified. A source that gives the structure itself doesn't need these steps. For live results, step 5 also needs the unplayed matches; that is settled with ADR-0006.
 
@@ -230,7 +236,8 @@ Verifies: `BR-RES-009`, `BR-RES-014`
 When a visitor opens T15 -36
 Then they see one pool of four with six matches
 And its order is Oona Vuorensola, Vilma Kaislaranta, Enni Kuusimäki, Unna Koivuranta
-And Oona has 3 wins
+And Oona has 3 wins and 200 points, Vilma 2 and 20, Enni 1 and 1, and Unna 0 and 0
+And Oona's win over Vilma, by decision, gives 0 points
 ```
 
 ### `AC-RES-005` — Two pools and best of three
@@ -238,9 +245,22 @@ Verifies: `BR-RES-010`, `BR-RES-014`
 ```gherkin
 When a visitor opens P11 -50
 Then they see two pools of three, two semi-finals and a final
-And the pool of Iivari Pajuoja ranks him 1st with 2 wins, and says that the order is calculated
+And the pool of Iivari Pajuoja ranks him 1st with 2 wins and 101 points, and says that the order is calculated
 When they open T13 -40
 Then they see two matches between Eeva Tervaoja and Lotta Vesakoski, and no third
+```
+
+### `AC-RES-028` — Pool order comes from the results
+Verifies: `BR-RES-009`, `BR-RES-034`, `BR-RES-035`
+```gherkin
+Given a pool where three competitors have the same wins and points, and the received placements order them
+When a visitor opens the class
+Then the received order is shown, with "Sijoitus tulospalvelun mukaan"
+And no weight is shown or in the API answer
+Given a pool of four where one competitor didn't come to their second match and those after it
+When a visitor opens the class
+Then no win or point is counted from any of that competitor's matches, and they are marked as not counted
+And if only their last match was a walkover, all their matches count and the winner gets 100 points for it
 ```
 
 ### `AC-RES-006` — Unknown structure shows a list
@@ -449,7 +469,7 @@ None.
 - Two class names that give the same `classKey`: the later one gets a number at the end. `+` becomes `plus`, so M +100 is `m-plus100`.
 - More rows than one transaction may change: 3,000 is the limit (ADR-0003), and replacing 1,100 matches and 600 placements passes it. The new rows are written in batches, `current_result_set_id` is changed last, and old rows are removed afterwards.
 
-Assumptions about JudoShiai's files (A1 to A10): [results-judoshiai-files.md](results-judoshiai-files.md#8-assumptions).
+Assumptions about JudoShiai's files (A1 to A11): [results-judoshiai-files.md](results-judoshiai-files.md#8-assumptions).
 
 ## 11. Open questions
 
@@ -460,6 +480,7 @@ Assumptions about JudoShiai's files (A1 to A10): [results-judoshiai-files.md](re
 | Q161 — Who uploads and corrects (answered) | Operator until completion, then Administrators | BR-RES-015 |
 | Q162 — Which draw systems are drawn (answered) | Pool, two pools, best of three, and knock-out up to 32. Others as a list | BR-RES-014 |
 | Q163 — Classes made or joined in JudoShiai (answered) | Shown under the name received after a warning, and counted in records | BR-RES-022 |
+| Q164 — Which scores count as standings points in a pool | Only the winner's deciding score | BR-RES-034 |
 | Q13 — Names in results after deletion | Results keep the name | BR-RES-005 |
 | Q66 — Redraws and corrections | The newest files replace everything | BR-RES-023 |
 | Q11, Q130 — Privacy of minors | Checked before launch | BR-RES-003 |

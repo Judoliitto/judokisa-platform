@@ -54,6 +54,6 @@ Priority for Judokisa: **Must** = needed for reliable online results; **Should**
 
 ## 3. Notes for the discussion
 
-- **Displayed points come from configuration.** The stored points are internal codes (10 ippon, 7 waza-ari, 5 yuko, 1 decision, 11 hikiwake). The printed pages show configurable values: in the test run a waza-ari win printed as "10" and a decision as "0 – 0". Results sites should use the stored codes, not the printed numbers.
+- **Displayed points come from configuration.** The stored points are internal codes (10 ippon, 7 waza-ari, 5 yuko, 1 decision, 11 hikiwake). They are not the points of the competition rules (100, 10, 1). The printed pages show configurable values: in the test run a waza-ari win printed as "10" and a decision as "0 – 0". Results sites should read how a match was won from the stored codes, show neither number as points, and work out standings points from the competition rules.
 - **Questions to ask:** Is JS-BUG-08 intended? Was the IP allow-list in `is_accepted()` turned off on purpose? Would they take an HTTPS upload (JS-CR-01), and in what format? Which versions are in use in Finland (Q68)?
 - **Order of asks:** security first (JS-CR-04), then the live files (JS-CR-02, JS-CR-03). Those alone would let a venue uploader (Q61 option B) read files instead of the database.
