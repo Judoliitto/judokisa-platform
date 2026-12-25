@@ -1173,7 +1173,7 @@
       },
       "move": {
         "title": "Move to class",
-        "selected": "{count, plural, one {# competitor} other {# competitors}} selected{staying, plural, =0 {.} one {, # of them already in this class.} other {, # of them already in this class.}}",
+        "selected": "{count, plural, one {# competitor} other {# competitors}} selected{staying, plural, =0 {.} other {, # of them already in this class.}}",
         "chosen": "Selected",
         "category": "Move to category",
         "weightClass": "Weight class",
@@ -1213,7 +1213,7 @@
         },
         "over": {
           "title": "{code} fills up",
-          "text": "{free, plural, =0 {The category has no free places.} one {The category has room for # more, and {incoming} come into it.} other {The category has room for # more, and {incoming} come into it.}} Its capacity of {max} is exceeded by {over}.",
+          "text": "{free, plural, =0 {The category has no free places.} other {The category has room for # more, and {incoming} come into it.}} Its capacity of {max} is exceeded by {over}.",
           "accept": "Move over capacity",
           "required": "Accept going over capacity or change the category."
         },

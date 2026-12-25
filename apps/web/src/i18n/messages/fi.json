@@ -1173,7 +1173,7 @@
       },
       "move": {
         "title": "Siirrä luokkaan",
-        "selected": "{count, plural, one {# kilpailija} other {# kilpailijaa}} valittu{staying, plural, =0 {.} one {, joista # on jo tässä luokassa.} other {, joista # on jo tässä luokassa.}}",
+        "selected": "{count, plural, one {# kilpailija} other {# kilpailijaa}} valittu{staying, plural, =0 {.} other {, joista # on jo tässä luokassa.}}",
         "chosen": "Valitut",
         "category": "Siirrä sarjaan",
         "weightClass": "Painoluokka",
@@ -1213,15 +1213,15 @@
         },
         "over": {
           "title": "Sarja {code} täyttyy",
-          "text": "{free, plural, =0 {Sarjassa ei ole vapaita paikkoja.} one {Sarjassa on # vapaa paikka, ja siihen siirtyy {incoming}.} other {Sarjassa on # vapaata paikkaa, ja siihen siirtyy {incoming}.}} Enimmäismäärä {max} ylittyy {over, plural, one {# kilpailijalla} other {# kilpailijalla}}.",
+          "text": "{free, plural, =0 {Sarjassa ei ole vapaita paikkoja.} one {Sarjassa on # vapaa paikka, ja siihen siirtyy {incoming}.} other {Sarjassa on # vapaata paikkaa, ja siihen siirtyy {incoming}.}} Enimmäismäärä {max} ylittyy {over} kilpailijalla.",
           "accept": "Siirrä yli enimmäismäärän",
           "required": "Hyväksy ylitys tai vaihda sarja."
         },
         "summary": {
           "after": "{target} siirron jälkeen: {count, plural, one {# kilpailija} other {# kilpailijaa}}.",
-          "warnings": "{count, plural, one {# ei vastaa} other {# ei vastaa}} sarjan rajoja.",
-          "entered": "{count, plural, one {# on jo ilmoittautunut.} other {# on jo ilmoittautunut.}}",
-          "over": "Enimmäismäärä ylittyy {count}:lla."
+          "warnings": "{count} ei vastaa sarjan rajoja.",
+          "entered": "{count} on jo ilmoittautunut.",
+          "over": "Enimmäismäärä ylittyy {count} kilpailijalla."
         },
         "problem": {
           "title": "Ketään ei siirretty",

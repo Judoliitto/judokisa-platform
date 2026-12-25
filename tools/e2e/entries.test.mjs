@@ -991,6 +991,21 @@ describe("moving entries to another class", () => {
     });
   });
 
+  it("AC-REG-119: leaving the competition's management ends the selection", async () => {
+    await onList(async (page) => {
+      await choose(page, "Ojala Kasper");
+      await bar(page).waitFor();
+      await page
+        .getByRole("navigation", { name: "Murupolku" })
+        .getByRole("link", { name: "Tehtävät" })
+        .click();
+      await page.waitForURL(/\/hallinta\/kilpailut$/);
+      await page.goBack();
+      await shown(page, "kilpailijaa");
+      assert.equal(await bar(page).count(), 0);
+    });
+  });
+
   it("BR-REG-115: more than 100 selected are not moved", async () => {
     await onList(async (page) => {
       await tick(page.getByRole("checkbox", { name: /^Valitse kaikki näkyvät/ }));

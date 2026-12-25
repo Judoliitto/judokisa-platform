@@ -388,13 +388,7 @@ export function MoveDialog({
           <p>{t("selected", { count: chosen.length, staying: plan?.staying.length ?? 0 })}</p>
           <div ref={notice}>
             {problem && (
-              <Notice
-                key={`${problem}/${String(attempt)}`}
-                tone="error"
-                size="compact"
-                isLive
-                title={t("problem.title")}
-              >
+              <Notice key={problem} tone="error" size="compact" isLive title={t("problem.title")}>
                 {t(`problem.${problem}`)}
               </Notice>
             )}
