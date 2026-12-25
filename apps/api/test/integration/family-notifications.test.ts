@@ -146,7 +146,7 @@ describe("family notifications", () => {
   describe("NTF-ID-009: a guardian request was made", () => {
     const event = { id: "NTF-ID-009", delegationId: ainoRequest } as const;
 
-    it("BR-NTF-014: everyone who may approve is told, and never the requester", async () => {
+    it("AC-NTF-012: everyone who may approve is told, and never the requester", async () => {
       assert.deepEqual(await told(event), ["aino ownDelegationId", "kaisa childDelegationId"]);
       assert.deepEqual(await told(event, guardian("sanna", "aino")), [
         "aino ownDelegationId",
@@ -165,7 +165,7 @@ describe("family notifications", () => {
       ]);
     });
 
-    it("BR-NTF-014: a child is told from the 13th birthday, never with an unknown date", async () => {
+    it("AC-NTF-012: a child is told from the 13th birthday, never with an unknown date", async () => {
       assert.deepEqual(await told(event, born("aino", "2013-11-22")), [
         "aino ownDelegationId",
         "kaisa childDelegationId",
@@ -174,7 +174,7 @@ describe("family notifications", () => {
         assert.deepEqual(await told(event, born("aino", date)), ["kaisa childDelegationId"]);
     });
 
-    it("BR-NTF-014: coaches, former guardians and disabled accounts are not told", async () => {
+    it("AC-NTF-012: coaches, former guardians and disabled accounts are not told", async () => {
       const kaisaOnly = ["kaisa childDelegationId"];
       assert.deepEqual(await told(event, disabled("aino")), kaisaOnly);
       for (const other of [
@@ -191,14 +191,14 @@ describe("family notifications", () => {
       assert.deepEqual(await told(event, disabled("kaisa")), ["aino ownDelegationId"]);
     });
 
-    it("BR-NTF-014: nobody is told once the request is not open or the child is 18", async () => {
+    it("AC-NTF-012: nobody is told once the request is not open or the child is 18", async () => {
       for (const set of [APPROVED, ended("rejected", "rejected"), ended("revoked", "stepped_down")])
         assert.deepEqual(await told(event, setLink(ainoRequest, set)), [], set);
       assert.deepEqual(await told(event, born("aino", "2008-11-22")), []);
       assert.equal((await told(event, born("aino", "2008-11-23"))).length, 2);
     });
 
-    it("BR-NTF-009: decided before it is sent, nobody gets it", async () => {
+    it("AC-NTF-012: decided before it is sent, nobody gets it", async () => {
       assert.deepEqual(
         await sentLater(event, new Date(+START + HOUR), setLink(ainoRequest, APPROVED)),
         [],
@@ -223,7 +223,7 @@ describe("family notifications", () => {
       turned18: ended("rejected", "turned_18"),
     };
 
-    it("BR-NTF-015: only the requester is told, and only of an outcome", async () => {
+    it("AC-NTF-013: only the requester is told, and only of an outcome", async () => {
       for (const [outcome, set] of Object.entries(outcomes))
         assert.deepEqual(await told(event, setLink(ainoRequest, set)), requester, outcome);
       assert.deepEqual(await told(event), [], "waiting");
@@ -238,7 +238,7 @@ describe("family notifications", () => {
       );
     });
 
-    it("BR-NTF-015: an approval is told only while the link gives rights", async () => {
+    it("AC-NTF-013: an approval is told only while the link gives rights", async () => {
       await run(setLink(ainoRequest, APPROVED), born("aino", "2008-11-23"));
       assert.deepEqual(await told(event), requester);
       assert.deepEqual(await told(event, setLink(ainoRequest, REVOKED)), []);
@@ -246,7 +246,7 @@ describe("family notifications", () => {
       assert.deepEqual(await sentLater(event, new Date("2026-11-23T00:00:00+02:00")), []);
     });
 
-    it("BR-NTF-015: the text tells nothing of the child's record", async () => {
+    it("AC-NTF-013: the text tells nothing of the child's record", async () => {
       // The record's name differs from the typed one.
       await run((tx) =>
         tx.query("UPDATE persons SET first_name = 'Venla', last_name = 'Salo' WHERE id = $1", [
@@ -286,7 +286,7 @@ describe("family notifications", () => {
       "sanna childDelegationId",
     ];
 
-    it("BR-NTF-016: the child, the guardian and the other guardians are told", async () => {
+    it("AC-NTF-014: the child, the guardian and the other guardians are told", async () => {
       assert.deepEqual(await told(created, link("iida")), everybody);
       assert.deepEqual(await told(created, link("eetu")), everybody.slice(1));
       for (const reason of ["revoked", "stepped_down"])
@@ -300,7 +300,7 @@ describe("family notifications", () => {
       assert.deepEqual(await told(created, link("iida"), disabled("iida")), everybody.slice(1));
     });
 
-    it("BR-NTF-016: a request is not a link, and an ended link is not a new one", async () => {
+    it("AC-NTF-014: a request is not a link, and an ended link is not a new one", async () => {
       const request = (event: NotificationEvent, set?: string) =>
         told(event, set ? setLink(ainoRequest, set) : nothing);
       assert.deepEqual(await request({ id: "NTF-ID-013", created: ainoRequest }), []);
@@ -317,14 +317,14 @@ describe("family notifications", () => {
       );
     });
 
-    it("BR-NTF-016: a coach link has no notice yet", async () => {
+    it("AC-NTF-014: a coach link has no notice yet", async () => {
       const coach: Change = (tx) =>
         insertDelegation(tx, second, person("mikko"), person("iida"), { type: "coach" });
       assert.deepEqual(await told(created, coach), []);
       assert.deepEqual(await told(ending, coach, setLink(second, REVOKED)), []);
     });
 
-    it("hard rule 4: from the 18th birthday only the person themselves hears of an ended link", async () => {
+    it("AC-NTF-014: from the 18th birthday only the person themselves hears of an ended link", async () => {
       const changes = [link("iida"), setLink(second, REVOKED)];
       clock.set(iidaEve);
       assert.deepEqual(await told(ending, ...changes), everybody);
@@ -335,7 +335,7 @@ describe("family notifications", () => {
       assert.deepEqual(await told(ending, link("iida"), setLink(second, TURNED_18)), []);
     });
 
-    it("BR-NTF-009: a removed guardian is told later too, but not after the birthday", async () => {
+    it("AC-NTF-014: a removed guardian is told later too, but not after the birthday", async () => {
       await run(link("iida"), setLink(second, REVOKED));
       clock.set(new Date(+iidaEve - HOUR));
       const emails = await sentLater(ending, iidaEve);
@@ -351,7 +351,7 @@ describe("family notifications", () => {
   describe("NTF-ID-015: the 18th birthday", () => {
     const event = (...delegationIds: string[]) => ({ id: "NTF-ID-015", delegationIds }) as const;
 
-    it("BR-NTF-017: the person and each former guardian are told, also when it is sent later", async () => {
+    it("AC-NTF-015: the person and each former guardian are told, also when it is sent later", async () => {
       clock.set(iida18);
       await run(
         guardian("mikko", "iida"),
@@ -367,9 +367,11 @@ describe("family notifications", () => {
       assert.deepEqual(to(emails), ["iida.lehtinen", "mikko.rantanen", "sanna.lehtinen"]);
       assert.match(emails[0]?.text ?? "", /^Olet täyttänyt 18 vuotta/);
       assert.match(emails[2]?.text ?? "", /^Iida on täyttänyt 18 vuotta/);
+      // The same as for a person without one (AC-ID-027).
+      assert.match(emails[2]?.text ?? "", /hän voi tehdä ne itse Judokisassa\.$/);
     });
 
-    it("AC-ID-027: the former guardian of a person without an account reads that they can sign up", async () => {
+    it("AC-ID-027, AC-NTF-015: the former guardian of a person without an account reads that they can sign up", async () => {
       clock.set(eetu18);
       await run(setLink(eetuLink, TURNED_18));
       const emails = await sentLater(event(eetuLink), eetu18);
@@ -377,7 +379,7 @@ describe("family notifications", () => {
       assert.match(emails[0]?.text ?? "", /hän voi tehdä ne itse Judokisassa\.$/);
     });
 
-    it("BR-NTF-017: only links that ended at 18 count, and only while the person is an adult", async () => {
+    it("AC-NTF-015: only links that ended at 18 count, and only while the person is an adult", async () => {
       clock.set(iida18);
       assert.deepEqual(await told(event(iidaLink)), [], "still active");
       assert.deepEqual(await told(event(iidaLink), setLink(iidaLink, REVOKED)), [], "revoked");
@@ -466,7 +468,7 @@ describe("family notifications", () => {
     const at18 = invite({ kind: "turned_18", by: null });
     const steppedDown = setLink(eetuLink, ended("revoked", "stepped_down"));
 
-    it("BR-NTF-013: the invited address is told while the invitation is pending", async () => {
+    it("AC-NTF-011: the invited address is told while the invitation is pending", async () => {
       assert.deepEqual(await told(made, invite()), invited);
       assert.deepEqual(await told(made, admin), invited);
       for (const status of ["revoked", "expired"])
@@ -474,7 +476,7 @@ describe("family notifications", () => {
       assert.deepEqual(await told(made, invite(), accept), []);
     });
 
-    it("BR-NTF-013: an invitation dies with the inviter's right to invite (Q138)", async () => {
+    it("AC-NTF-011: an invitation dies with the inviter's right to invite (Q138)", async () => {
       assert.deepEqual(await told(made, invite(), steppedDown), []);
       assert.deepEqual(await told(made, invite(), disabled("sanna")), []);
       assert.deepEqual(await told(made, invite(), born("eetu", "2008-11-22")), []);
@@ -486,7 +488,7 @@ describe("family notifications", () => {
       assert.deepEqual(await told(made, admin, noRole), []);
     });
 
-    it("BR-ID-043: the invitation at 18 never goes to a former guardian's address", async () => {
+    it("AC-NTF-011: the invitation at 18 never goes to a former guardian's address", async () => {
       assert.deepEqual(await told(made, at18), [], "a minor");
       clock.set(eetu18);
       const turned = setLink(eetuLink, TURNED_18);
@@ -505,7 +507,7 @@ describe("family notifications", () => {
       assert.doesNotMatch(lines.join("\n"), /kutsu|@|Eetu/);
     });
 
-    it("BR-NTF-009: a revoked, overdue or orphaned invitation sends nothing later", async () => {
+    it("AC-NTF-011: a revoked, overdue or orphaned invitation sends nothing later", async () => {
       const cases: [string, Date, Change][] = [
         ["revoked", new Date(+START + HOUR), end("revoked")],
         ["the guardian stepped down", new Date(+START + HOUR), steppedDown],
@@ -531,7 +533,7 @@ describe("family notifications", () => {
       assert.equal((await sentLater(made, last)).length, 1);
     });
 
-    it("BR-NTF-013: whoever invited hears of the acceptance, while they still could invite", async () => {
+    it("AC-NTF-011: whoever invited hears of the acceptance, while they still could invite", async () => {
       const guardianTold = ["sanna invitationId"];
       assert.deepEqual(await told(accepted, invite(), accept), guardianTold);
       assert.deepEqual(await told(accepted, admin, accept), ["kaisa invitationId"]);
@@ -542,7 +544,7 @@ describe("family notifications", () => {
       assert.deepEqual(await told(accepted, invite(), accept, born("eetu", "2008-11-22")), []);
     });
 
-    it("BR-NTF-009: a guardian whose rights end before sending doesn't hear of the acceptance", async () => {
+    it("AC-NTF-011: a guardian whose rights end before sending doesn't hear of the acceptance", async () => {
       await run(invite(), accept);
       clock.set(new Date(+eetu18 - HOUR));
       assert.deepEqual(await sentLater(accepted, eetu18), []);

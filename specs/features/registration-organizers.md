@@ -93,6 +93,8 @@ Late entries and staff changes use `createEntries` and `updateEntry` from regist
 | `BR-REG-113` | The Excel export holds every entry with status, category, weight class, name, date of birth, gender, nationality, club, grade, licence status, flags, contacts, extra values, registrant and dates. It is generated on request and never stored | §4.4 |
 | `BR-REG-114` | The JudoShiai import file is CSV with the columns of tools/judoshiai-mock.md (last name, first name, birth year, grade, club, country, category, weight class, ID, gender). It holds registered entries of individual categories; the ID column is the entry ID (Q62). Names are not hidden in the file; what is shown publicly is decided by Judokisa (Q67) | §4.4, §6 JudoShiai, Q62, Q67, Q70 |
 
+**Planning note (Q122), not a rule yet:** when "add competitor" is planned, it needs a person search by full name plus birth year or club, which shows only name, birth year and club. It also needs adding several people before saving. A Competition Manager finds one person at a time and never gets a club's whole list.
+
 ## 7. Acceptance criteria
 
 People, clubs and competitions from [sample-data.md](../sample-data.md). "Today" is 22.11.2026. Leena Virtanen is Competition Manager of Tampereen Talvijudo 2026 for these criteria.

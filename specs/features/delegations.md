@@ -323,7 +323,7 @@ Then only a guardian request is created, and the child's memberships don't chang
 - **Request on a child who turns 18 while pending:** the request expires that day with `end_reason = turned_18`; the now-adult can invite the requester as a trusted helper.
 - **Overdue request that no job has ended yet:** the first attempt to approve, reject or cancel it answers 409 and also ends it, as the job would: `status = rejected` with `request_expired` or `turned_18`, no account in `ended_by_account_id`, an audit entry and `NTF-ID-010`. A guardian link past the 18th birthday is left to the job, which sends one notice for all of the person's links.
 - **A decision while the approver's own guardian link ends:** whichever is saved first counts. If the link ended first, the request is not decided and the answer is 404.
-- **Invitation at 18:** the job makes it when it ends the person's guardian links. A recorded email that is the sign-in email of anybody's account is not used either (BR-ID-018). A pending invitation is revoked if a new one is made, or if it stopped working when the links ended. A person with no guardian link left at 18 gets no invitation and can sign up (Q141).
+- **Invitation at 18:** the job makes it when it ends the person's guardian links. A recorded email that is the sign-in email of anybody's account is not used either (BR-ID-018). A pending invitation is revoked if a new one is made, or if it stopped working when the links ended. A person with no guardian link left at 18 gets no invitation and can sign up (Q141). They must get their full history: the identity claim at sign-up, or the missing history request (identity-accounts.md `BR-ID-013`, `BR-ID-053`; not built yet, [#560](https://github.com/Judoliitto/judokisa-platform/issues/560)).
 - **Same person requested twice by the same requester:** one non-ended delegation per (subject, delegate, type) — the second request returns the existing one.
 - **Invitation accepted by someone who is already a delegate of that type:** the invitation is marked accepted and nothing new is created.
 - **Invitee is under 18:** acceptance fails with 422 `delegate_too_young` (BR-ID-036).
@@ -345,5 +345,5 @@ Then only a guardian request is created, and the child's memberships don't chang
 | Q133 — Several persons match the added child (answered) | Nothing is created; contact the federation | BR-ID-049 |
 | Q134 — Approving when there is no guardian and no club vouching yet (answered) | Only an Administrator, through the API | BR-ID-033 |
 | Q135 — Coaches in "Who can act for me" before coach links are built (answered) | Shown by name, no rights | BR-ID-047 |
-| Q141 — Who gets the invitation at 18 | Only a person whose guardian links the job ends | BR-ID-043 |
+| Q141 — Who gets the invitation at 18 (answered) | Only a person whose guardian links the job ends | BR-ID-043 |
 | Q136 — Club in "Add child" (answered) | Optional, from the approved clubs | BR-ID-051 |

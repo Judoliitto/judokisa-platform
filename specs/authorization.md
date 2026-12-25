@@ -83,7 +83,7 @@ What "inside the scope" means for each kind of resource. A resource is described
 
 | Resource | `own` covers it when… | `self` | `club` covers it when… | `competition` |
 |---|---|---|---|---|
-| Person (profile, record, delegations) | the person is the caller, or in the caller's acts-for set | the person is the caller | the person has a **confirmed** membership in the caller's club and has not blocked that club (PersonClubBlock) | `person.view` only: the person has an entry in the competition that is not withdrawn or removed (Q139 working assumption) |
+| Person (profile, record, delegations) | the person is the caller, or in the caller's acts-for set | the person is the caller | the person has a **confirmed** membership in the caller's club and has not blocked that club (PersonClubBlock) | `person.view` only: the person has an entry in the competition that is not withdrawn or removed (Q139) |
 | Entry (registration) | a participant is the caller or in the acts-for set; or the caller registered it **and** could still register every participant now (Q46) | — | a participant is covered by `club` for Person; for a team entry, the team's club is the caller's club | entry's competition |
 | Referee invitation, availability, career page | — | the invited person is the caller | — | invitation's competition |
 | Result report | the caller made it, or it concerns the caller or a person in the acts-for set | — | — | — |
@@ -99,7 +99,7 @@ Creating a record is checked against the record that would be created: e.g. `reg
 A Delegation is in the caller's acts-for set only when **all** hold (§5 Delegation Rules, hard rule 4):
 - `status = active` — requested, rejected, revoked and expired give nothing;
 - for `guardian`: today (Europe/Helsinki) is before the subject's 18th birthday, by their exact date of birth now. `valid_until` stores that date for display and jobs, and never decides access: it can be out of date after a correction. This is evaluated at request time; the nightly status change to `expired` is for notifications and the audit log, not for access;
-- the subject person is not erased or merged away (a merged person's delegations are moved to the kept person by the merge).
+- the subject person is not erased or merged away (a merged person's delegations are moved to the kept person by the merge; a merge of an account's Person into an existing record follows `BR-ID-054`).
 
 ### 6.2 Capabilities
 
@@ -399,7 +399,7 @@ None. Delegation and role notifications belong to `features/identity-accounts.md
 - **Time zones:** the 18th birthday and deadlines are evaluated in Europe/Helsinki, not UTC (an account in another zone sees the same cut-off).
 - **Several relationships:** a coach who is also the athlete's Club Representative gets the union of both capabilities, still without `view_contact`.
 - **Roles removed mid-session:** the next request is decided with the new facts; an already-open page may show stale data until reloaded.
-- **Merged persons:** requests by the merged-away person ID return 404 for scope purposes; the kept person carries the delegations.
+- **Merged persons:** requests by the merged-away person ID return 404 for scope purposes; the kept person carries the delegations (except as `BR-ID-054` says).
 - **Erased persons:** delegations to and from an erased person give no access.
 - **Self-registration of a delegate:** a guardian who is also a competitor registers themselves through `self`, their child through `guardian` — separate checks.
 
