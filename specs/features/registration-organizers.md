@@ -7,7 +7,7 @@
 | **Requirements** | [§4.3](../requirements/4.03-competitor-registration.md) (staff list, Analyze, closing, late entries, waiting list), [§4.4](../requirements/4.04-bulk-registration.md) (Excel and JudoShiai exports), [§5 License Validation](../requirements/5-business-rules.md#license-validation), [§5 First Version Without SuomiSport Sync](../requirements/5-business-rules.md#first-version-without-suomisport-sync), [§6 JudoShiai](../requirements/6-integrations.md#judoshiai-competition-management-software) |
 | **UX flows** | F8 step 5 |
 | **Depends on** | [registration.md](registration.md), [competitions.md](competitions.md), [authorization.md](../authorization.md), [tools/judoshiai-mock.md](../tools/judoshiai-mock.md) (CSV columns) |
-| **Last updated** | 23.12.2026 |
+| **Last updated** | 25.12.2026 |
 
 ## 1. Goal
 
@@ -21,6 +21,7 @@ Give the people running a competition one place to see every entry with its prob
 - Analyze, and dismissing its findings
 - Closing and reopening registration by hand
 - Late entries, staff changes, manual promotion, registering over capacity, removing entries made by mistake
+- Merging weight classes and categories with too few competitors: moving several entries at once
 - Adding a competitor who is not yet in Judokisa (e.g. a foreign athlete)
 - Exports: Excel competitor list, JudoShiai import file
 
@@ -38,6 +39,7 @@ Give the people running a competition one place to see every entry with its prob
 | Derived: **flags** of an entry | `age`, `gender`, `licence_unchecked`, `licence_invalid`, `dob_missing`, `extra_missing`, `pending_confirmation`, `team_member_not_in_club`, and from the latest Analyze `possible_duplicate`, `possible_reversed_names` | BR-REG-102 |
 | Derived: **last licence check** of a person | The newest `license_checked_at` with status on any of their entries in other competitions | A hint only (BR-REG-109) |
 | Entry | `over_capacity` *(new)* bool | Set when staff registered or promoted it beyond capacity (BR-REG-107) |
+| JudoShiaiExport *(new)* | competition_id, exported_by_account_id, exported_at, content_hash | One row per download of the JudoShiai file (BR-REG-120). A hash of the whole file, never its contents |
 
 ## 4. API
 
@@ -45,7 +47,8 @@ Give the people running a competition one place to see every entry with its prob
 |---|---|---|---|---|
 | `listCompetitionEntries` | `GET /competitions/{competitionId}/entries` | `registration.view_all` | No | All statuses, every field, always-current flags (findings from Analyze come with AC-REG-110). Query: `category`, `status`, `club`, `flag`, `limit`, `cursor`. The screen reads every page and searches names and sorts in the browser: names are never sent in URLs (BR-API-006) |
 | `exportCompetitionEntries` | `GET /competitions/{competitionId}/entries/export` | `registration.view_all` | No | Excel file (BR-REG-113) |
-| `exportJudoShiaiFile` | `GET /competitions/{competitionId}/judoshiai-import` | `registration.view_all` | No | CSV (BR-REG-114); Q70 |
+| `exportJudoShiaiFile` | `POST /competitions/{competitionId}/judoshiai-exports` | `registration.view_all` | No | Answers with the CSV (BR-REG-114) and records the download (BR-REG-120), so it isn't a GET; Q70 |
+| `getJudoShiaiExportState` | `GET /competitions/{competitionId}/judoshiai-export-state` | `registration.view_all` | No | When and by whom the file was last downloaded, and whether it is out of date (BR-REG-120) |
 | `setLicenseStatuses` | `POST /competitions/{competitionId}/license-checks` | `competitor_license.mark_checked` | No | Batch of participant IDs with `valid`, `invalid` or `unchecked` |
 | `runAnalyze` | `POST /competitions/{competitionId}/analyze` | `registration.analyze` | No | Returns the new run |
 | `getLatestAnalyze` | `GET /competitions/{competitionId}/analyze` | `registration.view_all` | No | |
@@ -54,6 +57,8 @@ Give the people running a competition one place to see every entry with its prob
 | `promoteEntry` | `POST /entries/{entryId}/promote` | `registration.manage_waitlist` | No | `If-Match`. 409 `no_free_place` when the competition or the category is full, `automatic_promotion` while BR-REG-015 promotes automatically (Q131). Optional `overCapacity` (BR-REG-107) comes with AC-REG-106 |
 | `removeEntry` | `POST /entries/{entryId}/remove` | `registration.remove` | No | |
 | `createCompetitionPerson` | `POST /competitions/{competitionId}/persons` | `registration.create_person` | No | BR-REG-106 |
+
+**Moving several entries (planned):** `moveEntries`, `POST /competitions/{competitionId}/entry-moves`, not in the public API (BR-REG-115 to BR-REG-118). Body: 1–100 entries, each with its ID and version, the target `categoryId` and `weightClass`, `acceptWarnings`, `overCapacity`. `dryRun` returns the same checks without saving; the dialog uses it for its preview. It needs its own permission action, granted only to the competition's Competition Managers and to Administrators, with the competition in the path as the resource. The action for editing one entry doesn't fit: registrants and Club Representatives hold it too. Markus approves the new action in `permissions.yaml` together with the slice, and until then the operation isn't built.
 
 Late entries and staff changes use `createEntries` and `updateEntry` from registration.md; the staff rules below are conditions on those operations.
 
@@ -72,6 +77,13 @@ Late entries and staff changes use `createEntries` and `updateEntry` from regist
 | Add competitor | Possible match | "Max Holmberg, 2015, Shogun may already be in Judokisa." Choose the existing person or create a new one | F8 |
 | Remove | Confirm | "Remove this entry? Use this only for entries made by mistake. The registrant will be told." | F8 |
 | Exports | Normal | "Download Excel", "Download for JudoShiai" | F8 |
+| Exports | File out of date | Notice on the Competitors tab and beside the download: "The competitors have changed since the JudoShiai file was downloaded on 11.12.2026 at 20:15. Download it again and import it into JudoShiai." | F8 |
+| Registrations | Selecting | Mockup of this and the following merge states: design/merge-classes-mockup.html. For those who may change entries, a checkbox on each individual entry, and one that selects every row shown. With a selection, a bar shows "3 selected", "Move to class…" and "Clear". The selection stays when the filters, search or sort change, and the bar says how many selected rows are hidden. Changing the status clears it. On the phone the bar takes the place of the bottom bar (design-system.md §5.3) | F8 |
+| Move to class | Choosing | Dialog: the selected people with their current class; target category and weight class; "New category" leads to the category editor. Below, the target class as it will be: everyone in it with year of birth, grade and club, the moved ones first and marked with their current class. Says how many of the selected are already in the class | F8 |
+| Move to class | Warnings | One list of the people outside the category's age limits or gender, with one "Move anyway". People already entered in the target category are listed apart, each with "Leave out of the move" | F8 |
+| Move to class | Target category full | "P15 has room for 1 more. Move 3 over capacity?" with a checkbox | F8 |
+| Move to class | Someone else changed an entry | "The entries have changed. Check the selection and try again." Nobody was moved | F8 |
+| Categories | Small classes | Each weight class shows its registered entries. A class with 1 or 2 is marked "Few competitors"; choosing a class opens the Competitors tab filtered to it | F8 |
 | Any | Permission denied | "You don't manage registrations for this competition." | — |
 
 ## 6. Business rules
@@ -92,6 +104,13 @@ Late entries and staff changes use `createEntries` and `updateEntry` from regist
 | `BR-REG-112` | An organizer may dismiss a duplicate or reversed-name finding for an entry. It stays dismissed until the names, birth date or club it was based on change | §4.3 |
 | `BR-REG-113` | The Excel export holds every entry with status, category, weight class, name, date of birth, gender, nationality, club, grade, licence status, flags, contacts, extra values, registrant and dates. It is generated on request and never stored | §4.4 |
 | `BR-REG-114` | The JudoShiai import file is CSV with the columns of tools/judoshiai-mock.md (last name, first name, birth year, grade, club, country, category, weight class, ID, gender). It holds registered entries of individual categories; the ID column is the entry ID (Q62). Names are not hidden in the file; what is shown publicly is decided by Judokisa (Q67) | §4.4, §6 JudoShiai, Q62, Q67, Q70 |
+| `BR-REG-115` | A Competition Manager or Administrator may move several individual entries at once to one category and weight class of the same competition. This is how classes with too few competitors are merged. It is possible whenever they may change entries (BR-REG-103), before and after registration closes. Registered and waitlisted entries can be moved and keep their status. Either every entry is moved or none; one changed version refuses the whole move with 412. Selected entries that are already in the target class stay as they are: they get no message and no audit entry | §4.3; Markus, 25.12.2026 |
+| `BR-REG-116` | The target must exist. A new category or weight class is first added in the category editor (BR-CMP-016). Classes left empty are not deleted, and nothing marks them as merged | §3 Competition Categories, §5 Category Definition Rules |
+| `BR-REG-117` | A move to another category checks eligibility as for a single entry (BR-REG-007): ineligible people need one `acceptWarnings` for the whole move, and their entries are flagged. A person who already has an entry in the target category (BR-REG-010) can't be moved there: 409 `already_entered` names the entries, and the organizer leaves them out or withdraws one of the two entries first | §4.3, §5 Category Definition Rules |
+| `BR-REG-118` | When the registered entries moved don't fit the target category's capacity, the move is refused with 409 `category_full` unless it says `overCapacity`; then those beyond it are marked `over_capacity` (BR-REG-107). A move never puts a registered entry on the waiting list. Waitlisted entries moved take no place and keep their place in the queue. After the move, free places are filled as in BR-REG-015, in the old categories and the target alike: under automatic promotion a moved waitlisted entry may be registered at once when its turn comes, otherwise it waits for BR-REG-104 | §4.3, Q87 |
+| `BR-REG-119` | A move sends NTF-REG-001 as one batch: one message per recipient, with the old and new class of each entry that concerns them. Each entry gets its own audit entry with the class before and after; entries of one move share a move ID | §2.8, §4.3 |
+| `BR-REG-120` | Classes are merged in Judokisa before the competitors are imported into JudoShiai. Each download of the JudoShiai file is recorded. The file is out of date when one generated now would differ from the last one downloaded, whatever the reason (a move, withdrawal, late entry, corrected name or renamed category). Organizers then see a warning until they download it again; nothing is blocked. Judokisa knows only about the download, not whether the file was imported | §6 JudoShiai; Markus, 25.12.2026 |
+| `BR-REG-121` | The Categories tab shows the registered entries of each weight class and marks classes with 1 or 2 as having few competitors. It shows no names | §4.3, Q148 |
 
 **Planning note (Q122), not a rule yet:** when "add competitor" is planned, it needs a person search by full name plus birth year or club, which shows only name, birth year and club. It also needs adding several people before saving. A Competition Manager finds one person at a time and never gets a club's whole list.
 
@@ -235,17 +254,109 @@ When the JudoShiai Operator of the competition asks for the JudoShiai file
 Then the request is denied with 403
 ```
 
+### `AC-REG-112` — Merging two weight classes
+
+Verifies: `BR-REG-115`, `BR-REG-116`, `BR-REG-119`
+
+```gherkin
+Given today is 11.12.2026, and Eetu Lehtinen is registered in P11 -30 and Onni Heikkinen in P11 -34 of Tampereen Talvijudo 2026
+When Leena selects both and moves them to P11 -38
+Then both entries are registered in P11 -38
+And Sanna receives one NTF-REG-001 with Eetu's old and new class
+And the audit log has one entry for each of them, with the same move ID
+And the weight classes P11 -30 and P11 -34 still exist
+Given Veeti Laine is registered in P11 -42
+When Leena selects Eetu again together with Veeti and moves them to P11 -38
+Then only Veeti's entry changes, and Sanna receives no new message
+When Mikko or a Competition Responsible tries to move several entries
+Then the request is denied with 403
+```
+
+### `AC-REG-113` — Merging across categories
+
+Verifies: `BR-REG-117`
+
+```gherkin
+Given Elias Salonen (born 2012) is registered in P15 -50 and Niilo Hakala (born 2010) in P18 -66
+When Leena moves both to P18 -60 without accepting warnings
+Then the request is refused with 422 "eligibility_warning" for Elias only, and nobody is moved
+When she accepts the warnings
+Then both are in P18 -60, and Elias's entry has the flag "age"
+```
+
+### `AC-REG-114` — Someone is already in the target category
+
+Verifies: `BR-REG-117`
+
+```gherkin
+Given Elias Salonen is registered in both P15 -50 and P18 -50, and Leevi Järvinen in P13 -46
+When Leena moves Leevi and Elias's P18 entry to P15 -50
+Then the request is refused with 409 "already_entered" for Elias's entry, and nobody is moved
+When she leaves Elias out
+Then Leevi is moved to P15 -50
+```
+
+### `AC-REG-115` — The target category is full
+
+Verifies: `BR-REG-118`
+
+```gherkin
+Given P15 has a capacity with 1 free place, and 3 people born in 2013, so eligible for P15, are registered in P13
+When Leena moves the 3 entries to P15 without overCapacity
+Then the request is refused with 409 "category_full", and nobody is moved
+When she moves them with overCapacity
+Then all 3 are registered in P15 and 2 of them are marked over_capacity
+```
+
+### `AC-REG-116` — The entries changed while the organizer was choosing
+
+Verifies: `BR-REG-115`
+
+```gherkin
+Given Leena has selected Eetu Lehtinen and Onni Heikkinen
+And another manager changes Onni's entry
+When Leena moves them
+Then the request is refused with 412, and neither is moved
+```
+
+### `AC-REG-117` — The JudoShiai file is out of date
+
+Verifies: `BR-REG-120`
+
+```gherkin
+Given Leena downloaded the JudoShiai file on 11.12.2026 at 20:15
+Then no warning is shown
+When she moves Eetu Lehtinen to P11 -34
+Then organizers see that the file downloaded on 11.12.2026 at 20:15 is out of date
+When she downloads the file again
+Then the warning is gone
+When only a contact email changes
+Then no warning is shown
+```
+
+### `AC-REG-118` — Finding small classes
+
+Verifies: `BR-REG-121`
+
+```gherkin
+Given P11 -34 has 1 registered entry and P11 -30 has 5
+When Leena opens the Categories tab
+Then P11 -34 shows 1 entry and is marked as having few competitors, and P11 -30 is not
+When she chooses P11 -34
+Then the Competitors tab opens, filtered to P11 -34
+```
+
 ## 8. Notifications
 
 | ID | Trigger | Recipients |
 |---|---|---|
 | `NTF-REG-101` | An entry was removed by staff | The registrant side (registration.md NTF-REG-003 recipients) |
 
-Promotions by staff send NTF-REG-003; staff changes send NTF-REG-001.
+Promotions by staff send NTF-REG-003; staff changes send NTF-REG-001. A move of several entries sends it as one batch (BR-REG-119).
 
 ## 9. Audit, privacy and logging
 
-**Audit entries** (§2.8): registration closed, opened or returned to schedule; Analyze run (with counts); finding dismissed; licence marked; entry promoted (manual, over capacity); entry removed; staff entry created or changed; competition person created.
+**Audit entries** (§2.8): registration closed, opened or returned to schedule; Analyze run (with counts); finding dismissed; licence marked; entry promoted (manual, over capacity); entry removed; staff entry created or changed; entries moved (one per entry, with a shared move ID); JudoShiai file downloaded; competition person created.
 
 **Personal data:** the exports hold every entry's personal and contact data. They are generated on request, sent with `no-store`, and never kept on the server. The UI says the file contains personal data and should be deleted after the competition.
 
@@ -263,6 +374,9 @@ Promotions by staff send NTF-REG-003; staff changes send NTF-REG-001.
 - **A finding's entry is withdrawn:** the finding is hidden; the next Analyze drops it.
 - **Kata pairs and teams in the JudoShiai file:** not included in the first version; JudoShiai's team events are set up by the operator (registration-bulk-kata-team.md).
 - **Two managers promote the last place at once:** the second gets 409 `no_free_place` unless it says `overCapacity`.
+- **Registration is still open when classes are merged:** the emptied class can still be chosen, so new entries may land in it. The dialog says so while registration is open.
+- **Undoing a merge:** there is no undo button. The organizer moves the entries back; the audit log shows where each one was.
+- **Merging after the import into JudoShiai:** the warning appears (BR-REG-120), and the organizer imports the file again or makes the same change in JudoShiai. A change made only in JudoShiai doesn't change the entry in Judokisa.
 
 ## 11. Open questions
 
@@ -277,3 +391,4 @@ Promotions by staff send NTF-REG-003; staff changes send NTF-REG-001.
 | Q87 — May staff register over capacity? (answered) | Yes, explicitly, marked on the entry | BR-REG-107 |
 | Q89 — Who adds competitors not in Judokisa (answered) | Includes competition staff for their competition | BR-REG-106 |
 | Q132 — 403 or 404 on the entry list (answered) | 403 for everyone without `registration.view_all` there | AC-REG-101 |
+| Q148 — When a class has few competitors (open) | 1 or 2 registered entries | BR-REG-121 |
