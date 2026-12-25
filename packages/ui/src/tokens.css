@@ -75,6 +75,12 @@
   --color-avatar-bear-shade: #7f4b28;
   --color-avatar-muzzle: #f3d9b8;
   --color-avatar-fur-dark: #542f1a;
+  --color-avatar-eye-blue: #17ace4;
+  --color-avatar-eye-navy: #16447e;
+  --color-avatar-eye-green: #22b15e;
+  --color-avatar-eye-green-dark: #17643f;
+  --color-avatar-eye-amber: #f2c230;
+  --color-avatar-hair-tie: #f2c230;
 
   /* §4.2 Typefaces (self-hosted, BR-UI-006) */
   --font-body: "Barlow", "Barlow Fallback", system-ui, sans-serif;
