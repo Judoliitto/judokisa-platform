@@ -103,7 +103,16 @@ describe("listCompetitions on the seeded database", () => {
 
     it("AC-CMP-002: Savon Judo 2026 is in the past list", async () => {
       const past = await list("?when=past");
-      assert.deepEqual(names(past), ["Savon Judo 2026"]);
+      // Newest first. Those before Savon Judo 2026 are Aino's record (sample-data.md §6).
+      assert.deepEqual(names(past), [
+        "Savon Judo 2026",
+        "Espoon Kevätjudo 2026",
+        "Savon Judo 2025",
+        "Pohjanmaan Kevätjudo 2025",
+        "Tampereen Talvijudo 2024",
+        "Vaasan Syysjudo 2024",
+        "Pohjanmaan Kevätjudo 2024",
+      ]);
       assert.equal(past.items[0]?.status, "completed");
     });
 

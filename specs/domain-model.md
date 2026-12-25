@@ -79,7 +79,7 @@ The identity of an individual, with or without a login (§3 Person).
 | postal_address_line, postal_code, postal_city, postal_country | text | | PD |
 | profile_picture_key | text | | Storage key of processed image, or `avatar:<name>`; null = initials avatar (§3) |
 | default_category_code, default_weight_class | text | | Pre-fill registration (§4.3) |
-| public_page_visible | bool | ✓ | Default true (§4.17) |
+| public_page_visible | bool | | Null reads as true: visible by default (§4.17, features/competitor-record.md §3) |
 | gdpr_no_sync | bool | ✓ | Default false; meaningful once SuomiSport sync exists |
 | suomisport_internal_id, suomisport_public_id | text | | Unique when set |
 | created_via | enum(migration, self_signup, guardian, club_representative, staff, registrant) | ✓ | §3 Person creation paths |
@@ -360,7 +360,7 @@ Migrated result files from the current system are stored the same way with `kind
 
 | Table | Fields | Notes |
 |---|---|---|
-| Match | competition_id, category_id, weight_class, round, tatami, sequence, status enum(scheduled, in_progress, finished), contestant1/2_entry_id (nullable), contestant1/2_person_id (nullable), contestant1/2_name_as_received, contestant1/2_club_as_received, winner (1, 2, null), contestant1/2_score (ippon, waza_ari, yuko, shido, hansoku_make — as received), contestant1/2_points, win_code enum (JudoShiai, see below), golden_score bool, duration_s, is_bye, source_upload_id, source_key | Compatible with JudoShiai (Q64): contestant 1 = JudoShiai "blue", contestant 2 = "white". Entry is linked through the entry ID that Judokisa wrote into JudoShiai's ID column (Q62); name and club are kept as received. `source_key` = upload source + JudoShiai category index + match number (unique within one JudoShiai database; Q63) → upsert. Byes not counted, walkovers count, disqualification = loss (Q31, Q34) |
+| Match | competition_id, category_id, weight_class, round (round_1, round_2, quarter_final, semi_final, bronze, final, repechage; null when not given), tatami, sequence, status enum(scheduled, in_progress, finished), contestant1/2_entry_id (nullable), contestant1/2_person_id (nullable), contestant1/2_name_as_received, contestant1/2_club_as_received, winner (1, 2, null), contestant1/2_ippon, _waza_ari, _yuko, _shido (counts) and _hansoku_make (bool), the scores as received and null without score data, contestant1/2_points, win_code enum (JudoShiai, see below), golden_score bool, duration_s, is_bye, source_upload_id, source_key (both null for seeded matches) | Compatible with JudoShiai (Q64): contestant 1 = JudoShiai "blue", contestant 2 = "white". Entry is linked through the entry ID that Judokisa wrote into JudoShiai's ID column (Q62); name and club are kept as received. `source_key` = upload source + JudoShiai category index + match number (unique within one JudoShiai database; Q63) → upsert. Byes not counted, walkovers count, disqualification = loss (Q31, Q34) |
 | Placement | competition_id, category_id, weight_class, position, entry_id (nullable), person_id (nullable), name_as_received, club_as_received, entry_type | Ties share a position (two 3rds) |
 | PersonRecordSummary *(cached)* | person_id, season, competitions, golds, silvers, bronzes, wins, losses, wins_ippon, wins_waza_ari, wins_yuko, wins_other | Rebuilt from Match and Placement |
 

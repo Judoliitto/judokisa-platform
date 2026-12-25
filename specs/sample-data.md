@@ -27,7 +27,7 @@
 
 Email addresses, where a flow needs one, are `firstname.lastname@example.com` without Finnish letters (e.g. `jari.makela@example.com`). `example.com` is reserved and never delivers mail.
 
-**Gender** (registration needs it). Women: Sanna, Iida, Aino, Leena, Kaisa, Heidi and Tiina; Venla, Emma, Sofia, Ella and Saga (section 3); Katja, Nina and Marjut; Noora, Anni and Sini (section 8). Men: everyone else.
+**Gender** (registration needs it). Women: Sanna, Iida, Aino, Leena, Kaisa, Heidi and Tiina; Venla, Emma, Sofia, Ella and Saga (section 3); Katja, Nina and Marjut; Noora, Anni and Sini (section 8); Milla, Pinja and Ronja (section 6). Men: everyone else.
 
 The seed saves a **default weight class** for Eetu (-30), Iida (-44), Aino (-57) and Mikko's club members (section 3). Sanna's phone number is the one in section 4; no one else has one.
 
@@ -331,7 +331,20 @@ Recent matches: Aleksi Vainio beat Patrik Sjöberg by **Ippon** (throw, 1:12) ·
 | 5.10.2024 | Vaasan Syysjudo 2024 | T13 -48 | Seinäjoen JS | **3** | 2–1 |
 | 9.3.2024 | Pohjanmaan Kevätjudo 2024 | T13 -48 | Seinäjoen JS | **2** | 2–1 |
 
-### 6.3 Match history (personal; excerpt)
+Savon Judo 2026 is in section 2. The other six are completed competitions of level Muu that the seed holds for this record only: each has just Aino's category and its default weight classes, and no entries, venue, weigh-in or fee.
+
+| Competition | Date | City | Area |
+|---|---|---|---|
+| Espoon Kevätjudo 2026 | Sat 14.3.2026 | Espoo | Etelä-Suomi (south) |
+| Savon Judo 2025 | Sat 18.10.2025 | Kuopio | Itä-Suomi (east) |
+| Pohjanmaan Kevätjudo 2025 | Sat 12.4.2025 | Seinäjoki | Länsi-Suomi (west) |
+| Tampereen Talvijudo 2024 | Fri 13.12.2024 | Tampere | Länsi-Suomi (west) |
+| Vaasan Syysjudo 2024 | Sat 5.10.2024 | Vaasa | Länsi-Suomi (west) |
+| Pohjanmaan Kevätjudo 2024 | Sat 9.3.2024 | Seinäjoki | Länsi-Suomi (west) |
+
+### 6.3 Match history (personal)
+
+All 23 counted matches, newest first. The seed has each as a finished match of the category in section 6.2. Aino is linked by her person ID, and so are the three opponents of section 6.4; every other opponent is only a name and a club.
 
 | Date | Competition | Round | Opponent | Result | Score | Technique type |
 |---|---|---|---|---|---|---|
@@ -340,8 +353,23 @@ Recent matches: Aleksi Vainio beat Patrik Sjöberg by **Ippon** (throw, 1:12) ·
 | 17.10.2026 | Savon Judo 2026 | Round 1 | Milla Hyvönen (Oulun JK) | Win | Ippon | hold-down |
 | 14.3.2026 | Espoon Kevätjudo 2026 | Bronze | Julia Sundström (Espoon JK) | Win | Waza-ari | — |
 | 14.3.2026 | Espoon Kevätjudo 2026 | Semi-final | Ronja Saarinen (JS Sakura, Kuopio) | Loss | Ippon | — |
+| 14.3.2026 | Espoon Kevätjudo 2026 | Round 1 | Tilda Honkamäki (Nokian Judo) | Win | Ippon | — |
 | 18.10.2025 | Savon Judo 2025 | Final | Milla Hyvönen (Oulun JK) | Loss | Waza-ari | — |
+| 18.10.2025 | Savon Judo 2025 | Semi-final | Ronja Saarinen (JS Sakura, Kuopio) | Win | Waza-ari | — |
+| 18.10.2025 | Savon Judo 2025 | Quarter-final | Selma Rautakorpi (Kouvolan JS) | Win | Waza-ari | — |
+| 18.10.2025 | Savon Judo 2025 | Round 1 | Nea Kuparinen (Orimattilan JS) | Win | Ippon | — |
+| 12.4.2025 | Pohjanmaan Kevätjudo 2025 | Repechage | Hilla Ahomäki (Hämeenlinnan JS) | Loss | Waza-ari | — |
+| 12.4.2025 | Pohjanmaan Kevätjudo 2025 | Semi-final | Peppi Ketola (Tikkurilan Judokat) | Loss | Ippon | — |
 | 12.4.2025 | Pohjanmaan Kevätjudo 2025 | Round 1 | Pinja Kallio (Lahden JS) | Win | Other (hansoku-make) | — |
+| 13.12.2024 | Tampereen Talvijudo 2024 | Final | Julia Sundström (Espoon JK) | Win | Ippon | — |
+| 13.12.2024 | Tampereen Talvijudo 2024 | Semi-final | Emilia Granholm (Budokan, Vaasa) | Win | Ippon | — |
+| 13.12.2024 | Tampereen Talvijudo 2024 | Round 2 | Hilla Ahomäki (Hämeenlinnan JS) | Win | Waza-ari | — |
+| 13.12.2024 | Tampereen Talvijudo 2024 | Round 1 | Selma Rautakorpi (Kouvolan JS) | Win | Ippon | — |
+| 5.10.2024 | Vaasan Syysjudo 2024 | Bronze | Nea Kuparinen (Orimattilan JS) | Win | Ippon | — |
+| 5.10.2024 | Vaasan Syysjudo 2024 | Semi-final | Peppi Ketola (Tikkurilan Judokat) | Loss | Waza-ari | — |
+| 5.10.2024 | Vaasan Syysjudo 2024 | Round 1 | Tilda Honkamäki (Nokian Judo) | Win | Waza-ari | — |
+| 9.3.2024 | Pohjanmaan Kevätjudo 2024 | Final | Julia Sundström (Espoon JK) | Loss | Ippon | — |
+| 9.3.2024 | Pohjanmaan Kevätjudo 2024 | Semi-final | Selma Rautakorpi (Kouvolan JS) | Win | Waza-ari | — |
 | 9.3.2024 | Pohjanmaan Kevätjudo 2024 | Round 1 | Emilia Granholm (Budokan, Vaasa) | Win | Ippon | *details not available* |
 
 ### 6.4 Head-to-head (personal)
@@ -352,7 +380,15 @@ Recent matches: Aleksi Vainio beat Patrik Sjöberg by **Ippon** (throw, 1:12) ·
 | Milla Hyvönen | Oulun JK | 2 | 1 | 1 | 17.10.2026 |
 | Pinja Kallio | Lahden JS | 2 | 2 | 0 | 17.10.2026 |
 
-**Older record with Yuko** (for the Yuko state): Lauri Peltonen (Tampereen Judo), 14.11.2015, beat Tuomas Lahtinen (Rauman JS Samurai) by **Yuko**.
+The three opponents linked to their results (made up). They have no account, club membership or entry in the seed:
+
+| Opponent | Born | Club |
+|---|---|---|
+| Milla Hyvönen | 17.2.2010 | Oulun JK |
+| Pinja Kallio | 8.9.2011 | Lahden JS |
+| Ronja Saarinen | 25.6.2010 | JS Sakura, Kuopio |
+
+**Older record with Yuko** (for the Yuko state): Lauri Peltonen (Tampereen Judo), 14.11.2015, beat Tuomas Lahtinen (Rauman JS Samurai) by **Yuko**. It is not seeded.
 
 ---
 

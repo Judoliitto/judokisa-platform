@@ -133,7 +133,16 @@ describe("management reads on the seeded database", () => {
     const drafts = await managed(token, "?status=draft&limit=200");
     assert.ok(drafts.items.length > 0);
     assert.ok(drafts.items.every((item) => item.status === "draft"));
-    assert.deepEqual(names(await managed(token, "?when=past")), ["Savon Judo 2026"]);
+    // Newest first. Those before Savon Judo 2026 are Aino's record (sample-data.md §6).
+    assert.deepEqual(names(await managed(token, "?when=past")), [
+      "Savon Judo 2026",
+      "Espoon Kevätjudo 2026",
+      "Savon Judo 2025",
+      "Pohjanmaan Kevätjudo 2025",
+      "Tampereen Talvijudo 2024",
+      "Vaasan Syysjudo 2024",
+      "Pohjanmaan Kevätjudo 2024",
+    ]);
   });
 
   describe("staff=me narrows the list to the caller's own staff roles (issue 323)", () => {
