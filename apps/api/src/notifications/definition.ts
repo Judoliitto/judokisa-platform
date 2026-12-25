@@ -49,8 +49,8 @@ export interface NotificationDefinition<Event, Facts> {
    * goes only into the text. Runs again with a new token if sending is retried.
    */
   readonly secretLink?: (tx: Tx, request: LinkRequest<Event>) => Promise<string>;
-  /** Loads what the texts need from a message's records. */
-  readonly facts: (tx: Tx, records: RecordRefs) => Promise<Facts>;
+  /** Loads what the texts need from a message's records, and from the event what has changed since. */
+  readonly facts: (tx: Tx, records: RecordRefs, event: Event) => Promise<Facts>;
   /** `link` is given when the definition has a `secretLink`. */
   readonly templates: Readonly<Record<Language, (facts: Facts, link?: string) => Text>>;
 }

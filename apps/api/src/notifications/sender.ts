@@ -85,7 +85,7 @@ async function prepare<Id extends NotificationId>(
   );
   if (!records) return null;
   const link = await definition.secretLink?.(tx, { event, recipient, records, siteUrl, now });
-  const text = await renderMessage(tx, { ...stored, records }, { link, definitions });
+  const text = await renderMessage(tx, event, { ...stored, records }, { link, definitions });
   return { to: address, ...text };
 }
 

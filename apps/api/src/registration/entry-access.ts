@@ -1,5 +1,5 @@
-// The facts of one saved entry and who may change it. Shared by updateEntry, withdrawEntry
-// and promoteEntry.
+// The facts of saved entries and who may change them. Shared by updateEntry, withdrawEntry,
+// promoteEntry and moveEntries.
 import {
   authorize,
   type AccountPrincipal,
@@ -22,7 +22,11 @@ export interface EntryFacts extends DeadlineFacts {
   readonly id: string;
   readonly competitionId: string;
   readonly categoryId: string;
+  /** `individual`, `kata_pair` or `team`. */
+  readonly entryType: string;
+  readonly categoryCode: string;
   readonly weightClass: string | null;
+  readonly overCapacity: boolean;
   readonly registeredByAccountId: string;
   readonly updatedAt: Date;
   readonly registrationClosesAt: Date | null;
@@ -39,7 +43,8 @@ export async function loadEntriesFacts(
 ): Promise<Map<string, EntryFacts>> {
   const { rows } = await db.query<{ [Key in keyof EntryFacts]: EntryFacts[Key] }>(
     `SELECT e.id, e.status, e.competition_id AS "competitionId", e.category_id AS "categoryId",
-            e.weight_class AS "weightClass", e.registered_by_account_id AS "registeredByAccountId",
+            k.entry_type AS "entryType", k.code AS "categoryCode",
+            e.weight_class AS "weightClass", e.over_capacity AS "overCapacity", e.registered_by_account_id AS "registeredByAccountId",
             e.updated_at AS "updatedAt", c.status AS "competitionStatus",
             c.starts_on::text AS "startsOn", c.ends_on::text AS "endsOn",
             c.registration_closes_at AS "registrationClosesAt",
@@ -48,6 +53,7 @@ export async function loadEntriesFacts(
             ARRAY(SELECT p.person_id::text FROM entry_participants p
                    WHERE p.entry_id = e.id ORDER BY p.position) AS "personIds"
        FROM entries e JOIN competitions c ON c.id = e.competition_id
+       JOIN categories k ON k.id = e.category_id
       WHERE e.id = ANY($1::uuid[])`,
     [entryIds],
   );

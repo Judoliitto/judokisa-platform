@@ -4,7 +4,6 @@
 import type { AccountPrincipal } from "@judokisa/authz";
 import { uuidv7Generator, type Tx } from "@judokisa/db";
 import { appendAudit } from "../audit.ts";
-import { categoryItems } from "../competitions/categories.ts";
 import { loadExtraFieldRows } from "../competitions/extra-field-repository.ts";
 import { requireIfMatch } from "../competitions/managed-http.ts";
 import { nextUpdatedAt } from "../competitions/version.ts";
@@ -16,7 +15,6 @@ import {
   parseDryRun,
   parseEntryPatch,
   type EntryPatch,
-  type ItemIssue,
 } from "./create-entries-input.ts";
 import { insertExtraValues, loadPersonFacts } from "./create-entries-repository.ts";
 import { eligibility } from "./eligibility.ts";
@@ -29,8 +27,9 @@ import {
 } from "./entry-access.ts";
 import { changeRefusal } from "./entry-rules.ts";
 import { loadEntryView, type EntryView } from "./entry-view.ts";
-import { loadExistingEntries, loadIndividualCategories } from "./options-repository.ts";
+import { loadExistingEntries } from "./options-repository.ts";
 import { promoteWaitlisted } from "./promotion.ts";
+import { loadTargetClass } from "./target-class.ts";
 
 interface Change {
   readonly principal: AccountPrincipal;
@@ -58,12 +57,8 @@ async function checkCategory(
 ): Promise<boolean> {
   const { competitionId } = entry;
   const categoryId = patch.categoryId ?? entry.categoryId;
-  const { categories, weightClasses } = await loadIndividualCategories(tx, competitionId);
-  const category = categoryItems(categories, weightClasses).find(({ id }) => id === categoryId);
-  const refuse = (issue: ItemIssue) => new EntryRefused("validation_failed", { errors: [issue] });
-  if (!category) throw refuse({ pointer: "/categoryId", code: "not_in_competition" });
-  if (!category.weightClasses.includes(patch.weightClass ?? entry.weightClass ?? ""))
-    throw refuse({ pointer: "/weightClass", code: "not_in_category" });
+  const weightClass = patch.weightClass ?? entry.weightClass ?? "";
+  const category = await loadTargetClass(tx, competitionId, categoryId, weightClass);
   if (categoryId === entry.categoryId) return false;
 
   const others = await loadExistingEntries(tx, competitionId, [personId]);

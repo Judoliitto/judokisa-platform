@@ -1,4 +1,4 @@
-// The request bodies of createEntries and updateEntry. In createEntries a malformed body or an unknown field fails the whole
+// The request bodies of createEntries, updateEntry and moveEntries. In createEntries a malformed body or an unknown field fails the whole
 // request; a problem in one item is that item's own failure (features/registration.md §4).
 import { isUuidV7 } from "@judokisa/db";
 import { MAX_EXTRA_FIELDS, type ExtraField } from "../competitions/category-input.ts";
@@ -25,7 +25,13 @@ export interface NewEntry {
 export interface ItemIssue {
   readonly pointer: string;
   readonly code:
-    "required" | "invalid_value" | "invalid_email" | "not_in_competition" | "not_in_category";
+    | "required"
+    | "invalid_value"
+    | "invalid_email"
+    | "duplicate"
+    | "not_in_competition"
+    | "not_in_category"
+    | "not_individual";
   /** `field`: the key of the extra field, as the organizer defined it. */
   readonly params?: { readonly field: string };
 }
@@ -74,6 +80,10 @@ const extraValue: Parser<ExtraValue["value"]> = (value) =>
   typeof value === "boolean" || (typeof value === "number" && Number.isFinite(value))
     ? value
     : text(1000)(value);
+
+/** As the API gives it (competitions/version.ts). */
+const entryVersion: Parser<string> = (value) =>
+  typeof value === "string" && /^"\d{1,16}"$/.test(value) ? value : undefined;
 
 const FIELDS = [
   "personId",
@@ -171,12 +181,56 @@ export function parseEntryPatch(body: unknown): EntryPatch {
     extraValues: sent("extraValues", extraValues),
     acceptWarnings: field("acceptWarnings", boolean, false) ?? false,
   };
+  refuseInvalid(errors);
+  return patch;
+}
+
+function refuseInvalid(errors: readonly ItemIssue[]): void {
   // The codes are our own, and problemBody checks them again.
   if (errors.length)
     throw problem(422, "validation_failed", {
       errors: errors as readonly unknown[] as readonly FieldIssue[],
     });
-  return patch;
+}
+
+export interface EntryMove {
+  /** In request order, each entry once. */
+  readonly entries: readonly { readonly id: string; readonly version: string }[];
+  readonly categoryId: string;
+  readonly weightClass: string;
+  readonly acceptWarnings: boolean;
+  readonly overCapacity: boolean;
+}
+
+const MOVE_FIELDS = ["entries", "categoryId", "weightClass", "acceptWarnings", "overCapacity"];
+
+export function parseEntryMove(body: unknown): EntryMove {
+  const values = object(body, MOVE_FIELDS);
+  const { errors, field } = fieldReader(values, "/");
+  const list = values["entries"];
+  if (!Array.isArray(list) || !list.length || list.length > MAX_ENTRIES) invalid("entries");
+  const seen = new Set<string>();
+  const entries = list.map((item: unknown, index) => {
+    const path = `/entries/${String(index)}`;
+    if (!item || typeof item !== "object" || Array.isArray(item)) invalid(path.slice(1));
+    const each = fieldReader(object(item, ["id", "version"]), path + "/");
+    const entry = { id: each.field("id", uuid), version: each.field("version", entryVersion) };
+    errors.push(...each.errors);
+    if (entry.id !== undefined && seen.has(entry.id))
+      errors.push({ pointer: path + "/id", code: "duplicate" });
+    if (entry.id !== undefined) seen.add(entry.id);
+    return entry;
+  });
+  const move = {
+    entries,
+    categoryId: field("categoryId", uuid),
+    weightClass: field("weightClass", text(20)),
+    acceptWarnings: field("acceptWarnings", boolean, false),
+    overCapacity: field("overCapacity", boolean, false),
+  };
+  refuseInvalid(errors);
+  // Every field that is not valid has added an error.
+  return move as EntryMove;
 }
 
 /** The extra values that don't fit the competition's fields, and the missing ones if required. */

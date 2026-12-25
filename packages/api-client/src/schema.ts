@@ -475,6 +475,54 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/competitions/{competitionId}/entry-moves": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        competitionId: components["parameters"]["CompetitionId"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Move several entries to one weight class
+     * @description A Competition Manager of the competition or an Administrator moves 1–100 individual entries
+     *     to one category and weight class of the same competition, also after registration has
+     *     closed (BR-REG-115). Every entry is moved or none. Registered and waitlisted entries keep
+     *     their status, and a waitlisted one its place in the queue. An entry that is already in the
+     *     class is `unchanged`: no message and no audit entry. Afterwards free places are filled from
+     *     the waiting list (BR-REG-015), so a moved waitlisted entry may be `registered` in the answer.
+     *
+     *     The whole move is refused, in this order, with the entries named in `errors`, at
+     *     `/entries/{index}/id` unless told otherwise:
+     *     - 422 `validation_failed`: `duplicate` (sent twice), `not_in_competition` (an entry of
+     *       another competition or one that doesn't exist) or `not_individual` (kata, team).
+     *     - 412 `version_mismatch`, at `/entries/{index}/version`: the entry has changed, also when it
+     *       is already in the class. Read the entries again. There is no `ETag` header.
+     *     - 409 `competition_ended`, and 409 `invalid_status_change` for a withdrawn or removed entry.
+     *     - 422 `validation_failed` at `/categoryId` with `not_in_competition` (also a kata or team
+     *       category), or at `/weightClass` with `not_in_category`.
+     *     - 409 `already_entered` (BR-REG-117), with the params `entryId` and `otherEntryId`. Of two
+     *       selected entries of one person only the later one is named. Leave out the named entries.
+     *     - 422 `eligibility_warning` without `acceptWarnings`: each issue has the code and params of
+     *       an EntryWarning, and `entryId`.
+     *     - 409 `category_full` at `/overCapacity` without `overCapacity` (BR-REG-118), with the
+     *       params `freePlaces` and `entries`, how many need a place.
+     *
+     *     With `dryRun=true` nothing is saved and nobody is told. The last three are then not refused
+     *     but reported, whatever `acceptWarnings` and `overCapacity` say: see `EntryMoveItem`. The
+     *     rest is refused as in a real move. Promotion from the waiting list is not predicted.
+     */
+    post: operations["moveEntries"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/competitions/{competitionId}/extra-fields": {
     parameters: {
       query?: never;
@@ -1812,6 +1860,69 @@ export interface components {
     };
     EntryList: components["schemas"]["PageInfo"] & {
       items: components["schemas"]["Entry"][];
+    };
+    EntryMove: {
+      /** @default false */
+      acceptWarnings: boolean;
+      categoryId: components["schemas"]["Uuid"];
+      /** @description Each entry once. */
+      entries: {
+        id: components["schemas"]["Uuid"];
+        /** @description The `version` of the entry as last read, unchanged. */
+        version: string;
+      }[];
+      /** @default false */
+      overCapacity: boolean;
+      weightClass: string;
+    };
+    /** @description IDs and codes only. Names come from `listCompetitionEntries`. */
+    EntryMoveItem: {
+      entryId: components["schemas"]["Uuid"];
+      /**
+       * Format: uuid
+       * @description Set for `already_entered`.
+       */
+      otherEntryId: string | null;
+      /**
+       * @description `unchanged`: already in the class. `already_entered` only in a dry run: the person has
+       *     another entry in the target category, or an earlier one of the selected goes there.
+       * @enum {string}
+       */
+      outcome: "moved" | "unchanged" | "already_entered";
+      /**
+       * @description Marked as over capacity after the move (BR-REG-107). In a dry run, those that would be
+       *     marked with `overCapacity`, not counting `already_entered` ones.
+       */
+      overCapacity: boolean;
+      /** @enum {string} */
+      status: "registered" | "waitlisted";
+      /** @description The version after the move; in a dry run the current one. */
+      version: string;
+      /**
+       * @description EntryWarnings of an entry that changes category. `age_ineligible` and
+       *     `gender_ineligible` need `acceptWarnings`.
+       */
+      warnings: components["schemas"]["EntryWarning"][];
+    };
+    EntryMoveResult: {
+      /** @description In request order. */
+      entries: components["schemas"]["EntryMoveItem"][];
+      /**
+       * Format: uuid
+       * @description Shared by the audit entries of the move. Null when nothing was moved.
+       */
+      moveId: string | null;
+      /** @description The target as it was before the move. */
+      target: {
+        categoryId: components["schemas"]["Uuid"];
+        /** @description The registered and waitlisted entries of the weight class. */
+        entryIds: components["schemas"]["Uuid"][];
+        /** @description In the category; null for no limit. */
+        freePlaces: number | null;
+        /** @description The category's capacity; null for no limit. */
+        maxEntries: number | null;
+        weightClass: string;
+      };
     };
     /** @description Send only what changes. `extraValues` replaces the whole list. */
     EntryPatch: {
@@ -3511,6 +3622,51 @@ export interface operations {
       401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];
       409: components["responses"]["Conflict"];
+      413: components["responses"]["PayloadTooLarge"];
+      415: components["responses"]["UnsupportedMediaType"];
+      422: components["responses"]["UnprocessableContent"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  moveEntries: {
+    parameters: {
+      query?: {
+        /**
+         * @description Validate and report warnings and the outcome without saving anything (conventions §6).
+         *     A dry-run result is not a promise; warnings are evaluated again on the real request.
+         */
+        dryRun?: components["parameters"]["DryRun"];
+      };
+      header?: never;
+      path: {
+        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        competitionId: components["parameters"]["CompetitionId"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["EntryMove"];
+      };
+    };
+    responses: {
+      /** @description Moved, or in a dry run what the move would do. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EntryMoveResult"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      412: components["responses"]["PreconditionFailed"];
       413: components["responses"]["PayloadTooLarge"];
       415: components["responses"]["UnsupportedMediaType"];
       422: components["responses"]["UnprocessableContent"];
