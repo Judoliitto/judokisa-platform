@@ -27,7 +27,8 @@ const published = [
   "Pohjoisen Judokisat 2027",
   "Judon SM-kilpailut 2027",
   "Vantaan Kesäjudo 2027",
-  "Aurajoen Judo Open 2027",
+  "Aurajoen Judo Open 2027 (testi: jonosta käsin)",
+  "Porvoon Jokijudo 2027",
 ];
 const notPublic = ["Espoon Kevätjudo 2027"];
 
