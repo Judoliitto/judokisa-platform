@@ -77,7 +77,7 @@ Starting values come from the prototype's "Design tokens" sheet. Ratios are agai
 
 **Medals:** gold `#F2C230`, silver `#D5DBE2`, bronze `#E2B48A`. These are always shown with the place number, never colour alone.
 
-**Belts and avatars:** `belt-white` `#FFFFFF`, `belt-yellow` `#F2C230`, `belt-orange` `#E8741A`, `belt-green` `#1F8A4F`, `belt-blue` `#2453B8`, `belt-brown` `#7A4A22`, `belt-black` `#14202E`. The `avatar-*` tokens in `tokens.css` colour the gi, skin, hair and fur of the ready-made avatars. Both are for pictures only, never for text, backgrounds or status. A belt always has an `ink` outline, and its colour is also given in words where it matters.
+**Belts and avatars:** `belt-white` `#FFFFFF`, `belt-yellow` `#F2C230`, `belt-orange` `#E8741A`, `belt-green` `#1F8A4F`, `belt-blue` `#2453B8`, `belt-brown` `#7A4A22`, `belt-black` `#14202E`. The `avatar-*` tokens in `tokens.css` colour the gi, skin, hair, hair tie, eyes and fur of the ready-made avatars. The drawings use only these tokens, never status or belt tokens. Both are for pictures only, never for text, backgrounds or status. A belt always has an `ink` outline, and its colour is also given in words where it matters.
 
 **Token names in `tokens.css`:** each colour is `--color-<token>`, used as `text-navy-600`, `bg-surface` and so on. Status sets are `<set>-fg`, `<set>-bg` and their accents (`success-dot`, `success-tag`, `warning-bar`, `warning-notice`, `error-banner`); medals are `medal-gold`, `medal-silver`, `medal-bronze`.
 
