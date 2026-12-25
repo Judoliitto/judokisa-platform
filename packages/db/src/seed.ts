@@ -39,7 +39,7 @@ export const seedSources = ["specs/sample-data.md", "specs/appendix-clubs.md"] a
 
 const seedFilePattern = /^\d{4}-[a-z0-9]+(?:-[a-z0-9]+)*\.json$/;
 const identifierPattern = /^[a-z_][a-z0-9_]*$/;
-/** Rows per INSERT: far under DSQL's 10,000 changed rows per transaction, with indexes. */
+/** Rows per INSERT: far under DSQL's 3,000 changed rows per transaction (ADR-0003). */
 export const seedBatchSize = 500;
 
 export async function readSeedFiles(folder: string): Promise<SeedFile[]> {

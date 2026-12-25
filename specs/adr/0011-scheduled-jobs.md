@@ -103,7 +103,7 @@ Reminders that must leave at a certain hour don't fit a nightly run. They get th
 In slice 0b:
 - The schedule starts the function at 05:00 Finnish time, and a forced failure reaches the queue and raises the alert.
 - The alarm for a missing run works with a 26-hour window. If CloudWatch can't express that, use the closest window it supports.
-- **Rows per transaction:** the AWS documentation now gives 3,000 changed rows, not counting indexes. ADR-0003 and the specs that follow it say 10,000, counting them. The batches here fit both. #474 corrects the specs.
+- **Rows per transaction:** the batches here fit the limit of 3,000 changed rows (ADR-0003).
 
 ## Sources
 

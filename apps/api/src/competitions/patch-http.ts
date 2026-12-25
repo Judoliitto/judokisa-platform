@@ -35,9 +35,9 @@ const timestamp = nullable((value, field) => {
 });
 
 function needs(value: unknown, field: string) {
-  // Replacing a list deletes and inserts one row plus two indexes per
-  // level. Leave room for the competition and audit writes (ADR-0003).
-  if (!Array.isArray(value) || value.length > 1600) invalid(field);
+  // Replacing the list deletes and inserts a row per level, in one transaction of
+  // at most 3,000 changed rows (ADR-0003).
+  if (!Array.isArray(value) || value.length > 1000) invalid(field);
   const levels = new Set<string>();
   return value.map((item: unknown, index) => {
     const row = object(item, ["minLicenseLevel", "minCount"]);

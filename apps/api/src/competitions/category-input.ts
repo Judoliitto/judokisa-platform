@@ -26,9 +26,15 @@ const patch = {
     boundedList(value, path).map((label, index) => text(6)(label, path + "/" + String(index))),
 };
 
-function boundedList(value: unknown, path: string): unknown[] {
-  // A full replacement may delete and insert rows with up to two indexes each.
-  if (!Array.isArray(value) || value.length > 1000) invalid(path);
+/**
+ * BR-CMP-018. Each entry has a row per field, and createEntries writes 100 entries in one
+ * transaction of at most 3,000 changed rows (ADR-0003).
+ */
+export const MAX_EXTRA_FIELDS = 20;
+
+function boundedList(value: unknown, path: string, max = 1000): unknown[] {
+  // A full replacement deletes and inserts a row per item (ADR-0003).
+  if (!Array.isArray(value) || value.length > max) invalid(path);
   return value;
 }
 
@@ -78,7 +84,7 @@ export interface ExtraField {
 export function parseExtraFields(body: unknown): ExtraField[] {
   const { items } = object(body, ["items"]);
   const keys = new Set<string>();
-  return boundedList(items, "items").map((item, index) => {
+  return boundedList(items, "items", MAX_EXTRA_FIELDS).map((item, index) => {
     const row = object(item, ["key", "label", "type", "required", "options"]);
     const path = "items/" + String(index);
     const { key, required } = row;
