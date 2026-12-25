@@ -58,6 +58,47 @@ export function splitRequests(
   return { decisions, waiting };
 }
 
+export type Kind = "guardians" | "coaches" | "representatives" | "blocked" | "pending";
+
+/**
+ * The kinds of access that there are none of, in the sections' order. Trusted helpers are never
+ * named: only an adult has them, and naming them would judge the age.
+ */
+export function emptyKinds(list: PersonDelegations, toDecide: readonly RequestToDecide[]): Kind[] {
+  const { decisions, waiting } = splitRequests(list, toDecide);
+  const none: Record<Kind, boolean> = {
+    guardians: !list.delegates.some((delegate) => delegate.type === "guardian"),
+    coaches: !list.delegates.some((delegate) => delegate.type === "coach"),
+    // A club without representatives is still listed, so it counts.
+    representatives: list.clubs.length === 0,
+    blocked: list.blockedClubs.length === 0,
+    // A request to decide is pending too, so "no pending requests" would contradict it.
+    pending: decisions.length === 0 && waiting.length === 0 && list.claimInvitation === null,
+  };
+  return (Object.keys(none) as Kind[]).filter((kind) => none[kind]);
+}
+
+/** The messages under "whoCanAct.nothing", as a translator of that namespace takes them. */
+export type NothingText = (
+  key: "own" | "other" | "join" | "joinLast" | `kinds.${Kind}`,
+  values?: Record<string, string>,
+) => string;
+
+/** One sentence naming the empty kinds, or null when there are none. */
+export function nothingSentence(
+  t: NothingText,
+  kinds: readonly Kind[],
+  isMe: boolean,
+): string | null {
+  const [first, ...rest] = kinds.map((kind) => t(`kinds.${kind}`));
+  if (first === undefined) return null;
+  const listed = rest.reduce(
+    (all, kind, at) => t(at === rest.length - 1 ? "joinLast" : "join", { kinds: all, kind }),
+    first,
+  );
+  return t(isMe ? "own" : "other", { kinds: listed });
+}
+
 export type DecisionFailure = "expired" | "changed" | "denied" | "failed";
 
 /** Why an approval or a rejection was not saved. All but "failed" call for the lists anew. */

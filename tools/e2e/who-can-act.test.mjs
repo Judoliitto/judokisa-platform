@@ -17,6 +17,7 @@ const IIDA = id(4002);
 const MIKKO = id(4003);
 const SANNA_GUARDS_IIDA = id(4601);
 const TIINAS_REQUEST = id(4602);
+const EETU = id(4001);
 const AINO = id(4004);
 const TIINA = id(4013);
 // Made here and removed afterwards.
@@ -65,8 +66,8 @@ after(async () => {
   await db.end();
 });
 
-/** The user's own page, signed in as the persona, at the text size given. */
-async function onPage(persona, run, { text } = {}) {
+/** The user's own page or a child's, signed in as the persona, at the text size given. */
+async function onPage(persona, run, { text, child } = {}) {
   const context = await browser.newContext({ viewport: { width: text ? 320 : 390, height: 844 } });
   context.setDefaultTimeout(30_000);
   try {
@@ -75,8 +76,10 @@ async function onPage(persona, run, { text } = {}) {
     await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: persona }).click();
     await page.getByText("Kirjautuneena " + persona).waitFor();
-    await page.goto(origin + "/omat/kuka-voi-toimia", { waitUntil: "networkidle" });
-    await page.getByRole("heading", { level: 2, name: "Huoltajat" }).waitFor();
+    const path = child ? `/omat/henkilot/${child}/kuka-voi-toimia` : "/omat/kuka-voi-toimia";
+    await page.goto(origin + path, { waitUntil: "networkidle" });
+    // The line under the heading comes with the lists.
+    await page.getByRole("main").getByText("Ihmiset ja seurat, jotka voivat").waitFor();
     await run(page);
   } finally {
     await context.close();
@@ -84,6 +87,8 @@ async function onPage(persona, run, { text } = {}) {
 }
 
 const section = (page, name) => page.getByRole("region", { name });
+const headings = (page) =>
+  page.getByRole("main").getByRole("heading", { level: 2 }).allTextContents();
 
 describe("Who can act for me", () => {
   it("AC-ID-030: the teen sees her guardian, coach and club by name, and no contacts", async () => {
@@ -95,10 +100,46 @@ describe("Who can act for me", () => {
         await section(page, "Seuran edustajat").getByText("Vantaan Jukara").waitFor();
         const content = await page.getByRole("main").innerText();
         assert.doesNotMatch(content, /@|\d{3} \d{3}/);
+        assert.deepEqual(await headings(page), ["Huoltajat", "Valmentajat", "Seuran edustajat"]);
+        await page.getByText("Sinulla ei ole estettyjä seuroja eikä odottavia pyyntöjä.").waitFor();
         assert.equal(await section(page, "Valmentajat").getByRole("button").count(), 0);
         assert.deepEqual(await layoutProblems(page), []);
       },
       { text: 200 },
+    );
+  });
+
+  it("BR-ID-047: a heading only where there is something, and one line for the rest", async () => {
+    await onPage(
+      "Leena Virtanen",
+      async (page) => {
+        // A club without representatives is content, not an empty section.
+        assert.deepEqual(await headings(page), ["Seuran edustajat"]);
+        await section(page, "Seuran edustajat")
+          .getByText("Seuralla ei ole nyt edustajaa.")
+          .waitFor();
+        await page
+          .getByText(
+            "Sinulla ei ole huoltajia, valmentajia, estettyjä seuroja eikä odottavia pyyntöjä.",
+          )
+          .waitFor();
+        assert.deepEqual(await layoutProblems(page), []);
+      },
+      { text: 200 },
+    );
+  });
+
+  it("BR-ID-047: a child's page says it about the child", async () => {
+    await onPage(
+      "Sanna Lehtinen",
+      async (page) => {
+        assert.deepEqual(await headings(page), ["Huoltajat", "Seuran edustajat"]);
+        await page
+          .getByText("Hänellä ei ole valmentajia, estettyjä seuroja eikä odottavia pyyntöjä.")
+          .waitFor();
+        assert.deepEqual(await layoutProblems(page), []);
+      },
+      { child: EETU },
     );
   });
 

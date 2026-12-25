@@ -1588,7 +1588,6 @@
     },
     "decide": {
       "title": "Requests to decide",
-      "empty": "No requests to decide.",
       "asksMine": "Asks to be your guardian · {date}",
       "asksChild": "Asks to be a guardian of {name} · {date}",
       "awaitsYou": "Waiting for your decision",
@@ -1600,32 +1599,40 @@
       "rejectOne": "Reject: {name}"
     },
     "guardians": {
-      "title": "Guardians",
-      "empty": "No guardians."
+      "title": "Guardians"
     },
     "coaches": {
-      "title": "Coaches",
-      "empty": "No coaches."
+      "title": "Coaches"
     },
     "helpers": {
       "title": "Trusted helpers"
     },
     "representatives": {
       "title": "Club representatives",
-      "empty": "No clubs whose representatives could act.",
       "none": "The club has no representative now."
     },
     "blocked": {
-      "title": "Blocked clubs",
-      "empty": "No blocked clubs."
+      "title": "Blocked clubs"
     },
     "pending": {
       "title": "Pending requests and invitations",
-      "empty": "Nothing pending.",
       "request": "Asks to be a guardian · {date}",
       "invitation": "Invitation to their own login",
       "until": "Valid until {date}",
       "badge": "Waiting"
+    },
+    "nothing": {
+      "own": "You have no {kinds}.",
+      "other": "They have no {kinds}.",
+      "join": "{kinds}, {kind}",
+      "joinLast": "{kinds} or {kind}",
+      "kinds": {
+        "guardians": "guardians",
+        "coaches": "coaches",
+        "representatives": "club representatives",
+        "blocked": "blocked clubs",
+        "pending": "pending requests"
+      }
     },
     "confirm": {
       "title": "Approve {name} as guardian?",
