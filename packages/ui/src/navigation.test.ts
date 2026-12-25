@@ -244,11 +244,22 @@ describe("Valikko (BR-UI-013)", () => {
     ]);
   });
 
-  it("shows Tehtävät with its link alone, and not for someone who manages nothing", async () => {
+  it("shows Tehtävät with its link alone to someone with no task ahead", async () => {
     render(shell({ session: { ...signedIn, tasks: [] } }));
     const { dialog } = await open();
     const tasks = within(dialog).getByRole("list", { name: "Tehtävät" });
     assert.deepEqual(names(tasks), ["Kaikki tehtävät"]);
+  });
+
+  it("leaves Tehtävät out without tasks and a link to them all", async () => {
+    render(
+      h(ui.PageShell, {
+        ...props({ session: { ...signedIn, tasks: [] } }),
+        links: links.filter((link) => link.section !== "tasks"),
+      }),
+    );
+    const { dialog } = await open();
+    assert.ok(within(dialog).queryByRole("list", { name: "Tehtävät" }) === null);
   });
 
   it("navigates and closes when a link is followed", async () => {

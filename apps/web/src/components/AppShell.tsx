@@ -30,7 +30,8 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
   const matches = useMatches();
   const page = pageHandle(matches);
   const params = useParams();
-  const above = page.back?.({ locale, params, matches });
+  const person = account.session?.account.person;
+  const above = page.back?.({ locale, params, matches, signedIn: person !== undefined });
   const aboveName = above && (typeof above.name === "string" ? t(above.name) : above.name.text);
   const [taskBar, setTaskBar] = useState(false);
   // Omat reads the tasks again on arrival, so that it shows what was just changed.
@@ -55,7 +56,6 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
     }
   }
 
-  const person = account.session?.account.person;
   // The server, and the browser until the session is restored, show the signed-out navigation:
   // the same page for every visitor. Signing in exists only locally for now.
   const session: NavigationSession | undefined = !local

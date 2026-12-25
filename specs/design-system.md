@@ -321,6 +321,8 @@ The links come from **one list** in `apps/web` (label, address, section, who see
 | Henkilöt | Each person the user acts for, linking to their profile; "Kuka voi toimia puolestani" with the number of requests to decide; "Kaikki henkilöt" |
 | Tili | Omat tiedot; Kirjautuminen (the account page) |
 
+On the phone Henkilöt and Tili appear once the tasks have loaded or failed, so that no row moves under the user's finger. On the web they are in their own column and don't wait.
+
 **Which item is active** (Q110, confirmed): every page names its section. Public pages (the front page, a competition's public tabs, clubs, materials) are Kilpailut; search is Haku; personal and management pages are Omat. While Valikko is open, its button is the active one.
 
 **When the bar is hidden:** on the video page; while a task shows its own action bar at the bottom (a page passes `bottomNav={false}`); and when the viewport is under 30rem high (a phone on its side, a large zoom). Then the phone header shows the Valikko button, so every link, the language and sign-out stay reachable (WCAG 1.3.4 Orientation, 1.4.10 Reflow). Modal dialogs and sheets cover the bar.

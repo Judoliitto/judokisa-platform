@@ -8,10 +8,15 @@ import { serverApi } from "../lib/api.server";
 import { webConfig } from "../lib/config.server";
 import { SessionContext, readAccount, restoreSession } from "../lib/session";
 import { rememberNewIdentity } from "../lib/signup";
-import type { PageHandle } from "../lib/navigation";
+import { omatPath, type PageHandle } from "../lib/navigation";
 import type { Route } from "./+types/sign-in";
 
-export const handle: PageHandle = { section: "personal" };
+// Signed in, this is the account page, reached from Omat; signed out it is the sign-in page.
+export const handle: PageHandle = {
+  section: "personal",
+  back: ({ locale, signedIn }) =>
+    signedIn ? { href: omatPath(locale), name: "omat.title" } : undefined,
+};
 
 export async function loader() {
   if (webConfig.environment !== "local") throw data(null, { status: 404 });
