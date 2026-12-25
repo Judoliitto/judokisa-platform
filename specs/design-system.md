@@ -77,6 +77,8 @@ Starting values come from the prototype's "Design tokens" sheet. Ratios are agai
 
 **Medals:** gold `#F2C230`, silver `#D5DBE2`, bronze `#E2B48A`. These are always shown with the place number, never colour alone.
 
+**Belts and avatars:** `belt-white` `#FFFFFF`, `belt-yellow` `#F2C230`, `belt-orange` `#E8741A`, `belt-green` `#1F8A4F`, `belt-blue` `#2453B8`, `belt-brown` `#7A4A22`, `belt-black` `#14202E`. The `avatar-*` tokens in `tokens.css` colour the gi, skin, hair and fur of the ready-made avatars. Both are for pictures only, never for text, backgrounds or status. A belt always has an `ink` outline, and its colour is also given in words where it matters.
+
 **Token names in `tokens.css`:** each colour is `--color-<token>`, used as `text-navy-600`, `bg-surface` and so on. Status sets are `<set>-fg`, `<set>-bg` and their accents (`success-dot`, `success-tag`, `warning-bar`, `warning-notice`, `error-banner`); medals are `medal-gold`, `medal-silver`, `medal-bronze`.
 
 **Focus indicator:** a 2 px `navy-600` outline 2 px outside the element; `sky-300` on navy surfaces (marked `data-surface="navy"`); the system highlight colour in forced-colours mode.
@@ -261,7 +263,7 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | `FilterTable` | 4b | Rows that the reader filters, searches and sorts in the browser; all of them are in the server-rendered page. From `lg` a table: every column with `compare` sorts from its heading (a button; `aria-sort` on the sorted column), headings stick under the tab bar, following its height (at the top of the window when the bar scrolls away), a focused control in a row scrolls clear of the bar and the headings (WCAG 2.4.11), and the filters and the search are one row. Below `lg` a list of two lines per row (`item`: `title` and `titleEnd` in `text-athlete`, `detail` and `detailEnd` in `text-body`, `extra` for chips and row actions), and the search and one button that opens the filters and a sort choice. Parts that don't fit wrap; nothing is cut off. Each filter is a `Select`, and its choices may depend on the filters before it. The `summary` line is announced when it changes, has "Clear filters" while something is filtered, and no matches is said in the rows' place. A column without `compare` and with `isHeaderHidden` holds row actions. A `view` is the choice of which rows the table is about, e.g. a status: first among the filters, on the phone above the search; choosing clears the filters and takes that view's order; with a view the filters are three to a row. `isDense` narrows the cells of a table with many columns. Slice 4d: `givenChoices` sets the filters at first and again whenever it changes, e.g. from the page's address on Back, keeping the typed search and the order; a value that isn't offered is ignored. `selection` adds a checkbox to each selectable row and one that selects every row shown (indeterminate when some are), in the heading from `lg` and above the list below it; chosen rows are on `sky-50`. The screen holds the chosen keys and drops the ones that are gone or no longer selectable. The selection stays through filtering, searching and sorting, and a `SelectionBar` under the rows says how many are chosen and hidden, with the screen's `actions` on them. Without a selectable row there are no boxes |
 | `SectionNav` | 3 | The sections of a long page as links, each with an optional warning mark and word, e.g. "puuttuu" |
 | `ReadOnlyField`, `ReadOnlyNote` | 3 | A value on a surface box with its label, or "Ei asetettu"; the lock note of a section the reader may not change. Slice 5 adds `reason` on the field: the lock note under one value |
-| `Avatar` | 3 | A picture or initials, 44 px (`md`) or 40 px (`sm`); decorative unless given a `label`. Slice 5 adds `tone="solid"`, navy, for a person's card and row |
+| `Avatar` | 3 | A picture, a ready-made avatar or initials: 40 px (`sm`) in the header, 44 px (`md`) in lists, 56 px (`lg`) in the avatar choice, 72 px (`xl`) beside the name on a person's page; decorative unless given a `label`. Slice 5 adds `tone="solid"`, navy, for a person's card and row. Slice 6 adds `avatar`, one of the ready-made avatars below, and `avatarBelt`, its belt colour, both as the API gives them |
 | `ReorderableList` | 3 | A list whose order the user sets: Move up and Move down buttons (keyboard and screen readers; the focus stays on the moved row and the move is announced) and a handle that drags with a mouse or finger. Each row has its content and its own actions; on the phone the buttons are under the content. A row can give `expanded`, e.g. its edit form, which is shown in the row's place. The screen keeps the order and gets the new ids; while it saves, `isDisabled` leaves the buttons focusable (`aria-disabled`) but without effect |
 | `ClassTiles`, `ClassLegend` | 4d | The weight classes of a category as a row of rounded badges that wraps: the weight with a small unit, and a number in its own rounded box. By `kind`: `count` (plain), `few` (amber edge and number), `none` (grey, "0") and `waiting` (a clock and the number waiting). Screen readers hear one sentence, `words`, in place of the weight and the number, so no kind is told by colour alone (BR-UI-009). Without a `badge`, e.g. in a draft competition, only the weight on `surface`. With `href` the badge is a link. `context` is read first, e.g. the category code. At least 44 px high. `ClassLegend` explains the badges once above the list, each with a decorative sample and its meaning in words |
 | `HiddenField` | 1 | A hidden form value, for keeping page state in a GET form |
@@ -276,6 +278,16 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | `PeopleSection`, `PeopleRow` | 5 | A heading over rows of people or clubs (F6 "Who can act for me", requests to decide): initials (`avatar`), name, `details`, `badge`, content, `actions`; `emptyText` when there are no rows; `explanation` on the section or a row says why an action isn't offered. `attention` frames a row that waits for the reader's decision |
 
 **Icons:** Lucide (ISC), imported through `packages/ui` only.
+
+**Ready-made avatars** (chosen by Markus, 25.12.2026; `BR-REC-007`, `BR-REC-022`): five original drawings in `AvatarPicture.tsx`, covered by the repository's licence. Nothing is copied or traced, and nothing shows an existing character. The belt is a parameter, so each avatar comes in all seven belt colours. The name is what `avatar:<name>` stores and never changes. The texts are under `avatar` in the app's translations; a label says both, e.g. "Kettu, vihreä vyö".
+
+| Name | Finnish | English |
+|---|---|---|
+| `gi` | Judopuku | Judo gi |
+| `short-hair` | Judoka, lyhyet hiukset | Judoka with short hair |
+| `ponytail` | Judoka, poninhäntä | Judoka with a ponytail |
+| `fox` | Kettu | Fox |
+| `bear` | Karhu | Bear |
 
 ### 5.1 Component catalogue
 
