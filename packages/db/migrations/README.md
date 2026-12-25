@@ -12,3 +12,12 @@ One file per step, applied in name order by `pnpm db:migrate` (operations.md §5
 - `pnpm sql-lint` (in `pnpm check`) enforces the above; the runner refuses a folder that fails it.
 - Until production, a migration may be edited; then run `pnpm db:reset`. After production,
   migrations are forward-only and keep the previous code version working.
+
+## Corrections to applied migrations
+
+A comment is part of a file's checksum, so fixing one stops `pnpm db:migrate` on every database
+that already has the step. Corrections are written here instead.
+
+- `0053-persons-profile-picture-key.sql`: the stored value is not `avatar:<belt colour>`. It is
+  `avatar:gi`, `avatar:short-hair`, `avatar:ponytail`, `avatar:fox` or `avatar:bear`, or null for
+  initials. The belt is not stored (features/competitor-record.md §3).
