@@ -139,6 +139,24 @@ describe("listCompetitions on the seeded database", () => {
       assert.equal(pages, 4);
     });
 
+    it("AC-CMP-002: a crafted cursor with a date that does not exist, or a bad ID, is a 400", async () => {
+      const craft = (startsOn: string, name: string, id: string) =>
+        Buffer.from(
+          JSON.stringify(["upcoming", startsOn, name, id, clock.now().getTime()]),
+        ).toString("base64url");
+      const id = "0193a5c0-0000-7000-8000-000000000202";
+      for (const cursor of [
+        craft("2026-02-30", "Tampereen Talvijudo 2026", id),
+        craft("2026-13-01", "Tampereen Talvijudo 2026", id),
+        craft("2026-12-12", "Tampereen Talvijudo 2026", "-".repeat(36)),
+        craft("2026-12-12", "Tampereen Talvijudo 2026", "00000000-0000-4000-8000-000000000000"),
+        craft("2026-12-12", "Tampereen\u0000Talvijudo", id),
+      ]) {
+        const response = await app().request(`/api/v1/competitions?cursor=${cursor}`);
+        assert.equal(response.status, 400, cursor);
+      }
+    });
+
     it("AC-CMP-002: combined filters return only public card fields", async () => {
       const page = await list("?area=west&level=SC&month=2026-12&q=tampere&limit=1");
       assert.deepEqual(page, {

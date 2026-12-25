@@ -1,4 +1,5 @@
 // HTTP filters and opaque cursors for GET /competitions and GET /manage/competitions.
+import { isUuidV7 } from "@judokisa/db";
 import { problem } from "../problem.ts";
 import { fold } from "../search.ts";
 import {
@@ -9,6 +10,7 @@ import {
   type CursorKey,
   type When,
 } from "./calendar.ts";
+import { isDate } from "./creation-http.ts";
 
 export const AREAS = ["southwest", "west", "north", "east", "southeast", "south"] as const;
 
@@ -50,11 +52,11 @@ function decodeCursor(cursor: string, when: When, now: Date): CursorKey {
   const [cursorWhen, startsOn, name, id, issuedAt] = parsed as unknown[];
   if (
     cursorWhen !== when ||
-    typeof startsOn !== "string" ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(startsOn) ||
+    !isDate(startsOn) ||
     typeof name !== "string" ||
+    name.includes("\u0000") ||
     typeof id !== "string" ||
-    !/^[0-9a-f-]{36}$/.test(id) ||
+    !isUuidV7(id) ||
     typeof issuedAt !== "number" ||
     issuedAt > now.getTime() ||
     now.getTime() - issuedAt > CURSOR_LIFETIME_MS
