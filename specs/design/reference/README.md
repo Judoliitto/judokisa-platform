@@ -176,3 +176,21 @@ Source: the mockup [omat-navigation-mockup.html](../omat-navigation-mockup.html)
 | `OMAT-teen` | Omat for Aino, without Tehtävät and with a request to decide |
 
 Re-run: `node tools/prototype-screenshots/capture-omat-navigation-mockup.mjs` (all), or add names.
+
+## Results of a past competition (slice 7, draft)
+
+Source: the mockup [results-mockup.html](../results-mockup.html), **waiting for Markus's review**. Spec: [results-interface.md](../../features/results-interface.md). Finnish, phone 390 px and web 1440 px. All people and results are made up. The upload screens are not drawn yet.
+
+| Name (`-390.png`, `-1440.png`) | Shows |
+|---|---|
+| `results-compare.png` (one file) | The choice of Q159: A placements only, B with matches |
+| `results-overview`, `results-search`, `results-search-club` | Tulokset tab, and its search by name and by club |
+| `results-bracket8`, `-bracket8-byes`, `-bracket16`, `-bracket32`, `-bracket32-full` | Knock-outs. 390 only: `results-bracket16-chart`, `results-bracket32-first-round` |
+| `results-pool`, `-pool5`, `-two-pools`, `-best-of-three` | Other draw systems |
+| `results-match`, `results-match-rows` | Match details, and every kind of match row |
+| `results-clubs` | Medal table by club: a proposal (Q160) |
+| `results-a-overview`, `-a-bracket16`, `-a-bracket32`, `-a-pool` | Variant A of Q159 |
+| `results-live-overview`, `-live-category`, `-live-pool` | **Later, not slice 7:** the same components during a competition |
+| `results-state-not-uploaded`, `-state-no-results`, `-state-draw-unknown`, `-state-no-hits` | Special states |
+
+Re-run: `node tools/prototype-screenshots/capture-results-mockup.mjs` (all), or add names.
