@@ -260,7 +260,7 @@
     },
     {
       "id": "0193a5c0-0000-7000-8000-000000000209",
-      "name": "Aurajoen Judo Open 2027",
+      "name": "Aurajoen Judo Open 2027 (testi: jonosta käsin)",
       "slug": "aurajoen-judo-open-2027",
       "status": "published",
       "level": "KV",
@@ -289,6 +289,38 @@
       "created_at": "2026-09-15T09:00:00Z",
       "updated_at": "2026-10-01T09:00:00Z",
       "waitlist_promotion": "manual"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000000210",
+      "name": "Porvoon Jokijudo 2027",
+      "slug": "porvoon-jokijudo-2027",
+      "status": "published",
+      "level": "Muu",
+      "area": "south",
+      "starts_on": "2027-11-20",
+      "ends_on": "2027-11-20",
+      "venue_name": "Porvoon jokihalli",
+      "city": "Porvoo",
+      "registration_opens_at": "2026-10-31T22:00:00Z",
+      "registration_closes_at": "2027-11-07T21:59:00Z",
+      "changes_allowed_until": null,
+      "max_entries": 12,
+      "registered_count": 11,
+      "tatami_count": 2,
+      "weigh_in_fi": "la 20.11.2027 klo 7.30–8.30",
+      "weigh_in_en": "Sat 20.11.2027 7:30–8:30",
+      "entry_fee_fi": "30 € kilpailijalta",
+      "entry_fee_en": "30 € per competitor",
+      "payment_instructions_fi": "Tilisiirto: Shirokawa, tili FI00 0000 0000 0000 00 (esimerkki), viite: kilpailijan nimi. Maksa viimeistään 7.11.2027.",
+      "payment_instructions_en": "Bank transfer to Shirokawa, account FI00 0000 0000 0000 00 (example), reference: competitor's name. Pay by 7.11.2027.",
+      "published_at": "2026-10-01T09:00:00Z",
+      "cancelled_at": null,
+      "cancellation_reason_fi": null,
+      "cancellation_reason_en": null,
+      "completed_at": null,
+      "created_at": "2026-09-15T09:00:00Z",
+      "updated_at": "2026-10-01T09:00:00Z",
+      "waitlist_promotion": "automatic"
     }
   ]
 }

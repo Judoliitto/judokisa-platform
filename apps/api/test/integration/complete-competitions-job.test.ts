@@ -31,7 +31,8 @@ const root = join(import.meta.dirname, "../../../..");
 
 const id = (tail: number) => `0193a5c0-0000-7000-8000-${String(tail).padStart(12, "0")}`;
 const [LAHTI, TAMPERE, ROVANIEMI, POHJOISEN] = [id(201), id(202), id(203), id(204)];
-const [ESPOO, SM, SAVON, VANTAA, AURAJOKI] = [id(205), id(206), id(207), id(208), id(209)];
+const [ESPOO, SM, SAVON, VANTAA] = [id(205), id(206), id(207), id(208)];
+const [AURAJOKI, PORVOO] = [id(209), id(210)];
 /** Manages Lahti in the seed. Tampere has no staff there. */
 const LEENA = id(4106);
 const leenaEmail = "leena.virtanen@example.com";
@@ -227,11 +228,11 @@ describe("complete-competitions job", () => {
     const others = [ESPOO, ROVANIEMI, SAVON];
     const before = await Promise.all(others.map(competition));
     clock.set(new Date("2028-01-01T05:00:00+02:00"));
-    assert.equal((await run()).changed, 6);
-    for (const competitionId of [LAHTI, TAMPERE, POHJOISEN, SM, VANTAA, AURAJOKI])
+    assert.equal((await run()).changed, 7);
+    for (const competitionId of [LAHTI, TAMPERE, POHJOISEN, SM, VANTAA, AURAJOKI, PORVOO])
       assert.equal(await statusOf(competitionId), "completed");
     assert.deepEqual(await Promise.all(others.map(competition)), before);
-    assert.equal((await completions()).length, 6);
+    assert.equal((await completions()).length, 7);
   });
 
   it("a competition with no manager is completed, and nobody is told", async () => {

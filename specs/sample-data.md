@@ -21,7 +21,7 @@
 | Leena, manager | **Leena Virtanen** | 27.1.1981 | Espoon JK | Competition Manager and primary contact of *Espoon Kevätjudo 2027* (draft), *Lahden Marraskuun Judo 2026* (published), *Savon Judo 2026* (completed) and *Rovaniemen Joulujudo 2026* (cancelled) |
 | Coordinator | **Petri Honkanen** | 12.4.1968 | Helsingin Judosport | Coordinator (federation role) |
 | Administrator | **Kaisa Nieminen** | 8.8.1976 | — | Administrator (federation role); added for development sign-in |
-| Commission member | **Antti Salo** | 30.1.1970 | Oulun JK | Competition Commission member; creates KV competitions; Competition Manager and primary contact of *Aurajoen Judo Open 2027*; added for development sign-in |
+| Commission member | **Antti Salo** | 30.1.1970 | Oulun JK | Competition Commission member; creates KV competitions; Competition Manager and primary contact of *Aurajoen Judo Open 2027 (testi: jonosta käsin)*; added for development sign-in |
 | Competition Responsible | **Heidi Laine** | 5.5.1988 | Espoon JK | Competition Responsible of *Espoon Kevätjudo 2027* and *Lahden Marraskuun Judo 2026*; added for development sign-in |
 | Maintainer | **Ville Mattila** | 19.10.1990 | — | Maintainer only: no access to personal data; added for development sign-in |
 
@@ -45,7 +45,7 @@ While sign-in is mocked (developer-experience.md §5.4), the sign-in screen offe
 | Leena Virtanen | Competition Manager of Espoon Kevätjudo 2027, Lahden Marraskuun Judo 2026, Savon Judo 2026 and Rovaniemen Joulujudo 2026 |
 | Heidi Laine | Competition Responsible of Espoon Kevätjudo 2027 and Lahden Marraskuun Judo 2026 |
 | Petri Honkanen | Coordinator |
-| Antti Salo | Competition Commission member; Competition Manager of Aurajoen Judo Open 2027 |
+| Antti Salo | Competition Commission member; Competition Manager of Aurajoen Judo Open 2027 (testi: jonosta käsin) |
 | Kaisa Nieminen | Administrator |
 | Ville Mattila | Maintainer |
 | Sami Vuorinen | Referee migrated without a date of birth |
@@ -64,7 +64,7 @@ Every staff assignment in the seed (`packages/db/seed/0010-competition-staff.jso
 | Lahden Marraskuun Judo 2026 | Published | Mikko Rantanen | JudoShiai Operator | no |
 | Savon Judo 2026 | Completed | Leena Virtanen | Competition Manager | yes |
 | Rovaniemen Joulujudo 2026 | Cancelled | Leena Virtanen | Competition Manager | yes |
-| Aurajoen Judo Open 2027 | Published | Antti Salo | Competition Manager | yes |
+| Aurajoen Judo Open 2027 (testi: jonosta käsin) | Published | Antti Salo | Competition Manager | yes |
 
 ---
 
@@ -80,7 +80,8 @@ Every staff assignment in the seed (`packages/db/seed/0010-competition-staff.jso
 | **Judon SM-kilpailut 2027** | Sat–Sun 17.–18.4.2027 | Seinäjoki | SM | Published | Opens 1.2.2027 (**not yet open**) | 0 | "Not yet open" state |
 | **Vantaan Kesäjudo 2027** | Sat 5.6.2027 | Vantaa, Korson judosali (made up) | Muu | Published | **Open** 1.11.2026 00:00 – 23.5.2027 23:59 | 30 / 200 | Open and not full on any date of the demos; F4/F5 registration |
 | **Savon Judo 2026** | Sat 17.10.2026 | Kuopio | SC | **Completed** | — | 142 | Past competition, results, records |
-| **Aurajoen Judo Open 2027** | Sat 6.11.2027 | Turku, Aurajoen liikuntahalli (made up) | KV | Published | **Open** 1.11.2026 00:00 – 24.10.2027 23:59; promotion **by hand** | 11 / 12 + **2 on waiting list** | International: country column, foreign competitors, promoting by hand |
+| **Aurajoen Judo Open 2027 (testi: jonosta käsin)** | Sat 6.11.2027 | Turku, Aurajoen liikuntahalli (made up) | KV | Published | **Open** 1.11.2026 00:00 – 24.10.2027 23:59; promotion **by hand** | 11 / 12 + **2 on waiting list** | International: country column, foreign competitors, promoting by hand. The name says so, to keep it apart from the normal queue |
+| **Porvoon Jokijudo 2027** | Sat 20.11.2027 | Porvoo, Porvoon jokihalli (made up) | Muu | Published | **Open** 1.11.2026 00:00 – 7.11.2027 23:59; promotion **automatic** | 11 / 12, nobody waiting | Trying the waiting list: the next entry fills it, the one after is 1st in the queue, and a withdrawal promotes them |
 
 ### 2.1 Key facts example — Espoon Kevätjudo 2027
 
@@ -109,26 +110,27 @@ Shown on the F1 overview screens of the prototype (`design/reference/F1-overview
 | Vantaan Kesäjudo 2027 | Etelä-Suomi (south) | 3 | la 5.6.2027 klo 7.30–8.30 / Sat 5.6.2027 7:30–8:30 | 30 € kilpailijalta / 30 € per competitor | Tilisiirto: Vantaan Jukara, tili FI00 0000 0000 0000 00 (esimerkki), viite: kilpailijan nimi. Maksa viimeistään 23.5.2027. / Bank transfer to Vantaan Jukara, account FI00 0000 0000 0000 00 (example), reference: competitor's name. Pay by 23.5.2027. | |
 | Savon Judo 2026 | Itä-Suomi (east) | 3 | la 17.10.2026 klo 7.30–8.30 / Sat 17.10.2026 7:30–8:30 | 30 € kilpailijalta / 30 € per competitor | Tilisiirto: JS Sakura, tili FI00 0000 0000 0000 00 (esimerkki), viite: kilpailijan nimi. Maksa viimeistään 10.10.2026. / Bank transfer to JS Sakura, account FI00 0000 0000 0000 00 (example), reference: competitor's name. Pay by 10.10.2026. | |
 | Rovaniemen Joulujudo 2026 | Pohjois-Suomi (north) | 3 | — | — | — | Cancellation reason: Kilpailupaikka ei ole käytettävissä. / The venue is not available. |
-| Aurajoen Judo Open 2027 | Lounais-Suomi (southwest) | 2 | la 6.11.2027 klo 7.30–8.30 / Sat 6.11.2027 7:30–8:30 | 40 € kilpailijalta / 40 € per competitor | Tilisiirto: Turun Judoseura, tili FI00 0000 0000 0000 00 (esimerkki), viite: kilpailijan nimi. Maksa viimeistään 24.10.2027. / Bank transfer to Turun Judoseura, account FI00 0000 0000 0000 00 (example), reference: competitor's name. Pay by 24.10.2027. | Waiting list promoted by hand |
+| Aurajoen Judo Open 2027 (testi: jonosta käsin) | Lounais-Suomi (southwest) | 2 | la 6.11.2027 klo 7.30–8.30 / Sat 6.11.2027 7:30–8:30 | 40 € kilpailijalta / 40 € per competitor | Tilisiirto: Turun Judoseura, tili FI00 0000 0000 0000 00 (esimerkki), viite: kilpailijan nimi. Maksa viimeistään 24.10.2027. / Bank transfer to Turun Judoseura, account FI00 0000 0000 0000 00 (example), reference: competitor's name. Pay by 24.10.2027. | Waiting list promoted by hand |
+| Porvoon Jokijudo 2027 | Etelä-Suomi (south) | 2 | la 20.11.2027 klo 7.30–8.30 / Sat 20.11.2027 7:30–8:30 | 30 € kilpailijalta / 30 € per competitor | Tilisiirto: Shirokawa, tili FI00 0000 0000 0000 00 (esimerkki), viite: kilpailijan nimi. Maksa viimeistään 7.11.2027. / Bank transfer to Shirokawa, account FI00 0000 0000 0000 00 (example), reference: competitor's name. Pay by 7.11.2027. | Waiting list promoted automatically |
 
 ### 2.3 Categories and entries per category
 
 Every competition in the table of section 2 has the twelve default individual categories of requirements §3, with the default weight classes and no capacity per category. The numbers of registered entries per category are made up; they add up to the competition's entrants.
 
-| Code | Name (FI) | Name (EN) | Lahden Marraskuun Judo 2026 | Tampereen Talvijudo 2026 | Rovaniemen Joulujudo 2026 | Pohjoisen Judokisat 2027 | Savon Judo 2026 | Vantaan Kesäjudo 2027 | Aurajoen Judo Open 2027 |
-|---|---|---|---|---|---|---|---|---|---|
-| M | Miehet | Men | 12 | 22 | 5 | 14 | 10 | 5 | 4 |
-| M21 | U21 miehet | U21 men | 10 | 18 | 3 | 12 | 9 | 2 | 2 |
-| P18 | U18 pojat | U18 boys | 18 | 26 | 6 | 20 | 15 | 3 | 1 |
-| P15 | U15 pojat | U15 boys | 22 | 34 | 9 | 28 | 21 | 4 | 0 |
-| P13 | U13 pojat | U13 boys | 24 | 32 | 10 | 26 | 20 | 3 | 0 |
-| P11 | U11 pojat | U11 boys | 26 | 30 | 9 | 24 | 18 | 4 | 0 |
-| N | Naiset | Women | 6 | 9 | 2 | 8 | 6 | 3 | 3 |
-| N21 | U21 naiset | U21 women | 5 | 8 | 1 | 6 | 5 | 1 | 1 |
-| T18 | U18 tytöt | U18 girls | 9 | 12 | 3 | 10 | 8 | 1 | 0 |
-| T15 | U15 tytöt | U15 girls | 14 | 18 | 4 | 14 | 12 | 2 | 0 |
-| T13 | U13 tytöt | U13 girls | 10 | 12 | 3 | 10 | 10 | 1 | 0 |
-| T11 | U11 tytöt | U11 girls | 8 | 10 | 3 | 8 | 8 | 1 | 0 |
+| Code | Name (FI) | Name (EN) | Lahden Marraskuun Judo 2026 | Tampereen Talvijudo 2026 | Rovaniemen Joulujudo 2026 | Pohjoisen Judokisat 2027 | Savon Judo 2026 | Vantaan Kesäjudo 2027 | Aurajoen Judo Open 2027 (testi: jonosta käsin) | Porvoon Jokijudo 2027 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| M | Miehet | Men | 12 | 22 | 5 | 14 | 10 | 5 | 4 | 4 |
+| M21 | U21 miehet | U21 men | 10 | 18 | 3 | 12 | 9 | 2 | 2 | 2 |
+| P18 | U18 pojat | U18 boys | 18 | 26 | 6 | 20 | 15 | 3 | 1 | 1 |
+| P15 | U15 pojat | U15 boys | 22 | 34 | 9 | 28 | 21 | 4 | 0 | 0 |
+| P13 | U13 pojat | U13 boys | 24 | 32 | 10 | 26 | 20 | 3 | 0 | 0 |
+| P11 | U11 pojat | U11 boys | 26 | 30 | 9 | 24 | 18 | 4 | 0 | 0 |
+| N | Naiset | Women | 6 | 9 | 2 | 8 | 6 | 3 | 3 | 3 |
+| N21 | U21 naiset | U21 women | 5 | 8 | 1 | 6 | 5 | 1 | 1 | 1 |
+| T18 | U18 tytöt | U18 girls | 9 | 12 | 3 | 10 | 8 | 1 | 0 | 0 |
+| T15 | U15 tytöt | U15 girls | 14 | 18 | 4 | 14 | 12 | 2 | 0 | 0 |
+| T13 | U13 tytöt | U13 girls | 10 | 12 | 3 | 10 | 10 | 1 | 0 | 0 |
+| T11 | U11 tytöt | U11 girls | 8 | 10 | 3 | 8 | 8 | 1 | 0 | 0 |
 
 Espoon Kevätjudo 2027 and Judon SM-kilpailut 2027 have no entries yet. Every counted competitor has an entry in the seed: the named ones of sections 2.5, 2.6 and 8 and the generated ones of section 2.7.
 
@@ -181,7 +183,7 @@ Times are UTC. The other counted entrants are generated (section 2.7). Kasper's 
 | Leevi Järvinen | Tampereen Talvijudo 2026 | P13 U13 boys | -46 | Tampereen Judo | Mikko (Club Representative), 10.11.2026 | Mikko's |
 | Aino Koskinen | Savon Judo 2026 | T18 U18 girls | -57 | Seinäjoen JS | Aino, 20.9.2026 | Aino's |
 
-The entries of Pohjoisen Judokisat 2027 are in section 8, and the named ones of Aurajoen Judo Open 2027 in section 8.2.
+The entries of Pohjoisen Judokisat 2027 are in section 8, and the named ones of Aurajoen Judo Open 2027 (testi: jonosta käsin) in section 8.2.
 
 ### 2.7 Generated entrants
 
@@ -405,7 +407,7 @@ The other competitors named here are made-up adults of Oulun JK with their own a
 | Sini Alatalo | 28.6.2003 | N Women | -70 | Waiting list 5th |
 | Olli Kyllönen | 3.12.1997 | M Men | -66 | Waiting list 6th |
 
-### 8.2 Aurajoen Judo Open 2027 entries
+### 8.2 Aurajoen Judo Open 2027 (testi: jonosta käsin) entries
 
 A level KV competition that promotes from the waiting list by hand, so that the country column and promotion can be tried. It has 12 places, 11 taken, and two on the waiting list, so one place is free. The other registered competitors are generated (section 2.7). The competitors below are made up, train in Finnish clubs and have no account; Antti Salo, the Competition Manager, entered them as staff. Nationality is a three-letter code.
 
