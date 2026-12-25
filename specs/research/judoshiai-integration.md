@@ -34,7 +34,7 @@ Source references are `path:line` in the JudoShiai repository.
 | A5 | Data received: match results including winning score | **Not live.** `matches.json` (every match: indexes, scores, points, win code, time, date) is written only by "Print All" with "Create Statistics" ticked. Live, results are in the `.shi` `matches` table and reachable through JSON API `op:"sql"` | `write-results.c:1797`, `db-matches.c:2274–2317`, `comm.c:429`; test run |
 | A6 | Data received: final standings | **Yes, but only when "Print All" runs** (or competitors are edited / categories drawn with auto-update on). Confirmed in the test run: finishing a category did not rewrite `results.json`. `results.json` has positions per category. Positions are also stored in `categories.pos1..pos8` | `write-results.c:1550`, `:609–655`; `competitors.c:490` |
 | A7 | `Match.source_key` = JudoShiai's own match ID (domain-model.md) | **No single ID.** A match is identified by `(category index, match number)`, unique within one `.shi` database. Redrawing a category recreates its matches with the same numbers | `db.c:125` `UNIQUE("category","number")` |
-| A8 | Contestants are linked to Person by name + club (domain-model.md) | **Can be exact.** Competitors have a free-text `id` (CSV import column "ID") that comes back out in `results.json` / `competitors.json` | `import.c:39`, `write-results.c:143` |
+| A8 | Contestants are linked to Person by name + club (domain-model.md) | **Can be exact.** Competitors have a free-text `id` (CSV import column "ID") that comes back out in `competitors.json` (not in `results.json`) | `import.c:39`, `write-results.c:143` |
 | A9 | Winning score: Ippon / Waza-ari / Yuko / other (§3 Match History) | **JudoShiai has more detail** (answers most of Q34): a `legend` win code plus bit-packed scores. See 4.3 | `common/common.h:14`, `print.c:2883` |
 | A10 | Technique recorded where available (§3, sample-data §5.2 "o-soto-gari") | **No.** Only a technique *type* (throw/hold/choke/armlock), and only if the operator sets it | `common/common.h:17–20`, `common-utils.c:293` |
 | A11 | Uploads idempotent by content hash; re-sent after an outage (operations.md) | **Fits.** Files are complete snapshots; after a reconnect the mirror re-sends changed files (it tracks mtime and size). States in between are lost, which is fine for snapshots | `ftp.c:506–540` |
@@ -55,7 +55,7 @@ Source references are `path:line` in the JudoShiai repository.
 | `info.json` | `{name, date, place}` | Print All |
 | `categories.json` | `{categories:[{ix, category, tatami, group, match_status, flags, mtime, mul, matches:[{tatami, matches, matched}]}]}` (`matched` = matches played) | Print All, draw, **every result** |
 | `competitors.json` | `[{ix, id, coachid, pos, flags, last, first, club, country, category, belt, tatami, waittime, matchnum, round, …}]` | Print All, competitor edits with auto-update (not on draw or results in the test run) |
-| `results.json` | `[{category, numcomp, clubtext, nameord, competitors:[{ix, pos, first, last, club, country}]}]`, medallists only. **No `id`**: link by `ix` to `competitors.json` | Print All, competitor edits with auto-update (not on results or category completion in the test run) |
+| `results.json` | `[{category, numcomp, clubtext, nameord, competitors:[{ix, pos, first, last, club, country}]}]`, every placement the system gives: pools down to 8th, knock-outs 5th and 7th too; empty for an unfinished category and for custom draw systems (`write-results.c:415–662`, `:697–720`). **No `id`**: link by `ix` to `competitors.json` | Print All, competitor edits with auto-update (not on results or category completion in the test run) |
 | `matches.json` | `[{category, number, comp1, comp2, score1, score2, points1, points2, time, flags, date, legend}]`, all matches, competitor indexes only | Print All with "Create Statistics" |
 | `nextmatches.json` | `[{tatami, matches:[{num:0 = previous winner, cat, first1, last1, club1}, {num:1.., cat, first1, last1, club1, first2, last2, club2}]}]` | About 1 s after the match order changes: draw, every result, corrections |
 | `medals.json`, `statistics.json` | Medal table, statistics | Print All with "Create Statistics" |
@@ -113,13 +113,13 @@ The operator's backups (`shiai_yyyymmdd_hhmmss.shi`) are full copies of this fil
 - `blue_points` / `white_points`: the winner's points, computed by JudoShiai when the result arrives (`matches.c:3477–3510`): **10** = ippon (also hansoku-make, fusen-gachi), **7** = waza-ari, **5** = yuko, **1** = decision (hantei) or fewer shidos, **11/11** = hikiwake. Test run: 10, 7 and 1 seen as expected. Two waza-ari sent as a score are stored as they come (score 8192, 7 points); JudoShiai does not turn them into ippon. `get_win_code` assumes 5 = waza-ari, which no longer matches.
 - **JudoShiai stores the win code as sent and doesn't check it against the scores.** A result can say "hold ippon" with only a waza-ari score. Judokisa keeps the received values and flags such combinations for review rather than correcting them.
 - `legend`: a win code, with bit `0x100` meaning golden score. Values (`common/common.h:14`): unknown, throw/hold/choke/armlock ippon, sogo-gachi, **hansoku-make**, **kiken-gachi**, throw/hold waza-ari, **decision (hantei)**, shido, **fusen-gachi**, ippon, waza-ari, waza-ari-awasete-ippon, yuko, golden-score variants, direct hansoku-make, double hansoku-make, **both no-show**.
-- `time`: match duration in seconds, as sent. `date`: **Unix time in seconds (UTC)** when the result was stored; a correction overwrites it. Unplayed matches have 0 in every result field.
-- Byes: a match with one empty competitor. Not covered by the test run (it used pool categories only); still open (Q60).
-- Win code numbers (`common/common.h:14`): 0 unknown, 1 throw ippon, 2 hold ippon, 3 choke ippon, 4 armlock ippon, 5 sogo-gachi, 6 hansoku-make, 7 kiken-gachi, 8 throw waza-ari, 9 hold waza-ari, 10 decision (yusei-gachi), 11 shido, 12 fusen-gachi, then the later additions. The user guide's legend table uses the same numbers 0–12.
+- `time`: match duration in seconds, as sent. `date`: **Unix time in seconds (UTC)** when the result was stored. A result sent again (JudoTimer, `/matchresult`) overwrites it; a correction in JudoShiai's own window changes score, points and win code but leaves `time` and `date` (source, not tested: `db-matches.c:1221`, `:1262`, `:1365`). Unplayed matches have 0 in every result field.
+- Byes (source, not tested; Q60): the empty side has index **1** and every result field is 0; the other competitor goes on without points. A bye can continue into the repechage. 0 means "not known yet" (`judoshiai.h:200–209`, `drawing.c:2046`, `matches.c:560–572`).
+- Win code numbers (`common/common.h:14`): 0 unknown, 1 throw ippon, 2 hold ippon, 3 choke ippon, 4 armlock ippon, 5 sogo-gachi, 6 hansoku-make, 7 kiken-gachi, 8 throw waza-ari, 9 hold waza-ari, 10 decision (yusei-gachi), 11 shido, 12 fusen-gachi, then the later additions. The user guide's legend table uses the same numbers 0–12. **The list operators choose from does not** (source, not tested): JudoTimer and JudoShiai's edit window store the position in another list (`common/common-utils.c:293`, `judotimer/stopwatch.c:686`, `matches.c:3799`): 0 `?`, 1 `(T)`, 2 `(H)`, 3 `(C)`, 4 `(L)`, 5 `TH`, 6 `HT`, 7 `TT`, 8 `HH`, 9 `FG`, 10 `HM`, 11 `/HM\`, 12 `KG`, 13 `/P\`, 14 `T`, 15 `H`, 16 `S`. Only 0–4 mean the same in both, so the win code alone is not reliable.
 
 ### 4.4 Placements
 
-`results.json` competitors carry `pos` (test run: 1st, 2nd and 3rd of a four-person pool). Ties are shared: two 3rds, two 5ths, two 7ths (`write-results.c:609–655`).
+`results.json` competitors carry `pos` (test run: 1st, 2nd and 3rd of a four-person pool). Knock-outs share places: two 3rds, two 5ths, two 7ths (`write-results.c:609–655`). A single pool does not, unless two bronzes are set for pools (`:415–449`).
 
 ### 4.5 JudoShiai's GDPR filter
 
@@ -129,7 +129,7 @@ The published files skip a competitor when (`judoshiai/gdpr.c:67`):
 - they are younger than the configured competitor age, or
 - their category's age is below the configured category age.
 
-Data read from the files can therefore be missing young competitors. The JSON API and the database are not filtered.
+Data read from the files can therefore be missing young competitors. `matches.json` and `categories.json` are not filtered either, so a match can point to a competitor who is missing from `competitors.json`. The JSON API and the database are not filtered.
 
 ### 4.6 Corrections and redraws (test run)
 
