@@ -21,6 +21,8 @@ const participant = (
   birthYear,
 });
 
+const JOEL = "0193a5c0-0000-7000-8000-000000004050";
+
 const list = {
   registeredCount: 2,
   waitlistedCount: 0,
@@ -36,7 +38,11 @@ const list = {
         {
           weightClass: "-73",
           competitors: [
-            { participants: [participant("Joel", "Karppinen", "FIN", "kyu3", 2001)] },
+            {
+              participants: [
+                { ...participant("Joel", "Karppinen", "FIN", "kyu3", 2001), publicPageId: JOEL },
+              ],
+            },
             { participants: [participant("Lauri", "Peltonen", "SWE")] },
           ],
         },
@@ -100,14 +106,23 @@ before(async () => {
 after(() => api.close());
 
 /** The page's rendered text, without the data React Router embeds for hydration. */
-async function page(slug: string): Promise<{ status: number; text: string }> {
-  const response = await handle(new Request(`http://localhost/kilpailut/${slug}/kilpailijat`));
+async function page(
+  slug: string,
+  prefix = "",
+): Promise<{ status: number; text: string; links: string[] }> {
+  const response = await handle(
+    new Request(`http://localhost${prefix}/kilpailut/${slug}/kilpailijat`),
+  );
   const html = await response.text();
   const text = html
     .replace(/<script[\s\S]*?<\/script>/g, "")
     .replace(/<!-- -->/g, "")
     .replace(/<[^>]+>/g, "\n");
-  return { status: response.status, text };
+  // The table and the phone rows both have the name, so a link is there twice.
+  const links = [...html.matchAll(/<a [^>]*href="([^"]*\/kilpailijat\/[0-9a-f-]+)"[^>]*>([^<]*)/g)]
+    .map(([, href = "", name = ""]) => `${name} ${href}`)
+    .filter((link, index, all) => all.indexOf(link) === index);
+  return { status: response.status, text, links };
 }
 
 describe("BR-REG-024 — Nationality on the public competitor list", () => {
@@ -135,6 +150,19 @@ describe("BR-REG-024 — Nationality on the public competitor list", () => {
     assert.match(text, /Karppinen Joel/);
     assert.doesNotMatch(text, /\(FIN\)/);
     assert.match(text, /Peltonen Lauri \(SWE\)/);
+  });
+});
+
+describe("AC-REC-012 — Names in the competitor list link to visible pages", () => {
+  it("AC-REC-012: a name with a public page is a link, and another is plain text", async () => {
+    const { links, text } = await page("kansallinen");
+    assert.deepEqual(links, [`Karppinen Joel /kilpailijat/${JOEL}`]);
+    assert.match(text, /Peltonen Lauri \(SWE\)/);
+  });
+
+  it("AC-REC-012: in English the link leads to the English page", async () => {
+    const { links } = await page("kansallinen", "/en");
+    assert.deepEqual(links, [`Karppinen Joel /en/kilpailijat/${JOEL}`]);
   });
 });
 

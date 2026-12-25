@@ -1,8 +1,14 @@
 // How the competitor tables say an entry: the columns, the phone row and the filters that the
 // public list (CompetitorList.tsx) and the organizers' list (manage/EntriesTable.tsx) share.
 import { displayWeightClass } from "@judokisa/format";
-import type { FilterTableColumn, FilterTableFilter, FilterTableItem } from "@judokisa/ui";
-import { useTranslations } from "use-intl";
+import {
+  Link,
+  type FilterTableColumn,
+  type FilterTableFilter,
+  type FilterTableItem,
+} from "@judokisa/ui";
+import type { ReactNode } from "react";
+import { useLocale, useTranslations } from "use-intl";
 import {
   byBirthYear,
   byCategory,
@@ -15,16 +21,26 @@ import {
   type CompetitorRow,
   type Participant,
 } from "../lib/competitors";
+import { competitorPath } from "../lib/navigation";
 
 /** `international`: the competition's level is KV. */
 export function useCompetitorCells(international: boolean) {
   const t = useTranslations("competitors");
+  const locale = useLocale() === "en" ? "en" : "fi";
 
   // Everyone's country code shows in an international competition, otherwise only a code other
   // than FIN, after the name (BR-REG-024).
-  const fullName = ({ firstName, lastName, nationality }: Participant) =>
-    `${lastName} ${firstName}` +
-    (!international && nationality !== "FIN" ? ` (${nationality})` : "");
+  // The name is a link when the answer gives a public page, which only the public list does
+  // (features/competitor-record.md BR-REC-012).
+  const fullName = ({ firstName, lastName, nationality, publicPageId }: Participant) => {
+    const name = `${lastName} ${firstName}`;
+    return (
+      <>
+        {publicPageId ? <Link href={competitorPath(locale, publicPageId)}>{name}</Link> : name}
+        {!international && nationality !== "FIN" && ` (${nationality})`}
+      </>
+    );
+  };
   const names = ({ participants }: CompetitorRow) => <Lines of={participants.map(fullName)} />;
   const grade = ({ grade: code }: Participant) => {
     const match = /^(kyu|dan)(\d+)$/.exec(code ?? "");
@@ -146,7 +162,7 @@ export function useCompetitorCells(international: boolean) {
 }
 
 /** One line per value: a kata pair has two. */
-export function Lines({ of }: { of: readonly (string | number)[] }) {
+export function Lines({ of }: { of: readonly ReactNode[] }) {
   if (of.length === 0) return "–";
   return of.map((value, index) => (
     <span key={index} className="block wrap-break-word">

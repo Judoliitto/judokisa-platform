@@ -1,11 +1,13 @@
 // The public competitor list (features/registration.md §4 listPublicCompetitors, BR-REG-024,
 // BR-REG-016). Anyone may read it, so the queries select only what it shows and the answer is
-// built field by field: a new column can't reach it (authorization.md §8, Public view).
+// built field by field: a new column can't reach it (authorization.md §8, Public view). The only person
+// ID that can be in it is publicPageId, of someone with a public page (BR-REC-012).
 import { competitionKey, ltext } from "../competitions/overview.ts";
 import { redirectTarget } from "../competitions/slug-repository.ts";
 import { publicCondition } from "../competitions/visibility-sql.ts";
 import { API_BASE } from "../app.ts";
 import { problem } from "../problem.ts";
+import { loadPublicPageIds } from "../records/competitor.ts";
 import type { ApiResult, Database, RequestContext } from "../route.ts";
 
 // Year of birth is public for everyone, minors included, as a working assumption until the privacy
@@ -26,6 +28,7 @@ export interface CompetitorCategoryRow {
 export interface CompetitorRow {
   entry_id: string;
   category_id: string;
+  person_id: string;
   weight_class: string | null;
   first_name: string;
   last_name: string;
@@ -45,6 +48,8 @@ export interface CompetitorFacts {
   /** An entry's rows are in the order of its participants. */
   readonly competitors: readonly CompetitorRow[];
   readonly waitlisted: readonly { category_id: string; count: number }[];
+  /** Of the competitors in individual categories, those who have a public page. */
+  readonly publicPageIds: ReadonlySet<string>;
 }
 
 const names = new Intl.Collator("fi");
@@ -57,7 +62,8 @@ function byName([a]: readonly CompetitorRow[], [b]: readonly CompetitorRow[]) {
   );
 }
 
-function entries(rows: readonly CompetitorRow[]) {
+/** `linked`: the persons whose names link to their public page (BR-REC-012). */
+function entries(rows: readonly CompetitorRow[], linked: ReadonlySet<string>) {
   return [...Map.groupBy(rows, (row) => row.entry_id).values()]
     .sort(byName)
     .map((participants) => ({
@@ -71,6 +77,8 @@ function entries(rows: readonly CompetitorRow[]) {
           row.club_id === null || row.club_name === null
             ? null
             : { id: row.club_id, name: row.club_name },
+        // Left out, never null, for someone without a page: nothing tells why.
+        ...(linked.has(row.person_id) ? { publicPageId: row.person_id } : {}),
       })),
     }));
 }
@@ -85,6 +93,9 @@ export function competitorList(facts: CompetitorFacts) {
     // The category's order. A class it doesn't list (kata, team) keeps its entries too.
     const order = new Set<string | null>(labels.get(category.id)?.map((row) => row.label));
     for (const weightClass of byWeight.keys()) order.add(weightClass);
+    // Kata pairs and teams get no links, also a person who is linked in another category.
+    const linked: ReadonlySet<string> =
+      category.entry_type === "individual" ? facts.publicPageIds : new Set();
     return {
       categoryId: category.id,
       entryType: category.entry_type,
@@ -94,7 +105,7 @@ export function competitorList(facts: CompetitorFacts) {
       waitlistedCount: waitlisted.get(category.id) ?? 0,
       weightClasses: [...order].flatMap((weightClass) => {
         const rows = byWeight.get(weightClass);
-        return rows ? [{ weightClass, competitors: entries(rows) }] : [];
+        return rows ? [{ weightClass, competitors: entries(rows, linked) }] : [];
       }),
     };
   });
@@ -129,7 +140,7 @@ async function loadFacts(
   // The club and the grade are those at registration. A hidden public page doesn't hide the name here
   // (privacy-and-data.md §11).
   const { rows: competitors } = await db.query<CompetitorRow>(
-    `SELECT e.id AS entry_id, e.category_id, e.weight_class, p.first_name, p.last_name,
+    `SELECT e.id AS entry_id, e.category_id, p.id AS person_id, e.weight_class, p.first_name, p.last_name,
             p.nationality, ep.grade_snapshot AS grade, ${PUBLIC_BIRTH_YEAR} AS birth_year,
             c.id AS club_id, c.display_name AS club_name
        FROM entries e
@@ -147,7 +158,15 @@ async function loadFacts(
       GROUP BY category_id`,
     [competitionId],
   );
-  return { registeredCount, categories, weightClasses, competitors, waitlisted };
+  // One query for the whole list, however long (BR-REC-012).
+  const individual = new Set(
+    categories.filter((category) => category.entry_type === "individual").map(({ id }) => id),
+  );
+  const linkable = competitors.filter((row) => individual.has(row.category_id));
+  const publicPageIds = await loadPublicPageIds(db, [
+    ...new Set(linkable.map((row) => row.person_id)),
+  ]);
+  return { registeredCount, categories, weightClasses, competitors, waitlisted, publicPageIds };
 }
 
 export async function listPublicCompetitors({
