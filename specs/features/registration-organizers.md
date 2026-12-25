@@ -419,7 +419,7 @@ Promotions by staff send NTF-REG-003; staff changes send NTF-REG-001. A move of 
 | Q62 — Entry ID in the JudoShiai file (answered) | Yes | BR-REG-114 |
 | Q67 — Hidden names in JudoShiai (answered) | Judokisa decides; the file carries names | BR-REG-114 |
 | Q70 — Who downloads the JudoShiai file (answered) | Same as `registration.view_all` | BR-REG-114 |
-| Q149 — Details of moving several entries (open) | The entry registered first wins | BR-REG-117, BR-REG-118 |
+| Q149 — Details of moving several entries (answered) | The entry registered first wins | BR-REG-117, BR-REG-118 |
 | Q86 — Waiting list (answered) | Manual promotion after the changes deadline | BR-REG-104 |
 | Q131 — Free places when promotion becomes automatic (answered) | Filled from the waiting list at once; promoting by hand still answers 409 `automatic_promotion` | BR-REG-015, BR-REG-104 |
 | Q87 — May staff register over capacity? (answered) | Yes, explicitly, marked on the entry | BR-REG-107 |
