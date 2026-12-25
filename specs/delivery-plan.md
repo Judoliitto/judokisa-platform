@@ -38,6 +38,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 4b | F2 Public competitor list | Anyone can filter, search and sort the competitors of a competition | Agreed 23.12.2026 |
 | 4c | F8 Organizer's competitor list | A competition's organizers see and edit every entry in the same table, and promote from the waiting list | Agreed 23.12.2026 |
 | 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets their own login, and guardian rights end at 18. The first nightly jobs and local email | Agreed 23.12.2026 |
+| 5b | Omat navigation | Omat is the hub of the personal pages: a shorter menu, a way back from every subpage on the web, and an Omat page in four groups | Agreed 25.12.2026 |
 
 Later, in an order decided when slice 5 ends:
 
@@ -243,9 +244,24 @@ It comes before slice 4 because slice 4's registration action bar and My registr
 - When a child already has a record but no guardian, and is under 13 or has no account, only an Administrator can approve the guardian request, and only through the API. The clubs slice adds approval by the club (Q134).
 - "Who can act for me" shows a coach by name, but a coach link gives no rights yet. Such links exist only in test data (Q135).
 
-**Navigation:** My people and "Who can act for me" are blocks on Omat and links in Valikko and the account menu, not header links (BR-UI-012).
+**Navigation:** My people and "Who can act for me" are blocks on Omat and links in Valikko and the account menu, not header links (BR-UI-012). Slice 5b takes "Who can act for me" out of the menus.
 
 **Not in this slice:** coaches and trusted helpers (`AC-ID-023`, `AC-ID-024`, `AC-ID-026`, `AC-ID-028`, `AC-AUTH-008`, `AC-AUTH-009`, `AC-AUTH-016`), club vouching and club blocks (`AC-ID-020`, `AC-ID-029`), identity claims (`AC-ID-004` to `AC-ID-006`).
+
+### Slice 5b — Omat navigation
+
+**Outcome** (Q144, design-system.md §5.3):
+- On the web every subpage has a link above its title that names the page Back goes to. The phone keeps Back in its header.
+- The account menu and Valikko list Ilmoittautumiset, Henkilöt, Omat tiedot and the tasks, and no longer repeat Omat and the rest of its links.
+- Omat has the groups Ilmoittautumiset, Tehtävät, Henkilöt and Tili, and leaves out Tehtävät for someone who manages nothing.
+- "Omat henkilöt", "Omat ilmoittautumiset" and "Omat kilpailut" are called Henkilöt, Ilmoittautumiset and Tehtävät, page titles included. The addresses don't change.
+
+**Agreed for build:** 25.12.2026. The screens follow the mockup `design/omat-navigation-mockup.html`, which Markus reviewed on 25.12.2026.
+
+**Acceptance criteria:**
+- `AC-UI-011`, `AC-UI-012`, `AC-UI-013`
+
+**Not in this slice:** the empty sections of "Kuka voi toimia puolestani", and new blocks on Omat (following, results).
 
 ### Slice 0b — Cloud foundation
 

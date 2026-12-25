@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Omat: navigation mockup</title>
+<!--
+  A shorter menu, a Back link on the web and a regrouped Omat page (slice 5b, Q144). Markus
+  reviewed it on 25.12.2026. It changes what Q111 and design-system.md §5.3 said before.
+
+  Open from a checkout after `pnpm install` (fonts and logo come from packages/ui). Without a
+  query it shows every screen at 1440 and 390 px; ?s=<screen> shows one, laid out for the
+  window's width like the real app. Colours, fonts, sizes and spacing are copied from
+  packages/ui/src/tokens.css. People and competitions are from specs/sample-data.md.
+-->
+<style>
+  @font-face { font-family: "Barlow"; font-weight: 400; src: url("../../packages/ui/node_modules/@fontsource/barlow/files/barlow-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-weight: 500; src: url("../../packages/ui/node_modules/@fontsource/barlow/files/barlow-latin-500-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-weight: 600; src: url("../../packages/ui/node_modules/@fontsource/barlow/files/barlow-latin-600-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-weight: 700; src: url("../../packages/ui/node_modules/@fontsource/barlow/files/barlow-latin-700-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url("../../packages/ui/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-weight: 800; src: url("../../packages/ui/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-style: italic; font-weight: 700; src: url("../../packages/ui/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-italic.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-style: italic; font-weight: 800; src: url("../../packages/ui/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-italic.woff2") format("woff2"); }
+  :root {
+    /* Copied from packages/ui/src/tokens.css (design-system.md §4) */
+    --color-navy-600: #16447e; --color-navy-800: #0e2d55;
+    --color-sky-500: #17ace4; --color-sky-300: #7fd3f2; --color-sky-200: #bfe9f9; --color-sky-50: #e3f5fc;
+    --color-on-navy: #ffffff; --color-on-navy-muted: #c9d6e6;
+    --color-ink: #14202e; --color-muted: #4a5868; --color-disabled: #8794a3;
+    --color-border: #c5cfda; --color-border-strong: #7a8796; --color-line: #dde3ea;
+    --color-surface: #f3f6f9; --color-bg: #ffffff; --color-video-offline: #1b2836;
+    --color-success-fg: #17643f; --color-success-bg: #e6f4ec; --color-success-dot: #22b15e;
+    --color-warning-fg: #8a4b00; --color-warning-bg: #fff1d6; --color-warning-bar: #e09200;
+    --color-error-fg: #b3261e; --color-error-bg: #fde8e8;
+    --color-neutral-fg: #44515f; --color-neutral-bg: #eef1f5;
+    --color-overlay: rgba(14, 45, 85, 0.6);
+    --font-body: "Barlow", system-ui, sans-serif;
+    --font-display: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+    --tracking-wide: 0.04em;
+    --text-title: 1.875rem; --text-section: 1.625rem; --text-card-title: 1.3125rem; --text-tab: 1.0625rem;
+    --text-body: 1rem; --text-meta: 0.875rem; --text-label: 0.75rem;
+    --spacing-1: .25rem; --spacing-2: .5rem; --spacing-3: .75rem; --spacing-4: 1rem; --spacing-5: 1.25rem;
+    --spacing-6: 1.5rem; --spacing-8: 2rem; --spacing-10: 2.5rem; --spacing-11: 2.75rem; --spacing-12: 3rem;
+    --spacing-14: 3.5rem; --spacing-16: 4rem; --spacing-18: 4.5rem; --spacing-20: 5rem;
+    --container-page: 77.5rem; --container-side: 26.25rem; --container-dialog: 35rem;
+    --radius-sm: 3px; --radius-lg: 12px; --radius-full: 9999px;
+    --shadow-menu: 0 12px 32px rgba(14, 45, 85, 0.18);
+    --skew-control: -8deg; --skew-block: -10deg; --skew-band: -12deg; --border-outline: 1.5px; --focus-ring: 2px;
+  }
+  @media (min-width: 64rem) {
+    :root { --text-title: 3.375rem; --text-section: 2rem; --text-card-title: 1.6875rem; --text-tab: 1.1875rem;
+            --text-body: 1.0625rem; --text-meta: 0.9375rem; --text-label: 0.8125rem; }
+  }
+
+
+  * { box-sizing: border-box; }
+  html { font-family: var(--font-body); color: var(--color-ink); background: var(--color-bg); }
+  body { margin: 0; font-size: var(--text-body); line-height: 1.5; }
+  h1, h2, h3, p, ul { margin: 0; padding: 0; } ul { list-style: none; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 800; font-style: italic; }
+  h1, h2 { color: var(--color-navy-600); text-transform: uppercase; }
+  h1 { font-size: var(--text-title); line-height: 1.05; }
+  h2 { font-size: var(--text-section); line-height: 1.1; padding-bottom: var(--spacing-2); border-bottom: 2px solid var(--color-navy-600); }
+  a { color: inherit; text-decoration: none; } a:hover { text-decoration: underline; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-navy-600); outline-offset: 2px; }
+  .navy :focus-visible { outline-color: var(--color-sky-300); }
+  svg { width: 1.25rem; height: 1.25rem; flex: none; }
+  .meta { display: block; font-size: var(--text-meta); line-height: 1.4; font-weight: 400; color: var(--color-muted); }
+  .web { display: none; }
+
+  .hdr { background: var(--color-navy-600); color: var(--color-on-navy); }
+  .hdr > div { max-width: var(--container-page); margin: auto; min-height: var(--spacing-14); padding: 0 var(--spacing-4); display: flex; align-items: center; gap: var(--spacing-3); }
+  .hdr img { height: 1.5rem; display: block; }
+  .hback { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; margin: 0 -.5rem 0 -.75rem; }
+  .hback svg { width: 1.5rem; height: 1.5rem; }
+  .hmenu { margin-left: auto; display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; font-weight: 700; }
+
+  main { max-width: var(--container-page); margin: auto; padding: var(--spacing-10) var(--spacing-4); display: flex; flex-direction: column; gap: var(--spacing-6); min-height: 32rem; }
+  .crumb { align-self: flex-start; min-height: 2.75rem; margin: -1.25rem 0 -1rem -.25rem; align-items: center; gap: .25rem; font-weight: 600; color: var(--color-navy-600); }
+  .cols { display: flex; flex-direction: column; gap: var(--spacing-8); }
+  .col { display: flex; flex-direction: column; gap: var(--spacing-8); min-width: 0; }
+  .empty { padding: 1.25rem 0 .5rem; color: var(--color-muted); }
+  .all { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; color: var(--color-navy-600); }
+  .card { border: 1px solid var(--color-line); border-radius: var(--radius-lg); margin-top: .5rem; }
+  .entry { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; padding: .75rem 1rem; font-weight: 700; }
+  .chip { font-size: var(--text-meta); font-weight: 700; padding: .125rem .5rem; border-radius: 3px; white-space: nowrap; }
+  .ok { background: var(--color-success-bg); color: var(--color-success-fg); }
+  .warn { background: var(--color-warning-bg); color: var(--color-warning-fg); }
+  .info { background: var(--color-sky-50); color: var(--color-navy-600); }
+  .comp { display: flex; align-items: center; gap: 1rem; padding: 1.25rem 0; border-bottom: 1px solid var(--color-line); }
+  .comp > svg { margin-left: auto; color: var(--color-navy-600); }
+  .comp h3 { font-size: var(--text-card-title); line-height: 1.15; }
+  .date { flex: none; width: 4rem; height: 4rem; margin-left: .25rem; background: var(--color-navy-600); color: #fff; transform: skewX(-10deg); display: grid; place-content: center; text-align: center; font-weight: 700; font-size: var(--text-label); }
+  .date b { display: block; font: 800 1.5rem/1 var(--font-display); } .date > span { transform: skewX(10deg); }
+  .state { display: flex; flex-wrap: wrap; gap: .125rem .75rem; font-size: var(--text-meta); font-weight: 600; color: var(--color-neutral-fg); }
+  .state em { font-style: normal; font-weight: 700; color: var(--color-warning-fg); }
+  .row { display: flex; align-items: center; gap: .75rem; min-height: 3.5rem; padding: .5rem 0; border-bottom: 1px solid var(--color-line); font-weight: 600; }
+  .row > svg { color: var(--color-navy-600); } .row > span:first-of-type { flex: 1; min-width: 0; }
+  .av { display: grid; place-content: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--color-navy-600); color: #fff; font-size: var(--text-meta); font-weight: 700; }
+  .count { display: grid; place-content: center; flex: none; min-width: 1.5rem; height: 1.5rem; border: 2px solid var(--color-navy-600); border-radius: 99px; color: var(--color-navy-600); font-size: var(--text-meta); font-weight: 700; }
+
+  .people { display: grid; gap: 1rem; }
+  .person { border: 1px solid var(--color-line); border-radius: var(--radius-lg); padding: 1rem; }
+  .person header { display: flex; align-items: center; gap: .75rem; padding-bottom: .75rem; border-bottom: 1px solid var(--color-line); }
+  .person header > div { flex: 1; } .person h3 { font-size: 1.25rem; }
+  .links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; font-weight: 600; color: var(--color-navy-600); } .links a { min-height: 2.75rem; display: inline-flex; align-items: center; }
+  .btn { align-self: flex-start; display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.25rem; background: var(--color-navy-600); color: #fff; font-weight: 600; transform: skewX(-8deg); } .btn span { transform: skewX(8deg); }
+  .field { max-width: 26rem; } .field b { display: block; font-size: var(--text-label); letter-spacing: .04em; text-transform: uppercase; color: var(--color-muted); }
+  .field span { display: flex; align-items: center; min-height: 2.75rem; padding: 0 .75rem; border: 1.5px solid var(--color-border-strong); border-radius: 3px; }
+
+  .ftr { background: var(--color-navy-800); color: var(--color-on-navy-muted); font-size: var(--text-meta); }
+  .ftr div { max-width: var(--container-page); margin: auto; padding: 2rem 1rem; }
+  .bar { position: fixed; inset: auto 0 0; z-index: 5; display: flex; background: #fff; border-top: 1px solid var(--color-line); }
+  .bar > * { flex: 1; min-height: 4rem; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; font-size: var(--text-label); font-weight: 600; color: var(--color-muted); position: relative; }
+  .bar svg { width: 1.5rem; height: 1.5rem; }
+  .bar .on { color: var(--color-navy-600); font-weight: 700; } .bar .on::before { content: ""; position: absolute; inset: 0 1.25rem auto; height: 4px; background: var(--color-sky-500); }
+  body.has-bar { padding-bottom: 4rem; }
+
+  .item { display: flex; align-items: center; justify-content: space-between; gap: .75rem; width: 100%; min-height: 3rem; padding: .5rem 1.25rem; border-bottom: 1px solid var(--color-line); font-weight: 600; text-align: left; color: var(--color-ink); }
+  .item[aria-current] { background: var(--color-sky-50); color: var(--color-navy-600); box-shadow: inset 4px 0 0 var(--color-sky-500); }
+  .item svg { color: var(--color-navy-600); } .out { justify-content: flex-start; border: 0; }
+  .cap { padding: 1rem 1.25rem .25rem; font-size: var(--text-label); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--color-muted); }
+  [hidden] { display: none !important; }
+  .veil { position: fixed; inset: 0; z-index: 10; background: var(--color-overlay); }
+  .sheet { position: absolute; inset: auto 0 0; max-height: 92%; overflow: auto; background: #fff; border-radius: 12px 12px 0 0; }
+  .sheet > header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.25rem .5rem; } .sheet h2 { border: 0; padding: 0; }
+  .lang { display: flex; justify-content: space-between; align-items: center; padding: .75rem 1.25rem; border-bottom: 1px solid var(--color-line); } .lang .cap { padding: 0; }
+  .seg { display: inline-flex; border: 1.5px solid var(--color-navy-600); transform: skewX(-8deg); font-weight: 700; color: var(--color-navy-600); } .seg span { padding: .5rem 1rem; } .seg span:first-child { background: var(--color-navy-600); color: #fff; }
+
+  @media (min-width: 64rem) {
+    .phone { display: none !important; } .web { display: flex; }
+    .hdr > div { min-height: 4.5rem; padding: 0 2.5rem; gap: 1.5rem; } .hdr img { height: 2rem; }
+    .hdr nav a { display: flex; align-items: center; height: 4.5rem; padding: 0 1rem; border: solid transparent; border-width: 4px 0; font: 700 var(--text-tab) var(--font-display); text-transform: uppercase; }
+    .hdr nav a.on { border-bottom-color: var(--color-sky-500); }
+    .acts { margin-left: auto; align-items: center; gap: 1.5rem; font-weight: 700; position: relative; }
+    .acct { display: flex; align-items: center; gap: .5rem; width: 13.5rem; min-height: 2.75rem; padding: 0; font-weight: 700; } .acct svg { margin-left: auto; } .acct .av { background: #fff; color: var(--color-navy-600); }
+    .pop { position: absolute; z-index: 20; right: 0; top: calc(100% + .5rem); width: 24rem; background: #fff; color: var(--color-ink); border-radius: 3px; box-shadow: var(--shadow-menu); }
+    .pop .who { padding: 1rem 1.25rem; border-bottom: 1px solid var(--color-line); } .pop .item > svg { display: none; } .pop .out > svg { display: block; }
+    main { padding-inline: 2.5rem; } .cols { flex-direction: row; gap: 2.5rem; } .col:first-child { width: 60%; } .col:last-child { flex: 1; }
+    .card, .person { border-radius: 3px; } .date { width: 5rem; height: 4.5rem; }
+    .people { grid-template-columns: repeat(3, 1fr); align-items: start; }
+    .ftr div { display: flex; justify-content: space-between; padding-inline: 2.5rem; }
+    body.has-bar { padding-bottom: 0; }
+  }
+
+  /* The board that shows every screen */
+  .board { background: var(--color-surface); padding: 2.5rem; min-width: 76rem; }
+  .board h1, .board h2 { text-transform: none; border: 0; } .board h1 { font-size: 2.5rem; } .board h2 { font-size: 1.75rem; padding: 0; }
+  .board section { margin-top: 3rem; } .board p { max-width: 46rem; color: var(--color-muted); }
+  .frames { display: flex; gap: 1.5rem; margin-top: 1rem; align-items: flex-start; }
+  .frame { flex: none; overflow: hidden; background: #fff; border: 1px solid var(--color-border); border-radius: 6px; } .frame iframe { border: 0; transform-origin: 0 0; display: block; }
+</style>
+</head>
+<body>
+<script>
+const P = { chev: '<path d="m9 18 6-6-6-6"/>', left: '<path d="m15 18-6-6 6-6"/>', down: '<path d="m6 9 6 6 6-6"/>', search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>', cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M5 21v-1a6 6 0 0 1 14 0v1"/>', menu: '<path d="M4 6h16M4 12h16M4 18h16"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>' };
+const i = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const initials = (n) => n.split(" ").map((w) => w[0]).join("");
+const row = (label, detail, { href = "#", lead = "", count } = {}) => `<li><a class="row" href="${href}">${lead}<span>${label}${detail ? `<span class="meta">${detail}</span>` : ""}</span>${count ? `<span class="count" aria-label="${count} päätettävä pyyntö">${count}</span>` : ""}${i("chev")}</a></li>`;
+const espoo = { name: "Espoon Kevätjudo 2027", detail: "Kilpailunjohtaja · luonnos" };
+const USERS = {
+  leena: { name: "Leena Virtanen", organises: true, tasks: [espoo], people: [], entries: [["Leena Virtanen", "Vantaan Kesäjudo 2027 · la 5.6.2027", "ok", "Ilmoitettu"]] },
+  sanna: { name: "Sanna Lehtinen", organises: true, tasks: [], people: [["Eetu Lehtinen", "Huoltaja"], ["Iida Lehtinen", "Huoltaja"]], entries: [["Iida Lehtinen", "Pohjoisen Judokisat 2027 · la 30.1.2027", "warn", "Jonossa 3."]] },
+  aino: { name: "Aino Koskinen", organises: false, tasks: [], people: [], entries: [], requests: 1 },
+};
+
+function menuItems(u, key, page, withOmat) {
+  const item = (label, href, id, detail) => `<a class="item" href="${href}" ${id === page ? 'aria-current="page"' : ""}><span>${label}${detail ? `<span class="meta">${detail}</span>` : ""}</span>${i("chev")}</a>`;
+  return `${withOmat ? item("Omat", `?s=omat-${key}`, "omat") : ""}${item("Ilmoittautumiset", "#", "entries")}${item("Henkilöt", `?s=henkilot-${key}`, "henkilot")}${item("Omat tiedot", "#", "me")}
+    ${u.organises ? `<p class="cap">Tehtävät</p>${u.tasks.map((t) => item(t.name, "#", "", t.detail)).join("")}${item("Kaikki tehtävät", "#", "tasks")}` : ""}`;
+}
+const signOut = `<button class="item out">${i("out")}Kirjaudu ulos</button>`;
+
+const PAGES = {
+  omat: (u, key) => `<h1>Hei ${u.name.split(" ")[0]}</h1><div class="cols"><div class="col">
+      <section><h2>Ilmoittautumiset</h2>${u.entries.length ? `<div class="card">${u.entries.map(([n, d, tone, s]) => `<div class="entry"><span>${n}<span class="meta">${d}</span></span><span class="chip ${tone}">${s}</span></div>`).join("")}</div>` : '<p class="empty">Ei tulevia ilmoittautumisia.</p>'}<a class="all" href="#">Kaikki ilmoittautumiset</a></section>
+      ${u.organises ? `<section><h2>Tehtävät</h2>${u.tasks.length ? `<a class="comp" href="#"><span class="date"><span><b>13</b>MAALIS</span></span><div><h3>Espoon Kevätjudo 2027</h3><span class="meta">la 13.3.2027 · Espoo · Kilpailunjohtaja</span><span class="state">Luonnos <em>3 kohtaa puuttuu julkaisusta</em></span></div>${i("chev")}</a>` : '<p class="empty">Ei tulevia tehtäviä.</p>'}<a class="all" href="#">Kaikki tehtävät</a></section>` : ""}
+    </div><div class="col">
+      <section><h2>Henkilöt</h2><ul>${u.people.map(([n, r]) => row(n, r, { lead: `<b class="av">${initials(n)}</b>`, href: n[0] === "E" ? "?s=tiedot-sanna" : "#" })).join("")}${row("Kuka voi toimia puolestani", u.requests ? "Huoltajapyyntö odottaa päätöstäsi" : "Huoltajat, valmentajat ja seurat", { count: u.requests })}</ul><a class="all" href="?s=henkilot-${key}">Kaikki henkilöt</a></section>
+      <section><h2>Tili</h2><ul>${row("Omat tiedot", "Henkilö-, yhteys- ja judotiedot")}${row("Kirjautuminen", "Kirjaudu ulos tältä tai kaikilta laitteilta")}</ul></section>
+    </div></div>`,
+  henkilot: (u) => `<h1>Henkilöt</h1><p class="meta">Henkilöt, joiden puolesta voit toimia. Voit ilmoittaa heidät kilpailuihin.</p>
+    <div class="people">${[[u.name, "Minä", "info"], ...u.people.map(([n, r]) => [n, r, "ok"])].map(([n, r, tone]) => `<article class="person"><header><b class="av">${initials(n)}</b><div><h3>${n}</h3></div><span class="chip ${tone}">${r}</span></header><div class="links"><a href="#">Ilmoittautumiset</a><a href="${n[0] === "E" ? "?s=tiedot-sanna" : "#"}">Tiedot</a>${tone === "ok" ? '<a href="#">Kuka voi toimia</a>' : ""}</div></article>`).join("")}</div>
+    <a class="btn" href="#"><span>+ Lisää lapsi</span></a>`,
+  tiedot: () => `<h1>Eetu Lehtinen</h1><div class="field"><b>Etunimi</b><span>Eetu</span></div><div class="field"><b>Sukunimi</b><span>Lehtinen</span></div><div class="field"><b>Seura</b><span>Vantaan Jukara</span></div>`,
+  ilmo: () => `<h1>Ilmoittaudu</h1><p>Ilmoittautumisen lomake. Alapalkki on piilossa, koska tehtävällä on oma painikerivinsä.</p>`,
+};
+/** Back names the page it goes to, on the web; the phone header keeps its arrow. */
+const BACK = { henkilot: (k) => ["Omat", `?s=omat-${k}`], tiedot: (k) => ["Henkilöt", `?s=henkilot-${k}`], ilmo: () => ["Tampereen Talvijudo 2026", "#"] };
+
+function screen(id) {
+  const [page, key, open] = id.split("-");
+  const u = USERS[key], back = BACK[page]?.(key), bar = page !== "ilmo", current = page === "tiedot" ? "" : page;
+  document.body.classList.toggle("has-bar", bar);
+  document.body.insertAdjacentHTML("beforeend", `
+  <header class="hdr navy"><div>
+    ${back ? `<a class="hback phone" href="${back[1]}" aria-label="Takaisin: ${back[0]}">${i("left")}</a>` : ""}
+    <a href="#"><img src="../../packages/ui/assets/brand/judoliitto-logo-white.svg" alt="Judokisa, etusivu"></a>
+    ${bar ? "" : `<button class="hmenu phone" data-menu>${i("menu")}Valikko</button>`}
+    <nav class="web" aria-label="Päävalikko"><a href="#">Kilpailut</a><a href="#">Seurat</a><a class="on" href="?s=omat-${key}">Omat</a></nav>
+    <div class="acts web"><a href="#">Haku</a><a href="#">EN</a><button class="acct" data-menu><b class="av">${initials(u.name)}</b>${u.name}${i("down")}</button>
+      <div class="pop" data-panel ${open ? "" : "hidden"}><p class="who"><b>${u.name}</b></p>${menuItems(u, key, current, false)}${signOut}</div></div>
+  </div></header>
+  <main>${back ? `<a class="crumb web" href="${back[1]}">${i("left")}${back[0]}</a>` : ""}${PAGES[page](u, key)}</main>
+  <footer class="ftr"><div><span>Judokisa · Suomen Judoliitto</span></div></footer>
+  ${bar ? `<nav class="bar phone" aria-label="Päävalikko"><a href="#">${i("cal")}Kilpailut</a><a href="#">${i("search")}Haku</a><a class="${open ? "" : "on"}" href="?s=omat-${key}">${i("user")}Omat</a><button class="${open ? "on" : ""}" data-menu>${i("menu")}Valikko</button></nav>` : ""}
+  <div class="veil phone" data-panel ${open ? "" : "hidden"}><div class="sheet" role="dialog" aria-label="Valikko"><header><h2>Valikko</h2><button data-menu aria-label="Sulje valikko">${i("x")}</button></header>
+    ${bar ? "" : `<a class="item" href="#">Kilpailut${i("chev")}</a><a class="item" href="#">Haku${i("chev")}</a>`}<a class="item" href="#">Seurat${i("chev")}</a>
+    <p class="cap">${u.name}</p>${menuItems(u, key, current, !bar)}
+    <div class="lang"><span class="cap">Kieli</span><span class="seg"><span>Suomi</span><span>English</span></span></div>${signOut}</div></div>`);
+  document.querySelectorAll("[data-menu]").forEach((b) => b.addEventListener("click", () => document.querySelectorAll("[data-panel]").forEach((p) => (p.hidden = !p.hidden))));
+}
+
+const BOARD = [
+  ["1. Shorter menu", "Leena organises a competition. 9 rows become 6 on the web. Omat, Kuka voi toimia puolestani and Tili leave the menu; they are on the Omat page. The phone menu also drops Kilpailut, which the bottom bar has.", "omat-leena-menu", 780, 844],
+  ["2. Back link on the web", "The link names the page it goes to. The phone keeps its arrow in the header.", "henkilot-sanna", 640, 844],
+  ["3. Back link, one level deeper", "From Eetu's details, Back goes to Henkilöt, not to Omat.", "tiedot-sanna", 640, 700],
+  ["4. Omat: an organiser", "Four groups: Ilmoittautumiset, Tehtävät, Henkilöt and Tili.", "omat-leena", 820, 1240],
+  ["5. Omat: a parent", "Children are listed directly. Sanna has only past tasks, so Tehtävät stays with a link to them.", "omat-sanna", 820, 1300],
+  ["6. Omat: a teen", "Aino organises nothing, so Tehtävät is hidden. The guardian request waiting for her shows as a count.", "omat-aino", 720, 1000],
+  ["7. Phone menu during registration", "The bottom bar is hidden here, so the menu also lists Kilpailut, Haku and Omat.", "ilmo-sanna-menu", 0, 844],
+];
+const wanted = new URLSearchParams(location.search).get("s");
+if (wanted) screen(wanted);
+else {
+  document.documentElement.lang = "en";
+  const frame = (id, w, h, scale) => h ? `<div class="frame" style="width:${w * scale}px;height:${h * scale}px"><iframe title="${id} ${w} px" src="?s=${id}" style="width:${w}px;height:${h}px;transform:scale(${scale})"></iframe></div>` : "";
+  document.body.innerHTML = `<div class="board"><h1>Omat: menu, back link and page</h1><p>Web at 1440 px, phone at 390 px. The menus and the links between these screens work; other links go nowhere.</p>${BOARD.map(([t, d, id, web, phone]) => `<section><h2>${t}</h2><p>${d}</p><div class="frames">${frame(id, 1440, web, 0.55)}${frame(id, 390, phone, 0.8)}</div></section>`).join("")}</div>`;
+}
+</script>
+</body>
+</html>
