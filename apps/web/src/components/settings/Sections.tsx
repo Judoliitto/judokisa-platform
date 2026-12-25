@@ -17,15 +17,13 @@ import {
 import { useLocale, useTranslations } from "use-intl";
 import { browserApi } from "../../lib/api";
 import { formatDateRange, formatFinnishDay, formatFinnishTime } from "../../lib/dates";
-import type { EditRights } from "../../lib/edit-rights";
-import { AREAS, LEVELS } from "../../lib/filters";
+import { AREAS } from "../../lib/filters";
 import type { ManagedCompetition } from "../../lib/manage";
-import type { CheckCode, FieldErrors } from "../../lib/settings-form";
+import { levelsOffered, type CheckCode, type FieldErrors } from "../../lib/settings-form";
 import { EditSection, SectionFrame } from "./Section";
 
 interface Props {
   competition: ManagedCompetition;
-  rights: EditRights;
   /** The last date the calendars offer, "yyyy-mm-dd". */
   lastDate: string;
 }
@@ -70,7 +68,7 @@ function useFields(competition: ManagedCompetition) {
   };
 }
 
-export function Basics({ competition, rights }: Props) {
+export function Basics({ competition }: Props) {
   const { t, locale, error, needed } = useFields(competition);
   const level = useTranslations("calendar.levels");
   const area = useTranslations("calendar.areas");
@@ -79,7 +77,7 @@ export function Basics({ competition, rights }: Props) {
   const address = `judokisa.fi/kilpailut/${competition.slug}`;
   const draft = competition.status === "draft";
 
-  if (!rights.settings) {
+  if (!competition.editRights.canEditSettings) {
     return (
       <SectionFrame id="perustiedot" title={t("basics")} note={t("managerOnly")}>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -153,10 +151,10 @@ export function Basics({ competition, rights }: Props) {
               label={t("level")}
               name="level"
               defaultValue={competition.level}
-              options={LEVELS.filter(
-                // To or from KV also needs competition.create_kv (BR-CMP-007).
-                (value) => rights.kv || (value === "KV") === (competition.level === "KV"),
-              ).map((value) => ({ value, label: level(value as "Muu") }))}
+              options={levelsOffered(competition).map((value) => ({
+                value,
+                label: level(value as "Muu"),
+              }))}
               {...error(errors, "level")}
             />
             <Select
@@ -228,14 +226,14 @@ const MOMENTS = [
   ["changesAllowedUntil", "changes_allowed_until", "changes"],
 ] as const;
 
-export function Dates({ competition, rights, lastDate }: Props) {
+export function Dates({ competition, lastDate }: Props) {
   const { t, locale, calendarLabels, error, needed, moment } = useFields(competition);
   const days = [
     ["startsOn", competition.startsOn],
     ["endsOn", competition.endsOn],
   ] as const;
 
-  if (!rights.settings) {
+  if (!competition.editRights.canEditSettings) {
     return (
       <SectionFrame id="paivat" title={t("dates")} note={t("managerOnly")}>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -322,9 +320,9 @@ export function Dates({ competition, rights, lastDate }: Props) {
   );
 }
 
-export function Capacity({ competition, rights }: Props) {
+export function Capacity({ competition }: Props) {
   const { t, error } = useFields(competition);
-  if (!rights.settings) {
+  if (!competition.editRights.canEditSettings) {
     return (
       <SectionFrame id="kapasiteetti" title={t("capacity")} note={t("managerOnly")}>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -382,9 +380,9 @@ export function Capacity({ competition, rights }: Props) {
 
 const TEXTS = ["weighIn", "entryFee", "paymentInstructions"] as const;
 
-export function KeyFacts({ competition, rights }: Props) {
+export function KeyFacts({ competition }: Props) {
   const { t, locale, error } = useFields(competition);
-  if (!rights.settings) {
+  if (!competition.editRights.canEditSettings) {
     return (
       <SectionFrame id="tiedot" title={t("keyFacts")} note={t("managerOnly")}>
         <div className="flex flex-col gap-4">
@@ -443,9 +441,9 @@ const PLACE = [
   ["city", "city", 100],
 ] as const;
 
-export function Logistics({ competition, rights }: Props) {
+export function Logistics({ competition }: Props) {
   const { t, error, needed } = useFields(competition);
-  if (!rights.logistics) {
+  if (!competition.editRights.canEditLogistics) {
     return (
       <SectionFrame id="logistiikka" title={t("logistics")} note={t("managerOnly")}>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -523,9 +521,9 @@ export function Logistics({ competition, rights }: Props) {
   );
 }
 
-export function RefereeNeed({ competition, rights }: Props) {
+export function RefereeNeed({ competition }: Props) {
   const { t } = useFields(competition);
-  if (!rights.logistics) {
+  if (!competition.editRights.canEditLogistics) {
     return (
       <SectionFrame id="tuomarit" title={t("referees")} note={t("managerOnly")}>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

@@ -14,6 +14,7 @@ import { parse } from "yaml";
 import {
   authorize,
   canViewContact,
+  editRights,
   entryRights,
   type AccountPrincipal,
   type Principal,
@@ -323,6 +324,53 @@ describe("principal restrictions (authorization.md §3)", () => {
       );
       assert.deepEqual(entryRights(principal, COMPETITION_B), expected(["all"]), role);
     }
+  });
+
+  it("rights to edit a competition follow the matrix on that competition only (BR-CMP-007, BR-CMP-014)", () => {
+    for (const role of roleIds) {
+      const granted = (id: string, scopes: string[]) => {
+        const grants = matrix.actions.find((action) => action.id === id)?.grants ?? {};
+        return [...expand(role)].some((r) => scopes.includes(grants[r] ?? ""));
+      };
+      const expected = (scopes: string[]) => ({
+        canEditSettings: granted("competition.edit_settings", scopes),
+        canEditLogistics: granted("competition.edit_logistics", scopes),
+        canEditVideo: granted("video.manage", scopes),
+        // The level is a setting, so changing it to or from KV needs both.
+        canChangeKvLevel:
+          granted("competition.edit_settings", scopes) && granted("competition.create_kv", scopes),
+      });
+      const principal = principalWith(role);
+      assert.deepEqual(
+        editRights(principal, COMPETITION_A),
+        expected(["all", "competition"]),
+        role,
+      );
+      assert.deepEqual(editRights(principal, COMPETITION_B), expected(["all"]), role);
+    }
+  });
+
+  it("each role edits its own parts of a competition (BR-CMP-007, BR-CMP-014)", () => {
+    const rights = (principal: Principal) =>
+      Object.entries(editRights(principal, COMPETITION_A))
+        .filter(([, may]) => may)
+        .map(([part]) => part);
+    const settings = ["canEditSettings", "canEditLogistics"];
+    const expected: Record<string, string[]> = {
+      administrator: [...settings, "canEditVideo", "canChangeKvLevel"],
+      competition_manager: settings,
+      competition_responsible: ["canEditLogistics"],
+      video_operator: ["canEditVideo"],
+    };
+    for (const role of roleIds) {
+      assert.deepEqual(rights(principalWith(role)), expected[role] ?? [], role);
+    }
+    // Commission gives the KV level only together with the right to edit the settings.
+    const both = {
+      ...(principalWith("competition_manager") as AccountPrincipal),
+      federationRoles: ["commission"] as const,
+    };
+    assert.deepEqual(rights(both), [...settings, "canChangeKvLevel"]);
   });
 
   it("a teen cannot manage their own club memberships before 13, and can at 13", () => {

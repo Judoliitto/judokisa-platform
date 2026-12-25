@@ -627,7 +627,6 @@
       }
     },
     "settings": {
-      "loading": "Ladataan asetuksia",
       "save": "Tallenna",
       "saved": "Tallennettu",
       "sections": "Osiot",
@@ -774,7 +773,6 @@
     },
     "categories": {
       "title": "Sarjat",
-      "loading": "Ladataan sarjoja",
       "summaryDraft": "{categories, plural, one {# sarja} other {# sarjaa}} · järjestys on kilpailujärjestyksessä",
       "summaryEntries": "{categories, plural, one {# sarja} other {# sarjaa}} · {entries, plural, one {# ilmoittautunut} other {# ilmoittautunutta}}",
       "help": "Siirrä sarjaa vetämällä tai nuolipainikkeilla. Ikä lasketaan syntymävuodesta kilpailuvuonna {year}.",

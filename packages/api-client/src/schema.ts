@@ -1055,8 +1055,8 @@ export interface paths {
      * Get a competition for its managers
      * @description Every field of a competition of any status, its categories (with each category's version),
      *     extra field definitions, referee need, video settings and the setup checklist: the publish
-     *     requirements of BR-CMP-020 that are not met, and what the caller may do with the entries
-     *     (`entryRights`). The ETag is the competition's version, which every
+     *     requirements of BR-CMP-020 that are not met, what the caller may do with the entries
+     *     (`entryRights`) and which parts of the setup they may edit (`editRights`). The ETag is the competition's version, which every
      *     setup edit except a category's own changes (conventions §7). A competition the caller may not
      *     manage gets 404 (BR-CMP-001).
      */
@@ -1699,6 +1699,21 @@ export interface components {
     /** @enum {string} */
     DelegationType: "guardian" | "coach" | "trusted_helper";
     /**
+     * @description Which parts of the competition's setup the caller may edit, by the permission matrix alone:
+     *     to show the other parts read-only (BR-CMP-014). Not part of the competition's `version`.
+     *     Every operation checks its own permission.
+     */
+    EditRights: {
+      /** @description Change the level to or from KV (BR-CMP-007). */
+      canChangeKvLevel: boolean;
+      /** @description Edit the logistics (`competition.edit_logistics`). */
+      canEditLogistics: boolean;
+      /** @description Edit the settings, categories and extra fields (`competition.edit_settings`). */
+      canEditSettings: boolean;
+      /** @description Edit the video page (`video.manage`). */
+      canEditVideo: boolean;
+    };
+    /**
      * @description An entry (domain-model.md §5) as its registrant side and the competition's staff see it.
      *     `warnings` are EntryWarnings, derived when read (domain-model.md §11).
      */
@@ -2013,6 +2028,7 @@ export interface components {
       changesAllowedUntil: components["schemas"]["Timestamp"] | null;
       city: string | null;
       completedAt: components["schemas"]["Timestamp"] | null;
+      editRights: components["schemas"]["EditRights"];
       endsOn: components["schemas"]["Date"];
       entryFee: components["schemas"]["NullableLText"];
       entryRights: components["schemas"]["EntryRights"];

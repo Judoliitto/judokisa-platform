@@ -1194,8 +1194,8 @@ paths:
       description: |
         Every field of a competition of any status, its categories (with each category's version),
         extra field definitions, referee need, video settings and the setup checklist: the publish
-        requirements of BR-CMP-020 that are not met, and what the caller may do with the entries
-        (`entryRights`). The ETag is the competition's version, which every
+        requirements of BR-CMP-020 that are not met, what the caller may do with the entries
+        (`entryRights`) and which parts of the setup they may edit (`editRights`). The ETag is the competition's version, which every
         setup edit except a category's own changes (conventions §7). A competition the caller may not
         manage gets 404 (BR-CMP-001).
       x-permission: competition.view_manage
@@ -3445,7 +3445,7 @@ components:
          venueName, streetAddress, city, tatamiCount, matchDurationMinutes, refereeTarget,
          refereeReplyDays, openCall, refereeNeed, weighIn, entryFee, paymentInstructions,
          previousEditionId, publishedAt, cancelledAt, cancellationReason, completedAt,
-         categories, extraFields, video, setupChecklist, entryRights]
+         categories, extraFields, video, setupChecklist, entryRights, editRights]
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
         version: { type: string }
@@ -3506,6 +3506,7 @@ components:
           description: Empty when the competition can be published.
           items: { $ref: '#/components/schemas/SetupChecklistItem' }
         entryRights: { $ref: '#/components/schemas/EntryRights' }
+        editRights: { $ref: '#/components/schemas/EditRights' }
     EntryRights:
       type: object
       description: |
@@ -3519,6 +3520,19 @@ components:
         canView: { type: boolean, description: See every entry (BR-REG-101). }
         canEdit: { type: boolean, description: Change and withdraw entries (BR-REG-103). }
         canPromote: { type: boolean, description: Promote from the waiting list by hand (BR-REG-104). }
+    EditRights:
+      type: object
+      description: |
+        Which parts of the competition's setup the caller may edit, by the permission matrix alone:
+        to show the other parts read-only (BR-CMP-014). Not part of the competition's `version`.
+        Every operation checks its own permission.
+      required: [canEditSettings, canEditLogistics, canEditVideo, canChangeKvLevel]
+      additionalProperties: false
+      properties:
+        canEditSettings: { type: boolean, description: 'Edit the settings, categories and extra fields (`competition.edit_settings`).' }
+        canEditLogistics: { type: boolean, description: 'Edit the logistics (`competition.edit_logistics`).' }
+        canEditVideo: { type: boolean, description: 'Edit the video page (`video.manage`).' }
+        canChangeKvLevel: { type: boolean, description: 'Change the level to or from KV (BR-CMP-007).' }
     StaffRole:
       type: string
       enum: [competition_manager, competition_responsible, judoshiai_operator, video_operator]

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { changedFields, issueErrors, reader } from "./settings-form.ts";
+import { changedFields, issueErrors, levelsOffered, reader } from "./settings-form.ts";
 
 function form(values: Record<string, string>) {
   const data = new FormData();
@@ -30,6 +30,25 @@ describe("settings form", () => {
       changedFields({ registrationOpensAt: "2026-12-31T22:00:00.000Z", city: "Vantaa" }, values),
       { city: "Espoo" },
     );
+  });
+
+  it("offers the change to or from KV only with the right to it (BR-CMP-007)", () => {
+    const rights = {
+      canEditSettings: true,
+      canEditLogistics: true,
+      canEditVideo: false,
+      canChangeKvLevel: false,
+    };
+    const every = levelsOffered({
+      level: "Muu",
+      editRights: { ...rights, canChangeKvLevel: true },
+    });
+    assert.ok(every.includes("KV"));
+    assert.deepEqual(
+      levelsOffered({ level: "Muu", editRights: rights }),
+      every.filter((level) => level !== "KV"),
+    );
+    assert.deepEqual(levelsOffered({ level: "KV", editRights: rights }), ["KV"]);
   });
 
   it("compares texts that end in Z as texts", () => {

@@ -1,7 +1,8 @@
 // The settings forms' values: how typed text becomes the API's fields, and which fields an
 // edit sends (BR-CMP-014: only those that change). Pure, so it is tested without rendering.
 import { finnishFromInstant, instantFromFinnish, isoFromFinnishDate } from "@judokisa/ui/values";
-import type { FieldIssue } from "./manage.ts";
+import { LEVELS } from "./filters.ts";
+import type { FieldIssue, ManagedCompetition } from "./manage.ts";
 
 export type FieldError =
   "required" | "invalid_value" | "invalid_date" | "date_order" | "slug_taken" | "number";
@@ -75,6 +76,16 @@ export function changedFields<T extends object>(current: object, values: T): Par
   return Object.fromEntries(
     Object.entries(values).filter(([field, value]) => !same(now[field], value)),
   ) as Partial<T>;
+}
+
+/** The levels the caller may give the competition; to or from KV needs its own right (BR-CMP-007). */
+export function levelsOffered({
+  level,
+  editRights,
+}: Pick<ManagedCompetition, "level" | "editRights">) {
+  return LEVELS.filter(
+    (value) => editRights.canChangeKvLevel || (value === "KV") === (level === "KV"),
+  );
 }
 
 /** The API's field errors (422) by form field: "/refereeNeed/0/minCount" → "refereeNeed.0.minCount". */

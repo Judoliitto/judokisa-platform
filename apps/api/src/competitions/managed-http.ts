@@ -1,4 +1,4 @@
-import { entryRights, type Principal } from "@judokisa/authz";
+import { editRights, entryRights, type Principal } from "@judokisa/authz";
 import { problem } from "../problem.ts";
 import type { RequestContext } from "../route.ts";
 import { competitionScope } from "./managed-repository.ts";
@@ -15,7 +15,11 @@ export function requireIfMatch(ifMatch: string | undefined): string {
 
 /** ManagedCompetition as the caller gets it: with their own rights, which are never stored with it. */
 export function managedBody(principal: Principal, competition: ManagedCompetition) {
-  return { ...competition, entryRights: entryRights(principal, competition.id) };
+  return {
+    ...competition,
+    entryRights: entryRights(principal, competition.id),
+    editRights: editRights(principal, competition.id),
+  };
 }
 
 export function managedResponse(principal: Principal, result: ManagementResult) {

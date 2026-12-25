@@ -198,6 +198,33 @@ export function entryRights(principal: Principal, competitionId: string): EntryR
   };
 }
 
+/** Which parts of a competition's setup a caller may edit, from the matrix alone (BR-CMP-014). */
+export interface EditRights {
+  /** `competition.edit_settings`. */
+  readonly canEditSettings: boolean;
+  /** `competition.edit_logistics`. */
+  readonly canEditLogistics: boolean;
+  /** `video.manage`. */
+  readonly canEditVideo: boolean;
+  /** Change the level to or from KV: a settings edit that also needs `competition.create_kv` (BR-CMP-007). */
+  readonly canChangeKvLevel: boolean;
+}
+
+/**
+ * The caller's rights to edit the competition, so that a client can show the other parts
+ * read-only. Each operation still authorizes its own request.
+ */
+export function editRights(principal: Principal, competitionId: string): EditRights {
+  const may = (action: ActionId) => authorize(principal, action, { competitionId }).allowed;
+  const canEditSettings = may("competition.edit_settings");
+  return {
+    canEditSettings,
+    canEditLogistics: may("competition.edit_logistics"),
+    canEditVideo: may("video.manage"),
+    canChangeKvLevel: canEditSettings && may("competition.create_kv"),
+  };
+}
+
 /** The results client's only actions (§3). */
 const RESULTS_CLIENT_ACTIONS: ReadonlySet<string> = new Set([
   "results.upload",
