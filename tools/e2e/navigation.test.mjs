@@ -341,12 +341,10 @@ describe("AC-UI-012 — A subpage leads back to the page above it", () => {
       await none(omat);
       await arrow(page, omat).click();
       await onOmat(page);
-      assert.equal(
-        await header(page)
-          .getByRole("link", { name: /^Takaisin/ })
-          .count(),
-        0,
-      );
+      // The arrow goes once Omat has rendered, which may be after the address changes.
+      await header(page)
+        .getByRole("link", { name: /^Takaisin/ })
+        .waitFor({ state: "detached" });
     });
   });
 });
