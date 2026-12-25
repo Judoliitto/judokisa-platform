@@ -1,14 +1,13 @@
 // The request bodies of createEntries and updateEntry. In createEntries a malformed body or an unknown field fails the whole
 // request; a problem in one item is that item's own failure (features/registration.md §4).
 import { isUuidV7 } from "@judokisa/db";
-import type { ExtraField } from "../competitions/category-input.ts";
+import { MAX_EXTRA_FIELDS, type ExtraField } from "../competitions/category-input.ts";
 import { invalid, object } from "../competitions/edit-input.ts";
 import { problem, type FieldIssue } from "../problem.ts";
 import type { EligibilityWarning } from "./eligibility.ts";
 import { invalidExtraValues, missingExtraFields, type ExtraValue } from "./extra-values.ts";
 
 const MAX_ENTRIES = 100;
-const MAX_EXTRA_VALUES = 1000;
 
 /** The contact details and extra values are personal data: never logged. */
 export interface NewEntry {
@@ -134,7 +133,7 @@ function fieldReader(values: Record<string, unknown>, path: string) {
     return parsed;
   };
   const extraValues: Parser<ExtraValue[]> = (list) => {
-    if (!Array.isArray(list) || list.length > MAX_EXTRA_VALUES) return undefined;
+    if (!Array.isArray(list) || list.length > MAX_EXTRA_FIELDS) return undefined;
     return list.flatMap((row: unknown, position) => {
       const { key, value } = object(row, ["key", "value"]);
       const parsed = extraValue(value);

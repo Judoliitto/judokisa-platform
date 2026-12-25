@@ -37,7 +37,7 @@ Volume is tiny (§9: thousands of persons, tens of thousands of registrations an
 
 - **Requirements:** SQL with joins and transactions; no instance to start or stop, so **no cold start**; available in Stockholm (since May 2026); IAM-token connections without a VPC; managed backups (cross-region copy to verify). It supports a **subset** of PostgreSQL. As of this check:
   - not supported: triggers, extensions (e.g. no `pg_trgm` for fuzzy name matching), `SERIAL` sequences (use UUIDs or identity columns), nested transactions
-  - limits: at most 10,000 rows changed per transaction (counting index entries); one DDL statement per transaction, not mixed with data changes; connections time out after 1 hour
+  - limits: at most 3,000 rows changed per transaction, whatever the number of indexes, and at most 10 MiB of changed data ([quotas](https://docs.aws.amazon.com/aurora-dsql/latest/userguide/CHAP_quotas.html), read 25.12.2026); one DDL statement per transaction, not mixed with data changes; connections time out after 1 hour
   - concurrency is optimistic: conflicting transactions fail at commit and must be retried
   - **foreign key support is contradictory** across sources — must be verified
 - **Cost:** pay per use with an ongoing free tier of 100,000 processing units and 1 GB of storage per month; at Judokisa's volume most months should be near zero (Stockholm prices to verify).
@@ -82,12 +82,14 @@ If the spike shows a blocker — most likely foreign keys, or conflict rates on 
 5. A migration tool that respects one DDL statement per transaction.
 6. Developer loop: local PostgreSQL plus a CI job against a DSQL cluster.
 
+With point 1, confirm the limit of 3,000 changed rows per transaction on the largest writes, such as a batch of 100 entries with every extra field.
+
 ## Consequences
 
 - **SQL subset rule:** schema and queries use only features that both DSQL and ordinary PostgreSQL support — no triggers, extensions, stored procedures or sequences. Written into `domain-model.md` and AGENTS.md.
 - **IDs are UUIDs** (time-ordered, e.g. UUIDv7). The stable account identifier (§4.19) is one of these.
 - **Retry wrapper** around every write transaction; writes are idempotent (architecture.md cross-cutting rule 5).
-- **Large jobs are batched** under the 10,000-row limit — relevant to match history regeneration and the later migration.
+- **Large jobs are batched** under the 3,000-row limit — relevant to match history regeneration and the later migration.
 - **Search and duplicate detection** run in application code or a small precomputed table, not database extensions.
 - **Audit log** is an append-only table in the same database.
 

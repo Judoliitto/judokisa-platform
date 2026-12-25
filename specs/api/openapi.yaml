@@ -3296,7 +3296,7 @@ components:
         refereeTarget: { type: [integer, 'null'], minimum: 0 }
         refereeNeed:
           type: array
-          maxItems: 1600
+          maxItems: 1000
           description: The whole list of per-level needs (domain-model.md §4 CompetitionRefereeNeed).
           items: { $ref: '#/components/schemas/RefereeNeed' }
     RefereeNeed:
@@ -3404,7 +3404,7 @@ components:
       properties:
         items:
           type: array
-          maxItems: 1000
+          maxItems: 20
           items: { $ref: '#/components/schemas/ExtraFieldDefinition' }
     CancelCompetition:
       type: object
@@ -3874,7 +3874,7 @@ components:
         contactPhone: { type: [string, 'null'], maxLength: 40 }
         extraValues:
           type: array
-          maxItems: 1000
+          maxItems: 20
           items: { $ref: '#/components/schemas/ExtraValue' }
         acceptWarnings: { type: boolean, default: false }
     NewEntry:
@@ -3894,7 +3894,7 @@ components:
         contactPhone: { type: [string, 'null'], maxLength: 40 }
         extraValues:
           type: array
-          maxItems: 1000
+          maxItems: 20
           items: { $ref: '#/components/schemas/ExtraValue' }
         acceptWarnings:
           type: boolean
