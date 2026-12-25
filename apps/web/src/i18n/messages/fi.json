@@ -1645,7 +1645,7 @@
       "other": "Tallentaminen epäonnistui. Yritä uudelleen."
     },
     "adminRequiredField": "Vain ylläpitäjä voi tehdä tämän muutoksen.",
-    "clubReason": "Seuraa ei voi muuttaa tällä sivulla.",
+    "clubReason": "Seuran vaihtaminen ei ole vielä mahdollista Judokisassa.",
     "whoCanActOwn": "Kuka voi toimia puolestani",
     "whoCanAct": "Kuka voi toimia hänen puolestaan"
   },

@@ -57,7 +57,7 @@ A PR that mixes one of these with other work is split, and only the other part m
 4. Stay within those ACs. Comment or file an issue for gaps. Record lessons in the same PR as spec fixes, open questions or ADR results.
 5. Run parallel issues in separate branches or worktrees only for disjoint files. Otherwise block the second on the first. For additive-only shared edits, each branch must merge latest main and rerun checks before merging.
 6. Batch P3 and one-line P2 fixes in one branch and PR, the sole exception to item 2.
-7. Every PR includes `Closes #n` for each issue it delivers. Track assignments on GitHub and progress in the per-slice CI report. Scope or order changes go through a delivery-plan PR.
+7. Every PR includes `Closes #n` for each issue it delivers. Track assignments on GitHub and check slice progress in the CI test logs as described in the [delivery plan](specs/delivery-plan.md#4-progress). Scope or order changes go through a delivery-plan PR.
 
 Labels: `slice-0a`, `slice-0b`, `slice-1` … `slice-5`, `in progress`, `blocked`, `needs-decision` (waiting for Markus), and for bugs `bug`, `P0`–`P3`, `found-in-review`.
 

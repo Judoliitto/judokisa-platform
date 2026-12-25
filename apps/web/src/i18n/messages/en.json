@@ -1645,7 +1645,7 @@
       "other": "Saving failed. Try again."
     },
     "adminRequiredField": "Only an administrator can make this change.",
-    "clubReason": "The club can't be changed on this page.",
+    "clubReason": "Changing the club isn't possible in Judokisa yet.",
     "whoCanActOwn": "Who can act for me",
     "whoCanAct": "Who can act for them"
   },
