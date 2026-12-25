@@ -57,6 +57,7 @@ The query logic and beginner-event name patterns are specified when the StarttiC
 - Under 13: cannot sign up on their own; a guardian can create a login for them
 - 13–17: can sign up on their own; guardians keep their rights until 18
 - 18: guardian delegations end automatically (see [§4.16](4.16-identity-and-delegation.md))
+- Public competitor page of a 13–17-year-old: the athlete and their guardians can each hide and show it, and the latest change applies; under 13 only a guardian decides (§4.17)
 
 ## Delegation Rules
 - A delegation is only effective while its status is Active and, for Guardian type, before the subject's 18th birthday

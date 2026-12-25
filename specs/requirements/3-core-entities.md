@@ -66,6 +66,7 @@ The identity of an individual — adult or child, Finnish or foreign, with or wi
 - Set by the person themselves (13+), or by a guardian or trusted helper (§2.6); for children under 13, only guardians can set it
 - Uploaded photos are cropped to a square, resized, and stripped of embedded metadata (e.g. location)
 - Shown on the person's profile, personal record page and — if the public page is visible — the public competitor page
+- Club Representatives (for their club's members) and competition staff (for persons entered in their competition) see it, read-only (§4.17)
 - Anyone can report an inappropriate picture; Administrators can remove it
 
 **Contact details for minors:** for a person under 18, notifications go to their guardians (and to the child if they have a login). The event contact on a registration is pre-filled with the child's own email, otherwise a guardian's; if neither exists, the registrant types a parent's email (Q88). A registrant who may not see these details, such as a Club Representative, gets their own pre-filled instead (Q121).

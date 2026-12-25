@@ -99,7 +99,7 @@ Added to `api/openapi.yaml` by the issues that build them.
 |---|---|---|
 | `BR-REC-001` | The public page shows avatar, name, clubs with a confirmed membership, number of competitions, number of 1st, 2nd and 3rd places, wins by winning score over the whole career, and the competition history: date, competition, category, weight class, club at the time and placement | §4.17 |
 | `BR-REC-002` | Losses are private. The page and its API answer contain no losses, win percentage, match count, matches, opponents or wins per competition, and no field that says such data was left out | §4.17, Q32, Markus 25.12.2026 |
-| `BR-REC-003` | The page exists only for a competitor (section 3) whose page is visible and who isn't erased. In every other case the answer is the same 404 as for an unknown ID | §4.17, Q155 (working assumption), `BR-AUTH-015` |
+| `BR-REC-003` | The page exists only for a competitor (section 3) whose page is visible and who isn't erased. In every other case the answer is the same 404 as for an unknown ID | §4.17, Q155, `BR-AUTH-015` |
 | `BR-REC-004` | The page is not indexed: it answers `X-Robots-Tag: noindex` and is in no sitemap | Q52, `BR-PRV-014` |
 
 ### Private record
@@ -117,7 +117,7 @@ Added to `api/openapi.yaml` by the issues that build them.
 | `BR-REC-022` | The avatar's belt has the colour of the person's current grade: 6th kyu white, 5th yellow, 4th orange, 3rd green, 2nd blue, 1st brown, and every dan grade black. Without a grade it is white. When the grade changes, every new answer shows the new belt. The choice of avatar never changes the grade | §3 Person, Q153, Q156 |
 | `BR-REC-008` | Hiding takes effect at once in every new answer. The public page uses the cache class `public-live` (5 seconds, no stale copies), both as a page and in the API, so a hidden page is gone within 10 seconds. A link in a competitor list may stay for up to 6 minutes (`public-slow`) and then leads to the 404 page | §4.17, api/conventions.md §10 |
 | `BR-REC-009` | The page is visible by default. While hidden it answers 404 to everyone, including those who can act for the person, because public answers are the same for every caller (`BR-API-007`). They see the same information, and that the page is hidden, in the private record | §4.17, Q32 |
-| `BR-REC-010` | The avatar and the visibility are changed by the person if 13 or older, a guardian, a trusted helper or an Administrator. For a child under 13 only a guardian or an Administrator changes them, even if the child has a login. Someone aged 13–17 and their guardians can each change them, and the latest change applies. Age is by exact date of birth; without one, the person counts as under 13 | §3 Person, §4.17, `BR-ID-026`, Q154 (working assumption) |
+| `BR-REC-010` | The avatar and the visibility are changed by the person if 13 or older, a guardian, a trusted helper or an Administrator. For a child under 13 only a guardian or an Administrator changes them, even if the child has a login. Someone aged 13–17 and their guardians can each change them, and the latest change applies. Age is by exact date of birth; without one, the person counts as under 13 | §3 Person, §4.17, `BR-ID-026`, Q154 |
 
 ### Search and links
 
@@ -418,5 +418,3 @@ None.
 | Q13 — Names in results after deletion | Results keep the name; the page is gone | BR-REC-003, BR-REC-021 |
 | Q31 — Byes, walkovers, disqualifications | Byes aren't counted; a walkover is a win and a loss; a disqualification is a loss; a walkover whose points don't show who won is listed without a win or loss | BR-REC-013, BR-REC-014 |
 | Q34, Q65 — Other ways of winning | Ippon, Waza-ari and Yuko; everything else is "other" with the reason | BR-REC-015 |
-| Q154 — Who decides on a teenager's public page? | The athlete from 13 and the guardians; the latest change applies | BR-REC-010 |
-| Q155 — Who has a public page? | Only a person who has competed or is entered | BR-REC-003 |
