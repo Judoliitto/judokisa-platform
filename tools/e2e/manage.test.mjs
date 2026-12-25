@@ -325,6 +325,65 @@ describe("manager shell", () => {
     });
   });
 
+  // BR-CMP-018: at most 20 extra fields. 19 are added to the database and removed again; the
+  // 20th is only added to the editor, not saved.
+  it("BR-CMP-018: the 20th extra field disables adding, and removing one allows it again", async () => {
+    const draft = "0193a5c0-0000-7000-8000-000000000205";
+    const db = createPool({ DATABASE_URL: derivedUrls(localEnv()).DATABASE_URL }, 1);
+    const ids = Array.from(
+      { length: 19 },
+      (_, index) => `0193a5c0-0000-7000-8000-0000000049${String(20 + index)}`,
+    );
+    const remove = async () => {
+      for (const id of ids) {
+        await db.query("DELETE FROM extra_field_definitions WHERE id = $1", [id]);
+      }
+    };
+    try {
+      await remove();
+      for (const [index, id] of ids.entries()) {
+        const number = String(index + 1);
+        await db.query(
+          "INSERT INTO extra_field_definitions (id, competition_id, key, label_fi, type, required, position, created_at, updated_at) VALUES ($1, $2, $3, $4, 'text', false, $5, $6, $6)",
+          [id, draft, `limit_${number}`, `Kysymys ${number}`, index + 1, "2026-11-22T08:00:00Z"],
+        );
+      }
+      await signedIn("Leena Virtanen", {}, async (page) => {
+        await page.goto(`${origin}/hallinta/kilpailut/${draft}/lisakentat`, {
+          waitUntil: "networkidle",
+        });
+        const add = page.getByRole("button", { name: "Lisää lisäkenttä" });
+        const limit = "Lisäkenttiä voi olla enintään 20.";
+        const focused = () =>
+          page.evaluate(
+            () =>
+              document.activeElement?.getAttribute("aria-label") ??
+              document.activeElement?.textContent,
+          );
+        assert.equal(await add.isEnabled(), true);
+        assert.equal(await page.getByText(limit).count(), 0);
+
+        await add.press("Enter");
+        const editor = page.getByRole("region", { name: "Uusi lisäkenttä" });
+        await editor.getByRole("textbox", { name: "Suomeksi" }).first().fill("Leiri");
+        await editor.getByRole("button", { name: "Valmis" }).press("Enter");
+        await page.getByText(limit).waitFor();
+        assert.equal(await add.isDisabled(), true);
+        const description = await add.getAttribute("aria-describedby");
+        assert.equal(await page.locator(`[id="${description}"]`).textContent(), limit);
+        assert.equal(await focused(), "Muokkaa Leiri");
+
+        await page.getByRole("button", { name: "Poista Kysymys 1", exact: true }).press("Enter");
+        await page.getByText(limit).waitFor({ state: "detached" });
+        assert.equal(await add.isEnabled(), true);
+        assert.equal(await focused(), "Lisää lisäkenttä");
+      });
+    } finally {
+      await remove();
+      await db.end();
+    }
+  });
+
   // AC-CMP-018: the Video tab's part, a stream address per tatami (the API checks the rules).
   // Sanna is the Video Operator of Lahden Marraskuun Judo 2026 (published), which may change its video.
   it("AC-CMP-018: the Video Operator refuses an http address, saves a YouTube stream for tatami 1, and restores the address", async () => {

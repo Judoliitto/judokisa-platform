@@ -18,6 +18,7 @@ import { SectionFrame } from "../components/settings/Section";
 import { browserApi } from "../lib/api";
 import {
   FIELD_TYPES,
+  MAX_EXTRA_FIELDS,
   definitionsOf,
   draftFields,
   fieldProblems,
@@ -142,6 +143,9 @@ function FieldSummary({ field, children }: { field: DraftField; children?: React
   );
 }
 
+/** The focus target of the add button; the others are the fields' uids. */
+const ADD = "add";
+
 interface EditingField {
   working: DraftField;
 }
@@ -170,11 +174,21 @@ function ExtraFieldsEditor({
   const editorHeading = useRef<HTMLHeadingElement>(null);
   const editingUid = editing?.working.uid;
   const editorHeadingId = useId();
+  const page = useRef<HTMLDivElement>(null);
+  // Where the focus goes once the button that was used is gone or out of reach.
+  const [returnTo, setReturnTo] = useState<string | null>(null);
+  const full = fields.length >= MAX_EXTRA_FIELDS;
 
   // The editor's heading takes the focus when a field is opened, so a keyboard user is there.
   useEffect(() => {
     if (editingUid !== undefined) editorHeading.current?.focus();
   }, [editingUid]);
+
+  useEffect(() => {
+    if (returnTo === null) return;
+    page.current?.querySelector<HTMLElement>(`[data-focus="${returnTo}"] button`)?.focus();
+    setReturnTo(null);
+  }, [returnTo]);
 
   function startEdit(field: DraftField) {
     onEdit();
@@ -189,8 +203,10 @@ function ExtraFieldsEditor({
   }
 
   function cancelEdit() {
+    if (!editing) return;
     setProblems([]);
     setEditing(null);
+    setReturnTo(editing.working.key === "" ? ADD : editing.working.uid);
   }
 
   function keepEdited() {
@@ -209,11 +225,15 @@ function ExtraFieldsEditor({
     });
     setProblems([]);
     setEditing(null);
+    // A new field that filled the list leaves the add button disabled.
+    const adds = working.key === "";
+    setReturnTo(adds && fields.length + 1 < MAX_EXTRA_FIELDS ? ADD : working.uid);
   }
 
   function removeField(uid: string) {
     onEdit();
     setFields((previous) => previous.filter((field) => field.uid !== uid));
+    setReturnTo(ADD);
   }
 
   function reorder(ids: string[]) {
@@ -233,16 +253,18 @@ function ExtraFieldsEditor({
       content: <FieldSummary field={field} />,
       actions: (
         <div className="flex flex-wrap gap-2">
-          <Button
-            variant="secondary"
-            aria-label={t("editNamed", { name: field.fi })}
-            isDisabled={pending || editing !== null}
-            onPress={() => {
-              startEdit(field);
-            }}
-          >
-            {t("edit")}
-          </Button>
+          <span data-focus={field.uid} className="flex">
+            <Button
+              variant="secondary"
+              aria-label={t("editNamed", { name: field.fi })}
+              isDisabled={pending || editing !== null}
+              onPress={() => {
+                startEdit(field);
+              }}
+            >
+              {t("edit")}
+            </Button>
+          </span>
           <Button
             variant="secondary"
             aria-label={t("removeNamed", { name: field.fi })}
@@ -259,7 +281,7 @@ function ExtraFieldsEditor({
   });
 
   return (
-    <div className="mx-auto flex max-w-page flex-col gap-8 px-4 py-8 lg:px-10">
+    <div ref={page} className="mx-auto flex max-w-page flex-col gap-8 px-4 py-8 lg:px-10">
       <div className="flex flex-col gap-2">
         <h2 className="font-display text-section font-extrabold text-navy-600 uppercase italic">
           {t("heading")}{" "}
@@ -302,8 +324,13 @@ function ExtraFieldsEditor({
       )}
 
       {!editing && (
-        <div>
-          <Button variant="secondary" isDisabled={pending} onPress={addField}>
+        <div data-focus={ADD} className="flex flex-col items-start">
+          <Button
+            variant="secondary"
+            isDisabled={pending}
+            disabledReason={full ? t("limitReached", { max: MAX_EXTRA_FIELDS }) : undefined}
+            onPress={addField}
+          >
             {t("add")}
           </Button>
         </div>

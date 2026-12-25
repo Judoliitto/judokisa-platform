@@ -574,6 +574,7 @@
       "addOption": "Add option",
       "done": "Done",
       "cancel": "Cancel",
+      "limitReached": "A competition can have at most {max} extra fields.",
       "finishEditingFirst": "Save or cancel the field being edited first.",
       "problemsTitle": "The field cannot be kept yet",
       "problems": {

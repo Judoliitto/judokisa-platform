@@ -574,6 +574,7 @@
       "addOption": "Lisää vaihtoehto",
       "done": "Valmis",
       "cancel": "Peruuta",
+      "limitReached": "Lisäkenttiä voi olla enintään {max}.",
       "finishEditingFirst": "Tallenna tai peruuta muokattava kenttä ensin.",
       "problemsTitle": "Kenttää ei voi vielä tallentaa",
       "problems": {
