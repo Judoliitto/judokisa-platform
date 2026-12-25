@@ -18,7 +18,7 @@ Show an athlete's judo career in one place. Everyone sees the achievements on a 
 **In scope** (proposed for slice 6; every AC in this spec is in it)
 - Public competitor page at `/kilpailijat/<personId>`
 - Private record at `/omat/historia` and `/omat/henkilot/<personId>/historia`
-- Ready-made avatars: a judo gi with a choice of belt colour
+- Ready-made avatars: a judo gi or one of four characters, with the belt of the person's grade
 - Hiding and showing the public page
 - Competitor search in Haku, and linked names in a competition's public competitor list
 - The rules for counting competitions, podiums, wins and losses
@@ -39,7 +39,7 @@ Match, Placement and Person are defined in domain-model.md. This feature only re
 
 | Entity | Field / derived value | Notes |
 |---|---|---|
-| Person | `profile_picture_key` *(new column)* | `avatar:white`, `avatar:yellow`, `avatar:orange`, `avatar:green`, `avatar:blue`, `avatar:brown`, `avatar:black`, or null for initials |
+| Person | `profile_picture_key` *(new column)* | `avatar:gi`, `avatar:short-hair`, `avatar:ponytail`, `avatar:fox`, `avatar:bear`, or null for initials. The belt is not stored: it comes from `judo_grade` when read (`BR-REC-022`) |
 | Person | `public_page_visible` *(new column)* | Null reads as visible, so existing rows need no update |
 | Match | *new table* | domain-model.md §7. `source_upload_id` and `round` may be null: seeded matches have no upload, and JudoShiai's files give no round |
 | Placement | *new table* | domain-model.md §7 |
@@ -51,7 +51,7 @@ Match, Placement and Person are defined in domain-model.md. This feature only re
 - **Counted match:** defined in `BR-REC-013`.
 - **Competitor:** a person with an individual entry in status `registered` in a competition that is `published` or `completed`, or with a counted match or a placement in an individual category of such a competition linked to them.
 
-**Seed:** sample-data.md §6 has Aino's totals and 8 of her 23 matches. The seed issue adds the six missing competitions, the other 15 matches, and Person records for the opponents that the tests link to, first to sample-data.md and then to the seed. The totals in §6.1, §6.2 and §6.4 must still hold.
+**Seed:** sample-data.md §6 lists Aino's full record: her totals, her seven competitions, all 23 matches and the Person records of the three opponents linked to their results. The seed holds them, and the totals in §6.1, §6.2 and §6.4 must hold.
 
 **To correct in domain-model.md §7 (slice 7):** its table derives the winning score from the win code. JudoShiai's win codes are reliable only from 0 to 4, so `BR-REC-015` uses the scores instead.
 
@@ -65,7 +65,8 @@ Match, Placement and Person are defined in domain-model.md. This feature only re
 | `getCompetitorRecord` | `GET /persons/{personId}/record` | `competitor_record.view_full` | No | The private record in one document: summary, competitions, matches, and whether the public page is visible. `x-cache: private` |
 
 Changed operations, defined in other specs:
-- `updatePerson` takes `avatar` (a belt colour, or null for initials) and `publicPageVisible`. `getPerson` returns both, with their `fieldRights`.
+- `updatePerson` takes `avatar` (`gi`, `short-hair`, `ponytail`, `fox`, `bear`, or null for initials) and `publicPageVisible`. `getPerson` returns both, with their `fieldRights`.
+- Every answer that shows a person's avatar, also `getPerson`, `getCompetitorPage`, `searchCompetitors` and `getCompetitorRecord`, gives its name and the belt colour, `avatarBelt`, worked out by the backend. `getCompetitorPage` and `searchCompetitors` don't give the grade, and without an avatar they give no belt colour.
 - `listPublicCompetitors` gives a participant `publicPageId`, the person ID, only when the name is to be linked (`BR-REC-012`).
 
 Added to `api/openapi.yaml` by the issues that build them.
@@ -83,7 +84,7 @@ Added to `api/openapi.yaml` by the issues that build them.
 | Private record | No results yet | "Ei vielä tuloksia." No zero percentage | F9 |
 | Private record | Match data missing | "Tietoja ei saatavilla" for a missing score. A missing round or technique type is left out | F9 |
 | Private record | No access | "Sivua ei löytynyt" | F9 |
-| Profile | Avatar | Eight choices, each with a text label: initials and seven belts. For someone who may not change it, the picture and the reason | F9 |
+| Profile | Avatar | Six choices, each with a text label: initials, judo gi, two judoka, fox and bear. All are shown with the person's own belt, and a text says that the belt follows the grade. For someone who may not change it, the picture and the reason | F9 |
 | Profile | Visibility | A switch and what hiding does: no page, no search result, no link; the name stays in competitor lists and results | F9 |
 | Haku | Results | One field; competitors (avatar, name, club) and competitions as separate groups | F9 |
 | Haku | Too many or none | "Tarkenna hakua" after the first 20; "Ei kilpailijoita haulla …" | F9 |
@@ -111,7 +112,8 @@ Added to `api/openapi.yaml` by the issues that build them.
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-REC-007` | A person's picture is initials until one of the seven avatars is chosen. The belt colour is a free choice: it isn't checked against the grade, and the grade isn't changed by it. The avatar is shown on the profile, both record pages and in search | §3 Person, Q153 (working assumption) |
+| `BR-REC-007` | A person's picture is initials until one of the five avatars is chosen: the judo gi, the judoka with short hair, the judoka with a ponytail, the fox or the bear. The belt can't be chosen (`BR-REC-022`). The avatar is shown on the profile, both record pages and in search | §3 Person; Markus, 25.12.2026 |
+| `BR-REC-022` | The avatar's belt has the colour of the person's current grade: 6th kyu white, 5th yellow, 4th orange, 3rd green, 2nd blue, 1st brown, and every dan grade black. Without a grade it is white. When the grade changes, every new answer shows the new belt. The choice of avatar never changes the grade | §3 Person, Q153, Q156 |
 | `BR-REC-008` | Hiding takes effect at once in every new answer. The public page uses the cache class `public-live` (5 seconds, no stale copies), both as a page and in the API, so a hidden page is gone within 10 seconds. A link in a competitor list may stay for up to 6 minutes (`public-slow`) and then leads to the 404 page | §4.17, api/conventions.md §10 |
 | `BR-REC-009` | The page is visible by default. While hidden it answers 404 to everyone, including those who can act for the person, because public answers are the same for every caller (`BR-API-007`). They see the same information, and that the page is hidden, in the private record | §4.17, Q32 |
 | `BR-REC-010` | The avatar and the visibility are changed by the person if 13 or older, a guardian, a trusted helper or an Administrator. For a child under 13 only a guardian or an Administrator changes them, even if the child has a login. Someone aged 13–17 and their guardians can each change them, and the latest change applies. Age is by exact date of birth; without one, the person counts as under 13 | §3 Person, §4.17, `BR-ID-026`, Q154 (working assumption) |
@@ -219,16 +221,21 @@ And Kasper still sees it
 
 ### `AC-REC-007` — Choosing an avatar
 
-Verifies: `BR-REC-007`
+Verifies: `BR-REC-007`, `BR-REC-022`
 
 ```gherkin
-Given Iida Lehtinen (14, 3rd kyu, green belt) shows initials
-When she chooses the black belt avatar
-Then her profile, private record, public page and search result show it
-And her grade is still 3rd kyu
+Given Iida Lehtinen (14, 3rd kyu) shows initials
+When she opens the avatar choice
+Then it offers initials, the judo gi, the two judoka, the fox and the bear, each with a green belt and no other belt
+When she chooses the fox
+Then her profile, private record, public page and search result show the fox with a green belt
+When her grade is changed to 2nd kyu
+Then the same places show the fox with a blue belt, without a new choice
+When her grade is removed
+Then the belt is white
 When she chooses initials
 Then the initials are back
-And an unknown avatar name is refused with 422
+And an unknown avatar name, or one with a belt colour, is refused with 422
 ```
 
 ### `AC-REC-008` — Under 13 only a guardian changes avatar and visibility
@@ -386,6 +393,7 @@ None.
 ## 9. Audit, privacy and logging
 
 - **Audit log:** changes of avatar and visibility are written as other profile changes (`person_changed`), with who made them. Reading a record isn't audited.
+- **The belt shows the grade:** on the public page and in search, an avatar tells roughly which grade the person has now, also for a child. Initials don't. The grade is already public in competitor lists, as it was at registration (Q130).
 - **Stored personal data:** the avatar and the visibility setting. Erasure clears the avatar and hides the page (privacy-and-data.md §5.2); results stay with the name (Q13).
 - **Never logged:** names and search texts. Logs and analytics use the route pattern, not the person ID in the address.
 - **Privacy check before launch:** the page gathers a child's results in one place, which goes further than a name in a list. It belongs in the check of Q11 and Q130.
@@ -409,6 +417,5 @@ None.
 | Q13 — Names in results after deletion | Results keep the name; the page is gone | BR-REC-003, BR-REC-021 |
 | Q31 — Byes, walkovers, disqualifications | Byes aren't counted; a walkover is a win and a loss; a disqualification is a loss | BR-REC-013, BR-REC-014 |
 | Q34, Q65 — Other ways of winning | Ippon, Waza-ari and Yuko; everything else is "other" with the reason | BR-REC-015 |
-| Q153 — Does the avatar's belt have to match the grade? | No, it is a free choice | BR-REC-007 |
 | Q154 — Who decides on a teenager's public page? | The athlete from 13 and the guardians; the latest change applies | BR-REC-010 |
 | Q155 — Who has a public page? | Only a person who has competed or is entered | BR-REC-003 |

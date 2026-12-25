@@ -185,5 +185,49 @@ describe("competitor records on the seeded database", () => {
       await db.pool().query("UPDATE entries SET status = 'withdrawn' WHERE id = $1", [entry.id]);
       assert.ok(!(await hasPage(entry.person_id)));
     });
+
+    it("AC-REC-015: a draw is not a result, so the entry stays in the history", async () => {
+      const { rows } = await db.pool().query<{
+        person_id: string;
+        competition_id: string;
+        category_id: string;
+        name: string;
+      }>(
+        `SELECT ep.person_id, e.competition_id, e.category_id, c.name FROM entries e
+         JOIN entry_participants ep ON ep.entry_id = e.id
+         JOIN competitions c ON c.id = e.competition_id
+         JOIN categories k ON k.id = e.category_id
+        WHERE e.status = 'registered' AND c.status = 'published' AND k.entry_type = 'individual'
+          AND NOT EXISTS (SELECT 1 FROM matches m WHERE m.competition_id = c.id)
+          AND NOT EXISTS (SELECT 1 FROM placements p WHERE p.competition_id = c.id)
+        ORDER BY e.id LIMIT 1`,
+      );
+      const entry = rows[0];
+      assert.ok(entry);
+      await db
+        .pool()
+        .query("UPDATE competitions SET status = 'completed' WHERE id = $1", [
+          entry.competition_id,
+        ]);
+      // A scheduled match and a bye, as in an upload that has only the draw.
+      for (const [id, status, isBye] of [
+        ["0193a5c0-0000-7000-8000-0000000fd301", "scheduled", false],
+        ["0193a5c0-0000-7000-8000-0000000fd302", "finished", true],
+      ]) {
+        await db.pool().query(
+          `INSERT INTO matches (id, competition_id, category_id, status, is_bye,
+                              contestant1_person_id, contestant1_name_as_received,
+                              created_at, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6, 'X', now(), now())`,
+          [id, entry.competition_id, entry.category_id, status, isBye, entry.person_id],
+        );
+      }
+      const { publicRecord } = await loadCompetitorRecord(db.pool(), entry.person_id);
+      assert.deepEqual(
+        publicRecord.history.map((row) => [row.competition.name, row.placement]),
+        [[entry.name, null]],
+      );
+      assert.equal(publicRecord.summary.competitions, 0);
+    });
   });
 });

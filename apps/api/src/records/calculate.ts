@@ -177,11 +177,13 @@ export function isCountedMatch(match: MatchFacts): boolean {
 }
 
 /**
- * BR-REC-014: a disqualified contestant has lost, so both can; otherwise the points decide. Null
- * when neither won.
+ * BR-REC-014: a disqualified contestant has lost, so both can, and the other one has won whatever
+ * the points; otherwise the points decide. Null when neither won, also in a walkover whose points
+ * don't tell who did.
  */
 export function matchResult(own: Contestant, opponent: Contestant): MatchResult | null {
   if (own.hansokuMake) return "loss";
+  if (opponent.hansokuMake) return "win";
   const difference = (own.points ?? 0) - (opponent.points ?? 0);
   if (difference === 0) return null;
   return difference > 0 ? "win" : "loss";
