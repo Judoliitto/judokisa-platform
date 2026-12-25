@@ -227,11 +227,12 @@ It comes before slice 4 because slice 4's registration action bar and My registr
 **Outcome:**
 - On the organizer's Competitors tab the Competition Manager and Administrators select several entries and move them to one weight class, also after registration has closed. They see the resulting class and every warning first. Everyone is moved or nobody is, and each family gets one message.
 - The Categories tab shows the entries of each weight class, marks the small ones, and opens a class in the Competitors tab.
+- When the right class is missing, they add it on the Categories tab and continue the same move. Weight classes without entries can be removed.
 
-**Agreed for build:** 25.12.2026. The move follows the mockup `design/merge-classes-mockup.html`, which Markus approved on 25.12.2026.
+**Agreed for build:** 25.12.2026. The move follows the mockup `design/merge-classes-mockup.html` and the Categories tab `design/categories-mockup.html`. Markus approved both on 25.12.2026.
 
 **Acceptance criteria:**
-- `AC-REG-112`, `AC-REG-113`, `AC-REG-114`, `AC-REG-115`, `AC-REG-116`, `AC-REG-118`
+- `AC-REG-112`, `AC-REG-113`, `AC-REG-114`, `AC-REG-115`, `AC-REG-116`, `AC-REG-118`, `AC-REG-119`, `AC-REG-120`
 
 **Builds:** the staff-only permission action `registration.move`.
 
