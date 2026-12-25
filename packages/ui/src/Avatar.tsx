@@ -7,10 +7,12 @@ export interface AvatarProps {
   /** The picture's address, on our own origin (BR-UI-006). */
   src?: string;
   /**
-   * The ready-made avatar the person chose, with the belt of their grade (BR-REC-007,
-   * BR-REC-022). Without it, or a picture, the initials are shown.
+   * The ready-made avatar the person chose (BR-REC-007), as the API gives it. Without it, or a
+   * picture, the initials are shown.
    */
-  avatar?: { name: AvatarName; belt: BeltColour };
+  avatar?: AvatarName | null;
+  /** The belt of the person's grade, as the API gives it (BR-REC-022); white without one. */
+  avatarBelt?: BeltColour | null;
   /**
    * sm (40 px) in the header; md (44 px) in lists; lg (56 px) among the avatars to choose
    * from; xl (72 px) beside the name on a person's page.
@@ -48,7 +50,15 @@ function initials(name: string): string {
 }
 
 /** A person as a circle: their picture, ready-made avatar or initials (design-system.md §5). */
-export function Avatar({ name, src, avatar, size = "md", tone = "tint", label }: AvatarProps) {
+export function Avatar({
+  name,
+  src,
+  avatar,
+  avatarBelt,
+  size = "md",
+  tone = "tint",
+  label,
+}: AvatarProps) {
   return (
     <span
       {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
@@ -61,7 +71,7 @@ export function Avatar({ name, src, avatar, size = "md", tone = "tint", label }:
       {src ? (
         <img src={src} alt="" className="size-full object-cover" />
       ) : avatar ? (
-        <AvatarPicture {...avatar} />
+        <AvatarPicture name={avatar} belt={avatarBelt ?? "white"} />
       ) : (
         initials(name)
       )}

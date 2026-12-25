@@ -23,7 +23,7 @@ describe("Avatar", () => {
       for (const belt of ui.BELT_COLOURS) {
         for (const size of sizes) {
           const { container, unmount } = render(
-            h(ui.Avatar, { name: "Aino Koskinen", size, avatar: { name, belt } }),
+            h(ui.Avatar, { name: "Aino Koskinen", size, avatar: name, avatarBelt: belt }),
           );
           assert.equal(container.textContent, "");
           assert.ok(container.firstElementChild?.classList.contains(SIZES[size]));
@@ -38,14 +38,22 @@ describe("Avatar", () => {
     assert.equal(drawings.size, ui.AVATAR_NAMES.length * ui.BELT_COLOURS.length);
   });
 
+  it("takes the API's null: initials without an avatar, a white belt without a belt", () => {
+    const none = render(h(ui.Avatar, { name: "Aino Koskinen", avatar: null, avatarBelt: null }));
+    assert.equal(none.container.textContent, "AK");
+    none.unmount();
+    const { container } = render(h(ui.Avatar, { name: "Aino Koskinen", avatar: "bear" }));
+    assert.ok(container.querySelector(".fill-belt-white"));
+  });
+
   it("is decorative beside the name, and an image with a label when alone", async () => {
-    const avatar = { name: "fox", belt: "green" } as const;
+    const avatar = { avatar: "fox", avatarBelt: "green" } as const;
     render(
       h(
         "main",
         null,
-        h(ui.Avatar, { name: "Aino Koskinen", avatar }),
-        h(ui.Avatar, { name: "Iida Lehtinen", avatar, label: "Kettu, vihreä vyö" }),
+        h(ui.Avatar, { name: "Aino Koskinen", ...avatar }),
+        h(ui.Avatar, { name: "Iida Lehtinen", ...avatar, label: "Kettu, vihreä vyö" }),
       ),
     );
     assert.equal(screen.getAllByRole("img").length, 1);

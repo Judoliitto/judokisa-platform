@@ -181,7 +181,8 @@ export function DevUiF8({ pathname, today }: { pathname: string; today: string }
                   key={belt}
                   name="Leena Virtanen"
                   size={size}
-                  avatar={{ name, belt }}
+                  avatar={name}
+                  avatarBelt={belt}
                   label={avatar("label", {
                     name: avatar(`names.${name}`),
                     belt: avatar(`belts.${belt}`),
@@ -191,8 +192,8 @@ export function DevUiF8({ pathname, today }: { pathname: string; today: string }
             </div>
           ))}
           <div className="flex items-center gap-2">
-            <Avatar name="Leena Virtanen" size="lg" avatar={{ name, belt: "blue" }} />
-            <Avatar name="Leena Virtanen" size="md" avatar={{ name, belt: "blue" }} />
+            <Avatar name="Leena Virtanen" size="lg" avatar={name} avatarBelt="blue" />
+            <Avatar name="Leena Virtanen" size="md" avatar={name} avatarBelt="blue" />
           </div>
         </div>
       ))}
