@@ -40,8 +40,8 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets their own login, and guardian rights end at 18. The job runner and local email | 23.12.2026 | Delivered |
 | 5b | Omat navigation | Omat is the hub of the personal pages, with a shorter menu and a way back from every subpage (Q144) | 25.12.2026 | Delivered |
 | 0b | Cloud foundation | Pulumi stacks, CI deploys, preview and staging; the AWS verifications; real email-code sign-in with Cognito | Not yet | Waits for the AWS account |
-| 6 | F9 Competitor pages | Every judoka has a public page and a private record with wins and losses, and an avatar | Not yet | Proposed |
-| 7 | F8, F2 Results after the event | The JudoShiai export and the import of final results: a public Results tab, and real data for the competitor pages | Not yet | Proposed |
+| 6 | F9 Competitor pages | Every judoka has a public page and a private record with wins and losses, and an avatar | Not yet | Next: spec and mockups being written |
+| 7 | F8, F2 Results after the event | The JudoShiai export and the import of final results: a public Results tab, and real data for the competitor pages | Not yet | After slice 6 |
 
 **Later**, in an order still to be decided. IDs are the acceptance criteria already written; the rest need a spec first.
 
@@ -120,7 +120,7 @@ Sections of delivered slices keep only their acceptance criteria and what still 
 
 **Acceptance criteria:** `AC-REG-112`, `AC-REG-113`, `AC-REG-114`, `AC-REG-115`, `AC-REG-116`, `AC-REG-118`, `AC-REG-119`, `AC-REG-120`
 
-**Still applies:** the staff-only permission action is `registration.move`. Organizers can use merged classes at a competition only once the JudoShiai export exists (`AC-REG-111`, `AC-REG-117`, proposed for slice 7).
+**Still applies:** the staff-only permission action is `registration.move`. Organizers can use merged classes at a competition only once the JudoShiai export exists (`AC-REG-111`, `AC-REG-117`, planned for slice 7).
 
 ### Slice 5 — F4, F6 Family
 
@@ -168,7 +168,7 @@ Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL s
 
 ### Slice 6 — F9 Competitor pages
 
-*Proposed. Not agreed for build.*
+**Agreed for build:** not yet. Markus chose this slice on 25.12.2026; it is agreed once he has approved the spec and the mockups.
 
 **Outcome:**
 - **Public page**, no sign-in: avatar, name, club, competitions with placements, podium counts and wins by winning score (§4.17). Names in the public competitor lists link to it, and Haku finds competitors.
@@ -180,16 +180,14 @@ Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL s
 
 **Needs before it can be agreed:**
 - `features/competitor-record.md` with its business rules and acceptance criteria (area code `REC`); it doesn't exist yet;
-- mockups of the public page, the private record and the avatar picker at 390 and 1440 px, reviewed by Markus;
-- a set of avatar pictures with a licence that fits CC BY 4.0;
-- the answers listed under "Decide first".
+- mockups of the public page, the private record and the avatar picker at 390 and 1440 px, reviewed by Markus.
 
 **Already there:** the F9 flow in the design prototype, the permission actions `competitor_page.view_public` and `competitor_record.view_full`, the `Avatar` component, person IDs in the public list, and Aino Koskinen's record in the sample data.
 
-**Decide first:**
-- Do losses stay private? Q32 says the public page shows wins but not losses. *Proposal: keep Q32.*
-- Ready-made avatars only, or photos too? Photos need file storage, image processing, reporting and removal, and most would be of children. *Proposal: avatars now, photos in a later slice.*
-- §4.17 says Yuko appears only in results before 2017, but the IJF brought it back in 2025. *Proposal: correct §4.17 and show Yuko like the other scores.*
+**Decided** (Markus, 25.12.2026):
+- Losses are shown only in the private record (Q32).
+- The project draws the avatars itself, so they are free of royalties. The first set is a judo gi in different belt colours. Photos come in a later slice.
+- Yuko is shown like the other scores, because the IJF brought it back in 2025.
 
 **Check before launch, not before building:** a page that collects a child's results in one place goes further than a name in a list, so it belongs in the privacy check of Q11 and Q130.
 
@@ -197,7 +195,7 @@ Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL s
 
 ### Slice 7 — F8, F2 Results after the event
 
-*Proposed. Not agreed for build.*
+**Agreed for build:** not yet. Markus chose this slice on 25.12.2026, with an upload after the event as the first step and live results later.
 
 **Outcome:**
 - The Competition Manager downloads the JudoShiai file with entry IDs, and is warned when it is out of date. This also makes the merged classes of slice 4d usable at a competition.
@@ -212,9 +210,7 @@ Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL s
 
 **Needs before it can be agreed:** one real "Print All" folder from a Finnish competition, to confirm the format. It holds real people's data, so it is checked locally and never goes into the repository.
 
-**Decide first:**
-- Is an upload after the event enough as a first step? §4.7 asks for real time. *Proposal: yes, with live results in a later slice.*
-- The operator's access ends when the competition is completed. *Proposal: later corrections go through an Administrator.*
+**Decide first:** the operator's access ends when the competition is completed. *Proposal: later corrections go through an Administrator.*
 
 **What the files allow** (checked against the JudoShiai source, 25.12.2026):
 - They hold every placement and match, with opponent, winner and winning score. There is no round.
@@ -224,16 +220,7 @@ Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL s
 
 **Not in this slice:** live results, the match list, results from the current system, the review queue for unlinked results.
 
-### Alternatives for slices 6 and 7
-
-| | Slice 6 | Slice 7 | For | Against |
-|---|---|---|---|---|
-| **A (proposed)** | Competitor pages | Results after the event | The visible part comes first and shows what the import must deliver | Until slice 7 the pages show seed results only |
-| **B** | Results after the event | Competitor pages | The pages start with imported data; organizers get the JudoShiai export first | The visible part comes a slice later; the import is built before any screen uses all its data |
-| **C** | Competitor pages | Following and Omat | The most for families and fans: their judokas on Omat | Results stay seed data for longer; the match-day value of following needs live results |
-| **D** | Identity claims and contact erasure | Competitor pages | Closes gaps that block real users (#560, `AC-PRV-001`) | Little to see; nobody can sign up for real before slice 0b anyway |
-
-When the AWS account is ready, slice 0b can run between any of these.
+When the AWS account is ready, slice 0b can run before, between or after slices 6 and 7.
 
 ### Parked slices — Clubs and SuomiSport
 
@@ -259,4 +246,4 @@ Progress is measured, not ticked: an AC is done when a test named after it passe
 
 ## 5. Open questions
 
-The proposed slices list theirs under "Decide first". Questions found while building go to open-questions.md with a working assumption, and the slice keeps going on that assumption.
+Slices not yet agreed list theirs under "Decide first". Questions found while building go to open-questions.md with a working assumption, and the slice keeps going on that assumption.
