@@ -133,10 +133,14 @@ async function addEetu() {
 }
 
 async function removeEetu() {
-  const { rows } = await query("SELECT category_id FROM entries WHERE id = $1", [EETU_ENTRY]);
+  const { rows } = await query("SELECT category_id, status FROM entries WHERE id = $1", [
+    EETU_ENTRY,
+  ]);
   if (!rows[0]) return;
   await query("DELETE FROM entry_participants WHERE entry_id = $1", [EETU_ENTRY]);
   await query("DELETE FROM entries WHERE id = $1", [EETU_ENTRY]);
+  // A withdrawal has already freed the place.
+  if (rows[0].status !== "registered") return;
   await count("competitions", TAMPERE, -1);
   await count("categories", rows[0].category_id, -1);
 }
@@ -425,6 +429,133 @@ describe("the organizers' competitors", () => {
           await page.route(`**/competitions/${TAMPERE}/staff`, (route) => route.abort());
         },
       },
+    );
+  });
+
+  const bar = (page) => page.getByRole("region", { name: "Valitut kilpailijat" });
+  const box = (page, name) =>
+    page.getByRole("checkbox", { name: new RegExp(`^Valitse: ${name},`) });
+  const selectAll = (page) => page.getByRole("checkbox", { name: /^Valitse kaikki näkyvät/ });
+
+  // The input is hidden inside its label, which is what a pointer presses.
+  const tick = (checkbox) => checkbox.locator("xpath=ancestor::label").click();
+
+  it("AC-REG-119: the manager selects entries, which stay selected while filtered", async () => {
+    await onTab("Leena Virtanen", TAMPERE, async (page) => {
+      await shown(page, "231 kilpailijaa");
+      assert.equal(await bar(page).count(), 0);
+      await box(page, "Ojala Kasper").press("Space");
+      await tick(box(page, "Järvinen Leevi"));
+      await bar(page).getByText("2 valittu").waitFor();
+      assert.equal(await selectAll(page).evaluate((element) => element.indeterminate), true);
+
+      await page.getByLabel("Hae nimellä").last().fill("ojala kasper");
+      await bar(page).getByText("1 ei näy nykyisillä suodattimilla").waitFor();
+      await tick(selectAll(page));
+      await tick(selectAll(page));
+      // Only the row shown left the selection.
+      await bar(page).getByText("1 valittu").first().waitFor();
+      assert.ok(!page.url().includes("Ojala"), "nothing about the selection in the address");
+      await page.getByLabel("Hae nimellä").last().fill("");
+      assert.equal(await box(page, "Järvinen Leevi").isChecked(), true);
+
+      // Clearing keeps the focus on the page, on the count.
+      await bar(page).getByRole("button", { name: "Tyhjennä valinta" }).press("Enter");
+      await bar(page).waitFor({ state: "detached" });
+      await page.waitForFunction(() => document.activeElement?.textContent === "231 kilpailijaa");
+
+      await tick(selectAll(page));
+      await bar(page).getByText("231 valittua").waitFor();
+      await chooseStatus(page, "Jonossa (0)");
+      await bar(page).waitFor({ state: "detached" });
+    });
+  });
+
+  it("AC-REG-119: on the phone the bar takes the bottom bar's place and covers no row", async () => {
+    await onTab(
+      "Leena Virtanen",
+      TAMPERE,
+      async (page) => {
+        const bottomBar = page.getByRole("navigation", { name: "Päävalikko" });
+        await shown(page, "231 kilpailijaa");
+        await bottomBar.waitFor();
+        await tick(selectAll(page));
+        await bar(page).waitFor();
+        await bottomBar.waitFor({ state: "hidden" });
+        // The last row scrolls clear of the bar, and so does a control that takes focus.
+        const last = page.getByRole("list", { name: "Kilpailijat" }).locator("li").last();
+        for (const control of [last.getByRole("checkbox"), last.getByRole("button")]) {
+          await control.focus();
+          const [of, over] = [await control.boundingBox(), await bar(page).boundingBox()];
+          assert.ok(of.y + of.height <= over.y + 1, "not under the bar");
+        }
+        await bar(page).getByRole("button", { name: "Tyhjennä valinta" }).click();
+        await bottomBar.waitFor();
+      },
+      { context: { viewport: { width: 390, height: 844 } } },
+    );
+  });
+
+  it("AC-REG-119: an entry that leaves the list leaves the selection", async () => {
+    await addEetu();
+    try {
+      await onTab("Leena Virtanen", TAMPERE, async (page) => {
+        await tick(box(page, "Lehtinen Eetu"));
+        await tick(box(page, "Ojala Kasper"));
+        await page.getByRole("button", { name: /^Muokkaa: Lehtinen Eetu/ }).click();
+        await page.getByRole("button", { name: "Peru ilmoittautuminen" }).click();
+        await page.getByRole("button", { name: "Kyllä, peru" }).click();
+        await shown(page, /^Ilmoittautuminen peruttu: /);
+        await bar(page).getByText("1 valittu").waitFor();
+      });
+    } finally {
+      await removeEetu();
+    }
+  });
+
+  it("AC-REG-119: a Competition Responsible has no checkboxes", async () => {
+    await onTab("Heidi Laine", LAHTI, async (page) => {
+      await shown(page, "164 kilpailijaa");
+      assert.equal(await page.getByRole("checkbox").count(), 0);
+    });
+  });
+
+  it("AC-REG-118: the address opens the tab filtered to a category and weight class", async () => {
+    await onTab("Leena Virtanen", TAMPERE, async (page) => {
+      const address = `${origin}/hallinta/kilpailut/${TAMPERE}/kilpailijat`;
+      await page.goto(`${address}?sarja=${EETU.p11}&paino=-34`, { waitUntil: "networkidle" });
+      await shown(page, "/ 231 kilpailijaa");
+      assert.equal(await page.getByLabel("Sarja", { exact: true }).inputValue(), EETU.p11);
+      assert.equal(await page.getByLabel("Paino").inputValue(), "-34");
+      for (const text of await table(page).locator("tbody tr").allInnerTexts()) {
+        assert.match(text, /P11 −34 kg/);
+      }
+
+      await page.goto(`${address}?sarja=tuntematon&paino=-999`, { waitUntil: "networkidle" });
+      await shown(page, "231 kilpailijaa");
+      assert.equal(await page.getByLabel("Sarja", { exact: true }).inputValue(), "");
+    });
+  });
+
+  it("AC-UI-006: the selection fits at 320 px, text at 200 %", async () => {
+    await onTab(
+      "Leena Virtanen",
+      TAMPERE,
+      async (page) => {
+        await shown(page, "231 kilpailijaa");
+        await tick(selectAll(page));
+        await bar(page).waitFor();
+        await page.addStyleTag({ content: "* { hyphens: manual !important }" });
+        assert.deepEqual(
+          (await layoutProblems(page)).filter(
+            (problem) =>
+              /reaches outside|scrolls sideways/.test(problem) &&
+              !/^<a> "(Asetukset|Sarjat|Lisäkentät|Kilpailijat|Henkilöstö|Video)"/.test(problem),
+          ),
+          [],
+        );
+      },
+      { context: { viewport: { width: 320, height: 844 } }, text: 200 },
     );
   });
 

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { useState } from "react";
 import type { FilterTableProps } from "./FilterTable.tsx";
 import { assertAccessible, fireEvent, h, render, screen, ui, user, within } from "./test/dom.ts";
 
@@ -149,5 +150,119 @@ describe("FilterTable", () => {
     choose("Sarja", "T15");
     assert.equal(button.textContent, "Suodata ja järjestä (1)");
     await assertAccessible();
+  });
+});
+
+/** The screen's part: it holds the selection, and drops nothing here. */
+function Selecting(overrides: Partial<FilterTableProps<Row>>) {
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  return h(ui.FilterTable<Row>, {
+    ...props,
+    selection: {
+      selected,
+      onChange: setSelected,
+      // Eetu can't be selected.
+      isSelectable: (row: Row) => row.name !== "Lehtinen Eetu",
+      labels: {
+        row: (row: Row) => `Valitse: ${row.name}, ${row.category}`,
+        all: (count: number) => `Valitse kaikki näkyvät (${String(count)})`,
+        bar: "Valitut kilpailijat",
+        selected: (count: number) => `${String(count)} valittu`,
+        hidden: (count: number) => `${String(count)} ei näy`,
+        clear: "Tyhjennä valinta",
+      },
+    },
+    ...overrides,
+  });
+}
+const rowBox = (name: string) =>
+  within(table()).getByRole<HTMLInputElement>("checkbox", { name: new RegExp(`: ${name},`) });
+const allBox = () =>
+  within(table()).getByRole<HTMLInputElement>("checkbox", { name: /^Valitse kaikki näkyvät/ });
+const bar = () => screen.queryByRole("region", { name: "Valitut kilpailijat" });
+const barText = () => bar()?.querySelector('[role="status"]')?.textContent;
+
+describe("FilterTable's selection", () => {
+  it("selects rows by keyboard, says how many and has a box only where one can be", async () => {
+    render(h(Selecting, {}));
+    assert.equal(bar(), null);
+    assert.equal(
+      within(table()).queryByRole("checkbox", { name: /Lehtinen Eetu/ }),
+      null,
+      "Eetu has no box",
+    );
+    const keyboard = user();
+    rowBox("Lehtinen Iida").focus();
+    await keyboard.keyboard(" ");
+    assert.equal(rowBox("Lehtinen Iida").checked, true);
+    assert.equal(barText(), "1 valittu");
+    assert.equal(allBox().indeterminate, true);
+    await assertAccessible();
+  });
+
+  it("selects every row shown, and takes them off again", () => {
+    render(h(Selecting, {}));
+    fireEvent.click(allBox());
+    assert.equal(barText(), "2 valittu");
+    assert.equal(allBox().checked, true);
+    assert.equal(allBox().indeterminate, false);
+    fireEvent.click(allBox());
+    assert.equal(bar(), null);
+  });
+
+  it("keeps the selection while filtered, counting the hidden rows, and leaves those alone", () => {
+    render(h(Selecting, {}));
+    fireEvent.click(rowBox("Lehtinen Iida"));
+    fireEvent.change(searchBox(), { target: { value: "sofia" } });
+    assert.equal(barText(), "1 valittu1 ei näy");
+    assert.equal(allBox().checked, false);
+    assert.equal(allBox().indeterminate, false);
+    fireEvent.click(allBox());
+    fireEvent.click(allBox());
+    assert.equal(barText(), "1 valittu1 ei näy");
+    choose("Järjestä", "name:descending");
+    fireEvent.change(searchBox(), { target: { value: "" } });
+    assert.equal(rowBox("Lehtinen Iida").checked, true);
+    assert.equal(barText(), "1 valittu");
+  });
+
+  it("keeps the bar when nothing matches, and gives the count the focus on clearing", () => {
+    render(h(Selecting, {}));
+    fireEvent.click(rowBox("Lindqvist Sofia"));
+    fireEvent.change(searchBox(), { target: { value: "virtanen" } });
+    assert.equal(barText(), "1 valittu1 ei näy");
+    fireEvent.click(screen.getByRole("button", { name: "Tyhjennä valinta" }));
+    assert.equal(bar(), null);
+    assert.equal(document.activeElement?.textContent, "0 kilpailijaa");
+  });
+
+  it("has no boxes when no row can be selected", () => {
+    render(h(Selecting, { rows: ROWS.slice(0, 1) }));
+    assert.equal(screen.queryByRole("checkbox"), null);
+  });
+});
+
+describe("FilterTable's first choices", () => {
+  it("shows them filtered, and ignores a value that isn't offered", () => {
+    render(
+      h(ui.FilterTable<Row>, { ...props, initialChoices: { category: "T15", weight: "-48" } }),
+    );
+    assert.equal(select("Sarja").value, "T15");
+    assert.deepEqual(names(), ["Lindqvist Sofia"]);
+  });
+
+  it("ignores an unknown category and a weight class of another one", () => {
+    render(h(ui.FilterTable<Row>, { ...props, initialChoices: { category: "X", other: "y" } }));
+    assert.equal(select("Sarja").value, "");
+    assert.equal(names().length, 3);
+    assert.equal(screen.queryByRole("button", { name: "Tyhjennä suodattimet" }), null);
+  });
+
+  it("drops a weight class that the chosen category doesn't have", () => {
+    render(
+      h(ui.FilterTable<Row>, { ...props, initialChoices: { category: "T15", weight: "-30" } }),
+    );
+    assert.equal(select("Paino").value, "");
+    assert.equal(names().length, 2);
   });
 });

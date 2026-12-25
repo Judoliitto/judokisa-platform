@@ -3,11 +3,12 @@ import { Button as AriaButton, type ButtonProps as AriaButtonProps } from "react
 import { cx } from "./classes.ts";
 
 export type ButtonVariant =
-  "primary" | "secondary" | "accent" | "danger" | "danger-outline" | "text";
+  "primary" | "secondary" | "secondary-on-navy" | "accent" | "danger" | "danger-outline" | "text";
 
 export interface ButtonProps extends Omit<AriaButtonProps, "className" | "style" | "children"> {
   /**
-   * primary: navy, skewed. secondary: outlined. accent: sky call to action on navy.
+   * primary: navy, skewed. secondary: outlined; secondary-on-navy the same on a navy surface.
+   * accent: sky call to action on navy.
    * danger and danger-outline: what cannot be undone, e.g. cancelling a competition.
    * text: underlined text without a box, for a small action beside other text.
    */
@@ -36,6 +37,11 @@ const VARIANTS: Record<ButtonVariant, { box: string; description: string; skewed
   secondary: {
     box: "rounded-sm border-outline border-navy-600 bg-bg text-navy-600 data-hovered:bg-surface data-pressed:bg-surface",
     description: "text-muted",
+    skewed: false,
+  },
+  "secondary-on-navy": {
+    box: "rounded-sm border-outline border-on-navy bg-navy-600 text-on-navy data-hovered:bg-navy-800 data-pressed:bg-navy-800",
+    description: "text-on-navy-muted",
     skewed: false,
   },
   accent: {

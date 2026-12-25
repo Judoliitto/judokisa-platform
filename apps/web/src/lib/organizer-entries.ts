@@ -67,6 +67,72 @@ export function entryRows(
     .sort(byDefault);
 }
 
+/**
+ * The entries the caller may move to another class (BR-REG-115), as a set of IDs: registered and
+ * waitlisted individual ones, for the competition's managers and Administrators (`canEdit`, the
+ * grants of `registration.move`) while the competition is neither completed nor cancelled.
+ */
+export function movableEntries(
+  entries: readonly CompetitionEntry[],
+  { canEdit, competitionStatus }: { canEdit: boolean; competitionStatus: string },
+): ReadonlySet<string> {
+  if (!canEdit || competitionStatus === "completed" || competitionStatus === "cancelled") {
+    return new Set();
+  }
+  return new Set(
+    entries
+      .filter(
+        ({ status, category, canChangeCategory }) =>
+          (status === "registered" || status === "waitlisted") &&
+          category.entryType === "individual" &&
+          canChangeCategory,
+      )
+      .map(({ id }) => id),
+  );
+}
+
+/**
+ * The selection without what has left the list or can't be selected any more. The same set when
+ * nothing has.
+ */
+export function stillSelected(
+  selected: ReadonlySet<string>,
+  selectable: ReadonlySet<string>,
+): ReadonlySet<string> {
+  const kept = [...selected].filter((id) => selectable.has(id));
+  return kept.length === selected.size ? selected : new Set(kept);
+}
+
+/** The filters of the table that the tab's address can set, by their name in the address. */
+const FILTER_PARAMS = { category: "sarja", weight: "paino" } as const;
+
+/**
+ * The query of the address of a Competitors tab filtered to a category, by its ID, and one of its
+ * weight classes, e.g. "-34". Never anything about a person (BR-API-006).
+ */
+export function entryFilterQuery({
+  categoryId,
+  weightClass,
+}: {
+  categoryId: string;
+  weightClass?: string;
+}): string {
+  return new URLSearchParams({
+    [FILTER_PARAMS.category]: categoryId,
+    ...(weightClass ? { [FILTER_PARAMS.weight]: weightClass } : {}),
+  }).toString();
+}
+
+/** The table's filters as the address has them. The table ignores a value it doesn't offer. */
+export function entryFilterChoices(search: URLSearchParams): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(FILTER_PARAMS).flatMap(([key, param]) => {
+      const value = search.get(param);
+      return value ? [[key, value]] : [];
+    }),
+  );
+}
+
 export const byQueue = (a: EntryRow, b: EntryRow) =>
   (a.entry.queuePosition ?? 0) - (b.entry.queuePosition ?? 0);
 

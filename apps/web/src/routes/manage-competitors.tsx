@@ -12,12 +12,15 @@ import { browserApi } from "../lib/api";
 import { useAuthorized } from "../lib/authorized";
 import { webConfig } from "../lib/config.server";
 import { useManagedCompetition } from "../lib/managed-competition";
+import { useTaskActionBar } from "../lib/task-bar";
 import {
   entryRows,
   everyPage,
+  movableEntries,
   places,
   promotesByHand,
   promotionFailure,
+  stillSelected,
   type CompetitionEntry,
   type EntryStatus,
 } from "../lib/organizer-entries";
@@ -52,6 +55,12 @@ function Page({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** While there is a selection, its bar takes the bottom bar's place (design-system.md §5.3). */
+function TakesBottomBar() {
+  useTaskActionBar();
+  return null;
+}
+
 function LoadFailed({ onRetry }: { onRetry: () => void }) {
   const t = useTranslations("manage.competitors");
   return (
@@ -76,7 +85,12 @@ function Entries({ now }: { now: string }) {
   const { canEdit, canPromote } = competition.entryRights;
   const call = useAuthorized();
   const [entries, setEntries] = useState<CompetitionEntry[] | "failed" | "denied" | null>(null);
-  const [status, setStatus] = useState<EntryStatus>("registered");
+  // Which entries the table is about and which of them are selected, in one place: a selection
+  // that is to outlast this tab takes both with it (BR-REG-122).
+  const [{ status, selected }, setView] = useState<{
+    status: EntryStatus;
+    selected: ReadonlySet<string>;
+  }>(() => ({ status: "registered", selected: new Set() }));
   const [editing, setEditing] = useState<string | null>(null);
   const [promoting, setPromoting] = useState<string | null>(null);
   const [message, setMessage] = useState("");
@@ -210,6 +224,14 @@ function Entries({ now }: { now: string }) {
     );
   }
 
+  const statusRows = rows.filter(({ entry }) => entry.status === status);
+  const movable = movableEntries(
+    statusRows.map(({ entry }) => entry),
+    { canEdit, competitionStatus: competition.status },
+  );
+  // After a new read, what is gone or can't be moved any more leaves the selection for good.
+  const kept = stillSelected(selected, movable);
+  if (kept !== selected) setView({ status, selected: kept });
   const room = places(entries, competition);
   const byHand = promotesByHand(competition, now);
   const nameOf = (entry: CompetitionEntry) =>
@@ -261,15 +283,20 @@ function Entries({ now }: { now: string }) {
       ) : (
         <EntriesTable
           competition={competition}
-          rows={rows.filter(({ entry }) => entry.status === status)}
+          rows={statusRows}
           entries={entries}
           status={status}
           onStatus={(next) => {
-            setStatus(next);
+            setView({ status: next, selected: new Set() });
             setMessage("");
             setFailure(null);
           }}
           canEdit={canEdit}
+          movable={movable}
+          selected={kept}
+          onSelect={(next) => {
+            setView({ status, selected: next });
+          }}
           actions={{
             edit: (entry) => {
               setMessage("");
@@ -290,6 +317,7 @@ function Entries({ now }: { now: string }) {
           }}
         />
       )}
+      {kept.size > 0 && <TakesBottomBar />}
       {edited && (
         <EntryDialog
           key={`${edited.id}/${edited.version}`}

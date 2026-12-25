@@ -212,6 +212,17 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   { foreground: "navy-600", background: "sky-50", kind: "text", use: "FilterTable sorted heading" },
   { foreground: "ink", background: "surface", kind: "text", use: "FilterTable row hover, no rows" },
   { foreground: "navy-800", background: "bg", kind: "text", use: "Button text hover" },
+  // FilterTable's selection: chosen rows on sky-50 and the navy bar with its button
+  { foreground: "ink", background: "sky-50", kind: "text", use: "FilterTable chosen row" },
+  {
+    foreground: "muted",
+    background: "sky-50",
+    kind: "text",
+    use: "FilterTable chosen row details",
+  },
+  { foreground: "on-navy", background: "navy-600", kind: "text", use: "SelectionBar and button" },
+  { foreground: "on-navy-muted", background: "navy-600", kind: "text", use: "SelectionBar hidden" },
+  { foreground: "on-navy", background: "navy-800", kind: "text", use: "Button on navy hover" },
   // Registration (F4): ActingFor, PersonPicker, CategoryChooser, Steps and Card
   { foreground: "navy-800", background: "sky-50", kind: "text", use: "ActingFor" },
   { foreground: "navy-600", background: "bg", kind: "text", use: "PersonPicker question" },
