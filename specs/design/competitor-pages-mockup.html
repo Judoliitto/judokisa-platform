@@ -60,7 +60,7 @@
   .bar .on{color:var(--color-navy-600);font-weight:700} .bar .on::before{content:"";position:absolute;inset:0 1.25rem auto;height:4px;background:var(--color-sky-500)}
   body{padding-bottom:4rem}
   .av{display:grid;place-content:center;flex:none;width:2.5rem;height:2.5rem;border-radius:50%;background:var(--color-navy-600);color:#fff;font-size:var(--text-meta);font-weight:700}
-  .gi{display:block;flex:none;border-radius:50%}
+  .gi,.person-row>.gi{display:block;flex:none;border-radius:50%} .gi svg{display:block;width:100%;height:100%;border-radius:50%}
   .who{display:flex;align-items:center;gap:1rem} .who h1{overflow-wrap:anywhere}
   .who .club{font-weight:600;color:var(--color-muted)}
 
@@ -154,19 +154,94 @@
 const P={chev:'<path d="m9 18 6-6-6-6"/>',left:'<path d="m15 18-6-6 6-6"/>',down:'<path d="m6 9 6 6 6-6"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M5 21v-1a6 6 0 0 1 14 0v1"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'};
 const i=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 const BELTS={white:["Valkoinen vyö","#ffffff"],yellow:["Keltainen vyö","#f2c230"],orange:["Oranssi vyö","#e8741a"],green:["Vihreä vyö","#1f8a4f"],blue:["Sininen vyö","#2453b8"],brown:["Ruskea vyö","#7a4a22"],black:["Musta vyö","#14202e"]};
-/* Original drawing: a judo jacket with crossed lapels and a tied belt. */
-const gi=(belt,size,label)=>`<svg class="gi" width="${size}" height="${size}" viewBox="0 0 64 64" ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'}>
-<circle cx="32" cy="32" r="32" fill="#7fb8d8"/>
-<g stroke="#14202e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
-<path fill="#e6ecf2" d="M23 10 32 13 41 10 52 15 60 31 51 36 47 29 48 55Q32 59 16 55L17 29 13 36 4 31 12 15Z"/>
-<path fill="#8fa3b8" d="M25 11 27.5 14 32 23 36.5 14 39 11 32 13Z" stroke="none"/>
-<path fill="#fff" d="M41 10 45 12 32 37 25 37Z"/>
-<path fill="#fff" d="M23 10 19 12 32 37 39 37Z"/>
-<g fill="${BELTS[belt][1]}" stroke-width="1.6">
-<path d="M16.5 36h31v8h-31z"/>
-<path d="M28.5 42 21 55.5l6.5 3L34 44Z"/><path d="M35.5 42 43 55.5l-6.5 3L30 44Z"/>
-<rect x="26.5" y="34.5" width="11" height="11" rx="2.5"/>
-</g></g></svg>`;
+/* Original drawings for issue 609: the judo gi, two judoka, a fox and a bear. The belt follows the grade (BR-REC-022). */
+const AVATARS=(()=>{
+const INK = "#14202e";
+const SKY = "#7fd3f2", GI = "#d3dfea", SHADE = "#b3c5d6";
+let uid = 0;
+const wrap = (body, bg = `<rect width="120" height="120" fill="${SKY}"/>`) => {
+  const id = `c${uid++}`;
+  return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="60" cy="60" r="60"/></clipPath></defs><g clip-path="url(#${id})">${bg}<g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${body}</g></g></svg>`;
+};
+const p = (d, fill = "none", extra = "") => `<path d="${d}" fill="${fill}" ${extra}/>`;
+const c = (x, y, r, fill, extra = "") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${extra}/>`;
+const e = (x, y, rx, ry, fill, extra = "") => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${extra}/>`;
+const NS = 'stroke="none"';
+const mirror = (s) => s + `<g transform="matrix(-1 0 0 1 120 0)">${s}</g>`;
+
+const knot = (b, x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">
+  ${p("M-3 4 L-15 25 L-5 30 L5 7Z", b[1], `stroke="${INK}"`)}${p("M3 4 L15 25 L5 30 L-5 7Z", b[1], `stroke="${INK}"`)}
+  ${b[2] !== INK ? p("M-1 9 L-5 18M1 9 L5 18", "none", `stroke="${b[2]}" stroke-width="1.6"`) : ""}
+  ${p("M-8 -8 Q0 -11 9 -7 Q12 1 8 9 Q0 11 -8 8 Q-12 0 -8 -8Z", b[1], b[2] !== INK ? `stroke="${b[2]}" stroke-width="1.8"` : "")}
+  ${p("M-9 -2 Q0 -5 10 2", "none", `stroke="${b[2]}" stroke-width="1.8"`)}</g>`;
+
+const A1 = (b) => wrap(`
+  ${p("M42 20 L22 29 L6 64 L25 74 L33 58 L31 104 Q60 111 89 104 L87 58 L95 74 L114 64 L98 29 L78 20 Q60 28 42 20Z", GI)}
+  ${p("M33 58 L36 44M87 58 L84 44")}
+  ${p("M46 22 Q60 28 74 22 L60 48Z", SHADE, NS)}
+  ${p("M42 20 L33 24 L66 72 L80 72Z", "#fff")}${p("M78 20 L87 24 L54 72 L40 72Z", "#fff")}
+  ${p("M32 81 H88 V86 H32Z", SHADE, NS)}${p("M71 82 L74 106")}${p("M87 58 L89 104M33 58 L31 104")}
+  ${p("M32 68 H88 V81 H32Z", b[1])}${knot(b, 60, 75, 1.05)}`);
+
+const bust = (b, fur, cel) => `
+  ${p("M44 72 Q26 73 18 86 L4 134 H116 L102 86 Q94 73 76 72Z", GI)}
+  ${cel ? p("M88 76 Q96 78 100 87 L114 134 H90 L86 100Z", SHADE, NS) : ""}
+  ${p("M46 68 L60 92 L74 68Z", fur, NS)}
+  ${p("M47 70 L38 73 L64 101 H80Z", "#fff")}${p("M73 70 L82 73 L56 101 H40Z", "#fff")}
+  ${p("M30 98 H90 V109 H30Z", b[1])}
+  ${p("M30 92 L26 134M90 92 L94 134")}${knot(b, 60, 103, 0.86)}`;
+const up = (s) => `<g transform="translate(60 0) scale(.92) translate(-60 0)">${s}</g>`;
+/* ---------- D: anime style: big shining eyes, hard shadows, hair in locks, speed lines ---------- */
+const rays = (x, y, bg, ray, n = 16) => `<rect width="120" height="120" fill="${bg}"/>` + Array.from({ length: n }, (_, i) => {
+  const a = (i / n) * Math.PI * 2 + 0.1, w = i % 2 ? 0.07 : 0.12;
+  return `<path fill="${ray}" d="M${x} ${y} L${(x + 130 * Math.cos(a - w)).toFixed(1)} ${(y + 130 * Math.sin(a - w)).toFixed(1)} L${(x + 130 * Math.cos(a + w)).toFixed(1)} ${(y + 130 * Math.sin(a + w)).toFixed(1)}Z"/>`;
+}).join("");
+const bigEye = (x, y, iris, dark, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${e(0, 0, 7.4, 9.6, "#fff", NS)}${e(0.6, 0.6, 6, 8.6, dark, NS)}${e(0.6, 4.2, 4.4, 4.4, iris, NS)}${c(-1.8, -3.6, 2.7, "#fff", NS)}${c(3, 3.6, 1.4, "#fff", NS)}${p("M-9 -5 Q-4 -12 4 -10.5 Q8 -9 8.5 -5", "none", 'stroke-width="3.4"')}</g>`;
+const blush = mirror(e(45.5, 65, 4, 2.2, "#f28b82", `${NS} opacity=".6"`));
+
+const person = (hairFront, hairBack, hairShine, iris, dark) => (b) => wrap(`
+  ${up(bust(b, "#e6b18c", true))}<g transform="translate(60 72) scale(.92) translate(-60 -76)">${hairBack}
+  ${p("M51 62 V73 L60 86 L69 73 V62Z", "#e6b18c", NS)}
+  ${p("M33 34 Q31 56 42 66 Q52 75 60 75 Q68 75 78 66 Q89 56 87 34 Q80 16 60 16 Q40 16 33 34Z", "#fbdcc0")}
+  ${p("M36 36 Q60 28 84 36 L85 43 Q72 37 60 42 Q48 37 35 43Z", "#eebd99", NS)}
+  ${bigEye(47, 53, iris, dark)}<g transform="matrix(-1 0 0 1 120 0)">${bigEye(47, 53, iris, dark)}</g>
+  ${blush}${p("M56 68 Q60 71 64 68", "none", 'stroke-width="2.2"')}${hairFront}${hairShine}</g>`,
+  rays(60, 50, "#bfe9f9", "#e3f5fc"));
+const D1 = person(
+  p("M30 50 Q24 40 27 30 L17 30 Q24 21 32 18 L27 8 Q38 9 45 11 L49 1 Q58 6 63 10 L75 3 Q75 9 76 13 L90 12 Q87 17 87 21 Q97 25 101 33 L92 33 Q96 42 90 50 Q88 42 82 35 L79 44 Q72 38 69 30 L62 43 Q55 38 53 30 L45 44 Q41 40 40 34 Q33 41 30 50Z", "#2c3f66"),
+  "", p("M36 25 Q46 17 56 18 Q48 22 42 29Z M66 18 Q76 19 82 26 Q74 24 68 24Z", "#5f7fb5", NS), "#4fb3e8", "#16447e");
+const D2 = person(
+  p("M29 60 Q24 38 32 25 Q42 9 60 9 Q78 9 88 25 Q96 38 91 60 Q86 52 85 40 Q78 38 74 29 Q71 38 62 42 Q63 35 61 29 Q54 40 36 42 Q34 52 29 60Z", "#b4552d"),
+  p("M82 22 Q104 8 112 28 Q117 48 104 66 Q104 54 98 48 Q92 38 82 32Z", "#b4552d") + p("M84 20 L90 32", "none", 'stroke="#f2c230" stroke-width="7"'),
+  p("M40 24 Q50 15 64 15 Q54 20 46 28Z", "#e58a55", NS), "#57c07f", "#14593a");
+
+// The fox again, in the anime manner
+const foxHead = `
+  ${p("M26 0 Q42 9 48 19 Q60 14 72 19 Q78 9 94 0 Q100 24 93 40 Q96 49 104 55 L93 57 L95 64 L84 63 Q74 76 60 76 Q46 76 36 63 L25 64 L27 57 L16 55 Q24 49 27 40 Q20 24 26 0Z", "#f08a3c")}
+  ${mirror(p("M30 8 Q39 14 43 23 Q35 26 31 35 Q27 21 30 8Z", "#5a3320", NS))}
+  ${p("M78 26 Q90 40 82 62 L92 62 L90 56 L99 54 Q92 48 90 40 Q94 26 92 12 Q84 14 78 26Z", "#cf6420", NS)}
+  ${mirror(p("M27 60 L36 60 Q46 74 60 74.3 V62 Q48 66 42 58 Q34 56 27 60Z", "#fff", NS))}
+  ${p("M50 18 L55 32 L60 23 L65 33 L70 18 Q60 14 50 18Z", "#fff", 'stroke-width="2"')}`;
+const D3 = (b) => wrap(`${up(bust(b, "#fff", true))}<g transform="translate(60 72) scale(.86) translate(-60 -75)" stroke-width="3.3">${foxHead}
+  ${bigEye(44, 48, "#f2c230", "#7a4a22")}<g transform="matrix(-1 0 0 1 120 0)">${bigEye(44, 48, "#f2c230", "#7a4a22")}</g>
+  ${p("M56.5 60 H63.5 L60 63.5Z", INK, 'stroke-width="1.6"')}${p("M54 67 Q57 69.5 60 66.5 Q63 69.5 66 67", "none", 'stroke-width="2.2"')}
+  ${mirror(p("M32 32 L46 33", "none", 'stroke-width="3"'))}</g>`, rays(60, 48, "#7fd3f2", "#bfe9f9"));
+
+// More animals in the anime manner. Each gets the same eyes and light as the fox.
+const animeAnimal = (art, iris, dark, brow, mouth, ex = 44, ey = 48, k = 0.86, fur = "#fff") => (b) => {
+  const eye = bigEye(ex, ey, iris, dark);
+  return wrap(`${up(bust(b, fur, true))}<g transform="translate(60 72) scale(${k}) translate(-60 -75)" stroke-width="3.3">${art}
+    ${eye}<g transform="matrix(-1 0 0 1 120 0)">${eye}</g>${mirror(p(brow, "none", 'stroke-width="3"'))}${mouth}</g>`, rays(60, 48, "#7fd3f2", "#bfe9f9"));
+};
+const D5 = animeAnimal(`
+  ${mirror(c(32, 19, 12, "#a5683d") + c(32.5, 20, 6, "#e9b48a", NS))}
+  ${p("M50 14 L46 6 L56 9 L61 1 L66 9 L75 7 L71 14 Q92 22 95 44 Q99 50 96 56 L89 57 L88 64 L80 64 Q72 76 60 76 Q48 76 40 64 L32 64 L31 57 L24 56 Q21 50 25 44 Q28 22 50 14Z", "#a5683d")}
+  ${p("M77 18 Q91 36 82 63 L87 62.5 L88 55.5 L94.5 54.5 Q96 50 93.5 45 Q90 26 77 18Z", "#7f4b28", NS)}
+  ${e(60, 64, 14.5, 10, "#f3d9b8", NS)}`, "#e0a050", "#4d2a14", "M33 33 Q39 28 47 32",
+  e(60, 59.5, 4.8, 3.4, INK, NS) + c(58.4, 58.6, 1.1, "#fff", NS) + p("M60 62 V66 M54 66.5 Q57 69.5 60 66 Q63 69.5 66 66.5", "none", 'stroke-width="2.2"'), 43, 47, 0.86, "#f3d9b8");
+return {gi:["Judopuku",A1],"short-hair":["Judoka, lyhyet hiukset",D1],ponytail:["Judoka, poninhäntä",D2],fox:["Kettu",D3],bear:["Karhu",D5]};
+})();
+const avatar=(name,belt,size,label)=>`<span class="gi" style="width:${size}px;height:${size}px" ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'}>${AVATARS[name][1]([...BELTS[belt],belt==="black"?"#8794a3":"#14202e"])}</span>`;
 
 const COMPS=[["17.10.2026","Savon Judo 2026","T18 -57",1,3,0],["14.3.2026","Espoon Kevätjudo 2026","T18 -52",3,2,1],["18.10.2025","Savon Judo 2025","T15 -52",2,3,1],["12.4.2025","Pohjanmaan Kevätjudo 2025","T15 -52",5,1,2],["13.12.2024","Tampereen Talvijudo 2024","T15 -52",1,4,0],["5.10.2024","Vaasan Syysjudo 2024","T13 -48",3,2,1],["9.3.2024","Pohjanmaan Kevätjudo 2024","T13 -48",2,2,1]];
 const CLUB="Seinäjoen JS";
@@ -186,7 +261,7 @@ const comps=personal=>`<ol class="rows phone">${COMPS.map(c=>`<li>${medal(c[3])}
   <table class="web"><caption class="sr">Kilpailuhistoria</caption><thead><tr><th scope="col">Päivä</th><th scope="col">Kilpailu</th><th scope="col">Sarja</th><th scope="col">Seura</th><th scope="col">Sijoitus</th>${personal?'<th scope="col"><abbr title="Voitot–tappiot">V–T</abbr></th>':""}</tr></thead><tbody>${COMPS.map(c=>`<tr><td class="num">${c[0]}</td><th scope="row" style="text-transform:none;letter-spacing:0;font-size:var(--text-body);color:var(--color-ink);border-bottom-color:var(--color-line)">${c[1]}</th><td class="num">${c[2]}</td><td>${CLUB}</td><td>${medal(c[3])}</td>${personal?`<td class="num"><b>${c[4]}–${c[5]}</b></td>`:""}</tr>`).join("")}</tbody></table>`;
 const matches=()=>`<p class="meta" style="margin-top:.75rem">Näyte: 8 ottelua 23:sta. Mockupin näytedata ei sisällä kaikkia otteluita.</p>${COMPS.map((c,x)=>{const m=MATCHES.filter(m=>m[0]===x);return m.length?`<section class="group"><h3>${c[1]}<span class="meta">${c[0]} · ${c[2]} · ${c[3]}. sija · voitot–tappiot ${c[4]}–${c[5]}</span></h3><ul>${m.map(m=>`<li class="match"><span class="res ${m[3]?"win":"loss"}">${m[3]?"Voitto":"Tappio"}</span><div><b>${m[1]}</b><span class="meta">${m[2]}</span><div class="facts phone"><span><i>Pisteet:</i> ${m[4]}</span>${m[5]?`<span><i>Tekniikka:</i> ${m[5]}</span>`:""}</div></div><div class="facts web"><span><i>Pisteet:</i> ${m[4]}</span>${m[5]?`<span><i>Tekniikka:</i> ${m[5]}</span>`:""}</div></li>`).join("")}</ul></section>`:""}).join("")}`;
 
-const who=(belt,name,extra="")=>`<div class="who">${belt?gi(belt,72,"Profiilikuva: judopuku, "+BELTS[belt][0].toLowerCase()):`<b class="av" style="width:4.5rem;height:4.5rem;font-size:1.5rem" aria-hidden="true">AK</b>`}<div><h1>${name}</h1><p class="club">${CLUB}</p>${extra}</div></div>`;
+const who=(belt,name,extra="")=>`<div class="who">${belt?avatar("fox",belt,72,"Profiilikuva: kettu, "+BELTS[belt][0].toLowerCase()):`<b class="av" style="width:4.5rem;height:4.5rem;font-size:1.5rem" aria-hidden="true">AK</b>`}<div><h1>${name}</h1><p class="club">${CLUB}</p>${extra}</div></div>`;
 
 const record=(tab,guardian)=>`
   ${guardian?`<p class="acting">${i("user")}Toimit henkilön Aino Koskinen puolesta</p>`:""}
@@ -208,12 +283,13 @@ const PAGES={
  guardian:{section:"me",user:"tiina",back:["Henkilöt","#"],html:()=>record("comps",true)},
  profile:{section:"me",user:"aino",back:["Omat","#"],html:()=>`<h1>Omat tiedot</h1>
   <form><fieldset><legend><h2>Profiilikuva</h2></legend><p class="meta" style="margin-top:.5rem">Näkyy julkisella kilpailijasivullasi ja haussa.</p>
-  <div class="picks">${pick("initials","Nimikirjaimet",'<b class="av" aria-hidden="true">AK</b>')}${Object.entries(BELTS).map(([k,[l]])=>pick(k,l,gi(k,56),k==="brown")).join("")}</div>
-  <p class="preview">${gi("brown",32)}Näin kuva näkyy pienenä listoissa.</p></fieldset></form>
+  <div class="picks">${pick("initials","Nimikirjaimet",'<b class="av" aria-hidden="true">AK</b>')}${Object.entries(AVATARS).map(([k,[l]])=>pick(k,l,avatar(k,"brown",56),k==="fox")).join("")}</div>
+  <p class="meta" style="margin-top:.75rem">Vyön väri tulee vyöarvostasi: 1. kyu, ruskea vyö.</p>
+  <p class="preview">${avatar("fox","brown",40)}Näin kuva näkyy pienenä listoissa.</p></fieldset></form>
   <section><h2>Näkyvyys</h2><div class="switchrow"><div><label id="swl">Julkinen kilpailijasivu</label><span class="meta" id="swd" style="max-width:34rem">Kun sivu on piilotettu, sitä ei näytetä, sinua ei löydy haulla eikä nimeäsi linkitetä. Nimesi näkyy silti kilpailulistoissa ja tuloksissa.</span></div><button class="switch" role="switch" aria-checked="true" aria-labelledby="swl" aria-describedby="swd"></button></div>
   <a class="all" href="?s=public">Näytä julkinen sivu ${i("chev")}</a></section>`},
  search:{section:"search",html:()=>`<h1>Haku</h1><form class="search" role="search">${i("search")}<input type="search" aria-label="Hae kilpailuja ja kilpailijoita" value="Koskinen"></form>
-  <section><h2>Kilpailijat</h2><ul><li><a class="person-row" href="?s=public">${gi("brown",40)}<span>Aino Koskinen<span class="meta">${CLUB}</span></span>${i("chev")}</a></li></ul></section>
+  <section><h2>Kilpailijat</h2><ul><li><a class="person-row" href="?s=public">${avatar("fox","brown",40)}<span>Aino Koskinen<span class="meta">${CLUB}</span></span>${i("chev")}</a></li></ul></section>
   <section><h2>Kilpailut</h2><p class="empty">Ei kilpailuja haulla ”Koskinen”.</p></section>`},
  list:{section:"comp",back:["Savon Judo 2026","#"],html:()=>`<div><p class="meta">Savon Judo 2026 · T18 -57</p><h1>Kilpailijat</h1></div>
   <ul>${LIST.map(([n,c,l])=>`<li class="person-row"><span>${l?`<a class="link" href="${n==="Aino Koskinen"?"?s=public":"#"}">${n}</a>`:n}<span class="meta">${c}</span></span></li>`).join("")}</ul>`},
@@ -245,7 +321,7 @@ const BOARD=[
  ["a","A. Public competitor page","/kilpailijat/<id>, no sign-in. No losses, win %, matches, opponents or date of birth, and no link to them.",[["public",1440,"Web 1440"],["public",390,"Phone 390"]]],
  ["b","B. Private record: Kilpailuhistoria","/omat/historia for the athlete. Summary and two tabs (they work). Kilpailut shows wins–losses per competition.",[["record",1440,"Athlete, web"],["record",390,"Athlete, phone"]]],
  ["b","B. Ottelut tab and guardian view","Matches grouped by competition; win or loss is written out. No round: the data source does not give it. /omat/henkilot/<id>/historia shows who you act for (assumes Tiina's guardian request has been approved).",[["matches",1440,"Ottelut, web"],["matches",390,"Ottelut, phone"],["guardian",390,"Guardian Tiina, phone"]]],
- ["c","C and D. Avatar picker and visibility","On the profile page. Initials are the default choice for a new user; Aino has picked the brown belt. Eight choices, each with a text label.",[["profile",390,"Phone 390"]]],
+ ["c","C and D. Avatar picker and visibility","On the profile page. Initials are the default choice for a new user; Aino has picked the fox. Six choices, each with a text label. The belt is not a choice: it follows the grade (Q153).",[["profile",390,"Phone 390"]]],
  ["e","E and F. Search, competitor list and states","A linked name opens the public page. Milla's name is unlinked to illustrate a hidden page. A hidden page gives the ordinary not-found page.",[["search",390,"E. Haku"],["list",390,"E. Competitor list"],["empty",390,"F. No results yet (illustrative)"],["notfound",390,"F. Hidden page: what a visitor sees"]]],
 ];
 const q=new URLSearchParams(location.search), wanted=q.get("s"), only=q.get("g");
