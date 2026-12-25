@@ -263,6 +263,14 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   { foreground: "on-navy", background: "navy-600", kind: "text", use: "Avatar solid initials" },
   { foreground: "navy-800", background: "sky-50", kind: "text", use: "StatusBadge info chip" },
   { foreground: "success-fg", background: "success-bg", kind: "text", use: "PersonCard message" },
+  // Record statistics: Medal, StatTiles and BarList
+  { foreground: "ink", background: "medal-gold", kind: "text", use: "Medal 1st" },
+  { foreground: "ink", background: "medal-silver", kind: "text", use: "Medal 2nd" },
+  { foreground: "ink", background: "medal-bronze", kind: "text", use: "Medal 3rd" },
+  { foreground: "neutral-fg", background: "neutral-bg", kind: "text", use: "Medal, other places" },
+  { foreground: "navy-600", background: "surface", kind: "text", use: "StatTiles value" },
+  { foreground: "muted", background: "surface", kind: "text", use: "StatTiles label" },
+  { foreground: "navy-600", background: "neutral-bg", kind: "non-text", use: "BarList bar" },
   // VideoPlayer placeholder (the tatami label is large text on navy-800)
   { foreground: "on-navy", background: "navy-800", kind: "large-text", use: "VideoPlayer label" },
   {

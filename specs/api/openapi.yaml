@@ -1831,6 +1831,37 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
+  /competitors/{personId}:
+    get:
+      operationId: getCompetitorPage
+      tags: [competitor-record]
+      summary: A competitor's public page
+      description: |
+        A person's name, clubs, avatar and achievements (BR-REC-001). Only a competitor has a page;
+        a hidden page, an erased person, a person who has never competed and an unknown ID all get
+        the same 404, also for the person and those who act for them (BR-REC-003, BR-REC-009). The
+        same for every caller (BR-API-007).
+      parameters:
+        - name: personId
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Uuid' }
+      x-permission: competitor_page.view_public
+      x-public-api: public-read
+      x-cache: public-live
+      security: [{}, { appKey: [] }, { accountToken: [] }]
+      responses:
+        '200':
+          description: The page.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CompetitorPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
   /competitions/{competitionId}/registration-options:
     parameters:
       - $ref: '#/components/parameters/CompetitionId'
@@ -4255,6 +4286,79 @@ components:
                                   oneOf:
                                     - $ref: '#/components/schemas/ClubRef'
                                     - type: 'null'
+
+    # --- Competitor pages (features/competitor-record.md) ------------------
+
+    CompetitorPage:
+      type: object
+      required: [firstName, lastName, avatar, clubs, summary, history]
+      additionalProperties: false
+      properties:
+        firstName: { type: string }
+        lastName: { type: string }
+        avatar:
+          type: [string, 'null']
+          description: >-
+            The name of the chosen ready-made picture, or null for initials. The set of names may
+            grow; show initials for one you don't know.
+        clubs:
+          type: array
+          description: Clubs with a confirmed membership, in alphabetical order.
+          items: { $ref: '#/components/schemas/ClubRef' }
+        summary: { $ref: '#/components/schemas/CompetitorAchievements' }
+        history:
+          type: array
+          description: One item per category and weight class of a competition, newest first.
+          items: { $ref: '#/components/schemas/CompetitionHistoryRow' }
+    CompetitorAchievements:
+      type: object
+      required: [competitions, firstPlaces, secondPlaces, thirdPlaces, winsByScore]
+      additionalProperties: false
+      properties:
+        competitions: { type: integer, minimum: 0 }
+        firstPlaces: { type: integer, minimum: 0 }
+        secondPlaces: { type: integer, minimum: 0 }
+        thirdPlaces: { type: integer, minimum: 0 }
+        winsByScore:
+          type: object
+          description: Wins over the whole career by winning score (BR-REC-015, BR-REC-016).
+          required: [ippon, wazaAri, yuko, other, notAvailable]
+          additionalProperties: false
+          properties:
+            ippon: { type: integer, minimum: 0 }
+            wazaAri: { type: integer, minimum: 0 }
+            yuko: { type: integer, minimum: 0 }
+            other: { type: integer, minimum: 0 }
+            notAvailable:
+              type: integer
+              minimum: 0
+              description: Wins received without score data.
+    CompetitionHistoryRow:
+      type: object
+      required: [date, competition, category, weightClass, club, placement]
+      additionalProperties: false
+      properties:
+        date: { type: string, format: date, description: The competition's first day. }
+        competition:
+          type: object
+          required: [id, slug, name]
+          additionalProperties: false
+          properties:
+            id: { $ref: '#/components/schemas/Uuid' }
+            slug: { type: string }
+            name: { type: string }
+        category:
+          type: object
+          required: [code, name]
+          additionalProperties: false
+          properties:
+            code: { type: string }
+            name: { $ref: '#/components/schemas/LText' }
+        weightClass: { type: [string, 'null'] }
+        club:
+          type: [string, 'null']
+          description: The club's name at the time.
+        placement: { type: [integer, 'null'], minimum: 1 }
 
     # --- Long-running work (conventions §2) --------------------------------
 
