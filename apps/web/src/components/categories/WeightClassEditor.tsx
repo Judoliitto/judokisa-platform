@@ -1,17 +1,17 @@
 // The weight classes of one individual category (F8-category-edit-has-entries, BR-CMP-016).
-// Classes can't be removed once the category has entries (BR-CMP-017).
+// A class with entries is locked; the others can be removed (BR-CMP-017, BR-REG-123).
 import { useRef, useState } from "react";
 import { displayWeightClass } from "@judokisa/format";
 import { Button, IconButton, Lock, Plus, TextField, X } from "@judokisa/ui";
 import { useTranslations } from "use-intl";
 import { addWeight, type AddError, type WeightsError } from "../../lib/weight-classes";
+import type { Category } from "./CategoryEditor";
 
 export interface WeightClassEditorProps {
   labels: readonly string[];
   onChange: (labels: string[]) => void;
-  /** The category has entries: the saved classes stay. */
-  locked: boolean;
-  saved: readonly string[];
+  /** The entries of the saved classes; absent for a new category. */
+  entries?: Category["weightClassEntries"] | undefined;
   error: AddError | WeightsError | null;
   onError: (error: AddError | null) => void;
   /** What is typed but not yet added. */
@@ -20,7 +20,7 @@ export interface WeightClassEditorProps {
 }
 
 export function WeightClassEditor(props: WeightClassEditorProps) {
-  const { labels, onChange, locked, saved, error, onError, text, onText } = props;
+  const { labels, onChange, entries, error, onError, text, onText } = props;
   const t = useTranslations("manage.categories");
   const [announcement, setAnnouncement] = useState("");
   const field = useRef<HTMLDivElement>(null);
@@ -49,38 +49,60 @@ export function WeightClassEditor(props: WeightClassEditorProps) {
         : error === "invalid"
           ? t("errors.weights_invalid")
           : t(`errors.${error}`);
-  const anyLocked = locked && saved.length > 0;
+  const saved = new Map(entries?.map((each) => [each.weightClass, each]));
+  const ended = entries?.filter((each) => each.onlyWithdrawnOrRemoved) ?? [];
 
   return (
     <fieldset className="flex min-w-0 flex-col gap-3">
       <legend className="mb-2 font-semibold">{t("weights.title")}</legend>
       <ul aria-label={t("weights.list")} className="flex flex-wrap gap-2">
-        {labels.map((label) => (
-          <li
-            key={label}
-            className="flex min-h-11 items-center gap-1 rounded-sm border border-border-strong pl-3"
-          >
-            <span className="font-semibold">{displayWeightClass(label)}</span>
-            {locked && saved.includes(label) ? (
-              <span className="flex size-11 items-center justify-center text-muted">
-                <Lock aria-hidden="true" className="size-4" />
-              </span>
-            ) : (
-              <IconButton
-                label={t("weights.remove", { label: displayWeightClass(label) })}
-                icon={X}
-                onPress={() => {
-                  onChange(labels.filter((other) => other !== label));
-                  onError(null);
-                  setAnnouncement(t("weights.removed", { label: displayWeightClass(label) }));
-                  focusField();
-                }}
-              />
-            )}
-          </li>
-        ))}
+        {labels.map((label) => {
+          const found = saved.get(label);
+          const locked = found?.hasEntries ?? false;
+          return (
+            <li
+              key={label}
+              className="flex min-h-11 items-center gap-2 rounded-sm border border-border-strong pl-3"
+            >
+              <span className="font-semibold">{displayWeightClass(label)}</span>
+              {entries && (
+                <span className="text-meta text-muted">
+                  {locked
+                    ? t("entries", { count: found?.registeredCount ?? 0 })
+                    : t("classes.empty")}
+                </span>
+              )}
+              {locked ? (
+                <span className="flex size-11 items-center justify-center text-muted">
+                  <Lock aria-hidden="true" className="size-4" />
+                  <span className="sr-only">{t("weights.lockedMark")}</span>
+                </span>
+              ) : (
+                <IconButton
+                  label={t("weights.remove", { label: displayWeightClass(label) })}
+                  icon={X}
+                  onPress={() => {
+                    onChange(labels.filter((other) => other !== label));
+                    onError(null);
+                    setAnnouncement(t("weights.removed", { label: displayWeightClass(label) }));
+                    focusField();
+                  }}
+                />
+              )}
+            </li>
+          );
+        })}
       </ul>
-      {anyLocked && <p className="text-meta text-muted">{t("weights.locked")}</p>}
+      {entries?.some((each) => each.hasEntries) && (
+        <p className="text-meta text-muted">{t("weights.locked")}</p>
+      )}
+      {ended.length > 0 && (
+        <p className="text-meta text-muted">
+          {t("weights.onlyEnded", {
+            classes: ended.map((each) => displayWeightClass(each.weightClass)).join(", "),
+          })}
+        </p>
+      )}
       <div ref={field} className="flex flex-wrap items-start gap-3">
         <div
           className="min-w-0"

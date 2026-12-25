@@ -7,6 +7,7 @@ import { useTranslations } from "use-intl";
 import { CategoryEditor, type Category } from "../components/categories/CategoryEditor";
 import { CategoryRow } from "../components/categories/CategoryRow";
 import { DeleteCategory } from "../components/categories/DeleteCategory";
+import { SmallClassesNote } from "../components/categories/SmallClassesNote";
 import { ConflictNotice } from "../components/ConflictNotice";
 import { browserApi } from "../lib/api";
 import { webConfig } from "../lib/config.server";
@@ -23,7 +24,7 @@ const NEW = "new";
 
 export default function ManageCategories() {
   const t = useTranslations("manage.categories");
-  const { competition } = useManagedCompetition();
+  const { competition, reload } = useManagedCompetition();
   const edit = competition.editRights.canEditSettings;
   const { save, conflict, pending, reloadAfterConflict } = useVersionedSave();
   const [editing, setEditing] = useState<string | null>(null);
@@ -33,6 +34,11 @@ export default function ManageCategories() {
   const [failure, setFailure] = useState<"denied" | "failed" | null>(null);
   const page = useRef<HTMLDivElement>(null);
   const [returnTo, setReturnTo] = useState<string | null>(null);
+
+  // Entries change on the Competitors tab and by registration: read the counts and locks anew.
+  useEffect(() => {
+    void reload();
+  }, [reload]);
 
   // Closing the editor returns the focus to the button that opened it.
   useEffect(() => {
@@ -168,6 +174,7 @@ export default function ManageCategories() {
       {edit && saved.some((category) => category.hasEntries) && (
         <p className="text-meta text-muted">{t("locked")}</p>
       )}
+      <SmallClassesNote />
       {conflict && (
         <ConflictNotice
           onReload={() => {

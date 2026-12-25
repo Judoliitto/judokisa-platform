@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import { ConfirmDialog } from "@judokisa/ui";
 import { useTranslations } from "use-intl";
 import { browserApi } from "../../lib/api";
-import { useVersionedSave } from "../../lib/managed-competition";
+import { useManagedCompetition, useVersionedSave } from "../../lib/managed-competition";
 import { ConflictNotice } from "../ConflictNotice";
 import type { Category } from "./CategoryEditor";
 
@@ -19,6 +19,7 @@ export function DeleteCategory(props: DeleteCategoryProps) {
   const { category, onDeleted, onReloaded, children } = props;
   const t = useTranslations("manage.categories");
   const { save, pending, conflict, reloadAfterConflict } = useVersionedSave();
+  const { reload } = useManagedCompetition();
   const [isOpen, setOpen] = useState(false);
   const [failure, setFailure] = useState<"denied" | "failed" | "entries" | null>(null);
 
@@ -36,6 +37,8 @@ export function DeleteCategory(props: DeleteCategoryProps) {
     else if (result.outcome === "denied") setFailure("denied");
     else if (result.outcome === "failed") {
       setFailure(result.code === "category_has_entries" ? "entries" : "failed");
+      // An entry arrived meanwhile: read the counts and locks again.
+      if (result.code === "category_has_entries") await reload();
     }
   }
 

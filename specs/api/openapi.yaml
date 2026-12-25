@@ -3378,9 +3378,9 @@ components:
          changes_allowed_until, tatami_count, categories, dates_in_order, categories_valid]
     ManagedCategory:
       type: object
-      description: A category as its managers see it; `Category` plus its version and whether it has entries.
+      description: A category as its managers see it; `Category` plus its version, whether it has entries and the entries of each weight class.
       required:
-        [id, entryType, code, name, minAge, maxAge, gender, weightClasses, registeredCount, maxEntries, version, hasEntries]
+        [id, entryType, code, name, minAge, maxAge, gender, weightClasses, registeredCount, maxEntries, version, hasEntries, weightClassEntries]
       additionalProperties: false
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
@@ -3401,6 +3401,28 @@ components:
         hasEntries:
           type: boolean
           description: True when the category has entries in any status; it cannot be deleted (BR-CMP-017).
+        weightClassEntries:
+          type: array
+          description: |
+            The entries of each weight class, as numbers only: one item per label of
+            `weightClasses`, in the same order (BR-REG-121, BR-REG-123).
+          items: { $ref: '#/components/schemas/WeightClassEntries' }
+    WeightClassEntries:
+      type: object
+      required: [weightClass, registeredCount, hasEntries, onlyWithdrawnOrRemoved]
+      additionalProperties: false
+      properties:
+        weightClass: { type: string }
+        registeredCount:
+          type: integer
+          minimum: 0
+          description: Entries in status `registered`.
+        hasEntries:
+          type: boolean
+          description: True when the class has entries in any status; it cannot be removed (BR-CMP-017).
+        onlyWithdrawnOrRemoved:
+          type: boolean
+          description: True when the class has entries and all of them are withdrawn or removed.
     CategoryInput:
       type: object
       description: A category (BR-CMP-016). `weightClasses` lightest first; empty for kata and team.

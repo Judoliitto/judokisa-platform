@@ -3,6 +3,7 @@ import { data, useLocation } from "react-router";
 import {
   Button,
   CapacityBar,
+  ClassTiles,
   CompetitionCard,
   DateBlock,
   DateField,
@@ -294,6 +295,25 @@ export default function DevUi({ loaderData }: Route.ComponentProps) {
             { href: pathname, label: t("competition.tabs.overview"), current: true },
             { href: `${pathname}#video`, label: t("competition.tabs.video") },
           ]}
+        />
+      </Section>
+
+      <Section title={t("devUi.classTiles")}>
+        <ClassTiles
+          label={t("devUi.classTiles")}
+          tiles={[
+            { weight: "\u221230", count: 5, href: pathname },
+            { weight: "\u221234", count: 1, href: pathname },
+            { weight: "\u221238", count: 0 },
+          ].map(({ weight, count, href }) => ({
+            id: weight,
+            label: t("manage.categories.classes.weight", { weight }),
+            detail: count
+              ? t("manage.categories.classes.competitors", { count })
+              : t("manage.categories.classes.empty"),
+            ...(count === 1 && { mark: t("manage.categories.classes.few") }),
+            ...(href && { href }),
+          }))}
         />
       </Section>
 

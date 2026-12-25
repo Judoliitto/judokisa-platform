@@ -56,6 +56,39 @@ type CompetitionRow = {
   videoLayout: string;
 };
 
+/**
+ * The entries of each weight class that has any (BR-REG-121, BR-REG-123): one query for the
+ * whole competition, as numbers only. Only managers read them.
+ */
+async function loadWeightClassEntries(tx: Tx, id: string) {
+  const { rows } = await tx.query<{
+    category_id: string;
+    weight_class: string;
+    registered_count: number;
+    only_ended: boolean;
+  }>(
+    `SELECT category_id, weight_class,
+            (count(*) FILTER (WHERE status = 'registered'))::integer AS registered_count,
+            bool_and(status IN ('withdrawn', 'removed')) AS only_ended
+       FROM entries WHERE competition_id = $1 AND weight_class IS NOT NULL
+      GROUP BY category_id, weight_class`,
+    [id],
+  );
+  const byCategory = Map.groupBy(rows, (row) => row.category_id);
+  return (categoryId: string, labels: readonly string[]) => {
+    const entries = new Map(byCategory.get(categoryId)?.map((row) => [row.weight_class, row]));
+    return labels.map((weightClass) => {
+      const row = entries.get(weightClass);
+      return {
+        weightClass,
+        registeredCount: row?.registered_count ?? 0,
+        hasEntries: row !== undefined,
+        onlyWithdrawnOrRemoved: row?.only_ended ?? false,
+      };
+    });
+  };
+}
+
 async function loadCategories(tx: Tx, id: string) {
   const { rows } = await tx.query<CategoryRow & { updated_at: Date; has_entries: boolean }>(
     `SELECT c.id, c.entry_type, c.code, c.name_fi, c.name_en, c.min_age, c.max_age, c.gender,
@@ -71,11 +104,16 @@ async function loadCategories(tx: Tx, id: string) {
     [id],
   );
   const labels = Map.groupBy(weights, (weight) => weight.category_id);
-  return rows.map((row) => ({
-    ...categoryItem(row, labels.get(row.id) ?? []),
-    version: version(row.updated_at),
-    hasEntries: row.has_entries,
-  }));
+  const weightClassEntries = await loadWeightClassEntries(tx, id);
+  return rows.map((row) => {
+    const category = categoryItem(row, labels.get(row.id) ?? []);
+    return {
+      ...category,
+      version: version(row.updated_at),
+      hasEntries: row.has_entries,
+      weightClassEntries: weightClassEntries(row.id, category.weightClasses),
+    };
+  });
 }
 
 /** Read the competition and its ordered children from one snapshot, including after an edit. */
