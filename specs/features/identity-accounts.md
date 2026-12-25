@@ -332,20 +332,22 @@ When he signs out everywhere on the laptop
 Then refreshing the session on the phone fails and he must sign in again
 ```
 
+`AC-ID-034` to `AC-ID-037` set up their own records: in the seeded sample data Aino already has a login and Tiina's request is only pending. Aino's record here is as in `AC-ID-004`: no account, and Tiina is its active guardian.
+
 ### `AC-ID-034` — An undecided claim expires
 Verifies: `BR-ID-052`
 ```gherkin
 Given Aino's claim was created on 22.11.2026 and nobody has decided it
 When 30 days have passed
 Then the claim is expired and Aino is told
-And Tiina can no longer approve it
+And neither Tiina nor an Administrator can approve it
 And Aino's account keeps working on the provisional Person
 ```
 
 ### `AC-ID-035` — Asking for missing history reveals nothing
 Verifies: `BR-ID-053`
 ```gherkin
-Given Aino signed up as "Ayno Koskinen", so no claim was made
+Given Aino signed up as "Ayno Koskinen", so she has a provisional Person and no claim
 And no earlier record of Mikko Rantanen is missing
 When each of them asks "Is some of your history missing?" on their profile
 Then both get the same answer
@@ -363,6 +365,22 @@ And Sanna Lehtinen has a pending guardian request for Aino's provisional Person
 When an Administrator merges the provisional Person into the existing record
 Then Tiina's link is as it was
 And Sanna's request ends as merged and gives no access
+```
+
+### `AC-ID-037` — A merge keeps the age rules
+Verifies: `BR-ID-054`, `BR-ID-012`
+```gherkin
+Given Sanna Lehtinen's account has a provisional Person that is Eetu's guardian
+And her older record has no date of birth
+When an Administrator merges the two
+Then Eetu's guardian link moves to the older record
+And Sanna's date of birth is saved on it
+Given instead the two records' dates of birth differ
+Then they are not merged until the Administrator has settled which date is right
+And a link that moved gives no access if that date makes her under 18
+Given an account's provisional Person and a record whose date of birth says under 13
+When an Administrator tries to merge them and the account was not invited
+Then the merge is refused
 ```
 
 ## 8. Notifications
