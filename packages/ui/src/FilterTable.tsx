@@ -1,8 +1,10 @@
 import { useId, useRef, useState, type ReactNode } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import { Button } from "./Button.tsx";
+import { Checkbox } from "./Checkbox.tsx";
 import { cx } from "./classes.ts";
 import { Select, type SelectOption } from "./Select.tsx";
+import { SelectionBar } from "./SelectionBar.tsx";
 import { TextField } from "./TextField.tsx";
 
 export type SortDirection = "ascending" | "descending";
@@ -71,6 +73,31 @@ export interface FilterTableItem {
   extra?: ReactNode;
 }
 
+/**
+ * Choosing rows to act on. The screen holds the chosen keys, so that they outlast the table, and
+ * leaves out the ones whose row is gone or no longer selectable. They stay chosen while filters,
+ * the search or the order change; "Select all" is about the rows shown.
+ */
+export interface FilterTableSelection<Row> {
+  /** The `rowKey`s of the chosen rows. */
+  selected: ReadonlySet<string>;
+  onChange: (selected: ReadonlySet<string>) => void;
+  isSelectable: (row: Row) => boolean;
+  labels: {
+    /** Names a row's checkbox. */
+    row: (row: Row) => string;
+    /** The box that selects the `count` selectable rows shown. */
+    all: (count: number) => string;
+    /** Names the bar of the selection. */
+    bar: string;
+    /** "3 selected". */
+    selected: (count: number) => ReactNode;
+    /** How many of the chosen rows the filters and the search hide. */
+    hidden: (count: number) => ReactNode;
+    clear: string;
+  };
+}
+
 export interface FilterTableProps<Row> {
   /** Names the table and the list. Read by screen readers, not shown. */
   caption: string;
@@ -86,6 +113,13 @@ export interface FilterTableProps<Row> {
   /** The search box: a row matches when `text` has every word of what is typed. */
   search: { label: string; text: (row: Row) => string };
   initialSort: FilterTableSort;
+  /**
+   * What the filters show at first, e.g. from the page's address. A value that its filter doesn't
+   * offer is ignored.
+   */
+  initialChoices?: FilterTableChoices;
+  /** Adds a checkbox to each selectable row. Without one selectable row there are none. */
+  selection?: FilterTableSelection<Row>;
   /** The order of rows that the sorted column leaves equal, in both directions. */
   tieBreak: (a: Row, b: Row) => number;
   /** The line above the rows: how many are shown. Announced when it changes. */
@@ -101,6 +135,21 @@ export interface FilterTableProps<Row> {
 }
 
 const ARROWS: Record<SortDirection, string> = { ascending: "↑", descending: "↓" };
+
+/** The values that their filter offers, given the ones before it. */
+function offered<Row>(
+  filters: readonly FilterTableFilter<Row>[],
+  wanted: FilterTableChoices,
+): Record<string, string> {
+  const kept: Record<string, string> = {};
+  for (const filter of filters) {
+    const options =
+      typeof filter.options === "function" ? filter.options({ ...kept }) : filter.options;
+    const value = wanted[filter.key];
+    if (value && options.some((option) => option.value === value)) kept[filter.key] = value;
+  }
+  return kept;
+}
 
 /**
  * Tells styles.css how tall the sticky headings are, so that a focused control in a row scrolls
@@ -136,11 +185,13 @@ export function FilterTable<Row>({
   filters,
   search,
   initialSort,
+  initialChoices = {},
+  selection,
   tieBreak,
   summary,
   labels,
 }: FilterTableProps<Row>) {
-  const [chosen, setChosen] = useState<FilterTableChoices>({});
+  const [chosen, setChosen] = useState<FilterTableChoices>(() => offered(filters, initialChoices));
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState(initialSort);
   const [isOpen, setOpen] = useState(false);
@@ -175,16 +226,8 @@ export function FilterTable<Row>({
     .sort((a, b) => sign * (compare?.(a, b) ?? 0) || tieBreak(a, b));
 
   const choose = (key: string, value: string) => {
-    const next: Record<string, string> = { ...choices, [key]: value };
     // Choosing again what a later filter depends on drops that filter's choice for good.
-    const kept: Record<string, string> = {};
-    for (const filter of filters) {
-      const options =
-        typeof filter.options === "function" ? filter.options({ ...kept }) : filter.options;
-      const wanted = next[filter.key];
-      if (wanted && options.some((option) => option.value === wanted)) kept[filter.key] = wanted;
-    }
-    setChosen(kept);
+    setChosen(offered(filters, { ...choices, [key]: value }));
   };
   const clear = () => {
     setChosen({});
@@ -192,6 +235,45 @@ export function FilterTable<Row>({
     // The button goes away with the filters, so the count takes the focus.
     status.current?.focus();
   };
+
+  const hasSelection = selection !== undefined && rows.some(selection.isSelectable);
+  const selectable = selection ? shown.filter(selection.isSelectable).map(rowKey) : [];
+  const chosenShown = selectable.filter((key) => selection?.selected.has(key)).length;
+  const chosenCount = selection?.selected.size ?? 0;
+
+  const select = (keys: readonly string[], isSelected: boolean) => {
+    const next = new Set(selection?.selected);
+    for (const key of keys) {
+      if (isSelected) next.add(key);
+      else next.delete(key);
+    }
+    selection?.onChange(next);
+  };
+  const selectAll = (isLabelHidden: boolean) =>
+    selection && (
+      <Checkbox
+        label={selection.labels.all(selectable.length)}
+        isLabelHidden={isLabelHidden}
+        isSelected={selectable.length > 0 && chosenShown === selectable.length}
+        isIndeterminate={chosenShown > 0 && chosenShown < selectable.length}
+        isDisabled={selectable.length === 0}
+        onChange={(isSelected) => {
+          select(selectable, isSelected);
+        }}
+      />
+    );
+  const rowBox = (row: Row) =>
+    selection?.isSelectable(row) && (
+      <Checkbox
+        label={selection.labels.row(row)}
+        isLabelHidden
+        isSelected={selection.selected.has(rowKey(row))}
+        onChange={(isSelected) => {
+          select([rowKey(row)], isSelected);
+        }}
+      />
+    );
+  const isChosen = (row: Row) => selection?.selected.has(rowKey(row)) === true;
 
   const searchField = (
     <TextField label={search.label} type="search" value={query} onChange={setQuery} />
@@ -291,6 +373,11 @@ export function FilterTable<Row>({
             <caption className="sr-only">{caption}</caption>
             <thead ref={measureHeadings}>
               <tr>
+                {hasSelection && (
+                  <td className="sticky top-0 z-1 w-11 bg-bg p-0 align-bottom shadow-heading tall:top-(--tab-nav-height,3.5rem)">
+                    {selectAll(true)}
+                  </td>
+                )}
                 {columns.map((column) => {
                   const isSorted = column.key === sort.column;
                   return (
@@ -347,7 +434,10 @@ export function FilterTable<Row>({
             </thead>
             <tbody>
               {shown.map((row) => (
-                <tr key={rowKey(row)} className="hover:bg-surface">
+                <tr key={rowKey(row)} className={isChosen(row) ? "bg-sky-50" : "hover:bg-surface"}>
+                  {hasSelection && (
+                    <td className="border-b border-line align-middle">{rowBox(row)}</td>
+                  )}
                   {columns.map((column) => {
                     const Cell = column.isRowHeader ? "th" : "td";
                     return (
@@ -369,11 +459,12 @@ export function FilterTable<Row>({
               ))}
             </tbody>
           </table>
+          {hasSelection && <div className="font-semibold lg:hidden">{selectAll(false)}</div>}
           <ul aria-label={caption} className="border-t-2 border-line lg:hidden">
             {shown.map((row) => {
               const { title, titleEnd, detail, detailEnd, extra } = item(row);
-              return (
-                <li key={rowKey(row)} className="border-b border-line py-2">
+              const lines = (
+                <>
                   <div className="flex flex-wrap items-baseline gap-x-3 text-athlete font-bold">
                     <div className="min-w-0 grow basis-line-part wrap-anywhere">{title}</div>
                     <div className="text-navy-600">{titleEnd}</div>
@@ -383,11 +474,46 @@ export function FilterTable<Row>({
                     <div>{detailEnd}</div>
                   </div>
                   {extra && <div className="flex flex-wrap items-center gap-2 pt-2">{extra}</div>}
+                </>
+              );
+              return (
+                <li
+                  key={rowKey(row)}
+                  className={cx("border-b border-line py-2", isChosen(row) && "bg-sky-50")}
+                >
+                  {hasSelection ? (
+                    <div className="flex flex-wrap items-start gap-x-1">
+                      {/* With large text on a narrow phone the lines go under the box. */}
+                      {/* As wide without a box, so that the lines stay aligned. */}
+                      <div className="-mt-2 w-11 shrink-0">{rowBox(row)}</div>
+                      <div className="min-w-0 grow basis-line-part">{lines}</div>
+                    </div>
+                  ) : (
+                    lines
+                  )}
                 </li>
               );
             })}
           </ul>
         </>
+      )}
+      {selection && (
+        <SelectionBar
+          label={selection.labels.bar}
+          count={chosenCount}
+          selected={selection.labels.selected(chosenCount)}
+          hidden={
+            chosenCount > chosenShown
+              ? selection.labels.hidden(chosenCount - chosenShown)
+              : undefined
+          }
+          clearLabel={selection.labels.clear}
+          onClear={() => {
+            selection.onChange(new Set());
+            // The bar goes away, so the count of rows takes the focus.
+            status.current?.focus();
+          }}
+        />
       )}
     </div>
   );

@@ -3,14 +3,18 @@ import { describe, it } from "node:test";
 import {
   byFlags,
   byQueue,
+  entryFilterChoices,
+  entryFilterQuery,
   entryRows,
   everyPage,
+  movableEntries,
   organizerDraft,
   organizerPatch,
   places,
   promotesByHand,
   promotionFailure,
   statusCounts,
+  stillSelected,
   type CompetitionEntry,
 } from "./organizer-entries.ts";
 
@@ -166,5 +170,56 @@ describe("AC-REG-103 — Manual promotion", () => {
     assert.equal(promotionFailure(409, "automatic_promotion"), "automatic");
     assert.equal(promotionFailure(412, "version_mismatch"), "conflict");
     assert.equal(promotionFailure(500, undefined), "failed");
+  });
+});
+
+describe("BR-REG-115 — Which entries can be selected", () => {
+  const rights = { canEdit: true, competitionStatus: "published" };
+  const kata = entry("kata", "Lehtinen", {
+    category: { id: "kata", code: "KATA", name: { fi: "Kata", en: null }, entryType: "kata" },
+  });
+  const entries = [
+    entry("registered", "Lehtinen"),
+    entry("waitlisted", "Lehtinen", { status: "waitlisted" }),
+    entry("withdrawn", "Lehtinen", { status: "withdrawn" }),
+    entry("pending", "Lehtinen", { status: "pending_confirmation" }),
+    entry("locked", "Lehtinen", { canChangeCategory: false }),
+    kata,
+  ];
+
+  it("registered and waitlisted individual entries that may be changed", () => {
+    assert.deepEqual([...movableEntries(entries, rights)], ["registered", "waitlisted"]);
+  });
+
+  it("none for a reader, or once the competition is completed or cancelled", () => {
+    assert.equal(movableEntries(entries, { ...rights, canEdit: false }).size, 0);
+    for (const competitionStatus of ["completed", "cancelled"]) {
+      assert.equal(movableEntries(entries, { ...rights, competitionStatus }).size, 0);
+    }
+  });
+
+  it("drops from the selection what is gone or can't be selected, else keeps the set", () => {
+    const selected = new Set(["registered", "withdrawn", "gone"]);
+    const movable = movableEntries(entries, rights);
+    const kept = stillSelected(selected, movable);
+    assert.deepEqual([...kept], ["registered"]);
+    assert.equal(stillSelected(kept, movable), kept);
+  });
+});
+
+describe("AC-REG-118 — The tab's address sets the category and weight class", () => {
+  it("reads back what it writes, a heavyweight's plus sign too", () => {
+    for (const weightClass of ["-34", "+73"]) {
+      const query = entryFilterQuery({ categoryId: "p11", weightClass });
+      assert.deepEqual(entryFilterChoices(new URLSearchParams(query)), {
+        category: "p11",
+        weight: weightClass,
+      });
+    }
+    assert.equal(entryFilterQuery({ categoryId: "p11" }), "sarja=p11");
+  });
+
+  it("has nothing else to say about an address without them", () => {
+    assert.deepEqual(entryFilterChoices(new URLSearchParams("q=x&sarja=&seura=y")), {});
   });
 });

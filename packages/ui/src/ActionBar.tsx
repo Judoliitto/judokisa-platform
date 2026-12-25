@@ -1,19 +1,11 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
+import { useReservedSpace } from "./reserved-space.ts";
 
 export interface ActionBarProps {
   /** The task's buttons, the main one last, e.g. "Takaisin" and "Vahvista". */
   children: ReactNode;
   /** A line above the buttons, e.g. "2 henkilöä valittu". */
   summary?: ReactNode;
-}
-
-/** Keeps room for the highest bar that sticks: a page may show two while it changes steps. */
-function reserveSpace() {
-  const heights = Array.from(document.querySelectorAll<HTMLElement>("[data-action-bar]"))
-    .filter((bar) => getComputedStyle(bar).position === "sticky")
-    .map((bar) => bar.offsetHeight);
-  document.documentElement.style.scrollPaddingBottom =
-    heights.length > 0 ? `${String(Math.max(...heights))}px` : "";
 }
 
 /**
@@ -25,22 +17,7 @@ function reserveSpace() {
 export function ActionBar({ children, summary }: ActionBarProps) {
   const ref = useRef<HTMLDivElement>(null);
 
-  // While the bar sticks, what takes focus scrolls clear of it (WCAG 2.4.11). Its height
-  // varies: the buttons wrap with long labels and large text.
-  useEffect(() => {
-    const bar = ref.current;
-    if (!bar) return;
-    reserveSpace();
-    window.addEventListener("resize", reserveSpace);
-    const observer =
-      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(reserveSpace);
-    observer?.observe(bar);
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener("resize", reserveSpace);
-      reserveSpace();
-    };
-  }, []);
+  useReservedSpace(ref, true);
 
   return (
     <div

@@ -14,6 +14,7 @@ export {
   type FilterTableFilter,
   type FilterTableItem,
   type FilterTableProps,
+  type FilterTableSelection,
   type FilterTableSort,
   type FilterTableView,
   type SortDirection,

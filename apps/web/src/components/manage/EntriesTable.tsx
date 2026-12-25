@@ -8,6 +8,7 @@ import {
   type FilterTableFilter,
   type FilterTableSort,
 } from "@judokisa/ui";
+import { useSearchParams } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
 import { inLocale } from "../../lib/competition";
 import { byDefault, searchText } from "../../lib/competitors";
@@ -17,6 +18,7 @@ import {
   byContact,
   byFlags,
   byQueue,
+  entryFilterChoices,
   statusCounts,
   type CompetitionEntry,
   type EntryRow,
@@ -62,6 +64,9 @@ export function EntriesTable({
   status,
   onStatus,
   canEdit,
+  movable,
+  selected,
+  onSelect,
   actions,
 }: {
   competition: ManagedCompetition;
@@ -73,6 +78,10 @@ export function EntriesTable({
   onStatus: (status: EntryStatus) => void;
   /** Competition Managers and Administrators; a Competition Responsible only reads. */
   canEdit: boolean;
+  /** The entries that can be selected to be moved (BR-REG-115). */
+  movable: ReadonlySet<string>;
+  selected: ReadonlySet<string>;
+  onSelect: (selected: ReadonlySet<string>) => void;
   actions: EntryActions;
 }) {
   const t = useTranslations("manage.competitors");
@@ -81,8 +90,13 @@ export function EntriesTable({
   const { entryName } = useEntryTexts(competition);
   const cells = useCompetitorCells(competition.level === "KV");
 
+  const [search] = useSearchParams();
+
   const nameOf = (row: EntryRow) =>
     row.participants.map(({ firstName, lastName }) => `${lastName} ${firstName}`).join(" & ");
+  // One person can have entries in several categories.
+  const namedOf = (row: EntryRow) =>
+    `${nameOf(row)}, ${entryName(row.categoryId, row.weightClass)}`;
 
   const contact = ({ entry }: EntryRow) => (
     <span className="block min-w-0 wrap-anywhere">
@@ -115,8 +129,7 @@ export function EntriesTable({
     const isEditable = entry.canChangeCategory || entry.canChangeContact || entry.canWithdraw;
     const promotion = actions.promotion(entry);
     if (!isEditable && !promotion) return null;
-    // One person can have entries in several categories.
-    const named = `${nameOf(row)}, ${entryName(row.categoryId, row.weightClass)}`;
+    const named = namedOf(row);
     return (
       <span data-entry={entry.id} className="flex items-start gap-2">
         {promotion && (
@@ -243,6 +256,20 @@ export function EntriesTable({
       }}
       columns={columns}
       filters={filters}
+      initialChoices={entryFilterChoices(search)}
+      selection={{
+        selected,
+        onChange: onSelect,
+        isSelectable: (row) => movable.has(row.id),
+        labels: {
+          row: (row) => t("selection.row", { name: namedOf(row) }),
+          all: (count) => t("selection.all", { count }),
+          bar: t("selection.bar"),
+          selected: (count) => t("selection.count", { count }),
+          hidden: (count) => t("selection.hidden", { count }),
+          clear: t("selection.clear"),
+        },
+      }}
       search={{ label: list("search"), text: searchText }}
       initialSort={initialSort(status)}
       tieBreak={byDefault}

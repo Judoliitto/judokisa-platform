@@ -1153,6 +1153,14 @@
         "done": "Ilmoittautuminen peruttu: {name}",
         "conflict": "Ilmoittautuminen oli muuttunut, joten sitä ei peruttu. Sulje ja tarkista tiedot.",
         "failed": "Peruminen epäonnistui. Yritä uudelleen."
+      },
+      "selection": {
+        "bar": "Valitut kilpailijat",
+        "row": "Valitse: {name}",
+        "all": "Valitse kaikki näkyvät ({count})",
+        "count": "{count, plural, one {# valittu} other {# valittua}}",
+        "hidden": "{count} ei näy nykyisillä suodattimilla",
+        "clear": "Tyhjennä valinta"
       }
     }
   },

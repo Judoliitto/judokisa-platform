@@ -1153,6 +1153,14 @@
         "done": "Entry withdrawn: {name}",
         "conflict": "The entry had changed, so it was not withdrawn. Close and check the details.",
         "failed": "Withdrawing failed. Try again."
+      },
+      "selection": {
+        "bar": "Selected competitors",
+        "row": "Select: {name}",
+        "all": "Select all shown ({count})",
+        "count": "{count} selected",
+        "hidden": "{count, plural, one {# is hidden by the filters} other {# are hidden by the filters}}",
+        "clear": "Clear selection"
       }
     }
   },
