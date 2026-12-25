@@ -160,3 +160,19 @@ pnpm screenshots:prototype
 ```
 
 The script is [`tools/prototype-screenshots/capture.mjs`](../../../tools/prototype-screenshots/capture.mjs). It reloads the prototype for every screen, clicks to it in both frames, and overwrites the files here. To capture another flow's screens before its slice starts, add them to `SCREENS` in the script and a section to this README.
+
+## Omat: menu, back link and page (slice 5b, Q144)
+
+Source: the mockup [omat-navigation-mockup.html](../omat-navigation-mockup.html), reviewed by Markus on 25.12.2026. Finnish, phone 390 px and web 1440 px.
+
+| Name (`-390.png`, `-1440.png`) | Shows |
+|---|---|
+| `OMAT-menu` | Leena's Valikko and account menu |
+| `OMAT-menu-no-bar` (390 only) | Sanna's Valikko on a page without the bottom bar |
+| `OMAT-back` | Henkilöt, with Back to Omat |
+| `OMAT-back-deeper` | Eetu's profile, with Back to Henkilöt. The form is only a sketch: the profile screen doesn't change |
+| `OMAT-organizer` | Omat for Leena, with an upcoming task |
+| `OMAT-parent` | Omat for Sanna, with children and only past tasks |
+| `OMAT-teen` | Omat for Aino, without Tehtävät and with a request to decide |
+
+Re-run: `node tools/prototype-screenshots/capture-omat-navigation-mockup.mjs` (all), or add names.

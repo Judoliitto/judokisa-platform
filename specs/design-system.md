@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft; §5.3 Navigation Approved (Markus, 22.12.2026, after slice 3b) |
+| **Status** | Draft; §5.3 Navigation Approved (Markus, 22.12.2026, after slice 3b; changed by Q144, 25.12.2026) |
 | **Area code** | `UI` |
 | **Requirements** | [§7](requirements/7-non-functional.md) Accessibility, Performance, Maintainability; [§4.15](requirements/4.15-language-support.md) |
 | **UX flows** | F1–F10 |
@@ -301,19 +301,31 @@ Decided in Q109; the model and its reasons are in [ux-brief.md §3b](ux-brief.md
 
 | Part | Phone and tablet (below 1024 px) | Web (1024 px and up) |
 |---|---|---|
-| Header | Logo; Back on subpages. While the bottom bar is hidden, a Valikko button at the right; otherwise no links and no language switch | Logo; Kilpailut, Seurat, Materiaalit and Omat, the same for every visitor; Haku; language; account button (signed in) or Kirjaudu |
+| Header | Logo; Back on subpages, an arrow whose accessible name says where it goes. While the bottom bar is hidden, a Valikko button at the right; otherwise no links and no language switch | Logo; Kilpailut, Seurat, Materiaalit and Omat, the same for every visitor; Haku; language; account button (signed in) or Kirjaudu |
+| Back | In the header | On subpages, a link above the page title: a left chevron and the name of the page it goes to, e.g. "‹ Omat" (BR-UI-014) |
 | Bottom bar (`BottomNav`) | Fixed at the bottom: Kilpailut, Haku, Omat links and the Valikko button, icon above label (`label` size). Active item: `navy-600` text and a 4 px `sky-500` marker on top; others `muted`. 64 px plus `env(safe-area-inset-bottom)`; pages get the same bottom padding | Not shown |
-| Valikko | `Dialog`'s phone sheet titled "Valikko": public links; the user's name and personal links; "Tehtävät" (competitions the user is staff of); the language switch; Kirjaudu ulos, or Kirjaudu and Luo tili | Not shown: its public links are in the header, its personal links and tasks in the account menu |
-| Account menu | — | React Aria `Menu` in a `Popover` under the account button: name and role, personal links, tasks, Kirjaudu ulos |
+| Valikko | `Dialog`'s phone sheet titled "Valikko": public links that are not in the bar; the user's name and personal links; "Tehtävät" (competitions the user is staff of, then "Kaikki tehtävät"); the language switch; Kirjaudu ulos, or Kirjaudu and Luo tili | Not shown: its public links are in the header, its personal links and tasks in the account menu |
+| Account menu | — | React Aria `Menu` in a `Popover` under the account button: name and role, personal links, "Tehtävät" as in Valikko, Kirjaudu ulos |
 | Footer | No navigation links | No navigation links |
 
 The links come from **one list** in `apps/web` (label, address, section, who sees it), which `PageShell` draws as the bar, Valikko, the header and the account menu. A feature adds its link to the list, never to the bar.
+
+**The personal links** are Ilmoittautumiset, Henkilöt and Omat tiedot (Q144). Omat is in the bar and the web header, so it is not repeated in the menus. "Kuka voi toimia puolestani" and the account page are reached from Omat.
+
+**Omat's groups** (Q144, mockup [design/omat-navigation-mockup.html](design/omat-navigation-mockup.html)), in this order on the phone; on the web the first two are in the left column:
+
+| Group | Contents |
+|---|---|
+| Ilmoittautumiset | The next registrations and "Kaikki ilmoittautumiset" |
+| Tehtävät | The upcoming tasks and "Kaikki tehtävät". Only past tasks: "Ei tulevia tehtäviä." and the link. Manages nothing: no group |
+| Henkilöt | Each person the user acts for, linking to their profile; "Kuka voi toimia puolestani" with the number of requests to decide; "Kaikki henkilöt" |
+| Tili | Omat tiedot; Kirjautuminen (the account page) |
 
 **Which item is active** (Q110, confirmed): every page names its section. Public pages (the front page, a competition's public tabs, clubs, materials) are Kilpailut; search is Haku; personal and management pages are Omat. While Valikko is open, its button is the active one.
 
 **When the bar is hidden:** on the video page; while a task shows its own action bar at the bottom (a page passes `bottomNav={false}`); and when the viewport is under 30rem high (a phone on its side, a large zoom). Then the phone header shows the Valikko button, so every link, the language and sign-out stay reachable (WCAG 1.3.4 Orientation, 1.4.10 Reflow). Modal dialogs and sheets cover the bar.
 
-**Valikko opened from the header** also lists Haku, and Omat for a signed-out visitor: the bar is hidden then, so Valikko is their only way there (BR-UI-011). Opened from the bar it lists neither.
+**Valikko opened from the header** also lists Kilpailut, Haku and Omat: the bar is hidden then, so Valikko is the only way there (BR-UI-011). Opened from the bar it lists none of them.
 
 **Signed in or out, the bar and the web header links are the same,** so the server-rendered, cached page is right for every visitor (ADR-0007). Only the web account button changes once the session is restored in the browser, and it keeps its width so nothing moves.
 
@@ -330,7 +342,7 @@ The links come from **one list** in `apps/web` (label, address, section, who see
 | `language` | `{ current: { lang, label }, other: { lang, label, short, switchLabel, href } }` |
 | `labels` | `menu`, `closeMenu`, `tasks`, `language`, `signIn`, `createAccount`, `signOut`, from the message catalogue |
 | `navLabel` | The accessible name of the bar and the header's links |
-| `back` | `{ href, label }` on a subpage: Back in the phone header |
+| `back` | `{ href, label }` on a subpage: Back in the phone header and above the title on the web. `label` is the name of the page it goes to |
 | `bottomNav` | `false` on the video page and in a task with its own action bar |
 
 Valikko closes when a link in it is followed. The page leaves room under its footer for the bar, and what takes focus scrolls clear of it (WCAG 2.4.11). On a phone with a home indicator the safe area applies only when the app's viewport meta has `viewport-fit=cover`.
@@ -361,8 +373,10 @@ Valikko closes when a link in it is followed. The page leaves room under its foo
 | `BR-UI-009` | Status is never shown by colour alone: badges carry text, medals carry the place number, and the followed highlight carries a star | §7 Accessibility |
 | `BR-UI-010` | The component catalogue `/_dev/ui` exists only locally and in preview stacks | Section 5.1; BR-DEV-005 |
 | `BR-UI-011` | Below 1024 px every page shows the bottom bar with Kilpailut, Haku, Omat and Valikko, whether or not the visitor is signed in. It is hidden only on the video page, while a task shows its own action bar, and when the viewport is under 30rem high; then the header shows the Valikko button, so navigation is always reachable | Section 5.3; ux-brief §3b; Q109; §7 Accessibility |
-| `BR-UI-012` | The bottom bar holds only those four items. Every other link is in Valikko on the phone and in the header or account menu on the web, drawn from one list of links | Section 5.3; Q109 |
+| `BR-UI-012` | The bottom bar holds only those four items. The menus are drawn from one list of links: the public pages, and the personal pages used most. Every other personal page is linked from Omat, or from a page that Omat links to | Section 5.3; Q109; Q144 |
 | `BR-UI-013` | The bottom bar is a `nav` landmark that marks the active item with `aria-current="page"`. Valikko and the account menu are reached and closed by keyboard; Valikko keeps focus inside while open and returns it to its button when closed | §7 Accessibility; section 5.3 |
+| `BR-UI-014` | Every subpage has a link to the page above it: an arrow in the phone header, and on the web a link above the title with that page's name. It goes to the page above, not to the previous page in the browser's history | Section 5.3; Q144 |
+| `BR-UI-015` | Omat shows its links in the groups of section 5.3. A group that can't apply to the user, such as Tehtävät for someone who manages nothing, is left out | Section 5.3; Q144 |
 
 ## 8. Acceptance criteria
 
@@ -477,6 +491,54 @@ And the header has a Valikko button that opens Valikko
 When they open the front page on a screen 844 px wide and 390 px high
 Then the bottom bar is not shown
 And the header has a Valikko button that opens Valikko
+```
+
+### `AC-UI-011` — The menus list shortcuts, not Omat itself
+
+Verifies: `BR-UI-011`, `BR-UI-012`
+
+```gherkin
+Given Leena Virtanen is signed in and Espoon Kevätjudo 2027 is ahead
+When she opens the account menu on a 1440 px wide screen
+Then it lists Ilmoittautumiset, Henkilöt and Omat tiedot
+And under Tehtävät "Espoon Kevätjudo 2027" and "Kaikki tehtävät"
+And it doesn't list Omat, "Kuka voi toimia puolestani" or the account page
+When she opens Valikko from the bottom bar on a 390 px wide screen
+Then it lists the same personal links and tasks, and not Kilpailut, Haku or Omat
+When she opens Valikko from the header on a page without the bottom bar
+Then it also lists Kilpailut, Haku and Omat
+```
+
+### `AC-UI-012` — A subpage leads back to the page above it
+
+Verifies: `BR-UI-014`
+
+```gherkin
+Given Sanna Lehtinen is signed in, on a 1440 px wide screen
+When she opens Eetu Lehtinen's profile from a link
+Then a link "Henkilöt" is above the title
+When she follows it
+Then Henkilöt opens, with a link "Omat" above its title
+When she follows that
+Then Omat opens, with no such link
+And on a 390 px wide screen the same pages have Back in the header, and no link above the title
+```
+
+### `AC-UI-013` — Omat shows the groups that apply
+
+Verifies: `BR-UI-015`
+
+```gherkin
+Given Sanna Lehtinen is signed in
+When she opens Omat
+Then Henkilöt lists Eetu and Iida, each linking to their profile
+Given Aino Koskinen is signed in and Tiina Koskinen's guardian request is waiting for her
+When she opens Omat
+Then there are the groups Ilmoittautumiset, Henkilöt and Tili, and no Tehtävät
+And "Kuka voi toimia puolestani" shows that one request is waiting
+Given Leena Virtanen is signed in and Espoon Kevätjudo 2027 is ahead
+When she opens Omat
+Then Tehtävät lists Espoon Kevätjudo 2027 and links to "Kaikki tehtävät"
 ```
 
 ## 9. Notifications
