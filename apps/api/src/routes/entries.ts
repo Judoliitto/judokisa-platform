@@ -7,6 +7,7 @@ import { listCompetitionEntries } from "../registration/competition-entries.ts";
 import { createEntries, createEntriesScope } from "../registration/create-entries.ts";
 import { entryScope } from "../registration/entry-access.ts";
 import { getEntry } from "../registration/get-entry.ts";
+import { moveEntries } from "../registration/move-entries.ts";
 import { listMyEntries } from "../registration/my-entries.ts";
 import { registrationOptions, registrationOptionsScope } from "../registration/options.ts";
 import { promoteEntry } from "../registration/promote-entry.ts";
@@ -42,6 +43,16 @@ export const entryRoutes = [
     deniedStatus: 403,
     scope: managedScope,
     handler: listCompetitionEntries,
+  }),
+  defineRoute({
+    operationId: "moveEntries",
+    method: "post",
+    path: "/competitions/{competitionId}/entry-moves",
+    permission: "registration.move",
+    // Staff only; the competition is public (Q93, Q132).
+    deniedStatus: 403,
+    scope: managedScope,
+    handler: moveEntries,
   }),
   defineRoute({
     operationId: "getEntry",

@@ -322,12 +322,16 @@ describe("registration notifications", () => {
     await assert.rejects(
       createTransactionRunner(db.pool()).write("test.render", async (tx) => {
         await siblings(tx);
-        const text = await renderMessage(tx, {
-          notificationId: "NTF-REG-001",
-          recipient: { kind: "account", accountId: sanna },
-          language: "fi",
-          records: { createdEntryId: [first, second] },
-        });
+        const text = await renderMessage(
+          tx,
+          { id: "NTF-REG-001", created: [first, second] },
+          {
+            notificationId: "NTF-REG-001",
+            recipient: { kind: "account", accountId: sanna },
+            language: "fi",
+            records: { createdEntryId: [first, second] },
+          },
+        );
         assert.equal(text.subject, "Ilmoittautumiset: Tampereen Talvijudo 2026");
         assert.equal(
           text.text,

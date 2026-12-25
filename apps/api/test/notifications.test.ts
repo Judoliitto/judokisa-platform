@@ -7,6 +7,7 @@ import { describe, it } from "node:test";
 import { testClock } from "@judokisa/db";
 import { catalog } from "../src/notifications/catalog.ts";
 import type { NotificationDelivery } from "../src/notifications/delivery.ts";
+import type { EntryFacts } from "../src/notifications/ntf-reg.ts";
 import { createNotifications, groupByRecipient } from "../src/notifications/service.ts";
 
 describe("grouping", () => {
@@ -75,7 +76,7 @@ describe("registration texts", () => {
     weightClass: null,
     status: "registered",
   };
-  const facts = (entries: Record<string, (typeof entry | typeof eetu)[]>) => ({
+  const facts = (entries: Record<string, EntryFacts[]>) => ({
     competitionName: "Tampereen Talvijudo 2026",
     startsOn: "2026-12-12",
     entries,
@@ -92,6 +93,20 @@ describe("registration texts", () => {
       subject: "Registrations: Tampereen Talvijudo 2026",
       text: "Tampereen Talvijudo 2026 (12 December 2026)\n\nChanged registrations:\n- Iida Lehtinen, T15 U15 girls, −44 kg: on the waiting list",
     });
+  });
+
+  it("BR-REG-119: NTF-REG-001 gives a moved entry its old and new class", () => {
+    const from = { categoryCode: "T13", weightClass: "+52" };
+    const { templates } = catalog["NTF-REG-001"];
+    const moved = facts({ movedEntryId: [{ ...entry, status: "registered", from }] });
+    assert.match(
+      templates.fi(moved).text,
+      /\n\nSiirretty toiseen luokkaan:\n- Iida Lehtinen, T15 U15 tytöt, −44 kg: ilmoitettu \(aiemmin T13, \+52 kg\)$/,
+    );
+    assert.match(
+      templates.en(moved).text,
+      /\n\nMoved to another class:\n- Iida Lehtinen, T15 U15 girls, −44 kg: registered \(previously T13, \+52 kg\)$/,
+    );
   });
 
   it("AC-NTF-005: NTF-REG-003 and NTF-REG-004 in Finnish and English", () => {

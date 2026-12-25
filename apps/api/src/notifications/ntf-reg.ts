@@ -13,6 +13,8 @@ export interface EntryFacts {
   readonly category: Readonly<Record<Language, string>>;
   readonly weightClass: string | null;
   readonly status: string;
+  /** The class it was moved from. */
+  readonly from?: { readonly categoryCode: string; readonly weightClass: string | null };
 }
 
 export interface RegistrationFacts {
@@ -29,7 +31,17 @@ const found = (rows: readonly EntryRecipient[], kind: string): Found[] =>
     records: { [kind]: entryId ? [entryId] : [] },
   }));
 
-async function facts(tx: Tx, records: RecordRefs): Promise<RegistrationFacts> {
+async function facts(
+  tx: Tx,
+  records: RecordRefs,
+  event: EventOf<"NTF-REG-001" | "NTF-REG-003" | "NTF-REG-004">,
+): Promise<RegistrationFacts> {
+  const movedFrom = new Map(
+    (event.id === "NTF-REG-001" ? (event.moved ?? []) : []).flatMap(
+      ({ entryIds, categoryCode, weightClass }) =>
+        entryIds.map((entryId) => [entryId, { categoryCode, weightClass }] as const),
+    ),
+  );
   const { rows } = await tx.query<{
     id: string;
     status: string;
@@ -54,15 +66,16 @@ async function facts(tx: Tx, records: RecordRefs): Promise<RegistrationFacts> {
   );
   if (!rows[0]) throw new Error("NTF-REG: entries not found");
   const byId = new Map(
-    rows.map((row): [string, EntryFacts] => [
-      row.id,
-      {
+    rows.map((row): [string, EntryFacts] => {
+      const from = movedFrom.get(row.id);
+      const entry = {
         names: row.names,
         category: { fi: row.category_fi, en: row.category_en ?? row.category_fi },
         weightClass: row.weight_class,
         status: row.status,
-      },
-    ]),
+      };
+      return [row.id, from ? { ...entry, from } : entry];
+    }),
   );
   return {
     competitionName: rows[0].competition_name,
@@ -93,7 +106,14 @@ const statuses: Readonly<Record<Language, Readonly<Record<string, string>>>> = {
   },
 };
 
-/** One line per entry, e.g. "- Iida Lehtinen, T15 U15 tytöt, -44 kg: ilmoitettu". */
+const before: Readonly<Record<Language, string>> = { fi: "aiemmin", en: "previously" };
+const weight = (weightClass: string | null) =>
+  weightClass ? [`${displayWeightClass(weightClass)} kg`] : [];
+
+/**
+ * One line per entry, e.g. "- Iida Lehtinen, T15 U15 tytöt, -44 kg: ilmoitettu". A moved one ends
+ * with "(aiemmin T13, -44 kg)".
+ */
 const lines = (
   { entries }: RegistrationFacts,
   kind: string,
@@ -101,14 +121,11 @@ const lines = (
   withStatus = false,
 ) =>
   (entries[kind] ?? [])
-    .map(({ names, category, weightClass, status }) => {
-      const parts = [
-        names,
-        category[language],
-        ...(weightClass ? [`${displayWeightClass(weightClass)} kg`] : []),
-      ];
+    .map(({ names, category, weightClass, status, from }) => {
+      const parts = [names, category[language], ...weight(weightClass)];
+      const old = from && [from.categoryCode, ...weight(from.weightClass)].join(", ");
       const suffix = withStatus ? `: ${statuses[language][status] ?? status}` : "";
-      return `- ${parts.join(", ")}${suffix}`;
+      return `- ${parts.join(", ")}${suffix}${old ? ` (${before[language]} ${old})` : ""}`;
     })
     .join("\n");
 
@@ -116,11 +133,12 @@ const lines = (
 const summary = (
   facts: RegistrationFacts,
   language: Language,
-  headings: { created: string; changed: string; withdrawn: string },
+  headings: { created: string; changed: string; moved: string; withdrawn: string },
 ) =>
   [
     { heading: headings.created, list: lines(facts, "createdEntryId", language, true) },
     { heading: headings.changed, list: lines(facts, "changedEntryId", language, true) },
+    { heading: headings.moved, list: lines(facts, "movedEntryId", language, true) },
     { heading: headings.withdrawn, list: lines(facts, "withdrawnEntryId", language) },
   ]
     .filter(({ list }) => list)
@@ -128,12 +146,15 @@ const summary = (
     .join("\n\n");
 
 export const entriesSubmitted: NotificationDefinition<EventOf<"NTF-REG-001">, RegistrationFacts> = {
-  recipients: async (tx, { created = [], changed = [], withdrawn = [] }, today) => {
-    const rows = await registrantSideAndContacts(tx, [...created, ...changed, ...withdrawn], today);
+  recipients: async (tx, { created = [], changed = [], withdrawn = [], moved = [] }, today) => {
+    const movedIds = moved.flatMap(({ entryIds }) => entryIds);
+    const entryIds = [...created, ...changed, ...movedIds, ...withdrawn];
+    const rows = await registrantSideAndContacts(tx, entryIds, today);
     const of = (ids: readonly string[]) => rows.filter((row) => ids.includes(row.entryId ?? ""));
     return [
       ...found(of(created), "createdEntryId"),
       ...found(of(changed), "changedEntryId"),
+      ...found(of(movedIds), "movedEntryId"),
       ...found(of(withdrawn), "withdrawnEntryId"),
     ];
   },
@@ -142,11 +163,11 @@ export const entriesSubmitted: NotificationDefinition<EventOf<"NTF-REG-001">, Re
   templates: {
     fi: (facts) => ({
       subject: `Ilmoittautumiset: ${facts.competitionName}`,
-      text: `Kilpailu ${facts.competitionName} (${day(facts.startsOn, "fi-FI")})\n\n${summary(facts, "fi", { created: "Uudet ilmoittautumiset", changed: "Muutetut ilmoittautumiset", withdrawn: "Perutut ilmoittautumiset" })}`,
+      text: `Kilpailu ${facts.competitionName} (${day(facts.startsOn, "fi-FI")})\n\n${summary(facts, "fi", { created: "Uudet ilmoittautumiset", changed: "Muutetut ilmoittautumiset", moved: "Siirretty toiseen luokkaan", withdrawn: "Perutut ilmoittautumiset" })}`,
     }),
     en: (facts) => ({
       subject: `Registrations: ${facts.competitionName}`,
-      text: `${facts.competitionName} (${day(facts.startsOn, "en-GB")})\n\n${summary(facts, "en", { created: "New registrations", changed: "Changed registrations", withdrawn: "Withdrawn registrations" })}`,
+      text: `${facts.competitionName} (${day(facts.startsOn, "en-GB")})\n\n${summary(facts, "en", { created: "New registrations", changed: "Changed registrations", moved: "Moved to another class", withdrawn: "Withdrawn registrations" })}`,
     }),
   },
 };
