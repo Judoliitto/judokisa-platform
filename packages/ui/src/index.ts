@@ -109,3 +109,4 @@ export { Steps, type StepsProps } from "./Steps.tsx";
 export { CountBadge, type CountBadgeProps } from "./CountBadge.tsx";
 export { RouterProvider } from "react-aria-components";
 export * from "./icons.ts";
+export { ClassTiles, type ClassTile, type ClassTilesProps } from "./ClassTiles.tsx";

@@ -738,7 +738,10 @@ describe("competition categories", () => {
       }
       await add.getByRole("button", { name: "Lisää sarja" }).press("Enter");
       await page.getByRole("status").getByText("Sarja lisätty").waitFor();
-      await list.getByText("−34, −38, −42, +42").waitFor();
+      const classes = () => list.getByRole("list", { name: "X15: painoluokat" });
+      await classes().getByText("+42 kg").waitFor();
+      assert.equal(await classes().getByRole("listitem").count(), 4);
+      assert.equal(await classes().getByText("Tyhjä").count(), 4);
 
       // The + class must match the class before it.
       await list.getByRole("button", { name: "Muokkaa sarjaa X15" }).press("Enter");
@@ -749,7 +752,8 @@ describe("competition categories", () => {
       await edit.getByRole("button", { name: "Poista painoluokka +42" }).press("Enter");
       await edit.getByRole("button", { name: "Tallenna sarja" }).press("Enter");
       await page.getByRole("status").getByText("Tallennettu").waitFor();
-      await list.getByText("−34, −38", { exact: true }).waitFor();
+      await classes().getByText("+42 kg").waitFor({ state: "detached" });
+      assert.equal(await classes().getByRole("listitem").count(), 2);
       await page.waitForFunction(
         () => document.activeElement?.getAttribute("aria-label") === "Muokkaa sarjaa X15",
       );
@@ -769,7 +773,7 @@ describe("competition categories", () => {
     });
   });
 
-  it("a category with entries can't be deleted, nor its weight classes removed", async () => {
+  it("AC-REG-120: a category with entries can't be deleted, only its empty classes removed", async () => {
     await signedIn("Kaisa Nieminen", {}, async (page) => {
       await page.goto(origin + vantaa, { waitUntil: "networkidle" });
       const list = page.getByRole("list", { name: "Sarjat kilpailujärjestyksessä" });
@@ -777,8 +781,15 @@ describe("competition categories", () => {
       assert.equal(await row.getByRole("button", { name: /^Poista sarja/ }).isDisabled(), true);
       await row.getByRole("button", { name: /^Muokkaa sarjaa/ }).click();
       const form = page.getByRole("form", { name: /^Muokkaa sarjaa/ });
-      await form.getByText(/Painoluokkaa ei voi poistaa/).waitFor();
-      assert.equal(await form.getByRole("button", { name: /^Poista painoluokka/ }).count(), 0);
+      await form.getByText(/Lukittua painoluokkaa ei voi poistaa/).waitFor();
+      const classes = form.getByRole("list", { name: "Sarjan painoluokat" }).getByRole("listitem");
+      const locked = classes.filter({ hasText: "Lukittu" });
+      assert.ok((await locked.count()) > 0);
+      assert.equal(await locked.getByRole("button").count(), 0);
+      assert.equal(
+        await form.getByRole("button", { name: /^Poista painoluokka/ }).count(),
+        (await classes.count()) - (await locked.count()),
+      );
       const remove = page.getByRole("button", { name: "Poista sarja", exact: true });
       assert.equal(await remove.isDisabled(), true);
       await page.getByText(/Siirrä tai peru (se|ne) ensin/).waitFor();
@@ -796,6 +807,166 @@ describe("competition categories", () => {
       // At the top: the sticky header would otherwise lie over the scrolled content.
       await page.evaluate(() => window.scrollTo(0, 0));
       assert.deepEqual(await manageProblems(page), []);
+    });
+  });
+});
+
+describe("entries per weight class", () => {
+  const talvijudo = "0193a5c0-0000-7000-8000-000000000202";
+  const p11 = "0193a5c0-0000-7000-8000-000000040206";
+  const staffId = "0193a5c0-0000-7000-8000-000000990103";
+  const tab = `${origin}/hallinta/kilpailut/${talvijudo}/sarjat`;
+  let db;
+  let entries;
+  let weightClasses;
+
+  const query = (text, values) => db.query(text, values);
+
+  before(async () => {
+    db = createPool({ DATABASE_URL: derivedUrls(localEnv()).DATABASE_URL }, 1);
+    await query(
+      `INSERT INTO competition_staff (id, account_id, competition_id, role)
+       VALUES ($1, '0193a5c0-0000-7000-8000-000000004106', $2, 'competition_manager')
+       ON CONFLICT (id) DO NOTHING`,
+      [staffId, talvijudo],
+    );
+    ({ rows: entries } = await query(
+      "SELECT id, weight_class, status FROM entries WHERE category_id = $1",
+      [p11],
+    ));
+    ({ rows: weightClasses } = await query(
+      "SELECT * FROM category_weight_classes WHERE category_id = $1",
+      [p11],
+    ));
+  });
+
+  after(async () => {
+    if (!db) return;
+    await query("DELETE FROM competition_staff WHERE id = $1", [staffId]);
+    for (const entry of entries ?? []) {
+      await query("UPDATE entries SET weight_class = $2, status = $3 WHERE id = $1", [
+        entry.id,
+        entry.weight_class,
+        entry.status,
+      ]);
+    }
+    if (weightClasses?.length) {
+      await query("DELETE FROM category_weight_classes WHERE category_id = $1", [p11]);
+      for (const row of weightClasses) {
+        const columns = Object.keys(row);
+        await query(
+          `INSERT INTO category_weight_classes (${columns.join(", ")})
+           VALUES (${columns.map((_, index) => `$${String(index + 1)}`).join(", ")})`,
+          Object.values(row),
+        );
+      }
+    }
+    await db.end();
+  });
+
+  /** Puts `count` of P11's entries in the class and the rest of that class in -38. */
+  async function leave(weightClass, count) {
+    await query(
+      "UPDATE entries SET weight_class = '-38' WHERE category_id = $1 AND weight_class = $2",
+      [p11, weightClass],
+    );
+    await query(
+      `UPDATE entries SET weight_class = $2 WHERE id IN (
+         SELECT id FROM entries WHERE category_id = $1 AND weight_class = '-38'
+            AND status = 'registered' ORDER BY id LIMIT $3)`,
+      [p11, weightClass, count],
+    );
+  }
+
+  const classList = (page) => page.getByRole("list", { name: "P11: painoluokat" });
+  const tile = (page, weight) =>
+    classList(page)
+      .getByRole("listitem")
+      .filter({ hasText: `${weight} kg` });
+
+  it("AC-REG-118: a small class is marked and opens the Competitors tab filtered to it", async () => {
+    await leave("-34", 1);
+    await leave("-30", 5);
+    await signedIn("Leena Virtanen", {}, async (page) => {
+      await page.goto(tab, { waitUntil: "networkidle" });
+      await tile(page, "−34").getByText("1 kilpailija", { exact: true }).waitFor();
+      assert.equal(await tile(page, "−34").getByText("Vähän kilpailijoita").count(), 1);
+      await tile(page, "−30").getByText("5 kilpailijaa").waitFor();
+      assert.equal(await tile(page, "−30").getByText("Vähän kilpailijoita").count(), 0);
+      await page.getByText(/painoluokassa on vain 1–2 kilpailijaa/).waitFor();
+
+      await tile(page, "−34").getByRole("link").press("Enter");
+      await page.getByRole("heading", { level: 2, name: "Kilpailijat" }).waitFor();
+      assert.equal(new URL(page.url()).search, `?sarja=${p11}&paino=-34`);
+      await page.getByRole("status").getByText("1 / 231 kilpailijaa").waitFor();
+      assert.equal(await page.getByLabel("Sarja", { exact: true }).inputValue(), p11);
+      assert.equal(await page.getByLabel("Paino").inputValue(), "-34");
+    });
+  });
+
+  it("AC-REG-118: someone who doesn't see the entries gets the numbers without links", async () => {
+    await signedIn("Sanna Lehtinen", {}, async (page) => {
+      const lahti = "0193a5c0-0000-7000-8000-000000000201";
+      await page.goto(`${origin}/hallinta/kilpailut/${lahti}/sarjat`, { waitUntil: "networkidle" });
+      const list = page.getByRole("list", { name: "Sarjat kilpailujärjestyksessä" });
+      await list
+        .getByText(/kilpailijaa/)
+        .first()
+        .waitFor();
+      assert.equal(await list.getByRole("link").count(), 0);
+    });
+  });
+
+  it("AC-REG-120: empty classes can be removed, and one that got an entry meanwhile stays", async () => {
+    await leave("-34", 0);
+    await leave("-30", 1);
+    await query(
+      "UPDATE entries SET status = 'withdrawn' WHERE category_id = $1 AND weight_class = '-30'",
+      [p11],
+    );
+    await signedIn("Leena Virtanen", {}, async (page) => {
+      await page.goto(tab, { waitUntil: "networkidle" });
+      const open = page.getByRole("button", { name: "Muokkaa sarjaa P11", exact: true });
+      await open.press("Enter");
+      const form = page.getByRole("form", { name: "Muokkaa sarjaa P11" });
+      const remove = (weight) =>
+        form.getByRole("button", { name: `Poista painoluokka ${weight}`, exact: true });
+      await form.getByText("Vain peruttuja tai poistettuja ilmoittautumisia: −30.").waitFor();
+      assert.equal(await remove("−30").count(), 0);
+      assert.equal(await remove("−38").count(), 0);
+
+      const capacity = form.getByRole("textbox", { name: /Kapasiteetti/ });
+      await capacity.fill("40");
+      await remove("−34").press("Enter");
+      await leave("-34", 1);
+      await form.getByRole("button", { name: "Tallenna sarja" }).press("Enter");
+      await form
+        .getByRole("alert")
+        .getByText(/ehti painoluokkaan −34/)
+        .waitFor();
+      const item = form
+        .getByRole("list", { name: "Sarjan painoluokat" })
+        .getByRole("listitem")
+        .filter({ hasText: "−34" });
+      await item.getByText("Lukittu").waitFor();
+      assert.equal(await item.getByText("1 ilm.").count(), 1);
+      assert.equal(await remove("−34").count(), 0);
+      assert.equal(await capacity.inputValue(), "40");
+
+      await leave("-34", 0);
+      const stored = () =>
+        query("SELECT id, weight_class, status FROM entries WHERE category_id = $1 ORDER BY id", [
+          p11,
+        ]).then(({ rows }) => rows);
+      const before = await stored();
+      await page.reload({ waitUntil: "networkidle" });
+      await open.press("Enter");
+      await remove("−34").press("Enter");
+      await form.getByRole("button", { name: "Tallenna sarja" }).press("Enter");
+      await page.getByRole("status").getByText("Tallennettu").waitFor();
+      await tile(page, "−30").getByText("Tyhjä").waitFor();
+      assert.equal(await tile(page, "−34").count(), 0);
+      assert.deepEqual(await stored(), before);
     });
   });
 });

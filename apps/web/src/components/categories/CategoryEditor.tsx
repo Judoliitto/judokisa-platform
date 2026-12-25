@@ -3,12 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { BilingualField, Button, Notice, RadioGroup, TextField } from "@judokisa/ui";
 import { useTranslations } from "use-intl";
+import { displayWeightClass } from "@judokisa/format";
 import { browserApi } from "../../lib/api";
 import { useManagedCompetition, useVersionedSave } from "../../lib/managed-competition";
 import { changedFields, issueErrors, reader } from "../../lib/settings-form";
 import {
   addWeight,
   weightsError,
+  withLockedClasses,
   type AddError,
   type WeightsError,
 } from "../../lib/weight-classes";
@@ -39,17 +41,24 @@ export interface CategoryEditorProps {
 export function CategoryEditor(props: CategoryEditorProps) {
   const { category, onSaved, onDeleted, onCancel, onReloaded } = props;
   const t = useTranslations("manage.categories");
-  const { competition } = useManagedCompetition();
+  const { competition, reload } = useManagedCompetition();
   const { save, pending, conflict, reloadAfterConflict } = useVersionedSave();
   const [entryType, setEntryType] = useState<EntryType>(category?.entryType ?? "individual");
-  const [weights, setWeights] = useState<string[]>(category?.weightClasses ?? []);
+  const [kept, setWeights] = useState<string[]>(category?.weightClasses ?? []);
   const [weightText, setWeightText] = useState("");
   const [weightError, setWeightError] = useState<AddError | WeightsError | null>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [failure, setFailure] = useState<"denied" | "failed" | "entries" | null>(null);
+  // The classes a save asked to remove when the API said they have entries.
+  const [refused, setRefused] = useState<string[]>([]);
   const form = useRef<HTMLFormElement>(null);
   const sent = useRef({ body: "", key: "" });
   const locked = category?.hasEntries ?? false;
+  const lockedClasses = (category?.weightClassEntries ?? [])
+    .filter((each) => each.hasEntries)
+    .map((each) => each.weightClass);
+  const weights = withLockedClasses(kept, lockedClasses);
+  const taken = refused.filter((label) => lockedClasses.includes(label));
 
   useEffect(() => {
     form.current?.querySelector<HTMLInputElement>("input[name=code], input[type=radio]")?.focus();
@@ -94,6 +103,7 @@ export function CategoryEditor(props: CategoryEditorProps) {
     if (entryType === "individual") broken ??= weightsError(weightClasses);
 
     setFailure(null);
+    setRefused([]);
     setErrors(found);
     setWeightError(broken);
     if (Object.keys(found).length || broken) return;
@@ -142,6 +152,12 @@ export function CategoryEditor(props: CategoryEditorProps) {
       }
     } else if (result.outcome === "denied") setFailure("denied");
     else if (result.outcome === "failed") {
+      if (category && result.code === "category_has_entries") {
+        // Read the locks again. What was typed stays, and a class that got an entry returns.
+        setRefused(category.weightClasses.filter((label) => !weightClasses.includes(label)));
+        setWeights(weightClasses);
+        await reload();
+      }
       setFailure(
         result.code === "duplicate_code"
           ? null
@@ -273,8 +289,7 @@ export function CategoryEditor(props: CategoryEditorProps) {
           <WeightClassEditor
             labels={weights}
             onChange={setWeights}
-            saved={category?.weightClasses ?? []}
-            locked={locked}
+            entries={category?.weightClassEntries}
             error={weightError}
             onError={setWeightError}
             text={weightText}
@@ -283,7 +298,11 @@ export function CategoryEditor(props: CategoryEditorProps) {
         )}
         {failure && (
           <p role="alert" className="text-error-fg">
-            {t(`failures.${failure}`)}
+            {failure === "entries" && taken.length
+              ? t("failures.classEntries", {
+                  classes: taken.map(displayWeightClass).join(", "),
+                })
+              : t(`failures.${failure}`)}
           </p>
         )}
         <div className="flex flex-wrap items-center gap-3">
