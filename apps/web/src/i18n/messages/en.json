@@ -110,13 +110,11 @@
     "clubs": "Clubs",
     "search": "Search",
     "omat": "My page",
-    "account": "Account",
     "menu": "Menu",
     "closeMenu": "Close menu",
     "tasks": "Tasks",
     "createAccount": "Create account",
-    "people": "My people",
-    "whoCanAct": "Who can act for me",
+    "people": "People",
     "profile": "My profile"
   },
   "footer": {
@@ -466,7 +464,7 @@
       "heading": "Ask your guardian to create your login",
       "body": "If you are under 13, you can't create a login yourself. Your guardian can add you to Judokisa and invite you to your own login.",
       "howTitle": "How your guardian does it",
-      "how": "Your guardian signs in to Judokisa, adds you under My people and sends you an invitation to your own login.",
+      "how": "Your guardian signs in to Judokisa, adds you under People and sends you an invitation to your own login.",
       "nothingSaved": "Nothing you entered was saved."
     }
   },
@@ -482,8 +480,7 @@
   },
   "manage": {
     "shell": {
-      "nav": "My competitions",
-      "heading": "My competitions",
+      "heading": "Tasks",
       "intro": "Competitions you have a role in preparing or running. Drafts are visible only to the competition's staff.",
       "signInFirst": "Sign in first.",
       "toSignIn": "Go to sign-in",
@@ -494,8 +491,8 @@
       "loadFailed": "Couldn't load the competition. Try again.",
       "retry": "Try again",
       "notManaged": "You don't manage this competition.",
-      "toMyCompetitions": "Go to my competitions",
-      "filtersLabel": "Filter my competitions",
+      "toMyCompetitions": "Go to tasks",
+      "filtersLabel": "Filter tasks",
       "statusFilter": "Status",
       "allStatuses": "All",
       "search": "Search",
@@ -607,7 +604,7 @@
       "signInFirst": "Sign in first.",
       "toSignIn": "Go to sign-in",
       "notAllowed": "You are not allowed to create competitions.",
-      "toMyCompetitions": "Go to my competitions",
+      "toMyCompetitions": "Go to tasks",
       "name": "Name",
       "address": "The competition's address comes from the name: {address}",
       "addressHint": "The competition's address comes from the name.",
@@ -1301,7 +1298,7 @@
     "confirm": "{count, plural, one {Confirm registration} other {Confirm # registrations}}",
     "sending": "Sending…",
     "sendFailed": "Sending failed",
-    "sendFailedText": "Try again: the same registration is not saved twice. If you stop here, check My registrations to see whether it was saved.",
+    "sendFailedText": "Try again: the same registration is not saved twice. If you stop here, check Registrations to see whether it was saved.",
     "registeredCount": "{count, plural, one {# registration confirmed} other {# registrations confirmed}}",
     "waitlistedCount": "{count} on the waiting list",
     "failedCount": "{count, plural, one {# registration not saved} other {# registrations not saved}}",
@@ -1364,7 +1361,7 @@
     "no": "No"
   },
   "myRegistrations": {
-    "title": "My registrations",
+    "title": "Registrations",
     "intro": "All registrations that you have made or that concern you or your children.",
     "all": "All registrations",
     "signInFirst": "Sign in first.",
@@ -1484,7 +1481,7 @@
     "whoCanAct": "Who can act for them"
   },
   "myPeople": {
-    "title": "My people",
+    "title": "People",
     "intro": "People you can act for. You can register them for competitions.",
     "signInFirst": "Sign in first.",
     "toSignIn": "Sign in",
@@ -1674,7 +1671,7 @@
     "clubsFailed": "The clubs could not be loaded. You can add the child without a club.",
     "save": "Save child",
     "cancel": "Cancel",
-    "toMyPeople": "My people",
+    "toMyPeople": "People",
     "errors": {
       "required": "This is required.",
       "too_long": "At most 100 characters.",

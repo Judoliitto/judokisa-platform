@@ -18,8 +18,9 @@ const links: NavigationLink[] = [
   link("Seurat", "/seurat", "competitions"),
   link("Materiaalit", "/materiaalit", "competitions"),
   link("Omat", "/omat", "personal", { main: true }),
-  link("Omat kilpailut", "/hallinta/kilpailut", "personal", { who: "signedIn" }),
-  link("Tili", "/kirjaudu", "personal", { who: "signedIn" }),
+  link("Ilmoittautumiset", "/omat/ilmoittautumiset", "personal", { who: "signedIn" }),
+  link("Omat tiedot", "/omat/tiedot", "personal", { who: "signedIn" }),
+  link("Kaikki tehtävät", "/hallinta/kilpailut", "tasks", { who: "signedIn" }),
   link("Haku", "/haku", "search", { main: true }),
 ];
 
@@ -185,13 +186,12 @@ describe("Valikko (BR-UI-013)", () => {
     render(shell({ session: signedIn, currentHref: "/seurat" }));
     const { dialog } = await open();
     assert.deepEqual(names(dialog), [
-      "Kilpailut",
       "Seurat",
       "Materiaalit",
-      "Omat",
-      "Omat kilpailut",
-      "Tili",
+      "Ilmoittautumiset",
+      "Omat tiedot",
       "Lahden Marraskuun Judo 2026Kilpailunjohtaja",
+      "Kaikki tehtävät",
       "English",
     ]);
     assert.ok(within(dialog).getByRole("list", { name: "Sanna Lehtinen" }));
@@ -206,31 +206,49 @@ describe("Valikko (BR-UI-013)", () => {
   it("signed out offers sign-in and a new account, and no personal links", async () => {
     render(shell());
     const { dialog } = await open();
-    assert.deepEqual(names(dialog), [
-      "Kilpailut",
-      "Seurat",
-      "Materiaalit",
-      "English",
-      "Kirjaudu",
-      "Luo tili",
-    ]);
+    assert.deepEqual(names(dialog), ["Seurat", "Materiaalit", "English", "Kirjaudu", "Luo tili"]);
   });
 
-  it("opened from the header also lists Omat and Haku, as the bar is hidden", async () => {
-    render(shell({ bottomNav: false }));
+  const openFromHeader = async () => {
     const keyboard = user();
     act(() => {
       headerValikko().focus();
     });
     await keyboard.keyboard("{Enter}");
-    const dialog = screen.getByRole("dialog", { name: "Valikko" });
+    return screen.getByRole("dialog", { name: "Valikko" });
+  };
+
+  it("BR-UI-011: opened from the header also lists the bar's links, as the bar is hidden", async () => {
+    render(shell({ bottomNav: false }));
+    const dialog = await openFromHeader();
     assert.deepEqual(names(dialog).slice(0, 5), [
       "Kilpailut",
+      "Omat",
+      "Haku",
+      "Seurat",
+      "Materiaalit",
+    ]);
+  });
+
+  it("BR-UI-011: opened from the header, signed in, lists Omat with the personal links", async () => {
+    render(shell({ session: signedIn, bottomNav: false }));
+    const dialog = await openFromHeader();
+    assert.deepEqual(names(dialog).slice(0, 7), [
+      "Kilpailut",
+      "Haku",
       "Seurat",
       "Materiaalit",
       "Omat",
-      "Haku",
+      "Ilmoittautumiset",
+      "Omat tiedot",
     ]);
+  });
+
+  it("shows Tehtävät with its link alone, and not for someone who manages nothing", async () => {
+    render(shell({ session: { ...signedIn, tasks: [] } }));
+    const { dialog } = await open();
+    const tasks = within(dialog).getByRole("list", { name: "Tehtävät" });
+    assert.deepEqual(names(tasks), ["Kaikki tehtävät"]);
   });
 
   it("navigates and closes when a link is followed", async () => {
@@ -298,7 +316,13 @@ describe("the web header (BR-UI-012)", () => {
   });
 
   it("opens the account menu by keyboard, and Escape returns focus to its button", async () => {
-    render(shell({ session: signedIn, section: "personal", currentHref: "/omat" }));
+    render(
+      shell({
+        session: signedIn,
+        section: "personal",
+        currentHref: "/omat/ilmoittautumiset",
+      }),
+    );
     const keyboard = user();
     const button = header().getByRole("button", { name: "Sanna Lehtinen" });
     act(() => {
@@ -310,16 +334,16 @@ describe("the web header (BR-UI-012)", () => {
     assert.deepEqual(
       items.map((item) => item.textContent),
       [
-        "Omat",
-        "Omat kilpailut",
-        "Tili",
+        "Ilmoittautumiset",
+        "Omat tiedot",
         "Lahden Marraskuun Judo 2026Kilpailunjohtaja",
+        "Kaikki tehtävät",
         "Kirjaudu ulos",
       ],
     );
     const [first, second] = items;
     assert.ok(first && second);
-    assert.equal(first.getAttribute("href"), "/omat");
+    assert.equal(first.getAttribute("href"), "/omat/ilmoittautumiset");
     assert.equal(first.getAttribute("aria-current"), "page");
     await waitFor(() => {
       assert.ok(document.activeElement === first, "focus is on the first item");

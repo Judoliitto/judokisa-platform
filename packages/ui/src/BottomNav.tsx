@@ -45,7 +45,10 @@ export function BottomNav({
     >
       <ul className="flex min-h-16">
         {links
-          .filter((link) => link.main)
+          .filter(
+            (link): link is NavigationLink & { section: NavigationSection } =>
+              link.main === true && link.section !== "tasks",
+          )
           .map((link) => {
             const Icon = ICONS[link.section];
             const isCurrent = link.section === section;

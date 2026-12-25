@@ -131,8 +131,8 @@ export const publicRoutes = [
   { path: "/en/omat", locale: "en", shows: ["You are not signed in."] },
   { path: "/omat/tiedot", locale: "fi", shows: ["Omat tiedot", "Kirjaudu ensin sisään."] },
   { path: "/en/omat/tiedot", locale: "en", shows: ["My profile", "Sign in first."] },
-  { path: "/omat/henkilot", locale: "fi", shows: ["Omat henkilöt", "Kirjaudu ensin sisään."] },
-  { path: "/en/omat/henkilot", locale: "en", shows: ["My people", "Sign in first."] },
+  { path: "/omat/henkilot", locale: "fi", shows: ["Henkilöt", "Kirjaudu ensin sisään."] },
+  { path: "/en/omat/henkilot", locale: "en", shows: ["People", "Sign in first."] },
   { path: "/omat/henkilot/lisaa", locale: "fi", shows: ["Lisää lapsi", "Kirjaudu ensin sisään."] },
   { path: "/en/omat/henkilot/lisaa", locale: "en", shows: ["Add a child", "Sign in first."] },
   {

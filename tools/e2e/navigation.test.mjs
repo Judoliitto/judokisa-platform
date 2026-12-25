@@ -1,4 +1,4 @@
-// AC-UI-008, AC-UI-009, AC-UI-010 and AC-UI-012 (design-system.md §8): the navigation in a real
+// AC-UI-008 to AC-UI-012 (design-system.md §8): the navigation in a real
 // browser, against the running local stack started with the sample data's "today" (README.md).
 /* global fetch, AbortSignal, document -- Node.js 24 globals; document in the browser */
 import assert from "node:assert/strict";
@@ -105,13 +105,9 @@ describe("AC-UI-009 — Valikko by keyboard", () => {
 
       const personal = sheet.getByRole("list", { name: "Sanna Lehtinen" });
       assert.deepEqual(await personal.getByRole("link").allTextContents(), [
-        "Omat",
-        "Omat henkilöt",
-        "Kuka voi toimia puolestani",
-        "Omat tiedot",
-        "Omat ilmoittautumiset",
-        "Omat kilpailut",
-        "Tili",
+        fi.myRegistrations.title,
+        fi.nav.people,
+        fi.nav.profile,
       ]);
       await sheet
         .getByRole("list", { name: "Tehtävät" })
@@ -188,6 +184,77 @@ describe("the web header and account menu (design-system.md §5.3)", () => {
   });
 });
 
+describe("AC-UI-011 — The menus list shortcuts, not Omat itself", () => {
+  const personal = [fi.myRegistrations.title, fi.nav.people, fi.nav.profile];
+  const task = /Espoon Kevätjudo 2027/;
+
+  async function asLeena(viewport, run) {
+    await withPage(viewport, async (page) => {
+      await open(page, "/kirjaudu");
+      await page.getByRole("button", { name: "Leena Virtanen" }).click();
+      await page.getByText("Kirjautuneena Leena Virtanen").waitFor();
+      await run(page);
+    });
+  }
+
+  it("AC-UI-011: the account menu lists the personal links and the tasks", async () => {
+    await asLeena(web, async (page) => {
+      await page
+        .getByRole("banner")
+        .getByRole("button", { name: /Leena Virtanen/ })
+        .click();
+      const menu = page.getByRole("menu");
+      await menu.getByRole("menuitem", { name: task }).waitFor();
+      const items = await menu.getByRole("menuitem").allTextContents();
+      assert.deepEqual(items.slice(0, 3), personal);
+      assert.deepEqual(items.slice(-2), ["Kaikki tehtävät", "Kirjaudu ulos"]);
+      // Between them only the competitions themselves.
+      const names = [fi.omat.title, fi.whoCanAct.ownTitle, fi.omat.signInDetails];
+      for (const item of items) assert.ok(!names.includes(item), `${item} is in the menu`);
+      assert.equal(await menu.locator('a[href="/omat"], a[href="/kirjaudu"]').count(), 0);
+      assert.equal(await menu.locator('a[href$="kuka-voi-toimia"]').count(), 0);
+    });
+  });
+
+  /** The open Valikko's personal links and tasks, and whether it has the bar's links. */
+  async function assertValikko(page, { barLinks }) {
+    const sheet = valikko(page);
+    const mine = sheet.getByRole("list", { name: "Leena Virtanen" });
+    assert.deepEqual(
+      await mine.getByRole("link").allTextContents(),
+      barLinks ? [fi.omat.title, ...personal] : personal,
+    );
+    const tasks = sheet.getByRole("list", { name: "Tehtävät" });
+    await tasks.getByRole("link", { name: task }).waitFor();
+    await tasks.getByRole("link", { name: "Kaikki tehtävät" }).waitFor();
+    for (const name of [fi.nav.competitions, fi.nav.search, fi.omat.title]) {
+      assert.equal(
+        await sheet.getByRole("link", { name, exact: true }).count(),
+        barLinks ? 1 : 0,
+        name,
+      );
+    }
+    assert.equal(await sheet.locator('a[href="/kirjaudu"]').count(), 0);
+    assert.equal(await sheet.locator('a[href$="kuka-voi-toimia"]').count(), 0);
+  }
+
+  it("AC-UI-011: Valikko from the bar has the same, and none of the bar's links", async () => {
+    await asLeena(phone, async (page) => {
+      await barValikko(page).click();
+      await assertValikko(page, { barLinks: false });
+    });
+  });
+
+  it("AC-UI-011: Valikko from the header also lists Kilpailut, Haku and Omat", async () => {
+    await asLeena(phone, async (page) => {
+      await open(page, video);
+      assert.equal(await bar(page).isVisible(), false);
+      await headerValikko(page).click();
+      await assertValikko(page, { barLinks: true });
+    });
+  });
+});
+
 describe("Tehtävät (ux-brief.md §3b)", () => {
   async function signInLeena(page) {
     await open(page, "/kirjaudu");
@@ -206,8 +273,10 @@ describe("Tehtävät (ux-brief.md §3b)", () => {
       const main = page.getByRole("main");
       await main.getByText("Ei tulevia tehtäviä.").waitFor();
       await barValikko(page).click();
-      await valikko(page).getByRole("link", { name: "Omat kilpailut", exact: true }).waitFor();
-      assert.equal(await valikko(page).getByRole("list", { name: "Tehtävät" }).count(), 0);
+      // Staff of no competition: "Tehtävät" holds only the link to them all.
+      const tasks = valikko(page).getByRole("list", { name: "Tehtävät" });
+      await tasks.getByRole("link", { name: "Kaikki tehtävät" }).waitFor();
+      assert.equal(await tasks.getByRole("link").count(), 1);
     });
   });
 
@@ -247,7 +316,7 @@ describe("Tehtävät (ux-brief.md §3b)", () => {
     });
   });
 
-  it("keeps the links to my competitions when their details can't be read", async () => {
+  it("keeps the link to all tasks when the competitions' details can't be read", async () => {
     await withPage(phone, async (page) => {
       await page.route("**/competitions/*/staff", (route) => route.abort());
       await signInLeena(page);
@@ -255,7 +324,7 @@ describe("Tehtävät (ux-brief.md §3b)", () => {
       await page.getByRole("main").getByRole("alert").waitFor();
       await page.getByRole("link", { name: "Kaikki tehtävät" }).waitFor();
       await barValikko(page).click();
-      await valikko(page).getByRole("link", { name: "Omat kilpailut", exact: true }).waitFor();
+      await valikko(page).getByRole("link", { name: "Kaikki tehtävät" }).waitFor();
     });
   });
 });

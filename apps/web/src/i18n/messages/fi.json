@@ -110,13 +110,11 @@
     "clubs": "Seurat",
     "search": "Haku",
     "omat": "Omat",
-    "account": "Tili",
     "menu": "Valikko",
     "closeMenu": "Sulje valikko",
     "tasks": "Tehtävät",
     "createAccount": "Luo tili",
-    "people": "Omat henkilöt",
-    "whoCanAct": "Kuka voi toimia puolestani",
+    "people": "Henkilöt",
     "profile": "Omat tiedot"
   },
   "footer": {
@@ -466,7 +464,7 @@
       "heading": "Pyydä huoltajaasi luomaan tunnuksesi",
       "body": "Alle 13-vuotias ei voi luoda tunnusta itse. Huoltajasi voi lisätä sinut Judokisaan ja kutsua sinut omille tunnuksillesi.",
       "howTitle": "Näin huoltaja tekee sen",
-      "how": "Huoltaja kirjautuu Judokisaan, lisää sinut kohdassa Omat henkilöt ja lähettää sinulle kutsun omiin tunnuksiin.",
+      "how": "Huoltaja kirjautuu Judokisaan, lisää sinut kohdassa Henkilöt ja lähettää sinulle kutsun omiin tunnuksiin.",
       "nothingSaved": "Antamiasi tietoja ei tallennettu."
     }
   },
@@ -482,8 +480,7 @@
   },
   "manage": {
     "shell": {
-      "nav": "Omat kilpailut",
-      "heading": "Omat kilpailut",
+      "heading": "Tehtävät",
       "intro": "Kilpailut, joiden valmisteluun tai järjestämiseen sinulla on rooli. Luonnokset näkyvät vain kilpailun henkilöstölle.",
       "signInFirst": "Kirjaudu ensin sisään.",
       "toSignIn": "Kirjautumiseen",
@@ -494,8 +491,8 @@
       "loadFailed": "Kilpailun lataaminen ei onnistunut. Yritä uudelleen.",
       "retry": "Yritä uudelleen",
       "notManaged": "Et hallinnoi tätä kilpailua.",
-      "toMyCompetitions": "Omiin kilpailuihin",
-      "filtersLabel": "Rajaa omia kilpailuja",
+      "toMyCompetitions": "Tehtäviin",
+      "filtersLabel": "Rajaa tehtäviä",
       "statusFilter": "Tila",
       "allStatuses": "Kaikki",
       "search": "Hae",
@@ -607,7 +604,7 @@
       "signInFirst": "Kirjaudu ensin sisään.",
       "toSignIn": "Kirjautumiseen",
       "notAllowed": "Sinulla ei ole oikeutta luoda kilpailuja.",
-      "toMyCompetitions": "Omiin kilpailuihin",
+      "toMyCompetitions": "Tehtäviin",
       "name": "Nimi",
       "address": "Kilpailun osoite tehdään nimestä: {address}",
       "addressHint": "Kilpailun osoite tehdään nimestä.",
@@ -1301,7 +1298,7 @@
     "confirm": "{count, plural, one {Vahvista ilmoittautuminen} other {Vahvista # ilmoittautumista}}",
     "sending": "Lähetetään…",
     "sendFailed": "Lähettäminen epäonnistui",
-    "sendFailedText": "Yritä uudelleen: samaa ilmoittautumista ei tallenneta kahdesti. Jos lopetat tähän, tarkista Omista ilmoittautumisista, tallentuiko se.",
+    "sendFailedText": "Yritä uudelleen: samaa ilmoittautumista ei tallenneta kahdesti. Jos lopetat tähän, tarkista kohdasta Ilmoittautumiset, tallentuiko se.",
     "registeredCount": "{count, plural, one {# ilmoittautuminen vahvistettu} other {# ilmoittautumista vahvistettu}}",
     "waitlistedCount": "{count} jonossa",
     "failedCount": "{count, plural, one {# ilmoittautumista ei tallennettu} other {# ilmoittautumista ei tallennettu}}",
@@ -1364,7 +1361,7 @@
     "no": "Ei"
   },
   "myRegistrations": {
-    "title": "Omat ilmoittautumiset",
+    "title": "Ilmoittautumiset",
     "intro": "Kaikki ilmoittautumiset, jotka olet tehnyt tai jotka koskevat sinua tai lapsiasi.",
     "all": "Kaikki ilmoittautumiset",
     "signInFirst": "Kirjaudu ensin sisään.",
@@ -1484,7 +1481,7 @@
     "whoCanAct": "Kuka voi toimia hänen puolestaan"
   },
   "myPeople": {
-    "title": "Omat henkilöt",
+    "title": "Henkilöt",
     "intro": "Henkilöt, joiden puolesta voit toimia. Voit ilmoittaa heidät kilpailuihin.",
     "signInFirst": "Kirjaudu ensin sisään.",
     "toSignIn": "Kirjaudu",
@@ -1674,7 +1671,7 @@
     "clubsFailed": "Seuroja ei voitu ladata. Voit lisätä lapsen ilman seuraa.",
     "save": "Tallenna lapsi",
     "cancel": "Peruuta",
-    "toMyPeople": "Omat henkilöt",
+    "toMyPeople": "Henkilöt",
     "errors": {
       "required": "Tämä tieto tarvitaan.",
       "too_long": "Enintään 100 merkkiä.",
