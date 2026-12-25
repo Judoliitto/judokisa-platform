@@ -4,3 +4,5 @@ design/
 images/
 *.md
 .react-router/
+# Byte for byte as JudoShiai writes them
+packages/db/seed/judoshiai/*/*.json
