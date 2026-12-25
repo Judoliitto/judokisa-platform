@@ -1862,6 +1862,38 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
+  /persons/{personId}/record:
+    get:
+      operationId: getCompetitorRecord
+      tags: [competitor-record]
+      summary: A person's private competitor record
+      description: |
+        What the public page shows, and also losses and every counted match (BR-REC-005), in one
+        document. For the person, those who act for them, Club Representatives of a club where they
+        have a confirmed membership and that they haven't blocked, and Administrators (BR-REC-006).
+        Everyone else who is signed in gets the same 404 as for an unknown ID; so does a former
+        guardian from the child's 18th birthday, 00:00 Finnish time (BR-AUTH-008).
+      parameters:
+        - name: personId
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Uuid' }
+      x-permission: competitor_record.view_full
+      x-public-api: first-party
+      x-cache: private
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: The record.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CompetitorRecord' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
   /competitions/{competitionId}/registration-options:
     parameters:
       - $ref: '#/components/parameters/CompetitionId'
@@ -4359,6 +4391,144 @@ components:
           type: [string, 'null']
           description: The club's name at the time.
         placement: { type: [integer, 'null'], minimum: 1 }
+
+    CompetitorRecord:
+      type: object
+      required: [person, publicPage, achievements, totals, history, matches]
+      additionalProperties: false
+      properties:
+        person:
+          type: object
+          required: [id, firstName, lastName, avatar, clubs]
+          additionalProperties: false
+          properties:
+            id: { $ref: '#/components/schemas/Uuid' }
+            firstName: { type: string }
+            lastName: { type: string }
+            avatar:
+              type: [string, 'null']
+              description: As in `CompetitorPage`.
+            clubs:
+              type: array
+              description: Clubs with a confirmed membership, in alphabetical order.
+              items: { $ref: '#/components/schemas/ClubRef' }
+        publicPage:
+          type: string
+          enum: [visible, hidden, none]
+          description: >-
+            Whether the person's public page is visible. hidden: it is hidden in the settings.
+            none: it isn't hidden, but the person has not competed or been entered (BR-REC-003).
+        achievements: { $ref: '#/components/schemas/CompetitorAchievements' }
+        totals:
+          type: object
+          required: [wins, losses, winPercentage]
+          additionalProperties: false
+          properties:
+            wins: { type: integer, minimum: 0 }
+            losses: { type: integer, minimum: 0 }
+            winPercentage:
+              type: [integer, 'null']
+              minimum: 0
+              maximum: 100
+              description: Null without wins and losses (BR-REC-017).
+        history:
+          type: array
+          description: The rows of the public page, in its order, with wins and losses.
+          items: { $ref: '#/components/schemas/CompetitorRecordRow' }
+        matches:
+          type: array
+          description: Every counted match (BR-REC-013), newest first.
+          items: { $ref: '#/components/schemas/CompetitorMatch' }
+    CompetitorRecordRow:
+      type: object
+      required: [date, competition, category, weightClass, club, placement, wins, losses]
+      additionalProperties: false
+      properties:
+        date: { type: string, format: date, description: The competition's first day. }
+        competition: { $ref: '#/components/schemas/RecordCompetition' }
+        category: { $ref: '#/components/schemas/RecordCategory' }
+        weightClass: { type: [string, 'null'] }
+        club:
+          type: [string, 'null']
+          description: The club's name at the time.
+        placement: { type: [integer, 'null'], minimum: 1 }
+        wins: { type: integer, minimum: 0 }
+        losses: { type: integer, minimum: 0 }
+    RecordCompetition:
+      type: object
+      required: [id, slug, name]
+      additionalProperties: false
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        slug: { type: string }
+        name: { type: string }
+    RecordCategory:
+      type: object
+      required: [code, name]
+      additionalProperties: false
+      properties:
+        code: { type: string }
+        name: { $ref: '#/components/schemas/LText' }
+    CompetitorMatch:
+      type: object
+      required:
+        - id
+        - date
+        - competition
+        - category
+        - weightClass
+        - round
+        - result
+        - winningScore
+        - otherReason
+        - techniqueType
+        - opponent
+      additionalProperties: false
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        date: { type: string, format: date, description: The competition's first day. }
+        competition: { $ref: '#/components/schemas/RecordCompetition' }
+        category: { $ref: '#/components/schemas/RecordCategory' }
+        weightClass: { type: [string, 'null'] }
+        round:
+          type: [string, 'null']
+          description: >-
+            round_1, round_2, quarter_final, semi_final, bronze, final or repechage; null when the
+            data doesn't give it.
+        result:
+          type: [string, 'null']
+          enum: [win, loss, null]
+          description: Null when neither won (BR-REC-014).
+        winningScore:
+          type: [string, 'null']
+          enum: [ippon, waza_ari, yuko, other, not_available, null]
+          description: >-
+            How the match was won, by either side (BR-REC-015). not_available: received without
+            score data. Null when neither won.
+        otherReason:
+          type: [string, 'null']
+          description: >-
+            With the winning score `other`, why: walkover or a win code of domain-model.md §7, such
+            as hansoku_make. Null when not known.
+        techniqueType:
+          type: [string, 'null']
+          enum: [throw, hold, choke, armlock, null]
+          description: Null when the data doesn't give it.
+        opponent:
+          type: object
+          description: >-
+            As received. An opponent who has no public page looks the same whatever the reason
+            (BR-REC-021).
+          required: [name, club, publicPageId]
+          additionalProperties: false
+          properties:
+            name: { type: [string, 'null'] }
+            club: { type: [string, 'null'] }
+            publicPageId:
+              description: For linking the name to the opponent's public page; null without one.
+              oneOf:
+                - $ref: '#/components/schemas/Uuid'
+                - type: 'null'
 
     # --- Long-running work (conventions §2) --------------------------------
 

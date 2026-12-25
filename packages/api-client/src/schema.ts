@@ -1413,6 +1413,30 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/persons/{personId}/record": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * A person's private competitor record
+     * @description What the public page shows, and also losses and every counted match (BR-REC-005), in one
+     *     document. For the person, those who act for them, Club Representatives of a club where they
+     *     have a confirmed membership and that they haven't blocked, and Administrators (BR-REC-006).
+     *     Everyone else who is signed in gets the same 404 as for an unknown ID; so does a former
+     *     guardian from the child's 18th birthday, 00:00 Finnish time (BR-AUTH-008).
+     */
+    get: operations["getCompetitorRecord"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1762,6 +1786,43 @@ export interface components {
         yuko: number;
       };
     };
+    CompetitorMatch: {
+      category: components["schemas"]["RecordCategory"];
+      competition: components["schemas"]["RecordCompetition"];
+      /**
+       * Format: date
+       * @description The competition's first day.
+       */
+      date: string;
+      id: components["schemas"]["Uuid"];
+      /** @description As received. An opponent who has no public page looks the same whatever the reason (BR-REC-021). */
+      opponent: {
+        club: string | null;
+        name: string | null;
+        /** @description For linking the name to the opponent's public page; null without one. */
+        publicPageId: components["schemas"]["Uuid"] | null;
+      };
+      /** @description With the winning score `other`, why: walkover or a win code of domain-model.md §7, such as hansoku_make. Null when not known. */
+      otherReason: string | null;
+      /**
+       * @description Null when neither won (BR-REC-014).
+       * @enum {string|null}
+       */
+      result: "win" | "loss" | null;
+      /** @description round_1, round_2, quarter_final, semi_final, bronze, final or repechage; null when the data doesn't give it. */
+      round: string | null;
+      /**
+       * @description Null when the data doesn't give it.
+       * @enum {string|null}
+       */
+      techniqueType: "throw" | "hold" | "choke" | "armlock" | null;
+      weightClass: string | null;
+      /**
+       * @description How the match was won, by either side (BR-REC-015). not_available: received without score data. Null when neither won.
+       * @enum {string|null}
+       */
+      winningScore: "ippon" | "waza_ari" | "yuko" | "other" | "not_available" | null;
+    };
     CompetitorPage: {
       /** @description The name of the chosen ready-made picture, or null for initials. The set of names may grow; show initials for one you don't know. */
       avatar: string | null;
@@ -1772,6 +1833,48 @@ export interface components {
       history: components["schemas"]["CompetitionHistoryRow"][];
       lastName: string;
       summary: components["schemas"]["CompetitorAchievements"];
+    };
+    CompetitorRecord: {
+      achievements: components["schemas"]["CompetitorAchievements"];
+      /** @description The rows of the public page, in its order, with wins and losses. */
+      history: components["schemas"]["CompetitorRecordRow"][];
+      /** @description Every counted match (BR-REC-013), newest first. */
+      matches: components["schemas"]["CompetitorMatch"][];
+      person: {
+        /** @description As in `CompetitorPage`. */
+        avatar: string | null;
+        /** @description Clubs with a confirmed membership, in alphabetical order. */
+        clubs: components["schemas"]["ClubRef"][];
+        firstName: string;
+        id: components["schemas"]["Uuid"];
+        lastName: string;
+      };
+      /**
+       * @description Whether the person's public page is visible. hidden: it is hidden in the settings. none: it isn't hidden, but the person has not competed or been entered (BR-REC-003).
+       * @enum {string}
+       */
+      publicPage: "visible" | "hidden" | "none";
+      totals: {
+        losses: number;
+        /** @description Null without wins and losses (BR-REC-017). */
+        winPercentage: number | null;
+        wins: number;
+      };
+    };
+    CompetitorRecordRow: {
+      category: components["schemas"]["RecordCategory"];
+      /** @description The club's name at the time. */
+      club: string | null;
+      competition: components["schemas"]["RecordCompetition"];
+      /**
+       * Format: date
+       * @description The competition's first day.
+       */
+      date: string;
+      losses: number;
+      placement: number | null;
+      weightClass: string | null;
+      wins: number;
     };
     /** @description An entry's contact email and phone (BR-REG-011). Personal data. */
     ContactDetails: {
@@ -2664,6 +2767,15 @@ export interface components {
       }[];
       registeredCount: number;
       waitlistedCount: number;
+    };
+    RecordCategory: {
+      code: string;
+      name: components["schemas"]["LText"];
+    };
+    RecordCompetition: {
+      id: components["schemas"]["Uuid"];
+      name: string;
+      slug: string;
     };
     RefereeNeed: {
       minCount: number;
@@ -4966,6 +5078,33 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["PersonDelegations"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  getCompetitorRecord: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        personId: components["schemas"]["Uuid"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The record. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CompetitorRecord"];
         };
       };
       401: components["responses"]["Unauthorized"];

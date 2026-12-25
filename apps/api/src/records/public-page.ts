@@ -18,6 +18,20 @@ export interface PublicCompetitor {
   readonly clubs: readonly { readonly id: string; readonly name: string }[];
 }
 
+export async function loadConfirmedClubs(
+  db: Database,
+  personId: string,
+): Promise<PublicCompetitor["clubs"]> {
+  const { rows } = await db.query<{ id: string; name: string }>(
+    `SELECT c.id, c.display_name AS name
+       FROM club_memberships m JOIN clubs c ON c.id = m.club_id
+      WHERE m.person_id = $1 AND m.status = 'confirmed'
+      ORDER BY ${finnishOrderSql("c.display_name")}, c.id`,
+    [personId],
+  );
+  return rows;
+}
+
 /** Null when the person has no public page, whatever the reason (BR-REC-003). */
 async function loadPublicCompetitor(
   db: Database,
@@ -32,14 +46,7 @@ async function loadPublicCompetitor(
   );
   const person = rows[0];
   if (!person) return null;
-  const { rows: clubs } = await db.query<{ id: string; name: string }>(
-    `SELECT c.id, c.display_name AS name
-       FROM club_memberships m JOIN clubs c ON c.id = m.club_id
-      WHERE m.person_id = $1 AND m.status = 'confirmed'
-      ORDER BY ${finnishOrderSql("c.display_name")}, c.id`,
-    [personId],
-  );
-  return { ...person, clubs };
+  return { ...person, clubs: await loadConfirmedClubs(db, personId) };
 }
 
 /** The ready-made picture's name; any other kind of picture key stays here. */
