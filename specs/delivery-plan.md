@@ -40,7 +40,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets their own login, and guardian rights end at 18. The job runner and local email | 23.12.2026 | Delivered |
 | 5b | Omat navigation | Omat is the hub of the personal pages, with a shorter menu and a way back from every subpage (Q144) | 25.12.2026 | Delivered |
 | 0b | Cloud foundation | Pulumi stacks, CI deploys, preview and staging; the AWS verifications; real email-code sign-in with Cognito | Not yet | Waits for the AWS account |
-| 6 | F9 Competitor pages | Every judoka has a public page and a private record with wins and losses, and an avatar | Not yet | Next: spec and mockups being written |
+| 6 | F9 Competitor pages | Everyone who has competed has a public page and a private record with wins and losses, and an avatar | With the approval of its criteria | Next |
 | 7 | F8, F2 Results after the event | The JudoShiai export and the import of final results: a public Results tab, and real data for the competitor pages | Not yet | After slice 6 |
 
 **Later**, in an order still to be decided. IDs are the acceptance criteria already written; the rest need a spec first.
@@ -168,7 +168,9 @@ Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL s
 
 ### Slice 6 — F9 Competitor pages
 
-**Agreed for build:** not yet. Markus chose this slice on 25.12.2026; it is agreed once he has approved the spec and the mockups.
+**Agreed for build:** by Markus's approval of the pull request that added these criteria. The screens follow `design/competitor-pages-mockup.html`.
+
+**Acceptance criteria:** `AC-REC-001`, `AC-REC-002`, `AC-REC-003`, `AC-REC-004`, `AC-REC-005`, `AC-REC-006`, `AC-REC-007`, `AC-REC-008`, `AC-REC-009`, `AC-REC-010`, `AC-REC-011`, `AC-REC-012`, `AC-REC-013`, `AC-REC-014`, `AC-REC-015`, `AC-REC-016`, `AC-REC-017`, `AC-REC-018`
 
 **Outcome:**
 - **Public page**, no sign-in: avatar, name, club, competitions with placements, podium counts and wins by winning score (§4.17). Names in the public competitor lists link to it, and Haku finds competitors.
@@ -178,11 +180,7 @@ Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL s
 
 **Data:** the Match and Placement tables, filled from the seed only (sample-data.md §6). Most of Aino's past competitions must be added to the seed first. Slice 7 brings real results. Entries in past competitions show without a placement until then.
 
-**Needs before it can be agreed:**
-- `features/competitor-record.md` with its business rules and acceptance criteria (area code `REC`); it doesn't exist yet;
-- mockups of the public page, the private record and the avatar picker at 390 and 1440 px, reviewed by Markus.
-
-**Already there:** the F9 flow in the design prototype, the permission actions `competitor_page.view_public` and `competitor_record.view_full`, the `Avatar` component, person IDs in the public list, and Aino Koskinen's record in the sample data.
+**Already there:** the F9 flow in the design prototype, the permission actions `competitor_page.view_public` and `competitor_record.view_full`, the `Avatar` component, and Aino Koskinen's record in the sample data.
 
 **Decided** (Markus, 25.12.2026):
 - Losses are shown only in the private record (Q32).
@@ -200,7 +198,7 @@ Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL s
 **Outcome:**
 - The Competition Manager downloads the JudoShiai file with entry IDs, and is warned when it is out of date. This also makes the merged classes of slice 4d usable at a competition.
 - After the event the JudoShiai Operator, or an Administrator, uploads the files JudoShiai writes with "Print All" (`competitors.json`, `results.json`, `matches.json`). Results are linked to persons by entry ID (Q62). Uploading again replaces the earlier results without duplicates.
-- The competition gets a public Results tab with placements and matches, and the competitor pages show the new results.
+- The competition gets a public Results tab with placements, and the competitor pages show the new results.
 
 **Acceptance criteria:** `AC-REG-111`, `AC-REG-117`, `AC-AUTH-006`, and new ones for the import and the Results tab, written in `features/results-interface.md` (area code `RES`).
 
@@ -210,10 +208,13 @@ Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL s
 
 **Needs before it can be agreed:** one real "Print All" folder from a Finnish competition, to confirm the format. It holds real people's data, so it is checked locally and never goes into the repository.
 
-**Decide first:** the operator's access ends when the competition is completed. *Proposal: later corrections go through an Administrator.*
+**Decide first:**
+- The public Results tab would list matches, so anyone could work out a person's losses there. Losses are private on the competitor page (BR-REC-002). *Proposal: show placements publicly at first, and matches only in the private record.*
+- The operator's access ends when the competition is completed. *Proposal: later corrections go through an Administrator.*
 
 **What the files allow** (checked against the JudoShiai source, 25.12.2026):
 - They hold every placement and match, with opponent, winner and winning score. There is no round.
+- A walkover is stored with an ippon score, so the import needs a reliable way to recognise it (BR-REC-015).
 - `matches.json` is written only when the operator ticks "Create Statistics". Without the tick an old `matches.json` can stay beside new results, so the import compares placements with matches and warns when they disagree.
 - The winner comes from the points and the winning score from the scores. The win code is reliable only for 0 to 4, so the mapping in domain-model.md §7 must change before the build. The technique type is known only for ippons marked with it.
 - Competitors added by hand at the venue have no entry ID. They show in the results but on no competitor page.
