@@ -113,7 +113,7 @@ Added to `api/openapi.yaml` by the issues that build them.
 | ID | Rule | Source |
 |---|---|---|
 | `BR-REC-007` | A person's picture is initials until one of the five avatars is chosen: the judo gi, the judoka with short hair, the judoka with a ponytail, the fox or the bear. The belt can't be chosen (`BR-REC-022`). The avatar is shown on the profile, both record pages and in search | §3 Person; Markus, 25.12.2026 |
-| `BR-REC-022` | The avatar's belt has the colour of the person's current grade: 6th kyu white, 5th yellow, 4th orange, 3rd green, 2nd blue, 1st brown, and every dan grade black. Without a grade it is white. When the grade changes, every new answer shows the new belt. The choice of avatar never changes the grade | §3 Person, Q153; Q156 (working assumption for the colours) |
+| `BR-REC-022` | The avatar's belt has the colour of the person's current grade: 6th kyu white, 5th yellow, 4th orange, 3rd green, 2nd blue, 1st brown, and every dan grade black. Without a grade it is white. When the grade changes, every new answer shows the new belt. The choice of avatar never changes the grade | §3 Person, Q153, Q156 |
 | `BR-REC-008` | Hiding takes effect at once in every new answer. The public page uses the cache class `public-live` (5 seconds, no stale copies), both as a page and in the API, so a hidden page is gone within 10 seconds. A link in a competitor list may stay for up to 6 minutes (`public-slow`) and then leads to the 404 page | §4.17, api/conventions.md §10 |
 | `BR-REC-009` | The page is visible by default. While hidden it answers 404 to everyone, including those who can act for the person, because public answers are the same for every caller (`BR-API-007`). They see the same information, and that the page is hidden, in the private record | §4.17, Q32 |
 | `BR-REC-010` | The avatar and the visibility are changed by the person if 13 or older, a guardian, a trusted helper or an Administrator. For a child under 13 only a guardian or an Administrator changes them, even if the child has a login. Someone aged 13–17 and their guardians can each change them, and the latest change applies. Age is by exact date of birth; without one, the person counts as under 13 | §3 Person, §4.17, `BR-ID-026`, Q154 (working assumption) |
@@ -419,4 +419,3 @@ None.
 | Q34, Q65 — Other ways of winning | Ippon, Waza-ari and Yuko; everything else is "other" with the reason | BR-REC-015 |
 | Q154 — Who decides on a teenager's public page? | The athlete from 13 and the guardians; the latest change applies | BR-REC-010 |
 | Q155 — Who has a public page? | Only a person who has competed or is entered | BR-REC-003 |
-| Q156 — Which belt does each grade have? | 6th kyu white to 1st kyu brown, dan grades black, no grade white | BR-REC-022 |
