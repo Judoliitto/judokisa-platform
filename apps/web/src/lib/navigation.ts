@@ -80,6 +80,15 @@ export function whoCanActPath(locale: Locale, personId?: string): string {
   const base = personId ? `/omat/henkilot/${personId}` : "/omat";
   return pathInLocale(`${base}/kuka-voi-toimia`, locale);
 }
+/** A person's private record; without an ID, the user's own. */
+export function recordPath(locale: Locale, personId?: string): string {
+  const base = personId ? `/omat/henkilot/${personId}` : "/omat";
+  return pathInLocale(`${base}/historia`, locale);
+}
+/** A competitor's public page. */
+export function competitorPath(locale: Locale, personId: string): string {
+  return pathInLocale(`/kilpailijat/${personId}`, locale);
+}
 export function accountPath(locale: Locale): string {
   return pathInLocale("/kirjaudu", locale);
 }

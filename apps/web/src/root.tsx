@@ -1,7 +1,6 @@
 import { useRouteLoaderData } from "react-router";
 import { webConfig } from "./lib/config.server";
 import type { ReactNode } from "react";
-import { Link } from "@judokisa/ui";
 import {
   Links,
   Meta,
@@ -11,9 +10,10 @@ import {
   isRouteErrorResponse,
   useLocation,
 } from "react-router";
-import { IntlProvider, useLocale, useTranslations } from "use-intl";
+import { IntlProvider, useTranslations } from "use-intl";
 import { AppShell } from "./components/AppShell";
-import { MESSAGES, TIME_ZONE, localeFromPath, pathInLocale } from "./i18n/locale";
+import { ErrorPage } from "./components/ErrorPage";
+import { MESSAGES, TIME_ZONE, localeFromPath } from "./i18n/locale";
 import type { Route } from "./+types/root";
 import styles from "./app.css?url";
 
@@ -62,18 +62,8 @@ export default function App() {
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const t = useTranslations("error");
-  const locale = useLocale();
   const notFound = isRouteErrorResponse(error) && error.status === 404;
   const title = notFound ? t("notFoundTitle") : t("unexpectedTitle");
 
-  return (
-    <div className="mx-auto flex max-w-page flex-col gap-4 px-4 py-10 lg:px-10">
-      <title>{title}</title>
-      <h1 className="text-section font-bold text-navy-600 uppercase italic">{title}</h1>
-      <p>{notFound ? t("notFoundText") : t("unexpectedText")}</p>
-      <p>
-        <Link href={pathInLocale("/", locale)}>{t("backHome")}</Link>
-      </p>
-    </div>
-  );
+  return <ErrorPage title={title} text={notFound ? t("notFoundText") : t("unexpectedText")} />;
 }

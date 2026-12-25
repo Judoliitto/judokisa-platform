@@ -31,6 +31,7 @@ Show an athlete's judo career in one place. Everyone sees the achievements on a 
 - Reporting a wrong or missing result (§4.17)
 - Following competitors and the match list (§4.18, Q113)
 - Results from the current system: `features/migration.md`
+- Coaches and trusted helpers in the private record (`BR-REC-006`): their links give no rights until they are built (Q135, delivery-plan.md). Until then the page does not name coaches among those who see it
 - Merged persons: a merged person's page redirects to the kept person's (domain-model.md §3). Built with merging
 
 ## 3. Data
@@ -62,7 +63,7 @@ Match, Placement and Person are defined in domain-model.md. This feature only re
 | `getCompetitorPage` | `GET /competitors/{personId}` | `competitor_page.view_public` | Public read | The public page. `x-cache: public-live` (`BR-REC-008`) |
 | `searchCompetitors` | `POST /competitors/search` | `competitor_page.view_public` | No | Body `q`. No sign-in needed. At most 20 results |
 | `searchCompetitions` | `POST /competitions/search` | `competition.view_public` | No | Body `q`. For Haku, in place of `listCompetitions` with `q` in the address (`BR-REC-011`) |
-| `getCompetitorRecord` | `GET /persons/{personId}/record` | `competitor_record.view_full` | No | The private record in one document: summary, competitions, matches, and whether the public page is visible. `x-cache: private` |
+| `getCompetitorRecord` | `GET /persons/{personId}/record` | `competitor_record.view_full` | No | The private record in one document: summary, competitions, matches, and whether the public page is visible (`publicPage`: `visible`, `hidden`, or `none` for someone who isn't a competitor, who gets no link). `x-cache: private` |
 
 Changed operations, defined in other specs:
 - `updatePerson` takes `avatar` (`gi`, `short-hair`, `ponytail`, `fox`, `bear`, or null for initials) and `publicPageVisible`. `getPerson` returns both, with their `fieldRights`.
@@ -78,11 +79,11 @@ Added to `api/openapi.yaml` by the issues that build them.
 | Public page | Normal | Avatar, name, club; number of competitions, 1st, 2nd and 3rd places; "Voitot pistein"; competitions newest first with placement | F9 |
 | Public page | No results yet | Avatar, name, club and "Ei vielä tuloksia." | F9 |
 | Public page | Hidden, unknown, erased or not a competitor | The ordinary "Sivua ei löytynyt" page, also for those who can act for the person | F9 |
-| Private record | Normal | Who sees this page; summary with wins, losses and win percentage; tabs Kilpailut (with W–L) and Ottelut; link to the public page | F9 |
+| Private record | Normal | Who sees this page; summary with wins, losses and win percentage; tabs Kilpailut (with W–L) and Ottelut (`?nakyma=ottelut`); link to the public page | F9 |
 | Private record | Another person's | The same, with "Toimit henkilön Aino Koskinen puolesta" | F9 |
 | Private record | Public page hidden | "Julkinen sivusi on piilotettu" with a link to the setting, in place of the link to the page | F9 |
 | Private record | No results yet | "Ei vielä tuloksia." No zero percentage | F9 |
-| Private record | Match data missing | "Tietoja ei saatavilla" for a missing score. A missing round or technique type is left out | F9 |
+| Private record | Match data missing | "Tietoja ei saatavilla" for a missing score. A missing round or technique type is left out. "Ei voittajaa" for a match that neither won | F9 |
 | Private record | No access | "Sivua ei löytynyt" | F9 |
 | Profile | Avatar | Six choices, each with a text label: initials, judo gi, two judoka, fox and bear. All are shown with the person's own belt, and a text says that the belt follows the grade. For someone who may not change it, the picture and the reason | F9 |
 | Profile | Visibility | A switch and what hiding does: no page, no search result, no link; the name stays in competitor lists and results | F9 |

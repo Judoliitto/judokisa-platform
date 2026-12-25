@@ -21,7 +21,7 @@ import {
 import { managedCard, myCompetitionsPath } from "../lib/manage";
 import { useManagedCardTexts } from "../lib/managed-card-texts";
 import { MyTasksContext } from "../lib/my-tasks";
-import { accountPath, profilePath, type PageHandle } from "../lib/navigation";
+import { accountPath, profilePath, recordPath, type PageHandle } from "../lib/navigation";
 import { SessionContext } from "../lib/session";
 import type { Route } from "./+types/omat";
 
@@ -245,6 +245,13 @@ function AccountBlock() {
             href={profilePath(locale)}
             title={t("profile")}
             description={t("profileDescription")}
+          />
+        </li>
+        <li>
+          <OmatRow
+            href={recordPath(locale)}
+            title={t("record")}
+            description={t("recordDescription")}
           />
         </li>
         <li>

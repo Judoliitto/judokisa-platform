@@ -6,7 +6,7 @@ import { cx } from "./classes.ts";
 declare module "react-aria-components" {
   interface RouterConfig {
     /** History state for the page the link opens: what must not be in an address. */
-    routerOptions: { state?: unknown };
+    routerOptions: { state?: unknown; preventScrollReset?: boolean };
   }
 }
 
