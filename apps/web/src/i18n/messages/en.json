@@ -121,6 +121,25 @@
     "organisation": "Judokisa · Finnish Judo Federation",
     "timeNote": "Times in Finnish time · dates d.m.yyyy"
   },
+  "avatar": {
+    "label": "{name}, {belt}",
+    "names": {
+      "gi": "Judo gi",
+      "short-hair": "Judoka with short hair",
+      "ponytail": "Judoka with a ponytail",
+      "fox": "Fox",
+      "bear": "Bear"
+    },
+    "belts": {
+      "white": "white belt",
+      "yellow": "yellow belt",
+      "orange": "orange belt",
+      "green": "green belt",
+      "blue": "blue belt",
+      "brown": "brown belt",
+      "black": "black belt"
+    }
+  },
   "devUi": {
     "title": "Component catalogue – Judokisa",
     "heading": "Component catalogue",

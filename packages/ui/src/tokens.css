@@ -52,6 +52,30 @@
   --color-medal-silver: #d5dbe2;
   --color-medal-bronze: #e2b48a;
 
+  /* Belts, and the drawings of the ready-made avatars. Only for pictures. */
+  --color-belt-white: #ffffff;
+  --color-belt-yellow: #f2c230;
+  --color-belt-orange: #e8741a;
+  --color-belt-green: #1f8a4f;
+  --color-belt-blue: #2453b8;
+  --color-belt-brown: #7a4a22;
+  --color-belt-black: #14202e;
+  --color-avatar-gi: #d3dfea;
+  --color-avatar-gi-shade: #b3c5d6;
+  --color-avatar-skin: #fbdcc0;
+  --color-avatar-skin-shade: #eab58f;
+  --color-avatar-blush: #f6ab9b;
+  --color-avatar-hair-dark: #2c3f66;
+  --color-avatar-hair-dark-shine: #5f7fb5;
+  --color-avatar-hair-red: #b4552d;
+  --color-avatar-hair-red-shine: #e58a55;
+  --color-avatar-fox: #f08a3c;
+  --color-avatar-fox-shade: #cf6420;
+  --color-avatar-bear: #a5683d;
+  --color-avatar-bear-shade: #7f4b28;
+  --color-avatar-muzzle: #f3d9b8;
+  --color-avatar-fur-dark: #542f1a;
+
   /* §4.2 Typefaces (self-hosted, BR-UI-006) */
   --font-body: "Barlow", "Barlow Fallback", system-ui, sans-serif;
   --font-display: "Barlow Condensed", "Barlow Condensed Fallback", "Barlow", system-ui, sans-serif;

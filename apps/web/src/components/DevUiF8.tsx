@@ -1,7 +1,9 @@
 // The management components (design-system.md §5) in the catalogue at /_dev/ui.
 import { useState } from "react";
 import {
+  AVATAR_NAMES,
   Avatar,
+  BELT_COLOURS,
   BilingualField,
   Button,
   Checkbox,
@@ -25,6 +27,7 @@ import { useLocale, useTranslations } from "use-intl";
 
 export function DevUiF8({ pathname, today }: { pathname: string; today: string }) {
   const t = useTranslations("devUi.f8");
+  const avatar = useTranslations("avatar");
   const dateField = useTranslations("dateField");
   const month = useTranslations("calendar.months");
   const locale = useLocale();
@@ -166,7 +169,33 @@ export function DevUiF8({ pathname, today }: { pathname: string; today: string }
       <div className="flex flex-wrap items-center gap-3">
         <Avatar name="Leena Virtanen" />
         <Avatar name="Leena Virtanen" size="sm" />
+        <Avatar name="Leena Virtanen" size="lg" />
+        <Avatar name="Leena Virtanen" size="xl" />
       </div>
+      {AVATAR_NAMES.map((name) => (
+        <div key={name} className="flex flex-col gap-3">
+          {(["xl", "sm"] as const).map((size) => (
+            <div key={size} className="flex flex-wrap items-center gap-2">
+              {BELT_COLOURS.map((belt) => (
+                <Avatar
+                  key={belt}
+                  name="Leena Virtanen"
+                  size={size}
+                  avatar={{ name, belt }}
+                  label={avatar("label", {
+                    name: avatar(`names.${name}`),
+                    belt: avatar(`belts.${belt}`),
+                  })}
+                />
+              ))}
+            </div>
+          ))}
+          <div className="flex items-center gap-2">
+            <Avatar name="Leena Virtanen" size="lg" avatar={{ name, belt: "blue" }} />
+            <Avatar name="Leena Virtanen" size="md" avatar={{ name, belt: "blue" }} />
+          </div>
+        </div>
+      ))}
       <TabNav
         label={t("tabs")}
         overflow="scroll"
