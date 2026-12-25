@@ -884,6 +884,14 @@
         "few": "Few competitors",
         "fewTitle": "{count, plural, one {# weight class has} other {# weight classes have}} only 1–2 competitors.",
         "fewText": "Open a class to see its competitors and move them to another class."
+      },
+      "unfinished": {
+        "label": "Unfinished move",
+        "title": "Move not finished: {count, plural, one {# competitor} other {# competitors}} selected",
+        "add": "Add a category or weight class, then continue the move.",
+        "ready": "You can now move them to {code}.",
+        "back": "Back to the move",
+        "continue": "Continue the move"
       }
     },
     "staff": {
@@ -1175,7 +1183,69 @@
         "all": "Select all shown ({count})",
         "count": "{count} selected",
         "hidden": "{count, plural, one {# is hidden by the filters} other {# are hidden by the filters}}",
-        "clear": "Clear selection"
+        "clear": "Clear selection",
+        "move": "Move to class…"
+      },
+      "move": {
+        "title": "Move to class",
+        "selected": "{count, plural, one {# competitor} other {# competitors}} selected{staying, plural, =0 {.} other {, # of them already in this class.}}",
+        "chosen": "Selected",
+        "category": "Move to category",
+        "weightClass": "Weight class",
+        "weightOption": "{weight} (now {count})",
+        "missing": "Is the right category or weight class missing?",
+        "newCategory": "New category",
+        "loading": "Checking the class",
+        "previewFailed": "The class couldn't be checked. Try again.",
+        "after": "{target} after the move",
+        "count": "{count, plural, one {# competitor} other {# competitors}}",
+        "comes": "Moves, now {from}",
+        "overChip": "Over capacity",
+        "empty": "Nobody is in this class.",
+        "open": "Registration is still open, so new entries may land in the class left empty.",
+        "message": "Registrants get a message with the old and the new class. Classes left empty are kept.",
+        "none": "Everyone selected is already in this class. Choose another one.",
+        "move": "Move",
+        "moveCount": "Move {count, plural, one {# competitor} other {# competitors}}",
+        "done": "{count, plural, one {# competitor moved} other {# competitors moved}} to {target}.",
+        "leftOut": "Not moved: {names}.",
+        "gone": "The selected entries can't be moved any more.",
+        "tooMany": {
+          "title": "At most {max} competitors can be moved at a time",
+          "text": "{count} are selected. Select fewer and try again."
+        },
+        "entered": {
+          "title": "{count, plural, one {One is already entered} other {# are already entered}} in {code}",
+          "text": "A person can have only one entry in a category.",
+          "leaveOut": "Leave out of the move: {name}, now {from}",
+          "required": "Leave out of the move or choose another category."
+        },
+        "warnings": {
+          "title": "{count, plural, one {# competitor is} other {# competitors are}} outside the category's limits",
+          "person": "born {year}, now {from}",
+          "accept": "Move anyway",
+          "required": "Accept the warning first or change the category."
+        },
+        "over": {
+          "title": "{code} fills up",
+          "text": "{free, plural, =0 {The category has no free places.} other {The category has room for # more, and {incoming} come into it.}} Its capacity of {max} is exceeded by {over}.",
+          "accept": "Move over capacity",
+          "required": "Accept going over capacity or change the category."
+        },
+        "summary": {
+          "after": "{target} after the move: {count, plural, one {# competitor} other {# competitors}}.",
+          "warnings": "{count} outside the category's limits.",
+          "entered": "{count} already entered.",
+          "over": "Capacity exceeded by {count}."
+        },
+        "problem": {
+          "title": "Nobody was moved",
+          "changed": "The entries have changed. Check the selection and try again.",
+          "check": "The class has changed. Check the details and try again.",
+          "ended": "The competition has ended or been cancelled, so competitors can't be moved.",
+          "denied": "You aren't allowed to move the competitors of this competition.",
+          "failed": "The move failed. Try again."
+        }
       }
     }
   },

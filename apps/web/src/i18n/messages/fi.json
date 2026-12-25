@@ -884,6 +884,14 @@
         "few": "Vähän kilpailijoita",
         "fewTitle": "{count, plural, one {# painoluokassa} other {# painoluokassa}} on vain 1–2 kilpailijaa.",
         "fewText": "Avaa luokka, niin näet kilpailijat ja voit siirtää heidät toiseen luokkaan."
+      },
+      "unfinished": {
+        "label": "Kesken oleva siirto",
+        "title": "Siirto on kesken: {count, plural, one {# kilpailija} other {# kilpailijaa}} valittu",
+        "add": "Lisää sarja tai painoluokka ja jatka sitten siirtoa.",
+        "ready": "Voit nyt siirtää heidät sarjaan {code}.",
+        "back": "Palaa siirtoon",
+        "continue": "Jatka siirtoa"
       }
     },
     "staff": {
@@ -1175,7 +1183,69 @@
         "all": "Valitse kaikki näkyvät ({count})",
         "count": "{count, plural, one {# valittu} other {# valittua}}",
         "hidden": "{count} ei näy nykyisillä suodattimilla",
-        "clear": "Tyhjennä valinta"
+        "clear": "Tyhjennä valinta",
+        "move": "Siirrä luokkaan…"
+      },
+      "move": {
+        "title": "Siirrä luokkaan",
+        "selected": "{count, plural, one {# kilpailija} other {# kilpailijaa}} valittu{staying, plural, =0 {.} other {, joista # on jo tässä luokassa.}}",
+        "chosen": "Valitut",
+        "category": "Siirrä sarjaan",
+        "weightClass": "Painoluokka",
+        "weightOption": "{weight} (nyt {count})",
+        "missing": "Puuttuuko sopiva sarja tai painoluokka?",
+        "newCategory": "Uusi sarja",
+        "loading": "Haetaan luokkaa",
+        "previewFailed": "Luokan tarkistaminen ei onnistunut. Yritä uudelleen.",
+        "after": "{target} siirron jälkeen",
+        "count": "{count, plural, one {# kilpailija} other {# kilpailijaa}}",
+        "comes": "Siirtyy, nyt {from}",
+        "overChip": "Yli enimmäismäärän",
+        "empty": "Luokassa ei ole kilpailijoita.",
+        "open": "Ilmoittautuminen on vielä auki, joten tyhjäksi jäävään luokkaan voi tulla uusia ilmoittautumisia.",
+        "message": "Siirrosta lähtee ilmoittajille viesti, jossa on vanha ja uusi luokka. Tyhjäksi jäävät luokat säilyvät.",
+        "none": "Kaikki valitut ovat jo tässä luokassa. Valitse toinen luokka.",
+        "move": "Siirrä",
+        "moveCount": "Siirrä {count, plural, one {# kilpailija} other {# kilpailijaa}}",
+        "done": "{count, plural, one {# kilpailija siirretty} other {# kilpailijaa siirretty}} luokkaan {target}.",
+        "leftOut": "Siirtämättä jäi: {names}.",
+        "gone": "Valittuja ilmoittautumisia ei voi enää siirtää.",
+        "tooMany": {
+          "title": "Kerralla voi siirtää enintään {max} kilpailijaa",
+          "text": "Nyt on valittu {count}. Valitse vähemmän ja yritä uudelleen."
+        },
+        "entered": {
+          "title": "{count, plural, one {Yksi on jo ilmoittautunut} other {# on jo ilmoittautunut}} sarjaan {code}",
+          "text": "Samalla henkilöllä voi olla sarjassa vain yksi ilmoittautuminen.",
+          "leaveOut": "Jätä pois siirrosta: {name}, nyt {from}",
+          "required": "Jätä pois siirrosta tai valitse toinen sarja."
+        },
+        "warnings": {
+          "title": "{count, plural, one {# kilpailija ei vastaa} other {# kilpailijaa ei vastaa}} sarjan rajoja",
+          "person": "s. {year}, nyt {from}",
+          "accept": "Siirrä silti",
+          "required": "Hyväksy ensin varoitus tai vaihda sarja."
+        },
+        "over": {
+          "title": "Sarja {code} täyttyy",
+          "text": "{free, plural, =0 {Sarjassa ei ole vapaita paikkoja.} one {Sarjassa on # vapaa paikka, ja siihen siirtyy {incoming}.} other {Sarjassa on # vapaata paikkaa, ja siihen siirtyy {incoming}.}} Enimmäismäärä {max} ylittyy {over} kilpailijalla.",
+          "accept": "Siirrä yli enimmäismäärän",
+          "required": "Hyväksy ylitys tai vaihda sarja."
+        },
+        "summary": {
+          "after": "{target} siirron jälkeen: {count, plural, one {# kilpailija} other {# kilpailijaa}}.",
+          "warnings": "{count} ei vastaa sarjan rajoja.",
+          "entered": "{count} on jo ilmoittautunut.",
+          "over": "Enimmäismäärä ylittyy {count} kilpailijalla."
+        },
+        "problem": {
+          "title": "Ketään ei siirretty",
+          "changed": "Ilmoittautumiset ovat muuttuneet. Tarkista valinta ja yritä uudelleen.",
+          "check": "Luokan tilanne on muuttunut. Tarkista tiedot ja yritä uudelleen.",
+          "ended": "Kilpailu on päättynyt tai peruttu, joten kilpailijoita ei voi siirtää.",
+          "denied": "Sinulla ei ole oikeutta siirtää tämän kilpailun kilpailijoita.",
+          "failed": "Siirto ei onnistunut. Yritä uudelleen."
+        }
       }
     }
   },

@@ -3,7 +3,7 @@
 // (README.md). The acceptance criteria name Tampereen Talvijudo and Pohjoisen Judokisat, which the
 // sample data gives no manager and no promotion by hand, so the tests arrange that in the database
 // and put everything back.
-/* global fetch, AbortSignal, document, getComputedStyle, URLSearchParams -- Node.js 24 globals; the last two in the browser */
+/* global fetch, AbortSignal, document, getComputedStyle, URLSearchParams, history, sessionStorage, localStorage -- Node.js 24 globals; the rest after getComputedStyle in the browser */
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -31,7 +31,16 @@ let browser;
 let db;
 let before204;
 
-const query = (text, values) => db.query(text, values);
+/** The running API writes too, e.g. as it sends a message: a conflicting statement runs again. */
+async function query(text, values) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await db.query(text, values);
+    } catch (error) {
+      if (error.code !== "40001" || attempt === 5) throw error;
+    }
+  }
+}
 
 before(async () => {
   const deadline = Date.now() + 180_000;
@@ -592,6 +601,455 @@ describe("the organizers' competitors", () => {
         assert.deepEqual(await outside(), []);
       },
       { context, text: 200 },
+    );
+  });
+});
+
+// Moving the selected entries to a class (BR-REG-115 to 118, 122). Each test enters who it needs
+// and `withClasses` puts the classes back and removes what the move left behind.
+describe("moving entries to another class", () => {
+  const P13 = id(40205);
+  const P15 = id(40204);
+  const P18 = id(40203);
+  /** Seeded already, in P13 -46; born 2013. */
+  const LEEVI_ENTRY = id(4715);
+  const PERSON = {
+    eetu: EETU.person,
+    onni: id(4017),
+    veeti: id(4018),
+    elias: id(4020),
+    niilo: id(4021),
+    // Born 2013 and not entered in the seed (packages/db/seed, sample-data.md).
+    jesse: id(100505),
+    akseli: id(100672),
+  };
+
+  async function enter(number, person, categoryId, weight) {
+    const entry = id(990010 + number);
+    const at = "2026-11-10T12:00:00Z";
+    await query(
+      `INSERT INTO entries (id, competition_id, category_id, weight_class, status, club_id,
+                            contact_email, registered_by_account_id, registered_via, created_at,
+                            updated_at)
+       VALUES ($1, $2, $3, $4, 'registered', $5, 'koti@example.com', $6, 'staff', $7, $7)`,
+      [entry, TAMPERE, categoryId, weight, EETU.club, LEENA, at],
+    );
+    await query(
+      `INSERT INTO entry_participants (id, entry_id, person_id, position, club_id_snapshot,
+                                       created_at, updated_at)
+       VALUES ($1, $1, $2, 1, $3, $4, $4)`,
+      [entry, person, EETU.club, at],
+    );
+    await count("competitions", TAMPERE, 1);
+    await count("categories", categoryId, 1);
+    return entry;
+  }
+
+  const read = async (text, values) => (await query(text, values)).rows;
+  const classOf = async (entry) =>
+    (
+      await read("SELECT category_id, weight_class, over_capacity FROM entries WHERE id = $1", [
+        entry,
+      ])
+    )[0];
+
+  /** Runs `run` and leaves Tampere's classes, counts and history as they were. */
+  async function withClasses(run) {
+    const categories = await read(
+      "SELECT id, max_entries, registered_count FROM categories WHERE competition_id = $1",
+      [TAMPERE],
+    );
+    const [competition] = await read(
+      "SELECT registered_count, updated_at FROM competitions WHERE id = $1",
+      [TAMPERE],
+    );
+    const [leevi] = await read("SELECT * FROM entries WHERE id = $1", [LEEVI_ENTRY]);
+    try {
+      await run();
+    } finally {
+      const added = (
+        await read("SELECT id FROM entries WHERE competition_id = $1 AND id >= $2", [
+          TAMPERE,
+          id(990000),
+        ])
+      ).map((entry) => entry.id);
+      for (const entry of [...added, LEEVI_ENTRY]) {
+        await query("DELETE FROM audit_entries WHERE entity_id = $1 AND action = 'entry_moved'", [
+          entry,
+        ]);
+        await query("DELETE FROM outbound_messages WHERE records LIKE '%' || $1::text || '%'", [
+          entry,
+        ]);
+      }
+      await query("DELETE FROM entry_participants WHERE entry_id = ANY($1::uuid[])", [added]);
+      await query("DELETE FROM entries WHERE id = ANY($1::uuid[])", [added]);
+      await query(
+        `UPDATE entries SET category_id = $2, weight_class = $3, over_capacity = $4,
+                updated_at = $5 WHERE id = $1`,
+        [LEEVI_ENTRY, leevi.category_id, leevi.weight_class, leevi.over_capacity, leevi.updated_at],
+      );
+      // A category the test added.
+      const kept = categories.map((category) => category.id);
+      const extra = await read(
+        "SELECT id FROM categories WHERE competition_id = $1 AND NOT id = ANY($2::uuid[])",
+        [TAMPERE, kept],
+      );
+      for (const category of extra) {
+        await query("DELETE FROM category_weight_classes WHERE category_id = $1", [category.id]);
+        await query("DELETE FROM audit_entries WHERE entity_id = $1", [category.id]);
+        await query("DELETE FROM categories WHERE id = $1", [category.id]);
+      }
+      for (const category of categories) {
+        await query("UPDATE categories SET max_entries = $2, registered_count = $3 WHERE id = $1", [
+          category.id,
+          category.max_entries,
+          category.registered_count,
+        ]);
+      }
+      await query("UPDATE competitions SET registered_count = $2, updated_at = $3 WHERE id = $1", [
+        TAMPERE,
+        competition.registered_count,
+        competition.updated_at,
+      ]);
+    }
+  }
+
+  const bar = (page) => page.getByRole("region", { name: "Valitut kilpailijat" });
+  const tick = (checkbox) => checkbox.locator("xpath=ancestor::label").click();
+  const choose = (page, name) =>
+    tick(page.getByRole("checkbox", { name: new RegExp(`^Valitse: ${name},`) }).first());
+  /** By the entry's category too: one person can have two. */
+  const chooseIn = (page, name, category) =>
+    tick(page.getByRole("checkbox", { name: new RegExp(`^Valitse: ${name}, ${category} `) }));
+  const dialog = (page) => page.getByRole("dialog", { name: "Siirrä luokkaan" });
+  const moveButton = (page) => dialog(page).getByRole("button", { name: /^Siirrä( \d|$)/ });
+  const after = (page, target) =>
+    dialog(page).getByRole("region", { name: new RegExp(`${target} siirron jälkeen$`) });
+  const open = async (page) => {
+    await bar(page).getByRole("button", { name: "Siirrä luokkaan…" }).press("Enter");
+    await dialog(page).waitFor();
+  };
+  const target = async (page, category, weight) => {
+    await dialog(page).getByLabel("Siirrä sarjaan").selectOption(category);
+    await dialog(page).getByLabel("Painoluokka").selectOption(weight);
+  };
+  const done = (page, text) => page.getByRole("status").getByText(text).waitFor();
+  const onList = (run, options) =>
+    onTab(
+      "Leena Virtanen",
+      TAMPERE,
+      async (page) => {
+        await shown(page, "kilpailijaa");
+        await run(page);
+      },
+      options,
+    );
+
+  it("AC-REG-112: two weight classes are merged, and who is there already stays", async () => {
+    await withClasses(async () => {
+      const eetu = await enter(1, PERSON.eetu, EETU.p11, "-30");
+      const onni = await enter(2, PERSON.onni, EETU.p11, "-34");
+      const veeti = await enter(3, PERSON.veeti, EETU.p11, "-42");
+      await onList(async (page) => {
+        await choose(page, "Lehtinen Eetu");
+        await choose(page, "Heikkinen Onni");
+        await open(page);
+        // It starts at the last chosen one's class.
+        await dialog(page)
+          .getByText("2 kilpailijaa valittu, joista 1 on jo tässä luokassa.")
+          .waitFor();
+        await target(page, EETU.p11, "-38");
+        await dialog(page).getByText("2 kilpailijaa valittu.").waitFor();
+        const preview = after(page, "P11 · U11 pojat −38 kg");
+        await preview.getByText("Siirtyy, nyt P11 −30 kg").waitFor();
+        await preview.getByText("Siirtyy, nyt P11 −34 kg").waitFor();
+        // Registration is still open (the edge case of merging).
+        await dialog(page).getByText("Ilmoittautuminen on vielä auki").waitFor();
+
+        const sent = [];
+        page.on("request", (request) => {
+          if (/entry-moves$/.test(request.url())) sent.push(request.method());
+        });
+        await moveButton(page).dblclick();
+        await dialog(page).waitFor({ state: "detached" });
+        await done(page, "2 kilpailijaa siirretty luokkaan P11 · U11 pojat −38 kg.");
+        assert.deepEqual(sent, ["POST"], "a double press sends once");
+        await page.waitForFunction(() => /siirretty/.test(document.activeElement?.textContent));
+        await bar(page).waitFor({ state: "detached" });
+        await row(page, "Heikkinen Onni").getByText("P11 −38 kg").waitFor();
+        for (const entry of [eetu, onni]) {
+          assert.equal((await classOf(entry)).weight_class, "-38");
+        }
+
+        await choose(page, "Lehtinen Eetu");
+        await choose(page, "Laine Veeti");
+        await open(page);
+        await target(page, EETU.p11, "-38");
+        await dialog(page)
+          .getByText("2 kilpailijaa valittu, joista 1 on jo tässä luokassa.")
+          .waitFor();
+        await dialog(page).getByRole("button", { name: "Siirrä 1 kilpailija" }).click();
+        await done(page, "1 kilpailija siirretty luokkaan P11 · U11 pojat −38 kg.");
+        assert.equal((await classOf(veeti)).weight_class, "-38");
+      });
+    });
+  });
+
+  it("AC-REG-113: moving across categories asks to accept the age warning", async () => {
+    await withClasses(async () => {
+      const elias = await enter(1, PERSON.elias, P15, "-50");
+      const niilo = await enter(2, PERSON.niilo, P18, "-66");
+      await onList(async (page) => {
+        await choose(page, "Salonen Elias");
+        await choose(page, "Hakala Niilo");
+        await open(page);
+        await target(page, P18, "-60");
+        const warning = dialog(page).getByText("1 kilpailija ei vastaa sarjan rajoja");
+        await warning.waitFor();
+        await dialog(page)
+          .getByText(/Sarjan ikäraja on 15–18 vuotta/)
+          .waitFor();
+        await dialog(page).getByText("Salonen Elias, s. 2012, nyt P15 −50 kg").waitFor();
+        const accept = dialog(page).getByRole("checkbox", { name: "Siirrä silti" });
+
+        await moveButton(page).click();
+        await dialog(page).getByText("Hyväksy ensin varoitus tai vaihda sarja.").waitFor();
+        await page.waitForFunction(() => document.activeElement?.type === "checkbox");
+        assert.equal((await classOf(elias)).category_id, P15);
+
+        // Another target asks again.
+        await tick(accept);
+        await target(page, P18, "-66");
+        await warning.waitFor();
+        assert.equal(await accept.isChecked(), false);
+        await target(page, P18, "-60");
+        await warning.waitFor();
+        await tick(accept);
+        await moveButton(page).click();
+        await done(page, "2 kilpailijaa siirretty luokkaan P18 · U18 pojat −60 kg.");
+        assert.equal((await classOf(elias)).category_id, P18);
+        assert.equal((await classOf(niilo)).weight_class, "-60");
+        await row(page, "Salonen Elias").getByText("Ikä", { exact: true }).waitFor();
+      });
+    });
+  });
+
+  it("AC-REG-114: someone already in the target category is left out", async () => {
+    await withClasses(async () => {
+      await enter(1, PERSON.elias, P15, "-50");
+      const second = await enter(2, PERSON.elias, P18, "-50");
+      await onList(async (page) => {
+        await choose(page, "Järvinen Leevi");
+        await chooseIn(page, "Salonen Elias", "P18 · U18 pojat");
+        await open(page);
+        await target(page, P15, "-50");
+        await dialog(page).getByText("Yksi on jo ilmoittautunut sarjaan P15").waitFor();
+        await moveButton(page).click();
+        await dialog(page).getByText("Jätä pois siirrosta tai valitse toinen sarja.").waitFor();
+        assert.equal((await classOf(LEEVI_ENTRY)).category_id, P13);
+
+        await tick(
+          dialog(page).getByRole("checkbox", {
+            name: "Jätä pois siirrosta: Salonen Elias, nyt P18 −50 kg",
+          }),
+        );
+        await dialog(page).getByRole("button", { name: "Siirrä 1 kilpailija" }).click();
+        await done(page, /1 kilpailija siirretty .+ Siirtämättä jäi: Salonen Elias\./);
+        assert.equal((await classOf(LEEVI_ENTRY)).category_id, P15);
+        assert.equal((await classOf(second)).category_id, P18);
+      });
+    });
+  });
+
+  it("AC-REG-115: a full category is moved into only over capacity", async () => {
+    await withClasses(async () => {
+      const others = [
+        await enter(1, PERSON.jesse, P13, "-46"),
+        await enter(2, PERSON.akseli, P13, "-46"),
+      ];
+      await query("UPDATE categories SET max_entries = registered_count + 1 WHERE id = $1", [P15]);
+      await onList(async (page) => {
+        for (const name of ["Järvinen Leevi", "Petäjäsalo Jesse", "Mäntyharju Akseli"]) {
+          await choose(page, name);
+        }
+        await open(page);
+        await target(page, P15, "-50");
+        await dialog(page)
+          .getByText(/Sarjassa on 1 vapaa paikka, ja siihen siirtyy 3\. .+ 2 kilpailijalla\./)
+          .waitFor();
+        await moveButton(page).click();
+        await dialog(page).getByText("Hyväksy ylitys tai vaihda sarja.").waitFor();
+        for (const entry of others) assert.equal((await classOf(entry)).category_id, P13);
+
+        await tick(dialog(page).getByRole("checkbox", { name: "Siirrä yli enimmäismäärän" }));
+        await moveButton(page).click();
+        await done(page, "3 kilpailijaa siirretty luokkaan P15 · U15 pojat −50 kg.");
+        const moved = await Promise.all([LEEVI_ENTRY, ...others].map(classOf));
+        assert.deepEqual(
+          moved.map(({ category_id }) => category_id),
+          [P15, P15, P15],
+        );
+        assert.equal(moved.filter(({ over_capacity }) => over_capacity).length, 2);
+      });
+    });
+  });
+
+  it("AC-REG-116: a change by someone else moves nobody and keeps the choices", async () => {
+    await withClasses(async () => {
+      const eetu = await enter(1, PERSON.eetu, EETU.p11, "-30");
+      const onni = await enter(2, PERSON.onni, EETU.p11, "-34");
+      await onList(async (page) => {
+        await choose(page, "Lehtinen Eetu");
+        await choose(page, "Heikkinen Onni");
+        await open(page);
+        await target(page, EETU.p11, "-38");
+        await after(page, "P11 · U11 pojat −38 kg").waitFor();
+        await query("UPDATE entries SET updated_at = updated_at + interval '1 s' WHERE id = $1", [
+          onni,
+        ]);
+        await moveButton(page).click();
+        await dialog(page)
+          .getByRole("alert")
+          .getByText("Ilmoittautumiset ovat muuttuneet. Tarkista valinta ja yritä uudelleen.")
+          .waitFor();
+        assert.equal((await classOf(eetu)).weight_class, "-30");
+        assert.equal((await classOf(onni)).weight_class, "-34");
+        assert.equal(await dialog(page).getByLabel("Painoluokka").inputValue(), "-38");
+
+        // With the list read again the same choices go through.
+        await after(page, "P11 · U11 pojat −38 kg").waitFor();
+        await moveButton(page).click();
+        await done(page, "2 kilpailijaa siirretty luokkaan P11 · U11 pojat −38 kg.");
+      });
+    });
+  });
+
+  it("AC-REG-119: a missing category is added and the move continued", async () => {
+    await withClasses(async () => {
+      const entries = [
+        await enter(1, PERSON.eetu, EETU.p11, "-30"),
+        await enter(2, PERSON.onni, EETU.p11, "-34"),
+        await enter(3, PERSON.veeti, EETU.p11, "-42"),
+      ];
+      await onList(async (page) => {
+        for (const name of ["Lehtinen Eetu", "Heikkinen Onni", "Laine Veeti"]) {
+          await choose(page, name);
+        }
+        await open(page);
+        await dialog(page).getByRole("button", { name: "Uusi sarja" }).press("Enter");
+
+        const unfinished = page.getByRole("region", { name: "Kesken oleva siirto" });
+        await unfinished.getByText("Siirto on kesken: 3 kilpailijaa valittu").waitFor();
+        await page.waitForFunction(
+          () => document.activeElement?.getAttribute("aria-label") === "Kesken oleva siirto",
+        );
+        await unfinished.getByText("Lisää sarja tai painoluokka").waitFor();
+        await unfinished.getByRole("button", { name: "Palaa siirtoon" }).waitFor();
+        // Nothing about the move is in the address or stored.
+        assert.ok(page.url().endsWith("/sarjat"), page.url());
+        const kept = await page.evaluate(() =>
+          JSON.stringify([history.state, { ...sessionStorage }, { ...localStorage }]),
+        );
+        for (const entry of entries) assert.ok(!kept.includes(entry), "the selection isn't stored");
+
+        await page.getByRole("button", { name: "Lisää sarja" }).click();
+        const form = page.getByRole("form", { name: "Uusi sarja" });
+        await form.getByRole("textbox", { name: "Koodi" }).fill("P13-15");
+        await form.getByRole("textbox", { name: "Nimi suomeksi" }).fill("Pojat 13–15");
+        await form.getByRole("radio", { name: "Miehet" }).press("Space");
+        await form.getByRole("textbox", { name: /^Lisää painoluokka/ }).fill("-50");
+        await form.getByRole("button", { name: "Lisää sarja" }).click();
+
+        await unfinished.getByText("Voit nyt siirtää heidät sarjaan P13-15.").waitFor();
+        await unfinished.getByRole("button", { name: "Jatka siirtoa" }).press("Enter");
+        await dialog(page).getByText("3 kilpailijaa valittu.").waitFor();
+        const category = dialog(page).getByLabel("Siirrä sarjaan");
+        assert.match(await category.locator("option:checked").innerText(), /^P13-15 · /);
+        await after(page, "P13-15 · Pojat 13–15 −50 kg").waitFor();
+        await page.keyboard.press("Escape");
+        await dialog(page).waitFor({ state: "detached" });
+        await bar(page).getByText("3 valittu").waitFor();
+        await page.waitForFunction(
+          () => document.activeElement?.textContent === "Siirrä luokkaan…",
+        );
+
+        await page.reload({ waitUntil: "networkidle" });
+        await shown(page, "kilpailijaa");
+        assert.equal(await bar(page).count(), 0);
+        for (const entry of entries) assert.equal((await classOf(entry)).category_id, EETU.p11);
+      });
+    });
+  });
+
+  it("AC-REG-119: clearing the selection ends the unfinished move", async () => {
+    await onList(async (page) => {
+      await choose(page, "Ojala Kasper");
+      await open(page);
+      await dialog(page).getByRole("button", { name: "Uusi sarja" }).click();
+      const unfinished = page.getByRole("region", { name: "Kesken oleva siirto" });
+      await unfinished.getByRole("button", { name: "Palaa siirtoon" }).click();
+      await dialog(page).getByText("1 kilpailija valittu.").waitFor();
+      await dialog(page).getByRole("button", { name: "Kumoa" }).click();
+      await bar(page).getByRole("button", { name: "Tyhjennä valinta" }).click();
+      await page
+        .getByRole("navigation", { name: "Kilpailun hallinta" })
+        .getByRole("link", { name: "Sarjat" })
+        .click();
+      await page.getByRole("heading", { level: 2, name: "Sarjat" }).waitFor();
+      assert.equal(await unfinished.count(), 0);
+    });
+  });
+
+  it("AC-REG-119: leaving the competition's management ends the selection", async () => {
+    await onList(async (page) => {
+      await choose(page, "Ojala Kasper");
+      await bar(page).waitFor();
+      await page
+        .getByRole("navigation", { name: "Murupolku" })
+        .getByRole("link", { name: "Tehtävät" })
+        .click();
+      await page.waitForURL(/\/hallinta\/kilpailut$/);
+      await page.goBack();
+      await shown(page, "kilpailijaa");
+      assert.equal(await bar(page).count(), 0);
+    });
+  });
+
+  it("BR-REG-115: more than 100 selected are not moved", async () => {
+    await onList(async (page) => {
+      await tick(page.getByRole("checkbox", { name: /^Valitse kaikki näkyvät/ }));
+      const sent = [];
+      page.on("request", (request) => sent.push(request.url()));
+      await open(page);
+      await dialog(page).getByText("Kerralla voi siirtää enintään 100 kilpailijaa").waitFor();
+      await dialog(page)
+        .getByText(/Nyt on valittu \d+\. Valitse vähemmän/)
+        .waitFor();
+      assert.equal(await moveButton(page).count(), 0);
+      assert.deepEqual(
+        sent.filter((url) => url.includes("entry-moves")),
+        [],
+      );
+    });
+  });
+
+  it("AC-UI-006: the move dialog fits at 320 px, text at 200 %", async () => {
+    await onList(
+      async (page) => {
+        await choose(page, "Järvinen Leevi");
+        await open(page);
+        await after(page, "P13 · U13 pojat −46 kg").waitFor();
+        await page.addStyleTag({ content: "* { hyphens: manual !important }" });
+        assert.deepEqual(
+          (await layoutProblems(page)).filter(
+            (problem) =>
+              /reaches outside|scrolls sideways/.test(problem) &&
+              !/^<a> "(Asetukset|Sarjat|Lisäkentät|Kilpailijat|Henkilöstö|Video)"/.test(problem),
+          ),
+          [],
+        );
+      },
+      { context: { viewport: { width: 320, height: 844 } }, text: 200 },
     );
   });
 });

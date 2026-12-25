@@ -2,6 +2,7 @@
 import { useCallback, useState } from "react";
 import { useOutletContext } from "react-router";
 import { useAuthorized, type AuthHeaders } from "./authorized";
+import type { MoveController } from "./move-state";
 import { saveResult, type ManagedCompetition, type SaveResult } from "./manage";
 
 export interface ManagedCompetitionContext {
@@ -12,6 +13,8 @@ export interface ManagedCompetitionContext {
   apply: (competition: ManagedCompetition, etag: string) => void;
   /** Reads the competition again, e.g. after a 412. */
   reload: () => Promise<void>;
+  /** The selection and the unfinished move, which outlast a change of tab (BR-REG-122). */
+  move: MoveController;
 }
 
 export function useManagedCompetition() {

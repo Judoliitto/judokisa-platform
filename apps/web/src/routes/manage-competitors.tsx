@@ -4,13 +4,15 @@
 // sent in a URL (BR-API-006).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button, Notice, Skeleton, finnishFromInstant } from "@judokisa/ui";
-import { data } from "react-router";
-import { useTranslations } from "use-intl";
+import { data, useNavigate } from "react-router";
+import { useLocale, useTranslations } from "use-intl";
 import { EntriesTable } from "../components/manage/EntriesTable";
 import { EntryDialog } from "../components/manage/EntryDialog";
+import { MoveDialog, type Moved } from "../components/manage/MoveDialog";
 import { browserApi } from "../lib/api";
 import { useAuthorized } from "../lib/authorized";
 import { webConfig } from "../lib/config.server";
+import { manageCompetitionPath } from "../lib/manage";
 import { useManagedCompetition } from "../lib/managed-competition";
 import { useTaskActionBar } from "../lib/task-bar";
 import {
@@ -27,6 +29,8 @@ import {
 import type { Route } from "./+types/manage-competitors";
 
 export const handle = { manageTab: "competitors" };
+
+const NOTHING: ReadonlySet<string> = new Set();
 
 export function loader() {
   if (webConfig.environment !== "local") throw data(null, { status: 404 });
@@ -81,16 +85,18 @@ const shownRows = () =>
 
 function Entries({ now }: { now: string }) {
   const t = useTranslations("manage.competitors");
-  const { competition } = useManagedCompetition();
+  const { competition, move, reload } = useManagedCompetition();
+  const navigate = useNavigate();
+  const locale = useLocale();
   const { canEdit, canPromote } = competition.entryRights;
   const call = useAuthorized();
   const [entries, setEntries] = useState<CompetitionEntry[] | "failed" | "denied" | null>(null);
-  // Which entries the table is about and which of them are selected, in one place: a selection
-  // that is to outlast this tab takes both with it (BR-REG-122).
-  const [{ status, selected }, setView] = useState<{
-    status: EntryStatus;
-    selected: ReadonlySet<string>;
-  }>(() => ({ status: "registered", selected: new Set() }));
+  // The selection is held above the tabs, so that it outlasts a visit to Categories
+  // (BR-REG-122), with the status of the list it was made in.
+  const [status, setStatus] = useState<EntryStatus>(move.selection?.status ?? "registered");
+  const selected = move.selection?.selected ?? NOTHING;
+  /** The move dialog, with the category it is to start with. */
+  const [moving, setMoving] = useState<{ categoryId: string | null } | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [promoting, setPromoting] = useState<string | null>(null);
   const [message, setMessage] = useState("");
@@ -133,6 +139,59 @@ function Entries({ now }: { now: string }) {
         : [],
     [entries, competition.categories],
   );
+
+  const statusRows = useMemo(
+    () => rows.filter(({ entry }) => entry.status === status),
+    [rows, status],
+  );
+  const movable = movableEntries(
+    statusRows.map(({ entry }) => entry),
+    { canEdit, competitionStatus: competition.status },
+  );
+  // After a new read, what is gone or can't be moved any more leaves the selection for good.
+  const isRead = Array.isArray(entries);
+  const kept = isRead ? stillSelected(selected, movable) : selected;
+  useEffect(() => {
+    if (kept === selected) return;
+    move.select(status, kept);
+    if (kept.size === 0 && (moving || move.resume)) {
+      setMoving(null);
+      setMessage(t("move.gone"));
+    }
+  });
+  // Back from the Categories tab: the move opens again.
+  useEffect(() => {
+    if (!isRead || !move.resume) return;
+    if (kept.size > 0) setMoving(move.resume);
+    move.resumed();
+  });
+
+  /** For a dialog that nothing on this tab opened: the button that would have. */
+  const focusMove = () => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body) {
+          document.querySelector<HTMLElement>("[data-move] button")?.focus();
+        }
+      });
+    });
+  };
+
+  async function moved({ count, target, leftOut }: Moved) {
+    setMoving(null);
+    move.select(status, NOTHING);
+    setFailure(null);
+    await read();
+    setMessage(
+      [
+        t("move.done", { count, target }),
+        leftOut.length > 0 && t("move.leftOut", { names: leftOut.join(", ") }),
+      ]
+        .filter(Boolean)
+        .join(" "),
+    );
+    focusEntry([]);
+  }
 
   /**
    * Gives the focus to the entry's row, or when the row has left the view to the one that took
@@ -224,14 +283,6 @@ function Entries({ now }: { now: string }) {
     );
   }
 
-  const statusRows = rows.filter(({ entry }) => entry.status === status);
-  const movable = movableEntries(
-    statusRows.map(({ entry }) => entry),
-    { canEdit, competitionStatus: competition.status },
-  );
-  // After a new read, what is gone or can't be moved any more leaves the selection for good.
-  const kept = stillSelected(selected, movable);
-  if (kept !== selected) setView({ status, selected: kept });
   const room = places(entries, competition);
   const byHand = promotesByHand(competition, now);
   const nameOf = (entry: CompetitionEntry) =>
@@ -287,7 +338,8 @@ function Entries({ now }: { now: string }) {
           entries={entries}
           status={status}
           onStatus={(next) => {
-            setView({ status: next, selected: new Set() });
+            setStatus(next);
+            move.select(next, NOTHING);
             setMessage("");
             setFailure(null);
           }}
@@ -295,8 +347,22 @@ function Entries({ now }: { now: string }) {
           movable={movable}
           selected={kept}
           onSelect={(next) => {
-            setView({ status, selected: next });
+            move.select(status, next);
           }}
+          selectionActions={
+            <span data-move>
+              <Button
+                variant="accent"
+                onPress={() => {
+                  setMessage("");
+                  setFailure(null);
+                  setMoving({ categoryId: null });
+                }}
+              >
+                {t("selection.move")}
+              </Button>
+            </span>
+          }
           actions={{
             edit: (entry) => {
               setMessage("");
@@ -318,6 +384,27 @@ function Entries({ now }: { now: string }) {
         />
       )}
       {kept.size > 0 && <TakesBottomBar />}
+      {moving && kept.size > 0 && (
+        <MoveDialog
+          competition={competition}
+          rows={rows}
+          chosen={rows.filter(({ id }) => kept.has(id))}
+          categoryId={moving.categoryId}
+          onRefresh={async () => {
+            await Promise.all([read(), reload()]);
+          }}
+          onClose={() => {
+            setMoving(null);
+            focusMove();
+          }}
+          onMoved={(result) => void moved(result)}
+          onNewCategory={() => {
+            setMoving(null);
+            move.leaveForClass(competition.categories);
+            void navigate(manageCompetitionPath(competition.id, locale, "categories"));
+          }}
+        />
+      )}
       {edited && (
         <EntryDialog
           key={`${edited.id}/${edited.version}`}

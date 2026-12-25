@@ -83,6 +83,8 @@ export interface FilterTableSelection<Row> {
   selected: ReadonlySet<string>;
   onChange: (selected: ReadonlySet<string>) => void;
   isSelectable: (row: Row) => boolean;
+  /** Buttons in the bar of the selection, for a navy surface. */
+  actions?: ReactNode;
   labels: {
     /** Names a row's checkbox. */
     row: (row: Row) => string;
@@ -508,6 +510,7 @@ export function FilterTable<Row>({
               : undefined
           }
           clearLabel={selection.labels.clear}
+          actions={selection.actions}
           onClear={() => {
             selection.onChange(new Set());
             // The bar goes away, so the count of rows takes the focus.

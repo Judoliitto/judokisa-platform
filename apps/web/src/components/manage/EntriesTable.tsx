@@ -67,6 +67,7 @@ export function EntriesTable({
   movable,
   selected,
   onSelect,
+  selectionActions,
   actions,
 }: {
   competition: ManagedCompetition;
@@ -82,6 +83,8 @@ export function EntriesTable({
   movable: ReadonlySet<string>;
   selected: ReadonlySet<string>;
   onSelect: (selected: ReadonlySet<string>) => void;
+  /** What can be done with the selected entries, in their bar. */
+  selectionActions: ReactNode;
   actions: EntryActions;
 }) {
   const t = useTranslations("manage.competitors");
@@ -261,6 +264,7 @@ export function EntriesTable({
         selected,
         onChange: onSelect,
         isSelectable: (row) => movable.has(row.id),
+        actions: selectionActions,
         labels: {
           row: (row) => t("selection.row", { name: namedOf(row) }),
           all: (count) => t("selection.all", { count }),
