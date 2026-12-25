@@ -2109,7 +2109,7 @@ export interface components {
       en: string | null;
       fi: string;
     };
-    /** @description A category as its managers see it; `Category` plus its version and whether it has entries. */
+    /** @description A category as its managers see it; `Category` plus its version, whether it has entries and the entries of each weight class. */
     ManagedCategory: {
       code: string;
       /** @enum {string} */
@@ -2126,6 +2126,11 @@ export interface components {
       registeredCount: number;
       /** @description The category's version, for `If-Match` on updateCategory and deleteCategory. */
       version: string;
+      /**
+       * @description The entries of each weight class, as numbers only: one item per label of
+       *     `weightClasses`, in the same order (BR-REG-121, BR-REG-123).
+       */
+      weightClassEntries: components["schemas"]["WeightClassEntries"][];
       weightClasses: string[];
     };
     /**
@@ -2759,6 +2764,15 @@ export interface components {
       code: string;
       params?: components["schemas"]["MessageParams"];
       pointer?: string;
+    };
+    WeightClassEntries: {
+      /** @description True when the class has entries in any status; it cannot be removed (BR-CMP-017). */
+      hasEntries: boolean;
+      /** @description True when the class has entries and all of them are withdrawn or removed. */
+      onlyWithdrawnOrRemoved: boolean;
+      /** @description Entries in status `registered`. */
+      registeredCount: number;
+      weightClass: string;
     };
   };
   responses: {

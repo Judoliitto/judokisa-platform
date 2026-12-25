@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { addWeight, weightLabel, weightsError } from "./weight-classes.ts";
+import {
+  addWeight,
+  hasFewCompetitors,
+  weightLabel,
+  weightsError,
+  withLockedClasses,
+} from "./weight-classes.ts";
 
 const P15 = ["-34", "-38", "-42", "+42"];
 
@@ -28,5 +34,21 @@ describe("weight classes (BR-CMP-016)", () => {
     assert.equal(weightsError(["-34", "-38", "+42"]), "plus_limit");
     assert.equal(weightsError(["+42"]), "plus_limit");
     assert.equal(weightsError([]), "required");
+  });
+});
+
+describe("locked and small classes", () => {
+  it("BR-REG-123: a class with entries comes back to its place when it was taken out", () => {
+    assert.deepEqual(withLockedClasses(["-30", "-38", "+38"], ["-34", "-30"]), [
+      "-30",
+      "-34",
+      "-38",
+      "+38",
+    ]);
+    assert.deepEqual(withLockedClasses(["-30"], ["-30"]), ["-30"]);
+  });
+
+  it("AC-REG-118: 1 or 2 registered entries are few, 0 and 3 are not", () => {
+    assert.deepEqual([0, 1, 2, 3].map(hasFewCompetitors), [false, true, true, false]);
   });
 });

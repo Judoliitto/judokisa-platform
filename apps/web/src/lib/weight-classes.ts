@@ -11,6 +11,20 @@ export function weightLabel(text: string): string | null {
   return label === "open" || LABEL.test(label) ? label : null;
 }
 
+const rank = (label: string) => (label.startsWith("+") ? Infinity : limit(label));
+
+/**
+ * The classes being edited with every locked one in its place: a class with entries can't
+ * leave the list (BR-REG-123), also one that got its first entry after it was taken out.
+ */
+export function withLockedClasses(labels: readonly string[], locked: readonly string[]) {
+  const missing = locked.filter((label) => !labels.includes(label));
+  return missing.length ? [...labels, ...missing].sort((a, b) => rank(a) - rank(b)) : [...labels];
+}
+
+/** A class with 1 or 2 registered entries has too few competitors (BR-REG-121, Q148). */
+export const hasFewCompetitors = (registered: number) => registered === 1 || registered === 2;
+
 export type AddError = "format" | "duplicate" | "open" | "plus";
 
 /** The classes with `text` added in its place, lightest first and the "+" class last. */
@@ -26,7 +40,6 @@ export function addWeight(
   if (label.startsWith("+") && labels.some((other) => other.startsWith("+"))) {
     return { error: "plus" };
   }
-  const rank = (other: string) => (other.startsWith("+") ? Infinity : limit(other));
   return { labels: [...labels, label].sort((a, b) => rank(a) - rank(b)) };
 }
 

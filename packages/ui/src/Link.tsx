@@ -28,7 +28,9 @@ export type LinkVariant =
   | "row"
   | "headerAction"
   | "primary"
-  | "accent";
+  | "accent"
+  | "tile"
+  | "tileWarning";
 
 export interface LinkProps extends Omit<AriaLinkOptions, "elementType" | "isDisabled" | "href"> {
   href: string;
@@ -45,7 +47,7 @@ export interface LinkProps extends Omit<AriaLinkOptions, "elementType" | "isDisa
    * section: a row of SectionNav. bar and barCurrent: an item of BottomNav. row: a row of
    * Valikko; with `aria-current`, tinted with a sky edge. headerAction: Haku on the web header.
    * primary and accent: looks like that Button (skewed; counter-skew the content with
-   * `unskew-control`), accent on navy.
+   * `unskew-control`), accent on navy. tile and tileWarning: a box of ClassTiles that opens.
    */
   variant?: LinkVariant;
   /** The language of the link text, e.g. on the language switch. */
@@ -66,6 +68,9 @@ export const BAR_ACTIVE =
 
 const SKEWED_BUTTON =
   "skew-control inline-flex min-h-11 items-center justify-center px-5 py-2 font-body text-body font-semibold no-underline";
+
+const TILE =
+  "flex min-h-11 min-w-24 flex-col items-start justify-center rounded-sm border-outline px-3 py-1 text-meta wrap-anywhere hyphens-auto no-underline";
 
 const VARIANTS: Record<LinkVariant, string> = {
   bar: `${BAR_ITEM} ${BAR_IDLE}`,
@@ -91,6 +96,8 @@ const VARIANTS: Record<LinkVariant, string> = {
   onNavy: "font-semibold text-on-navy underline underline-offset-2 data-hovered:text-sky-200",
   section:
     "flex min-h-11 items-center justify-between gap-3 border-b border-line px-2 font-semibold text-navy-600 no-underline data-hovered:bg-surface",
+  tile: `${TILE} border-line bg-bg text-navy-600 data-hovered:border-navy-600`,
+  tileWarning: `${TILE} border-warning-bar bg-warning-bg text-warning-fg data-hovered:border-navy-600`,
   card: "text-inherit no-underline after:absolute after:inset-0 data-hovered:underline",
 };
 
