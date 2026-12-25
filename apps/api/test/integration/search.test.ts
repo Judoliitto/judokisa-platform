@@ -198,6 +198,12 @@ describe("Haku's searches on the seeded database", () => {
       assert.equal(past.hasMore, false);
     });
 
+    it("finds a town typed with decomposed letters", async () => {
+      const composed = await competitions("seinäjoki");
+      assert.ok(composed.upcoming.length + composed.past.length > 0);
+      assert.deepEqual(await competitions("seinäjoki".normalize("NFD")), composed);
+    });
+
     it("refuses an empty or too long text with 422", async () => {
       for (const q of ["", "   ", "k".repeat(101)]) {
         assert.equal((await post("competitions/search", { q })).status, 422, q);

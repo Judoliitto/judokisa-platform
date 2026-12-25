@@ -57,7 +57,8 @@ export const searchRoutes = [
           area: null,
           level: null,
           month: null,
-          q: fold(text),
+          // Composed, as the names are stored: some keyboards send "ä" as "a" and two dots.
+          q: fold(text.normalize("NFC")),
           limit: COMPETITION_LIMIT,
           after: null,
         };

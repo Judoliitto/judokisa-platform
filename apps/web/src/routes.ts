@@ -33,6 +33,10 @@ export default [
     // Who can act for the user, or for a child (ux-brief.md F6).
     route("omat/kuka-voi-toimia", "routes/who-can-act.tsx", { id: "own-who-can-act" }),
     route("omat/henkilot/:personId/kuka-voi-toimia", "routes/who-can-act.tsx"),
+    // The private competitor record, the user's own or of a person they act for
+    // (features/competitor-record.md §5).
+    route("omat/historia", "routes/record.tsx", { id: "own-record" }),
+    route("omat/henkilot/:personId/historia", "routes/record.tsx"),
     // The page of an own-login invitation's link, /kutsu#<token> (features/identity-accounts.md §5).
     route("kutsu", "routes/claim-invitation.tsx"),
     // The user's own and their children's entries (ux-brief.md F4).

@@ -3,6 +3,7 @@
 import { AVATAR_NAMES, Avatar, RadioGroup, ReadOnlyField, Switch } from "@judokisa/ui";
 import { useTranslations } from "use-intl";
 import { mayEdit, refusalReason, type Person, type ProfileDraft } from "../../lib/profile";
+import { VISIBILITY_SECTION } from "../../lib/navigation";
 import { ProfileSection } from "./ProfileSection";
 
 type PublicDraft = Pick<ProfileDraft, "avatar" | "publicPageVisible">;
@@ -84,7 +85,7 @@ export function PublicProfile({
         )}
       </ProfileSection>
 
-      <ProfileSection title={t("sections.visibility")}>
+      <ProfileSection title={t("sections.visibility")} id={VISIBILITY_SECTION}>
         {mayEdit(person, "publicPageVisible") ? (
           <Switch
             label={t("publicPage.label")}

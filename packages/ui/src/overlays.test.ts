@@ -189,6 +189,12 @@ describe("TabNav", () => {
     assert.ok(!classes.includes("sticky"));
   });
 
+  it("in the content lines up with it, without the page's side padding", () => {
+    const items = [{ href: "/a", label: "Ottelut" }];
+    render(h(ui.TabNav, { label: "Historian sivut", items, isInContent: true }));
+    assert.doesNotMatch(screen.getByRole("list").className, /px-|max-w-page/);
+  });
+
   it("is a navigation of links in both overflow modes", async () => {
     for (const overflow of ["wrap", "scroll"] as const) {
       const { unmount } = render(

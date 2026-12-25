@@ -19,6 +19,11 @@ export interface TabNavProps {
    * BR-UI-008). scroll: one row that scrolls sideways, as on the management pages.
    */
   overflow?: "wrap" | "scroll";
+  /**
+   * The tabs switch a part of the page, below or beside other content: they line up with that part,
+   * and opening one leaves the page where it is scrolled.
+   */
+  isInContent?: boolean;
 }
 
 /**
@@ -48,7 +53,7 @@ function reserveSpace(bar: HTMLElement | null) {
  * navigation landmark, not an ARIA tab list. In a window under 30rem high (`tall:`) the bar
  * scrolls away with the page, as it would cover much of the window (WCAG 1.4.10, 2.4.11).
  */
-export function TabNav({ label, items, overflow = "wrap" }: TabNavProps) {
+export function TabNav({ label, items, overflow = "wrap", isInContent = false }: TabNavProps) {
   const bar = useRef<HTMLElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const current = items.find((item) => item.current)?.href;
@@ -91,7 +96,8 @@ export function TabNav({ label, items, overflow = "wrap" }: TabNavProps) {
       <ul
         ref={list}
         className={cx(
-          "mx-auto flex max-w-page px-2 lg:px-8",
+          "flex",
+          !isInContent && "mx-auto max-w-page px-2 lg:px-8",
           overflow === "scroll" ? "scrollbar-none overflow-x-auto" : "flex-wrap",
         )}
       >
@@ -104,6 +110,7 @@ export function TabNav({ label, items, overflow = "wrap" }: TabNavProps) {
             <Link
               variant="tab"
               href={item.href}
+              {...(isInContent && { routerOptions: { preventScrollReset: true } })}
               {...(item.current ? { "aria-current": "page" as const } : {})}
             >
               {item.label}
