@@ -7,6 +7,7 @@ import { createTransactionRunner, migrate, readSeedSources, seed, testClock } fr
 import { removeGeneratedEntries, throwAwayDatabase } from "@judokisa/db/testing";
 import { createApp } from "../../src/app.ts";
 import { testIntegrations } from "../services.ts";
+import { competitorList } from "../../src/registration/public-competitors.ts";
 import { routes } from "../../src/routes/index.ts";
 
 const db = throwAwayDatabase();
@@ -16,6 +17,9 @@ const clock = testClock(new Date("2026-11-22T10:00:00+02:00"));
 const logs: string[] = [];
 
 const POHJOISEN = "0193a5c0-0000-7000-8000-000000000204";
+const LAHTI = "lahden-marraskuun-judo-2026";
+/** Iida is the only competitor of the Lahti competition. */
+const IIDA = "0193a5c0-0000-7000-8000-000000004002";
 
 interface Competitor {
   participants: {
@@ -25,6 +29,7 @@ interface Competitor {
     grade: string | null;
     birthYear: number | null;
     club: { id: string; name: string } | null;
+    publicPageId?: string;
   }[];
 }
 interface CompetitorList {
@@ -198,7 +203,7 @@ describe("listPublicCompetitors on the seeded database", () => {
       );
     });
 
-    it("AC-REG-020: exactly these fields, so no full date of birth, contact detail or account or person ID", async () => {
+    it("AC-REG-020: exactly these fields, so no full date of birth, contact detail or account ID", async () => {
       await db
         .pool()
         .query(`UPDATE persons SET phone = '+358 40 111 1111', email = 'private@example.com'`);
@@ -232,6 +237,8 @@ describe("listPublicCompetitors on the seeded database", () => {
                 "grade",
                 "lastName",
                 "nationality",
+                // Both have a public page (BR-REC-012).
+                "publicPageId",
               ]);
               assert.equal(participant.nationality, "FIN");
               assert.deepEqual(keys(participant.club ?? {}), ["id", "name"]);
@@ -249,7 +256,11 @@ describe("listPublicCompetitors on the seeded database", () => {
                     WHERE date_of_birth IS NOT NULL`,
       );
       assert.ok(rows.length > 0);
-      for (const { value } of rows) assert.ok(!text.includes(value), value);
+      // A person ID is in the answer only as publicPageId.
+      const rest = JSON.stringify(body, (key, value: unknown) =>
+        key === "publicPageId" ? undefined : value,
+      );
+      for (const { value } of rows) assert.ok(!rest.includes(value), value);
       // The list has no dates at all, in either notation.
       assert.doesNotMatch(text, /\d{4}-\d{2}-\d{2}|\d{1,2}\.\d{1,2}\.\d{4}/);
       assert.ok(!text.includes("@"));
@@ -259,6 +270,77 @@ describe("listPublicCompetitors on the seeded database", () => {
       for (const personal of ["Karppinen", "Kinnunen", "@", "+358"]) {
         assert.ok(!logged.includes(personal), personal);
       }
+    });
+  });
+
+  describe("AC-REC-012 — Names in the competitor list link to visible pages", () => {
+    const setVisible = (visible: boolean | null) =>
+      db.pool().query("UPDATE persons SET public_page_visible = $2 WHERE id = $1", [IIDA, visible]);
+    const only = (body: CompetitorList) => {
+      const participants = body.categories
+        .flatMap((category) => category.weightClasses)
+        .flatMap((weight) => weight.competitors)
+        .flatMap((competitor) => competitor.participants);
+      assert.equal(participants.length, 1);
+      return participants[0];
+    };
+
+    it("AC-REC-012: a visible page gives publicPageId; a hidden one leaves only that out", async () => {
+      const visible = await list(LAHTI);
+      assert.equal(only(visible)?.publicPageId, IIDA);
+
+      await setVisible(false);
+      const response = await get(LAHTI);
+      const text = await response.text();
+      assert.ok(!text.includes(IIDA) && !text.includes("publicPageId"));
+      const expected = structuredClone(visible);
+      delete only(expected)?.publicPageId;
+      assert.deepEqual(JSON.parse(text), expected);
+
+      await setVisible(true);
+      assert.deepEqual(await list(LAHTI), visible);
+    });
+
+    it("BR-REC-012: the pairs of a kata category and teams get no links", () => {
+      const row = (category: string) => ({
+        entry_id: category,
+        category_id: category,
+        person_id: IIDA,
+        weight_class: null,
+        first_name: "Iida",
+        last_name: "Lehtinen",
+        nationality: null,
+        grade: null,
+        birth_year: null,
+        club_id: null,
+        club_name: null,
+      });
+      const types = ["individual", "kata", "team"];
+      const body = competitorList({
+        registeredCount: 3,
+        categories: types.map((type) => ({
+          id: type,
+          entry_type: type,
+          code: type,
+          name_fi: type,
+          name_en: null,
+          registered_count: 1,
+        })),
+        weightClasses: [],
+        competitors: types.map(row),
+        waitlisted: [],
+        publicPageIds: new Set([IIDA]),
+      });
+      assert.deepEqual(
+        body.categories.map((category) =>
+          category.weightClasses.flatMap((weight) =>
+            weight.competitors.flatMap((entry) =>
+              entry.participants.map((participant) => "publicPageId" in participant),
+            ),
+          ),
+        ),
+        [[true], [false], [false]],
+      );
     });
   });
 

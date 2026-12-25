@@ -215,12 +215,22 @@ describe("getCompetitorRecord on the seeded database", () => {
       );
     });
 
-    it("BR-REC-022: the avatar comes with the belt of her grade", async () => {
-      await query("UPDATE persons SET profile_picture_key = 'avatar:fox' WHERE id = $1", [
-        person("aino"),
-      ]);
-      const { avatar, avatarBelt } = (await record("aino", "aino")).person;
-      assert.deepEqual([avatar, avatarBelt], ["fox", "brown"]);
+    it("AC-REC-007: the chosen avatar has the belt of the grade, now and after it changes", async () => {
+      const set = (column: "profile_picture_key" | "judo_grade", value: string | null) =>
+        query(`UPDATE persons SET ${column} = $2 WHERE id = $1`, [person("aino"), value]);
+      const shown = async () => {
+        const { avatar, avatarBelt } = (await record("aino", "aino")).person;
+        return [avatar, avatarBelt];
+      };
+
+      await set("profile_picture_key", "avatar:fox");
+      assert.deepEqual(await shown(), ["fox", "brown"]);
+      await set("judo_grade", "dan1");
+      assert.deepEqual(await shown(), ["fox", "black"]);
+      await set("judo_grade", null);
+      assert.deepEqual(await shown(), ["fox", "white"]);
+      await set("profile_picture_key", null);
+      assert.deepEqual(await shown(), [null, null]);
     });
 
     it("BR-REC-009: a hidden page is told, and the record stays the same", async () => {

@@ -787,7 +787,9 @@ export interface paths {
      * The public competitor list
      * @description Registered entries of a public competition by category and weight class (BR-REG-024):
      *     names, club, nationality, grade and year of birth (Q130, working assumption), never the full
-     *     date of birth, contact details or account or person IDs. Waitlisted entries are counted, not named (BR-REG-016). The counts are those of the
+     *     date of birth, contact details or account IDs. The only person ID is `publicPageId`, of a
+     *     participant of an individual category who has a public page (BR-REC-012).
+     *     Waitlisted entries are counted, not named (BR-REG-016). The counts are those of the
      *     competition and its categories. Categories are in display order, weight classes in the
      *     category's order, competitors by last and first name. One document, not paginated: the
      *     Competitors tab shows every category at once. A competition that is not public, is
@@ -2868,6 +2870,8 @@ export interface components {
               lastName: string;
               /** @description IOC code. */
               nationality: string;
+              /** @description The person ID, for linking the name to the public page. Only in an individual category and only when the person has one; otherwise the field is left out, without a reason (BR-REC-012). */
+              publicPageId?: components["schemas"]["Uuid"];
             }[];
           }[];
           /** @description Null for kata and team. */
