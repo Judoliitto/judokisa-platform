@@ -190,6 +190,18 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   },
   { foreground: "navy-600", background: "sky-50", kind: "text", use: "Avatar initials" },
   { foreground: "navy-600", background: "bg", kind: "text", use: "Avatar on navy, Dialog title" },
+  // Ready-made avatars: the ink outline carries the drawing on every ground, so that a belt
+  // shows on the gi whatever its colour. The knot of the black belt is drawn in grey.
+  { foreground: "ink", background: "sky-300", kind: "non-text", use: "Avatar outline" },
+  { foreground: "ink", background: "sky-200", kind: "non-text", use: "Avatar outline" },
+  { foreground: "ink", background: "avatar-gi", kind: "non-text", use: "Avatar belt outline" },
+  {
+    foreground: "ink",
+    background: "avatar-gi-shade",
+    kind: "non-text",
+    use: "Avatar belt outline in shade",
+  },
+  { foreground: "disabled", background: "belt-black", kind: "non-text", use: "Avatar black knot" },
   { foreground: "warning-fg", background: "bg", kind: "text", use: "SectionNav marker" },
   {
     foreground: "warning-fg",

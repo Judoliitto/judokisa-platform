@@ -121,6 +121,25 @@
     "organisation": "Judokisa · Suomen Judoliitto",
     "timeNote": "Ajat Suomen aikaa · päivämäärät p.k.vvvv"
   },
+  "avatar": {
+    "label": "{name}, {belt}",
+    "names": {
+      "gi": "Judopuku",
+      "short-hair": "Judoka, lyhyet hiukset",
+      "ponytail": "Judoka, poninhäntä",
+      "fox": "Kettu",
+      "bear": "Karhu"
+    },
+    "belts": {
+      "white": "valkoinen vyö",
+      "yellow": "keltainen vyö",
+      "orange": "oranssi vyö",
+      "green": "vihreä vyö",
+      "blue": "sininen vyö",
+      "brown": "ruskea vyö",
+      "black": "musta vyö"
+    }
+  },
   "devUi": {
     "title": "Komponenttikirjasto – Judokisa",
     "heading": "Komponenttikirjasto",
