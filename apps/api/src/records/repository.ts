@@ -68,7 +68,8 @@ async function loadEntries(db: Database, personId: string): Promise<EntryFacts[]
     ResultPlace & { entryStatus: string; club: string | null; competitionHasResults: boolean }
   >(
     `SELECT e.status AS "entryStatus", cl.display_name AS club,
-            (EXISTS (SELECT 1 FROM matches rm WHERE rm.competition_id = c.id)
+            (EXISTS (SELECT 1 FROM matches rm
+                      WHERE rm.competition_id = c.id AND rm.status = 'finished' AND NOT rm.is_bye)
              OR EXISTS (SELECT 1 FROM placements rp WHERE rp.competition_id = c.id))
               AS "competitionHasResults",
             ${placeColumns("e")}
