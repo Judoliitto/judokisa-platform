@@ -269,3 +269,24 @@
 @utility scrollbar-none {
   scrollbar-width: none;
 }
+
+/*
+ * The bracket's columns (results): at least 13 rem, at most 17 rem, and between those what
+ * lets every round fit in the container. `--rounds` is the number of columns.
+ */
+@utility bracket {
+  --bracket-column: max(
+    13rem,
+    min(17rem, (100cqw - (var(--rounds) - 1) * var(--spacing-6) - var(--spacing-2)) / var(--rounds))
+  );
+}
+@utility w-bracket-column {
+  width: var(--bracket-column);
+}
+@utility grid-cols-bracket {
+  grid-template-columns: repeat(var(--rounds), var(--bracket-column));
+}
+/* A pool table keeps room for a name (5 rem) beside its `--columns` cells, and scrolls if not. */
+@utility min-w-pool {
+  min-width: calc(var(--columns) * 2rem + 11.5rem);
+}
