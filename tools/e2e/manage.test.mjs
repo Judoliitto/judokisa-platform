@@ -61,7 +61,7 @@ async function signedIn(persona, options, run) {
 /** From the signed-in page to "My competitions" through Omat, as the web header leads. */
 async function toMyCompetitions(page) {
   await page.getByRole("banner").getByRole("link", { name: "Omat" }).click();
-  await page.getByRole("link", { name: "Kaikki omat kilpailut" }).click();
+  await page.getByRole("link", { name: "Kaikki tehtävät" }).click();
 }
 
 /** A new draft of the Administrator's own, so the seeded ones stay as they are. */

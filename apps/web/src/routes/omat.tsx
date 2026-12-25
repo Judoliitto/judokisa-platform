@@ -1,19 +1,13 @@
-// Omat, the personal home page (ux-brief.md §3b, design-system.md §5.3): the user's next
-// registrations, their upcoming competitions as staff and their account. Signed out, an invitation to sign in. Rendered in
-// the browser: everything on it depends on the session, and the server sends the same page to
-// everyone.
+// Omat, the personal home page (ux-brief.md §3b, design-system.md §5.3), in four groups: the
+// user's next registrations, their tasks as staff, the persons they act for and their account
+// (BR-UI-015). Signed out, an invitation to sign in. Rendered in the browser: everything on it
+// depends on the session, and the server sends the same page to everyone.
 import { useContext, useEffect, useState } from "react";
-import {
-  Card,
-  CardRow,
-  ChevronRight,
-  CompetitionCard,
-  CountBadge,
-  Link,
-  Skeleton,
-} from "@judokisa/ui";
+import { Card, CardRow, CompetitionCard, Link, Skeleton } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
 import { EntryBadge } from "../components/my-registrations/EntryBadge";
+import { PeopleBlock } from "../components/omat/PeopleBlock";
+import { OmatRow, SECTION_HEADING } from "../components/omat/parts";
 import { browserApi } from "../lib/api";
 import { useAuthorized } from "../lib/authorized";
 import { webConfig } from "../lib/config.server";
@@ -24,11 +18,10 @@ import {
   participantNames,
   type Entry,
 } from "../lib/my-registrations";
-import { myPeoplePath } from "../lib/my-people";
 import { managedCard, myCompetitionsPath } from "../lib/manage";
 import { useManagedCardTexts } from "../lib/managed-card-texts";
 import { MyTasksContext } from "../lib/my-tasks";
-import { accountPath, profilePath, whoCanActPath, type PageHandle } from "../lib/navigation";
+import { accountPath, profilePath, type PageHandle } from "../lib/navigation";
 import { SessionContext } from "../lib/session";
 import type { Route } from "./+types/omat";
 
@@ -42,8 +35,6 @@ export function loader() {
 const PAGE =
   "mx-auto flex max-w-page flex-col gap-6 px-4 py-10 hyphens-auto wrap-anywhere lg:px-10";
 const HEADING = "font-display text-title font-extrabold text-navy-600 uppercase italic";
-const SECTION_HEADING =
-  "border-b-2 border-navy-600 pb-2 font-display text-section font-extrabold text-navy-600 uppercase italic";
 
 export default function Omat({ loaderData }: Route.ComponentProps) {
   const t = useTranslations("omat");
@@ -99,93 +90,14 @@ export default function Omat({ loaderData }: Route.ComponentProps) {
       <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10">
         <div className="flex min-w-0 flex-col gap-8 lg:w-3/5">
           <MyRegistrationsBlock key={context.session?.account.accountId} />
-          <MyCompetitionsBlock />
+          <TasksBlock />
         </div>
-        <section aria-labelledby="account-heading" className="flex flex-col gap-2 lg:flex-1">
-          <h2 id="account-heading" className={SECTION_HEADING}>
-            {t("accountHeading")}
-          </h2>
-          <ul className="-mx-4">
-            <li>
-              <Link variant="row" href={myPeoplePath(locale)}>
-                <span className="min-w-0">
-                  <span className="block">{nav("people")}</span>
-                  <span className="block text-meta font-regular text-muted">
-                    {t("peopleDescription")}
-                  </span>
-                </span>
-                <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-navy-600" />
-              </Link>
-            </li>
-            <li>
-              <WhoCanActRow key={context.session?.account.accountId} />
-            </li>
-            <li>
-              <Link variant="row" href={profilePath(locale)}>
-                <span className="min-w-0">
-                  <span className="block">{nav("profile")}</span>
-                  <span className="block text-meta font-regular text-muted">
-                    {t("profileDescription")}
-                  </span>
-                </span>
-                <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-navy-600" />
-              </Link>
-            </li>
-            <li>
-              <Link variant="row" href={accountPath(locale)}>
-                <span className="min-w-0">
-                  <span className="block">{signIn("account")}</span>
-                  <span className="block text-meta font-regular text-muted">
-                    {t("accountDescription")}
-                  </span>
-                </span>
-                <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-navy-600" />
-              </Link>
-            </li>
-          </ul>
-        </section>
+        <div className="flex min-w-0 flex-col gap-8 lg:flex-1">
+          <PeopleBlock key={context.session?.account.accountId} />
+          <AccountBlock />
+        </div>
       </div>
     </div>
-  );
-}
-
-/**
- * "Kuka voi toimia puolestani" with the number of requests the viewer may decide. No number at
- * zero or when the requests can't be loaded; a screen reader hears the count in words.
- */
-function WhoCanActRow() {
-  const t = useTranslations("omat");
-  const whoCanAct = useTranslations("whoCanAct");
-  const locale = useLocale() === "en" ? "en" : "fi";
-  const call = useAuthorized();
-  const [count, setCount] = useState(0);
-
-  useEffect(() => {
-    let active = true;
-    call((headers) => browserApi.GET("/me/delegation-requests", { headers })).then(
-      ({ data }) => {
-        if (active && data) setCount(data.items.length);
-      },
-      () => {},
-    );
-    return () => {
-      active = false;
-    };
-  }, [call]);
-
-  return (
-    <Link variant="row" href={whoCanActPath(locale)}>
-      <span className="min-w-0">
-        <span className="block">{whoCanAct("ownTitle")}</span>
-        <span className="block text-meta font-regular text-muted">
-          {whoCanAct("omatDescription")}
-        </span>
-      </span>
-      <span className="flex shrink-0 items-center gap-2">
-        {count > 0 && <CountBadge count={count} label={t("pendingDecisions", { count })} />}
-        <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-navy-600" />
-      </span>
-    </Link>
   );
 }
 
@@ -193,6 +105,7 @@ function WhoCanActRow() {
 const NEXT_ENTRIES = 3;
 
 function MyRegistrationsBlock() {
+  const t = useTranslations("omat");
   const mine = useTranslations("myRegistrations");
   const locale = useLocale() === "en" ? "en" : "fi";
   const call = useAuthorized();
@@ -233,7 +146,7 @@ function MyRegistrationsBlock() {
   return (
     <section aria-labelledby="registrations-heading" className="flex flex-col gap-2">
       <h2 id="registrations-heading" className={SECTION_HEADING}>
-        {mine("title")}
+        {t("registrationsHeading")}
       </h2>
       {entries === null ? (
         <Skeleton label={mine("loading")} />
@@ -266,24 +179,30 @@ function MyRegistrationsBlock() {
   );
 }
 
-function MyCompetitionsBlock() {
+/**
+ * "Tehtävät": left out for someone who manages nothing. "Ei tulevia tehtäviä." only when the
+ * list was read and is empty, never while it loads or after it failed.
+ */
+function TasksBlock() {
   const t = useTranslations("omat");
   const shell = useTranslations("manage.shell");
   const locale = useLocale() === "en" ? "en" : "fi";
   const texts = useManagedCardTexts();
   const tasks = useContext(MyTasksContext);
 
+  if (tasks.state === "none") return null;
+
   return (
-    <section aria-labelledby="competitions-heading" className="flex flex-col gap-2">
-      <h2 id="competitions-heading" className={SECTION_HEADING}>
-        {t("competitionsHeading")}
+    <section aria-labelledby="tasks-heading" className="flex flex-col gap-2">
+      <h2 id="tasks-heading" className={SECTION_HEADING}>
+        {t("tasksHeading")}
       </h2>
       {tasks.state === "loading" ? (
         <Skeleton label={shell("loadingList")} />
       ) : tasks.state === "failed" ? (
         <p role="alert">{shell("listFailed")}</p>
-      ) : tasks.state === "none" || tasks.items.length === 0 ? (
-        <p className="py-5 text-muted">{t("noCompetitions")}</p>
+      ) : tasks.items.length === 0 ? (
+        <p className="py-5 text-muted">{t("noTasks")}</p>
       ) : (
         <ul className="divide-y divide-line border-b border-line">
           {tasks.items.map((item) => (
@@ -296,10 +215,39 @@ function MyCompetitionsBlock() {
       {tasks.manages && (
         <p className="pt-2">
           <Link variant="standalone" href={myCompetitionsPath(locale)}>
-            {t("allCompetitions")}
+            {t("allTasks")}
           </Link>
         </p>
       )}
+    </section>
+  );
+}
+
+function AccountBlock() {
+  const t = useTranslations("omat");
+  const locale = useLocale() === "en" ? "en" : "fi";
+
+  return (
+    <section aria-labelledby="account-heading" className="flex flex-col gap-2">
+      <h2 id="account-heading" className={SECTION_HEADING}>
+        {t("accountHeading")}
+      </h2>
+      <ul className="-mx-4">
+        <li>
+          <OmatRow
+            href={profilePath(locale)}
+            title={t("profile")}
+            description={t("profileDescription")}
+          />
+        </li>
+        <li>
+          <OmatRow
+            href={accountPath(locale)}
+            title={t("signInDetails")}
+            description={t("accountDescription")}
+          />
+        </li>
+      </ul>
     </section>
   );
 }

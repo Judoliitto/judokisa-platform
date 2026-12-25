@@ -196,9 +196,9 @@ describe("Tehtävät (ux-brief.md §3b)", () => {
       await page.getByText("Kirjautuneena Kaisa Nieminen").waitFor();
       await bar(page).getByRole("link", { name: "Omat" }).click();
       // The link to the management list stays: she manages every competition.
-      await page.getByRole("link", { name: "Kaikki omat kilpailut" }).waitFor();
+      await page.getByRole("link", { name: "Kaikki tehtävät" }).waitFor();
       const main = page.getByRole("main");
-      await main.getByText("Sinulla ei ole tulevia kilpailutehtäviä.").waitFor();
+      await main.getByText("Ei tulevia tehtäviä.").waitFor();
       await barValikko(page).click();
       await valikko(page).getByRole("link", { name: "Omat kilpailut", exact: true }).waitFor();
       assert.equal(await valikko(page).getByRole("list", { name: "Tehtävät" }).count(), 0);
@@ -225,7 +225,7 @@ describe("Tehtävät (ux-brief.md §3b)", () => {
       const settled = () => page.waitForLoadState("networkidle");
       const arrive = async () => {
         await afterRead(() => bar(page).getByRole("link", { name: "Omat" }).click());
-        await page.getByRole("link", { name: "Kaikki omat kilpailut" }).waitFor();
+        await page.getByRole("link", { name: "Kaikki tehtävät" }).waitFor();
         await settled();
       };
       await settled();
@@ -247,7 +247,7 @@ describe("Tehtävät (ux-brief.md §3b)", () => {
       await signInLeena(page);
       await bar(page).getByRole("link", { name: "Omat" }).click();
       await page.getByRole("main").getByRole("alert").waitFor();
-      await page.getByRole("link", { name: "Kaikki omat kilpailut" }).waitFor();
+      await page.getByRole("link", { name: "Kaikki tehtävät" }).waitFor();
       await barValikko(page).click();
       await valikko(page).getByRole("link", { name: "Omat kilpailut", exact: true }).waitFor();
     });
