@@ -40,8 +40,8 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets their own login, and guardian rights end at 18. The job runner and local email | 23.12.2026 | Delivered |
 | 5b | Omat navigation | Omat is the hub of the personal pages, with a shorter menu and a way back from every subpage (Q144) | 25.12.2026 | Delivered |
 | 0b | Cloud foundation | Pulumi stacks, CI deploys, preview and staging; the AWS verifications; real email-code sign-in with Cognito | Not yet | Waits for the AWS account |
-| 6 | F9 Competitor pages | Everyone who has competed has a public page and a private record with wins and losses, and an avatar | With the approval of its criteria | Next |
-| 7 | F8, F2 Results after the event | The JudoShiai export and the import of final results: a public Results tab, and real data for the competitor pages | Not yet | After slice 6 |
+| 6 | F9 Competitor pages | Everyone who has competed has a public page and a private record with wins and losses, and an avatar | 25.12.2026 | Delivered |
+| 7 | F8, F2 Results after the event | The JudoShiai export and the import of final results: a public Results tab, and real data for the competitor pages | Not yet | Next |
 
 **Later**, in an order still to be decided. IDs are the acceptance criteria already written; the rest need a spec first.
 
@@ -49,12 +49,12 @@ This file says **what** is built and in which order: slices, the acceptance crit
   - email delivery on AWS with SES, dead letters and bounces (#212), and the notices that wait for it: `AC-REG-021`, `AC-REG-022`, `AC-REG-023`, `AC-CMP-023`. Until then no screen says that an email was sent. Needs slice 0b;
   - identity claims (#560): `AC-ID-004`, `AC-ID-005`, `AC-ID-006`;
   - erasing contact details 3 months after a competition: `AC-PRV-001`. The job runner exists.
-- **Following** in two tiers (§4.18), with its Omat blocks and "Show only followed". Needs slice 6 and a feature spec.
+- **Following** in two tiers (§4.18), with its Omat blocks and "Show only followed". Needs a feature spec.
 - **Live results and match list** (F2, needs ADR-0006), including `AC-CMP-021` and "match coming up" notifications.
 - **Organizer tools:** moving an entry into a full category (`AC-REG-015`), registering and promoting over capacity (`AC-REG-106`), licence checks (`AC-REG-108`), late entries, adding and removing entries, closing registration by hand, Analyze.
 - **Competition setup:** copying the previous edition (`AC-CMP-007`), info pages and their editor, content blocks on the video page, NTF-CMP-002 and NTF-CMP-003.
 - **Bulk, kata and team registration** (F5).
-- **Coaches and trusted helpers:** `AC-ID-023`, `AC-ID-024`, `AC-ID-026`, `AC-ID-028`, `AC-AUTH-008`, `AC-AUTH-009`, `AC-AUTH-016`; the notification fix #372 belongs here.
+- **Coaches and trusted helpers:** `AC-ID-023`, `AC-ID-024`, `AC-ID-026`, `AC-ID-028`, `AC-AUTH-008`, `AC-AUTH-009`, `AC-AUTH-016`; the notification fix #372 belongs here. Until then coaches and trusted helpers get neither a person's private competitor record nor its settings (avatar and public page visibility) (Q135).
 - **Clubs:** the slices in [Parked slices](#parked-slices--clubs-and-suomisport), and the public club page with its members-only list (#316), which needs a requirements change first.
 - **Sign-in:** Google, Apple and Microsoft (`AC-ID-002`), passkeys, changing the sign-in email.
 - **Referees** (F7), including `AC-CMP-020`, and **administration** (F10).
@@ -93,7 +93,7 @@ Sections of delivered slices keep only their acceptance criteria and what still 
 
 **Still applies:**
 - New links go to the one list that feeds Valikko, the header and the account menu, by the rules BR-UI-011 and BR-UI-012.
-- Haku searches competitions only. Competitor and club search come with their pages.
+- Haku searches competitions and competitors. Club search comes with the club pages.
 - The F1, F3 and F8 reference screenshots at 390 px are older than this navigation (design-system.md §5.3).
 
 ### Slice 4 — F4 Registration
@@ -108,7 +108,7 @@ Sections of delivered slices keep only their acceptance criteria and what still 
 
 **Acceptance criteria:** `AC-REG-024`
 
-**Still applies:** the screen follows `design/competitor-list-mockup.html`. Names in the list are not links yet.
+**Still applies:** the screen follows `design/competitor-list-mockup.html`. A name links to the competitor's public page when there is a visible one.
 
 ### Slice 4c — F8 Organizer's competitor list
 
@@ -128,7 +128,7 @@ Sections of delivered slices keep only their acceptance criteria and what still 
 
 **Still applies:**
 - Nightly jobs are started by hand with `pnpm job` (ADR-0011), and email goes to Mailpit. The schedule on AWS comes with slice 0b (#214), delivery with #212.
-- The profile has no picture, public page visibility or change of sign-in email.
+- The profile has no change of sign-in email.
 
 **Known gaps** (Markus, 23.12.2026):
 - When a child already has a record but no guardian, and is under 13 or has no account, only an Administrator can approve the guardian request, and only through the API (Q134).
@@ -168,28 +168,23 @@ Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL s
 
 ### Slice 6 — F9 Competitor pages
 
-**Agreed for build:** by Markus's approval of the pull request that added these criteria. The screens follow `design/competitor-pages-mockup.html`.
-
 **Acceptance criteria:** `AC-REC-001`, `AC-REC-002`, `AC-REC-003`, `AC-REC-004`, `AC-REC-005`, `AC-REC-006`, `AC-REC-007`, `AC-REC-008`, `AC-REC-009`, `AC-REC-010`, `AC-REC-011`, `AC-REC-012`, `AC-REC-013`, `AC-REC-014`, `AC-REC-015`, `AC-REC-016`, `AC-REC-017`, `AC-REC-018`
 
-**Outcome:**
-- **Public page**, no sign-in: avatar, name, club, competitions with placements, podium counts and wins by winning score (§4.17). Names in the public competitor lists link to it, and Haku finds competitors.
-- **Private record** for the athlete, their guardians and others who may see it: the same, plus losses, win percentage and every match with its opponent, result and winning score. A guardian opens it from Henkilöt, the athlete from Omat.
-- **Avatar:** the person, or a guardian for a child under 13, picks one from a ready-made set. Its belt follows the person's grade. Without a choice the initials stay.
-- **Visibility:** the athlete or a guardian can hide the public page. It then disappears from Haku and the links.
-
-**Data:** the Match and Placement tables, filled from the seed only (sample-data.md §6). Most of Aino's past competitions must be added to the seed first. Slice 7 brings real results. Entries in past competitions show without a placement until then.
-
-**Already there:** the F9 flow in the design prototype, the permission actions `competitor_page.view_public` and `competitor_record.view_full`, the `Avatar` component, and Aino Koskinen's record in the sample data.
+**Still applies:**
+- The screens follow `design/competitor-pages-mockup.html`.
+- Matches and placements come from the seed only (sample-data.md §6). Slice 7 brings real results; until then entries in other past competitions show without a placement.
+- Coaches and trusted helpers don't get the private record or its settings (avatar and public page visibility) until those roles are built (Q135).
 
 **Decided** (Markus, 25.12.2026):
 - Losses are shown only in the private record (Q32).
 - The project draws the avatars itself, so they are free of royalties. The first set is a judo gi, two judoka, a fox and a bear, each in seven belt colours. The person's grade decides the belt (Q153). Photos come in a later slice.
 - Yuko is shown like the other scores, because the IJF brought it back in 2025.
 
-**Check before launch, not before building:** a page that collects a child's results in one place goes further than a name in a list, so it belongs in the privacy check of Q11 and Q130.
+**Check before launch:**
+- A page that collects a child's results in one place goes further than a name in a list, so it belongs in the privacy check of Q11 and Q130.
+- The public competitor search needs a decision on a rate limit (#642).
 
-**Not in this slice:** photos and picture reports, head-to-head, season filters, reporting a wrong or missing result, following, results from the current system.
+**Left out:** photos and picture reports, head-to-head, season filters, reporting a wrong or missing result, following, results from the current system.
 
 ### Slice 7 — F8, F2 Results after the event
 
@@ -212,6 +207,8 @@ Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL s
 - The public Results tab would list matches, so anyone could work out a person's losses there. Losses are private on the competitor page (BR-REC-002). *Proposal: show placements publicly at first, and matches only in the private record.*
 - The operator's access ends when the competition is completed. *Proposal: later corrections go through an Administrator.*
 
+**Seeded results:** the seeded matches have no `source_key`, so importing results for a seeded competition would add duplicates beside them. This slice must handle that.
+
 **What the files allow** (checked against the JudoShiai source, 25.12.2026):
 - They hold every placement and match, with opponent, winner and winning score. There is no round.
 - A walkover is stored with an ippon score, so the import needs a reliable way to recognise it (BR-REC-015).
@@ -221,7 +218,7 @@ Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL s
 
 **Not in this slice:** live results, the match list, results from the current system, the review queue for unlinked results.
 
-When the AWS account is ready, slice 0b can run before, between or after slices 6 and 7.
+When the AWS account is ready, slice 0b can run before or after slice 7.
 
 ### Parked slices — Clubs and SuomiSport
 

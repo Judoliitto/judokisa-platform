@@ -38,7 +38,7 @@ export async function loadRegistrants(
   );
 }
 
-/** `registeredBy.via`. Trusted helpers and coaches come with their delegations (slice 5). */
+/** `registeredBy.via`. Coaches and trusted helpers get values once their links give rights (Q135). */
 export type RegisteredVia = "self" | "guardian" | "club_representative" | "staff";
 
 /**
