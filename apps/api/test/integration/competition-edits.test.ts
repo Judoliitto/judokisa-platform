@@ -28,6 +28,9 @@ const HEIDI = "0193a5c0-0000-7000-8000-000000004110";
 const ADMIN = "0193a5c0-0000-7000-8000-000000004108";
 const SANNA = "0193a5c0-0000-7000-8000-000000004100";
 const LAHTI = "0193a5c0-0000-7000-8000-000000000201";
+const AURAJOKI = "0193a5c0-0000-7000-8000-000000000209";
+const ANTTI = "0193a5c0-0000-7000-8000-000000004109"; // Commission member, manager of AURAJOKI
+const PETRI = "0193a5c0-0000-7000-8000-000000004107"; // Coordinator
 const VANTAA = "0193a5c0-0000-7000-8000-000000000208";
 const action = "competition.edit_logistics";
 let identity: LocalIdentity;
@@ -92,6 +95,13 @@ async function manager(accountId: string, runner = transactions) {
       assert.equal(response.headers.get("etag"), competition.version);
       return competition;
     },
+    putVideo(settings: unknown, etag: string, id = ESPOO) {
+      return app.request(`/api/v1/competitions/${id}/video`, {
+        method: "PUT",
+        headers: { authorization, "content-type": "application/json", "if-match": etag },
+        body: JSON.stringify(settings),
+      });
+    },
     save(venueName: string, etag?: string) {
       return patch("logistics", { venueName }, etag);
     },
@@ -149,7 +159,7 @@ describe("versioned and audited competition edits", () => {
     const edited = await heidi.read();
     assert.equal(edited.venueName, "Hervannan liikuntahalli");
     assert.equal(edited.tatamiCount, 3);
-    // An edit answers with the whole competition, the caller's rights over the entries included.
+    // An edit answers with the whole competition, the caller's own rights included.
     assert.deepEqual(await saved.json(), edited);
     await transactions.write("test.video", (tx) =>
       tx.query(
@@ -162,10 +172,16 @@ describe("versioned and audited competition edits", () => {
       (await operator.patch("logistics", { tatamiCount: 4 }, edited.version)).status,
       403,
     );
-    // The same competition; only the caller's own rights over the entries differ.
+    // The same competition; only the caller's own rights differ.
     assert.deepEqual(await operator.read(), {
       ...edited,
       entryRights: { canView: false, canEdit: false, canPromote: false },
+      editRights: {
+        canEditSettings: false,
+        canEditLogistics: false,
+        canEditVideo: true,
+        canChangeKvLevel: false,
+      },
     });
   });
 
@@ -295,10 +311,16 @@ describe("versioned and audited competition edits", () => {
       assert.notEqual(final.version, original.version);
       for (const result of results) {
         if (result.outcome === "version_mismatch") assert.equal(result.etag, final.version);
-        // The API adds Leena's rights over the entries when it answers.
+        // The API adds Leena's rights when it answers.
         const entryRights = { canView: true, canEdit: true, canPromote: true };
+        const editRights = {
+          canEditSettings: true,
+          canEditLogistics: true,
+          canEditVideo: false,
+          canChangeKvLevel: false,
+        };
         if (result.outcome === "ok")
-          assert.deepEqual({ ...result.competition, entryRights }, final);
+          assert.deepEqual({ ...result.competition, entryRights, editRights }, final);
       }
       const entries = await audits();
       assert.equal(entries.length, previousAudits.length + 1);
@@ -526,4 +548,51 @@ describe("versioned and audited competition edits", () => {
       }
     },
   );
+
+  it("the caller's edit rights are what the edit operations allow them (BR-CMP-007, BR-CMP-014)", async () => {
+    const settings = { canEditSettings: true, canEditLogistics: true };
+    const none = {
+      canEditSettings: false,
+      canEditLogistics: false,
+      canEditVideo: false,
+      canChangeKvLevel: false,
+    };
+    const cases = [
+      [ADMIN, ESPOO, { ...settings, canEditVideo: true, canChangeKvLevel: true }],
+      [LEENA, ESPOO, { ...none, ...settings }],
+      [HEIDI, LAHTI, { ...none, canEditLogistics: true }],
+      [SANNA, LAHTI, { ...none, canEditVideo: true }],
+      [PETRI, ESPOO, none],
+      // A Commission member sees every competition, and edits the one they manage.
+      [ANTTI, ESPOO, none],
+      [ANTTI, AURAJOKI, { ...none, ...settings, canChangeKvLevel: true }],
+    ] as const;
+    for (const [account, id, expected] of cases) {
+      const caller = await manager(account);
+      const { editRights, level, version } = (await caller.read(id)) as ManagedCompetition & {
+        editRights: unknown;
+      };
+      const message = `${account} on ${id}`;
+      assert.deepEqual(editRights, expected, message);
+      // An old version is refused with 412 only after the caller's permission is checked.
+      const old = "0";
+      const allowed = async (response: Response | Promise<Response>, ok = 412) => {
+        const { status } = await response;
+        assert.ok(status === ok || status === 403, `${message}: ${String(status)}`);
+        return status === ok;
+      };
+      const changeLevel = (to: string, etag: string) =>
+        caller.patch("settings", { level: to, openCall: to === "KV" }, etag, id);
+      assert.deepEqual(
+        {
+          canEditSettings: await allowed(caller.patch("settings", { maxEntries: 200 }, old, id)),
+          canEditLogistics: await allowed(caller.patch("logistics", { tatamiCount: 4 }, old, id)),
+          canEditVideo: await allowed(caller.putVideo({ layout: "grid", streams: [] }, old, id)),
+          canChangeKvLevel: await allowed(changeLevel(level === "KV" ? "SC" : "KV", version), 200),
+        },
+        expected,
+        message,
+      );
+    }
+  });
 });

@@ -1,7 +1,7 @@
 // The settings tab (F8-setup-draft, F8-setup-read-only): the setup sections, each saved on its
 // own, the checklist of what publishing still needs, and rows leading to the other tabs.
 import { useEffect } from "react";
-import { ChevronRight, Link, SectionNav, SetupChecklist, Skeleton } from "@judokisa/ui";
+import { ChevronRight, Link, SectionNav, SetupChecklist } from "@judokisa/ui";
 import { data, useLocation } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
 import {
@@ -16,7 +16,6 @@ import { SectionFrame } from "../components/settings/Section";
 import { StatusPanel } from "../components/status/StatusPanel";
 import { webConfig } from "../lib/config.server";
 import { finnishToday } from "../lib/dates";
-import { useEditRights } from "../lib/edit-rights";
 import { manageCompetitionPath, type ManageTab } from "../lib/manage";
 import { useManagedCompetition } from "../lib/managed-competition";
 import { CHECK_SECTIONS, type CheckCode } from "../lib/settings-form";
@@ -43,22 +42,13 @@ export default function ManageSettings({ loaderData }: Route.ComponentProps) {
   const tabs = useTranslations("manage.shell.tabs");
   const locale = useLocale();
   const { competition } = useManagedCompetition();
-  const rights = useEditRights(competition.id);
+  const rights = competition.editRights;
   const { hash } = useLocation();
-  const ready = rights !== null;
 
   // A checklist or section link moves focus with the page, not only the scroll position.
   useEffect(() => {
-    if (ready && hash) document.getElementById(hash.slice(1))?.focus();
-  }, [hash, ready]);
-
-  if (!rights) {
-    return (
-      <div className="mx-auto max-w-page px-4 py-8 lg:px-10">
-        <Skeleton label={t("loading")} />
-      </div>
-    );
-  }
+    if (hash) document.getElementById(hash.slice(1))?.focus();
+  }, [hash]);
 
   const missing = competition.setupChecklist;
   const href = (code: CheckCode) => {
@@ -97,7 +87,6 @@ export default function ManageSettings({ loaderData }: Route.ComponentProps) {
   const draft = competition.status === "draft";
   const props = {
     competition,
-    rights,
     lastDate: `${String(Number(loaderData.today.slice(0, 4)) + 5)}-12-31`,
   };
   const categories = competition.categories;
@@ -110,13 +99,13 @@ export default function ManageSettings({ loaderData }: Route.ComponentProps) {
         weights: categories.reduce((sum, item) => sum + item.weightClasses.length, 0),
         entries: categories.reduce((sum, item) => sum + item.registeredCount, 0),
       }),
-      rights.settings,
+      rights.canEditSettings,
     ],
     [
       "lisakentat",
       "extraFields",
       t("extraFieldSummary", { count: competition.extraFields.length }),
-      rights.settings,
+      rights.canEditSettings,
     ],
     [
       "video",
@@ -125,7 +114,7 @@ export default function ManageSettings({ loaderData }: Route.ComponentProps) {
         layout: competition.video.layout,
         count: competition.video.streams.length,
       }),
-      rights.video,
+      rights.canEditVideo,
     ],
   ];
 
@@ -149,7 +138,7 @@ export default function ManageSettings({ loaderData }: Route.ComponentProps) {
         <StatusPanel
           competition={competition}
           today={loaderData.today}
-          mayChange={rights.settings}
+          mayChange={rights.canEditSettings}
         />
         <div className="hidden lg:block">
           <SectionNav

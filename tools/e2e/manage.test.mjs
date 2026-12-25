@@ -575,6 +575,24 @@ describe("competition settings", () => {
     });
   });
 
+  it("BR-CMP-014: the settings and categories stay editable when the staff list can't be read", async () => {
+    await signedIn("Leena Virtanen", {}, async (page) => {
+      // The frame reads it for "Tehtävät"; what the manager may edit doesn't depend on it.
+      await page.route("**/api/v1/competitions/*/staff", (route) => route.abort());
+      await page.goto(origin + espoo, { waitUntil: "networkidle" });
+      const basics = section(page, "Perustiedot");
+      await basics.getByRole("button", { name: "Tallenna" }).waitFor();
+      await section(page, "Logistiikka").getByRole("button", { name: "Tallenna" }).waitFor();
+      assert.equal(await page.getByText("Vain kilpailunjohtaja voi muuttaa tätä.").count(), 0);
+      // A Competition Manager can't make it a KV competition (BR-CMP-007).
+      const levels = await basics.getByLabel("Taso").locator("option").allTextContents();
+      assert.ok(levels.length > 1);
+      assert.ok(!levels.includes("KV"));
+      await page.goto(`${origin}${espoo}/sarjat`, { waitUntil: "networkidle" });
+      await page.getByRole("button", { name: "Lisää sarja" }).waitFor();
+    });
+  });
+
   it("AC-UI-006: the settings fit at 320 px, text at 200 %", async () => {
     const context = { viewport: { width: 320, height: 844 } };
     await signedIn("Leena Virtanen", { context, text: 200 }, async (page) => {

@@ -1,7 +1,7 @@
 // The categories tab (F8-categories): the categories in competition order, and one editor at
 // a time. Only competition.edit_settings changes them; others see the list (BR-CMP-014).
 import { useEffect, useRef, useState } from "react";
-import { Button, IconButton, Pencil, Plus, ReorderableList, Skeleton, Trash } from "@judokisa/ui";
+import { Button, IconButton, Pencil, Plus, ReorderableList, Trash } from "@judokisa/ui";
 import { data } from "react-router";
 import { useTranslations } from "use-intl";
 import { CategoryEditor, type Category } from "../components/categories/CategoryEditor";
@@ -10,7 +10,6 @@ import { DeleteCategory } from "../components/categories/DeleteCategory";
 import { ConflictNotice } from "../components/ConflictNotice";
 import { browserApi } from "../lib/api";
 import { webConfig } from "../lib/config.server";
-import { useEditRights } from "../lib/edit-rights";
 import { useManagedCompetition, useVersionedSave } from "../lib/managed-competition";
 
 export const handle = { manageTab: "categories" };
@@ -25,7 +24,7 @@ const NEW = "new";
 export default function ManageCategories() {
   const t = useTranslations("manage.categories");
   const { competition } = useManagedCompetition();
-  const rights = useEditRights(competition.id);
+  const edit = competition.editRights.canEditSettings;
   const { save, conflict, pending, reloadAfterConflict } = useVersionedSave();
   const [editing, setEditing] = useState<string | null>(null);
   const [reloads, setReloads] = useState(0);
@@ -43,15 +42,6 @@ export default function ManageCategories() {
     setReturnTo(null);
   }, [editing, returnTo]);
 
-  if (!rights) {
-    return (
-      <div className="mx-auto max-w-page px-4 py-8 lg:px-10">
-        <Skeleton label={t("loading")} />
-      </div>
-    );
-  }
-
-  const edit = rights.settings;
   const saved = competition.categories;
   const categories = order
     ? order.flatMap((id) => saved.filter((category) => category.id === id))
