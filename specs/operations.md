@@ -6,7 +6,7 @@
 | **Area code** | `OPS` |
 | **Requirements** | [§7 Availability, Security, Monitoring & Operations, Cost, Maintainability](requirements/7-non-functional.md), [§4.20](requirements/4.20-status-page.md) (on hold) |
 | **Depends on** | [architecture.md](architecture.md), [privacy-and-data.md](privacy-and-data.md), [authorization.md](authorization.md), ADR-0002, ADR-0003, ADR-0004; ADR-0008 (planned) decides tools |
-| **Last updated** | 23.12.2026 |
+| **Last updated** | 25.12.2026 |
 
 How Judokisa is built, deployed, watched, backed up and recovered by a small volunteer team. Tool choices (IaC, CI service) are made in ADR-0008; this spec states what they must do.
 
@@ -76,7 +76,13 @@ Redeploy the previous release. Because migrations are backwards compatible for o
 
 ## 6. CI harness
 
-Every check runs on every pull request and blocks merge on failure. The [command reference](../README.md#commands) lists the local commands.
+Every check runs on every pull request and blocks merge on failure, except that tests are skipped when nothing they cover changed (BR-OPS-013):
+
+- **Only documentation changed:** a pull request skips the unit, integration and browser tests. Documentation is Markdown, `specs/design/` and `tools/prototype-screenshots/`. Everything else is code, also `api/openapi.yaml`, `permissions.yaml`, and `sample-data.md` and `appendix-clubs.md`, which the seed is checked against. The other checks and the agent review still run.
+- **Already tested:** a push to the main branch skips the integration and browser tests when they passed on the same files, or on a commit since which only documentation changed. A skipped or cancelled run doesn't count as passed.
+- **In doubt, the tests run.**
+
+The integration tests and the parts of the browser tests run at the same time, each on its own stack. The [command reference](../README.md#commands) lists the local commands.
 
 | Check | Fails when | Source |
 |---|---|---|
@@ -189,7 +195,7 @@ Cached public pages served by CloudFront do not count against the API limits.
 | ID | Rule | Source |
 |---|---|---|
 | `BR-OPS-001` | *Retired:* automated deploy freeze removed | — |
-| `BR-OPS-002` | Every check in section 6 must pass before a change can merge | §7 Maintainability, AGENTS.md |
+| `BR-OPS-002` | Every check in section 6 must pass before a change can merge; a test skipped under BR-OPS-013 counts as passed | §7 Maintainability, AGENTS.md |
 | `BR-OPS-003` | After production, every migration keeps the previous release working | AGENTS.md Compatibility |
 | `BR-OPS-004` | Production deploys run smoke tests and roll back the code automatically on failure | §7 Availability |
 | `BR-OPS-005` | Every alert in section 7 reaches the operator contact | §7 Monitoring |
@@ -200,6 +206,7 @@ Cached public pages served by CloudFront do not count against the API limits.
 | `BR-OPS-010` | CI and deploys use short-lived federated credentials only | Hard rule 5, architecture.md §6 |
 | `BR-OPS-011` | Only named operators can access production personal data, with a second factor and recorded sessions | §2.2, §7 Privacy |
 | `BR-OPS-012` | Results uploads replayed after an outage are stored once each, and the match list ends up the same as without the outage | Section 8 |
+| `BR-OPS-013` | CI skips tests only when nothing they cover changed: documentation alone in a pull request, or on the main branch code on which they already passed (section 6) | §7 Maintainability |
 
 ## 14. Acceptance criteria
 

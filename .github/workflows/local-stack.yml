@@ -1,7 +1,9 @@
 # Runs `pnpm bootstrap` and `pnpm dev` on a clean runner and times them (developer-experience.md
 # BR-DEV-001, AC-DEV-001): a fresh clone with only Node.js, pnpm and a container runtime must
 # reach a running local stack, whose calendar lists the sample competitions, within 15 minutes.
-# It then runs the tests that need the running stack or its database, browser tests included.
+# The tests that need the running stack or its database run in jobs of their own at the same
+# time, each with its own stack: the integration tests, and the browser tests in parts.
+# They are skipped when nothing they cover changed (specs/operations.md BR-OPS-013).
 # No AWS credentials or secrets are available here (BR-DEV-002).
 # Third-party actions are pinned to a full commit hash (operations.md §5.1).
 name: Local stack
@@ -19,7 +21,32 @@ permissions:
   contents: read
 
 jobs:
-  bootstrap:
+  scope:
+    name: Which tests are needed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      # To see whether the tests already passed on the same code.
+      actions: read
+    outputs:
+      tests: ${{ steps.scope.outputs.tests }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Commits and file lists of the whole history, without old file contents.
+          fetch-depth: 0
+          filter: blob:none
+      - id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/ci/scope.mjs
+
+  # tools/ci/scope.mjs looks for the names of this job and the next one.
+  integration:
+    name: Integration tests
+    needs: scope
+    if: needs.scope.outputs.tests != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -53,6 +80,26 @@ jobs:
       # failures). Each test file uses its own throw-away database in the stack's PostgreSQL.
       - name: Integration tests
         run: pnpm test:integration
+
+  browser:
+    name: Browser tests ${{ matrix.part }}
+    needs: scope
+    if: needs.scope.outputs.tests != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # The parts of tools/ci/shards.mjs.
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      # No dependency cache: the same start as a fresh clone.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: pnpm bootstrap
       # Browser tests (tools/e2e/README.md): every public page makes requests to Judokisa's
       # own origin only (AC-UI-004), and its Finnish labels fit (AC-UI-006).
       - name: Install the browser
@@ -64,4 +111,27 @@ jobs:
           JUDOKISA_CLOCK: "2026-11-22T10:00:00+02:00"
         run: |
           pnpm dev > "$RUNNER_TEMP/dev.log" 2>&1 &
-          pnpm test:e2e || { cat "$RUNNER_TEMP/dev.log"; exit 1; }
+          node tools/ci/shards.mjs ${{ matrix.part }} || { cat "$RUNNER_TEMP/dev.log"; exit 1; }
+
+  # The one result to wait for before merging. It keeps the name of the job it replaced, and
+  # is green only if every part passed, or the tests were skipped on purpose.
+  bootstrap:
+    needs: [scope, integration, browser]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every part passed, or no tests were needed
+        env:
+          SCOPE: ${{ needs.scope.result }}
+          TESTS: ${{ needs.scope.outputs.tests }}
+          INTEGRATION: ${{ needs.integration.result }}
+          BROWSER: ${{ needs.browser.result }}
+        run: |
+          echo "scope: $SCOPE (tests: $TESTS), integration: $INTEGRATION, browser: $BROWSER"
+          test "$SCOPE" = success
+          if [ "$TESTS" = false ]; then
+            test "$INTEGRATION" = skipped && test "$BROWSER" = skipped
+          else
+            test "$INTEGRATION" = success && test "$BROWSER" = success
+          fi
