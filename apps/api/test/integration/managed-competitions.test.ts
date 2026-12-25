@@ -195,6 +195,32 @@ describe("management reads on the seeded database", () => {
     });
   });
 
+  it("a crafted cursor with a date that does not exist, or a bad ID, is a 400", async () => {
+    const token = await tokenFor(ADMIN);
+    const craft = (startsOn: string, name: string, id: string) =>
+      Buffer.from(JSON.stringify(["upcoming", startsOn, name, id, clock.now().getTime()])).toString(
+        "base64url",
+      );
+    const id = "0193a5c0-0000-7000-8000-000000000202";
+    for (const cursor of [
+      craft("2026-02-30", "Tampereen Talvijudo 2026", id),
+      craft("2026-12-12", "Tampereen Talvijudo 2026", "-".repeat(36)),
+      craft("2026-12-12", "Tampereen\u0000Talvijudo", id),
+    ]) {
+      const response = await get(`/manage/competitions?cursor=${cursor}`, token);
+      assert.equal(response.status, 400, cursor);
+    }
+  });
+
+  it("paging with a cursor from a real page still works", async () => {
+    const token = await tokenFor(ADMIN);
+    const first = await managed(token, "?when=upcoming&limit=1");
+    assert.ok(first.nextCursor);
+    const second = await managed(token, `?when=upcoming&limit=1&cursor=${first.nextCursor}`);
+    assert.equal(second.items.length, 1);
+    assert.notEqual(second.items[0]?.id, first.items[0]?.id);
+  });
+
   it("filters by status and refuses an unknown one", async () => {
     const token = await tokenFor(LEENA);
     assert.deepEqual(names(await managed(token, "?status=draft")), ["Espoon Kevätjudo 2027"]);
