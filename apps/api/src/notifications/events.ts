@@ -13,6 +13,12 @@ interface Events {
     readonly created?: readonly string[];
     readonly changed?: readonly string[];
     readonly withdrawn?: readonly string[];
+    /** Moved together to one weight class (BR-REG-119), grouped by the class they left. */
+    readonly moved?: readonly {
+      readonly categoryCode: string;
+      readonly weightClass: string | null;
+      readonly entryIds: readonly string[];
+    }[];
   };
   /** Waitlisted entries of one competition were promoted: once, with all of them. */
   "NTF-REG-003": { readonly entryIds: readonly string[] };

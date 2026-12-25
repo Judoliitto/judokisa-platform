@@ -1996,6 +1996,70 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
+  /competitions/{competitionId}/entry-moves:
+    parameters:
+      - $ref: '#/components/parameters/CompetitionId'
+    post:
+      operationId: moveEntries
+      tags: [registration]
+      summary: Move several entries to one weight class
+      description: |
+        A Competition Manager of the competition or an Administrator moves 1–100 individual entries
+        to one category and weight class of the same competition, also after registration has
+        closed (BR-REG-115). Every entry is moved or none. Registered and waitlisted entries keep
+        their status, and a waitlisted one its place in the queue. An entry that is already in the
+        class is `unchanged`: no message and no audit entry. Afterwards free places are filled from
+        the waiting list (BR-REG-015), so a moved waitlisted entry may be `registered` in the answer.
+
+        The whole move is refused, in this order, with the entries named in `errors`, at
+        `/entries/{index}/id` unless told otherwise:
+        - 422 `validation_failed`: `duplicate` (sent twice), `not_in_competition` (an entry of
+          another competition or one that doesn't exist) or `not_individual` (kata, team).
+        - 412 `version_mismatch`, at `/entries/{index}/version`: the entry has changed, also when it
+          is already in the class. Read the entries again. There is no `ETag` header.
+        - 409 `competition_ended`, and 409 `invalid_status_change` for a withdrawn or removed entry.
+        - 422 `validation_failed` at `/categoryId` with `not_in_competition` (also a kata or team
+          category), or at `/weightClass` with `not_in_category`.
+        - 409 `already_entered` (BR-REG-117), with the params `entryId` and `otherEntryId`. Of two
+          selected entries of one person only the later one is named. Leave out the named entries.
+        - 422 `eligibility_warning` without `acceptWarnings`: each issue has the code and params of
+          an EntryWarning, and `entryId`.
+        - 409 `category_full` at `/overCapacity` without `overCapacity` (BR-REG-118), with the
+          params `freePlaces` and `entries`, how many need a place.
+
+        With `dryRun=true` nothing is saved and nobody is told. The last three are then not refused
+        but reported, whatever `acceptWarnings` and `overCapacity` say: see `EntryMoveItem`. The
+        rest is refused as in a real move. Promotion from the waiting list is not predicted.
+      parameters:
+        - $ref: '#/components/parameters/DryRun'
+      x-permission: registration.move
+      x-public-api: first-party
+      x-audit: entry_moved
+      security: [{ accountToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntryMove' }
+      responses:
+        '200':
+          description: Moved, or in a dry run what the move would do.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EntryMoveResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
   /me/entries:
     get:
       operationId: listMyEntries
@@ -3929,6 +3993,84 @@ components:
         results:
           type: array
           items: { $ref: '#/components/schemas/EntryItemResult' }
+    EntryMove:
+      type: object
+      required: [entries, categoryId, weightClass]
+      additionalProperties: false
+      properties:
+        entries:
+          type: array
+          description: Each entry once.
+          minItems: 1
+          maxItems: 100
+          items:
+            type: object
+            required: [id, version]
+            additionalProperties: false
+            properties:
+              id: { $ref: '#/components/schemas/Uuid' }
+              version: { type: string, description: 'The `version` of the entry as last read, unchanged.' }
+        categoryId: { $ref: '#/components/schemas/Uuid' }
+        weightClass: { type: string, maxLength: 20 }
+        acceptWarnings: { type: boolean, default: false }
+        overCapacity: { type: boolean, default: false }
+    EntryMoveItem:
+      type: object
+      description: IDs and codes only. Names come from `listCompetitionEntries`.
+      required: [entryId, outcome, version, status, overCapacity, warnings, otherEntryId]
+      additionalProperties: false
+      properties:
+        entryId: { $ref: '#/components/schemas/Uuid' }
+        outcome:
+          type: string
+          description: |
+            `unchanged`: already in the class. `already_entered` only in a dry run: the person has
+            another entry in the target category, or an earlier one of the selected goes there.
+          enum: [moved, unchanged, already_entered]
+        version: { type: string, description: The version after the move; in a dry run the current one. }
+        status: { type: string, enum: [registered, waitlisted] }
+        overCapacity:
+          type: boolean
+          description: |
+            Marked as over capacity after the move (BR-REG-107). In a dry run, those that would be
+            marked with `overCapacity`, not counting `already_entered` ones.
+        warnings:
+          type: array
+          description: |
+            EntryWarnings of an entry that changes category. `age_ineligible` and
+            `gender_ineligible` need `acceptWarnings`.
+          items: { $ref: '#/components/schemas/EntryWarning' }
+        otherEntryId:
+          type: [string, 'null']
+          format: uuid
+          description: Set for `already_entered`.
+    EntryMoveResult:
+      type: object
+      required: [moveId, target, entries]
+      additionalProperties: false
+      properties:
+        moveId:
+          type: [string, 'null']
+          format: uuid
+          description: Shared by the audit entries of the move. Null when nothing was moved.
+        target:
+          type: object
+          description: The target as it was before the move.
+          required: [categoryId, weightClass, maxEntries, freePlaces, entryIds]
+          additionalProperties: false
+          properties:
+            categoryId: { $ref: '#/components/schemas/Uuid' }
+            weightClass: { type: string }
+            maxEntries: { type: [integer, 'null'], description: The category's capacity; null for no limit. }
+            freePlaces: { type: [integer, 'null'], minimum: 0, description: In the category; null for no limit. }
+            entryIds:
+              type: array
+              description: The registered and waitlisted entries of the weight class.
+              items: { $ref: '#/components/schemas/Uuid' }
+        entries:
+          type: array
+          description: In request order.
+          items: { $ref: '#/components/schemas/EntryMoveItem' }
     RegistrationOptions:
       allOf:
         - $ref: '#/components/schemas/PageInfo'

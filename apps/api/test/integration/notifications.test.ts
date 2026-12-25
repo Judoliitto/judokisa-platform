@@ -275,7 +275,7 @@ describe("notification service", () => {
     const [message] = await notifyOnce();
     assert.ok(message);
     const text = await createTransactionRunner(db.pool()).write("test.render", (tx) =>
-      renderMessage(tx, message),
+      renderMessage(tx, event, message),
     );
     assert.match(text.subject, /^Kilpailu on peruttu: ./);
     assert.match(text.text, /Syy: Kilpailupaikka ei ole käytettävissä\./);

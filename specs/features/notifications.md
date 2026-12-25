@@ -300,7 +300,7 @@ Then no subject holds a name
 
 The registration notifications are defined in [registration.md](registration.md) section 8 and built here:
 
-- `NTF-REG-001` lists the new, changed and withdrawn entries of the batch that concern the recipient, with their status. A waitlisted entry (`NTF-REG-002`) is a status in that list, not a message of its own. Recipients: `BR-NTF-007`.
+- `NTF-REG-001` lists the new, changed, moved and withdrawn entries of the batch that concern the recipient, with their status. A moved entry (registration-organizers.md `BR-REG-119`) also shows the class it left: the code of the category and the weight class, which the event keeps, because the old class may be gone when the message is sent. A waitlisted entry (`NTF-REG-002`) is a status in that list, not a message of its own. Recipients: `BR-NTF-007`.
 - `NTF-REG-003` lists the promoted entries. Recipients: `BR-NTF-007`.
 - `NTF-REG-004` lists the entries that the registrant side withdrew after `registration_closes_at`. `NTF-REG-001` is raised too. Recipients: the competition's Competition Managers.
 
