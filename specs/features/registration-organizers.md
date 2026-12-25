@@ -265,7 +265,8 @@ Then both entries are registered in P11 -38
 And Sanna receives one NTF-REG-001 with Eetu's old and new class
 And the audit log has one entry for each of them, with the same move ID
 And the weight classes P11 -30 and P11 -34 still exist
-When Leena selects Eetu again together with Veeti Laine, who is in P11 -42, and moves them to P11 -38
+Given Veeti Laine is registered in P11 -42
+When Leena selects Eetu again together with Veeti and moves them to P11 -38
 Then only Veeti's entry changes, and Sanna receives no new message
 When Mikko or a Competition Responsible tries to move several entries
 Then the request is denied with 403
@@ -300,8 +301,8 @@ Then Leevi is moved to P15 -50
 Verifies: `BR-REG-118`
 
 ```gherkin
-Given P15 has a capacity with 1 free place
-When Leena moves 3 registered entries from P13 to P15 without overCapacity
+Given P15 has a capacity with 1 free place, and 3 people born in 2013, so eligible for P15, are registered in P13
+When Leena moves the 3 entries to P15 without overCapacity
 Then the request is refused with 409 "category_full", and nobody is moved
 When she moves them with overCapacity
 Then all 3 are registered in P15 and 2 of them are marked over_capacity
