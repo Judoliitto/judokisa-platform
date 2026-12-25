@@ -1706,6 +1706,8 @@ export interface components {
     EditRights: {
       /** @description Change the level to or from KV (BR-CMP-007). */
       canChangeKvLevel: boolean;
+      /** @description Publish, cancel and complete (`competition.change_status`). Whether the competition's status allows it is a separate question. */
+      canChangeStatus: boolean;
       /** @description Edit the logistics (`competition.edit_logistics`). */
       canEditLogistics: boolean;
       /** @description Edit the settings, categories and extra fields (`competition.edit_settings`). */

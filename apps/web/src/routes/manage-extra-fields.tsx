@@ -2,7 +2,7 @@
 // questions, saved at once with If-Match (openapi replaceExtraFields, BR-CMP-018). One field is
 // edited at a time, in the editor below the list (see the pull request for how it differs from
 // the mockup).
-import { useEffect, useId, useRef, useState, type RefObject } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import {
   BilingualField,
   Button,
@@ -14,6 +14,7 @@ import {
 } from "@judokisa/ui";
 import { useTranslations } from "use-intl";
 import { ConflictNotice } from "../components/ConflictNotice";
+import { SectionFrame } from "../components/settings/Section";
 import { browserApi } from "../lib/api";
 import {
   FIELD_TYPES,
@@ -55,6 +56,10 @@ export default function ManageExtraFields() {
   const { save, pending, conflict, reloadAfterConflict } = useVersionedSave();
   const [outcome, setOutcome] = useState<Outcome | null>(null);
 
+  if (!competition.editRights.canEditSettings) {
+    return <ExtraFieldsReadOnly competition={competition} />;
+  }
+
   async function saveList(fields: DraftField[]) {
     const result = await save((headers, ifMatch) =>
       browserApi.PUT("/competitions/{competitionId}/extra-fields", {
@@ -83,6 +88,57 @@ export default function ManageExtraFields() {
       }}
       onReloadAfterConflict={() => void reloadAfterConflict()}
     />
+  );
+}
+
+/** The questions as they are, for those who may open the tab but not edit them (BR-CMP-014). */
+function ExtraFieldsReadOnly({ competition }: { competition: ManagedCompetition }) {
+  const t = useTranslations("manage.extraFields");
+  const settings = useTranslations("manage.settings");
+  const fields = draftFields(competition.extraFields);
+
+  return (
+    <div className="mx-auto flex max-w-page flex-col gap-8 px-4 py-8 lg:px-10">
+      <SectionFrame id="lisakentat" title={t("heading")} note={settings("managerOnly")}>
+        <p className="text-muted">{t("intro")}</p>
+        {fields.length === 0 ? (
+          <p>{t("empty")}</p>
+        ) : (
+          <ul aria-label={t("listLabel")} className="flex flex-col gap-3">
+            {fields.map((field) => (
+              <li key={field.uid} className="rounded-sm border border-border px-3 py-2">
+                <FieldSummary field={field}>
+                  {field.options.length > 0 && (
+                    <span className="text-meta wrap-anywhere">
+                      {t("options")}: {field.options.map((option) => option.fi).join(", ")}
+                    </span>
+                  )}
+                </FieldSummary>
+              </li>
+            ))}
+          </ul>
+        )}
+      </SectionFrame>
+    </div>
+  );
+}
+
+/** One question in the list: its texts, type and whether it is required. */
+function FieldSummary({ field, children }: { field: DraftField; children?: ReactNode }) {
+  const t = useTranslations("manage.extraFields");
+  const typeLabel = t(`types.${field.type}` as "types.text");
+
+  return (
+    <div className="flex min-w-0 flex-col items-start gap-1">
+      <span className="font-bold wrap-anywhere">{field.fi}</span>
+      <span className="text-meta text-muted">
+        {[field.en || null, typeLabel].filter(Boolean).join(" · ")}
+      </span>
+      {children}
+      <StatusBadge tone="neutral" variant="chip">
+        {field.required ? t("required") : t("optional")}
+      </StatusBadge>
+    </div>
   );
 }
 
@@ -171,20 +227,10 @@ function ExtraFieldsEditor({
   }
 
   const items = fields.map((field) => {
-    const typeLabel = t(`types.${field.type}` as "types.text");
-    const summary = [field.en || null, typeLabel].filter(Boolean).join(" · ");
     return {
       id: field.uid,
       name: field.fi,
-      content: (
-        <div className="flex min-w-0 flex-col items-start gap-1">
-          <span className="font-bold wrap-anywhere">{field.fi}</span>
-          <span className="text-meta text-muted">{summary}</span>
-          <StatusBadge tone="neutral" variant="chip">
-            {field.required ? t("required") : t("optional")}
-          </StatusBadge>
-        </div>
-      ),
+      content: <FieldSummary field={field} />,
       actions: (
         <div className="flex flex-wrap gap-2">
           <Button

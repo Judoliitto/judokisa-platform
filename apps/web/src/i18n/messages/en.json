@@ -760,6 +760,9 @@
         "video": "Tatami {number}: the address must name one video."
       },
       "tatamiCount": "{count, plural, one {The competition has # tatami. The number is changed in Settings.} other {The competition has # tatami. The number is changed in Settings.}}",
+      "operatorOnly": "Only the video operator can change this",
+      "noAddress": "No video link",
+      "noTatamiCount": "The number of tatami has not been set.",
       "playNote": "Videos load for the viewer only when they start them. Links can be replaced with recordings after the competition too.",
       "checkFields": "{count, plural, one {Check # field} other {Check # fields}}",
       "save": "Save video",

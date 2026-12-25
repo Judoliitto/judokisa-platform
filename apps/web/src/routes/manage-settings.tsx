@@ -138,7 +138,7 @@ export default function ManageSettings({ loaderData }: Route.ComponentProps) {
         <StatusPanel
           competition={competition}
           today={loaderData.today}
-          mayChange={rights.canEditSettings}
+          mayChange={rights.canChangeStatus}
         />
         <div className="hidden lg:block">
           <SectionNav

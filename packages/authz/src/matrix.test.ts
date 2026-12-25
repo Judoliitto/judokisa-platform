@@ -339,6 +339,7 @@ describe("principal restrictions (authorization.md §3)", () => {
         // The level is a setting, so changing it to or from KV needs both.
         canChangeKvLevel:
           granted("competition.edit_settings", scopes) && granted("competition.create_kv", scopes),
+        canChangeStatus: granted("competition.change_status", scopes),
       });
       const principal = principalWith(role);
       assert.deepEqual(
@@ -356,9 +357,10 @@ describe("principal restrictions (authorization.md §3)", () => {
         .filter(([, may]) => may)
         .map(([part]) => part);
     const settings = ["canEditSettings", "canEditLogistics"];
+    const manager = [...settings, "canChangeStatus"];
     const expected: Record<string, string[]> = {
-      administrator: [...settings, "canEditVideo", "canChangeKvLevel"],
-      competition_manager: settings,
+      administrator: [...settings, "canEditVideo", "canChangeKvLevel", "canChangeStatus"],
+      competition_manager: manager,
       competition_responsible: ["canEditLogistics"],
       video_operator: ["canEditVideo"],
     };
@@ -370,7 +372,7 @@ describe("principal restrictions (authorization.md §3)", () => {
       ...(principalWith("competition_manager") as AccountPrincipal),
       federationRoles: ["commission"] as const,
     };
-    assert.deepEqual(rights(both), [...settings, "canChangeKvLevel"]);
+    assert.deepEqual(rights(both), [...settings, "canChangeKvLevel", "canChangeStatus"]);
   });
 
   it("a teen cannot manage their own club memberships before 13, and can at 13", () => {

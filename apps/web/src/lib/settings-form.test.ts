@@ -38,6 +38,7 @@ describe("settings form", () => {
       canEditLogistics: true,
       canEditVideo: false,
       canChangeKvLevel: false,
+      canChangeStatus: true,
     };
     const every = levelsOffered({
       level: "Muu",

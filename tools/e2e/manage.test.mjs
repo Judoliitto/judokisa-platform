@@ -410,6 +410,58 @@ describe("manager shell", () => {
     }
   });
 
+  // BR-CMP-014: a tab that the person may open but not edit shows what is saved, with no editor.
+  // Leena manages Lahden Marraskuun Judo 2026 and so may not edit its video; Sanna, its Video
+  // Operator (the editor is AC-CMP-018 above), may not edit its extra fields.
+  it("BR-CMP-014: a Competition Manager sees the video settings read-only", async () => {
+    for (const { width, text } of [
+      { width: 390, text: 100 },
+      { width: 320, text: 200 },
+    ]) {
+      const context = { viewport: { width, height: 844 } };
+      await signedIn("Leena Virtanen", { context, text }, async (page) => {
+        await page.goto(origin + "/hallinta/kilpailut/0193a5c0-0000-7000-8000-000000000201/video", {
+          waitUntil: "networkidle",
+        });
+        const links = page.getByRole("region", { name: "Videolinkit" });
+        await links.getByText("https://www.youtube.com/live/P2Rsiwl2RYE").waitFor();
+        await links.getByText("Vain videovastaava voi muuttaa tätä.").waitFor();
+        await page.getByRole("region", { name: "Asettelu" }).getByText("Ruudukko").waitFor();
+        assert.equal(await page.getByRole("textbox").count(), 0);
+        assert.equal(await page.getByRole("radio").count(), 0);
+        assert.equal(await page.getByRole("button", { name: "Tallenna video" }).count(), 0);
+        assert.deepEqual(await manageProblems(page), []);
+      });
+    }
+  });
+
+  it("BR-CMP-014: a Video Operator sees the extra fields read-only", async () => {
+    const lahti = "0193a5c0-0000-7000-8000-000000000201";
+    const fieldId = "0193a5c0-0000-7000-8000-000000004906";
+    const db = createPool({ DATABASE_URL: derivedUrls(localEnv()).DATABASE_URL }, 1);
+    const remove = () => db.query("DELETE FROM extra_field_definitions WHERE id = $1", [fieldId]);
+    try {
+      await remove();
+      await db.query(
+        "INSERT INTO extra_field_definitions (id, competition_id, key, label_fi, label_en, type, options, required, position, created_at, updated_at) VALUES ($1, $2, 'tatami', 'Tatami', 'Tatami', 'select', $3, false, 1, $4, $4)",
+        [fieldId, lahti, JSON.stringify([{ fi: "1" }, { fi: "2" }]), "2026-11-22T08:00:00Z"],
+      );
+      await signedIn("Sanna Lehtinen", {}, async (page) => {
+        await page.goto(`${origin}/hallinta/kilpailut/${lahti}/lisakentat`, {
+          waitUntil: "networkidle",
+        });
+        const fields = page.getByRole("region", { name: "Lisäkentät", exact: true });
+        await fields.getByText("Vain kilpailunjohtaja voi muuttaa tätä.").waitFor();
+        await fields.getByRole("listitem").getByText("Vaihtoehdot: 1, 2").waitFor();
+        assert.equal(await fields.getByRole("button").count(), 0);
+        assert.equal(await page.getByRole("button", { name: "Tallenna lisäkentät" }).count(), 0);
+      });
+    } finally {
+      await remove();
+      await db.end();
+    }
+  });
+
   for (const { width, text } of [
     { width: 390, text: 100 },
     { width: 320, text: 200 },
