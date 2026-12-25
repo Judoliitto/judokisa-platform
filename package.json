@@ -10,7 +10,7 @@
   "scripts": {
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm specs && pnpm sql-lint && pnpm secrets && pnpm licence-check && pnpm translations",
     "typecheck": "pnpm -r --parallel typecheck",
-    "test": "pnpm -r --if-present test && node --test \"tools/dev/lib.test.mjs\"",
+    "test": "pnpm -r --if-present test && node --test \"tools/dev/lib.test.mjs\" \"tools/ci/*.test.mjs\"",
     "test:integration": "pnpm -r --if-present test:integration",
     "test:stack": "node --test tools/dev/local-stack.test.mjs",
     "test:e2e": "node --test --test-concurrency=1 \"tools/e2e/*.test.mjs\"",

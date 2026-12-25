@@ -1,7 +1,8 @@
 # Browser tests
 
 Tests of the public pages in a real browser (Chromium, Playwright), against the running local
-stack. CI's `local-stack` job runs them.
+stack. CI's `Local stack` workflow runs them in parts at the same
+time, each on its own stack; [shards.mjs](../ci/shards.mjs) says which files go together.
 
 ```bash
 pnpm exec playwright install chromium
