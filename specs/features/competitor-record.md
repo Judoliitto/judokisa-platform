@@ -51,7 +51,7 @@ Match, Placement and Person are defined in domain-model.md. This feature only re
 - **Counted match:** defined in `BR-REC-013`.
 - **Competitor:** a person with an individual entry in status `registered` in a competition that is `published` or `completed`, or with a counted match or a placement in an individual category of such a competition linked to them.
 
-**Seed:** sample-data.md §6 has Aino's totals and 8 of her 23 matches. The seed issue adds the six missing competitions, the other 15 matches, and Person records for the opponents that the tests link to, first to sample-data.md and then to the seed. The totals in §6.1, §6.2 and §6.4 must still hold.
+**Seed:** sample-data.md §6 lists Aino's full record: her totals, her seven competitions, all 23 matches and the Person records of the three opponents linked to their results. The seed holds them, and the totals in §6.1, §6.2 and §6.4 must hold.
 
 **To correct in domain-model.md §7 (slice 7):** its table derives the winning score from the win code. JudoShiai's win codes are reliable only from 0 to 4, so `BR-REC-015` uses the scores instead.
 

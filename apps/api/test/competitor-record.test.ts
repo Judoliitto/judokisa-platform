@@ -99,6 +99,23 @@ describe("AC-REC-013: byes, walkovers, disqualifications and win percentage", ()
     assert.deepEqual(summary, { wins: 0, losses: 1, winPercentage: 0 });
   });
 
+  it("gives the win to the other side of a disqualified contestant whatever the points", () => {
+    const out = { hansokuMake: true };
+    for (const points of [0, null]) {
+      assert.equal(matchResult(lauri({ points }), contestant({ points, ...out })), "win");
+      assert.equal(matchResult(lauri({ points, ...out }), contestant({ points })), "loss");
+    }
+    assert.equal(matchResult(lauri(), contestant({ points: 10, ...out })), "win");
+  });
+
+  it("gives a walkover without a points difference no winner", () => {
+    for (const points of [0, null]) {
+      const { summary, matches } = record([match({ points }, { points }, walkover)]).privateRecord;
+      assert.deepEqual(summary, { wins: 0, losses: 0, winPercentage: null });
+      assert.equal(matches[0]?.result, null);
+    }
+  });
+
   it("gives no percentage with only the bye", () => {
     assert.deepEqual(record([bye()]).privateRecord.summary, {
       wins: 0,
