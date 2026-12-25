@@ -156,7 +156,7 @@ function Judoka({ belt, iris, pupil, back, children }: JudokaProps) {
 
 function ShortHair({ belt }: { belt: BeltColour }) {
   return (
-    <Judoka belt={belt} iris="fill-sky-500" pupil="fill-navy-600">
+    <Judoka belt={belt} iris="fill-avatar-eye-blue" pupil="fill-avatar-eye-navy">
       <path
         className="fill-avatar-hair-dark"
         d="M30 50 Q24 40 27 30 L17 30 Q24 21 32 18 L27 8 Q38 9 45 11 L49 1 Q58 6 63 10 L75 3 Q75 9 76 13 L90 12 Q87 17 87 21 Q97 25 101 33 L92 33 Q96 42 90 50 Q88 42 82 35 L79 44 Q72 38 69 30 L62 43 Q55 38 53 30 L45 44 Q41 40 40 34 Q33 41 30 50Z"
@@ -173,15 +173,15 @@ function Ponytail({ belt }: { belt: BeltColour }) {
   return (
     <Judoka
       belt={belt}
-      iris="fill-success-dot"
-      pupil="fill-success-fg"
+      iris="fill-avatar-eye-green"
+      pupil="fill-avatar-eye-green-dark"
       back={
         <>
           <path
             className="fill-avatar-hair-red"
             d="M82 22 Q104 8 112 28 Q117 48 104 66 Q104 54 98 48 Q92 38 82 32Z"
           />
-          <path className="fill-none stroke-belt-yellow" strokeWidth="7" d="M84 20 L90 32" />
+          <path className="fill-none stroke-avatar-hair-tie" strokeWidth="7" d="M84 20 L90 32" />
         </>
       }
     >
@@ -229,7 +229,7 @@ function Fox({ belt }: { belt: BeltColour }) {
           strokeWidth="2"
           d="M50 18 L55 32 L60 23 L65 33 L70 18 Q60 14 50 18Z"
         />
-        <Eyes x={44} y={48} iris="fill-belt-yellow" pupil="fill-avatar-fur-dark" />
+        <Eyes x={44} y={48} iris="fill-avatar-eye-amber" pupil="fill-avatar-fur-dark" />
         <path className="fill-ink" strokeWidth="1.6" d="M56.5 60 H63.5 L60 63.5Z" />
         <path className="fill-none" strokeWidth="2.2" d="M54 67 Q57 69.5 60 66.5 Q63 69.5 66 67" />
         <Mirrored>

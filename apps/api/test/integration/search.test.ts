@@ -24,6 +24,7 @@ interface Competitors {
     firstName: string;
     lastName: string;
     avatar: string | null;
+    avatarBelt: string | null;
     clubs: { id: string; name: string }[];
   }[];
   hasMore: boolean;
@@ -88,6 +89,7 @@ describe("Haku's searches on the seeded database", () => {
           firstName: "Aino",
           lastName: "Koskinen",
           avatar: null,
+          avatarBelt: null,
           clubs: ["Seinäjoen JS"],
         },
       );
@@ -95,15 +97,30 @@ describe("Haku's searches on the seeded database", () => {
       assert.ok(!(await names("oskinen aino")).includes("Aino Koskinen"), "not inside a name");
     });
 
-    it("AC-REC-011: gives the chosen picture's name, and nothing else about the person", async () => {
-      await db
-        .pool()
-        .query("UPDATE persons SET profile_picture_key = 'avatar:fox' WHERE id = $1", [AINO]);
-      const aino = (await competitors("koskinen aino")).items.find(
-        (item) => item.personId === AINO,
-      );
-      assert.equal(aino?.avatar, "fox");
-      assert.deepEqual(Object.keys(aino), ["personId", "firstName", "lastName", "avatar", "clubs"]);
+    it("AC-REC-007: gives the chosen avatar and the belt of the grade, never the grade", async () => {
+      const set = (column: "profile_picture_key" | "judo_grade", value: string | null) =>
+        db.pool().query(`UPDATE persons SET ${column} = $1 WHERE id = $2`, [value, AINO]);
+      const aino = async () =>
+        (await competitors("koskinen aino")).items.find((item) => item.personId === AINO);
+
+      await set("profile_picture_key", "avatar:fox");
+      const chosen = await aino();
+      assert.deepEqual([chosen?.avatar, chosen?.avatarBelt], ["fox", "brown"]);
+      assert.deepEqual(Object.keys(chosen ?? {}), [
+        "personId",
+        "firstName",
+        "lastName",
+        "avatar",
+        "avatarBelt",
+        "clubs",
+      ]);
+      await set("judo_grade", "dan1");
+      assert.equal((await aino())?.avatarBelt, "black");
+      await set("judo_grade", null);
+      assert.equal((await aino())?.avatarBelt, "white");
+      await set("judo_grade", "kyu1");
+      await set("profile_picture_key", null);
+      assert.equal((await aino())?.avatarBelt, null);
     });
 
     it("AC-REC-011: does not find a person who has never competed", async () => {
@@ -133,7 +150,7 @@ describe("Haku's searches on the seeded database", () => {
       );
     });
 
-    it("Q157: ignores accents and takes each part of a double name", async () => {
+    it("Q158: ignores accents and takes each part of a double name", async () => {
       const long = "Maximilian-Alexander Kuusikoski-Hämäläinen";
       assert.deepEqual(await names("alexander hamalainen"), [long]);
       assert.deepEqual(await names("kuusikoski-häm"), [long]);

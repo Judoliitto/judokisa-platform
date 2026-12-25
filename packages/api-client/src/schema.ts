@@ -1847,8 +1847,13 @@ export interface components {
       q: string;
     };
     CompetitorSearchItem: {
-      /** @description The name of the chosen ready-made picture, or null for initials. The set of names may grow; show initials for one you don't know. */
-      avatar: string | null;
+      /**
+       * @description The chosen ready-made picture, or null for initials. The set of names may grow; show
+       *     initials for one you don't know.
+       */
+      avatar: components["schemas"]["AvatarName"] | null;
+      /** @description The belt to draw on the avatar (BR-REC-022). Null without an avatar. */
+      avatarBelt: components["schemas"]["BeltColour"] | null;
       /** @description Clubs with a confirmed membership, in alphabetical order. */
       clubs: components["schemas"]["ClubRef"][];
       firstName: string;

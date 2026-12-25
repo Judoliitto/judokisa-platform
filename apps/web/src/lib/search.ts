@@ -16,7 +16,9 @@ export function searchesCompetitors(q: string): boolean {
 
 /** The text of a search, as sent: from the form or from history state, which may hold anything. */
 export function searchText(value: unknown): string {
-  return typeof value === "string" ? value.trim().slice(0, MAX_SEARCH).trim() : "";
+  if (typeof value !== "string") return "";
+  // By code points, as the API counts: a cut between the halves of one would be refused.
+  return Array.from(value.trim()).slice(0, MAX_SEARCH).join("").trim();
 }
 
 /** Both searches at once. `competitors` is null when the text is too short for them. */

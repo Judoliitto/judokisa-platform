@@ -130,7 +130,7 @@ Added to `api/openapi.yaml` by the issues that build them.
 | ID | Rule | Source |
 |---|---|---|
 | `BR-REC-013` | A **counted match** is a finished match with two contestants in an individual category of a `published` or `completed` competition, linked to the person. Byes, scheduled and unfinished matches, and kata and team categories are not counted | §4.17, Q31 (working assumption) |
-| `BR-REC-014` | The points decide the winner. A walkover is a win for one and a loss for the other. A disqualification is a loss; if both are disqualified, both lose. A match with no winner for any other reason counts as neither: it is listed without a win or loss | §4.17, Q31 (working assumption) |
+| `BR-REC-014` | The points decide the winner. A walkover is a win for one and a loss for the other. A disqualification is a loss; if both are disqualified, both lose. A walkover whose points don't show who won is listed without a win or loss, as is any match with no winner for another reason | §4.17, Q31 (working assumption) |
 | `BR-REC-015` | The scores decide the winning score, in this order: the loser has hansoku-make, or the match is marked as a walkover: **other**; the winner has an ippon or two waza-ari: **ippon**; more waza-ari than the loser: **waza-ari**; more yuko: **yuko**; otherwise **other**. Without score data it is **not available**. The win code only adds detail: the walkover mark (`fusen_gachi`), the reason for "other" and the technique type | §4.17, Q34, Q65 (working assumptions) |
 | `BR-REC-016` | Wins by winning score add up to all wins. "Not available" is a group of its own, shown only when it isn't zero | §4.17 |
 | `BR-REC-017` | Win percentage is wins / (wins + losses), rounded to a whole number, halves up. With no wins or losses there is no percentage: the API gives null and the page "–" | §4.17 |
@@ -415,7 +415,7 @@ None.
 | Question | Working assumption built | Affects |
 |---|---|---|
 | Q13 — Names in results after deletion | Results keep the name; the page is gone | BR-REC-003, BR-REC-021 |
-| Q31 — Byes, walkovers, disqualifications | Byes aren't counted; a walkover is a win and a loss; a disqualification is a loss | BR-REC-013, BR-REC-014 |
+| Q31 — Byes, walkovers, disqualifications | Byes aren't counted; a walkover is a win and a loss; a disqualification is a loss; a walkover whose points don't show who won is listed without a win or loss | BR-REC-013, BR-REC-014 |
 | Q34, Q65 — Other ways of winning | Ippon, Waza-ari and Yuko; everything else is "other" with the reason | BR-REC-015 |
 | Q154 — Who decides on a teenager's public page? | The athlete from 13 and the guardians; the latest change applies | BR-REC-010 |
 | Q155 — Who has a public page? | Only a person who has competed or is entered | BR-REC-003 |

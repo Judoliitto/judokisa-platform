@@ -1,6 +1,7 @@
 // Competitor search in Haku (features/competitor-record.md §4, BR-REC-011). The search text is a
 // person's name: it arrives in the body, goes only into query parameters, and is never logged.
-import { avatarOf } from "../persons/avatar.ts";
+import { avatarOf, type AvatarName } from "../persons/avatar.ts";
+import { beltOf, type BeltColour } from "../persons/belt.ts";
 import type { Database } from "../route.ts";
 import { finnishOrderSql, fold, foldSql } from "../search.ts";
 import { publicPageCondition } from "./competitor.ts";
@@ -22,7 +23,9 @@ export interface FoundCompetitor {
   readonly firstName: string;
   readonly lastName: string;
   /** The ready-made picture's name, or null for initials. */
-  readonly avatar: string | null;
+  readonly avatar: AvatarName | null;
+  /** The belt of the current grade; null without an avatar (BR-REC-022). */
+  readonly avatarBelt: BeltColour | null;
   /** Those with a confirmed membership, in alphabetical order. */
   readonly clubs: readonly { readonly id: string; readonly name: string }[];
 }
@@ -44,8 +47,9 @@ export async function findCompetitors(
     first_name: string;
     last_name: string;
     picture_key: string | null;
+    judo_grade: string | null;
   }>(
-    `SELECT p.id, p.first_name, p.last_name, p.profile_picture_key AS picture_key
+    `SELECT p.id, p.first_name, p.last_name, p.profile_picture_key AS picture_key, p.judo_grade
        FROM persons p
       WHERE ${[...matches, publicPageCondition("p")].join(" AND ")}
       ORDER BY ${finnishOrderSql("p.last_name")}, ${finnishOrderSql("p.first_name")}, p.id
@@ -63,15 +67,20 @@ export async function findCompetitors(
       )
     : { rows: [] };
   return {
-    items: persons.map((person) => ({
-      personId: person.id,
-      firstName: person.first_name,
-      lastName: person.last_name,
-      avatar: avatarOf(person.picture_key),
-      clubs: clubs
-        .filter((club) => club.person_id === person.id)
-        .map(({ id, name: clubName }) => ({ id, name: clubName })),
-    })),
+    items: persons.map((person) => {
+      const avatar = avatarOf(person.picture_key);
+      return {
+        personId: person.id,
+        firstName: person.first_name,
+        lastName: person.last_name,
+        avatar,
+        // Without an avatar there is no belt to draw, and it would tell of the grade.
+        avatarBelt: avatar && beltOf(person.judo_grade),
+        clubs: clubs
+          .filter((club) => club.person_id === person.id)
+          .map(({ id, name: clubName }) => ({ id, name: clubName })),
+      };
+    }),
     hasMore: rows.length > COMPETITOR_LIMIT,
   };
 }

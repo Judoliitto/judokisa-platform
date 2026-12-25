@@ -177,6 +177,8 @@ export default function SearchPage({ loaderData, actionData }: Route.ComponentPr
                     <PersonLinkRow
                       href={pathInLocale(`/kilpailijat/${person.personId}`, locale)}
                       name={`${person.firstName} ${person.lastName}`}
+                      avatar={person.avatar}
+                      avatarBelt={person.avatarBelt}
                       details={person.clubs.map((club) => club.name).join(", ") || undefined}
                     />
                   </li>
