@@ -154,6 +154,29 @@ describe("a move that waits for a class", () => {
     assert.equal(changed.readyId, "P11");
   });
 
+  it("offers what was changed last, also before a category added earlier in the list", () => {
+    // The organizer adds P13-15, then edits a category that comes after it: each save is seen.
+    const before = category("P15", ["-50"]);
+    const added = category("P13-15", ["-46"]);
+    const first = noticeCategories(waitFor([P11, before]), [P11, added, before]);
+    assert.equal(first.readyId, "P13-15");
+    const second = noticeCategories(first, [P11, added, { ...before, maxAge: 15 }]);
+    assert.equal(second.readyId, "P15");
+    // And the other way round: a later addition wins over an earlier edit further down.
+    const third = noticeCategories(second, [
+      category("P9", ["-24"]),
+      P11,
+      added,
+      { ...before, maxAge: 15 },
+    ]);
+    assert.equal(third.readyId, "P9");
+    // Reading the same categories again keeps it.
+    assert.equal(
+      noticeCategories(third, [category("P9", ["-24"]), P11, added, { ...before, maxAge: 15 }]),
+      third,
+    );
+  });
+
   it("forgets a category that is deleted", () => {
     const added = noticeCategories(waitFor([P11]), [P11, P13]);
     assert.equal(noticeCategories(added, [P11]).readyId, null);

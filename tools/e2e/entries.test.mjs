@@ -554,6 +554,39 @@ describe("the organizers' competitors", () => {
     });
   });
 
+  it("AC-REG-118: the filters follow the address on an open tab, and keep what was picked", async () => {
+    await onTab("Leena Virtanen", TAMPERE, async (page) => {
+      const address = `${origin}/hallinta/kilpailut/${TAMPERE}/kilpailijat`;
+      await page.goto(`${address}?sarja=${EETU.p11}`, { waitUntil: "networkidle" });
+      await shown(page, "/ 231 kilpailijaa");
+      const category = page.getByLabel("Sarja", { exact: true });
+      const tabs = page.getByRole("navigation", { name: "Kilpailun hallinta" });
+      const tabLink = tabs.getByRole("link", { name: "Kilpailijat" });
+      await tick(selectAll(page));
+      await bar(page).waitFor();
+
+      // The tab's own link has a bare address: the filter goes, the selection stays.
+      await tabLink.click();
+      await page.waitForURL(address);
+      await shown(page, /^231 kilpailijaa$/);
+      assert.equal(await category.inputValue(), "");
+      await bar(page).waitFor();
+      await page.goBack();
+      await shown(page, "/ 231 kilpailijaa");
+      assert.equal(await category.inputValue(), EETU.p11);
+      await page.goForward();
+      await shown(page, /^231 kilpailijaa$/);
+      assert.equal(await category.inputValue(), "");
+      await bar(page).waitFor();
+
+      // What the user picks stays while the address does.
+      await category.selectOption(EETU.p11);
+      await tabLink.click();
+      await page.waitForLoadState("networkidle");
+      assert.equal(await category.inputValue(), EETU.p11);
+    });
+  });
+
   it("AC-UI-006: the selection fits at 320 px, text at 200 %", async () => {
     await onTab(
       "Leena Virtanen",

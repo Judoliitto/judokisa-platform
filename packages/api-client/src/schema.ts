@@ -2772,6 +2772,8 @@ export interface components {
       onlyWithdrawnOrRemoved: boolean;
       /** @description Entries in status `registered`. */
       registeredCount: number;
+      /** @description Entries in status `waitlisted`. */
+      waitlistedCount: number;
       weightClass: string;
     };
   };

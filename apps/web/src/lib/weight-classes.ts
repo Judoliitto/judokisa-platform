@@ -25,6 +25,21 @@ export function withLockedClasses(labels: readonly string[], locked: readonly st
 /** A class with 1 or 2 registered entries has too few competitors (BR-REG-121, Q148). */
 export const hasFewCompetitors = (registered: number) => registered === 1 || registered === 2;
 
+export interface ClassCounts {
+  readonly registeredCount: number;
+  readonly waitlistedCount: number;
+}
+
+/** What a weight class's badge shows: registered entries, or the waiting ones when none is. */
+export function classBadge({ registeredCount, waitlistedCount }: ClassCounts) {
+  if (hasFewCompetitors(registeredCount)) {
+    return { kind: "few" as const, count: registeredCount };
+  }
+  if (registeredCount > 0) return { kind: "count" as const, count: registeredCount };
+  if (waitlistedCount > 0) return { kind: "waiting" as const, count: waitlistedCount };
+  return { kind: "none" as const, count: 0 };
+}
+
 export type AddError = "format" | "duplicate" | "open" | "plus";
 
 /** The classes with `text` added in its place, lightest first and the "+" class last. */

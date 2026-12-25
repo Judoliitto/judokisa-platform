@@ -301,18 +301,19 @@ export default function DevUi({ loaderData }: Route.ComponentProps) {
       <Section title={t("devUi.classTiles")}>
         <ClassTiles
           label={t("devUi.classTiles")}
-          tiles={[
-            { weight: "\u221230", count: 5, href: pathname },
-            { weight: "\u221234", count: 1, href: pathname },
-            { weight: "\u221238", count: 0 },
-          ].map(({ weight, count, href }) => ({
+          tiles={(
+            [
+              ["\u221230", "count", 5, "competitors"],
+              ["\u221234", "few", 1, "few"],
+              ["\u221238", "none", 0, "empty"],
+              ["\u221242", "waiting", 2, "waiting"],
+            ] as const
+          ).map(([weight, kind, count, words]) => ({
             id: weight,
-            label: t("manage.categories.classes.weight", { weight }),
-            detail: count
-              ? t("manage.categories.classes.competitors", { count })
-              : t("manage.categories.classes.empty"),
-            ...(count === 1 && { mark: t("manage.categories.classes.few") }),
-            ...(href && { href }),
+            weight,
+            unit: t("manage.categories.classes.unit"),
+            badge: { kind, count, words: t(`manage.categories.classes.${words}`, { count }) },
+            ...(count > 0 && kind !== "waiting" && { href: pathname }),
           }))}
         />
       </Section>

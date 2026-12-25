@@ -144,6 +144,7 @@ describe("the entries of each weight class", () => {
     assert.deepEqual(await entriesOf("-34"), {
       weightClass: "-34",
       registeredCount: 1,
+      waitlistedCount: 0,
       hasEntries: true,
       onlyWithdrawnOrRemoved: false,
     });
@@ -153,8 +154,20 @@ describe("the entries of each weight class", () => {
   it("AC-REG-118: the public categories carry no entries per class, and others can't manage", async () => {
     const published = await send(null, "GET", `/competitions/${TALVIJUDO}/categories`);
     assert.equal(published.status, 200);
-    assert.doesNotMatch(await published.text(), /weightClassEntries|hasEntries/);
+    assert.doesNotMatch(await published.text(), /weightClassEntries|hasEntries|waitlistedCount/);
     assert.equal((await send(SANNA, "GET", `/manage/competitions/${TALVIJUDO}`)).status, 404);
+  });
+
+  it("BR-REG-121: a manager reads how many wait for each class, apart from the registered", async () => {
+    await leave("-34", 3);
+    await query(
+      `UPDATE entries SET status = 'waitlisted' WHERE id IN (
+         SELECT id FROM entries WHERE category_id = $1 AND weight_class = '-34' ORDER BY id LIMIT 2)`,
+      [P11],
+    );
+    const entries = await entriesOf("-34");
+    assert.equal(entries?.registeredCount, 1);
+    assert.equal(entries.waitlistedCount, 2);
   });
 
   it("AC-REG-120: the class without entries is removed, and every entry stays where it was", async () => {
@@ -164,12 +177,14 @@ describe("the entries of each weight class", () => {
     assert.deepEqual(await entriesOf("-34"), {
       weightClass: "-34",
       registeredCount: 0,
+      waitlistedCount: 0,
       hasEntries: false,
       onlyWithdrawnOrRemoved: false,
     });
     assert.deepEqual(await entriesOf("-30"), {
       weightClass: "-30",
       registeredCount: 0,
+      waitlistedCount: 0,
       hasEntries: true,
       onlyWithdrawnOrRemoved: true,
     });
@@ -205,6 +220,9 @@ describe("the entries of each weight class", () => {
     assert.deepEqual(await entriesOf("-34"), {
       weightClass: "-34",
       registeredCount: 0,
+      waitlistedCount: (await stored()).filter(
+        (each) => each["weight_class"] === "-34" && each["status"] === "waitlisted",
+      ).length,
       hasEntries: true,
       onlyWithdrawnOrRemoved: false,
     });

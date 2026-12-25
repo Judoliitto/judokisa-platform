@@ -741,11 +741,27 @@ describe("competition categories", () => {
       const classes = () => list.getByRole("list", { name: "X15: painoluokat" });
       await classes().getByText("+42 kg").waitFor();
       assert.equal(await classes().getByRole("listitem").count(), 4);
-      assert.equal(await classes().getByText("Tyhjä").count(), 4);
+      // A draft can have no entries: only weights, in the list and in the editor (BR-REG-121).
+      assert.deepEqual(await classes().getByRole("listitem").allInnerTexts(), [
+        "X15\n−34 kg",
+        "X15\n−38 kg",
+        "X15\n−42 kg",
+        "X15\n+42 kg",
+      ]);
+      assert.equal(await page.getByRole("list", { name: "Selite" }).count(), 0);
+      assert.equal(await list.getByText(/ilm\./).count(), 0);
 
       // The + class must match the class before it.
       await list.getByRole("button", { name: "Muokkaa sarjaa X15" }).press("Enter");
       const edit = page.getByRole("form", { name: "Muokkaa sarjaa X15" });
+      assert.equal(await edit.getByText(/ilmoittautunut/).count(), 0);
+      assert.deepEqual(
+        await edit
+          .getByRole("list", { name: "Sarjan painoluokat" })
+          .getByRole("listitem")
+          .allInnerTexts(),
+        ["−34 kg", "−38 kg", "−42 kg", "+42 kg"],
+      );
       await edit.getByRole("button", { name: "Poista painoluokka −42" }).press("Enter");
       await edit.getByRole("button", { name: "Tallenna sarja" }).press("Enter");
       await edit.getByText(/luokan rajan pitää olla sama/).waitFor();
@@ -792,7 +808,7 @@ describe("competition categories", () => {
       );
       const remove = page.getByRole("button", { name: "Poista sarja", exact: true });
       assert.equal(await remove.isDisabled(), true);
-      await page.getByText(/Siirrä tai peru (se|ne) ensin/).waitFor();
+      await page.getByText(/(Se|Ne) pitää siirtää toiseen sarjaan .* Peruminen ei riitä/).waitFor();
     });
   });
 
@@ -884,23 +900,108 @@ describe("entries per weight class", () => {
       .getByRole("listitem")
       .filter({ hasText: `${weight} kg` });
 
-  it("AC-REG-118: a small class is marked and opens the Competitors tab filtered to it", async () => {
+  /** P11 with one class of each kind: few, more, empty and only waiting. */
+  async function arrange() {
     await leave("-34", 1);
     await leave("-30", 5);
+    await leave("-27", 0);
+    await leave("-42", 2);
+    await query(
+      "UPDATE entries SET status = 'waitlisted' WHERE category_id = $1 AND weight_class = '-42'",
+      [p11],
+    );
+  }
+
+  const badge = (page, name) => classList(page).getByText(`P11 ${name}`, { exact: true });
+
+  it("AC-REG-118: a small class is marked and opens the Competitors tab filtered to it", async () => {
+    await arrange();
+    const { rows } = await query(
+      `SELECT count(*)::integer AS few FROM (
+         SELECT 1 FROM entries WHERE competition_id = $1 AND status = 'registered'
+            AND weight_class IS NOT NULL
+          GROUP BY category_id, weight_class HAVING count(*) <= 2) classes`,
+      [talvijudo],
+    );
     await signedIn("Leena Virtanen", {}, async (page) => {
       await page.goto(tab, { waitUntil: "networkidle" });
-      await tile(page, "−34").getByText("1 kilpailija", { exact: true }).waitFor();
-      assert.equal(await tile(page, "−34").getByText("Vähän kilpailijoita").count(), 1);
-      await tile(page, "−30").getByText("5 kilpailijaa").waitFor();
-      assert.equal(await tile(page, "−30").getByText("Vähän kilpailijoita").count(), 0);
-      await page.getByText(/painoluokassa on vain 1–2 kilpailijaa/).waitFor();
+      // In words for a screen reader, with no words shown.
+      await badge(page, "−34 kg, 1 kilpailija, vähän kilpailijoita").waitFor();
+      await badge(page, "−30 kg, 5 kilpailijaa").waitFor();
+      await badge(page, "−27 kg, ei kilpailijoita").waitFor();
+      await badge(page, "−42 kg, ei ilmoittautuneita, 2 jonossa").waitFor();
+      for (const [weight, shown] of [
+        ["−34", "1"],
+        ["−30", "5"],
+        ["−27", "0"],
+        ["−42", "2"],
+      ]) {
+        const text = await tile(page, weight).locator("span[aria-hidden=true]").allInnerTexts();
+        assert.deepEqual(text, [`${weight} kg`, shown]);
+      }
+      assert.equal(await tile(page, "−42").locator("svg").count(), 1, "a clock");
+      assert.equal(await tile(page, "−27").getByRole("link").count(), 0);
+      assert.equal(await tile(page, "−42").getByRole("link").count(), 0);
 
-      await tile(page, "−34").getByRole("link").press("Enter");
+      const legend = page.getByRole("list", { name: "Selite" });
+      assert.equal(await legend.count(), 1);
+      await legend.getByText(`Vähän kilpailijoita (${String(rows[0].few)} luokkaa)`).waitFor();
+      await legend.getByText("Vain jonossa olevia").waitFor();
+      await legend.getByText("Ei kilpailijoita").waitFor();
+
+      await classList(page)
+        .getByRole("link", { name: "P11 −34 kg, 1 kilpailija, vähän kilpailijoita" })
+        .press("Enter");
       await page.getByRole("heading", { level: 2, name: "Kilpailijat" }).waitFor();
       assert.equal(new URL(page.url()).search, `?sarja=${p11}&paino=-34`);
-      await page.getByRole("status").getByText("1 / 231 kilpailijaa").waitFor();
+      await page
+        .getByRole("status")
+        .getByText(/^1 \/ \d+ kilpailijaa$/)
+        .waitFor();
       assert.equal(await page.getByLabel("Sarja", { exact: true }).inputValue(), p11);
       assert.equal(await page.getByLabel("Paino").inputValue(), "-34");
+    });
+  });
+
+  it("AC-UI-006: the class badges and their legend fit at 320 px, text at 200 %", async () => {
+    await arrange();
+    const context = { viewport: { width: 320, height: 844 } };
+    await signedIn("Leena Virtanen", { context, text: 200 }, async (page) => {
+      await page.goto(tab, { waitUntil: "networkidle" });
+      await badge(page, "−42 kg, ei ilmoittautuneita, 2 jonossa").waitFor();
+      assert.deepEqual(await manageProblems(page), []);
+    });
+  });
+
+  it("BR-REG-121: the tab reads the competition once when opened, and again from another tab", async () => {
+    await signedIn("Leena Virtanen", {}, async (page) => {
+      let reads = 0;
+      page.on("request", (request) => {
+        if (request.url().endsWith(`/manage/competitions/${talvijudo}`)) reads += 1;
+      });
+      const loaded = async (path) => {
+        reads = 0;
+        await page.goto(`${origin}/hallinta/kilpailut/${talvijudo}${path}`, {
+          waitUntil: "networkidle",
+        });
+        await page.getByRole("heading", { level: 2 }).first().waitFor();
+        await page.waitForLoadState("networkidle");
+        return reads;
+      };
+      // Whatever the frame reads by itself, Categories adds nothing to it.
+      const settings = await loaded("");
+      assert.ok(settings > 0);
+      assert.equal(await loaded("/sarjat"), settings);
+
+      const tabs = page.getByRole("navigation", { name: "Kilpailun hallinta" });
+      await tabs.getByRole("link", { name: "Kilpailijat" }).click();
+      await page.getByRole("heading", { level: 2, name: "Kilpailijat" }).waitFor();
+      await leave("-34", 2);
+      reads = 0;
+      await tabs.getByRole("link", { name: "Sarjat" }).click();
+      await badge(page, "−34 kg, 2 kilpailijaa, vähän kilpailijoita").waitFor();
+      // Once, or twice in the development build, which runs effects twice.
+      assert.ok(reads > 0);
     });
   });
 
@@ -910,7 +1011,7 @@ describe("entries per weight class", () => {
       await page.goto(`${origin}/hallinta/kilpailut/${lahti}/sarjat`, { waitUntil: "networkidle" });
       const list = page.getByRole("list", { name: "Sarjat kilpailujärjestyksessä" });
       await list
-        .getByText(/kilpailijaa/)
+        .getByText(/, \d+ kilpailijaa/)
         .first()
         .waitFor();
       assert.equal(await list.getByRole("link").count(), 0);
@@ -949,7 +1050,7 @@ describe("entries per weight class", () => {
         .getByRole("listitem")
         .filter({ hasText: "−34" });
       await item.getByText("Lukittu").waitFor();
-      assert.equal(await item.getByText("1 ilm.").count(), 1);
+      assert.equal(await item.getByText("1 ilmoittautunut").count(), 1);
       assert.equal(await remove("−34").count(), 0);
       assert.equal(await capacity.inputValue(), "40");
 
@@ -964,7 +1065,8 @@ describe("entries per weight class", () => {
       await remove("−34").press("Enter");
       await form.getByRole("button", { name: "Tallenna sarja" }).press("Enter");
       await page.getByRole("status").getByText("Tallennettu").waitFor();
-      await tile(page, "−30").getByText("Tyhjä").waitFor();
+      // Only a withdrawn entry: none registered.
+      await badge(page, "−30 kg, ei kilpailijoita").waitFor();
       assert.equal(await tile(page, "−34").count(), 0);
       assert.deepEqual(await stored(), before);
     });

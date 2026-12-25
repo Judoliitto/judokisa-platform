@@ -65,10 +65,12 @@ async function loadWeightClassEntries(tx: Tx, id: string) {
     category_id: string;
     weight_class: string;
     registered_count: number;
+    waitlisted_count: number;
     only_ended: boolean;
   }>(
     `SELECT category_id, weight_class,
             (count(*) FILTER (WHERE status = 'registered'))::integer AS registered_count,
+            (count(*) FILTER (WHERE status = 'waitlisted'))::integer AS waitlisted_count,
             bool_and(status IN ('withdrawn', 'removed')) AS only_ended
        FROM entries WHERE competition_id = $1 AND weight_class IS NOT NULL
       GROUP BY category_id, weight_class`,
@@ -82,6 +84,7 @@ async function loadWeightClassEntries(tx: Tx, id: string) {
       return {
         weightClass,
         registeredCount: row?.registered_count ?? 0,
+        waitlistedCount: row?.waitlisted_count ?? 0,
         hasEntries: row !== undefined,
         onlyWithdrawnOrRemoved: row?.only_ended ?? false,
       };

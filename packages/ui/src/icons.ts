@@ -6,6 +6,7 @@ export {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Clock,
   Globe,
   Lock,
   LogOut,

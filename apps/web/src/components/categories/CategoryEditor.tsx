@@ -53,6 +53,8 @@ export function CategoryEditor(props: CategoryEditorProps) {
   const [refused, setRefused] = useState<string[]>([]);
   const form = useRef<HTMLFormElement>(null);
   const sent = useRef({ body: "", key: "" });
+  // A draft competition can have no entries: no numbers of them are shown (BR-REG-121).
+  const isDraft = competition.status === "draft";
   const locked = category?.hasEntries ?? false;
   const lockedClasses = (category?.weightClassEntries ?? [])
     .filter((each) => each.hasEntries)
@@ -198,7 +200,7 @@ export function CategoryEditor(props: CategoryEditorProps) {
         <h3 className="min-w-0 font-display text-card-title font-extrabold text-navy-600 italic">
           {title}
         </h3>
-        {category && (
+        {category && !isDraft && (
           <p className="text-meta text-muted">
             {t("registered", { count: category.registeredCount })}
           </p>
@@ -290,6 +292,7 @@ export function CategoryEditor(props: CategoryEditorProps) {
             labels={weights}
             onChange={setWeights}
             entries={category?.weightClassEntries}
+            showsCounts={category !== undefined && !isDraft}
             error={weightError}
             onError={setWeightError}
             text={weightText}

@@ -116,10 +116,11 @@ export interface FilterTableProps<Row> {
   search: { label: string; text: (row: Row) => string };
   initialSort: FilterTableSort;
   /**
-   * What the filters show at first, e.g. from the page's address. A value that its filter doesn't
-   * offer is ignored.
+   * What the filters show at first, e.g. from the page's address, and again whenever it changes,
+   * as on Back. The typed search and the order stay. A value that its filter doesn't offer is
+   * ignored.
    */
-  initialChoices?: FilterTableChoices;
+  givenChoices?: FilterTableChoices;
   /** Adds a checkbox to each selectable row. Without one selectable row there are none. */
   selection?: FilterTableSelection<Row>;
   /** The order of rows that the sorted column leaves equal, in both directions. */
@@ -187,13 +188,20 @@ export function FilterTable<Row>({
   filters,
   search,
   initialSort,
-  initialChoices = {},
+  givenChoices = {},
   selection,
   tieBreak,
   summary,
   labels,
 }: FilterTableProps<Row>) {
-  const [chosen, setChosen] = useState<FilterTableChoices>(() => offered(filters, initialChoices));
+  const [chosen, setChosen] = useState<FilterTableChoices>(() => offered(filters, givenChoices));
+  // Compared by value: the caller makes a new object on every render.
+  const given = JSON.stringify(givenChoices);
+  const [followed, setFollowed] = useState(given);
+  if (given !== followed) {
+    setFollowed(given);
+    setChosen(offered(filters, givenChoices));
+  }
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState(initialSort);
   const [isOpen, setOpen] = useState(false);

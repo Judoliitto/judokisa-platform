@@ -12,6 +12,8 @@ export interface WeightClassEditorProps {
   onChange: (labels: string[]) => void;
   /** The entries of the saved classes; absent for a new category. */
   entries?: Category["weightClassEntries"] | undefined;
+  /** How many are registered in each class is shown. */
+  showsCounts: boolean;
   error: AddError | WeightsError | null;
   onError: (error: AddError | null) => void;
   /** What is typed but not yet added. */
@@ -20,7 +22,7 @@ export interface WeightClassEditorProps {
 }
 
 export function WeightClassEditor(props: WeightClassEditorProps) {
-  const { labels, onChange, entries, error, onError, text, onText } = props;
+  const { labels, onChange, entries, showsCounts, error, onError, text, onText } = props;
   const t = useTranslations("manage.categories");
   const [announcement, setAnnouncement] = useState("");
   const field = useRef<HTMLDivElement>(null);
@@ -64,12 +66,16 @@ export function WeightClassEditor(props: WeightClassEditorProps) {
               key={label}
               className="flex min-h-11 items-center gap-2 rounded-sm border border-border-strong pl-3"
             >
-              <span className="font-semibold">{displayWeightClass(label)}</span>
-              {entries && (
+              <span className="font-semibold">
+                {displayWeightClass(label)}
+                {label !== "open" && ` ${t("classes.unit")}`}
+              </span>
+              {showsCounts && (
                 <span className="text-meta text-muted">
-                  {locked
-                    ? t("entries", { count: found?.registeredCount ?? 0 })
-                    : t("classes.empty")}
+                  <span aria-hidden="true">{found?.registeredCount ?? 0}</span>
+                  <span className="sr-only">
+                    {t("weights.count", { count: found?.registeredCount ?? 0 })}
+                  </span>
                 </span>
               )}
               {locked ? (

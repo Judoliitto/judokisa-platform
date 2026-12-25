@@ -3409,7 +3409,7 @@ components:
           items: { $ref: '#/components/schemas/WeightClassEntries' }
     WeightClassEntries:
       type: object
-      required: [weightClass, registeredCount, hasEntries, onlyWithdrawnOrRemoved]
+      required: [weightClass, registeredCount, waitlistedCount, hasEntries, onlyWithdrawnOrRemoved]
       additionalProperties: false
       properties:
         weightClass: { type: string }
@@ -3417,6 +3417,10 @@ components:
           type: integer
           minimum: 0
           description: Entries in status `registered`.
+        waitlistedCount:
+          type: integer
+          minimum: 0
+          description: Entries in status `waitlisted`.
         hasEntries:
           type: boolean
           description: True when the class has entries in any status; it cannot be removed (BR-CMP-017).
