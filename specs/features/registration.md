@@ -245,7 +245,8 @@ Verifies: `BR-REG-008`
 ```gherkin
 Given Veeti Laine (born 2015) has no saved default
 When Mikko opens his registration options
-Then P11 is proposed and P13 is listed as eligible after it
+Then P11 is proposed and pre-selected
+And P13 is listed as eligible too, before P11 in the competition's category order
 Given Sofia Lindqvist (born 2011) saved T18 as her default
 Then T18 is proposed
 ```
@@ -474,16 +475,16 @@ Then the competition's managers receive NTF-REG-004
 |---|---|---|
 | Q24 — Kata and team follow the individual rules (open) | Same statuses and rules; a pair or team is one entry | BR-REG-013 |
 | Q28 — Individual and team or kata in one competition (open) | Allowed | BR-REG-010 |
-| Q117 — Which relationship is recorded when several apply (open) | The most personal one; the server decides | BR-REG-001, BR-REG-005 |
+| Q117 — Which relationship is recorded when several apply (answered) | The most personal one; the server decides | BR-REG-001, BR-REG-005 |
 | Q118 — Must a required checkbox be ticked (answered) | No: an unticked one is an answer too | BR-REG-012 |
 | Q119 — Which guardian's contact when there are several (answered) | The registrant's if a guardian, otherwise the earliest effective link | BR-REG-011 |
 | Q121 — Pre-filled contact details the registrant may not see (answered) | The registrant's own are pre-filled, whether or not the hidden ones exist | BR-REG-011 |
-| Q122 — Competition Managers listing a club (open) | One person at a time, not a club's whole list | BR-REG-001 |
-| Q123 — Order of the eligible categories, BR-REG-008 against AC-REG-008 (open) | The competition's category order; the proposal is not moved first | BR-REG-008 |
+| Q122 — Competition Managers listing a club (answered) | One person at a time, not a club's whole list | BR-REG-001 |
+| Q123 — Order of the eligible categories, BR-REG-008 against AC-REG-008 (answered) | The competition's category order; the proposal is not moved first | BR-REG-008 |
 | Q126 — What an age warning says, when the API gives only the limits (answered) | The category's age limits and the year, not whether the person is over or under them | BR-REG-007 |
 | Q127 — Registering without a missing date of birth the caller could add (answered) | The form asks for the date first | BR-REG-006 |
 | Q128 — A new entry while others are waiting (answered) | It takes a free place; in manual mode the manager is responsible for promoting | BR-REG-013, BR-REG-015 |
-| Q129 — No `changes_allowed_until` (open) | Until registration closes | BR-REG-015, BR-REG-017 |
+| Q129 — No `changes_allowed_until` (answered) | Until registration closes | BR-REG-015, BR-REG-017 |
 | Q130 — Year of birth and grade on the public list (open, privacy check) | Shown for everyone, minors included; never the full date | BR-REG-024 |
 | Q45 — Contact phone required? (answered) | Email required, phone optional | BR-REG-011 |
 | Q86 — Waiting list order, promotion window, leaving the list (answered) | One list per competition; automatic promotion until changes close; waitlisted may withdraw until the competition starts | BR-REG-015, BR-REG-019 |

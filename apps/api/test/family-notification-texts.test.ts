@@ -83,7 +83,7 @@ const cases = (["fi", "en"] as const).flatMap((language) => {
 });
 
 describe("family notification texts", () => {
-  it("BR-NTF-018: no subject holds a name, and no text a missing value", () => {
+  it("AC-NTF-016: no subject holds a name, and no text a missing value", () => {
     assert.equal(cases.length, 38);
     for (const { name, subject, text } of cases) {
       assert.ok(subject && text, name);
@@ -92,7 +92,7 @@ describe("family notification texts", () => {
     }
   });
 
-  it("BR-NTF-015: the requester's text has only the name they typed, and nobody who can approve", () => {
+  it("AC-NTF-013: the requester's text has only the name they typed, and nobody who can approve", () => {
     for (const { name, text } of cases.filter((one) => one.name.startsWith("NTF-ID-010"))) {
       const typed = name.includes(" rejected");
       assert.equal(/Aino Koskinen/.test(text), typed, name);
@@ -100,7 +100,7 @@ describe("family notification texts", () => {
     }
   });
 
-  it("BR-NTF-013: the invitation holds the link and can't be made without it", () => {
+  it("AC-NTF-011: the invitation holds the link and can't be made without it", () => {
     const { templates } = catalog["NTF-ID-007"];
     for (const language of ["fi", "en"] as const) {
       assert.ok(templates[language](invitation, LINK).text.includes(`\n${LINK}\n`));

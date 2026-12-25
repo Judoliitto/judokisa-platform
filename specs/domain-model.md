@@ -193,7 +193,7 @@ A sign-up that matched an existing Person (§4.16, features/identity-accounts.md
 | claimant_account_id | id | ✓ | The new account |
 | claimed_person_id | id | ✓ | The matched Person |
 | provisional_person_id | id | ✓ | Created at sign-up; merged into the claimed Person on approval |
-| status | enum(pending, approved, rejected, cancelled) | ✓ | |
+| status | enum(pending, approved, rejected, cancelled, expired) | ✓ | Expires after 30 days undecided (features/identity-accounts.md BR-ID-052) |
 | admin_only | bool | ✓ | Several matches, claimed person has an account, or is blacklisted |
 | decided_by_account_id, decided_at | id, timestamp | | |
 | approver_kind | enum(guardian, club_representative, administrator) | | Set on decision |
@@ -394,7 +394,7 @@ Unlinked contestants (null person_id) are never shown on record pages (§4.17); 
 |---|---|---|---|
 | Session | identity | account_id, created_at, last_used_at, revoked_at | A signed-in device; ends after 30 idle days (features/identity-accounts.md BR-ID-007). The refresh token is not stored |
 | ActionToken | identity | purpose enum(referee_response, claim_invitation, delegation_invitation), subject_id, token_hash, expires_at, last_used_at, revoked_at | Single-purpose links (§4.14). Only a hash is stored, and it is empty until the message with the link is sent (ADR-0012). Referee links stay usable until the competition starts |
-| ReviewItem | identity | kind enum(duplicate_person, result_link, identity_claim, pending_club, pending_membership), subject ids (json), status enum(open, resolved, dismissed), resolved_by_account_id, resolution (json) | One Administrator queue (§4.16, §4.17, Q29) |
+| ReviewItem | identity | kind enum(duplicate_person, result_link, identity_claim, missing_history, pending_club, pending_membership), subject ids (json), status enum(open, resolved, dismissed), resolved_by_account_id, resolution (json) | One Administrator queue (§4.16, §4.17, Q29) |
 | PersonMerge | identity | kept_person_id, merged_person_id, merged_by_account_id, merged_at, moved_counts (json) | Audit-logged; merged person keeps `merged_into_person_id` |
 | PictureReport | identity | person_id, reporter_account_id (nullable), reason, status enum(open, removed, dismissed) | Anyone can report (§3) |
 | AppClient | api | name, owner_account_id or owner_club_id, kind enum(public_read, user_delegated, club, competition_results, migration), competition_id (competition_results only), levels (json), status enum(active, suspended), rate_limit_tier | App register (§4.19). First version: public_read keys and JudoShiai clients only |
@@ -466,6 +466,7 @@ after the competition: accepted ──▶ attended | no_show
 
 - **Page:** draft ↔ published ↔ unlisted (any to any by editors).
 - **ClaimInvitation:** pending → accepted | expired | revoked.
+- **IdentityClaim:** pending → approved | rejected | cancelled | expired.
 - **ClubMembership:** requested → confirmed → ended; requested → ended (rejected or cancelled).
 - **ClubRepresentative:** requested → active → removed; requested → rejected | expired | removed (cancelled).
 - **ResultsUpload:** received → processed | failed (a failed upload can be reprocessed).

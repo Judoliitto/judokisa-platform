@@ -7,7 +7,7 @@
 | **Requirements** | [§4.14](../requirements/4.14-accounts-and-sign-in.md), [§4.16](../requirements/4.16-identity-and-delegation.md) (sign-up, claims, child logins), [§3 Person, Account](../requirements/3-core-entities.md), [§5 Age Rules](../requirements/5-business-rules.md#age-rules) |
 | **UX flows** | F3; F6 step 1; F4 (guardian invite to a child) |
 | **Depends on** | [ADR-0004](../adr/0004-identity-service.md), [domain-model.md](../domain-model.md) §3, [authorization.md](../authorization.md) §3, §6–§8, [privacy-and-data.md](../privacy-and-data.md), [api/conventions.md](../api/conventions.md) |
-| **Last updated** | 24.12.2026 |
+| **Last updated** | 25.12.2026 |
 
 ## 1. Goal
 
@@ -18,7 +18,8 @@ Let everyone who needs a login get one without a password, and tie it to exactly
 **In scope**
 - Sign-in with email one-time code, passkeys, Google, Apple and Microsoft, on Judokisa's own screens (ADR-0004)
 - Sessions: lifetime, sign out, sign out everywhere
-- Sign-up: first-time profile, under-13 block, matching against existing Persons, identity claims and their approval
+- Sign-up: first-time profile, under-13 block, matching against existing Persons, identity claims, their approval and expiry
+- The missing history request on the own profile
 - Claim invitations: a guardian (or Administrator) invites a person without a login to create one for their existing Person
 - Account settings: sign-in email change, sign-in methods, language
 - Profile editing (field rules from authorization.md §6), missing date of birth, profile picture
@@ -43,7 +44,8 @@ Entities are defined in domain-model.md §3. Specific to this feature:
 | Account | `created_by` | `self` (first-time profile), `guardian` (guardian invite), `administrator` (admin invite), `claim_invitation` (turned-18 invite) |
 | Person | `email` | Contact email only for persons **without** an account (e.g. a child's own address recorded by a guardian) |
 | IdentityLink | one row per identity-service user | All sign-in methods of one account share one identity-service user (linked by verified email), so normally one row |
-| IdentityClaim *(new)* | `claimant_account_id`, `claimed_person_id`, `provisional_person_id`, `status` enum(pending, approved, rejected, cancelled), `decided_by_account_id`, `decided_at`, `approver_kind` enum(guardian, club_representative, administrator), `admin_only` bool | A sign-up that matched an existing Person (BR-ID-013). The Administrator queue shows it through a ReviewItem of kind `identity_claim` |
+| IdentityClaim *(new)* | `claimant_account_id`, `claimed_person_id`, `provisional_person_id`, `status` enum(pending, approved, rejected, cancelled, expired), `decided_by_account_id`, `decided_at`, `approver_kind` enum(guardian, club_representative, administrator), `admin_only` bool | A sign-up that matched an existing Person (BR-ID-013). The Administrator queue shows it through a ReviewItem of kind `identity_claim` |
+| ReviewItem | `kind` gains `missing_history` | A missing history request in the Administrator queue (BR-ID-053). Holds the requester's account and Person IDs |
 | ClaimInvitation | `kind` gains `admin_invite` | Expires 14 days after sending (BR-ID-019) |
 | Session *(new)* | `id`, `account_id`, `created_at`, `last_used_at`, `revoked_at` | Judokisa's record of a signed-in device, so a session can end after 30 idle days (BR-ID-007). The refresh token itself is held only in the HttpOnly cookie, never stored |
 
@@ -87,6 +89,7 @@ Paths are under `/api/v1`. Visitor operations (`session.manage`, `account.create
 | `approveIdentityClaim` | `POST /identity-claims/{claimId}/approve` | `identity_claim.approve` | |
 | `rejectIdentityClaim` | `POST /identity-claims/{claimId}/reject` | `identity_claim.approve` | |
 | `cancelMyIdentityClaim` | `POST /me/identity-claim/cancel` | `account.manage` | The claimant withdraws |
+| `requestMissingHistory` | `POST /me/missing-history` | `account.manage` | Always 202 with the same answer (BR-ID-053). An Administrator resolves it with `person.merge` on the admin screens (`features/admin.md`). Not built (#560) |
 | `createClaimInvitation` | `POST /persons/{personId}/claim-invitations` | `claim_invitation.create` | Body: email. `Idempotency-Key` |
 | `revokeClaimInvitation` | `POST /claim-invitations/{invitationId}/revoke` | `claim_invitation.create` | |
 
@@ -105,8 +108,10 @@ Paths are under `/api/v1`. Visitor operations (`session.manage`, `account.create
 | First-time profile | Normal | First name, last name, date of birth, gender, club (optional); privacy notice link; language follows the UI | F3 |
 | First-time profile | Under 13 | "Ask your guardian to create your login" with a short how-to; nothing is saved | F3 |
 | First-time profile | Possible existing record | "We may already have your competition history. We've asked [your guardian / your club / the federation] to confirm." No details of the record | F3, F6 |
-| My profile | Claim pending / rejected | Banner with status; site usable meanwhile | F6 |
+| My profile | Claim pending / rejected / expired | Banner with status; site usable meanwhile | F6 |
+| My profile | Missing history | "Is some of your history missing?" ("Puuttuuko sinulta historiaa?"). After sending, always the same answer: the request was received and an Administrator will check it | F6 |
 | Date of birth missing | Normal | Asked once after sign-in before anything else; explains why | F3 |
+| Claim invitation landing | Signed in | Asks to sign out first; shows no names (Q143) | F4 |
 | Claim invitation landing | Valid / expired / used / revoked | "Sanna invited you to create your own login for Iida" + sign-in options; or an explanation and "ask for a new invitation" | F4 |
 | My people → person | Invitation | "Invite to own login" (email field); pending invitation with resend / revoke | F4 |
 | Claims to decide | List / empty | For guardians and Club Representatives: who wants to claim whom, approve / reject; empty state | F6 |
@@ -136,7 +141,7 @@ Paths are under `/api/v1`. Visitor operations (`session.manage`, `account.create
 
 ### Sign-up and claims
 
-**Local slice 2 (Q102):** Until the approved notice and identity claims are available, first-time sign-up shows a development placeholder without a notice link, records `draft` to mean no finalized notice was shown, omits club and creates a new Person without matching. The marker is not consent. The local sign-in email stays on the mock identity. Before real-user sign-up, replace the placeholder and address identity claims and duplicates ([#141](https://github.com/Judoliitto/judokisa-platform/issues/141)); Q11 remains open.
+**Local slice 2 (Q102):** Until the approved notice and identity claims are available, first-time sign-up shows a development placeholder without a notice link, records `draft` to mean no finalized notice was shown, omits club and creates a new Person without matching. The marker is not consent. The local sign-in email stays on the mock identity. Before real-user sign-up, replace the placeholder and address identity claims and duplicates ([#560](https://github.com/Judoliitto/judokisa-platform/issues/560); it follows [#141](https://github.com/Judoliitto/judokisa-platform/issues/141)); Q11 remains open.
 
 | ID | Rule | Source |
 |---|---|---|
@@ -152,6 +157,16 @@ Paths are under `/api/v1`. Visitor operations (`session.manage`, `account.create
 | `BR-ID-019` | A claim invitation is single-use, expires 14 days after sending, and can be revoked. A new invitation for the same Person revokes the previous one. Redeeming it links the new account directly to the invited Person: no matching and no approval. The redeemer may sign in with any method whose verified email is not used by another account. The invitation works only while whoever made it could still make it: an effective guardian or an Administrator, with an active account (`BR-NTF-013`, Q138). Otherwise it is refused as revoked | §4.16 |
 | `BR-ID-020` | The `turned_18` invitation (issued by `features/delegations.md`) is redeemed the same way | §4.16 |
 | `BR-ID-021` | A person who signs up and matches the Person of a blacklisted account gets an Administrator-only claim, never a silent new account for that Person | §4.14 |
+
+### Claim expiry and missing history
+
+Not built yet: these rules belong to [#560](https://github.com/Judoliitto/judokisa-platform/issues/560), which is in no agreed slice (Markus, 25.12.2026).
+
+| ID | Rule | Source |
+|---|---|---|
+| `BR-ID-052` | A claim that nobody approves or rejects within 30 days of its creation expires (`status = expired`), also an Administrator-only one. From then on it can't be approved, whether or not a job has run. The claimant is told, and their account keeps working on the provisional Person | §4.16 |
+| `BR-ID-053` | A signed-in user can ask from their own profile, "Is some of your history missing?", and only about themselves. It covers a name spelled differently, a record with no date of birth, an expired claim, and an account made before claims existed. The request goes to the Administrator queue. An Administrator finds the record and merges the two (`person.merge`). The answer is always the same and never says whether a matching record exists (as `BR-ID-014`). Until it is decided the request gives no access | §4.16, §7 Privacy by Design |
+| `BR-ID-054` | Merging an account's Person into an existing record, by a claim or a missing history request, never widens guardian rights and never skips an age rule. The kept Person's own guardian links stay as they are. A guardian or other delegation **for** the merged-away Person is not carried over: it ends with `end_reason = merged`, and can be asked for again. A merge never makes a delegation effective that wasn't. Links in which the merged-away Person is the **delegate** move to the kept Person, and count only while the age rules allow them. Age rules use the kept Person's date of birth; if it has none, the account holder's date is saved on it. If the two dates differ, the Administrator settles which is right before merging (`BR-ID-025`). A merge never gives an uninvited account to a person under 13 (`BR-ID-012`) | §4.16, §5 Age Rules, hard rule 4 |
 
 ### Profile
 
@@ -317,6 +332,39 @@ When he signs out everywhere on the laptop
 Then refreshing the session on the phone fails and he must sign in again
 ```
 
+### `AC-ID-034` — An undecided claim expires
+Verifies: `BR-ID-052`
+```gherkin
+Given Aino's claim was created on 22.11.2026 and nobody has decided it
+When 30 days have passed
+Then the claim is expired and Aino is told
+And Tiina can no longer approve it
+And Aino's account keeps working on the provisional Person
+```
+
+### `AC-ID-035` — Asking for missing history reveals nothing
+Verifies: `BR-ID-053`
+```gherkin
+Given Aino signed up as "Ayno Koskinen", so no claim was made
+And no earlier record of Mikko Rantanen is missing
+When each of them asks "Is some of your history missing?" on their profile
+Then both get the same answer
+And both requests are in the Administrator queue
+And Aino still cannot see the existing record
+When an Administrator finds Aino's record and merges the two
+Then Aino sees her 7 competitions
+```
+
+### `AC-ID-036` — A merge does not widen guardian rights
+Verifies: `BR-ID-054`
+```gherkin
+Given Tiina is the guardian of Aino's existing record
+And Sanna Lehtinen has a pending guardian request for Aino's provisional Person
+When an Administrator merges the provisional Person into the existing record
+Then Tiina's link is as it was
+And Sanna's request ends as merged and gives no access
+```
+
 ## 8. Notifications
 
 Defined in `features/notifications.md`.
@@ -328,13 +376,13 @@ Defined in `features/notifications.md`.
 | `NTF-ID-003` | Sign-in email changed (by the user or an Administrator) | The old address (and the new one when an Administrator changed it) |
 | `NTF-ID-004` | New sign-in method linked or passkey added | The account |
 | `NTF-ID-005` | Identity claim waiting for a decision | Those who may decide it (BR-ID-015); Administrators see it in their queue |
-| `NTF-ID-006` | Identity claim approved or rejected | The claimant |
+| `NTF-ID-006` | Identity claim approved, rejected or expired | The claimant |
 | `NTF-ID-007` | Claim invitation | The invited address |
 | `NTF-ID-008` | Claim invitation accepted | The inviting guardian or Administrator |
 
 ## 9. Audit, privacy and logging
 
-**Audit entries** (§2.8): account created (with `created_by`); identity claim requested, approved, rejected, cancelled; claim invitation created, accepted, revoked, expired; Person merge from a claim; account blacklisted, unblacklisted, deactivated, reactivated. **Added to §2.8 by this spec:** sign-in email changes, sign-in method links and removals, and changes to identity fields (name, date of birth, gender, nationality, grade) — these protect the age rules and help investigate account takeover.
+**Audit entries** (§2.8): account created (with `created_by`); identity claim requested, approved, rejected, cancelled, expired; missing history request made and resolved; claim invitation created, accepted, revoked, expired; Person merge from a claim or a missing history request; account blacklisted, unblacklisted, deactivated, reactivated. **Added to §2.8 by this spec:** sign-in email changes, sign-in method links and removals, and changes to identity fields (name, date of birth, gender, nationality, grade) — these protect the age rules and help investigate account takeover.
 
 **Personal data:** first-time profile fields (Person), sign-in email (Account), invited email (ClaimInvitation, erased when it ends). Under-13 sign-up attempts store nothing (BR-ID-012). Profile pictures: processed image only.
 
@@ -345,6 +393,7 @@ Defined in `features/notifications.md`.
 - **Birthday thresholds:** a person who turns 13 today can sign up today (Finnish time, from 00:00). 29 February birthdays reach an age on 28 February in non-leap years (Q42).
 - **Under-13 retry with a false date:** cannot be prevented technically. If a match then finds the real Person, the claim goes to a guardian, who sees the claimant's entered data.
 - **Claimed Person merged or erased while a claim is pending:** the claim is cancelled; the claimant keeps the provisional Person and is told.
+- **Claim expires:** the same as a rejection for the account: it keeps the provisional Person. The user can still ask for their missing history (BR-ID-053).
 - **Two pending claims on one Person:** both stay pending; approving one cancels the others.
 - **Provisional Person registered for a competition before approval:** the merge moves the registration to the claimed Person; a resulting duplicate entry in the same category is flagged to the organizers, not removed.
 - **Guardian's delegation ends (child turns 18) while a claim is pending:** the guardian can no longer decide it; the other approvers still can.
@@ -365,3 +414,4 @@ Defined in `features/notifications.md`.
 | Q57 — How long a session lasts (answered) | 30 days without use; outer limit 180 days | BR-ID-007 |
 | Q58 — Date of birth changes across the 13 or 18 threshold (answered) | Administrator only | BR-ID-025 |
 | Q74 — Is the date of birth verified anywhere (answered) | Not in the first version; SuomiSport once the sync exists | BR-ID-025 |
+| Q145 — Who may change an existing date of birth (on hold) | BR-ID-025 stays; changes are audit-logged | BR-ID-025 |

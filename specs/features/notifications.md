@@ -7,7 +7,7 @@
 | **Requirements** | [§6 Email](../requirements/6-integrations.md), [§6 Web Push](../requirements/6-integrations.md), [§3 Person](../requirements/3-core-entities.md) |
 | **UX flows** | None |
 | **Depends on** | [domain-model.md](../domain-model.md), [backend-conventions.md](../backend-conventions.md) |
-| **Last updated** | 24.12.2026 |
+| **Last updated** | 25.12.2026 |
 
 ## 1. Goal
 
@@ -206,6 +206,90 @@ When the API starts in preview, staging or production
 Then it refuses to start and names the setting
 ```
 
+### `AC-NTF-011` — Who is told of a claim invitation
+
+Verifies: `BR-NTF-013`
+
+```gherkin
+Given Sanna invited Eetu to his own login
+Then the invited address is told while the invitation is pending
+And not when it was revoked, has expired or was accepted, or has waited 14 days unsent
+And not when Sanna has stepped down, her account is deactivated or Eetu is 18
+When Eetu accepts it
+Then Sanna is told, while she could still invite him
+Given Kaisa Nieminen invited him as an Administrator
+Then the same holds, at any age of Eetu, while Kaisa has the role
+Given an invitation at 18
+Then it goes only when Eetu is an adult, never to Sanna's address, and nobody is told of its acceptance
+```
+
+### `AC-NTF-012` — Who is told of a guardian request
+
+Verifies: `BR-NTF-014`
+
+```gherkin
+Given Tiina Koskinen asked to be Aino Koskinen's guardian
+When the request is made
+Then Aino (13 or older), her effective guardians and the Administrators each get one message
+And Tiina gets none, also as an Administrator
+And coaches, former guardians and disabled accounts get none
+And Aino is not told before her 13th birthday or with no date of birth
+When the request is decided or Aino turns 18 before the message is sent
+Then nobody gets it
+```
+
+### `AC-NTF-013` — What the requester is told
+
+Verifies: `BR-NTF-015`
+
+```gherkin
+Given Tiina Koskinen asked to be Aino Koskinen's guardian
+When the request is approved, rejected or expires
+Then only Tiina is told
+And an approval is told only while the link is effective
+And a cancelled or waiting request is not told
+And the text tells nothing of Aino's record, nor who decided or could decide
+And a rejection names the child as Tiina typed the name
+And a request that ended because Aino turned 18 reads like an expired one
+```
+
+### `AC-NTF-014` — Who is told of a guardian link
+
+Verifies: `BR-NTF-016`
+
+```gherkin
+Given Sanna is Iida Lehtinen's guardian
+When Mikko Rantanen becomes her guardian too, or that link ends
+Then Iida (if she has an account), Mikko and Sanna are told
+And a new link is told only while it is effective, and a request or a coach link is not told
+And Mikko, when his link ended, is told Iida's first name only
+When the message is sent from Iida's 18th birthday on
+Then only Iida hears of an ended link
+```
+
+### `AC-NTF-015` — The notice at 18
+
+Verifies: `BR-NTF-017`
+
+```gherkin
+Given Sanna's and Mikko's guardian links for Iida ended because she turned 18
+Then Iida (if she has an account), Sanna and Mikko are told, also when the message is sent later
+And a guardian removed earlier or a request that ended that day is not counted
+And nothing is sent if a corrected date of birth makes Iida a minor again
+And the former guardian's text says that the person can create their own login if they have none
+And it is the same whether or not the person has a login
+```
+
+### `AC-NTF-016` — No names in subjects
+
+Verifies: `BR-NTF-018`
+
+```gherkin
+Given every case of every NTF-ID text, in Finnish and English
+When it is rendered
+Then no subject holds a name
+```
+
 ## 8. Notifications
 
 | ID | Trigger | Recipients |
@@ -246,4 +330,4 @@ No audit entries of its own: the change that raises a notification is audited. M
 
 | Question | Working assumption | Affects |
 |---|---|---|
-| Q116 — In which language are notifications when the recipient's language is not known? | Finnish | `BR-NTF-004` |
+| Q116 — In which language are notifications when the recipient's language is not known? (answered) | Finnish | `BR-NTF-004` |
