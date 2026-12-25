@@ -86,12 +86,10 @@ export type NavigationLabel =
   | "clubs"
   | "search"
   | "omat"
-  | "people"
-  | "whoCanAct"
-  | "profile"
   | "registrations"
-  | "mine"
-  | "account";
+  | "people"
+  | "profile"
+  | "allTasks";
 
 /** The links in the order shown. `manages`: the user may manage some competition (Q101). */
 export function navigationLinks(
@@ -102,7 +100,7 @@ export function navigationLinks(
   const link = (
     key: NavigationLabel,
     href: string,
-    section: NavigationSection,
+    section: NavigationLink["section"],
     who: NavigationLink["who"],
     main = false,
   ): NavigationLink => ({
@@ -117,12 +115,12 @@ export function navigationLinks(
     link("clubs", pathInLocale("/seurat", locale), "competitions", "everyone"),
     link("search", searchPath(locale), "search", "everyone", true),
     link("omat", omatPath(locale), "personal", "everyone", true),
-    link("people", myPeoplePath(locale), "personal", "signedIn"),
-    link("whoCanAct", whoCanActPath(locale), "personal", "signedIn"),
-    link("profile", profilePath(locale), "personal", "signedIn"),
+    // The pages used most; "Kuka voi toimia puolestani" and the account page are reached from
+    // Omat (Q144).
     link("registrations", myRegistrationsPath(locale), "personal", "signedIn"),
-    ...(manages ? [link("mine", myCompetitionsPath(locale), "personal", "signedIn")] : []),
-    link("account", accountPath(locale), "personal", "signedIn"),
+    link("people", myPeoplePath(locale), "personal", "signedIn"),
+    link("profile", profilePath(locale), "personal", "signedIn"),
+    ...(manages ? [link("allTasks", myCompetitionsPath(locale), "tasks", "signedIn")] : []),
   ];
 }
 

@@ -335,7 +335,7 @@ The links come from **one list** in `apps/web` (label, address, section, who see
 
 | Prop | What it is |
 |---|---|
-| `links` | The one list: `{ label, href, section, who, main? }`, in the order shown. `section` is `competitions` (public: Valikko's first group and the web header), `search` (Haku) or `personal` (the person's own group of Valikko and the account menu; with `who: "everyone"`, Omat, also in the web header). `who` is `everyone` or `signedIn`. `main` marks Kilpailut, Haku and Omat, the bar's three links |
+| `links` | The one list: `{ label, href, section, who, main? }`, in the order shown. `section` is `competitions` (public: Valikko's first group and the web header), `search` (Haku), `personal` (the person's own group of Valikko and the account menu; with `who: "everyone"`, Omat, also in the web header) or `tasks` (under Tehtävät, after the competitions: "Kaikki tehtävät"). `who` is `everyone` or `signedIn`. `main` marks Kilpailut, Haku and Omat, the bar's three links: Valikko lists them only when opened from the header, the account menu never |
 | `section` | The page's section, which marks the active item |
 | `currentHref` | The page's address as the links give it. It marks the header link, Valikko row or menu item of the page itself; without a match the header marks the section's page |
 | `session` | `{ state: "signedOut", signInHref, createAccountHref? }` or `{ state: "signedIn", name, role?, picture?, tasks?, onSignOut }`; `tasks` are `{ label, href, detail }`. Left out where nobody can sign in. A server-rendered page passes `signedOut` |

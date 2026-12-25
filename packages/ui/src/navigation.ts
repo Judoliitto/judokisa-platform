@@ -11,14 +11,16 @@ export interface NavigationLink {
   /**
    * competitions: a public link. In Valikko's first group and, for `who: "everyone"`, the web
    * header. search: Haku. personal: in the signed-in person's group of Valikko and the account
-   * menu; with `who: "everyone"` (Omat) also in the web header.
+   * menu; with `who: "everyone"` (Omat) also in the web header. tasks: under "Tehtävät", after
+   * the competitions themselves ("Kaikki tehtävät").
    */
-  section: NavigationSection;
+  section: NavigationSection | "tasks";
   /** signedIn: left out until somebody is signed in. */
   who: "everyone" | "signedIn";
   /**
    * The section's own page: one of the bottom bar's three links, Kilpailut, Haku and Omat. At
    * most one per section, always `who: "everyone"`, so the bar is the same for every visitor.
+   * Valikko lists these only when it is opened from the header, and the account menu never.
    */
   main?: boolean;
 }

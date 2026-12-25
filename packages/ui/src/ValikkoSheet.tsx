@@ -10,7 +10,6 @@ import {
   type NavigationLanguage,
   type NavigationLink,
   type NavigationSession,
-  type NavigationTask,
 } from "./navigation.ts";
 
 export interface ValikkoSheetProps {
@@ -23,8 +22,8 @@ export interface ValikkoSheetProps {
   language?: NavigationLanguage | undefined;
   labels: NavigationLabels;
   /**
-   * Opened while the bottom bar is hidden: Haku and Omat are listed too, so that every link
-   * stays reachable (BR-UI-011).
+   * Opened while the bottom bar is hidden: the bar's links, Kilpailut, Haku and Omat, are
+   * listed too, so that every link stays reachable (BR-UI-011).
    */
   includeBarLinks?: boolean;
 }
@@ -95,29 +94,8 @@ function Languages({ label, language }: { label: string; language: NavigationLan
   );
 }
 
-function Tasks({
-  title,
-  tasks,
-  currentHref,
-}: {
-  title: string;
-  tasks: readonly NavigationTask[];
-  currentHref?: string | undefined;
-}) {
-  return (
-    <Group title={title}>
-      {tasks.map((task) => (
-        <Row key={task.href} href={task.href} isCurrent={task.href === currentHref}>
-          <span className="block">{task.label}</span>
-          <span className="block text-meta font-regular text-muted">{task.detail}</span>
-        </Row>
-      ))}
-    </Group>
-  );
-}
-
 /**
- * Valikko: every link that is not in the bottom bar, the language and sign-out or sign-in, in
+ * Valikko: the links that are not in the bottom bar, the tasks, the language and sign-out or sign-in, in
  * Dialog's phone sheet (design-system.md §5.3). Focus stays inside, Escape closes it and focus
  * returns to the button that opened it (BR-UI-013).
  */
@@ -133,16 +111,19 @@ export function ValikkoSheet({
 }: ValikkoSheetProps) {
   const visible = visibleLinks(links, session);
   const signedIn = session?.state === "signedIn" ? session : undefined;
-  const personal = signedIn ? visible.filter((link) => link.section === "personal") : [];
+  const personal = signedIn
+    ? visible.filter((link) => link.section === "personal" && (includeBarLinks || !link.main))
+    : [];
+  // The bar's links come first when the bar is hidden. Signed out, Omat is in no group of its own.
+  const barLinks = includeBarLinks
+    ? visible.filter((link) => link.main && !(signedIn && link.section === "personal"))
+    : [];
   const general = [
-    ...visible.filter((link) => link.section === "competitions"),
-    // Signed out, Omat is in no group of its own.
-    ...(includeBarLinks
-      ? visible.filter(
-          (link) => link.section === "search" || (!signedIn && link.section === "personal"),
-        )
-      : []),
+    ...barLinks,
+    ...visible.filter((link) => link.section === "competitions" && !link.main),
   ];
+  const tasks = signedIn?.tasks ?? [];
+  const taskLinks = visible.filter((link) => link.section === "tasks");
   const rows = (group: readonly NavigationLink[]) =>
     group.map((link) => (
       <Row key={link.href} href={link.href} isCurrent={link.href === currentHref}>
@@ -167,8 +148,16 @@ export function ValikkoSheet({
       >
         <ul>{rows(general)}</ul>
         {signedIn && <Group title={signedIn.name}>{rows(personal)}</Group>}
-        {signedIn?.tasks?.length ? (
-          <Tasks title={labels.tasks} tasks={signedIn.tasks} currentHref={currentHref} />
+        {tasks.length || taskLinks.length ? (
+          <Group title={labels.tasks}>
+            {tasks.map((task) => (
+              <Row key={task.href} href={task.href} isCurrent={task.href === currentHref}>
+                <span className="block">{task.label}</span>
+                <span className="block text-meta font-regular text-muted">{task.detail}</span>
+              </Row>
+            ))}
+            {rows(taskLinks)}
+          </Group>
         ) : null}
         {language && <Languages label={labels.language} language={language} />}
         {signedIn && (

@@ -19,29 +19,27 @@ describe("navigationLinks", () => {
     }
   });
 
-  it("BR-UI-012: lists My registrations for the signed-in, outside the bar", () => {
-    const link = navigationLinks("fi", label, { manages: false }).find(
-      ({ href }) => href === "/omat/ilmoittautumiset",
+  it("BR-UI-012: lists only the personal pages used most, outside the bar", () => {
+    const personal = navigationLinks("fi", label, { manages: true }).filter(
+      (link) => link.section === "personal" && !link.main,
     );
-    assert.equal(link?.who, "signedIn");
-    assert.equal(link.main, undefined);
+    assert.deepEqual(
+      personal.map((link) => [link.href, link.who]),
+      [
+        ["/omat/ilmoittautumiset", "signedIn"],
+        ["/omat/henkilot", "signedIn"],
+        ["/omat/tiedot", "signedIn"],
+      ],
+    );
   });
 
-  it("BR-UI-012: lists who can act for me and my profile for the signed-in, outside the bar", () => {
-    const links = navigationLinks("fi", label, { manages: false });
-    for (const href of ["/omat/kuka-voi-toimia", "/omat/tiedot"]) {
-      const link = links.find((candidate) => candidate.href === href);
-      assert.equal(link?.who, "signedIn");
-      assert.equal(link.section, "personal");
-      assert.equal(link.main, undefined);
-    }
-  });
-
-  it("lists the competitions to manage only for someone who manages any", () => {
-    const hrefs = (manages: boolean) =>
-      navigationLinks("en", label, { manages }).map((link) => link.href);
-    assert.ok(hrefs(true).includes("/en/hallinta/kilpailut"));
-    assert.ok(!hrefs(false).includes("/en/hallinta/kilpailut"));
+  it("lists all tasks under Tehtävät only for someone who manages a competition", () => {
+    const tasks = (manages: boolean) =>
+      navigationLinks("en", label, { manages })
+        .filter((link) => link.section === "tasks")
+        .map((link) => [link.href, link.who]);
+    assert.deepEqual(tasks(true), [["/en/hallinta/kilpailut", "signedIn"]]);
+    assert.deepEqual(tasks(false), []);
   });
 });
 

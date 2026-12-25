@@ -90,8 +90,8 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
         links={navigationLinks(
           locale,
           (key) =>
-            key === "mine"
-              ? t("manage.shell.nav")
+            key === "allTasks"
+              ? t("omat.allTasks")
               : key === "registrations"
                 ? t("myRegistrations.title")
                 : t(`nav.${key}`),

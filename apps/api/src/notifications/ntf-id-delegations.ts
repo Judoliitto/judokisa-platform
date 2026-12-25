@@ -133,7 +133,7 @@ export const guardianRequestDecided: Definition<"NTF-ID-010"> = {
       if (facts.status === "active")
         return lines(
           "Huoltajapyyntösi on hyväksytty",
-          "Huoltajapyyntösi on hyväksytty. Näet lapsen nyt Judokisassa kohdassa Omat henkilöt.",
+          "Huoltajapyyntösi on hyväksytty. Näet lapsen nyt Judokisassa kohdassa Henkilöt.",
         );
       return facts.endReason === "rejected"
         ? lines(
@@ -151,7 +151,7 @@ export const guardianRequestDecided: Definition<"NTF-ID-010"> = {
       if (facts.status === "active")
         return lines(
           "Your guardian request was approved",
-          "Your guardian request was approved. You now see the child in Judokisa under My people.",
+          "Your guardian request was approved. You now see the child in Judokisa under People.",
         );
       return facts.endReason === "rejected"
         ? lines(
@@ -211,7 +211,7 @@ export const guardianLinkChanged: Definition<"NTF-ID-013"> = {
           delegateDelegationId: lines(
             "Olet nyt lapsen huoltaja Judokisassa",
             `Olet nyt lapsen huoltaja Judokisassa.\nLapsi: ${child.full}`,
-            "Voit muokata lapsen tietoja ja ilmoittaa lapsen kilpailuihin. Lapsi näkyy kohdassa Omat henkilöt.",
+            "Voit muokata lapsen tietoja ja ilmoittaa lapsen kilpailuihin. Lapsi näkyy kohdassa Henkilöt.",
           ),
           childDelegationId: lines(
             "Lapsella on uusi huoltaja Judokisassa",
@@ -253,7 +253,7 @@ export const guardianLinkChanged: Definition<"NTF-ID-013"> = {
           delegateDelegationId: lines(
             "You are now a child's guardian in Judokisa",
             `You are now a child's guardian in Judokisa.\nChild: ${child.full}`,
-            "You can edit the child's details and register the child for competitions. You find the child under My people.",
+            "You can edit the child's details and register the child for competitions. You find the child under People.",
           ),
           childDelegationId: lines(
             "A child has a new guardian in Judokisa",

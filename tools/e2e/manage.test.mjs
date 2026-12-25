@@ -58,7 +58,7 @@ async function signedIn(persona, options, run) {
   }
 }
 
-/** From the signed-in page to "My competitions" through Omat, as the web header leads. */
+/** From the signed-in page to "Tasks" through Omat, as the web header leads. */
 async function toMyCompetitions(page) {
   await page.getByRole("banner").getByRole("link", { name: "Omat" }).click();
   await page.getByRole("link", { name: "Kaikki tehtävät" }).click();
@@ -123,10 +123,10 @@ const fakeItem = {
 };
 
 describe("manager shell", () => {
-  it("Leena opens her draft from My competitions and moves between the tabs", async () => {
+  it("Leena opens her draft from Tasks and moves between the tabs", async () => {
     await signedIn("Leena Virtanen", {}, async (page) => {
       await toMyCompetitions(page);
-      await page.getByRole("heading", { level: 1, name: "Omat kilpailut" }).waitFor();
+      await page.getByRole("heading", { level: 1, name: "Tehtävät" }).waitFor();
       const draft = page.locator("article", { hasText: "Espoon Kevätjudo 2027" });
       await draft.getByText("Luonnos").waitFor();
       await draft.getByText("Kilpailunjohtaja").waitFor();
@@ -256,7 +256,7 @@ describe("manager shell", () => {
       await page.getByText("Sinulla ei ole hallittavia kilpailuja.").waitFor();
       await page.getByRole("banner").getByRole("button", { name: "Jari Mäkelä" }).click();
       await page.getByRole("menu").waitFor();
-      assert.equal(await page.getByRole("menuitem", { name: "Omat kilpailut" }).count(), 0);
+      assert.equal(await page.getByRole("menuitem", { name: "Kaikki tehtävät" }).count(), 0);
     });
   });
 

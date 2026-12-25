@@ -394,7 +394,7 @@ describe("AC-REG-003 — Review, sending and confirmation", () => {
       await page.getByText("Henkilö on jo ilmoitettu tähän sarjaan.").waitFor();
       assert.equal(keys[0], keys[1]);
       // What was saved can be seen, beside trying the failed one again.
-      await page.getByRole("main").getByRole("link", { name: "Omat ilmoittautumiset" }).waitFor();
+      await page.getByRole("main").getByRole("link", { name: "Ilmoittautumiset" }).waitFor();
       await fits(page);
 
       await page.getByRole("button", { name: "Korjaa ja yritä uudelleen" }).click();
@@ -423,7 +423,7 @@ describe("AC-REG-003 — Review, sending and confirmation", () => {
   });
 });
 
-describe("My registrations", () => {
+describe("Registrations", () => {
   const mine = (page) => page.getByRole("main");
   const group = (page, name) =>
     page.locator("section section").filter({ has: page.getByRole("heading", { name }) });
@@ -439,7 +439,7 @@ describe("My registrations", () => {
         await choose(page, "Eetu");
         await toReview(page);
         await page.getByRole("button", { name: "Vahvista ilmoittautuminen" }).click();
-        await mine(page).getByRole("link", { name: "Omat ilmoittautumiset" }).click();
+        await mine(page).getByRole("link", { name: "Ilmoittautumiset" }).click();
 
         const card = group(page, talvijudo);
         await card.getByText("Muutokset ja peruutukset 5.12.2026").waitFor();
@@ -698,7 +698,7 @@ describe("The family's registration", () => {
         await toReview(page);
         await page.getByRole("button", { name: /^Vahvista/ }).click();
         await page.getByRole("heading", { name: "2 ilmoittautumista vahvistettu" }).waitFor();
-        await page.getByRole("main").getByRole("link", { name: "Omat ilmoittautumiset" }).click();
+        await page.getByRole("main").getByRole("link", { name: "Ilmoittautumiset" }).click();
         const change = (first) => page.getByRole("link", { name: `Muuta: ${first} Lehtinen` });
         await change("Eetu").waitFor();
 
@@ -820,7 +820,7 @@ describe("Someone who can register only themselves (#426)", () => {
         await page.getByText("1 ilmoittautumista ei tallennettu").waitFor();
         // Nothing was saved, so there is nothing to see in My registrations.
         assert.equal(
-          await page.getByRole("main").getByRole("link", { name: "Omat ilmoittautumiset" }).count(),
+          await page.getByRole("main").getByRole("link", { name: "Ilmoittautumiset" }).count(),
           0,
         );
         await page.getByRole("button", { name: "Korjaa ja yritä uudelleen" }).click();
@@ -859,7 +859,7 @@ describe("Someone who can register only themselves (#426)", () => {
         assert.equal(await review(page).count(), 0);
         assert.equal(await persons(page).count(), 0);
         await fits(page);
-        await page.getByRole("main").getByRole("link", { name: "Omat ilmoittautumiset" }).click();
+        await page.getByRole("main").getByRole("link", { name: "Ilmoittautumiset" }).click();
         await page.getByRole("heading", { name: "Tulevat kilpailut" }).waitFor();
       });
     });

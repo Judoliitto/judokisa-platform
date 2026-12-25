@@ -31,12 +31,14 @@ const ITEM =
 const CURRENT = "bg-sky-50 text-navy-600 shadow-current data-focused:bg-sky-50";
 
 /**
- * The web header's account button and its menu: the name and role, the personal links, the tasks
- * and sign-out (design-system.md §5.3). React Aria's menu: arrow keys move, Enter chooses,
+ * The web header's account button and its menu: the name and role, the personal links (not Omat,
+ * which is in the header), the tasks and sign-out (design-system.md §5.3). React Aria's menu: arrow keys move, Enter chooses,
  * Escape closes and focus returns to the button (BR-UI-013).
  */
 export function AccountMenu({ links, currentHref, session, labels }: AccountMenuProps) {
-  const personal = visibleLinks(links, session).filter((link) => link.section === "personal");
+  const visible = visibleLinks(links, session);
+  const personal = visible.filter((link) => link.section === "personal" && !link.main);
+  const taskLinks = visible.filter((link) => link.section === "tasks");
   const item = (href: string, textValue: string) => ({
     id: href,
     href,
@@ -78,17 +80,22 @@ export function AccountMenu({ links, currentHref, session, labels }: AccountMenu
               {link.label}
             </MenuItem>
           ))}
-          {session.tasks?.length ? (
+          {session.tasks?.length || taskLinks.length ? (
             <MenuSection>
               <Header className="px-5 pt-3 pb-1 text-label font-bold tracking-wide text-muted uppercase">
                 {labels.tasks}
               </Header>
-              {session.tasks.map((task) => (
+              {session.tasks?.map((task) => (
                 <MenuItem key={task.href} {...item(task.href, task.label)}>
                   <span className="min-w-0">
                     <span className="block">{task.label}</span>
                     <span className="block text-meta font-regular text-muted">{task.detail}</span>
                   </span>
+                </MenuItem>
+              ))}
+              {taskLinks.map((link) => (
+                <MenuItem key={link.href} {...item(link.href, link.label)}>
+                  {link.label}
                 </MenuItem>
               ))}
             </MenuSection>
