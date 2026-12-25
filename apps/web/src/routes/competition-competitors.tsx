@@ -3,8 +3,7 @@ import { useTranslations } from "use-intl";
 import { CompetitorList } from "../components/CompetitorList";
 import { LinkPreview } from "../components/LinkPreview";
 import { serverApi } from "../lib/api.server";
-import { pathInLocale } from "../i18n/locale";
-import type { PageHandle } from "../lib/navigation";
+import { competitionBack, type PageHandle } from "../lib/navigation";
 import type { Route } from "./+types/competition-competitors";
 
 // A competition's Competitors tab (features/registration.md §5, BR-REG-024, AC-REG-020). A
@@ -14,7 +13,7 @@ import type { Route } from "./+types/competition-competitors";
 /** The page's tab in the competition layout (routes/competition.tsx). */
 export const handle: PageHandle & { tab: "competitors" } = {
   tab: "competitors",
-  back: ({ locale, params }) => pathInLocale(`/kilpailut/${params.slug ?? ""}`, locale),
+  back: competitionBack,
 };
 
 export async function loader({ params }: Route.LoaderArgs) {

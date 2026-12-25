@@ -35,7 +35,7 @@ import type { Route } from "./+types/create-competition";
 
 export const handle: PageHandle = {
   section: "personal",
-  back: ({ locale }) => myCompetitionsPath(locale),
+  back: ({ locale }) => ({ href: myCompetitionsPath(locale), name: "manage.shell.heading" }),
 };
 
 export function loader() {

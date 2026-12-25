@@ -8,13 +8,18 @@ import { AddChildForm } from "../components/family/AddChildForm";
 import { addChildReturnPath } from "../lib/add-child";
 import { webConfig } from "../lib/config.server";
 import { finnishToday } from "../lib/dates";
+import { myPeoplePath } from "../lib/my-people";
 import { accountPath, type PageHandle } from "../lib/navigation";
 import { SessionContext } from "../lib/session";
 import type { Route } from "./+types/add-child";
 
 export const handle: PageHandle = {
   section: "personal",
-  back: ({ locale, params }) => addChildReturnPath(locale, params.competition),
+  back: ({ locale, params }) => {
+    const href = addChildReturnPath(locale, params["competition"]);
+    // Back to a registration, whose competition this page doesn't read.
+    return { href, name: href === myPeoplePath(locale) ? "myPeople.title" : "common.competition" };
+  },
 };
 
 // Signing in exists only locally until the identity service is deployed, as for /kirjaudu.

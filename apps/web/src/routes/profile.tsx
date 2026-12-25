@@ -12,19 +12,27 @@ import type { Locale } from "../i18n/locale";
 import { webConfig } from "../lib/config.server";
 import { finnishToday } from "../lib/dates";
 import { myPeoplePath } from "../lib/my-people";
-import { accountPath, omatPath, whoCanActPath, type PageHandle } from "../lib/navigation";
+import {
+  accountPath,
+  omatPath,
+  whoCanActPath,
+  type BackTarget,
+  type PageHandle,
+} from "../lib/navigation";
 import type { Person } from "../lib/profile";
 import { SessionContext } from "../lib/session";
 import type { Route } from "./+types/profile";
 
 export const handle: PageHandle = {
   section: "personal",
-  back: ({ locale, params }) => backPath(locale, params.personId),
+  back: ({ locale, params }) => above(locale, params["personId"]),
 };
 
 /** Another person's profile is under My people; the user's own is under Omat. */
-function backPath(locale: Locale, personId: string | undefined): string {
-  return personId === undefined ? omatPath(locale) : myPeoplePath(locale);
+function above(locale: Locale, personId: string | undefined): BackTarget {
+  return personId === undefined
+    ? { href: omatPath(locale), name: "omat.title" }
+    : { href: myPeoplePath(locale), name: "myPeople.title" };
 }
 
 export function loader() {
@@ -59,7 +67,7 @@ export default function Profile({ params, loaderData }: Route.ComponentProps) {
           personId={personId}
           isOwn={isOwn}
           today={loaderData.today}
-          cancelHref={backPath(locale, params.personId)}
+          cancelHref={above(locale, params.personId).href}
         />
       )}
     </div>

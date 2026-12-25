@@ -14,7 +14,9 @@ import type { Route } from "./+types/who-can-act";
 export const handle: PageHandle = {
   section: "personal",
   back: ({ locale, params }) =>
-    params["personId"] === undefined ? omatPath(locale) : profilePath(locale, params["personId"]),
+    params["personId"] === undefined
+      ? { href: omatPath(locale), name: "omat.title" }
+      : { href: profilePath(locale, params["personId"]), name: "profile.title" },
 };
 
 export function loader() {

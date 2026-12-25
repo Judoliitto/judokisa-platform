@@ -36,7 +36,7 @@ import type { Route } from "./+types/change-registration";
 
 export const handle: PageHandle = {
   section: "personal",
-  back: ({ locale }) => myRegistrationsPath(locale),
+  back: ({ locale }) => ({ href: myRegistrationsPath(locale), name: "myRegistrations.title" }),
 };
 
 export function loader() {

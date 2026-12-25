@@ -7,7 +7,6 @@ import { useRouteLoaderData } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
 import { LinkPreview } from "../components/LinkPreview";
 import { RegistrationForm } from "../components/registration/RegistrationForm";
-import { pathInLocale } from "../i18n/locale";
 import {
   competitionPath,
   dateAndTime,
@@ -17,14 +16,14 @@ import {
 } from "../lib/competition";
 import { webConfig } from "../lib/config.server";
 import { finnishToday } from "../lib/dates";
-import { accountPath, type PageHandle } from "../lib/navigation";
+import { accountPath, competitionBack, type PageHandle } from "../lib/navigation";
 import { SessionContext } from "../lib/session";
 import type { loader as competitionLoader } from "./competition";
 import type { Route } from "./+types/competition-registration";
 
 export const handle: PageHandle & { tab: CompetitionTab } = {
   tab: "registration",
-  back: ({ locale, params }) => pathInLocale(`/kilpailut/${params.slug ?? ""}`, locale),
+  back: competitionBack,
 };
 
 export function loader() {

@@ -24,7 +24,9 @@ import type { Route } from "./+types/manage-competition";
 
 export const handle: PageHandle = {
   section: "personal",
-  back: ({ locale }) => myCompetitionsPath(locale),
+  back: ({ locale }) => ({ href: myCompetitionsPath(locale), name: "manage.shell.heading" }),
+  // The breadcrumb in the header band.
+  ownBackLink: true,
 };
 
 export function loader() {
@@ -126,6 +128,8 @@ function Competition({ id }: { id: string }) {
             >
               {t("retry")}
             </Button>
+            {/* No breadcrumb here, and the web has no other Back (BR-UI-014). */}
+            <Link href={myCompetitionsPath(locale)}>{t("toMyCompetitions")}</Link>
           </div>
         )}
       </div>

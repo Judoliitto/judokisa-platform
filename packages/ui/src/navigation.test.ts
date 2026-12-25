@@ -44,7 +44,7 @@ type Extra = {
   section?: "competitions" | "search" | "personal";
   currentHref?: string;
   bottomNav?: boolean;
-  back?: { href: string; label: string };
+  back?: { href: string; label: string; arrowLabel: string; arrowOnly?: boolean };
 };
 
 const props = (extra: Extra = {}): PageShellProps => ({
@@ -273,9 +273,19 @@ describe("the web header (BR-UI-012)", () => {
     assert.equal(header().getByRole("link", { name: "Haku" }).getAttribute("aria-current"), "page");
   });
 
-  it("has a Back link on subpages", () => {
-    render(shell({ back: { href: "/", label: "Takaisin" } }));
-    assert.equal(header().getByRole("link", { name: "Takaisin" }).getAttribute("href"), "/");
+  it("BR-UI-014: has Back in the header and above the title", () => {
+    const back = { href: "/omat", label: "Omat", arrowLabel: "Takaisin: Omat" };
+    render(shell({ back }));
+    const arrow = header().getByRole("link", { name: "Takaisin: Omat" });
+    assert.equal(arrow.getAttribute("href"), "/omat");
+    const above = within(screen.getByRole("main")).getByRole("link", { name: "Omat" });
+    assert.equal(above.getAttribute("href"), "/omat");
+  });
+
+  it("BR-UI-014: draws no second link where the page has its own", () => {
+    render(shell({ back: { href: "/", label: "Omat", arrowLabel: "Takaisin", arrowOnly: true } }));
+    assert.ok(header().getByRole("link", { name: "Takaisin" }));
+    assert.ok(within(screen.getByRole("main")).queryByRole("link") === null);
   });
 
   it("offers Kirjaudu when signed out, and no menu", () => {

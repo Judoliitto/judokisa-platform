@@ -342,7 +342,7 @@ The links come from **one list** in `apps/web` (label, address, section, who see
 | `language` | `{ current: { lang, label }, other: { lang, label, short, switchLabel, href } }` |
 | `labels` | `menu`, `closeMenu`, `tasks`, `language`, `signIn`, `createAccount`, `signOut`, from the message catalogue |
 | `navLabel` | The accessible name of the bar and the header's links |
-| `back` | `{ href, label }` on a subpage: Back in the phone header and above the title on the web. `label` is the name of the page it goes to |
+| `back` | `{ href, label, arrowLabel, arrowOnly? }` on a subpage: Back in the phone header and above the title on the web. `label` is the name of the page it goes to, `arrowLabel` the phone arrow's accessible name ("Takaisin: Omat"). `arrowOnly` on a page whose breadcrumb is its way back on the web: the competition page and its management |
 | `bottomNav` | `false` on the video page and in a task with its own action bar |
 
 Valikko closes when a link in it is followed. The page leaves room under its footer for the bar, and what takes focus scrolls clear of it (WCAG 2.4.11). On a phone with a home indicator the safe area applies only when the app's viewport meta has `viewport-fit=cover`.

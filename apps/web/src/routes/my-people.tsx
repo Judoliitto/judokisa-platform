@@ -27,7 +27,7 @@ import { SessionContext } from "../lib/session";
 
 export const handle: PageHandle = {
   section: "personal",
-  back: ({ locale }) => omatPath(locale),
+  back: ({ locale }) => ({ href: omatPath(locale), name: "omat.title" }),
 };
 
 // Signing in exists only locally until the identity service is deployed, as for /kirjaudu.

@@ -21,7 +21,7 @@ import type { Route } from "./+types/clubs";
 
 export const handle: PageHandle = {
   section: "competitions",
-  back: ({ locale }) => homePath(locale),
+  back: ({ locale }) => ({ href: homePath(locale), name: "nav.competitions" }),
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
