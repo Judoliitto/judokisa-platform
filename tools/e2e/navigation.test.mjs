@@ -157,10 +157,10 @@ describe("Haku (ux-brief.md §3b)", () => {
       await open(page, "/");
       await bar(page).getByRole("link", { name: "Haku" }).click();
       await page.getByRole("heading", { level: 1, name: "Haku" }).waitFor();
-      await page.getByRole("searchbox", { name: "Hae kilpailua" }).fill("Lahti");
+      await page.getByRole("searchbox", { name: "Hae kilpailuja ja kilpailijoita" }).fill("Lahti");
       await page.keyboard.press("Enter");
       await page.getByRole("link", { name: /Lahden Marraskuun Judo 2026/ }).waitFor();
-      assert.equal(new URL(page.url()).search, "?q=Lahti");
+      assert.equal(new URL(page.url()).search, "");
       assert.deepEqual(await current(page), ["Haku"]);
     });
   });

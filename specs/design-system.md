@@ -229,6 +229,7 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | Card with rows | Base | — | 4 |
 | Person card: `PersonCard`, `PersonCardSection`, `PersonCardGrid` | Domain | — | 5 |
 | List of people with actions: `PeopleSection`, `PeopleRow` | Domain | — | 5 |
+| Person as a link in a list: `PersonLinkRow` | Domain | Search result | 6 |
 | Follow button and followed highlight | Domain | Follow button | Later |
 | Medal, key figures and counts as bars: `Medal`, `StatTiles`, `BarList` | Domain | Record statistics | 6 |
 | Live indicator, match row, score badge | Domain | Match row | Later |
@@ -281,6 +282,7 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | `Card`, `CardRow` | 4 | A framed group: a heading on a `surface` band with `leading` (an avatar), `details` and a `note` (`success` or `muted`), then rows of title, details, `badge`, `actions` and content below. `emphasis` draws a navy frame (the review). For F4's per-person form, review, confirmation and My registrations. A row's buttons are named for the row |
 | `PersonCard`, `PersonCardSection`, `PersonCardGrid` | 5 | A person the user is or acts for (F4 "My people"): initials, the name as a heading, a `details` line, a `badge` (`StatusBadge` chip: "Minä", the link type or a request's state) `links` (`action` links with a per-person accessible name) and a `footer` for a quiet action last on the card (a `text` Button, e.g. stepping down). Each `PersonCardSection`, under a rule, is one state: the text, an email `address` (the account's or the invited one; the screen passes it only when the API gives it), a muted `note` such as an expiry, `actions`, a `status` chip and a `message` announced when it appears. `PersonCardGrid` is a list, one, two (`md`) or three (`lg`) across. `Card` is for a group of rows under a heading band; this is one person |
 | `PeopleSection`, `PeopleRow` | 5 | A heading over rows of people or clubs (F6 "Who can act for me", requests to decide): initials (`avatar`), name, `details`, `badge`, content, `actions`; `emptyText` when there are no rows; `explanation` on the section or a row says why an action isn't offered. `attention` frames a row that waits for the reader's decision |
+| `PersonLinkRow` | 6 | A person in a list of links, e.g. a Haku result: the chosen avatar with its belt, or initials (`Avatar`, `solid`), the name, a `details` line (the clubs) and a chevron, at least 56 px high. The name is the link and covers the row |
 
 **Icons:** Lucide (ISC), imported through `packages/ui` only.
 

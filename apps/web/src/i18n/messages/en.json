@@ -1307,14 +1307,20 @@
   },
   "search": {
     "title": "Search",
-    "description": "Search judo competitions by name or town.",
-    "label": "Search for a competition",
+    "description": "Find judo competitors by name and judo competitions by name or town.",
+    "label": "Search competitions and competitors",
     "submit": "Search",
-    "intro": "Search competitions by name or town.",
-    "results": "Competitions",
-    "count": "{count, plural, one {# competition} other {# competitions}}",
-    "none": "No competition matches the search.",
-    "truncated": "Not every match is shown. Narrow your search."
+    "intro": "Find competitors by name, and competitions by name or town.",
+    "competitors": "Competitors",
+    "competitions": "Competitions",
+    "competitorCount": "{count, plural, one {# competitor} other {# competitors}}",
+    "competitionCount": "{count, plural, one {# competition} other {# competitions}}",
+    "noCompetitors": "No competitors match “{q}”.",
+    "noCompetitions": "No competitions match “{q}”.",
+    "tooShort": "Searching for competitors needs at least 3 letters.",
+    "narrow": "Narrow your search",
+    "searching": "Searching",
+    "failed": "The search failed. Try again."
   },
   "registration": {
     "title": "Registration – {name}",

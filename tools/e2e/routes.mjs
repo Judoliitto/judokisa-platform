@@ -4,6 +4,12 @@
 // locale  language of the page; AC-UI-006 checks the Finnish ones
 // shows   texts that must be visible, so that an error or empty page doesn't pass
 // open    optional: steps after loading, for a view that has no address of its own
+/** Searches in Haku: the text is typed, as it is in no address. */
+async function search(page, label, text) {
+  await page.getByRole("searchbox", { name: label }).fill(text);
+  await page.keyboard.press("Enter");
+}
+
 export const publicRoutes = [
   { path: "/kirjaudu", locale: "fi", shows: ["Kirjaudu Judokisaan", "Sanna Lehtinen"] },
   { path: "/en/kirjaudu", locale: "en", shows: ["Sign in to Judokisa", "Sanna Lehtinen"] },
@@ -142,9 +148,26 @@ export const publicRoutes = [
     locale: "fi",
     shows: ["Iida Lehtinen", "Ei vielä tuloksia."],
   },
-  { path: "/haku", locale: "fi", shows: ["Hae kilpailuja nimellä tai paikkakunnalla."] },
-  { path: "/haku?q=Lahti", locale: "fi", shows: ["Lahden Marraskuun Judo 2026"] },
-  { path: "/en/haku?q=Lahti", locale: "en", shows: ["Lahden Marraskuun Judo 2026"] },
+  { path: "/haku", locale: "fi", shows: ["Hae kilpailijoita nimellä"] },
+  // Searches have no address of their own (BR-REC-011).
+  {
+    path: "/haku",
+    locale: "fi",
+    shows: ["Aino Koskinen"],
+    open: (page) => search(page, "Hae kilpailuja ja kilpailijoita", "koski ai"),
+  },
+  {
+    path: "/haku",
+    locale: "fi",
+    shows: ["Lahden Marraskuun Judo 2026"],
+    open: (page) => search(page, "Hae kilpailuja ja kilpailijoita", "Lahti"),
+  },
+  {
+    path: "/en/haku",
+    locale: "en",
+    shows: ["Lahden Marraskuun Judo 2026"],
+    open: (page) => search(page, "Search competitions and competitors", "Lahti"),
+  },
   { path: "/omat", locale: "fi", shows: ["Et ole kirjautunut sisään."] },
   { path: "/en/omat", locale: "en", shows: ["You are not signed in."] },
   { path: "/omat/tiedot", locale: "fi", shows: ["Omat tiedot", "Kirjaudu ensin sisään."] },
