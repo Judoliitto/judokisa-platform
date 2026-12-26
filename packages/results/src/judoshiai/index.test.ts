@@ -395,6 +395,69 @@ describe("the files of the trial run", () => {
   });
 });
 
+describe("the files of the trial run with Judokisa's own export", () => {
+  const LAHTI = { dates: { first: "2026-11-22", last: "2026-11-22" } };
+  const all = async (name: string) => read(await folder(name), LAHTI);
+
+  it("BR-RES-036: the short ID comes back whole for everyone, also after JudoShiai's dialog", async () => {
+    for (const name of ["", "-corrected", "-early"]) {
+      const { classes } = await all(`trial-run-own-export${name}`);
+      const ids = classes.flatMap((one) => one.competitors.map(({ entryId }) => entryId));
+      assert.equal(new Set(ids).size, 164);
+      assert.ok(!ids.includes(null));
+    }
+  });
+
+  it("BR-RES-014: all 61 classes are finished, and all with matches get their structure", async () => {
+    const { classes, warnings } = await all("trial-run-own-export");
+    assert.deepEqual(warnings, []);
+    assert.equal(classes.length, 61);
+    for (const one of classes) {
+      assert.equal(one.status, "finished", one.name);
+      assert.equal(one.structure === "unknown", one.competitors.length === 1, one.name);
+    }
+  });
+
+  it("BR-RES-035: a withdrawal ticked at once voids a pool's matches and gives a bracket a bye", async () => {
+    const { classes } = await all("trial-run-own-export");
+    const pool = classOf(classes, "T18-57");
+    const [drawn] = describeStructure(pool).pools ?? [];
+    assert.deepEqual(
+      drawn?.rows.map((row) => [lastNameOf(pool, row.ref), row.wins, row.points, row.withdrew]),
+      [
+        ["KANTOLAHTI", 3, 21, false],
+        ["MUURAINNIEMI", 2, 110, false],
+        ["JOKIVARSI", 1, 100, false],
+        ["PIHLAJAMAA", 0, 0, false],
+        ["KIVISALMI", 0, 0, true],
+      ],
+    );
+    const bracket = classOf(classes, "P11-38");
+    assert.equal(bracket.structure, "knockout");
+    assert.equal(matchOf(bracket, 6).status, "scheduled");
+    assert.equal(matchOf(bracket, 9).isBye, true);
+  });
+
+  it("BR-RES-038: classes that went on after Print All are unfinished, whatever categories.json says", async () => {
+    const files = await folder("trial-run-own-export-early");
+    const { categories } = JSON.parse(new TextDecoder().decode(files.get("categories.json"))) as {
+      categories: { match_status: number }[];
+    };
+    assert.ok(categories.every((one) => (one.match_status & 4) === 0));
+    const { classes, warnings } = read(files, LAHTI);
+    assert.deepEqual(
+      classes.filter((one) => one.status !== "finished").map((one) => [one.name, one.status]),
+      [
+        ["P15-66", "scheduled"],
+        ["P11-38", "in_progress"],
+        ["T15-48", "scheduled"],
+        ["T18-57", "in_progress"],
+      ],
+    );
+    assert.equal(warnings.filter((one) => one.code === "unfinished_class").length, 4);
+  });
+});
+
 describe("BR-RES-017: refused files", () => {
   it("a missing file", async () => {
     for (const name of ["invalid-no-matches", "trial-run-no-statistics"]) {
@@ -682,6 +745,29 @@ describe("BR-RES-019, BR-RES-038: classes and competitors", () => {
       ["scheduled", "in_progress", "finished", "finished"],
     );
     assert.equal(status(55, false), "scheduled");
+  });
+
+  it("finished, but the placements and matches are from before that", () => {
+    const early = (change: (files: Sources) => void = () => undefined) =>
+      only((files) => {
+        files.results.forEach((one) => (one.competitors = []));
+        Object.assign(files.matches[2] ?? {}, { points1: 0 });
+        change(files);
+      }).status;
+    assert.equal(early(), "in_progress");
+    // An unfought match isn't waiting if someone in it withdrew, or is hidden from the files.
+    assert.equal(
+      early((files) => (files.competitors[2] = person(12, { flags: 2 }))),
+      "finished",
+    );
+    assert.equal(
+      early((files) => files.competitors.pop()),
+      "finished",
+    );
+    assert.equal(
+      early((files) => Object.assign(files.matches[2] ?? {}, { comp1: 0, comp2: 0 })),
+      "in_progress",
+    );
   });
 
   it("a mark of disqualification or withdrawal", () => {

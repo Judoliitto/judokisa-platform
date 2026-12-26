@@ -1289,7 +1289,7 @@
         "last": "Last downloaded on {date} at {time} by {name}.",
         "never": "The file has not been downloaded yet.",
         "outOfDate": "The file downloaded on {date} at {time} is out of date",
-        "outOfDateText": "The registrations have changed since. Download the file again.",
+        "outOfDateText": "The registrations have changed since. Download the file again and import it into an empty JudoShiai competition, or make the same changes in JudoShiai.",
         "personalData": "The file contains the competitors’ personal data.",
         "download": "Download the file",
         "downloading": "Downloading the file…",
@@ -1297,9 +1297,11 @@
         "downloadFailedText": "Try again.",
         "tips": "Tips for importing into JudoShiai",
         "tipHeader": "Select “First line is header”.",
-        "tipGirls": "The text for girls is F.",
+        "tipId": "Map the ID column to the Id field. Without it the results don't link to the competitors.",
+        "tipGirls": "Map the Sex column to the Sex field. The text for girls is F.",
         "tipWeight": "Leave the weight class column (“Weight class (not weight)”) unmapped.",
-        "tipPoints": "Set the pool points to 100/10/1/0."
+        "tipPoints": "Set the pool points to 100/10/1/0.",
+        "tipOnce": "Import the file into a competition that has no competitors yet. A new import removes no one, and adds those who changed a second time."
       }
     },
     "results": {
@@ -1574,9 +1576,17 @@
         "after": "At the end"
       },
       "items": {
+        "system": {
+          "title": "Finnish system and categories",
+          "text": "Before importing the competitors: Tournament → Properties → Initialize, choose Finnish System, Apply and OK. Then Categories → Properties: Reset to Defaults. A weight class whose name is red belongs to no category."
+        },
         "points": {
           "title": "Pool points 100, 10, 1 and 0",
-          "text": "Tournament → Properties: ippon 100, waza-ari 10, yuko 1, hantei 0."
+          "text": "Tournament → Properties → Rules: Ippon value 100, Waza-ari value 10, Yuko value 1, Hantei value 0."
+        },
+        "id": {
+          "title": "Map the ID column to the Id field",
+          "text": "Only then do the results show on the competitors' own pages."
         },
         "weight": {
           "title": "Don't import the weight class as a weight",
@@ -1596,7 +1606,7 @@
         },
         "export": {
           "title": "Print All with statistics on",
-          "text": "Results → Print All (Web and PDF), tick Create Statistics."
+          "text": "Results → Print All (Web and PDF), tick Create Statistics. Do it after the last match, and again whenever something changes."
         }
       }
     }
