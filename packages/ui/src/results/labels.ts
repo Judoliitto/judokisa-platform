@@ -76,6 +76,8 @@ export interface ResultsLabels {
   playoff: string;
   poolTableCaption: (name: string) => string;
   rank: string;
+  /** Read in place of a rank when no place was received. */
+  noRank: string;
   versus: (name: string) => string;
   wins: string;
   points: string;

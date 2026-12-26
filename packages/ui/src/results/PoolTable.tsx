@@ -119,7 +119,16 @@ export function PoolTable({ view, pool, matches, standingsPoints, advanced }: Po
             const club = findCompetitor(view, row.ref)?.club;
             return (
               <tr key={row.ref}>
-                <td className="border-b border-line py-2 font-bold">{row.rank}.</td>
+                <td className="border-b border-line py-2 font-bold">
+                  {row.rank === null ? (
+                    <>
+                      <span aria-hidden="true">–</span>
+                      <span className="sr-only">{labels.noRank}</span>
+                    </>
+                  ) : (
+                    `${String(row.rank)}.`
+                  )}
+                </td>
                 <th
                   scope="row"
                   className="border-b border-line py-2 pr-1 text-left font-semibold wrap-anywhere hyphens-auto"

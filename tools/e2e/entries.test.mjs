@@ -322,10 +322,15 @@ describe("the organizers' competitors", () => {
         await page.getByText(/^Ladattu viimeksi 11\.12\.2026 klo 20\.15, lataaja Leena/).waitFor();
         assert.equal(await warning.count(), 0);
 
-        await page.getByRole("button", { name: /^Muokkaa: Lehtinen Eetu/ }).click();
-        const dialog = page.getByRole("dialog", { name: /^Lehtinen Eetu/ });
-        await dialog.getByLabel("Paino").selectOption("-34");
-        await dialog.getByRole("button", { name: "Tallenna" }).click();
+        await page
+          .getByRole("checkbox", { name: /^Valitse: Lehtinen Eetu,/ })
+          .locator("xpath=ancestor::label")
+          .click();
+        await page.getByRole("button", { name: "Siirrä luokkaan…" }).click();
+        const dialog = page.getByRole("dialog", { name: "Siirrä luokkaan" });
+        await dialog.getByLabel("Siirrä sarjaan").selectOption(EETU.p11);
+        await dialog.getByLabel("Painoluokka").selectOption("-34");
+        await dialog.getByRole("button", { name: "Siirrä 1 kilpailija" }).click();
         await page.getByText("11.12.2026 klo 20.15 ladattu tiedosto on vanhentunut").waitFor();
 
         // The API's clock is before the time given above: the next download must be the newer one.
@@ -350,6 +355,13 @@ describe("the organizers' competitors", () => {
         "DELETE FROM judoshiai_exports WHERE competition_id = $1 AND NOT (id = ANY($2::uuid[]))",
         [TAMPERE, keep],
       );
+      // What the move left behind.
+      await query("DELETE FROM audit_entries WHERE entity_id = $1 AND action = 'entry_moved'", [
+        EETU_ENTRY,
+      ]);
+      await query("DELETE FROM outbound_messages WHERE records LIKE '%' || $1::text || '%'", [
+        EETU_ENTRY,
+      ]);
       await removeEetu();
     }
   });
