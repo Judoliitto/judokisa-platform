@@ -46,6 +46,7 @@ const resources: Record<string, ResourceFacts | null> = {
     clubIds: [CLUB_A],
     personIds: [PERSON_SELF],
     recordId: RECORD_A,
+    competitionEnded: false,
   },
   outside: {
     competitionId: COMPETITION_B,

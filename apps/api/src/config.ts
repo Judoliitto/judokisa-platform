@@ -1,6 +1,7 @@
 // API settings, read and checked once at start-up. Development features are refused in
 // staging and production: the API does not start if one is configured there
 // (developer-experience.md BR-DEV-005, AC-DEV-004).
+import { join, resolve } from "node:path";
 import {
   clockFromEnv,
   environmentFrom,
@@ -29,6 +30,7 @@ export const devFeatures: readonly DevFeature[] = [
   { setting: "JUDOKISA_CLOCK", allowedIn: ["local", "preview"] },
   { setting: "JUDOKISA_FORCE_CONFLICTS", allowedIn: ["local", "preview"] },
   { setting: "JUDOKISA_MAILPIT_URL", allowedIn: ["local"] },
+  { setting: "JUDOKISA_FILES_DIR", allowedIn: ["local"] },
 ];
 
 export interface ApiConfig {
@@ -42,7 +44,15 @@ export interface ApiConfig {
     /** This stack's web address. Links use it, and a sender takes only its own messages. */
     readonly siteUrl: string;
   };
+  /**
+   * The local folder in place of file storage. Only locally: until slice 0b no other environment has
+   * storage, and results can't be published there.
+   */
+  readonly filesFolder?: string;
 }
+
+/** In the checkout and ignored by git. */
+const LOCAL_FILES = join(import.meta.dirname, "../../../local-files");
 
 /** The value may be mistyped or hold a password, so an error names only the setting. */
 function emailFrom(env: Env): ApiConfig["email"] {
@@ -93,5 +103,8 @@ export function readApiConfig(env: Env): ApiConfig {
     clock: clockFromEnv(env),
     forcedConflicts: forcedConflictsFromEnv(env),
     ...(email ? { email } : {}),
+    ...(environment === "local"
+      ? { filesFolder: resolve((env["JUDOKISA_FILES_DIR"] ?? "").trim() || LOCAL_FILES) }
+      : {}),
   };
 }

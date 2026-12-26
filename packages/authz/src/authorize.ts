@@ -77,6 +77,11 @@ export interface ResourceFacts {
   readonly personIds?: readonly string[];
   /** The record itself, for action-token principals. */
   readonly recordId?: string;
+  /**
+   * The competition is completed or cancelled. Some access ends then (BR-AUTH-017), and isn't given
+   * either when this is left out: see `ENDS_WITH_COMPETITION`.
+   */
+  readonly competitionEnded?: boolean;
 }
 
 export type DenyReason =
@@ -85,7 +90,8 @@ export type DenyReason =
   | "principal_restricted"
   | "not_granted"
   | "out_of_scope"
-  | "missing_capability";
+  | "missing_capability"
+  | "competition_ended";
 
 export type Decision =
   | { readonly allowed: true; readonly scope: Scope }
@@ -236,6 +242,12 @@ const RESULTS_CLIENT_ACTIONS: ReadonlySet<string> = new Set([
   "results.view_upload_status",
 ]);
 
+/**
+ * What a competition's own staff may do only until it is completed or cancelled (BR-AUTH-017). Roles
+ * with the scope `all` keep the action.
+ */
+const ENDS_WITH_COMPETITION: ReadonlySet<ActionId> = new Set(["results.upload"]);
+
 export function isActionId(value: string): value is ActionId {
   return Object.hasOwn(actions, value);
 }
@@ -284,12 +296,13 @@ export function authorize(
   switch (principal.kind) {
     case "results_client":
       if (!RESULTS_CLIENT_ACTIONS.has(action)) return deny("principal_restricted");
-      return resource.competitionId === principal.competitionId
-        ? decideByRoles(action, resource, {
-            roles: ["judoshiai_operator"],
-            competitionIds: new Map([["judoshiai_operator", new Set([principal.competitionId])]]),
-          })
-        : deny("out_of_scope");
+      if (resource.competitionId !== principal.competitionId) return deny("out_of_scope");
+      // The credential stops working as a whole (BR-AUTH-017).
+      if (resource.competitionEnded !== false) return deny("competition_ended");
+      return decideByRoles(action, resource, {
+        roles: ["judoshiai_operator"],
+        competitionIds: new Map([["judoshiai_operator", new Set([principal.competitionId])]]),
+      });
     case "action_token":
       if (principal.action !== action) return deny("principal_restricted");
       return resource.recordId !== undefined && resource.recordId === principal.recordId
@@ -348,6 +361,7 @@ function decideByRoles(
   const grants = grantsOf(action);
   let granted = false;
   let capabilityMissing = false;
+  let hasEnded = false;
 
   // 5–6. Scope, then capability. Any covering grant allows.
   for (const [role, scope] of grants) {
@@ -359,7 +373,10 @@ function decideByRoles(
       case "competition": {
         const ids = held.competitionIds?.get(role);
         if (resource.competitionId !== undefined && ids?.has(resource.competitionId)) {
-          return { allowed: true, scope };
+          if (!ENDS_WITH_COMPETITION.has(action) || resource.competitionEnded === false) {
+            return { allowed: true, scope };
+          }
+          hasEnded = true;
         }
         break;
       }
@@ -399,6 +416,7 @@ function decideByRoles(
     }
   }
   if (!granted) return deny("not_granted");
+  if (hasEnded) return deny("competition_ended");
   return deny(capabilityMissing ? "missing_capability" : "out_of_scope");
 }
 

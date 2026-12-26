@@ -74,7 +74,7 @@ const SHARED: Record<string, { title: string; detail: string }> = {
   payload_too_large: { title: "Payload too large", detail: "The request body is over 1 MB." },
   unsupported_media_type: {
     title: "Unsupported media type",
-    detail: "The request body must be application/json.",
+    detail: "The operation does not take a body of this Content-Type.",
   },
   validation_failed: { title: "Validation failed", detail: "One or more fields are invalid." },
   unknown_field: {

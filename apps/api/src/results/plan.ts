@@ -49,6 +49,27 @@ export type ImportWarningCode =
   /** A class of the shown results that the new ones don't have. */
   | "missing_class";
 
+const WARNING_CODES: Readonly<Record<ImportWarningCode, true>> = {
+  placements_disagree: true,
+  unknown_competitor: true,
+  unfinished_class: true,
+  date_unreadable: true,
+  unlinked_competitor: true,
+  unmatched_class: true,
+  missing_class: true,
+};
+export const isWarningCode = (code: unknown): code is ImportWarningCode =>
+  typeof code === "string" && Object.hasOwn(WARNING_CODES, code);
+
+/** A named competitor whom no entry is linked to, for who uploads only (Q167). Never logged. */
+export interface UnlinkedCompetitor {
+  readonly className: string;
+  /** As received. */
+  readonly firstName: string | null;
+  readonly lastName: string | null;
+  readonly club: string | null;
+}
+
 /** To be accepted before publishing (BR-RES-018). Names classes only, never a person or an ID. */
 export interface ImportWarning {
   readonly code: ImportWarningCode;
@@ -87,6 +108,8 @@ export interface ImportPlan {
   readonly contentHash: string;
   readonly classes: readonly PlannedClass[];
   readonly warnings: readonly ImportWarning[];
+  /** Those behind the warnings `unlinked_competitor`. */
+  readonly unlinkedCompetitors: readonly UnlinkedCompetitor[];
   readonly counts: ImportCounts;
 }
 
@@ -196,13 +219,17 @@ export function planImport(
       count,
     }),
   );
+  const unlinkedCompetitors: UnlinkedCompetitor[] = [];
   for (const { received: one, categoryId, links } of classes) {
     const unlinked = one.competitors.filter(
       ({ ref, firstName, lastName }) =>
         (firstName !== null || lastName !== null) && !links.has(ref),
-    ).length;
-    if (unlinked > 0) {
-      warnings.push({ code: "unlinked_competitor", className: one.name, count: unlinked });
+    );
+    if (unlinked.length > 0) {
+      warnings.push({ code: "unlinked_competitor", className: one.name, count: unlinked.length });
+      for (const { firstName, lastName, club } of unlinked) {
+        unlinkedCompetitors.push({ className: one.name, firstName, lastName, club });
+      }
     }
     if (categoryId === null) {
       warnings.push({ code: "unmatched_class", className: one.name, count: 1 });
@@ -223,6 +250,7 @@ export function planImport(
     contentHash: createHash("sha256").update(stableJson(results)).digest("hex"),
     classes,
     warnings,
+    unlinkedCompetitors,
     counts: {
       classes: classes.length,
       competitors: total((one) => one.received.competitors.length),

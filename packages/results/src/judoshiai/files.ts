@@ -14,6 +14,11 @@ export type FileName = (typeof FILE_NAMES)[number];
 /** BR-RES-017: of all files given, also those that aren't used. */
 export const MAX_BYTES = 5 * 1024 * 1024;
 const MAX_TEXT = 200;
+/** Far over any competition (results-judoshiai-files.md §8, A8), so that no file is slow to read. */
+const MAX_ITEMS = 10_000;
+const MAX_CLASSES = 500;
+/** JudoShiai nests at most five deep. */
+const MAX_DEPTH = 10;
 const MAX_NUMBER = 2 ** 31 - 1;
 
 export type ReadErrorCode =
@@ -113,8 +118,8 @@ class Node {
   }
 
   /** The items, no two of which have the same key. */
-  list<T>(read: (item: Node) => T, keyOf: (item: T) => unknown): T[] {
-    if (!Array.isArray(this.#value)) return this.fail();
+  list<T>(read: (item: Node) => T, keyOf: (item: T) => unknown, most = MAX_ITEMS): T[] {
+    if (!Array.isArray(this.#value) || this.#value.length > most) return this.fail();
     const keys = new Set<unknown>();
     return this.#value.map((value: unknown, index) => {
       const node = new Node(value, this.#item ?? index + 1);
@@ -161,6 +166,7 @@ const readCategories = (root: Node): Category[] => {
       };
     },
     (one) => one.ix,
+    MAX_CLASSES,
   );
 };
 
@@ -218,6 +224,25 @@ const readMatches = (root: Node): Match[] =>
     (match) => `${String(match.category)}/${String(match.number)}`,
   );
 
+/** Looks at the brackets only, before the parser makes an object of each level. */
+function isTooDeep(content: Uint8Array): boolean {
+  const [QUOTE, BACKSLASH] = [0x22, 0x5c];
+  let depth = 0;
+  let isText = false;
+  for (let at = 0; at < content.length; at += 1) {
+    const byte = content[at];
+    if (isText) {
+      if (byte === BACKSLASH) at += 1;
+      else if (byte === QUOTE) isText = false;
+    } else if (byte === QUOTE) isText = true;
+    else if (byte === 0x5b || byte === 0x7b) {
+      depth += 1;
+      if (depth > MAX_DEPTH) return true;
+    } else if (byte === 0x5d || byte === 0x7d) depth -= 1;
+  }
+  return false;
+}
+
 /** The files by name, checked, or everything that is wrong with them. */
 export function parseFiles(
   files: ReadonlyMap<string, Uint8Array>,
@@ -233,6 +258,10 @@ export function parseFiles(
     const content = files.get(file);
     if (!content) {
       errors.push({ code: "file_missing", file, item: null });
+      return null;
+    }
+    if (isTooDeep(content)) {
+      errors.push({ code: "unexpected_form", file, item: null });
       return null;
     }
     let value: unknown;

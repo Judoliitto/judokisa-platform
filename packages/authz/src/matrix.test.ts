@@ -48,6 +48,7 @@ const inside: ResourceFacts = {
   competitionId: COMPETITION_A,
   clubIds: [CLUB_A],
   personIds: [PERSON_SELF],
+  competitionEnded: false,
 };
 const outside: ResourceFacts = {
   competitionId: COMPETITION_B,
@@ -249,14 +250,31 @@ describe("principal restrictions (authorization.md §3)", () => {
   };
 
   it("a results client uploads results only for its own competition", () => {
-    assert.equal(
-      authorize(resultsClient, "results.upload", { competitionId: COMPETITION_A }).allowed,
-      true,
-    );
-    assert.equal(
-      authorize(resultsClient, "results.upload", { competitionId: COMPETITION_B }).allowed,
-      false,
-    );
+    const may = (competitionId: string) =>
+      authorize(resultsClient, "results.upload", { competitionId, competitionEnded: false });
+    assert.equal(may(COMPETITION_A).allowed, true);
+    assert.equal(may(COMPETITION_B).allowed, false);
+  });
+
+  it("BR-AUTH-017: uploading ends with the competition, but not for Administrators", () => {
+    const decide = (principal: Principal, action: string, competitionEnded?: boolean) => {
+      const decision = authorize(principal, action, {
+        competitionId: COMPETITION_A,
+        ...(competitionEnded === undefined ? {} : { competitionEnded }),
+      });
+      return decision.allowed || decision.reason;
+    };
+    const operator = principalWith("judoshiai_operator");
+    assert.equal(decide(operator, "results.upload", false), true);
+    // Unknown is never read as "not ended".
+    for (const ended of [true, undefined]) {
+      assert.equal(decide(operator, "results.upload", ended), "competition_ended");
+      assert.equal(decide(operator, "results.view_upload_status", ended), true);
+      assert.equal(decide(principalWith("administrator"), "results.upload", ended), true);
+      for (const action of ["results.upload", "results.view_upload_status"]) {
+        assert.equal(decide(resultsClient, action, ended), "competition_ended");
+      }
+    }
   });
 
   it("a results client can do nothing else, not even public reads", () => {

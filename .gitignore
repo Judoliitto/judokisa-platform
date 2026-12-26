@@ -14,6 +14,8 @@ artifacts/
 # (specs/features/results-judoshiai-files.md BR-RES-032). The names are common, and ignored in every
 # folder on purpose (AC-RES-026): give another file of ours a name that is not in this list.
 local-imports/
+# What the API keeps in place of file storage (apps/api/src/storage)
+local-files/
 competitors.json
 results.json
 matches.json

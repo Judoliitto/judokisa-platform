@@ -108,7 +108,6 @@ async function publish(
       replaces: replaces === undefined ? await shownSet() : replaces,
       acceptedWarnings,
       uploadedByAccountId: null,
-      storageKey: null,
       via: "local_import",
     },
   );

@@ -1,7 +1,7 @@
 // The API router: one place where every operation is authorized (AGENTS.md hard rule 1,
 // specs/authorization.md §11). For each request, in this order:
 //   1. resolve the principal from the credential;
-//   2. read the JSON body, if any (conventions §13);
+//   2. read the JSON body, if any (conventions §13); an `upload` route's handler reads its own;
 //   3. refuse with 409 `date_of_birth_required` a signed-in caller whose Person has no date of
 //      birth, except on the routes marked `beforeDateOfBirth` (BR-ID-023, AC-ID-011);
 //   4. load the resource's scope facts (the route's `scope`), unless the caller is anonymous and
@@ -29,7 +29,14 @@ import { getCookie } from "hono/cookie";
 import { Hono, type Context } from "hono";
 import { credentialResolver, type PrincipalResolver } from "./principal.ts";
 import { ApiProblem, problem, problemBody } from "./problem.ts";
-import type { ApiResult, CacheClass, RequestContext, Route, Services } from "./route.ts";
+import type {
+  ApiResult,
+  CacheClass,
+  RequestContext,
+  Route,
+  Services,
+  UploadBody,
+} from "./route.ts";
 
 export const API_BASE = "/api/v1";
 
@@ -92,7 +99,7 @@ export function createApp(options: AppOptions): Hono {
           ? loggerFor(c).child({ accountId: logId(principal.accountId) })
           : loggerFor(c);
       loggers.set(c.req.raw, log);
-      const body = await readJsonBody(c.req.raw);
+      const body = route.upload ? undefined : await readJsonBody(c.req.raw);
       const usesCookie = route.operationId === "refreshSession" || route.operationId === "signOut";
       const sessionCookie = usesCookie ? getCookie(c, "__Secure-judokisa") : undefined;
       if (sessionCookie && principal.kind !== "visitor") throw problem(400, "multiple_credentials");
@@ -104,6 +111,7 @@ export function createApp(options: AppOptions): Hono {
         idempotencyKey: c.req.header("idempotency-key"),
         query: new URL(c.req.url).searchParams,
         body,
+        ...(route.upload ? { upload: uploadBody(c.req.raw) } : {}),
         log,
         services,
       };
@@ -254,9 +262,8 @@ function respond(route: Route, result: ApiResult, log: Logger): Response {
 
 async function readJsonBody(request: Request): Promise<unknown> {
   if (request.method === "GET" || request.method === "HEAD") return undefined;
-  const length = Number(request.headers.get("content-length") ?? "0");
-  if (length > MAX_BODY_BYTES) throw problem(413, "payload_too_large");
-  const bytes = await readLimited(request);
+  const bytes = await readLimited(request, MAX_BODY_BYTES);
+  if (bytes === null) throw problem(413, "payload_too_large");
   if (bytes.byteLength === 0) return undefined;
   const type = (request.headers.get("content-type") ?? "").split(";")[0]?.trim().toLowerCase();
   if (type !== "application/json") throw problem(415, "unsupported_media_type");
@@ -267,11 +274,17 @@ async function readJsonBody(request: Request): Promise<unknown> {
   }
 }
 
+const uploadBody = (request: Request): UploadBody => ({
+  contentType: request.headers.get("content-type") ?? undefined,
+  read: (maxBytes) => readLimited(request, maxBytes),
+});
+
 /**
  * The body, read chunk by chunk and given up as soon as it passes the limit: a body sent without
- * Content-Length (chunked) is never held in memory beyond it.
+ * Content-Length (chunked) is never held in memory beyond it. Null when it is too long.
  */
-async function readLimited(request: Request): Promise<Uint8Array> {
+async function readLimited(request: Request, maxBytes: number): Promise<Uint8Array | null> {
+  if (Number(request.headers.get("content-length") ?? "0") > maxBytes) return null;
   if (!request.body) return new Uint8Array();
   const reader = (request.body as ReadableStream<Uint8Array>).getReader();
   const chunks: Uint8Array[] = [];
@@ -280,10 +293,10 @@ async function readLimited(request: Request): Promise<Uint8Array> {
     const { done, value } = await reader.read();
     if (done) return Buffer.concat(chunks);
     size += value.byteLength;
-    if (size > MAX_BODY_BYTES) {
+    if (size > maxBytes) {
       // Not awaited: the answer must not wait for the rest of the upload.
       reader.cancel().catch(() => undefined);
-      throw problem(413, "payload_too_large");
+      return null;
     }
     chunks.push(value);
   }
