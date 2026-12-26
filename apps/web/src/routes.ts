@@ -52,6 +52,9 @@ export default [
       route("kilpailijat", "routes/manage-competitors.tsx"),
       route("henkilosto", "routes/manage-staff.tsx"),
       route("video", "routes/manage-video.tsx"),
+      // Publishing the results (features/results-interface.md §5).
+      route("tulokset", "routes/manage-results.tsx"),
+      route("tulokset/asetukset", "routes/manage-results-checklist.tsx"),
     ]),
     // Component catalogue, local and preview only (design-system.md §5.1, BR-UI-010).
     route("_dev/ui", "routes/dev-ui.tsx"),

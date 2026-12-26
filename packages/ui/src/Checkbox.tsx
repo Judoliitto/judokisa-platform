@@ -8,6 +8,11 @@ export interface CheckboxProps {
   label: string;
   /** Keeps the label for screen readers only, e.g. of a box that selects a table row. */
   isLabelHidden?: boolean;
+  /**
+   * Read after the label, not shown: tells apart boxes with the same label, e.g. which warning
+   * an "Accept" accepts.
+   */
+  labelDetail?: string | undefined;
   /** Some of what the box stands for is chosen, not all. */
   isIndeterminate?: boolean;
   /** The form field name and the value sent when checked. */
@@ -28,6 +33,7 @@ export interface CheckboxProps {
 export function Checkbox({
   label,
   isLabelHidden = false,
+  labelDetail,
   description,
   errorMessage,
   ...props
@@ -54,7 +60,10 @@ export function Checkbox({
             <Check className="invisible size-4 group-data-selected:visible" strokeWidth={3} />
           )}
         </span>
-        <span className={cx(isLabelHidden && "sr-only")}>{label}</span>
+        <span className={cx(isLabelHidden && "sr-only")}>
+          {label}
+          {labelDetail && <span className="sr-only">: {labelDetail}</span>}
+        </span>
       </CheckboxButton>
       {description && (
         <Text slot="description" className={DESCRIPTION}>

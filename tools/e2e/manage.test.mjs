@@ -36,7 +36,7 @@ after(async () => {
  */
 async function manageProblems(page) {
   const tab =
-    /^<a> "(Asetukset|Sarjat|Lisäkentät|Kilpailijat|Henkilöstö|Video)" reaches outside the page$/;
+    /^<a> "(Asetukset|Sarjat|Lisäkentät|Kilpailijat|Henkilöstö|Video|Tulokset)" reaches outside the page$/;
   // CI's browser has no Finnish hyphenation, so words must also fit without it.
   await page.addStyleTag({ content: "* { hyphens: manual !important }" });
   return (await layoutProblems(page)).filter((problem) => !tab.test(problem));
@@ -144,6 +144,7 @@ describe("manager shell", () => {
         "Kilpailijat",
         "Henkilöstö",
         "Video",
+        "Tulokset",
       ]);
       await tabs.getByRole("link", { name: "Henkilöstö" }).focus();
       await page.keyboard.press("Enter");
