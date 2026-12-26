@@ -103,12 +103,12 @@ The operator's backups (`shiai_yyyymmdd_hhmmss.shi`) are full copies of this fil
 - `id` (text) and `coachid` (text) are free fields. The CSV import maps an "ID" column into `id` (`import.c:39`). The JudoWeight JSON flow also uses `id`.
 - **The dialog for editing a competitor cuts `id` to 30 characters** (`competitors.c:1002`; trial run, every time). It saves the cut value also when something else was edited. Our UUID has 36 characters, so the export writes it in 26 (results-judoshiai-files.md `BR-RES-036`).
 - The CSV import, the database and `competitors.json` copy `id` as it is, without changing case or characters (`import.c:146`, `db-competitors.c:318`, `write-results.c:145`; whole UUIDs in the trial run). Only last names are put in capitals.
-- The messages of JudoWeight and of JudoShiai's own web page for editing competitors have room for 19 characters (`common/comm.h:409`). JudoWeight therefore can't find a competitor by our ID in either form; it saves only the weight and flags, so the ID stays. Saving on the web page cuts the ID (`httpd.c`, `set_competitor`). Both from the source, not tried.
+- The messages of JudoWeight and of JudoShiai's own web page for editing competitors have room for 19 characters (`common/comm.h:409`). JudoWeight therefore can't find a competitor by our ID in either form; it saves only the weight and flags, so the ID stays. Saving on the web page cuts the ID (`httpd.c`, `set_competitor`). Both from the source, not tried. Whether Finnish competitions scan IDs with JudoWeight is Q171.
 - There is no database UUID. If a competition uses more than one `.shi` (Q63), keys must include a source identifier.
 
 ### 4.2 Blue / white
 
-`matches.blue` is competitor 1 (`comp1`) and `matches.white` is competitor 2 (`comp2`), but the names of the columns don't tell the colours. The setting "White first" does, and it is on by default: competitor 1 then wears **white** (trial run: JudoTimer showed competitor 1 on white). No JSON file gives the setting. Which colour is used in Finland is Q165.
+`matches.blue` is competitor 1 (`comp1`) and `matches.white` is competitor 2 (`comp2`), but the names of the columns don't tell the colours. The setting "White first" does, and it is on by default: competitor 1 then wears **white** (trial run: JudoTimer showed competitor 1 on white). No JSON file gives the setting. In Finland contestant 1 wears white (Q165).
 
 ### 4.3 Scores and win codes
 

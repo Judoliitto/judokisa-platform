@@ -194,7 +194,7 @@ Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL s
 
 | Part | What it gives | Acceptance criteria |
 |---|---|---|
-| 7a Seeing results | The public pages, on made-up results loaded by the real import code | `AC-RES-001`, `AC-RES-002`, `AC-RES-003`, `AC-RES-004`, `AC-RES-005`, `AC-RES-006`, `AC-RES-007`, `AC-RES-008`, `AC-RES-009`, `AC-RES-010`, `AC-RES-011`, `AC-RES-016`, `AC-RES-017`, `AC-RES-019`, `AC-RES-024`, `AC-RES-025`, `AC-RES-026`, `AC-RES-027`, `AC-RES-028`; last and optional `AC-RES-023` |
+| 7a Seeing results | The public pages, on made-up results loaded by the real import code | `AC-RES-001`, `AC-RES-002`, `AC-RES-003`, `AC-RES-004`, `AC-RES-005`, `AC-RES-006`, `AC-RES-007`, `AC-RES-008`, `AC-RES-009`, `AC-RES-010`, `AC-RES-011`, `AC-RES-016`, `AC-RES-017`, `AC-RES-019`, `AC-RES-024`, `AC-RES-025`, `AC-RES-026`, `AC-RES-027`, `AC-RES-028`, `AC-RES-029`; last and optional `AC-RES-023` |
 | 7b Uploading | Check, preview, publish and correct in the browser | `AC-RES-012`, `AC-RES-013`, `AC-RES-014`, `AC-RES-015`, `AC-RES-018`, `AC-RES-020`, `AC-RES-021`, `AC-RES-022` |
 | 7c JudoShiai file | The CSV with entry IDs and the out-of-date warning; makes the merged classes of slice 4d usable | `AC-REG-111`, `AC-REG-117`, `AC-AUTH-006` |
 
@@ -221,7 +221,7 @@ Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL s
 | 7.3 | `listCompetitionResults` and `getClassResults`, with name links and the one rule for what is public; `getCompetition` gives the tab | `apps/api/src/results` (read), `openapi.yaml` | API part of `AC-RES-001`, `AC-RES-002`, `AC-RES-008`, `AC-RES-009`, `AC-RES-024` | 7.2b | Stronger |
 | 7.4 | Components: match, bracket, pool table, placements | `packages/ui`, design-system.md | Component tests for `BR-RES-008` to `BR-RES-013` | — | General-purpose |
 | 7.5 | Tulokset tab: classes, placements, category choice and search | `apps/web` tab route | `AC-RES-001`, `AC-RES-002`, `AC-RES-017` | 7.3, 7.4 | General-purpose |
-| 7.6 | Class page: bracket, pools, list | `apps/web` class route | `AC-RES-003` to `AC-RES-011`, `AC-RES-028` | 7.3, 7.4 | General-purpose |
+| 7.6 | Class page: bracket, pools, list | `apps/web` class route | `AC-RES-003` to `AC-RES-011`, `AC-RES-028`, `AC-RES-029` | 7.3, 7.4 | General-purpose |
 | 7.7 | File storage behind an interface, a local folder until slice 0b; `uploadResults` with dry run, `listResultsUploads`, on the same adapter and import service | `apps/api/src/results` (upload), `apps/api/src/storage`, `openapi.yaml` | `AC-RES-012`, `AC-RES-020`, `AC-RES-021`, `AC-RES-022` | 7.2a | Stronger |
 | 7.8 | *Mockup, no product code:* the upload screens, a class that isn't finished ("Kesken"), and a pool from which someone withdrew. Reviewed by an independent agent; it doesn't wait for Markus, who can ask for changes later | `specs/design` | None | — | General-purpose |
 | 7.9 | Upload screens for the operator and Administrators | `apps/web` management route | `AC-RES-013`, `AC-RES-014`, `AC-RES-015`, `AC-RES-018` | 7.7, 7.8 reviewed | General-purpose |
