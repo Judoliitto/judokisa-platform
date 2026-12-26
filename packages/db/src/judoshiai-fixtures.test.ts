@@ -9,7 +9,7 @@ import {
   judoshiaiFixtures,
   shortEntryId,
 } from "./judoshiai-fixtures.ts";
-import { generateEntries } from "./seed-entries.ts";
+import { clubNames, firstNames, generateEntries, surnames } from "./seed-entries.ts";
 import { readSeedFiles, readSeedSources } from "./seed.ts";
 
 // These checks read the files on disk and decode them on their own, without the generator's
@@ -213,17 +213,21 @@ describe("JudoShiai fixtures", () => {
   });
 
   it("from the trial run name only the seed's made-up people and real clubs", async () => {
-    const root = join(import.meta.dirname, "..", "..", "..");
-    const sources = (await readSeedSources(root)).toUpperCase();
+    const sources = await readSeedSources(join(import.meta.dirname, "..", "..", ".."));
+    const isListed = (names: string[], name: string) =>
+      names.some((one) => one.toUpperCase() === name.toUpperCase());
     for (const set of Object.keys(recordedSets)) {
       const competitors = (await read(set, "competitors.json")) as Competitor[];
       const placed = ((await read(set, "results.json")) as Result[]).flatMap(
         (result) => result.competitors,
       );
       for (const { first, last, club } of [...competitors, ...placed]) {
-        for (const text of [first, last, club]) {
-          assert.ok(text && sources.includes(text.toUpperCase()), `${set}: ${text}`);
-        }
+        // A generated person, or one that sample-data.md names in full.
+        const generated =
+          isListed([...firstNames.men, ...firstNames.women], first) && isListed(surnames, last);
+        const written = `${first} ${last.charAt(0)}${last.slice(1).toLowerCase()}`;
+        assert.ok(generated || sources.includes(`${written} `), `${set}: ${written}`);
+        assert.ok(isListed(clubNames, club) || sources.includes(`| ${club} |`), `${set}: ${club}`);
       }
       for (const { id } of competitors) {
         // Whole, cut to 30 characters by JudoShiai's own dialog, or added at the venue.
