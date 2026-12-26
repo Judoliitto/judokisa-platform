@@ -155,9 +155,14 @@ export function isPoolOrderExplained(pool: ResultsPool, matches: Matches): boole
     if (above.points !== null && row.points !== null && above.points !== row.points) {
       return above.points > row.points;
     }
+    // With unknown points in the pair, anyone with the same wins may be equal to it.
     const equal = rows.filter(
       (other) =>
-        other.wins === row.wins && (other.points === row.points || other.points === above.points),
+        other.wins === row.wins &&
+        (other.points === null ||
+          above.points === null ||
+          row.points === null ||
+          other.points === row.points),
     );
     return (
       equal.length === 2 &&
