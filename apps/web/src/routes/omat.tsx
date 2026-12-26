@@ -3,9 +3,10 @@
 // (BR-UI-015). Signed out, an invitation to sign in. Rendered in the browser: everything on it
 // depends on the session, and the server sends the same page to everyone.
 import { useContext, useEffect, useRef, useState } from "react";
-import { Avatar, Card, CardRow, CompetitionCard, Link, Plus, Skeleton } from "@judokisa/ui";
+import { Avatar, Card, CardRow, CompetitionCard, Link, Skeleton } from "@judokisa/ui";
 import { useLocation } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
+import { NewCompetitionLink } from "../components/NewCompetitionLink";
 import { EntryBadge } from "../components/my-registrations/EntryBadge";
 import { PeopleBlock } from "../components/omat/PeopleBlock";
 import { OmatRow, SECTION_HEADING } from "../components/omat/parts";
@@ -245,7 +246,6 @@ function MyRegistrationsBlock() {
 function TasksBlock() {
   const t = useTranslations("omat");
   const shell = useTranslations("manage.shell");
-  const create = useTranslations("manage.create");
   const locale = useLocale() === "en" ? "en" : "fi";
   const texts = useManagedCardTexts();
   const tasks = useContext(MyTasksContext);
@@ -259,16 +259,6 @@ function TasksBlock() {
       <h2 id="tasks-heading" className={SECTION_HEADING}>
         {t("tasksHeading")}
       </h2>
-      {canCreate && (
-        <p className="px-1 pt-1">
-          <Link variant="primary" href={`${myCompetitionsPath(locale)}/uusi`}>
-            <span className="unskew-control flex items-center gap-2">
-              <Plus aria-hidden="true" className="size-4 shrink-0" />
-              {create("heading")}
-            </span>
-          </Link>
-        </p>
-      )}
       {tasks.state === "loading" ? (
         <Skeleton label={shell("loadingList")} />
       ) : tasks.state === "failed" ? (
@@ -284,6 +274,7 @@ function TasksBlock() {
           ))}
         </ul>
       )}
+      {canCreate && tasks.state !== "loading" && <NewCompetitionLink />}
       {tasks.manages && (
         <p className="pt-2">
           <Link variant="standalone" href={myCompetitionsPath(locale)}>

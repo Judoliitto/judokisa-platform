@@ -5,6 +5,7 @@ import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Button, CompetitionCard, Link, Search, Select, Skeleton, TextField } from "@judokisa/ui";
 import { data } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
+import { NewCompetitionLink } from "../components/NewCompetitionLink";
 import { pathInLocale } from "../i18n/locale";
 import { useManagedCardTexts } from "../lib/managed-card-texts";
 import { browserApi } from "../lib/api";
@@ -15,13 +16,7 @@ import {
   type CompetitionDetails,
 } from "../lib/competition-details";
 import { webConfig } from "../lib/config.server";
-import {
-  managedCard,
-  mayCreate,
-  myCompetitionsPath,
-  type CompetitionStatus,
-  type ManagedSummary,
-} from "../lib/manage";
+import { managedCard, mayCreate, type CompetitionStatus, type ManagedSummary } from "../lib/manage";
 import { omatPath, type PageHandle } from "../lib/navigation";
 import { SessionContext } from "../lib/session";
 
@@ -55,7 +50,6 @@ export default function MyCompetitions() {
   const account = context?.session?.account;
   const signedIn = account?.accountId;
   const creates = account?.accountState === "active" && mayCreate(account.roles);
-  const create = useTranslations("manage.create");
   const locale = useLocale();
 
   return (
@@ -64,13 +58,7 @@ export default function MyCompetitions() {
       <h1 className="font-display text-title font-extrabold text-navy-600 uppercase italic">
         {t("heading")}
       </h1>
-      {creates && (
-        <p>
-          <Link variant="button" href={`${myCompetitionsPath(locale)}/uusi`}>
-            {create("heading")}
-          </Link>
-        </p>
-      )}
+      {creates && <NewCompetitionLink />}
       {context?.restoring ? (
         <Skeleton label={t("loadingList")} />
       ) : !signedIn ? (

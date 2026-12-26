@@ -146,6 +146,22 @@ describe("AC-UI-013 — Omat shows the groups that apply", () => {
       await tasks.getByRole("link", { name: /Espoon Kevätjudo 2027/ }).waitFor();
       await tasks.getByRole("link", { name: "Kaikki tehtävät" }).waitFor();
       assert.deepEqual(await layoutProblems(page), []);
+      const links = await tasks.getByRole("link").allTextContents();
+      assert.ok(
+        links.findIndex((text) => text.includes("Espoon Kevätjudo 2027")) <
+          links.indexOf("Uusi kilpailu"),
+      );
+      assert.ok(links.indexOf("Uusi kilpailu") < links.indexOf("Kaikki tehtävät"));
+      const shortcut = tasks.getByRole("link", { name: "Uusi kilpailu" });
+      const style = await shortcut.getAttribute("class");
+      assert.equal(await shortcut.locator("svg").count(), 1);
+      await tasks.getByRole("link", { name: "Kaikki tehtävät" }).click();
+      const create = page.getByRole("main").getByRole("link", { name: "Uusi kilpailu" });
+      await create.waitFor();
+      assert.equal(await create.getAttribute("class"), style);
+      assert.equal(await create.locator("svg").count(), 1);
+      await create.click();
+      await page.getByRole("heading", { name: "Uusi kilpailu", level: 1 }).waitFor();
     });
   });
 });
