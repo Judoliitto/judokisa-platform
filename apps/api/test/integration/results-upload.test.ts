@@ -942,6 +942,13 @@ describe("results uploads", () => {
     await outcomeOf(await upload(account.kaisa, await files("completed")), 201);
     const all = logs.join("\n");
     assert.match(all, /results\.published/);
-    assert.doesNotMatch(all, /rejectedFields|KOSKINEN|Seinäjoen|T18|info\.json|judokisa-uploads/);
+    assert.doesNotMatch(all, /rejectedFields|KOSKINEN|Seinäjoen|info\.json|judokisa-uploads/);
+    const withoutTimestamps = logs.map((line) => {
+      const entry = JSON.parse(line) as Record<string, unknown>;
+      assert.match(String(entry["time"]), /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+      delete entry["time"];
+      return JSON.stringify(entry);
+    });
+    assert.doesNotMatch(withoutTimestamps.join("\n"), /T18/);
   });
 });
