@@ -44,8 +44,7 @@ async function onOmat(persona, run, { prepare } = {}) {
     await prepare?.(page);
     await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: persona }).click();
-    await page.getByText("Kirjautuneena " + persona).waitFor();
-    await page.goto(origin + "/omat", { waitUntil: "networkidle" });
+    await page.waitForURL(origin + "/omat");
     const main = page.getByRole("main");
     await main.getByRole("heading", { level: 2, name: "Henkilöt" }).waitFor();
     await run(page, main);
@@ -185,8 +184,8 @@ describe("Omat while the tasks load (BR-UI-015)", () => {
         const page = await context.newPage();
         await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
         await page.getByRole("button", { name: persona }).click();
-        await page.getByText("Kirjautuneena " + persona).waitFor();
-        await page.waitForLoadState("networkidle");
+        await page.waitForURL(origin + "/omat");
+        await page.getByRole("heading", { level: 2, name: "Henkilöt" }).waitFor();
 
         const held = Promise.withResolvers();
         await page.route("**/manage/competitions?*", async (route) => {

@@ -2,8 +2,9 @@
 // user's next registrations, their tasks as staff, the persons they act for and their account
 // (BR-UI-015). Signed out, an invitation to sign in. Rendered in the browser: everything on it
 // depends on the session, and the server sends the same page to everyone.
-import { useContext, useEffect, useState } from "react";
-import { Card, CardRow, CompetitionCard, Link, Skeleton } from "@judokisa/ui";
+import { useContext, useEffect, useRef, useState } from "react";
+import { Avatar, Card, CardRow, CompetitionCard, Link, Skeleton } from "@judokisa/ui";
+import { useLocation } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
 import { EntryBadge } from "../components/my-registrations/EntryBadge";
 import { PeopleBlock } from "../components/omat/PeopleBlock";
@@ -22,6 +23,7 @@ import { managedCard, myCompetitionsPath } from "../lib/manage";
 import { useManagedCardTexts } from "../lib/managed-card-texts";
 import { MyTasksContext } from "../lib/my-tasks";
 import { accountPath, profilePath, recordPath, type PageHandle } from "../lib/navigation";
+import type { Person } from "../lib/profile";
 import { SessionContext } from "../lib/session";
 import type { Route } from "./+types/omat";
 
@@ -43,6 +45,7 @@ export default function Omat({ loaderData }: Route.ComponentProps) {
   const signIn = useTranslations("signIn");
   const locale = useLocale() === "en" ? "en" : "fi";
   const context = useContext(SessionContext);
+  const state: unknown = useLocation().state;
   const person = context?.session?.account.person;
   const accountId = context?.session?.account.accountId;
   // On a phone Tehtävät is above Henkilöt and Tili: they wait until it is known whether it is
@@ -93,7 +96,13 @@ export default function Omat({ loaderData }: Route.ComponentProps) {
   return (
     <div className={PAGE}>
       <title>{t("title")}</title>
-      <h1 className={HEADING}>{t("greeting", { name: person.firstName })}</h1>
+      <Greeting
+        key={accountId}
+        personId={person.id}
+        firstName={person.firstName}
+        lastName={person.lastName}
+        focus={state === "mock-sign-in"}
+      />
       <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10">
         <div className="flex min-w-0 flex-col gap-8 lg:w-3/5">
           <MyRegistrationsBlock key={context.session?.account.accountId} />
@@ -104,6 +113,53 @@ export default function Omat({ loaderData }: Route.ComponentProps) {
           <AccountBlock />
         </div>
       </div>
+    </div>
+  );
+}
+
+function Greeting({
+  personId,
+  firstName,
+  lastName,
+  focus,
+}: {
+  personId: string;
+  firstName: string;
+  lastName: string;
+  focus: boolean;
+}) {
+  const t = useTranslations("omat");
+  const call = useAuthorized();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [picture, setPicture] = useState<Pick<Person, "avatar" | "avatarBelt">>();
+
+  useEffect(() => {
+    if (focus) heading.current?.focus();
+  }, [focus]);
+
+  useEffect(() => {
+    let active = true;
+    call((headers) =>
+      browserApi.GET("/persons/{personId}", { headers, params: { path: { personId } } }),
+    ).then(
+      ({ data }) => {
+        if (active && data) setPicture({ avatar: data.avatar, avatarBelt: data.avatarBelt });
+      },
+      () => {
+        // The greeting uses initials if the profile could not be read.
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [call, personId]);
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <Avatar name={`${firstName} ${lastName}`} tone="solid" size="lg" {...picture} />
+      <h1 className={`min-w-0 ${HEADING}`} ref={heading} tabIndex={-1}>
+        {t("greeting", { name: firstName })}
+      </h1>
     </div>
   );
 }

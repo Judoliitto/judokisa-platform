@@ -86,7 +86,7 @@ async function as(persona, run, { viewport = PHONE, text } = {}) {
     if (persona) {
       await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
       await page.getByRole("button", { name: persona }).click();
-      await page.getByText("Kirjautuneena " + persona).waitFor();
+      await page.waitForURL(origin + "/omat");
     }
     const open = (path) => page.goto(origin + path, { waitUntil: "networkidle" });
     return await run(page, page.getByRole("main"), open);
@@ -221,8 +221,8 @@ describe("AC-REC-007 — Choosing an avatar", () => {
   const drawn = (scope) => scope.locator("svg:has([class*=fill-belt-])").first();
 
   /**
-   * The same drawing in all four places: the fox in the belt that the profile's choices have.
-   * Without a chosen avatar, initials in all four.
+   * The same drawing in each place: the fox in the belt that the profile's choices have.
+   * Without a chosen avatar, each shows initials.
    */
   async function assertEverywhere(belt) {
     const seen = [];
@@ -246,6 +246,12 @@ describe("AC-REC-007 — Choosing an avatar", () => {
       const heading = main.getByRole("heading", { level: 1, name: "Iida Lehtinen" });
       await heading.waitFor();
       seen.push(["private record", await pictureOf(beside(heading))]);
+      await open("/omat");
+      const greeting = main.getByRole("heading", { level: 1, name: "Hei Iida" });
+      await greeting.waitFor();
+      const greetingRow = greeting.locator("..");
+      if (belt) await drawn(greetingRow).waitFor();
+      seen.push(["Omat", await pictureOf(greetingRow)]);
     });
     await as(null, async (page, main, open) => {
       await open(PAGE);
@@ -282,7 +288,7 @@ describe("AC-REC-007 — Choosing an avatar", () => {
   const grade = (value) =>
     db.query("UPDATE persons SET judo_grade = $2 WHERE id = $1", [IIDA, value]);
 
-  it("AC-REC-007: the fox shows in all four places and its belt follows the grade", async () => {
+  it("AC-REC-007: the fox shows wherever the avatar appears and its belt follows the grade", async () => {
     await assertEverywhere(null);
     await choose("Kettu");
     await assertEverywhere("green");

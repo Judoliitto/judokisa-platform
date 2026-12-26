@@ -354,6 +354,8 @@ The links come from **one list** in `apps/web` (label, address, section, who see
 
 **The personal links** are Ilmoittautumiset, Henkilöt and Omat tiedot (Q144). Omat is in the bar and the web header, so it is not repeated in the menus. "Kuka voi toimia puolestani" and the account page are reached from Omat.
 
+On Omat, a signed-in person's greeting has their chosen avatar and current belt beside it, or their initials if they have no avatar. The greeting is the page heading and the avatar beside it is decorative.
+
 **Omat's groups** (Q144, mockup [design/omat-navigation-mockup.html](design/omat-navigation-mockup.html)), in this order on the phone; on the web the first two are in the left column:
 
 | Group | Contents |

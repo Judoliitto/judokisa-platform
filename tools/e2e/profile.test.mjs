@@ -92,7 +92,7 @@ async function onProfile(signIn, path, run, { text } = {}) {
     if (text) await setTextSize(page, text);
     await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
     await signIn(page);
-    await page.getByText("Kirjautuneena ").waitFor();
+    await page.waitForURL(origin + "/omat");
     await page.goto(origin + path, { waitUntil: "networkidle" });
     const main = page.getByRole("main");
     await main.getByRole("heading", { level: 2, name: fi.sections.avatar }).waitFor();
