@@ -40,7 +40,8 @@ export type BackName =
   | "nav.competitions"
   | "nav.search"
   | "omat.title"
-  | "profile.title";
+  | "profile.title"
+  | "resultsClass.back";
 
 /** Back from a page under a competition: the competition, by name once it has loaded. */
 export function competitionBack({ locale, params, matches }: BackContext): BackTarget {

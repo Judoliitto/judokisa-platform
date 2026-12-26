@@ -25,6 +25,7 @@ import { DevUiF2 } from "../components/DevUiF2";
 import { DevUiF4 } from "../components/DevUiF4";
 import { DevUiF8 } from "../components/DevUiF8";
 import { DevUiF9 } from "../components/DevUiF9";
+import { DevUiResults } from "../components/DevUiResults";
 import { DevUiFamily } from "../components/DevUiFamily";
 import { webConfig } from "../lib/config.server";
 import { finnishToday } from "../lib/dates";
@@ -408,6 +409,10 @@ export default function DevUi({ loaderData }: Route.ComponentProps) {
 
       <Section title={t("devUi.record")}>
         <DevUiF9 />
+      </Section>
+
+      <Section title={t("devUi.results")}>
+        <DevUiResults pathname={pathname} />
       </Section>
 
       <Section title={t("devUi.pageShell")}>

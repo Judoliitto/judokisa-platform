@@ -197,7 +197,8 @@ export function MatchCard({ view, match, round, isCompact, isVoid }: MatchCardPr
   const number = (
     <span className="whitespace-nowrap text-muted">{labels.matchShort(match.number)}</span>
   );
-  const foot = "flex min-h-8 w-full flex-wrap items-center gap-x-2 px-2 py-1 text-left text-meta";
+  const foot =
+    "flex min-h-8 w-full flex-wrap items-center gap-x-2 px-2 py-1 text-left text-meta wrap-anywhere hyphens-auto";
 
   let state: ReactNode = labels.notFought;
   if (isLive) state = labels.inProgress;
@@ -292,18 +293,26 @@ export function MatchList({
   view,
   matches,
   round,
+  rounds,
   voided,
 }: {
   view: ResultsView;
   matches: readonly ResultsMatch[];
+  /** The round or pool of all of them, or `rounds` for one by match number. */
   round?: string | undefined;
+  rounds?: ReadonlyMap<number, string> | undefined;
   voided?: ((match: ResultsMatch) => boolean) | undefined;
 }) {
   return (
     <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
       {matches.map((match) => (
         <li key={match.number} className="min-w-0">
-          <MatchCard view={view} match={match} round={round} isVoid={voided?.(match) ?? false} />
+          <MatchCard
+            view={view}
+            match={match}
+            round={rounds?.get(match.number) ?? round}
+            isVoid={voided?.(match) ?? false}
+          />
         </li>
       ))}
     </ul>
