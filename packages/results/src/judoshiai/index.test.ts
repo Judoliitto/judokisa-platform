@@ -120,7 +120,7 @@ const written = (files: Sources) =>
   new Map(Object.entries(files).map(([name, value]) => [`${name}.json`, encode(value)]));
 const errorsOf = (files: ReadonlyMap<string, Uint8Array>, options?: ReadOptions) => {
   const answer = readJudoshiaiFiles(files, options);
-  return answer.ok ? [] : answer.errors.map((one) => [one.code, one.file, one.field]);
+  return answer.ok ? [] : answer.errors.map((one) => [one.code, one.file, one.item]);
 };
 /** The first match of the class with these values. */
 const decoded = (extra: Row, mtime = 180) => {
@@ -424,47 +424,35 @@ describe("BR-RES-017: refused files", () => {
     ]);
   });
 
-  it("another form, told by the field and never by its value", () => {
-    const cases: [change: (files: Sources) => void, file: string, field: string | null][] = [
-      [(files) => (files.info = {}), "info.json", "date"],
-      [
-        (files) => (files.categories = { categories: [{}] }),
-        "categories.json",
-        "categories[0].category",
-      ],
+  it("another form, told by the item and never by a value or field name", () => {
+    const cases: [change: (files: Sources) => void, file: string, item: number | null][] = [
+      [(files) => (files.info = {}), "info.json", null],
+      [(files) => (files.categories = { categories: [{}] }), "categories.json", 1],
       [
         (files) => files.categories.categories.push({ ix: 2, category: "T15-36" }),
         "categories.json",
-        "categories[1].category",
+        2,
       ],
       [(files) => (files.competitors = { KOSKINEN: 1 } as never), "competitors.json", null],
-      [(files) => files.competitors.push(person(10)), "competitors.json", "[3]"],
+      [(files) => files.competitors.push(person(10)), "competitors.json", 4],
       [
         (files) => files.competitors.push(person(13, { last: "KOSKINEN".repeat(30) })),
         "competitors.json",
-        "[3].last",
+        4,
       ],
-      [
-        (files) => files.competitors.push(person(13, { first: 7 })),
-        "competitors.json",
-        "[3].first",
-      ],
-      [
-        (files) => files.results.push({ category: "T15-36", competitors: [] }),
-        "results.json",
-        "[1]",
-      ],
-      [(files) => (files.matches[1] = fight(1, 10, 12)), "matches.json", "[1]"],
-      [(files) => (files.matches[2] = fight(3, 11, 11)), "matches.json", "[2].comp2"],
+      [(files) => files.competitors.push(person(13, { first: 7 })), "competitors.json", 4],
+      [(files) => files.results.push({ category: "T15-36", competitors: [] }), "results.json", 2],
+      [(files) => (files.matches[1] = fight(1, 10, 12)), "matches.json", 2],
+      [(files) => (files.matches[2] = fight(3, 11, 11)), "matches.json", 3],
       ...["KOSKINEN", 1.5, -1, 2 ** 40, null].map((value): (typeof cases)[number] => [
         (files) => (files.matches[2] = fight(3, 11, 12, { score1: value })),
         "matches.json",
-        "[2].score1",
+        3,
       ]),
     ];
-    for (const [change, file, field] of cases) {
+    for (const [change, file, item] of cases) {
       const errors = errorsOf(written(sources(change)));
-      assert.deepEqual(errors, [["unexpected_form", file, field]]);
+      assert.deepEqual(errors, [["unexpected_form", file, item]]);
       assert.doesNotMatch(JSON.stringify(errors), /KOSKINEN/);
     }
   });
@@ -475,8 +463,8 @@ describe("BR-RES-017: refused files", () => {
       results.push({ category: "T15-40", competitors: [] });
     });
     assert.deepEqual(errorsOf(written(files)), [
-      ["unknown_class", "results.json", "[1].category"],
-      ["unknown_class", "matches.json", "[3].category"],
+      ["unknown_class", "results.json", 2],
+      ["unknown_class", "matches.json", 4],
     ]);
   });
 
@@ -485,7 +473,7 @@ describe("BR-RES-017: refused files", () => {
     const weekend = { dates: { first: "2026-10-17", last: "2026-10-18" } };
     assert.deepEqual(errorsOf(dated("18.10.2026"), weekend), []);
     for (const date of ["2026-10-16", "19.10.2026"]) {
-      assert.deepEqual(errorsOf(dated(date), weekend), [["wrong_date", "info.json", "date"]]);
+      assert.deepEqual(errorsOf(dated(date), weekend), [["wrong_date", "info.json", null]]);
       assert.deepEqual(errorsOf(dated(date)), []);
     }
     assert.deepEqual(read(dated("17.-18.10.2026"), weekend).warnings, [
@@ -518,7 +506,13 @@ describe("BR-RES-017: any values", () => {
         accepted += 1;
         prepareResults(answer.results).results.classes.forEach(describeStructure);
       } else {
-        assert.doesNotMatch(JSON.stringify(answer), /KOSKINEN/);
+        // BR-RES-029: also no name of a field.
+        for (const { item, ...error } of answer.errors) {
+          assert.ok(item === null || Number.isInteger(item));
+          assert.deepEqual(Object.keys(error), ["code", "file"]);
+          assert.ok(error.file === null || FILE_NAMES.includes(error.file));
+          assert.match(error.code, /^(unexpected_form|unknown_class)$/);
+        }
       }
     }
     assert.ok(accepted > 0 && accepted < 400, String(accepted));

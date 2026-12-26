@@ -1,6 +1,6 @@
 // The form of JudoShiai's "Print All" files (specs/features/results-judoshiai-files.md §3,
 // packages/db/seed/judoshiai/README.md), read as untrusted input. An error names the file and
-// the field, never a value from the files.
+// which item of it, never a value or a field name (BR-RES-029).
 
 export const FILE_NAMES = [
   "info.json",
@@ -30,8 +30,8 @@ export type ReadErrorCode =
 export interface ReadError {
   code: ReadErrorCode;
   file: FileName | null;
-  /** The field in the file, e.g. "[3].score1", without its value. */
-  field: string | null;
+  /** Which competitor, class, result or match of the file, from 1; null when it isn't one of them. */
+  item: number | null;
 }
 
 export interface Info {
@@ -84,32 +84,32 @@ export interface Files {
 }
 
 class FormError extends Error {
-  readonly field: string;
-  constructor(field: string) {
+  readonly item: number | null;
+  constructor(item: number | null) {
     super("Unexpected form");
-    this.field = field;
+    this.item = item;
   }
 }
 
-/** A value of the file and where it is. */
+/** A value of the file and the item of the outermost list that it is in. */
 class Node {
   readonly #value: unknown;
-  readonly #path: string;
+  readonly #item: number | null;
 
-  constructor(value: unknown, path = "") {
+  constructor(value: unknown, item: number | null = null) {
     this.#value = value;
-    this.#path = path;
+    this.#item = item;
   }
 
   fail(): never {
-    throw new FormError(this.#path);
+    throw new FormError(this.#item);
   }
 
   get(field: string): Node {
     const value = this.#value;
     if (typeof value !== "object" || value === null || Array.isArray(value)) return this.fail();
     const own = Object.hasOwn(value, field) ? (value as Record<string, unknown>)[field] : undefined;
-    return new Node(own, this.#path === "" ? field : `${this.#path}.${field}`);
+    return new Node(own, this.#item);
   }
 
   /** The items, no two of which have the same key. */
@@ -117,7 +117,7 @@ class Node {
     if (!Array.isArray(this.#value)) return this.fail();
     const keys = new Set<unknown>();
     return this.#value.map((value: unknown, index) => {
-      const node = new Node(value, `${this.#path}[${String(index)}]`);
+      const node = new Node(value, this.#item ?? index + 1);
       const item = read(node);
       const key = keyOf(item);
       if (keys.has(key)) node.fail();
@@ -151,7 +151,7 @@ const readCategories = (root: Node): Category[] => {
     (one) => {
       const category = one.get("category").text();
       // results.json knows a class by its name only.
-      if (category === "" || names.has(category)) one.get("category").fail();
+      if (category === "" || names.has(category)) one.fail();
       names.add(category);
       return {
         ix: one.get("ix").number(),
@@ -212,7 +212,7 @@ const readMatches = (root: Node): Match[] =>
         legend: one.get("legend").number(),
       };
       // Nobody (1) or not known yet (0) can be on both sides, a competitor can't.
-      if (match.comp1 === match.comp2 && match.comp1 > 1) one.get("comp2").fail();
+      if (match.comp1 === match.comp2 && match.comp1 > 1) one.fail();
       return match;
     },
     (match) => `${String(match.category)}/${String(match.number)}`,
@@ -225,14 +225,14 @@ export function parseFiles(
   let bytes = 0;
   for (const content of files.values()) bytes += content.byteLength;
   if (bytes > MAX_BYTES) {
-    return { ok: false, errors: [{ code: "files_too_large", file: null, field: null }] };
+    return { ok: false, errors: [{ code: "files_too_large", file: null, item: null }] };
   }
 
   const errors: ReadError[] = [];
   const read = <T>(file: FileName, reader: (root: Node) => T): T | null => {
     const content = files.get(file);
     if (!content) {
-      errors.push({ code: "file_missing", file, field: null });
+      errors.push({ code: "file_missing", file, item: null });
       return null;
     }
     let value: unknown;
@@ -240,14 +240,14 @@ export function parseFiles(
       value = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(content));
     } catch {
       // The error's own message quotes the file.
-      errors.push({ code: "invalid_json", file, field: null });
+      errors.push({ code: "invalid_json", file, item: null });
       return null;
     }
     try {
       return reader(new Node(value));
     } catch (error) {
       if (!(error instanceof FormError)) throw error;
-      errors.push({ code: "unexpected_form", file, field: error.field || null });
+      errors.push({ code: "unexpected_form", file, item: error.item });
       return null;
     }
   };
@@ -264,12 +264,10 @@ export function parseFiles(
   const lostResult = results.findIndex((one) => !names.has(one.category));
   const lostMatch = matches.findIndex((one) => !numbers.has(one.category));
   if (lostResult >= 0) {
-    const field = `[${String(lostResult)}].category`;
-    errors.push({ code: "unknown_class", file: "results.json", field });
+    errors.push({ code: "unknown_class", file: "results.json", item: lostResult + 1 });
   }
   if (lostMatch >= 0) {
-    const field = `[${String(lostMatch)}].category`;
-    errors.push({ code: "unknown_class", file: "matches.json", field });
+    errors.push({ code: "unknown_class", file: "matches.json", item: lostMatch + 1 });
   }
   return errors.length > 0
     ? { ok: false, errors }
