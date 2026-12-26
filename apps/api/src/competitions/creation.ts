@@ -12,6 +12,7 @@ import {
   replayWindow,
 } from "./creation-repository.ts";
 import type { LEVELS } from "./calendar.ts";
+import { insertAssignment } from "./staff-repository.ts";
 
 export interface NewCompetition {
   name: string;
@@ -21,7 +22,8 @@ export interface NewCompetition {
 }
 
 type CreationResult =
-  { outcome: "idempotency_key_reused" } | { outcome: "created"; competition: ManagedCompetition };
+  | { outcome: "idempotency_key_reused" }
+  | { outcome: "created" | "replayed"; competition: ManagedCompetition };
 
 export function createDraft(
   transactions: TransactionRunner,
@@ -36,7 +38,7 @@ export function createDraft(
     if (previous && now.getTime() - previous.updated_at.getTime() < replayWindow) {
       if (previous.request_body !== request) return { outcome: "idempotency_key_reused" };
       return {
-        outcome: "created",
+        outcome: "replayed",
         competition: JSON.parse(previous.response_body) as ManagedCompetition,
       };
     }
@@ -47,6 +49,9 @@ export function createDraft(
     if (draft.level !== "Kata" && draft.level !== "Team")
       await insertCategories(tx, id, nextId, now);
     await insertDraftPages(tx, id, nextId, now);
+    const staffId = nextId();
+    const creator = { accountId: key.actorAccountId, role: "competition_manager" } as const;
+    await insertAssignment(tx, staffId, id, creator, key.actorAccountId);
     await appendAudit(tx, {
       actorAccountId: key.actorAccountId,
       action: "competition_created",
@@ -55,6 +60,16 @@ export function createDraft(
       entityId: id,
       before: null,
       after: { ...draft, slug, status: "draft" },
+    });
+
+    await appendAudit(tx, {
+      actorAccountId: key.actorAccountId,
+      action: "competition_staff_added",
+      occurredAt: now,
+      entityType: "competition_staff",
+      entityId: staffId,
+      before: null,
+      after: { competitionId: id, ...creator },
     });
 
     const competition = await loadManagedCompetition(tx, id, now);

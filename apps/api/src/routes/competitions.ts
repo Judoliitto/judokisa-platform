@@ -23,7 +23,7 @@ import {
   categoryEdit,
   categoryEditScope,
 } from "../competitions/category-edit-http.ts";
-import { createCompetition, deniedCreation } from "../competitions/creation-http.ts";
+import { createCompetition } from "../competitions/creation-http.ts";
 import { managedResponse, managedScope } from "../competitions/managed-http.ts";
 import { readCompetition } from "../competitions/management.ts";
 import { competitionScope } from "../competitions/managed-repository.ts";
@@ -200,7 +200,6 @@ export const competitionRoutes = [
     path: "/competitions",
     permission: "competition.create",
     deniedStatus: 403,
-    deniedValidation: deniedCreation,
     handler: (context) => createCompetition(context, "competition.create"),
   }),
   defineRoute({

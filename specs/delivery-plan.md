@@ -31,7 +31,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 0a | Local walking skeleton | The local stack and CI run one real page from the database through the API and the authorization layer; the design system foundation exists | 19.12.2026 | Delivered |
 | 1 | F1 Public calendar | Anyone can browse competitions and see a competition's overview, with a read-only video page | 19.12.2026 | Delivered |
 | 2 | F3 Mock sign-in | A developer signs in as any persona from the seed; an adult signs up; sessions and sign-out work; authorization is real | 20.12.2026 (local) | Delivered |
-| 3 | F8 Competition setup | An Administrator creates a competition; its manager sets it up, staffs, publishes and completes it | 21.12.2026 | Delivered |
+| 3 | F8 Competition setup | An authorized creator makes a draft and becomes its manager; the manager sets it up, staffs, publishes and completes it | 21.12.2026 | Delivered |
 | 3b | Phone navigation and Omat | The bottom bar, Valikko, the account menu, a first Omat page and competition search (Q109) | 22.12.2026 | Delivered |
 | 4 | F4 Registration | An adult registers themselves, and a guardian registers their children, with capacity, a waiting list, withdrawal and My registrations | 22.12.2026 | Delivered |
 | 4b | F2 Public competitor list | Anyone can filter, search and sort the competitors of a competition | 23.12.2026 | Delivered |

@@ -330,7 +330,11 @@ actions:
 
   - id: competition.create
     prd_row: Create competition (non-KV)
-    grants: { administrator: all }
+    grants:
+      administrator: all
+      commission: all
+      competition_manager: all
+    notes: A Competition Manager qualifies while any of their Competition Manager assignments is unremoved (BR-CMP-006).
     open:
       - role: coordinator
         question: Q6
@@ -341,6 +345,8 @@ actions:
     grants:
       administrator: all
       commission: all
+      competition_manager: all
+    notes: A Competition Manager qualifies while any of their Competition Manager assignments is unremoved (BR-CMP-006).
 
   - id: competition.view_manage
     prd_row: "§4.1 View a competition's management pages, including drafts and the staff list"

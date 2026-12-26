@@ -639,8 +639,6 @@
       "addressHint": "The competition's address comes from the name.",
       "level": "Level",
       "levelHint": "Kata and Team competitions get no default categories.",
-      "kvLevel": "KV – international competition",
-      "kvOnly": "You can create KV competitions. An administrator creates competitions of other levels.",
       "startsOn": "Starts (d.m.yyyy)",
       "endsOn": "Ends (d.m.yyyy)",
       "submit": "Create draft",

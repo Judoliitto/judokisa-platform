@@ -38,13 +38,12 @@ const draft: ManagedSummary = {
 };
 
 describe("manage", () => {
-  it("AC-CMP-005: only an Administrator creates other levels; the Commission creates KV", () => {
-    assert.deepEqual(mayCreate(["administrator"]), { other: true, kv: true });
-    assert.deepEqual(mayCreate(["commission"]), { other: false, kv: true });
-    assert.deepEqual(mayCreate(["coordinator", "competition_manager"]), {
-      other: false,
-      kv: false,
-    });
+  it("AC-CMP-005: Administrators, Commission members and assigned Competition Managers can create", () => {
+    assert.equal(mayCreate(["administrator"]), true);
+    assert.equal(mayCreate(["commission"]), true);
+    assert.equal(mayCreate(["competition_manager"]), true);
+    assert.equal(mayCreate(["coordinator", "competition_responsible", "video_operator"]), false);
+    assert.equal(mayCreate([]), false);
   });
 
   it("previews the address a name gets", () => {

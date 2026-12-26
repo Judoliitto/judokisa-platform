@@ -250,8 +250,7 @@ function TasksBlock() {
   const texts = useManagedCardTexts();
   const tasks = useContext(MyTasksContext);
   const account = useContext(SessionContext)?.session?.account;
-  const { other, kv } = mayCreate(account?.roles ?? []);
-  const canCreate = account?.accountState === "active" && (other || kv);
+  const canCreate = account?.accountState === "active" && mayCreate(account.roles);
 
   if (tasks.state === "none" && !canCreate) return null;
 

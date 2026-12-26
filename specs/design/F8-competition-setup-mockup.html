@@ -572,9 +572,7 @@ function create(mode) {
   const copy = mode === "copy";
   const commission = mode === "commission";
   const user = commission ? "antti" : "kaisa";
-  const levelField = commission
-    ? `<div class="stack">${ro("Taso", "KV – kansainvälinen kilpailu")}<p class="meta">Voit luoda KV-kilpailuja. Muun tason kilpailut luo ylläpitäjä.</p></div>`
-    : radios("Taso", LEVELS.map((l) => ({ l, on: copy ? l === "Muu" : l === "SC" })), { kind: "pills", hint: copy ? "Kopioitu kilpailusta Espoon Kevätjudo 2026." : "Kata- ja Joukkue-tasolle ei lisätä oletussarjoja." });
+  const levelField = radios("Taso", LEVELS.map((l) => ({ l, on: commission ? false : l === (copy ? "Muu" : "SC") })), { kind: "pills", hint: copy ? "Kopioitu kilpailusta Espoon Kevätjudo 2026." : "Kata- ja Joukkue-tasolle ei lisätä oletussarjoja." });
   const content = `<div class="page narrow stack-lg">
     <div class="stack"><h1 class="page-title">Uusi kilpailu</h1>
     <p class="meta">Kilpailu luodaan luonnokseksi. Se näkyy vain henkilöstölle, kunnes julkaiset sen. Muut tiedot voit täydentää myöhemmin.</p></div>
@@ -980,7 +978,7 @@ const SCREENS = [
   ["F8-my-competitions", "My competitions: Leena's draft with its missing-items count, and her past competition", () => myCompetitions()],
   ["F8-create", "Create competition from scratch (Administrator Kaisa: every level, KV included)", () => create("blank")],
   ["F8-create-copy", "Create by copying Espoon Kevätjudo 2026: what is copied, dates moved +364 days", () => create("copy")],
-  ["F8-create-commission", "Create as Commission member Antti: KV is the only level he may create", () => create("commission")],
+  ["F8-create-commission", "Create as Commission member Antti: any competition level", () => create("commission")],
   ["F8-setup-draft", "Setup page, draft: sections, checklist with links to 3 missing items, Publish disabled", () => setup({ user: "leena", state: "draft" })],
   ["F8-setup-copied", "Setup page after copying: 'check the dates' notice; invitation not copied", () => setup({ user: "leena", state: "copied" })],
   ["F8-setup-read-only", "Setup page as Competition Responsible Heidi: settings read-only, logistics and referee need editable", () => setup({ user: "heidi", state: "draft" })],

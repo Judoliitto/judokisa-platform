@@ -23,7 +23,7 @@ Assigned by an Administrator. Apply to all competitions and data. Whether federa
 | Role | Purpose |
 |---|---|
 | **Administrator** | Full access to everything, including user management, role assignment, GDPR operations, identity merge review, clubs, SuomiSport sync *(on hold)* and system configuration |
-| **Commission** | Create and oversee international (KV-level) competitions; add referees to the system; assign competition staff |
+| **Commission** | Create competitions at any level and oversee international (KV-level) competitions; add referees to the system; assign competition staff |
 | **Coordinator** | Manage the competition calendar; add referees to the system; maintain referee license levels and expiry dates; use the referee directory, career pages and season statistics |
 | **Course Instructor** | Manage referee training courses and their participant lists |
 | **Content Editor** | Edit the global materials library (e.g. the Federation's communications staff), without other admin rights |
@@ -31,7 +31,7 @@ Assigned by an Administrator. Apply to all competitions and data. Whether federa
 
 ## 2.3 Competition roles
 
-Assigned per competition (stored as the competition's **staff list**). A competition role gives rights **only for that competition**.
+Assigned per competition (stored as the competition's **staff list**). A competition role gives management rights **only for that competition**. A Competition Manager with a current assignment can also create a new competition at any level.
 
 | Role | Purpose |
 |---|---|
@@ -81,7 +81,7 @@ How delegations are requested, verified and ended is described in [§4.16](4.16-
 
 ## 2.7 Permission matrix
 
-Legend: ✓ = allowed · **own** = records the user created, records about themselves, or records about persons they may act for (§2.6) · **club** = members of the club they represent · **?** = to be confirmed (see [open questions](../open-questions.md)). Competition- and club-role columns apply only to competitions or clubs where the user holds that role.
+Legend: ✓ = allowed · **own** = records the user created, records about themselves, or records about persons they may act for (§2.6) · **club** = members of the club they represent · **?** = to be confirmed (see [open questions](../open-questions.md)). Competition- and club-role columns apply only to competitions or clubs where the user holds that role. The two creation rows apply to a Competition Manager who holds a current assignment on any competition.
 
 | Action | Public | Signed-in | Referee | Course Instr. | Coordinator | Commission | Admin | Comp. Manager | Comp. Responsible | JudoShiai Op. | Video Op. | Club Rep. |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -97,8 +97,8 @@ Legend: ✓ = allowed · **own** = records the user created, records about thems
 | Edit / remove registrations | | own | own | own | own | own | ✓ | ✓ | own | own | own | own + club |
 | View all registrations incl. contact details and validation flags | | | | | | | ✓ | ✓ | ✓ | | | |
 | Run Analyze; close / reopen registration | | | | | | | ✓ | ✓ | | | | |
-| Create competition (non-KV) | | | | | ? (Q6) | | ✓ | | | | | |
-| Create KV competition | | | | | | ✓ | ✓ | | | | | |
+| Create competition (non-KV) | | | | | ? (Q6) | ✓ | ✓ | ✓ | | | | |
+| Create KV competition | | | | | | ✓ | ✓ | ✓ | | | | |
 | Edit competition logistics (venue, tatami, duration, referee target) | | | | | | | ✓ | ✓ | ✓ | | | |
 | Edit level, categories and registration settings | | | | | | | ✓ | ✓ | | | | |
 | Publish, cancel or complete a competition | | | | | | | ✓ | ✓ | | | | |

@@ -10,7 +10,7 @@ This register contains unresolved questions, including those on hold. When a que
 | Q2 | Competition levels | What does **FJO** stand for and which events use it? | §3 Competition, §5 Competition Levels | Open | Build | Keep FJO as a level code; only the label text is uncertain |
 | Q3 | Samurai Cup | Is a competition counted in Samurai Cup only when its level is **SC**, or can e.g. an SM event also count? | §4.10, §5 | On hold (Samurai Cup on hold) | Later | — |
 | Q4 | Categories | **N21** (U21 women) has min age 15 while **M21** (U21 men) has 18. Is this intentional or a data error? | §3 Competition Categories | Open | Build | Use the default category table as is; organizers can change categories per competition |
-| Q6 | Roles | Who can create non-KV competitions — Coordinators ("manage calendar entries"), or Administrators only? | §2.5 | Open | Build | Administrators create non-KV competitions; Coordinators cannot (yet) |
+| Q6 | Roles | Does the Coordinator role ("manage calendar entries") grant creation of non-KV competitions? | §2.5 | Open | Build | The Coordinator role does not grant creation. See BR-CMP-006 for the roles that do. |
 | Q7 | Roles | Who can assign competition staff (managers, operators) — Commission and Admin only, or also Coordinators? | §2.5 | Open | Build | Administrators and Commission assign competition staff; Coordinators cannot (yet) |
 | Q8 | Samurai Cup | Who can generate Samurai Cup standings, and should the standings be public? | §2.5, §4.10 | On hold (Samurai Cup on hold) | Later | — |
 | Q9 | Audit log | How long must audit log entries be retained? | §2.6 | Open | Launch | Audit entries are kept for 2 years |

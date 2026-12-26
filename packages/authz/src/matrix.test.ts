@@ -392,7 +392,7 @@ describe("principal restrictions (authorization.md §3)", () => {
         .filter(([, may]) => may)
         .map(([part]) => part);
     const settings = ["canEditSettings", "canEditLogistics"];
-    const manager = [...settings, "canChangeStatus"];
+    const manager = [...settings, "canChangeKvLevel", "canChangeStatus"];
     const expected: Record<string, string[]> = {
       administrator: [...settings, "canEditVideo", "canChangeKvLevel", "canChangeStatus"],
       competition_manager: manager,
@@ -402,12 +402,11 @@ describe("principal restrictions (authorization.md §3)", () => {
     for (const role of roleIds) {
       assert.deepEqual(rights(principalWith(role)), expected[role] ?? [], role);
     }
-    // Commission gives the KV level only together with the right to edit the settings.
-    const both = {
-      ...(principalWith("competition_manager") as AccountPrincipal),
-      federationRoles: ["commission"] as const,
-    };
-    assert.deepEqual(rights(both), [...settings, "canChangeKvLevel", "canChangeStatus"]);
+    // Creation rights do not grant settings access on other competitions.
+    assert.equal(
+      editRights(principalWith("competition_manager"), COMPETITION_B).canChangeKvLevel,
+      false,
+    );
   });
 
   it("a teen cannot manage their own club memberships before 13, and can at 13", () => {
