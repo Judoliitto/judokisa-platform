@@ -61,7 +61,7 @@ async function signedIn(name, { width = 390, height = 844, text = 100, prepare }
 
 /** To the form as a user goes, by links: the session stays in the page. */
 async function openForm(page, competition, ready = persons(page)) {
-  await page.getByRole("main").getByRole("link", { name: "Kilpailukalenteriin" }).click();
+  await page.getByRole("link", { name: "Kilpailut", exact: true }).click();
   await page.getByRole("link", { name: competition }).first().click();
   await page.getByRole("main").getByRole("link", { name: "Ilmoittaudu", exact: true }).click();
   await ready.waitFor();
@@ -907,6 +907,7 @@ describe("registration states", () => {
       });
       await page.route("**/api/v1/persons/*", async (route) => {
         const request = route.request();
+        if (request.method() !== "PATCH") return route.fallback();
         saved = { match: request.headers()["if-match"], body: request.postDataJSON() };
         await route.fulfill({ status: 204 });
       });
