@@ -9,3 +9,4 @@ export type { NameView, ResultsView } from "./view.ts";
 export { ClassCard, type ClassCardProps } from "./ClassCard.tsx";
 export { FoundList, type FoundListProps, type FoundRow } from "./FoundList.tsx";
 export type * from "./types.ts";
+export { MedalTable, type MedalTableProps, type MedalTableRow } from "./MedalTable.tsx";

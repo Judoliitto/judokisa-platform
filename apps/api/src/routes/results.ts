@@ -1,5 +1,5 @@
 // Module `results-interface` (features/results-interface.md §4).
-import { getClassResults, listCompetitionResults } from "../results/public-http.ts";
+import { getClassResults, getClubMedals, listCompetitionResults } from "../results/public-http.ts";
 import { listResultsUploads, uploadResults, uploadScope } from "../results/upload-http.ts";
 import { defineRoute } from "../route.ts";
 
@@ -20,6 +20,14 @@ export const resultRoutes = [
     cache: "public-live",
     firstParty: true,
     handler: getClassResults,
+  }),
+  defineRoute({
+    operationId: "getClubMedals",
+    method: "get",
+    path: "/competitions/{competitionId}/club-medals",
+    permission: "competition.view_public",
+    cache: "public-live",
+    handler: getClubMedals,
   }),
   defineRoute({
     operationId: "uploadResults",

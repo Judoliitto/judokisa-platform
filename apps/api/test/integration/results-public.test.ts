@@ -307,6 +307,63 @@ describe("public results", () => {
     });
   });
 
+  describe("AC-RES-023: the medal table by club", () => {
+    interface Table {
+      clubs: { rank: number; name: string; gold: number; silver: number; bronze: number }[];
+    }
+    const medals = () => answer<Table>(`${SAVON}/club-medals`);
+
+    it("AC-RES-023: two clubs that share 3rd both have a bronze, and equal clubs a rank", async () => {
+      await publishFolder("completed");
+      const [t18, table] = await Promise.all([classOf("t18-57"), medals()]);
+      const thirds = t18.placements
+        .filter(({ position }) => position === 3)
+        .map(({ ref }) => t18.competitors.find((one) => one.ref === ref)?.club);
+      assert.equal(new Set(thirds).size, 2);
+      for (const club of thirds) {
+        assert.ok((table.clubs.find((one) => one.name === club)?.bronze ?? 0) >= 1, String(club));
+      }
+      // Every medal of every class is in one club's row.
+      const { classes } = await list();
+      const given = classes.flatMap((one) => one.placements).filter((one) => one.position <= 3);
+      assert.equal(
+        table.clubs.reduce((sum, one) => sum + one.gold + one.silver + one.bronze, 0),
+        given.length,
+      );
+      for (const [index, club] of table.clubs.entries()) {
+        const before = table.clubs[index - 1];
+        if (!before) continue;
+        const isEqual =
+          before.gold === club.gold &&
+          before.silver === club.silver &&
+          before.bronze === club.bronze;
+        assert.equal(club.rank, isEqual ? before.rank : index + 1);
+      }
+    });
+
+    it("BR-RES-028: a linked competitor counts for the club of their entry", async () => {
+      await publishClasses({
+        ...handWritten,
+        competitors: handWritten.competitors.map((one) => ({ ...one, club: "Muu Seura" })),
+      });
+      assert.deepEqual((await medals()).clubs, [
+        { rank: 1, name: "Seinäjoen JS", gold: 1, silver: 0, bronze: 0 },
+      ]);
+    });
+
+    it("BR-RES-001: without results there is no table", async () => {
+      const lahti = await answer<{ id: string }>("lahden-marraskuun-judo-2026");
+      assert.equal((await get(`${lahti.id}/club-medals`)).status, 404);
+    });
+
+    it("conventions §12: other sites can read it", async () => {
+      await publishFolder("completed");
+      const response = await get(`${SAVON}/club-medals`);
+      assert.equal(response.headers.get("access-control-allow-origin"), "*");
+      assert.equal(response.headers.get("cache-control"), "public, max-age=5");
+    });
+  });
+
   describe("AC-RES-002: no results, no tab", () => {
     const LAHTI = "lahden-marraskuun-judo-2026";
     const is404 = async (competitionId: string) => {

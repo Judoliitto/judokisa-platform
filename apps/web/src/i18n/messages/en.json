@@ -2557,6 +2557,17 @@
     "foundClasses": "Weight classes ({count})",
     "noHits": "No matches for “{query}”.",
     "noHitsHelp": "Check the spelling, or search by the name of a club or a weight class.",
-    "summary": "Found: competitors {competitors}, clubs {clubs}, weight classes {classes}."
+    "summary": "Found: competitors {competitors}, clubs {clubs}, weight classes {classes}.",
+    "views": "Results view",
+    "classesView": "Classes",
+    "medalsView": "Medal table",
+    "clubCount": "{count, plural, one {# club with medals} other {# clubs with medals}}",
+    "medalOrder": "Ordered by gold medals, then silver, then bronze. A shared third place gives two bronzes.",
+    "medalCaption": "Medals by club",
+    "rank": "Rank",
+    "club": "Club",
+    "total": "Total",
+    "totalShort": "Tot.",
+    "noMedals": "No medals have been awarded yet."
   }
 }

@@ -7,6 +7,7 @@ import type {
   StructureKind,
 } from "@judokisa/results";
 import type { Database } from "../route.ts";
+import type { MedalFact } from "./club-medals.ts";
 import { MATCH_SCORE, MATCH_WINNER } from "./match-sql.ts";
 
 export interface CategoryFact {
@@ -129,6 +130,27 @@ export async function loadCompetitionResults(
     [competitionId],
   );
   return rows[0] ?? null;
+}
+
+const MEDALS = `SELECT
+  ${listOf(`SELECT json_build_object('position', p.position, 'club', rc.club_as_received,
+                                     'entryClub', cl.display_name) AS fact
+              FROM placements p
+              JOIN result_competitors rc ON rc.result_class_id = p.result_class_id
+                                        AND rc.ref = p.competitor_ref
+              LEFT JOIN entry_participants ep ON ep.entry_id = rc.entry_id
+                                             AND ep.person_id = rc.person_id
+              LEFT JOIN clubs cl ON cl.id = ep.club_id_snapshot
+             WHERE p.result_set_id = shown.current_result_set_id AND p.position <= 3`)} AS medals
+  FROM ${SHOWN}`;
+
+/** Null when no results are public (BR-RES-001). */
+export async function loadMedals(
+  db: Database,
+  competitionId: string,
+): Promise<readonly MedalFact[] | null> {
+  const { rows } = await db.query<{ medals: MedalFact[] }>(MEDALS, [competitionId]);
+  return rows[0]?.medals ?? null;
 }
 
 const CLASS_RESULTS = `SELECT found.class, found."updatedAt",

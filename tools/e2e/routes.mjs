@@ -159,6 +159,17 @@ export const publicRoutes = [
     shows: ["Kilpailijat (1)", "Ei sijoitusta"],
     open: (page) => search(page, "Hae kilpailijaa, seuraa tai painoluokkaa", "Kaarlo Sammal"),
   },
+  // The medal table by club (AC-RES-023).
+  {
+    path: "/kilpailut/turun-syysjudo-2026/tulokset?nakyma=mitalit",
+    locale: "fi",
+    shows: ["Mitalitaulukko", "seuraa mitaleilla"],
+  },
+  {
+    path: "/en/kilpailut/turun-syysjudo-2026/tulokset?nakyma=mitalit",
+    locale: "en",
+    shows: ["Medal table", "clubs with medals"],
+  },
   // The class page of the demo results (AC-RES-011; features/results-interface.md §5): a
   // knock-out, a pool and two pools. class-results.test.mjs checks them further.
   {
