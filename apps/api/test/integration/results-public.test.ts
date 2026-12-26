@@ -498,6 +498,64 @@ describe("public results", () => {
     });
   });
 
+  it("AC-RES-029: a knock-out is drawn when the one who didn't come is marked, else listed", async () => {
+    const competitor = (number: number, firstName: string, lastName: string) => ({
+      ref: `source-${String(number)}`,
+      firstName,
+      lastName,
+      club: null,
+      entryId: null,
+      withdrawn: false,
+    });
+    const fought = (number: number, winner: number, loser: number) =>
+      match(number, { blue: `source-${String(winner)}`, white: `source-${String(loser)}` });
+    const absent: ResultClass = {
+      ...handWritten,
+      competitors: [
+        competitor(1, "Aino", "Koskinen"),
+        competitor(2, "Ronja", "Saarinen"),
+        competitor(3, "Nelli", "Rantakallio"),
+        competitor(4, "Pinja", "Kallio"),
+      ],
+      placements: [
+        { position: 1, ref: "source-1" },
+        { position: 2, ref: "source-3" },
+        { position: 3, ref: "source-4" },
+      ],
+      matches: [
+        { ...fought(1, 1, 2), status: "scheduled", winner: null, winReason: null },
+        fought(2, 3, 4),
+        fought(3, 1, 3),
+      ],
+    };
+
+    await publishClasses({
+      ...absent,
+      competitors: absent.competitors.map((one) => ({
+        ...one,
+        withdrawn: one.ref === "source-2",
+      })),
+    });
+    const drawn = await classOf("t18-57");
+    assert.deepEqual(drawn.structure, {
+      kind: "knockout",
+      rounds: [
+        { name: "semi_final", matches: [1, 2] },
+        { name: "final", matches: [3] },
+      ],
+    });
+    // Aino, who had no opponent, is in the final.
+    assert.equal(drawn.matches[2]?.blue, named(drawn, "Aino Koskinen").ref);
+
+    await publishClasses(absent);
+    const listed = await classOf("t18-57");
+    assert.deepEqual(listed.structure, { kind: "unknown" });
+    assert.deepEqual(
+      listed.matches.map((one) => one.number),
+      [1, 2, 3],
+    );
+  });
+
   it("BR-RES-024: a set that isn't shown is never read", async () => {
     await publishClasses(handWritten);
     const [other] = [id(888_888)];

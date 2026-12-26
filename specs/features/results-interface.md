@@ -280,6 +280,15 @@ Then no win or point is counted from any of that competitor's matches, and they 
 And if only their last match was a walkover, all their matches count and the winner gets 100 points for it
 ```
 
+### `AC-RES-029` — Knock-out where someone didn't come
+Verifies: `BR-RES-014`, `BR-RES-035`
+```gherkin
+Given a knock-out class where a competitor marked as withdrawn has a match that was not fought
+When a visitor opens the class
+Then the bracket is drawn, with the other contestant in the next round
+And the same matches without the mark are shown as a list
+```
+
 ### `AC-RES-006` — Unknown structure shows a list
 Verifies: `BR-RES-011`, `BR-RES-014`
 ```gherkin
@@ -351,7 +360,7 @@ When the competition has been completed and Mikko uploads again
 Then the answer is 403
 When Kaisa Nieminen uploads corrected files
 Then the upload is accepted
-And an upload for Tampereen Talvijudo 2026, which starts later, is refused with 409
+And when Kaisa uploads for Tampereen Talvijudo 2026, which starts later, the answer is 409
 ```
 
 ### `AC-RES-013` — Checking before publishing
