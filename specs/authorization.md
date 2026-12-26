@@ -73,7 +73,7 @@ No part of this context is cached across requests in the first version: a remove
 5. **Scope:** allow if **any** granted (role, scope) pair covers the resource (section 5.1). Competition and club roles cover only their own competition or club.
 6. **Capability:** if the only covering grant is `own` through a delegation, or `club`, the relationship must also have the capability the action needs (section 6).
 7. **Age rules:** apply section 7 to the caller and the subject person.
-8. **Conditions:** the feature's `conditions` for the action (time windows, visibility…) are checked last by the feature module, through the same layer, and produce their own reason codes.
+8. **Conditions:** the feature's `conditions` for the action (time windows, visibility…) are checked last by the feature module, through the same layer, and produce their own reason codes. One is decided here, from the scope facts: access that ends when the competition is completed or cancelled (`BR-AUTH-017`). If the facts don't tell whether it has ended, a competition role or results client doesn't get it.
 
 The first failing step gives the deny reason. Reasons are for logs, metrics and tests; the response to the caller follows section 10.
 
