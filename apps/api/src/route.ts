@@ -47,6 +47,8 @@ export interface RequestContext {
 export interface ApiResult {
   readonly status?: 200 | 201 | 202 | 204 | 308;
   readonly body?: unknown;
+  /** A file to download, answered as it is instead of a JSON body. */
+  readonly file?: { readonly type: string; readonly content: string };
   readonly headers?: Readonly<Record<string, string>>;
 }
 
