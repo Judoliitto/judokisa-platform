@@ -109,8 +109,8 @@ async function importFolder(
   }
   if (!read.ok) {
     print("✗ The files were refused:");
-    for (const { code, file, field } of read.errors) {
-      print(`  ${[code, file, field].filter((part) => part !== null).join(" ")}`);
+    for (const { code, file, item } of read.errors) {
+      print(`  ${[code, file, item].filter((part) => part !== null).join(" ")}`);
     }
     return 1;
   }

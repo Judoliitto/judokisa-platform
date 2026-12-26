@@ -1,4 +1,4 @@
-// Where result files are taken in: the only code outside the adapter that imports it
+// Where Judokisa takes in result files: nothing else in the backend imports the adapter
 // (features/results-judoshiai-files.md BR-RES-029).
 import { FILE_NAMES, readJudoshiaiFiles, type ReadResult } from "@judokisa/results/judoshiai";
 import type { Database } from "../route.ts";

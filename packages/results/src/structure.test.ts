@@ -146,6 +146,42 @@ describe("BR-RES-014: structure from the matches", () => {
     });
   });
 
+  it("BR-RES-035: a knock-out where someone marked didn't come to a match", () => {
+    const swapped = (...changes: ResultMatch[]) =>
+      eight.map((match) => changes.find((one) => one.number === match.number) ?? match);
+    const cases: Record<string, [ResultMatch[], places: string[][], marked: string]> = {
+      "in the first round": [
+        swapped(scheduled(1, "a", "b"), bye(7, "d"), won(9, "d", "g")),
+        [["a"], ["e"], ["d", "f"], [], ["g", "c"], [], ["h"]],
+        "b",
+      ],
+      "in the repechage": [swapped(scheduled(8, "f", "h")), eightPlaces, "h"],
+      "for bronze": [swapped(scheduled(10, "f", "c")), eightPlaces, "c"],
+      // c beat d and left: a goes on without an opponent, and nobody lost that semi-final.
+      "after a win, so that the next match is a bye": [
+        swapped(bye(5, "a"), bye(10, "f")),
+        eightPlaces,
+        "c",
+      ],
+    };
+    const expected = structureOf(resultClass(eight, eightPlaces));
+    for (const [name, [matches, places, marked]] of Object.entries(cases)) {
+      const received = places.map((shared) => shared.filter((ref) => ref !== marked));
+      const one = resultClass(matches, received);
+      assert.deepEqual(structureOf(marking(one, marked)), expected, name);
+      assert.equal(isDisputed(marking(one, marked)), false, name);
+      // Nothing else tells who went on: without the mark, or with both marked, it is unknown.
+      assert.equal(structureOf(one).kind, "unknown", name);
+    }
+    const both = resultClass(swapped(scheduled(1, "a", "b")), eightPlaces);
+    assert.equal(structureOf(marking(both, "a", "b")).kind, "unknown");
+    // The one marked is not who won the match next to it.
+    const other = resultClass(swapped(bye(5, "a")), eightPlaces);
+    assert.equal(structureOf(marking(other, "d")).kind, "unknown");
+    const final = resultClass(swapped(scheduled(11, "a", "e")), eightPlaces);
+    assert.equal(structureOf(marking(final, "e")).kind, "unknown");
+  });
+
   it("the order in which the matches come doesn't matter, only their numbers", () => {
     const one = resultClass(eight, eightPlaces);
     assert.deepEqual(structureOf({ ...one, matches: eight.toReversed() }), structureOf(one));
