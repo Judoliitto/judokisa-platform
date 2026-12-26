@@ -35,6 +35,7 @@ const account = {
 };
 const person = { eetu: id(4001), onni: id(4017), veeti: id(4018) };
 const TALVIJUDO = id(202);
+const KEVATJUDO = id(205);
 const NOWHERE = id(299);
 const P11 = id(40206);
 const [eetu, waitlisted, withdrawn] = [id(4901), id(4902), id(4903)];
@@ -284,12 +285,16 @@ describe("JudoShiai export", () => {
   });
 
   it("AC-AUTH-006: a manager of another competition gets 403", async () => {
-    // Leena is a manager, but not of Tampereen Talvijudo 2026.
-    await query(
-      `UPDATE competition_staff SET account_id = $1, role = 'competition_manager'
-        WHERE id = (SELECT id FROM competition_staff WHERE competition_id <> $2
-                     ORDER BY id LIMIT 1)`,
-      [account.leena, TALVIJUDO],
+    // Leena is Competition Manager of Espoon Kevätjudo 2027 only.
+    await query("DELETE FROM competition_staff WHERE account_id = $1 AND competition_id <> $2", [
+      account.leena,
+      KEVATJUDO,
+    ]);
+    assert.deepEqual(
+      await query("SELECT competition_id, role FROM competition_staff WHERE account_id = $1", [
+        account.leena,
+      ]),
+      [{ competition_id: KEVATJUDO, role: "competition_manager" }],
     );
     for (const competitionId of [TALVIJUDO, NOWHERE]) {
       for (const response of [
