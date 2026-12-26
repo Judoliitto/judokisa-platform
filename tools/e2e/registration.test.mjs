@@ -61,7 +61,10 @@ async function signedIn(name, { width = 390, height = 844, text = 100, prepare }
 
 /** To the form as a user goes, by links: the session stays in the page. */
 async function openForm(page, competition, ready = persons(page)) {
-  await page.getByRole("link", { name: "Kilpailut", exact: true }).click();
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "Suomen Judoliitto – Judokisa, etusivu" })
+    .click();
   await page.getByRole("link", { name: competition }).first().click();
   await page.getByRole("main").getByRole("link", { name: "Ilmoittaudu", exact: true }).click();
   await ready.waitFor();

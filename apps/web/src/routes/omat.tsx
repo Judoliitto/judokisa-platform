@@ -155,9 +155,9 @@ function Greeting({
   }, [call, personId]);
 
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <Avatar name={`${firstName} ${lastName}`} tone="solid" size="lg" {...picture} />
-      <h1 className={HEADING} ref={heading} tabIndex={-1}>
+      <h1 className={`min-w-0 ${HEADING}`} ref={heading} tabIndex={-1}>
         {t("greeting", { name: firstName })}
       </h1>
     </div>
