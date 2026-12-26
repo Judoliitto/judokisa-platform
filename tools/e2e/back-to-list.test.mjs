@@ -1,8 +1,10 @@
 // Back on a competitor's page (design-system.md BR-UI-014) in the browser, against the running
 // local stack with the demo results of Turun Syysjudo 2026: to the list the page was opened from,
 // with what was chosen there, and otherwise to the search.
+/* global fetch, AbortSignal -- Node.js 24 globals */
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
+import { setTimeout as sleep } from "node:timers/promises";
 import { chromium } from "playwright";
 import { localEnv, port } from "../dev/lib.mjs";
 
@@ -12,7 +14,18 @@ const RESULTS = `${COMPETITION}/tulokset`;
 
 let browser;
 
+// This file may run first, while the stack is still starting.
 before(async () => {
+  const deadline = Date.now() + 180_000;
+  for (;;) {
+    const status = await fetch(origin, { signal: AbortSignal.timeout(30_000) }).then(
+      (response) => response.status,
+      () => 0,
+    );
+    if (status === 200) break;
+    if (Date.now() > deadline) assert.fail(`${origin} does not answer. Start "pnpm dev".`);
+    await sleep(2000);
+  }
   browser = await chromium.launch();
 });
 
