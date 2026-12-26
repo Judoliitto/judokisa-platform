@@ -85,7 +85,7 @@ structure:
     - { name: A, matches: [1, 2], rows: [{ ref: c1, wins: 3, points: 200, rank: 1, withdrew: false }] }   # points and withdrew: BR-RES-034, BR-RES-035
 ```
 
-Matches in `rounds` are listed from the top of the bracket down, byes included. Position *n* of a round is fed by positions 2*n*−1 and 2*n* of the round before it.
+Matches in `rounds` are listed from the top of the bracket down, byes included. Position *n* of a round is fed by positions 2*n*−1 and 2*n* of the round before it. That also tells which contestant is drawn on top; the colour doesn't.
 
 ## 4. API
 
@@ -150,9 +150,9 @@ Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots]
 | `BR-RES-009` | A pool is drawn as a table of who met whom, with wins and standings points (`BR-RES-034`). A single pool is always in the order of the received placements. The wins and points only explain it: if they, and the match between two who are equal, give another order, the received one stays and the page says "Sijoitus tulospalvelun mukaan". It doesn't say whether time or weight decided, and weigh-in weights are never published | §4.7, F2, Finnish competition rules §3.2 |
 | `BR-RES-010` | With two pools, the order within each pool isn't received. It is calculated: wins, then standings points (`BR-RES-034`), then the match between two who are still equal. Three or more still equal share a rank, because time and weight aren't used. Who went on is read from the semi-finals; if they disagree with the calculated order, those who went on are listed first, the winner before the second. The page says that the order is calculated | Finnish competition rules §3.2, assumption A4 |
 | `BR-RES-034` | **Standings points** come from the winning score of each won match: ippon 100, waza-ari 10, yuko 1, decision 0. A win by hansoku-make, three shidos or walkover counts as ippon. Only the winner's deciding score counts (Q164). The values are a rule of the competition rules, kept in one place in the results code. They are not read from a source, and a source's own codes for how a match was won are never shown or added up. If a won match has no known winning score, the pool shows wins but no points | [Finnish competition rules](https://judokisa.fi/media/documents/Kilpailumaaraykset_2025_valmi.pdf) 1.1.2025 §3.2; IJF SOR (2026) 2.5.5.1 for the decision |
-| `BR-RES-035` | When a competitor withdraws from a pool or doesn't come to a match, all their matches in that pool are void: no one gets wins or points from them. If it happened in their last pool match, all count. A source that tells of a withdrawal is followed. Otherwise a competitor of a finished pool counts as withdrawn if they lost by walkover before their last match, or have a match that was not fought. The matches are still listed, and competitor records don't change (`BR-REC-013`) | Finnish competition rules §2.6, §2.7, assumption A11 |
+| `BR-RES-035` | When a competitor withdraws from a pool or doesn't come to a match, all their matches in that pool are void: no one gets wins or points from them. If it happened in their last pool match, all count. A source that marks a competitor as withdrawn or disqualified is followed, but the mark may not tell when it happened: if all their pool matches were fought, all count. Without a mark a competitor of a finished pool counts as withdrawn if they lost by walkover before their last match, or have a match that was not fought. The matches are still listed, and competitor records don't change (`BR-REC-013`) | Finnish competition rules §2.6, §2.7, assumption A11 |
 | `BR-RES-011` | If the structure is unknown, the class shows its placements and all its matches in number order. A bracket is never guessed | §4.7 |
-| `BR-RES-012` | Winner, winning score and the reason for "other" follow `BR-REC-014` and `BR-REC-015`, in the same code as the competitor pages. Results pages show "other" by its reason, such as "Luovutus"; the private record shows "Muu (luovutus)". Contestant 1 is blue, contestant 2 white | §4.7, §4.17 |
+| `BR-RES-012` | Winner, winning score and the reason for "other" follow `BR-REC-014` and `BR-REC-015`, in the same code as the competitor pages. Results pages show "other" by its reason, such as "Luovutus"; the private record shows "Muu (luovutus)". In our tables contestant 1 is blue and contestant 2 white. An adapter puts each competitor on the side of the colour they wore; a source's own order isn't followed | §4.7, §4.17 |
 | `BR-RES-013` | The bracket and the pool table can be read in full with a keyboard and a screen reader, and at 390 px without losing information. Winner and judogi colour are never shown by colour alone | §7 Accessibility |
 | `BR-RES-014` | The structure is worked out from the class's own matches when they are imported without one, by the steps in section 6.1, and checked against the placements. If any check fails, the structure is `unknown` | Q162 |
 
@@ -192,7 +192,7 @@ The number of competitors never decides the structure alone. By the Finnish rule
 
 Everything else is `unknown`, for example a class in which both contestants of a main match were disqualified. A source that gives the structure itself doesn't need these steps. For live results, step 5 also needs the unplayed matches; that is settled with ADR-0006.
 
-*Tried 25.12.2026 with a throwaway script: right for the five classes of the `completed` test files, and for 2,000 made-up brackets of 8 to 32 without repechage. Real files, and repechage above 8 competitors, are not tried yet.*
+*Tried 25.12.2026 with a throwaway script: right for the five classes of the `completed` test files, and for 2,000 made-up brackets of 8 to 32 without repechage. Tried 26.12.2026 on the files of a real JudoShiai (`trial-run`): right for all 14 finished classes with matches, also knock-outs of 7, 8, 15 and 17 with repechage. More than 17 with repechage is not tried.*
 
 ## 7. Acceptance criteria
 
