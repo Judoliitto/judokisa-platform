@@ -103,7 +103,7 @@ Added to `api/openapi.yaml` by the issues that build them.
 
 ## 5. UI states
 
-Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots](../design/reference/README.md#results-of-a-past-competition-slice-7). It draws the public pages and, for later, live results. **The upload screens and the "Kesken" state are not drawn yet:** they get a mockup, reviewed by an independent agent, before they are built. Only the upload screens speak of files or JudoShiai. The words follow the glossary: P15 is a *sarja*, P15 -50 a *painoluokka*.
+Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots](../design/reference/README.md#results-of-a-past-competition-slice-7). It draws the public pages and, for later, live results. The upload screens, the "Kesken" state and a withdrawal from a pool are in [results-upload-mockup.html](../design/results-upload-mockup.html), with [screenshots](../design/reference/README.md#publishing-results-slice-7). Only the upload screens speak of files or JudoShiai. The words follow the glossary: P15 is a *sarja*, P15 -50 a *painoluokka*.
 
 | Screen | State | What the user sees | Flow |
 |---|---|---|---|
@@ -114,7 +114,7 @@ Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots]
 | Class page | Knock-out | Placements, then the matches as a bracket ("Kaavio", first at 1440 px) or round by round ("Kierroksittain", first at 390 px), then repechage and bronze matches | F2 |
 | Class page | Pool | Placements, then the pool table and its matches. A note under the table gives the points and the order, and says that the cells hold standings points, not match scores | F2 |
 | Class page | Pool, order not explained | The places as received. When wins, points and the mutual match don't give that order, the note says "Sijoitus tulospalvelun mukaan" | F2 |
-| Class page | Pool, a competitor withdrew | Their matches are listed but marked as not counted, and their row has no wins or points. Not drawn in the mockup yet (step 7.8) | F2 |
+| Class page | Pool, a competitor withdrew | Their matches are listed but marked as not counted, and their row has no wins or points. | F2 |
 | Class page | Two pools | Placements, then semi-finals and final, then both pool tables and their matches | F2 |
 | Class page | Best of three | Placements and the matches | F2 |
 | Class page | Structure unknown | Placements and the matches in number order, with "Ottelukaaviota ei ole saatavilla" | F2 |
