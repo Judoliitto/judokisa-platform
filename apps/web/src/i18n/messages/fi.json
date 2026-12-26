@@ -550,7 +550,8 @@
         "extraFields": "Lisäkentät",
         "competitors": "Kilpailijat",
         "staff": "Henkilöstö",
-        "video": "Video"
+        "video": "Video",
+        "results": "Tulokset"
       },
       "conflict": {
         "title": "Joku muu tallensi ensin",
@@ -1299,6 +1300,304 @@
         "tipGirls": "Tyttöteksti on F.",
         "tipWeight": "Älä liitä painoluokkasaraketta (”Weight class (not weight)”) mihinkään kenttään.",
         "tipPoints": "Aseta poolin pisteiksi 100/10/1/0."
+      }
+    },
+    "results": {
+      "loading": "Ladataan julkaisuja",
+      "loadFailed": "Julkaisujen lataaminen ei onnistunut. Tarkista yhteys ja yritä uudelleen.",
+      "denied": "Et näe tämän kilpailun tulosten julkaisuja. Niitä näkevät JudoShiai-vastaava, kilpailunjohtaja, kilpailuvastaava ja ylläpitäjä. Pyydä tarvittaessa tulokset heiltä.",
+      "retry": "Yritä uudelleen",
+      "refresh": "Päivitä sivu",
+      "startAgain": "Valitse tiedostot uudelleen",
+      "cancel": "Peruuta",
+      "checkAgain": "Tarkista uudelleen",
+      "title": {
+        "publish": "Julkaise tulokset",
+        "replace": "Julkaise uudet tulokset",
+        "correct": "Korjaa tulokset",
+        "checking": "Tarkistetaan…",
+        "summary": "Tarkista ennen julkaisua",
+        "unchanged": "Nämä tulokset näkyvät jo",
+        "refused": "Korjaa ja valitse uudelleen",
+        "published": "Julkaistu",
+        "recheck": "Tarkista uudelleen",
+        "failed": "Jokin meni vikaan"
+      },
+      "steps": {
+        "label": "Julkaisun vaiheet",
+        "choose": "Valitse",
+        "check": "Tarkista",
+        "publish": "Julkaise",
+        "done": "valmis"
+      },
+      "intro": "Mitään ei julkaista ennen kuin hyväksyt.",
+      "replaceIntro": "Uudet tulokset korvaavat kaikki julkaistut.",
+      "choose": "Valitse tiedostot",
+      "drop": "tai raahaa tiedostot tähän",
+      "chooseHint": "Valitse JudoShiain tuloskansion kaikki tiedostot.",
+      "howExport": "JudoShiaissa ensin: <b>Tulokset → Tulosta kaikki (Web ja PDF)</b>, rasti <b>Tee tilastot</b>. <b>Tulokset → GDPR</b>: ikärajat 0.",
+      "settings": "JudoShiain asetukset",
+      "allSettings": "Kaikki JudoShiain asetukset",
+      "prepare": "Valmistele JudoShiai: tarkistuslista",
+      "none": "Tuloksia ei ole vielä julkaistu.",
+      "selection": {
+        "none": {
+          "title": "Tulostiedostoja ei löytynyt",
+          "text": "Valitse JudoShiain tuloskansion kaikki tiedostot, ei pelkkää yhtä sivua tai pakattua kansiota."
+        },
+        "duplicates": {
+          "title": "Sama tiedosto on kahdesti",
+          "text": "Valitse vain yhden kilpailun tuloskansion tiedostot."
+        }
+      },
+      "checking": "Luetaan {count, plural, one {# tiedosto} other {# tiedostoa}}. Mitään ei julkaista vielä.",
+      "publishing": "Julkaistaan tuloksia.",
+      "completed": {
+        "title": "Kilpailu on päättynyt",
+        "text": "Vain ylläpitäjä voi enää korjata tuloksia. Uudet tulokset korvaavat kaikki julkaistut."
+      },
+      "confirm": {
+        "title": "Julkaistaanko tulokset?",
+        "replaceTitle": "Korvataanko julkaistut tulokset?",
+        "text": "Tulokset näkyvät heti kaikille.",
+        "replaceText": "Uudet tulokset korvaavat kaikki nyt näkyvät ({at}, {name}). Niitä ei yhdistetä.",
+        "replaceAll": "Uudet tulokset korvaavat kaikki nyt näkyvät. Niitä ei yhdistetä.",
+        "local": "ylläpidon tuonti",
+        "counts": "{classes, plural, one {# painoluokka} other {# painoluokkaa}}, {competitors, plural, one {# kilpailija} other {# kilpailijaa}}, {matches, plural, one {# ottelu} other {# ottelua}}.",
+        "publish": "Julkaise",
+        "replace": "Korvaa tulokset"
+      },
+      "unchanged": {
+        "title": "Mikään ei muuttunut",
+        "text": "Valitsemasi tiedostot vastaavat julkaistuja tuloksia. Jos korjasit jotain, tee tuloskansio JudoShiaissa uudelleen ja valitse sen tiedostot."
+      },
+      "published": {
+        "title": "Tulokset on julkaistu",
+        "text": "{count, plural, one {# painoluokka näkyy} other {# painoluokkaa näkyy}} nyt kaikille.",
+        "correct": "Huomasitko virheen? Korjaa se JudoShiaissa, tee kansio uudelleen ja julkaise uudelleen.",
+        "again": "Julkaise uudet tulokset"
+      },
+      "conflict": {
+        "title": "Joku muu julkaisi ensin",
+        "text": "Tuloksiasi ei julkaistu. Katso alta, mitkä tulokset näkyvät, ja tarkista tiedostosi uudelleen."
+      },
+      "warnings": {
+        "title": "Huomiot muuttuivat",
+        "text": "Tuloksia ei julkaistu. Tarkista tiedostot uudelleen ja hyväksy huomiot."
+      },
+      "closed": {
+        "notAllowed": {
+          "title": "Et voi julkaista tuloksia",
+          "text": "{hasOperators, select, yes {Tulokset julkaisee JudoShiai-vastaava {operators} tai ylläpitäjä. Pyydä jompaakumpaa.} other {Tulokset julkaisee kilpailun JudoShiai-vastaava tai ylläpitäjä. Pyydä jompaakumpaa.}}"
+        },
+        "notYet": {
+          "title": "Ei vielä",
+          "text": "Tuloksia voi julkaista kilpailupäivästä {date} alkaen."
+        },
+        "draft": {
+          "title": "Kilpailu on luonnos",
+          "text": "Tuloksia voi julkaista, kun kilpailu on julkaistu ja kilpailupäivä {date} on alkanut."
+        },
+        "ended": {
+          "title": "Kilpailu on päättynyt",
+          "text": "Et voi enää julkaista tuloksia. Jos niissä on virhe, pyydä Judoliiton ylläpitäjää korjaamaan."
+        },
+        "cancelled": {
+          "title": "Kilpailu on peruttu",
+          "text": "Perutun kilpailun tuloksia ei voi julkaista. Jos peruutus on virhe, ota yhteyttä Judoliiton ylläpitäjään."
+        }
+      },
+      "failures": {
+        "connection": {
+          "title": "Tarkistus ei onnistunut",
+          "text": "Yhteys katkesi. Mitään ei julkaistu. Tarkista yhteys ja yritä uudelleen."
+        },
+        "unknown": {
+          "title": "Emme tiedä, menikö julkaisu läpi",
+          "text": "Yhteys katkesi tai palvelussa oli häiriö kesken julkaisun. Katso, mitkä tulokset näkyvät, ennen kuin julkaiset uudelleen."
+        },
+        "signed_out": {
+          "title": "Kirjautumisesi on päättynyt",
+          "text": "Mitään ei julkaistu. Kirjaudu uudelleen ja valitse tiedostot."
+        },
+        "forbidden": {
+          "title": "Et voi enää julkaista tuloksia",
+          "text": "Mitään ei julkaistu. Oikeutesi on päättynyt, esimerkiksi koska kilpailu merkittiin päättyneeksi. Pyydä Judoliiton ylläpitäjää julkaisemaan tulokset."
+        },
+        "not_found": {
+          "title": "Kilpailua ei löytynyt",
+          "text": "Mitään ei julkaistu. Palaa Tehtävät-sivulle ja avaa kilpailu uudelleen."
+        },
+        "not_open": {
+          "title": "Tuloksia ei voi julkaista nyt",
+          "text": "Mitään ei julkaistu. Tuloksia voi julkaista julkaistuun kilpailuun kilpailupäivästä alkaen. Tarkista kilpailun tila."
+        },
+        "no_storage": {
+          "title": "Julkaisu ei ole vielä käytössä",
+          "text": "Mitään ei julkaistu. Tiedostot voi tarkistaa, mutta julkaiseminen ei onnistu tässä ympäristössä. Ota yhteyttä Judoliittoon."
+        },
+        "too_many_requests": {
+          "title": "Liian monta yritystä",
+          "text": "Mitään ei julkaistu. Odota minuutti ja yritä uudelleen."
+        },
+        "server": {
+          "title": "Tarkistus ei onnistunut",
+          "text": "Palvelussa oli häiriö. Mitään ei julkaistu. Yritä hetken päästä uudelleen."
+        },
+        "unsendable": {
+          "title": "Tiedostoja ei voitu lähettää",
+          "text": "Mitään ei julkaistu. Päivitä sivu selaimessa ja valitse tiedostot uudelleen. Jos sama toistuu, ota yhteyttä Judoliittoon."
+        }
+      }
+    },
+    "resultsSummary": {
+      "notPublished": "Näitä tuloksia ei ole vielä julkaistu.",
+      "shownStay": "Nyt näkyvät tulokset pysyvät, kunnes julkaiset.",
+      "classes": "{count, plural, one {Painoluokka} other {Painoluokkaa}}",
+      "competitors": "{count, plural, one {Kilpailija} other {Kilpailijaa}}",
+      "matches": "{count, plural, one {Ottelu} other {Ottelua}}",
+      "linked": "Kilpailijaa linkittyy omalle sivulleen",
+      "linkedValue": "{linked} / {all}",
+      "warnings": "{count, plural, one {# huomio} other {# huomiota}}",
+      "accept": "Hyväksyn",
+      "acceptFirst": "Hyväksy ensin {count, plural, one {huomio} other {kaikki huomiot}}.",
+      "publish": "Julkaise tulokset",
+      "chooseOther": "Valitse muut tiedostot",
+      "warning": {
+        "unlinked_competitor": {
+          "title": "{count, plural, one {# kilpailija ei linkity} other {# kilpailijaa ei linkity}}",
+          "text": "{count, plural, one {Hänen tuloksensa näkyvät nimellä, mutta eivät hänen omalla sivullaan.} other {Heidän tuloksensa näkyvät nimellä, mutta eivät heidän omilla sivuillaan.}}"
+        },
+        "unmatched_class": {
+          "title": "{classCount, plural, one {Painoluokkaa {classes} ei ole Judokisassa} other {# painoluokkaa ei ole Judokisassa}}",
+          "text": "{classCount, plural, one {Se julkaistaan tällä nimellä.} other {{classes} julkaistaan näillä nimillä.}}"
+        },
+        "unfinished_class": {
+          "title": "{count, plural, one {# painoluokka on kesken} other {# painoluokkaa on kesken}}",
+          "text": "{classes}: näkyy tekstillä ”Kesken”, ilman sijoituksia."
+        },
+        "unknown_competitor": {
+          "title": "{count, plural, one {# kilpailija puuttuu tiedostoista} other {# kilpailijaa puuttuu tiedostoista}}",
+          "text": "{classes}: näkyy tekstillä ”Nimi ei saatavilla”, ilman seuraa."
+        },
+        "placements_disagree": {
+          "title": "{classes}: sijoitukset ja ottelut eivät täsmää",
+          "text": "Tee kansio JudoShiaissa uudelleen rasti Tee tilastot päällä. Hyväksy vain, jos sijoitukset ovat varmasti oikein."
+        },
+        "date_unreadable": {
+          "title": "Päiväystä ei voitu lukea",
+          "text": "Varmista, että tiedostot ovat tästä kilpailusta."
+        },
+        "missing_class": {
+          "title": "{classCount, plural, one {{classes} puuttuu uusista tuloksista} other {# painoluokkaa puuttuu uusista tuloksista}}",
+          "text": "{classCount, plural, one {Se poistuu julkisilta sivuilta.} other {{classes} poistuvat julkisilta sivuilta.}}"
+        }
+      }
+    },
+    "resultsRefused": {
+      "unchanged": "Aiemmin julkaistut tulokset näkyvät ennallaan.",
+      "aFile": "tulostiedosto",
+      "no_matches": {
+        "title": "Tuloksia ei julkaistu: ottelut puuttuvat",
+        "text": "Tiedosto matches.json puuttuu. JudoShiai tekee sen vain, kun Tee tilastot on valittu."
+      },
+      "file_missing": {
+        "title": "Tiedosto {file} puuttuu",
+        "text": "Valitse tuloskansion kaikki tiedostot uudelleen."
+      },
+      "invalid_json": {
+        "title": "Tiedostoa {file} ei voi lukea",
+        "text": "Tee tuloskansio JudoShiaissa uudelleen ja valitse sen tiedostot."
+      },
+      "unexpected_form": {
+        "title": "Tiedoston {file} sisältö ei ole odotettu",
+        "text": "{hasItem, select, yes {Virhe on tiedoston kohdassa {item}. } other {}}Tee tuloskansio JudoShiaissa uudelleen. Jos sama toistuu, ota yhteyttä Judoliittoon."
+      },
+      "unknown_class": {
+        "title": "Painoluokka puuttuu tiedostoista",
+        "text": "Ottelu tai sijoitus viittaa painoluokkaan, jota ei ole. Tee kansio JudoShiaissa uudelleen."
+      },
+      "wrong_date": {
+        "title": "Tiedostot ovat toiselta päivältä",
+        "text": "Tämä kilpailu on {date}. Valitse tämän kilpailun tuloskansio. Jos kansio on oikea, korjaa päivämäärä JudoShiain kilpailun tietoihin ja tee kansio uudelleen."
+      },
+      "files_too_large": {
+        "title": "Tiedostot ovat liian suuria (yli 5 Mt)",
+        "text": "Tarkista, että valitsit tämän kilpailun kansion. Jos valitsit, pyydä apua Judoliitosta."
+      },
+      "other": {
+        "title": "Tiedostoja ei voi käyttää",
+        "text": "Tee tuloskansio JudoShiaissa uudelleen. Jos sama toistuu, ota yhteyttä Judoliittoon."
+      },
+      "steps": {
+        "open": "Avaa JudoShiaissa Tulokset → Tulosta kaikki (Web ja PDF)",
+        "tick": "Rastita Tee tilastot ja tallenna kansio",
+        "choose": "Valitse tiedostot uudelleen"
+      }
+    },
+    "resultsHistory": {
+      "title": "Julkaisut",
+      "caption": "Tulosten julkaisut, uusin ensin",
+      "none": "Tuloksia ei ole vielä julkaistu.",
+      "at": "{day} klo {time}",
+      "local": "Ylläpidon tuonti",
+      "shown": "Näkyvissä",
+      "replaced": "Korvattu",
+      "more": "Näytä aiemmat",
+      "columns": {
+        "at": "Aika",
+        "by": "Julkaisija",
+        "content": "Sisältö",
+        "warnings": "Huomiot",
+        "state": "Tila"
+      },
+      "classes": "{count, plural, one {# painoluokka} other {# painoluokkaa}}",
+      "competitors": "{count, plural, one {# kilpailija} other {# kilpailijaa}}",
+      "matches": "{count, plural, one {# ottelu} other {# ottelua}}",
+      "noWarnings": "Ei huomioita",
+      "warnings": {
+        "unlinked_competitor": "{count} ei linkity",
+        "unmatched_class": "{count, plural, one {# painoluokka} other {# painoluokkaa}} ei Judokisassa",
+        "unfinished_class": "{count} kesken",
+        "unknown_competitor": "{count} puuttuu tiedostoista",
+        "placements_disagree": "sijoitukset eivät täsmää",
+        "date_unreadable": "päiväys epäselvä",
+        "missing_class": "{count, plural, one {# painoluokka} other {# painoluokkaa}} jäi pois"
+      }
+    },
+    "resultsChecklist": {
+      "back": "Tulokset",
+      "title": "JudoShiain asetukset",
+      "groups": {
+        "before": "Ennen ensimmäistä ottelua",
+        "during": "Kilpailun aikana",
+        "after": "Lopuksi"
+      },
+      "items": {
+        "points": {
+          "title": "Poolien pisteet 100, 10, 1 ja 0",
+          "text": "Kilpailu → Ominaisuudet: ippon 100, waza-ari 10, yuko 1, hantei 0."
+        },
+        "weight": {
+          "title": "Älä tuo painoluokkaa painoksi",
+          "text": "Kun tuot kilpailijat, älä liitä painoluokkaa Paino-kenttään. ”-66” luettaisiin 66 kg:n punnitukseksi."
+        },
+        "names": {
+          "title": "Pidä painoluokkien nimet ennallaan",
+          "text": "Esimerkiksi T18-57, ilman välilyöntiä."
+        },
+        "withdrawal": {
+          "title": "Luovutus tai hylkäys: rastita heti Hansoku-make",
+          "text": "Rasti on kilpailijan tiedoissa. Älä lisää sitä enää, kun painoluokan kaavio on päättynyt: sijoitukset voivat kadota."
+        },
+        "privacy": {
+          "title": "GDPR-ikärajat 0",
+          "text": "Tulokset → GDPR. Judokisa päättää, mitä näytetään."
+        },
+        "export": {
+          "title": "Tulosta kaikki, tilastot päällä",
+          "text": "Tulokset → Tulosta kaikki (Web ja PDF), rasti Tee tilastot."
+        }
       }
     }
   },

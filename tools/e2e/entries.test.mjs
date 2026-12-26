@@ -699,7 +699,9 @@ describe("the organizers' competitors", () => {
           (await layoutProblems(page)).filter(
             (problem) =>
               /reaches outside|scrolls sideways/.test(problem) &&
-              !/^<a> "(Asetukset|Sarjat|Lisäkentät|Kilpailijat|Henkilöstö|Video)"/.test(problem),
+              !/^<a> "(Asetukset|Sarjat|Lisäkentät|Kilpailijat|Henkilöstö|Video|Tulokset)"/.test(
+                problem,
+              ),
           ),
           [],
         );
@@ -722,7 +724,9 @@ describe("the organizers' competitors", () => {
             (problem) =>
               /reaches outside|scrolls sideways/.test(problem) &&
               // The tabs are one row that scrolls sideways (design-system.md §5).
-              !/^<a> "(Asetukset|Sarjat|Lisäkentät|Kilpailijat|Henkilöstö|Video)"/.test(problem),
+              !/^<a> "(Asetukset|Sarjat|Lisäkentät|Kilpailijat|Henkilöstö|Video|Tulokset)"/.test(
+                problem,
+              ),
           );
         assert.deepEqual(await outside(), []);
         await page
@@ -1176,7 +1180,9 @@ describe("moving entries to another class", () => {
           (await layoutProblems(page)).filter(
             (problem) =>
               /reaches outside|scrolls sideways/.test(problem) &&
-              !/^<a> "(Asetukset|Sarjat|Lisäkentät|Kilpailijat|Henkilöstö|Video)"/.test(problem),
+              !/^<a> "(Asetukset|Sarjat|Lisäkentät|Kilpailijat|Henkilöstö|Video|Tulokset)"/.test(
+                problem,
+              ),
           ),
           [],
         );

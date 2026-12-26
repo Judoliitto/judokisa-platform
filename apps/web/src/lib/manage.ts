@@ -19,6 +19,7 @@ export const MANAGE_TABS = [
   "competitors",
   "staff",
   "video",
+  "results",
 ] as const;
 export type ManageTab = (typeof MANAGE_TABS)[number];
 const TAB_PATHS: Record<ManageTab, string> = {
@@ -28,6 +29,7 @@ const TAB_PATHS: Record<ManageTab, string> = {
   competitors: "/kilpailijat",
   staff: "/henkilosto",
   video: "/video",
+  results: "/tulokset",
 };
 
 /** `/hallinta/kilpailut`: the competitions the user manages. */
