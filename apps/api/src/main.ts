@@ -12,6 +12,7 @@ import { createSender } from "./notifications/sender.ts";
 import { createNotifications } from "./notifications/service.ts";
 import { readApiConfig } from "./config.ts";
 import { routes } from "./routes/index.ts";
+import { localFolder } from "./storage/local-folder.ts";
 
 const log = createLogger();
 
@@ -38,6 +39,7 @@ const app = createApp({
     transactions,
     notifications: createNotifications({ clock: config.clock, delivery: deliveryFor(config) }),
     ...(identity ? { identity } : {}),
+    ...(config.filesFolder === undefined ? {} : { files: localFolder(config.filesFolder) }),
   },
 });
 

@@ -6,7 +6,7 @@
 | **Area code** | `API` |
 | **Requirements** | [§4.19](../requirements/4.19-open-api.md), [§4.15](../requirements/4.15-language-support.md), [§7 Security](../requirements/7-non-functional.md#security) |
 | **Depends on** | [ADR-0005](../adr/0005-api-style.md) (Accepted), [authorization.md](../authorization.md), [privacy-and-data.md](../privacy-and-data.md), [operations.md](../operations.md) |
-| **Last updated** | 20.12.2026 |
+| **Last updated** | 26.12.2026 |
 
 Rules every operation in [openapi.yaml](openapi.yaml) follows, so feature specs only describe what is specific to them. Built on ADR-0005 (REST-style HTTP + JSON, OpenAPI 3.1, `/api/v1`); if that ADR changes, this file changes with it.
 
@@ -37,7 +37,7 @@ Nesting goes at most one level (`/competitions/{id}/registrations`); a record wi
 
 Records that are never hard-deleted (domain-model.md §1) have no `DELETE`; they change status through an action.
 
-Error statuses: 400 malformed request, missing `If-Match` or more than one credential · 401 no valid credential · 403 may see but not do · 404 not found or not visible (authorization.md §10) · 409 conflicts with the current state · 412 version mismatch (section 7) · 413 body too large · 415 body is not JSON · 422 validation failed · 429 rate limited · 500 server error · 503 temporarily unavailable.
+Error statuses: 400 malformed request, missing `If-Match` or more than one credential · 401 no valid credential · 403 may see but not do · 404 not found or not visible (authorization.md §10) · 409 conflicts with the current state · 412 version mismatch (section 7) · 413 body too large · 415 body is not JSON (or the type the operation names) · 422 validation failed · 429 rate limited · 500 server error · 503 temporarily unavailable.
 
 ## 3. Data formats
 
@@ -144,7 +144,7 @@ Over a limit, the API answers 429 with `Retry-After` (seconds). Limits are in op
 
 ## 13. Request limits and safety
 
-- JSON bodies only (`application/json`), at most 1 MB; file uploads use pre-signed upload addresses with their own size limits (`features/info-pages.md`).
+- JSON bodies only (`application/json`), at most 1 MB; file uploads use pre-signed upload addresses with their own size limits (`features/info-pages.md`). `uploadResults` is the exception: a `multipart/form-data` body of at most 5 MB, because the files are checked before anything is kept (`BR-RES-026`). It is read only after the caller is authorized.
 - Unknown JSON fields in requests are rejected with 422, so typos are caught instead of ignored.
 - Strings are stored and returned as plain text; nothing the API returns is meant to be rendered as HTML.
 - Server time is authoritative for every deadline; clients never send "now".

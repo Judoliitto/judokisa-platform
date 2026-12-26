@@ -48,6 +48,13 @@ See [Backend conventions](../../specs/backend-conventions.md) for where to put q
 4. `pnpm test` runs the contract test (the route must match openapi.yaml) and the generated
    authorization tests for the new route.
 
+An operation that takes files instead of JSON sets `upload: true`. The router then leaves the body
+unread, and the handler reads it from the context's `upload` with a size limit, after the caller is
+authorized (`uploadResults`).
+
+Files are kept through `services.files` (`src/storage/`), never in a public place. Locally they are in
+`local-files/` in the checkout, which git ignores. To start over, delete the folder.
+
 ## Adding a scheduled job
 
 [ADR-0011](../../specs/adr/0011-scheduled-jobs.md) has the rules. The runner in `src/jobs/` applies

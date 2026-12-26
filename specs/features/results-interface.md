@@ -94,8 +94,8 @@ Matches in `rounds` are listed from the top of the bracket down, byes included. 
 | `listCompetitionResults` | `GET /competitions/{competitionId}/results` | `competition.view_public` | Public read | Every class with its placements. `x-cache: public-live` |
 | `getClassResults` | `GET /competitions/{competitionId}/results/{classKey}` | `competition.view_public` | No | Section 3.2. `x-cache: public-live`. Not offered to outside apps (Q159) |
 | `getClubMedals` | `GET /competitions/{competitionId}/club-medals` | `competition.view_public` | Public read | Optional. `x-cache: public-live` |
-| `uploadResults` | `POST /competitions/{competitionId}/results-uploads` | `results.upload` | No | `multipart/form-data` with the files. `?dryRun=true` checks without publishing. `acceptedWarnings` lists the warning codes the user accepted. `If-Match` names the results being replaced |
-| `listResultsUploads` | `GET /competitions/{competitionId}/results-uploads` | `results.view_upload_status` | No | Uploads newest first: when, by whom, counts, warnings, which one is shown. `x-cache: private` |
+| `uploadResults` | `POST /competitions/{competitionId}/results-uploads` | `results.upload` | No | `multipart/form-data` with the files. `?dryRun=true` checks without publishing, and gives the `version` of the shown results, also when there are none. `acceptedWarnings` lists the warning codes the user accepted. `If-Match` is that `version`: the results being replaced |
+| `listResultsUploads` | `GET /competitions/{competitionId}/results-uploads` | `results.view_upload_status` | No | Uploads newest first: when, by whom, counts, warnings, which one is shown; and whether the caller can upload now. `x-cache: private` |
 
 Added to `api/openapi.yaml` by the issues that build them.
 
@@ -471,6 +471,7 @@ None.
 
 ## 9. Audit, privacy and logging
 
+- **Uploaded files** come from outside: only the five file names are accepted, each once; at most 5 MB in all, 500 classes and 10,000 competitors, results or matches in a file, and JSON nested at most 10 deep. Storage keys are made of our own IDs and those names. An answer never repeats a file name or value that was sent, except names, clubs and classes of a readable file to the uploader (Q167).
 - **Audit log:** results published, with the upload ID, who and when.
 - **Personal data:** names and clubs of everyone in the files, also people without an entry. Kept indefinitely as sporting history (§7, Q13).
 - **Kept files:** they hold everything JudoShiai wrote, perhaps also licence numbers and years of birth, because §4.7 asks for uploads to be stored unchanged. Only the backend can read them.
@@ -486,6 +487,10 @@ None.
 - The competition lasts two days and is uploaded after the first: finished classes show placements, the others "Kesken".
 - Two class names that give the same `classKey`: the later one gets a number at the end. `+` becomes `plus`, so M +100 is `m-plus100`.
 - More rows than one transaction may change: 3,000 is the limit (ADR-0003), and replacing 1,100 matches and 600 placements passes it. The new rows are written in batches, `current_result_set_id` is changed last, and old rows are removed afterwards.
+
+- The operator uploads while the competition is being completed: the right and the state are checked again when the results are to be shown, and nothing is published (403).
+- Publishing stops after the files were stored: they are removed at once. If that isn't possible either, a row in ResultFiles still names them, and the next upload that publishes, of any competition, removes them once they are an hour old. Kept files are never removed.
+- There is no file storage outside the local stack before slice 0b: files can be checked there, but publishing answers 503. On AWS a request through Lambda holds about 4.5 MB of files, less than the 5 MB here. The largest known export is 0.4 MB (results-judoshiai-files.md §8). Slice 0b decides.
 
 Assumptions about JudoShiai's files (A1 to A11): [results-judoshiai-files.md](results-judoshiai-files.md#8-assumptions).
 
