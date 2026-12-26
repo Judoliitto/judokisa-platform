@@ -371,7 +371,7 @@ What live uploads and files migrated from the current system add is decided with
 | Placement | competition_id, result_set_id, result_class_id, category_id (nullable), weight_class, position, competitor_ref, entry_id (nullable), person_id (nullable), name_as_received, club_as_received, entry_type | Ties share a position (two 3rds) |
 | PersonRecordSummary *(cached)* | person_id, season, competitions, golds, silvers, bronzes, wins, losses, wins_ippon, wins_waza_ari, wins_yuko, wins_other | Rebuilt from Match and Placement |
 
-**How a match was won:** `win_reason` is score, walkover, withdrawal, hansoku_make, decision, shido, both_no_show or unknown. The winning score is worked out from the scores, never stored (competitor-record.md `BR-REC-015`). Values that contradict each other are kept as received. Technique names (e.g. o-soto-gari) are not stored. Which "other" reasons records show separately is Q65. The tables of slice 6 still have JudoShiai's `win_code` and its points, which are codes for how a match was won; slice 7 replaces both with the winner and the win reason.
+**How a match was won:** `win_reason` is score, walkover, withdrawal, hansoku_make, decision, shido, both_no_show or unknown. The winning score is worked out from the scores, never stored (competitor-record.md `BR-REC-015`). Values that contradict each other are kept as received. Technique names (e.g. o-soto-gari) are not stored. Which "other" reasons records show separately is Q65.
 
 Unlinked contestants (null person_id) are never shown on record pages (§4.17); uncertain links go to the review queue (section 8).
 

@@ -22,6 +22,12 @@ that already has the step. Corrections are written here instead.
   `avatar:gi`, `avatar:short-hair`, `avatar:ponytail`, `avatar:fox` or `avatar:bear`, or null for
   initials. The belt is not stored (features/competitor-record.md §3).
 
+## Codes left out
+
+`0066` drops JudoShiai's codes from `matches`. On a database that was seeded before it, Aino
+Koskinen's seeded matches stay as they were, so three lack a technique type and one has the old
+round. `pnpm db:reset` loads them again; it isn't needed otherwise.
+
 ## Tables made again
 
 `0057` to `0060` drop and make `matches` and `placements` again, because a `UNIQUE` can't be changed

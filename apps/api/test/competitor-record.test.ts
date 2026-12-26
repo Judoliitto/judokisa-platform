@@ -194,7 +194,7 @@ describe("BR-REC-015: the same winning score as on the results pages", () => {
       const facts = match({ ippon: 1 }, lost, { ...WON, winReason: "hansoku_make" });
       const [counted] = record([facts]).privateRecord.matches;
       assert.deepEqual([counted?.winningScore, counted?.otherReason], ["other", "hansoku_make"]);
-      assert.equal(counted.winningScore, winningScore(facts));
+      assert.equal(counted?.winningScore, winningScore(facts));
     }
   });
 });

@@ -6,8 +6,20 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { encodeEntryId } from "@judokisa/format";
-import { addedAtVenue, fixtureCompetition, judoshiaiFixtures } from "./judoshiai-fixtures.ts";
-import { clubNames, firstNames, generateEntries, surnames } from "./seed-entries.ts";
+import {
+  addedAtVenue,
+  fixtureCompetition,
+  judoshiaiFixtures,
+  trialRunFiles,
+  type TrialRun,
+} from "./judoshiai-fixtures.ts";
+import {
+  clubNames,
+  demoCompetition,
+  firstNames,
+  generateEntries,
+  surnames,
+} from "./seed-entries.ts";
 import { readSeedFiles, readSeedSources } from "./seed.ts";
 
 // These checks read the files on disk and decode them on their own, without the generator's
@@ -188,9 +200,17 @@ function entryIdOf(short: string): string {
   return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
 }
 
+async function readTrialRun(): Promise<TrialRun> {
+  const files = trialRunFiles.map(async (name) => [
+    name,
+    await readFile(join(folder, "trial-run", name), "utf8"),
+  ]);
+  return Object.fromEntries(await Promise.all(files)) as TrialRun;
+}
+
 /** Fails unless the folder holds exactly the generated files and the recorded trial runs. */
 async function assertOnlyFixtures(folder: string) {
-  const expected = judoshiaiFixtures(await readSeedFiles(seedFolder));
+  const expected = judoshiaiFixtures(await readSeedFiles(seedFolder), await readTrialRun());
   const names = (await readdir(folder, { recursive: true }))
     .map((name) => name.replaceAll("\\", "/"))
     .filter((name) => name.endsWith(".json") && !isRecorded(name));
@@ -400,6 +420,43 @@ describe("JudoShiai fixtures", () => {
       assert.equal(`${String(code)}${String(entry?.["weight_class"])}`, category);
     }
     assert.deepEqual(venue.sort(), Object.keys(addedAtVenue).sort());
+  });
+
+  it("demo is the trial run as fought, for the entries of the demo competition", async () => {
+    const [demo, run] = [await readSet("demo"), await readSet("trial-run")];
+    const outcomes = ({ matches, results }: FileSet) => [
+      matches,
+      results.map(({ category, competitors }) => [category, competitors.map((one) => one.pos)]),
+    ];
+    assert.deepEqual(outcomes(demo), outcomes(run));
+
+    const files = await readSeedFiles(seedFolder);
+    const all = [...files, ...generateEntries(files)];
+    const rows = (table: string) =>
+      all.filter((file) => file.table === table).flatMap((file) => file.rows);
+    const competition = rows("competitions").find((row) => row["slug"] === demoCompetition);
+    const persons = new Map(rows("persons").map((row) => [row["id"], row]));
+    const names = new Map(
+      rows("entry_participants").map((row) => {
+        const person = persons.get(row["person_id"] ?? null);
+        return [
+          row["entry_id"],
+          `${String(person?.["first_name"])} ${String(person?.["last_name"]).toUpperCase()}`,
+        ];
+      }),
+    );
+    const entries = rows("entries").filter((row) => row["competition_id"] === competition?.["id"]);
+    const linked = demo.competitors.filter(({ id }) => id !== "");
+    assert.deepEqual(
+      linked.map(({ id, first, last }) => [entryIdOf(id), `${first} ${last}`]).sort(),
+      entries.map(({ id }) => [id, names.get(id ?? null)]).sort(),
+    );
+    assert.deepEqual(
+      demo.competitors.filter(({ id }) => id === "").map(({ last }) => last),
+      ["HYVÖNEN", "KALLIO", "SAARINEN"],
+    );
+    // Aino's whole record is in sample-data.md §6.
+    assert.ok(!JSON.stringify(demo).includes("KOSKINEN"));
   });
 
   it("give Aino Koskinen the matches of sample-data.md §6.3", async () => {
