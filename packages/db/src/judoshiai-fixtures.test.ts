@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, it } from "node:test";
+import { encodeEntryId } from "./entry-code.ts";
 import { addedAtVenue, fixtureCompetition, judoshiaiFixtures } from "./judoshiai-fixtures.ts";
-import { generateEntries } from "./seed-entries.ts";
+import { clubNames, firstNames, generateEntries, surnames } from "./seed-entries.ts";
 import { readSeedFiles, readSeedSources } from "./seed.ts";
 
 // These checks read the files on disk and decode them on their own, without the generator's
@@ -15,6 +17,7 @@ interface Competitor {
   ix: number;
   id: string;
   pos: number;
+  flags: number;
   last: string;
   first: string;
   club: string;
@@ -41,6 +44,8 @@ interface Match {
 interface Category {
   ix: number;
   category: string;
+  match_status: number;
+  mtime: number;
   matches: { matches: number; matched: number }[];
 }
 
@@ -156,20 +161,81 @@ function expectedPlacements(matches: Match[]): [position: number, ix: number][] 
 
 const goodSets = ["completed", "corrected"];
 
+/**
+ * What the real JudoShiai wrote in the trial run of 26.12.2026, with invented people: SHA-256 of
+ * the files of each folder, in the order of their names. No generator makes these files, so this
+ * is what keeps others out (BR-RES-032). Change a value only for a new trial run.
+ */
+const recordedSets: Record<string, string> = {
+  "trial-run": "ae060cb6f17231e91878096a414731ed727a6eedd9afb86d42724e85cc7a753b",
+  "trial-run-disqualified": "d06b950777b75f08ab247e6fa66158cfbbc7d10a39cab742b3e26eb3c537c358",
+  "trial-run-no-statistics": "4d90f33291772126e5e152e9ff180a94815dce11db59f8c812360f554822ce5d",
+  "trial-run-points": "cdad44fa3ee7d6e266bd8b8c80da1691f876588c8e17825ec6ecc91d39bb918f",
+  "trial-run-privacy": "465296267fd90cacead24f4b8aa2cfbb70690bffafcd20462ad590e5d197b19b",
+};
+const isRecorded = (name: string) => (name.split("/")[0] ?? "") in recordedSets;
+
+/** The entry ID that a short form stands for, worked out on its own (BR-RES-036). */
+function entryIdOf(short: string): string {
+  assert.match(short, /^[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
+  const bits = Array.from(short)
+    .map((digit) => "0123456789ABCDEFGHJKMNPQRSTVWXYZ".indexOf(digit).toString(2).padStart(5, "0"))
+    .join("")
+    .slice(2);
+  const hex = (bits.match(/.{4}/g) ?? []).map((four) => parseInt(four, 2).toString(16)).join("");
+  return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+}
+
 describe("JudoShiai fixtures", () => {
   it("on disk are what the generator writes", async () => {
     const expected = judoshiaiFixtures(await readSeedFiles(seedFolder));
     const names = (await readdir(folder, { recursive: true }))
       .map((name) => name.replaceAll("\\", "/"))
-      .filter((name) => name.endsWith(".json"));
+      .filter((name) => name.endsWith(".json") && !isRecorded(name));
     assert.deepEqual(names.sort(), [...expected.keys()].sort());
     for (const [name, content] of expected) {
       assert.equal(await readFile(join(folder, name), "utf8"), content, name);
     }
   });
 
+  it("from the trial run are the recorded ones", async () => {
+    for (const [set, expected] of Object.entries(recordedSets)) {
+      const hash = createHash("sha256");
+      for (const name of (await readdir(join(folder, set))).sort()) {
+        hash.update(`${name}\n`).update(await readFile(join(folder, set, name)));
+      }
+      assert.equal(hash.digest("hex"), expected, set);
+    }
+  });
+
+  it("from the trial run name only the seed's made-up people and real clubs", async () => {
+    const sources = await readSeedSources(join(import.meta.dirname, "..", "..", ".."));
+    const isListed = (names: string[], name: string) =>
+      names.some((one) => one.toUpperCase() === name.toUpperCase());
+    for (const set of Object.keys(recordedSets)) {
+      const competitors = (await read(set, "competitors.json")) as Competitor[];
+      const placed = ((await read(set, "results.json")) as Result[]).flatMap(
+        (result) => result.competitors,
+      );
+      for (const { first, last, club } of [...competitors, ...placed]) {
+        // A generated person, or one that sample-data.md names in full.
+        const generated =
+          isListed([...firstNames.men, ...firstNames.women], first) && isListed(surnames, last);
+        const written = `${first} ${last.charAt(0)}${last.slice(1).toLowerCase()}`;
+        assert.ok(generated || sources.includes(`${written} `), `${set}: ${written}`);
+        assert.ok(isListed(clubNames, club) || sources.includes(`| ${club} |`), `${set}: ${club}`);
+      }
+      for (const { id } of competitors) {
+        // Whole, cut to 30 characters by JudoShiai's own dialog, or added at the venue.
+        assert.match(id, /^(0193a5c0-0000-7000-8000-000000(\d{6})?)?$/);
+      }
+    }
+  });
+
   it("are valid JSON on one line, with Finnish letters as UTF-8", async () => {
-    for (const name of judoshiaiFixtures(await readSeedFiles(seedFolder)).keys()) {
+    for (const name of (await readdir(folder, { recursive: true })).filter((one) =>
+      one.endsWith(".json"),
+    )) {
       const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
         await readFile(join(folder, name)),
       );
@@ -231,6 +297,14 @@ describe("JudoShiai fixtures", () => {
         assert.equal(new Date(date * 1000).toISOString().slice(0, 10), "2026-10-17");
       }
     });
+
+    it(`${set}: the time of a golden score includes the regular time`, async () => {
+      const { categories, matches } = await readSet(set);
+      for (const { category, legend, time } of matches) {
+        const regular = categories.find(({ ix }) => ix === category)?.mtime ?? 0;
+        assert.equal((legend & 256) !== 0, time > regular);
+      }
+    });
   }
 
   it("link every competitor to a seeded entry, except those added at the venue", async () => {
@@ -253,8 +327,8 @@ describe("JudoShiai fixtures", () => {
     const sources = await readSeedSources(join(import.meta.dirname, "..", "..", ".."));
     const { competitors } = await readSet("completed");
     const venue: string[] = [];
-    for (const { id, first, last, club, category } of competitors) {
-      if (id === "") {
+    for (const { id: short, first, last, club, category } of competitors) {
+      if (short === "") {
         const name = Object.keys(addedAtVenue).find(
           (one) => one.replace(/ .*/, (surname) => surname.toUpperCase()) === `${first} ${last}`,
         );
@@ -262,6 +336,8 @@ describe("JudoShiai fixtures", () => {
         venue.push(name);
         continue;
       }
+      const id = entryIdOf(short);
+      assert.equal(encodeEntryId(id), short);
       const entry = entries.get(id);
       const person = persons.get(personOf.get(id) ?? null);
       const competition = competitions.get(entry?.["competition_id"] ?? null);
@@ -308,8 +384,8 @@ describe("JudoShiai fixtures", () => {
         return [match.category, match.number, match.date === old?.date];
       }),
       [
-        [10_001, 2, false],
-        [10_002, 9, true],
+        [10_002, 2, false],
+        [10_003, 9, true],
       ],
     );
     const moved = after.competitors.filter(
@@ -329,5 +405,82 @@ describe("JudoShiai fixtures", () => {
     assert.deepEqual(problems(await readSet("invalid-unknown-competitor")), [
       "T18-57 match 1: unknown competitor",
     ]);
+  });
+
+  it("write an entry ID in 26 characters, as in results-judoshiai-files.md", () => {
+    const examples = {
+      "0193a5c0-0000-7000-8000-000000004711": "01JEJW0000E008000000000HRH",
+      "ffffffff-ffff-ffff-ffff-ffffffffffff": "7ZZZZZZZZZZZZZZZZZZZZZZZZZ",
+      "00000000-0000-0000-0000-000000000000": "00000000000000000000000000",
+    };
+    for (const [id, short] of Object.entries(examples)) {
+      assert.equal(encodeEntryId(id), short);
+      assert.equal(entryIdOf(short), id);
+    }
+  });
+
+  it("from the trial run hold the cases that their README lists", async () => {
+    const run = await readSet("trial-run");
+    const inClass = (files: FileSet, name: string) => {
+      const found = files.categories.find(({ category }) => category === name);
+      assert.ok(found, name);
+      return {
+        status: found.match_status,
+        matches: files.matches.filter(({ category }) => category === found.ix),
+        people: files.competitors.filter(({ category }) => category === name),
+        placed: files.results
+          .find(({ category }) => category === name)
+          ?.competitors.map(({ ix, pos }) => [ix, pos]),
+      };
+    };
+    const fought = ({ points1, points2 }: Match) => points1 > 0 || points2 > 0;
+
+    // Withdrawn, with an ID cut to 30 characters.
+    const withdrawn = run.competitors.filter(({ flags }) => (flags & 2) !== 0);
+    assert.deepEqual(
+      withdrawn.map(({ id, pos, category }) => [id.length, pos, category]),
+      [[30, 0, "T15-63"]],
+    );
+    const pool = inClass(run, "T15-63");
+    assert.equal(pool.status, 51);
+    assert.equal(pool.matches.filter((match) => !fought(match)).length, 1);
+
+    const single = inClass(run, "N-48");
+    assert.deepEqual([single.status, single.matches.length], [32, 0]);
+    assert.deepEqual(single.placed, [[single.people[0]?.ix, 1]]);
+
+    const undrawn = inClass(run, "P11-27");
+    assert.deepEqual([undrawn.status, undrawn.matches.length, undrawn.placed], [0, 0, []]);
+    assert.equal(undrawn.people.length, 6);
+
+    for (const name of ["T15-48", "P15-38"]) {
+      const unfinished = inClass(run, name);
+      assert.deepEqual([unfinished.status, unfinished.placed], [55, []]);
+      assert.ok(unfinished.matches.some(fought));
+    }
+
+    // Disqualified after the class was over: a gap in a pool, and no places at all in a bracket,
+    // where cancelled matches keep their score.
+    const late = await readSet("trial-run-disqualified");
+    assert.deepEqual(
+      inClass(late, "T11-25/36").placed?.map(([, pos]) => pos),
+      [1, 2, 3, 5],
+    );
+    const bracket = inClass(late, "P15-50");
+    assert.deepEqual([bracket.status, bracket.placed], [55, []]);
+    assert.ok(bracket.matches.some((match) => !fought(match) && match.score1 > 0));
+
+    // The same matches with 100, 10, 1 and 0 for a win have another winner.
+    const points = await readSet("trial-run-points");
+    assert.deepEqual(inClass(points, "T15-36").matches, inClass(run, "T15-36").matches);
+    assert.notDeepEqual(inClass(points, "T15-36").placed, inClass(run, "T15-36").placed);
+
+    // The privacy setting leaves out competitors and whole classes, but not their matches.
+    const hidden = await readSet("trial-run-privacy");
+    assert.equal(hidden.matches.length, run.matches.length);
+    assert.ok(hidden.competitors.length < run.competitors.length);
+    assert.equal(inClass(hidden, "P11-50").placed, undefined);
+
+    await assert.rejects(readSet("trial-run-no-statistics"), { code: "ENOENT" });
   });
 });
