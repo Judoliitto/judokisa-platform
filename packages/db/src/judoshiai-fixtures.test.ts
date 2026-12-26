@@ -296,7 +296,8 @@ describe("JudoShiai fixtures", () => {
         // A generated person, or one that sample-data.md names in full.
         const generated =
           isListed([...firstNames.men, ...firstNames.women], first) && isListed(surnames, last);
-        const written = `${first} ${last.charAt(0)}${last.slice(1).toLowerCase()}`;
+        const surname = last.toLowerCase().replace(/(^|-)./g, (start) => start.toUpperCase());
+        const written = `${first} ${surname}`;
         assert.ok(generated || sources.includes(`${written} `), `${set}: ${written}`);
         assert.ok(isListed(clubNames, club) || sources.includes(`| ${club} |`), `${set}: ${club}`);
       }
@@ -308,6 +309,22 @@ describe("JudoShiai fixtures", () => {
         // Whole, cut to 30 characters by JudoShiai's own dialog, or added at the venue.
         assert.match(id, /^(0193a5c0-0000-7000-8000-000000(\d{6})?)?$/);
       }
+    }
+  });
+
+  it("from Judokisa's own export have every individual entry of that competition", async () => {
+    const files = await readSeedFiles(seedFolder);
+    const rows = (table: string) =>
+      [...files, ...generateEntries(files)]
+        .filter((file) => file.table === table)
+        .flatMap((file) => file.rows);
+    const lahti = rows("competitions").find((row) => row["slug"] === "lahden-marraskuun-judo-2026");
+    const entries = rows("entries")
+      .filter((row) => row["competition_id"] === lahti?.["id"] && row["status"] === "registered")
+      .map((row) => String(row["id"]));
+    for (const set of Object.keys(recordedSets).filter((one) => one.includes("own-export"))) {
+      const ids = ((await read(set, "competitors.json")) as Competitor[]).map(({ id }) => id);
+      assert.deepEqual(ids.map(entryIdOf).sort(), entries.sort(), set);
     }
   });
 
