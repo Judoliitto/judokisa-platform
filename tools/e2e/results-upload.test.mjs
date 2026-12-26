@@ -421,4 +421,19 @@ describe("publishing results", () => {
       );
     }
   });
+
+  // Last: it reads what the tests above left published in the copy.
+  it("AC-RES-001: the published results show places 1–3 of every class", async () => {
+    await resultsTab("Mikko Rantanen", COPY, async (page) => {
+      await page.getByRole("link", { name: "Näytä julkiset tulokset" }).click();
+      await page.waitForURL(/\/kilpailut\/savon-judo-2026-testi-julkaisu\/tulokset$/);
+      await page.goto(`${page.url()}?sarja=kaikki`, { waitUntil: "networkidle" });
+      const cards = page.getByRole("article");
+      assert.equal(await cards.count(), 5);
+      const t18 = cards.filter({ has: page.getByRole("link", { name: /T18 −57 kg/ }) });
+      for (const name of ["Aino Koskinen", "Ronja Saarinen", "Nelli Rantakallio", "Pinja Kallio"]) {
+        assert.match(await t18.innerText(), new RegExp(name));
+      }
+    });
+  });
 });

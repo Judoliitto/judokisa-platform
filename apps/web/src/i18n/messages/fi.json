@@ -1450,7 +1450,8 @@
           "title": "Tiedostoja ei voitu lähettää",
           "text": "Mitään ei julkaistu. Päivitä sivu selaimessa ja valitse tiedostot uudelleen. Jos sama toistuu, ota yhteyttä Judoliittoon."
         }
-      }
+      },
+      "publicResults": "Näytä julkiset tulokset"
     },
     "resultsSummary": {
       "notPublished": "Näitä tuloksia ei ole vielä julkaistu.",

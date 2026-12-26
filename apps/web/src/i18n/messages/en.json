@@ -1450,7 +1450,8 @@
           "title": "The files could not be sent",
           "text": "Nothing was published. Reload the page in your browser and choose the files again. If it happens again, contact the Judo Federation."
         }
-      }
+      },
+      "publicResults": "See the public results"
     },
     "resultsSummary": {
       "notPublished": "These results have not been published yet.",

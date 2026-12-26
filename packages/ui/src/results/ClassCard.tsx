@@ -27,7 +27,9 @@ export function ClassCard({ title, href, details, headingLevel, children }: Clas
             <span className="min-w-0 text-card-title font-extrabold wrap-anywhere italic">
               {title}
             </span>{" "}
-            <span className="font-body text-meta font-regular text-muted not-italic">{details}</span>
+            <span className="font-body text-meta font-regular text-muted not-italic">
+              {details}
+            </span>
           </span>
           <ChevronRight aria-hidden="true" className="size-5 shrink-0" />
         </Link>
