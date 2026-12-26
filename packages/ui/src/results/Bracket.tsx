@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { Button } from "../Button.tsx";
 import { cx } from "../classes.ts";
 import { Choices } from "./Choices.tsx";
@@ -12,7 +19,8 @@ import {
   repechageBrackets,
   type BracketNode,
 } from "./logic.ts";
-import { MatchCard, MatchLegend, MatchList } from "./MatchCard.tsx";
+import type { ResultsLabels } from "./labels.ts";
+import { MatchCard, MatchLegend } from "./MatchCard.tsx";
 import { CompetitorDisclosure } from "./Placements.tsx";
 import { Section, Subheading } from "./Section.tsx";
 import type { ResultsMatch, ResultsStructure } from "./types.ts";
@@ -25,6 +33,9 @@ export interface BracketProps {
   structure: ResultsStructure;
 }
 
+const stageName = (labels: ResultsLabels, stages: number, index: number) =>
+  stages > 1 ? labels.repechageRound(index + 1) : labels.repechage;
+
 /** The round of every match, as its name is shown. */
 export function roundNames(view: ResultsView, structure: ResultsStructure): Map<number, string> {
   const { labels } = view;
@@ -32,9 +43,10 @@ export function roundNames(view: ResultsView, structure: ResultsStructure): Map<
   for (const round of structure.rounds ?? []) {
     for (const number of round.matches) names.set(number, labels.rounds[round.name] ?? round.name);
   }
-  for (const stage of structure.repechage ?? []) {
-    for (const number of stage.matches) names.set(number, labels.repechage);
-  }
+  const stages = structure.repechage ?? [];
+  stages.forEach((stage, index) => {
+    for (const number of stage.matches) names.set(number, stageName(labels, stages.length, index));
+  });
   for (const number of structure.bronze ?? []) names.set(number, labels.bronzeMatch);
   return names;
 }
@@ -51,14 +63,6 @@ function Branch({
 }) {
   const { match, feeders } = node;
   const competitor = match.blue ?? match.white;
-  if (match.isBye) {
-    return (
-      <div className="my-2 w-bracket-column self-center rounded-sm border border-dashed border-border-strong px-2 py-1 text-meta wrap-anywhere text-muted">
-        {competitor !== null && <span className="block">{nameOf(view, competitor)}</span>}
-        {view.labels.bye}
-      </div>
-    );
-  }
   return (
     <div className="flex items-stretch justify-end">
       {feeders.length > 0 && (
@@ -86,7 +90,16 @@ function Branch({
             "before:absolute before:top-1/2 before:-left-3 before:w-3 before:border-t before:border-border-strong",
         )}
       >
-        <MatchCard view={view} match={match} round={rounds.get(match.number)} isCompact />
+        {match.isBye ? (
+          <div className="w-full rounded-sm border border-dashed border-border-strong px-2 py-1 text-meta wrap-anywhere text-muted">
+            {/* A card has its round in its name; a stub says it for a screen reader. */}
+            <span className="sr-only">{rounds.get(match.number)}: </span>
+            {competitor !== null && <span className="block">{nameOf(view, competitor)}</span>}
+            {view.labels.bye}
+          </div>
+        ) : (
+          <MatchCard view={view} match={match} round={rounds.get(match.number)} isCompact />
+        )}
       </div>
     </div>
   );
@@ -133,20 +146,16 @@ function Chart({ view, matches, structure }: BracketProps) {
   const bronze = pick(structure.bronze ?? [], map);
   const trees = repechageBrackets(structure, map);
   const stages = structure.repechage ?? [];
-  const stageNames = [
-    ...stages.map((_, index) =>
-      stages.length > 1 ? labels.repechageRound(index + 1) : labels.repechage,
-    ),
-    labels.bronzeMatch,
+  // The repechage's rounds in order, then the bronze matches: the chart's columns, and the
+  // headings of the list when the matches form no brackets.
+  const others: Part[] = [
+    ...stages.map((stage, index) => ({
+      heading: stageName(labels, stages.length, index),
+      matches: pick(stage.matches, map),
+    })),
+    { heading: labels.bronzeMatch, matches: bronze },
   ];
   const depth = Math.max(1, ...(trees ?? []).map(depthOf));
-  const others = inNumberOrder([
-    ...pick(
-      stages.flatMap((stage) => stage.matches),
-      map,
-    ),
-    ...bronze,
-  ]);
   return (
     <div className="flex flex-col gap-6">
       <BracketChart
@@ -156,7 +165,7 @@ function Chart({ view, matches, structure }: BracketProps) {
         label={labels.bracket}
         rounds={rounds}
       />
-      {others.length > 0 && (
+      {others.some((part) => part.matches.length > 0) && (
         <div className="flex flex-col gap-2">
           <Subheading>{labels.repechageAndBronze}</Subheading>
           {trees ? (
@@ -164,12 +173,16 @@ function Chart({ view, matches, structure }: BracketProps) {
               {trees.map((tree, index) => (
                 <div
                   key={tree.match.number}
-                  className="min-w-0 flex-1 basis-line-part lg:basis-side"
+                  // Two of up to two columns fit side by side; longer ones don't.
+                  className={cx(
+                    "min-w-0 flex-1",
+                    depth > 2 ? "basis-full" : "basis-line-part lg:basis-side",
+                  )}
                 >
                   <BracketChart
                     view={view}
                     node={tree}
-                    headings={stageNames.slice(-depth)}
+                    headings={others.slice(-depth).map((part) => part.heading)}
                     label={labels.repechageBracket(index + 1)}
                     rounds={rounds}
                   />
@@ -177,7 +190,17 @@ function Chart({ view, matches, structure }: BracketProps) {
               ))}
             </div>
           ) : (
-            <MatchList view={view} matches={others} rounds={rounds} />
+            others
+              .filter((part) => part.matches.length > 0)
+              .map((part) => (
+                <RoundPart
+                  key={part.heading}
+                  view={view}
+                  part={{ ...part, matches: inNumberOrder(part.matches) }}
+                  rounds={rounds}
+                  level={4}
+                />
+              ))
           )}
         </div>
       )}
@@ -185,10 +208,53 @@ function Chart({ view, matches, structure }: BracketProps) {
   );
 }
 
+interface Part {
+  heading: string;
+  matches: ResultsMatch[];
+}
+
+/** The matches of one round under its name: those fought as cards, and who had a bye. */
+function RoundPart({
+  view,
+  part,
+  rounds,
+  level,
+  below,
+}: {
+  view: ResultsView;
+  part: Part;
+  rounds: ReadonlyMap<number, string>;
+  level?: 3 | 4;
+  /** Under each card. */
+  below?: (match: ResultsMatch) => ReactNode;
+}) {
+  const byes = part.matches.filter((match) => match.isBye);
+  return (
+    <div className="flex flex-col gap-2">
+      <Subheading {...(level && { level })}>{part.heading}</Subheading>
+      <CompetitorDisclosure
+        view={view}
+        summary={view.labels.byes(byes.length)}
+        competitors={byes.flatMap((match) => match.blue ?? match.white ?? [])}
+      />
+      <ul className="grid items-start gap-3 md:grid-cols-2 lg:grid-cols-3">
+        {part.matches
+          .filter((match) => !match.isBye)
+          .map((match) => (
+            <li key={match.number} className="min-w-0">
+              <MatchCard view={view} match={match} round={rounds.get(match.number)} />
+              {below?.(match)}
+            </li>
+          ))}
+      </ul>
+    </div>
+  );
+}
+
 interface Group {
   id: string;
   label: string;
-  parts: { heading: string; matches: ResultsMatch[] }[];
+  parts: Part[];
 }
 
 function groupsOf({ view, matches, structure }: BracketProps): Group[] {
@@ -209,7 +275,7 @@ function groupsOf({ view, matches, structure }: BracketProps): Group[] {
       id: "repechage",
       label: labels.repechage,
       parts: stages.map((stage, index) => ({
-        heading: stages.length > 1 ? labels.repechageRound(index + 1) : labels.repechage,
+        heading: stageName(labels, stages.length, index),
         matches: pick(stage.matches, map),
       })),
     });
@@ -284,29 +350,18 @@ function Rounds(props: BracketProps) {
       {groups
         .find((group) => group.id === selected)
         ?.parts.map((part) => (
-          <div key={part.heading} className="flex flex-col gap-2">
-            <Subheading>{part.heading}</Subheading>
-            <CompetitorDisclosure
-              view={view}
-              summary={labels.byes(part.matches.filter((match) => match.isBye).length)}
-              competitors={part.matches.flatMap((match) =>
-                match.isBye ? (match.blue ?? match.white ?? []) : [],
-              )}
-            />
-            <ul className="grid items-start gap-3 md:grid-cols-2 lg:grid-cols-3">
-              {part.matches
-                .filter((match) => !match.isBye)
-                .map((match) => (
-                  <li key={match.number} className="min-w-0">
-                    <MatchCard view={view} match={match} round={rounds.get(match.number)} />
-                    <div className="flex flex-wrap gap-x-4 px-2 text-meta">
-                      {way(match, true)}
-                      {way(match, false)}
-                    </div>
-                  </li>
-                ))}
-            </ul>
-          </div>
+          <RoundPart
+            key={part.heading}
+            view={view}
+            part={part}
+            rounds={rounds}
+            below={(match) => (
+              <div className="flex flex-wrap gap-x-4 px-2 text-meta">
+                {way(match, true)}
+                {way(match, false)}
+              </div>
+            )}
+          />
         ))}
     </div>
   );
@@ -367,15 +422,20 @@ export function Bracket(props: BracketProps) {
           <Chart {...props} />
         </div>
       )}
-      {/* Without scripts the other rounds can't be chosen, so the phone lists every match. The
+      {/* Without scripts the other rounds can't be chosen, so the phone lists every round. The
           web has the chart. */}
       <noscript>
-        <div className="lg:hidden">
-          <MatchList
-            view={props.view}
-            matches={inNumberOrder(props.matches)}
-            rounds={roundNames(props.view, props.structure)}
-          />
+        <div className="flex flex-col gap-4 lg:hidden">
+          {groupsOf(props)
+            .flatMap((group) => group.parts)
+            .map((part) => (
+              <RoundPart
+                key={part.heading}
+                view={props.view}
+                part={part}
+                rounds={roundNames(props.view, props.structure)}
+              />
+            ))}
         </div>
       </noscript>
     </Section>
