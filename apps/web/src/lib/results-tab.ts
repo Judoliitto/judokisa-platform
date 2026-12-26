@@ -30,10 +30,9 @@ export function categoryGroups(classes: readonly ListedClass[]): CategoryGroup[]
   }));
 }
 
-/** The chosen group's key, or ALL. An unknown or missing value shows the first group. */
+/** The chosen group's key, or ALL, which an unknown or missing value shows too. */
 export function selectedGroup(groups: readonly CategoryGroup[], param: string | null): string {
-  if (param === ALL || groups.some((group) => group.key === param)) return param ?? ALL;
-  return groups[0]?.key ?? ALL;
+  return groups.find((group) => group.key === param)?.key ?? ALL;
 }
 
 /**

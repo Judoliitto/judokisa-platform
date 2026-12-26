@@ -1947,6 +1947,7 @@ export interface components {
        */
       status: "published" | "cancelled" | "completed";
       streetAddress: string | null;
+      /** @description In the order to show them (BR-CMP-005). */
       tabs: components["schemas"]["CompetitionTab"][];
       tatamiCount: number | null;
       venueName: string | null;

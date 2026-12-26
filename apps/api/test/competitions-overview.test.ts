@@ -48,7 +48,7 @@ describe("AC-CMP-004 — Tabs follow the content", () => {
     for (const tab of ["registration", "match_list", "video"] as const) {
       assert.ok(!tabs.includes(tab), tab);
     }
-    assert.deepEqual(tabs, ["overview", "competitors", "results"]);
+    assert.deepEqual(tabs, ["results", "overview", "competitors"]);
   });
 
   it("AC-CMP-004: cancelled Rovaniemen Joulujudo 2026 shows only Overview and Info", () => {
@@ -85,5 +85,22 @@ describe("bilingual text", () => {
     assert.equal(ltext("", null), null);
     assert.deepEqual(ltext("a", ""), { fi: "a", en: null });
     assert.deepEqual(ltext("a", "b"), { fi: "a", en: "b" });
+  });
+});
+
+describe("BR-CMP-005: results first after the competition", () => {
+  it("BR-CMP-005: a completed competition with results has Results first", () => {
+    assert.deepEqual(competitionTabs("completed", everything), [
+      "results",
+      "overview",
+      "info",
+      "competitors",
+      "video",
+    ]);
+  });
+
+  it("BR-CMP-005: otherwise the tabs keep their order", () => {
+    assert.deepEqual(competitionTabs("completed", none), ["overview", "competitors"]);
+    assert.equal(competitionTabs("published", everything)[0], "overview");
   });
 });

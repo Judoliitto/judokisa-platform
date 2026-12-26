@@ -47,8 +47,12 @@ describe("AC-RES-001 — Placements of every class", () => {
     await withPage(COMPETITION, async (page) => {
       await page.getByRole("link", { name: "Tulokset", exact: true }).click();
       await page.waitForURL(`${origin}${RESULTS}`);
-      await page.getByRole("article").nth(2).waitFor();
-      assert.equal(await page.getByRole("article").count(), 3);
+      // All classes at first, from the first chip (BR-CMP-005).
+      await page.getByRole("article").nth(17).waitFor();
+      assert.equal(await page.getByRole("article").count(), 18);
+      const first = chips(page).getByRole("link").first();
+      assert.equal(await first.textContent(), "Kaikki");
+      assert.equal(await first.getAttribute("aria-current"), "page");
 
       await chips(page).getByRole("link", { name: /T18/ }).click();
       await page.waitForURL(`${origin}${RESULTS}?sarja=T18`);
@@ -70,6 +74,19 @@ describe("AC-RES-001 — Placements of every class", () => {
       assert.equal(await page.getByRole("article").count(), 18);
     });
   });
+
+  for (const [prefix, first] of [
+    ["", "Tulokset"],
+    ["/en", "Results"],
+  ]) {
+    it(`BR-CMP-005: ${first} is the first tab of the completed competition`, async () => {
+      await withPage(`${prefix}${COMPETITION}`, async (page) => {
+        const tab = page.getByRole("link", { name: first, exact: true });
+        const tabs = page.getByRole("navigation").filter({ has: tab });
+        assert.equal((await tabs.getByRole("link").first().textContent()).trim(), first);
+      });
+    });
+  }
 
   it("AC-RES-001: the server renders the classes without JavaScript", async () => {
     await withPage(

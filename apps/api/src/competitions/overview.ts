@@ -3,7 +3,10 @@
 // tabs the competition page has. Pure functions; the route runs the queries.
 import type { PublicStatus } from "./calendar.ts";
 
-/** The competition page's tabs, in the order the page shows them (BR-CMP-005). */
+/**
+ * The competition page's tabs, in the order the page shows them (BR-CMP-005), except that Results
+ * comes first once a completed competition has results.
+ */
 export const TABS = [
   "overview",
   "info",
@@ -46,7 +49,8 @@ export interface ContentFacts {
  * BR-CMP-005. Overview always; Info when an info page is published; Competitors always;
  * Registration while published (not completed or cancelled); Match list while there is a
  * match order and the competition is not completed; Results when results exist; Video when a
- * stream is set. A cancelled competition shows Overview and Info only.
+ * stream is set. A cancelled competition shows Overview and Info only. A completed competition
+ * with results has Results first.
  */
 export function competitionTabs(status: PublicStatus, facts: ContentFacts): Tab[] {
   const info = facts.publishedInfoPages > 0;
@@ -60,7 +64,9 @@ export function competitionTabs(status: PublicStatus, facts: ContentFacts): Tab[
     results: facts.hasResults,
     video: facts.streamCount > 0,
   };
-  return TABS.filter((tab) => shown[tab]);
+  const tabs = TABS.filter((tab) => shown[tab]);
+  if (status !== "completed" || !facts.hasResults) return tabs;
+  return ["results", ...tabs.filter((tab) => tab !== "results")];
 }
 
 /** A bilingual text (api/conventions.md §3 `ltext`), or null when there is none. */

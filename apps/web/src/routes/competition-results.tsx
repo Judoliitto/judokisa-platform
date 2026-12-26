@@ -34,7 +34,7 @@ import {
 import type { Route } from "./+types/competition-results";
 
 // A competition's Tulokset tab (features/results-interface.md §5, AC-RES-001, AC-RES-002): the
-// classes of one category at a time, or all, each with places 1–3, and a search over names, clubs
+// classes, all of them or one category at a time, each with places 1–3, and a search over names, clubs
 // and classes. The chosen category is in the address; what is typed never is (BR-REC-011). A child
 // of the competition page layout. Server-rendered from the public API, the same for every visitor
 // of an address.
@@ -180,6 +180,7 @@ function BrowseView({ slug, classes }: ViewProps) {
       <ChipNav
         label={t("categories")}
         items={[
+          { href: href(ALL), label: t("all"), current: selected === ALL },
           ...groups.map((group) => {
             const own = categoryName(group);
             return {
@@ -191,7 +192,6 @@ function BrowseView({ slug, classes }: ViewProps) {
               current: group.key === selected,
             };
           }),
-          { href: href(ALL), label: t("all"), current: selected === ALL },
         ]}
       />
       {shown.map((group) => (
