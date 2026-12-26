@@ -135,7 +135,7 @@ export const publicRoutes = [
   {
     path: "/kilpailut/turun-syysjudo-2026/tulokset",
     locale: "fi",
-    shows: ["18 painoluokkaa", "P18 · U18 pojat"],
+    shows: ["18 painoluokkaa", "P15 · U15 pojat"],
   },
   {
     path: "/en/kilpailut/turun-syysjudo-2026/tulokset?sarja=T18",

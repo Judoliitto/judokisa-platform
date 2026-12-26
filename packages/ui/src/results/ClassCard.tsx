@@ -22,11 +22,12 @@ export function ClassCard({ title, href, details, headingLevel, children }: Clas
     <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-sm border border-line bg-bg">
       <Heading>
         <Link variant="cardHeader" href={href}>
-          <span className="min-w-0 text-card-title font-extrabold wrap-anywhere italic">
-            {title}
-          </span>{" "}
-          <span className="ml-auto shrink-0 font-body text-meta font-regular text-muted not-italic">
-            {details}
+          {/* The details move under the title when both don't fit, e.g. with large text. */}
+          <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2">
+            <span className="min-w-0 text-card-title font-extrabold wrap-anywhere italic">
+              {title}
+            </span>{" "}
+            <span className="font-body text-meta font-regular text-muted not-italic">{details}</span>
           </span>
           <ChevronRight aria-hidden="true" className="size-5 shrink-0" />
         </Link>

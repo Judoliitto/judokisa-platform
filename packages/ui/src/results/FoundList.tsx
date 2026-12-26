@@ -30,13 +30,16 @@ export function FoundList({ rows, place }: FoundListProps) {
       {rows.map((row) => (
         <li key={row.id} className="flex min-h-16 items-center gap-3 border-b border-line py-2">
           <Medal place={row.position} label={place(row.position)} />
-          <span className="min-w-0 flex-1 font-semibold">
-            <Person view={row.view} competitor={row.competitor} />
-          </span>
-          <Link variant="action" href={row.classHref}>
-            {row.className}
-            <ChevronRight aria-hidden="true" className="size-5 shrink-0" />
-          </Link>
+          {/* The class moves under the name when both don't fit. */}
+          <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3">
+            <span className="min-w-0 font-semibold">
+              <Person view={row.view} competitor={row.competitor} />
+            </span>
+            <Link variant="action" href={row.classHref}>
+              {row.className}
+              <ChevronRight aria-hidden="true" className="size-5 shrink-0" />
+            </Link>
+          </div>
         </li>
       ))}
     </ul>
