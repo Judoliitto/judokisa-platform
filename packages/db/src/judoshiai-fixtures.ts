@@ -6,6 +6,7 @@
 //
 // Competitors with an entry come from the seed. The three that sample-data.md §6.3 names but the
 // seed has no entry for are "added at the venue", so they have no entry ID.
+import { encodeEntryId } from "./entry-code.ts";
 import { generateEntries } from "./seed-entries.ts";
 import type { SeedFile, SeedRow } from "./seed.ts";
 
@@ -256,16 +257,6 @@ const completedPlans: CategoryPlan[] = [
 /** The age categories of JudoShiai's Finnish defaults, which statistics.json lists every time. */
 const ageCategories = "P11 T11 T13 P13 T15 P15 T18 P18 N21 M21 N M".split(" ");
 
-const CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-
-/** The entry ID as Judokisa's export writes it (results-judoshiai-files.md BR-RES-036). */
-export function shortEntryId(uuid: string): string {
-  const digits = BigInt(`0x${uuid.replaceAll("-", "")}`)
-    .toString(32)
-    .padStart(26, "0");
-  return digits.replace(/./g, (digit) => CROCKFORD.charAt(parseInt(digit, 32)));
-}
-
 /** `kyu6` as `6.kyu`; `?` when the grade isn't known. */
 const beltOf = (grade: string | undefined) => grade?.replace(/^(kyu|dan)(\d+)$/, "$2.$1") ?? "?";
 
@@ -336,7 +327,7 @@ function seededEntries(files: SeedFile[], competitionId: SeedRow[string]) {
         return [
           `${String(code)}${String(row["weight_class"])} ${name}`,
           {
-            id: shortEntryId(String(row["id"])),
+            id: encodeEntryId(String(row["id"])),
             club: String(clubs.get(row["club_id"])?.["display_name"]),
             grade: person?.["judo_grade"]?.toString(),
           },

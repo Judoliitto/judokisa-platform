@@ -3,12 +3,8 @@ import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import {
-  addedAtVenue,
-  fixtureCompetition,
-  judoshiaiFixtures,
-  shortEntryId,
-} from "./judoshiai-fixtures.ts";
+import { encodeEntryId } from "./entry-code.ts";
+import { addedAtVenue, fixtureCompetition, judoshiaiFixtures } from "./judoshiai-fixtures.ts";
 import { clubNames, firstNames, generateEntries, surnames } from "./seed-entries.ts";
 import { readSeedFiles, readSeedSources } from "./seed.ts";
 
@@ -341,7 +337,7 @@ describe("JudoShiai fixtures", () => {
         continue;
       }
       const id = entryIdOf(short);
-      assert.equal(shortEntryId(id), short);
+      assert.equal(encodeEntryId(id), short);
       const entry = entries.get(id);
       const person = persons.get(personOf.get(id) ?? null);
       const competition = competitions.get(entry?.["competition_id"] ?? null);
@@ -418,7 +414,7 @@ describe("JudoShiai fixtures", () => {
       "00000000-0000-0000-0000-000000000000": "00000000000000000000000000",
     };
     for (const [id, short] of Object.entries(examples)) {
-      assert.equal(shortEntryId(id), short);
+      assert.equal(encodeEntryId(id), short);
       assert.equal(entryIdOf(short), id);
     }
   });
