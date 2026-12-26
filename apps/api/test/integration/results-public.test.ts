@@ -241,7 +241,17 @@ describe("public results", () => {
       assert.ok(p11.competitors.every((one) => one.name !== null));
       const listed = (await list()).classes.find((one) => one.key === "p11-50");
       assert.equal(listed?.competitorCount, 6);
-      assert.equal(listed.competitors.length, 4);
+      assert.equal(listed.placements.length, 4);
+      // The list names everyone who competed, also the two without a place, for the search.
+      assert.deepEqual(
+        listed.competitors.map((one) => one.name).sort(),
+        p11.competitors.map((one) => one.name).sort(),
+      );
+      const placed = new Set(listed.placements.map(({ ref }) => ref));
+      assert.deepEqual(
+        listed.competitors.map((one) => placed.has(one.ref)),
+        [true, true, true, true, false, false],
+      );
     });
 
     it("the class holds what its page draws: matches, scores and structure", async () => {

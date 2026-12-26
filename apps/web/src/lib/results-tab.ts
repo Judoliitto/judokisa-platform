@@ -56,7 +56,8 @@ export const medalPlacements = (one: ListedClass) =>
 
 export interface Found {
   listed: ListedClass;
-  position: number;
+  /** null without a placement. */
+  position: number | null;
   ref: string;
 }
 
@@ -88,8 +89,8 @@ export const isSearch = (query: string) => words(query).join("").length >= MIN_S
 const collator = new Intl.Collator("fi");
 
 /**
- * Competitors by name, by club, and classes by name. Of competitors the list holds those with a
- * placement (results-interface.md §3.2), each of them at every place received.
+ * Competitors by name, by club, and classes by name. Everyone who competed is found: at every place
+ * received, or once without one (results-interface.md §3.2). The placed ones are first.
  */
 export function searchResults(
   classes: readonly ListedClass[],
@@ -100,18 +101,23 @@ export function searchResults(
   const competitors: (Found & { name: string })[] = [];
   const clubs = new Map<string, (Found & { name: string })[]>();
   for (const listed of classes) {
-    const byRef = new Map(listed.competitors.map((one) => [one.ref, one]));
-    for (const { position, ref } of listed.placements) {
-      const one = byRef.get(ref);
-      if (!one) continue;
-      const found = { listed, position, ref, name: one.name ?? "" };
-      if (isHit(found.name, wanted)) competitors.push(found);
+    const places = Map.groupBy(listed.placements, (one) => one.ref);
+    for (const one of listed.competitors) {
+      const name = one.name ?? "";
       const club = one.club ?? "";
-      if (isHit(club, wanted)) clubs.set(club, [...(clubs.get(club) ?? []), found]);
+      const isNameHit = isHit(name, wanted);
+      const isClubHit = isHit(club, wanted);
+      if (!isNameHit && !isClubHit) continue;
+      for (const position of places.get(one.ref)?.map((place) => place.position) ?? [null]) {
+        const found = { listed, position, ref: one.ref, name };
+        if (isNameHit) competitors.push(found);
+        if (isClubHit) clubs.set(club, [...(clubs.get(club) ?? []), found]);
+      }
     }
   }
   const byPlace = (a: Found & { name: string }, b: Found & { name: string }) =>
-    a.position - b.position || collator.compare(a.name, b.name);
+    (a.position ?? Number.MAX_SAFE_INTEGER) - (b.position ?? Number.MAX_SAFE_INTEGER) ||
+    collator.compare(a.name, b.name);
   const compact = wanted.join("");
   return {
     competitors: competitors.sort(byPlace),

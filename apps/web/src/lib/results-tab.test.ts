@@ -158,6 +158,29 @@ describe("the search of the Tulokset tab (BR-RES-002)", () => {
     assert.deepEqual(names("Virtahepo"), []);
   });
 
+  it("finds someone without a place, after the placed ones", () => {
+    const one = listed("P13 -42", "P13", "-42", [person("Eino Hiekkaniemi", "Oulun JK", 1)], 2);
+    one.competitors.push({ ref: "c2", name: "Aino Koskinen", club: "Oulun JK" });
+    const places = (query: string) =>
+      searchResults([...classes, one], query, "avoin").competitors.map((hit) => [
+        hit.position,
+        hit.listed.name,
+      ]);
+    assert.deepEqual(places("aino kosk"), [
+      [1, "T18 -57"],
+      [null, "P13 -42"],
+    ]);
+    const club = searchResults([one], "Oulun JK", "avoin").clubs[0];
+    assert.deepEqual(
+      club?.found.map((hit) => [hit.position, hit.ref]),
+      [
+        [1, "c1"],
+        [null, "c2"],
+      ],
+    );
+    assert.deepEqual(medalPlacements(one), [{ position: 1, ref: "c1" }]);
+  });
+
   it("handles 66 classes and 600 competitors", () => {
     const many = Array.from({ length: 66 }, (_, index) =>
       listed(

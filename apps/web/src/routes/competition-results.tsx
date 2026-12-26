@@ -29,6 +29,7 @@ import {
   type CategoryGroup,
   type Found,
   type ListedClass,
+  type SearchResults,
 } from "../lib/results-tab";
 import type { Route } from "./+types/competition-results";
 
@@ -72,7 +73,9 @@ export default function CompetitionResults({ loaderData }: Route.ComponentProps)
   const { name, classes } = loaderData;
   const { key } = useLocation();
   const [query, setQuery] = useState(() => typed.get(key) ?? "");
-  const isSearching = isSearch(query);
+  const found = isSearch(query) ? searchResults(classes, query.trim(), t("openWeight")) : null;
+  const hasHits =
+    found !== null && found.competitors.length + found.clubs.length + found.classes.length > 0;
   const competitorCount = classes.reduce((sum, one) => sum + one.competitorCount, 0);
   const isFinal = classes.every((one) => one.status === "finished");
 
@@ -100,8 +103,21 @@ export default function CompetitionResults({ loaderData }: Route.ComponentProps)
           }}
         />
       </div>
-      {isSearching ? (
-        <SearchView slug={loaderData.slug} classes={classes} query={query.trim()} />
+      {/* Read out as the results change. Always in the page: a live region that is added already
+          filled may not be announced. */}
+      <p role="status" className="sr-only">
+        {found === null
+          ? ""
+          : hasHits
+            ? t("summary", {
+                competitors: found.competitors.length,
+                clubs: found.clubs.length,
+                classes: found.classes.length,
+              })
+            : t("noHits", { query: query.trim() })}
+      </p>
+      {found ? (
+        <SearchView slug={loaderData.slug} found={found} hasHits={hasHits} query={query.trim()} />
       ) : (
         <BrowseView slug={loaderData.slug} classes={classes} />
       )}
@@ -226,32 +242,31 @@ function ClassCards({ slug, classes, headingLevel }: ViewProps & { headingLevel:
   );
 }
 
-function SearchView({ slug, classes, query }: ViewProps & { query: string }) {
+function SearchView({
+  slug,
+  found,
+  hasHits,
+  query,
+}: {
+  slug: string;
+  found: SearchResults;
+  hasHits: boolean;
+  query: string;
+}) {
   const t = useTranslations("competitionResults");
   const { view, href, title, place } = useClassView(slug);
-  const found = searchResults(classes, query, t("openWeight"));
   const row = ({ listed, position, ref }: Found): FoundRow => ({
     id: `${listed.key}/${ref}/${String(position)}`,
     position,
+    noPlace: listed.status === "finished" ? t("noPlace") : t("unfinished"),
     competitor: ref,
     view: view(listed),
     className: title(listed),
     classHref: href(listed),
   });
-  const hasHits = found.competitors.length + found.clubs.length + found.classes.length > 0;
 
   return (
     <>
-      {/* Read out as the results change. */}
-      <p role="status" className="sr-only">
-        {hasHits
-          ? t("summary", {
-              competitors: found.competitors.length,
-              clubs: found.clubs.length,
-              classes: found.classes.length,
-            })
-          : t("noHits", { query })}
-      </p>
       {!hasHits && (
         <div>
           <p className="font-bold">{t("noHits", { query })}</p>
