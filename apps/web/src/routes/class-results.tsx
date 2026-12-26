@@ -1,8 +1,10 @@
 import { ChevronLeft, ChevronRight, ClassResults, Link } from "@judokisa/ui";
+import type { ResultsChoices } from "@judokisa/ui";
 import { data, redirect } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
 import { useResultsLabels } from "../components/results/labels";
 import { serverApi } from "../lib/api.server";
+import { useViewKey } from "../lib/came-from";
 import {
   className,
   classSubpage,
@@ -13,6 +15,7 @@ import {
 } from "../lib/class-results";
 import { competitionPath, inLocale } from "../lib/competition";
 import { competitorPath, type PageHandle } from "../lib/navigation";
+import { classTitle } from "../lib/results-tab";
 import type { Route } from "./+types/class-results";
 
 // The results of one class (features/results-interface.md §5, BR-RES-001 to BR-RES-014):
@@ -24,6 +27,15 @@ export const handle: PageHandle = {
     href: competitionPath(params["slug"] ?? "", locale, "/tulokset"),
     name: "resultsClass.back",
   }),
+  listName: ({ matches, openWeight }) => {
+    // The class's own title, e.g. "T18 −57 kg".
+    const shown = matches
+      .map(
+        (match) => match.loaderData as { results?: Parameters<typeof classTitle>[0] } | undefined,
+      )
+      .find((loaded) => loaded?.results)?.results;
+    return shown ? { text: classTitle(shown, openWeight) } : "resultsClass.back";
+  },
 };
 
 // The same for every unknown, unpublished and resultless address, and never cached.
@@ -85,6 +97,9 @@ export function headers({ loaderHeaders, errorHeaders }: Route.HeadersArgs) {
   return given.has("Cache-Control") ? given : { "Cache-Control": "private, no-store" };
 }
 
+/** The view and round chosen on a class page, by history entry. Written by the reader only. */
+const classChoices = new Map<string, ResultsChoices>();
+
 type Beside = Awaited<ReturnType<typeof loader>>["data"]["previous"];
 
 export default function ClassResultsPage({ loaderData }: Route.ComponentProps) {
@@ -92,6 +107,7 @@ export default function ClassResultsPage({ loaderData }: Route.ComponentProps) {
   const locale = useLocale();
   const labels = useResultsLabels();
   const { competition, results, previous, next } = loaderData;
+  const viewKey = useViewKey();
   const texts = {
     openWeight: t("openWeight"),
     weight: (weight: string) => t("weight", { weight }),
@@ -142,9 +158,13 @@ export default function ClassResultsPage({ loaderData }: Route.ComponentProps) {
         </h1>
         <p className="text-meta text-muted">{facts.join(" · ")}</p>
       </div>
-      {/* A new class starts from its own first view and round. */}
+      {/* A new class starts from its own first view and round; Back to one keeps them. */}
       <ClassResults
         key={results.key}
+        initialChoices={classChoices.get(viewKey)}
+        onChoices={(choices) => {
+          classChoices.set(viewKey, { ...classChoices.get(viewKey), ...choices });
+        }}
         results={results}
         labels={labels}
         competitorHref={(personId) => competitorPath(locale, personId)}

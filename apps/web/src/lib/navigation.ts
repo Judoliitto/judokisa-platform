@@ -14,6 +14,12 @@ export interface PageHandle {
   bottomNav?: boolean;
   /** On subpages: the page above, where Back goes (BR-UI-014). Nothing where there is none. */
   back?: (context: BackContext) => BackTarget | undefined;
+  /**
+   * On a list whose rows lead to a page with `returnsToList`: the name that page's Back gives it.
+   */
+  listName?: (context: ListContext) => BackTarget["name"];
+  /** Back leads to the list the page was opened from, when it was; otherwise to `back`. */
+  returnsToList?: boolean;
   /** The page draws its own way back on the web, a breadcrumb: Back stays in the phone header. */
   ownBackLink?: boolean;
 }
@@ -26,6 +32,11 @@ export interface BackContext {
   signedIn: boolean;
 }
 
+export type ListContext = BackContext & {
+  /** The word for an open weight class, for the name of a class. */
+  openWeight: string;
+};
+
 export interface BackTarget {
   href: string;
   /** The message with the page's name, or a name from the page's data. */
@@ -34,6 +45,9 @@ export interface BackTarget {
 
 export type BackName =
   | "common.competition"
+  | "competition.tabs.competitors"
+  | "competitionResults.heading"
+  | "privateRecord.title"
   | "manage.shell.heading"
   | "myPeople.title"
   | "myRegistrations.title"
