@@ -288,6 +288,13 @@ interface Match {
   legend: number;
 }
 
+/** A category as the trial run's categories.json has it, with what is read here. */
+interface TrialCategory {
+  ix: number;
+  category: string;
+  mtime: number;
+}
+
 interface Category {
   ix: number;
   name: string;
@@ -635,10 +642,44 @@ export type TrialRun = Readonly<Record<(typeof trialRunFiles)[number], string>>;
 /** In the trial run and in the demo. Aino's whole record is in sample-data.md §6. */
 const replaced = { first: "Aino", last: "KOSKINEN", by: "Oona Pihlajamaa" };
 
+/** The match time of an age category, in seconds, by the Finnish competition rules. */
+const matchTime = (category: string) =>
+  /^[PT](11|13)/.test(category) ? 120 : /^[PT]15/.test(category) ? 180 : 240;
+
+/**
+ * The trial run was not fought with the rules' match times: its hall used 3 minutes, also for
+ * classes of 2 and 4, and 4 in P18 avoin; and JudoShiai gave no time (0) to the two classes whose
+ * names it didn't know. This gives each category its time and moves its matches to it: one fought
+ * to the end of regular time still is, one that ended earlier ends proportionally earlier when the
+ * new time is shorter, and golden score keeps its length.
+ */
+function atMatchTimes(categories: TrialCategory[], matches: Match[]) {
+  const times = new Map(
+    categories.map(({ ix, category }) => [
+      ix,
+      { now: matchTime(category), hall: category === "P18 avoin" ? 240 : 180 },
+    ]),
+  );
+  return {
+    categories: categories.map((one) => ({ ...one, mtime: times.get(one.ix)?.now })),
+    matches: matches.map((match) => {
+      const { now, hall } = found(times.get(match.category), `category ${String(match.category)}`);
+      const { time, legend } = match;
+      if (time === 0) return match;
+      if (legend & GOLDEN_SCORE) {
+        // A time shorter than the regular time is golden score's alone.
+        return { ...match, time: now + (time > hall ? time - hall : time) };
+      }
+      if (time >= hall) return { ...match, time: now };
+      return { ...match, time: time < now ? time : Math.round((time * now) / hall) };
+    }),
+  };
+}
+
 /**
  * What the trial run wrote, as results of the demo competition: its name, place and date, the
- * entry IDs of the same people there, and someone else in Aino's place. Everything that was fought
- * is as it was.
+ * entry IDs of the same people there, someone else in Aino's place, and the match times of the
+ * rules (`atMatchTimes`). Everything else that was fought is as it was.
  */
 function demoFiles(files: SeedFile[], trialRun: TrialRun): FileSet {
   const demo = found(
@@ -669,6 +710,8 @@ function demoFiles(files: SeedFile[], trialRun: TrialRun): FileSet {
     return { ...named, club: found(entryOf(named), replaced.by).club };
   };
   const read = (name: (typeof trialRunFiles)[number]): unknown => JSON.parse(trialRun[name]);
+  const { categories } = read("categories.json") as { categories: TrialCategory[] };
+  const timed = atMatchTimes(categories, read("matches.json") as Match[]);
 
   return {
     "info.json": {
@@ -676,7 +719,7 @@ function demoFiles(files: SeedFile[], trialRun: TrialRun): FileSet {
       date: String(demo["starts_on"]),
       place: String(demo["city"]),
     },
-    "categories.json": read("categories.json"),
+    "categories.json": { categories: timed.categories },
     "competitors.json": (read("competitors.json") as (Named & { id: string; belt: string })[]).map(
       (received) => {
         const one = renamed(received);
@@ -689,7 +732,7 @@ function demoFiles(files: SeedFile[], trialRun: TrialRun): FileSet {
       ...one,
       competitors: one.competitors.map(renamed),
     })),
-    "matches.json": read("matches.json"),
+    "matches.json": timed.matches,
   };
 }
 
