@@ -84,6 +84,8 @@ describe("BR-UI-014: Back on a competitor's page", () => {
   it("BR-UI-014: still leads to the list after a reload of the competitor's page", async () => {
     await withPage(`${RESULTS}/t18-57`, 390, async (page) => {
       await openCompetitor(page);
+      // The address changes before the page is drawn, and the list is kept as it is drawn.
+      await back(page, "T18 −57 kg", 390).waitFor();
       await page.reload({ waitUntil: "networkidle" });
       await back(page, "T18 −57 kg", 390).click();
       await page.waitForURL(`${origin}${RESULTS}/t18-57`);

@@ -54,6 +54,15 @@ async function withPage(viewport, run) {
 }
 
 const open = (page, path) => page.goto(origin + path, { waitUntil: "networkidle" });
+
+/**
+ * Waits for Omat to be drawn, not only for its address: an account menu opened before that is
+ * closed again when the page scrolls to the top.
+ */
+async function arriveOnOmat(page) {
+  await page.waitForURL(origin + "/omat");
+  await page.getByRole("main").getByRole("link", { name: "Kaikki tehtävät" }).waitFor();
+}
 const bar = (page) => page.locator("nav[data-bottom-nav]");
 const barValikko = (page) => bar(page).getByRole("button", { name: "Valikko" });
 const headerValikko = (page) => page.getByRole("banner").getByRole("button", { name: "Valikko" });
@@ -171,7 +180,7 @@ describe("the web header and account menu (design-system.md §5.3)", () => {
     await withPage({ width: 1440, height: 900 }, async (page) => {
       await open(page, "/kirjaudu");
       await page.getByRole("button", { name: "Leena Virtanen" }).click();
-      await page.waitForURL(origin + "/omat");
+      await arriveOnOmat(page);
       assert.equal(await bar(page).isVisible(), false);
       const account = page.getByRole("banner").getByRole("button", { name: /Leena Virtanen/ });
       await account.focus();
@@ -192,7 +201,7 @@ describe("AC-UI-011 — The menus list shortcuts, not Omat itself", () => {
     await withPage(viewport, async (page) => {
       await open(page, "/kirjaudu");
       await page.getByRole("button", { name: "Leena Virtanen" }).click();
-      await page.waitForURL(origin + "/omat");
+      await arriveOnOmat(page);
       await run(page);
     });
   }
@@ -259,7 +268,7 @@ describe("Tehtävät (ux-brief.md §3b)", () => {
   async function signInLeena(page) {
     await open(page, "/kirjaudu");
     await page.getByRole("button", { name: "Leena Virtanen" }).click();
-    await page.waitForURL(origin + "/omat");
+    await arriveOnOmat(page);
   }
 
   it("lists no competitions for an Administrator who is staff of none", async () => {
