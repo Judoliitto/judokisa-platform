@@ -319,7 +319,9 @@ describe("results uploads", () => {
       assert.deepEqual([seen.items.length, seen.uploadState], [1, "ended"]);
 
       assert.equal((await list(account.kaisa, LAHTI)).uploadState, "open");
-      await outcomeOf(await upload(account.kaisa, corrected, lahti()), 201);
+      // Later than Mikko's: the history is in the order of the times.
+      const later = testClock(new Date(clock.now().getTime() + 1000));
+      await outcomeOf(await upload(account.kaisa, corrected, lahti({ at: later })), 201);
       assert.deepEqual(
         (await list(account.leena, LAHTI)).items.map((one) => [one.publishedBy?.name, one.isShown]),
         [

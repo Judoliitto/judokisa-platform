@@ -1,6 +1,7 @@
 // Compares the route table with the API contract (operations.md §6 "OpenAPI contract and
 // x-permission"): every route must be an operation in specs/api/openapi.yaml with the same
-// method, path, operationId, x-permission and, for GET, x-cache.
+// method, path, operationId, x-permission and, for GET, x-cache. A public read is open to other sites
+// only when its x-public-api is public-read (api/conventions.md §12).
 import { readFileSync } from "node:fs";
 import { parse } from "yaml";
 import type { Route } from "../src/route.ts";
@@ -9,6 +10,7 @@ export interface OpenApiOperation {
   operationId?: string;
   "x-permission"?: string;
   "x-cache"?: string;
+  "x-public-api"?: string;
 }
 export interface OpenApiDocument {
   paths?: Record<string, Partial<Record<string, OpenApiOperation>> | null> | null;
@@ -41,6 +43,13 @@ export function contractMismatches(routes: readonly Route[], contract: OpenApiDo
       problems.push(
         `${where}: cache ${route.cache}, openapi.yaml has x-cache ${String(operation["x-cache"])}`,
       );
+    }
+    const isOpen = route.method === "get" && route.cache !== "private" && !route.firstParty;
+    if (isOpen && operation["x-public-api"] !== "public-read") {
+      problems.push(`${where} is open to other sites, but not public-read in openapi.yaml`);
+    }
+    if (route.firstParty && operation["x-public-api"] !== "first-party") {
+      problems.push(`${where} is first-party, but not in openapi.yaml`);
     }
   }
   return problems;

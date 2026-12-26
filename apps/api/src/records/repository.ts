@@ -1,5 +1,6 @@
 // SQL of a person's record: every entry, and every match and placement of the shown results,
 // linked to them. What counts is decided in calculate.ts (BR-REC-013, BR-REC-019).
+import { MATCH_SCORE, MATCH_WINNER } from "../results/match-sql.ts";
 import { shownResultsCondition } from "../results/shown.ts";
 import type { Database } from "../route.ts";
 import { calculateRecord, type CompetitorRecord, type RecordFacts } from "./calculate.ts";
@@ -25,26 +26,11 @@ const contestantObject = (side: 1 | 2) => {
     'club', ${column}_club_as_received)`;
 };
 
-const scoreObject = (side: 1 | 2) => {
-  const column = `m.contestant${String(side)}`;
-  return `json_build_object('ippon', ${column}_ippon, 'wazaAri', ${column}_waza_ari,
-    'yuko', ${column}_yuko, 'shido', COALESCE(${column}_shido, 0),
-    'hansokuMake', COALESCE(${column}_hansoku_make, false))`;
-};
-
-/** A match with score data has these on both sides. */
-const HAS_SCORE = [1, 2]
-  .flatMap((side) => ["ippon", "waza_ari", "yuko"].map((of) => `m.contestant${String(side)}_${of}`))
-  .map((column) => `${column} IS NOT NULL`)
-  .join(" AND ");
-
-/** Contestant 1 is blue and 2 white (BR-RES-012). */
 const MATCHES = `SELECT json_build_object('matchId', m.id, 'status', m.status, 'isBye', m.is_bye,
     'round', m.round, 'sequence', m.sequence,
-    'winner', CASE m.winner WHEN 1 THEN 'blue' WHEN 2 THEN 'white' END,
+    'winner', ${MATCH_WINNER},
     'winReason', m.win_reason, 'techniqueType', m.technique_type,
-    'score', CASE WHEN ${HAS_SCORE}
-      THEN json_build_object('blue', ${scoreObject(1)}, 'white', ${scoreObject(2)}) END,
+    'score', ${MATCH_SCORE},
     'contestants', json_build_object('blue', ${contestantObject(1)},
                                      'white', ${contestantObject(2)}),
     'ownSide', CASE WHEN m.contestant1_person_id = $1 THEN 'blue' ELSE 'white' END,
