@@ -75,7 +75,7 @@ async function onPage(persona, run, { text, child } = {}) {
     if (text) await setTextSize(page, text);
     await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: persona }).click();
-    await page.getByText("Kirjautuneena " + persona).waitFor();
+    await page.waitForURL(origin + "/omat");
     const path = child ? `/omat/henkilot/${child}/kuka-voi-toimia` : "/omat/kuka-voi-toimia";
     await page.goto(origin + path, { waitUntil: "networkidle" });
     // The line under the heading comes with the lists.

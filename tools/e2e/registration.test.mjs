@@ -52,7 +52,7 @@ async function signedIn(name, { width = 390, height = 844, text = 100, prepare }
     await prepare?.(page);
     await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
     await page.getByRole("main").getByRole("button", { name }).click();
-    await page.getByText(`Kirjautuneena ${name}`).waitFor();
+    await page.waitForURL(origin + "/omat");
     await run(page);
   } finally {
     await context.close();

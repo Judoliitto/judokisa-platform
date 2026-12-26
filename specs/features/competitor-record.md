@@ -229,7 +229,7 @@ Given Iida Lehtinen (14, 3rd kyu) shows initials
 When she opens the avatar choice
 Then it offers initials, the judo gi, the two judoka, the fox and the bear, each with a green belt and no other belt
 When she chooses the fox
-Then her profile, private record, public page and search result show the fox with a green belt
+Then her Omat greeting, profile, private record, public page and search result show the fox with a green belt
 When her grade is changed to 2nd kyu
 Then the same places show the fox with a blue belt, without a new choice
 When her grade is removed

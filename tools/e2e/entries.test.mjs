@@ -166,7 +166,7 @@ async function openTab(persona, competitionId, run, { context: options, text, ar
     if (text) await setTextSize(page, text);
     await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: persona }).click();
-    await page.getByText("Kirjautuneena " + persona).waitFor();
+    await page.waitForURL(origin + "/omat");
     await arrange?.(page);
     await page.goto(`${origin}/hallinta/kilpailut/${competitionId}/kilpailijat`, {
       waitUntil: "networkidle",
@@ -242,7 +242,7 @@ describe("the organizers' competitors", () => {
       const page = await context.newPage();
       await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
       await page.getByRole("button", { name: "Mikko Rantanen" }).click();
-      await page.getByText("Kirjautuneena Mikko Rantanen").waitFor();
+      await page.waitForURL(origin + "/omat");
       await page.goto(`${origin}/hallinta/kilpailut/${TAMPERE}/kilpailijat`, {
         waitUntil: "networkidle",
       });

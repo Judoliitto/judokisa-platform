@@ -202,7 +202,7 @@ async function resultsTab(persona, competitionId, run, { viewport, text } = {}) 
     if (text) await setTextSize(page, text);
     await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: persona }).click();
-    await page.getByText("Kirjautuneena " + persona).waitFor();
+    await page.waitForURL(origin + "/omat");
     await page.goto(address(competitionId), { waitUntil: "networkidle" });
     await run(page);
   } finally {

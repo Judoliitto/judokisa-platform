@@ -98,6 +98,7 @@ Sign-in is **mocked**, as in the design prototype, until Cognito is set up in sl
 
 - **Sign-in screen:** shows the development personas of sample-data.md §1.1 as shortcuts, each with a one-line role description in Finnish and English. The description is display text only (BR-DEV-010). It also has "Sign in with another email", which signs in a new address without a code, so that sign-up (date of birth, the under-13 rule) can be tested.
 - **Persona switch:** on the account page until an account menu exists, then in the account menu, "Switch persona" signs out and back in as another persona. It doesn't merge sessions or carry rights across.
+- **After sign-in:** an existing account with a date of birth goes to Omat in the current language, whether it signed in by shortcut, by email or by switching persona. A new email opens the first-time profile, and a missing date of birth is asked for first (BR-ID-023).
 - **The mock only proves *who* signed in.** It issues a token for that account through the local token issuer, and everything after that is the real code:
   - token verification;
   - sessions, refresh and sign-out;
