@@ -229,7 +229,7 @@ It has the twelve default categories, and no venue, weigh-in or fee. The entrant
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 0 | 0 | 15 | 21 | 20 | 12 | 1 | 3 | 8 | 12 | 4 | 5 |
 
-**Results:** 18 classes, 138 matches, 25 byes and 104 competitors. They are those of the trial run of JudoShiai, which are invented (`packages/db/seed/judoshiai/README.md` lists the cases), with Oona in Aino Koskinen's place. Milla Hyvönen, Pinja Kallio and Ronja Saarinen were added at the venue without an entry, so these results aren't linked to them and aren't in their records. `pnpm db:seed` and `pnpm db:reset` import them on the local stack from the folder `demo`.
+**Results:** 18 classes, 138 matches, 24 byes and 104 competitors. They are those of the trial run of JudoShiai, which are invented (`packages/db/seed/judoshiai/README.md` lists the cases), with Oona in Aino Koskinen's place. Milla Hyvönen, Pinja Kallio and Ronja Saarinen were added at the venue without an entry, so these results aren't linked to them and aren't in their records. `pnpm db:seed` and `pnpm db:reset` import them on the local stack from the folder `demo`.
 
 | Try | Class |
 |---|---|
@@ -241,7 +241,7 @@ It has the twelve default categories, and no venue, weigh-in or fee. The entrant
 | One competitor | N -48 |
 | Matches no category, because classes were joined or named at the venue | T11 -25/36, "P13 avoin", "P18 avoin" |
 
-In records, Kaisla Koskenniska won T18 -57 with three wins, and Milja Mäntyharju won T11 -25/36 with four.
+In records, Kaisla Koskenniska won T18 -57 with three wins, and Milja Mäntyharju won T11 -25/36 with three wins and a loss.
 
 ---
 

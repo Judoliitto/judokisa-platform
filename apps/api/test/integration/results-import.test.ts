@@ -895,7 +895,7 @@ describe("results import", () => {
       };
       assert.deepEqual(await recordOf("Kaisla", "Koskenniska"), ["T18", "-57", 1, 3, 0]);
       // A class joined at the venue.
-      assert.deepEqual(await recordOf("Milja", "Mäntyharju"), ["T11-25/36", null, 1, 4, 0]);
+      assert.deepEqual(await recordOf("Milja", "Mäntyharju"), ["T11-25/36", null, 1, 3, 1]);
 
       const { privateRecord } = await loadCompetitorRecord(db.pool(), AINO);
       assert.deepEqual(privateRecord.summary, { wins: 17, losses: 6, winPercentage: 74 });
