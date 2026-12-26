@@ -549,7 +549,8 @@
         "extraFields": "Extra fields",
         "competitors": "Competitors",
         "staff": "Staff",
-        "video": "Video"
+        "video": "Video",
+        "results": "Results"
       },
       "conflict": {
         "title": "Someone else saved first",
@@ -1298,6 +1299,304 @@
         "tipGirls": "The text for girls is F.",
         "tipWeight": "Leave the weight class column (“Weight class (not weight)”) unmapped.",
         "tipPoints": "Set the pool points to 100/10/1/0."
+      }
+    },
+    "results": {
+      "loading": "Loading publications",
+      "loadFailed": "The publications could not be loaded. Check your connection and try again.",
+      "denied": "You can't see the publications of this competition's results. The JudoShiai operator, competition manager, competition responsible and administrators can. Ask them for the results if you need them.",
+      "retry": "Try again",
+      "refresh": "Refresh",
+      "startAgain": "Choose the files again",
+      "cancel": "Cancel",
+      "checkAgain": "Check again",
+      "title": {
+        "publish": "Publish results",
+        "replace": "Publish new results",
+        "correct": "Correct the results",
+        "checking": "Checking…",
+        "summary": "Check before publishing",
+        "unchanged": "These results are already shown",
+        "refused": "Fix and choose again",
+        "published": "Published",
+        "recheck": "Check again",
+        "failed": "Something went wrong"
+      },
+      "steps": {
+        "label": "Steps of publishing",
+        "choose": "Choose",
+        "check": "Check",
+        "publish": "Publish",
+        "done": "done"
+      },
+      "intro": "Nothing is published before you accept it.",
+      "replaceIntro": "New results replace everything published.",
+      "choose": "Choose files",
+      "drop": "or drag the files here",
+      "chooseHint": "Choose all the files of the JudoShiai results folder.",
+      "howExport": "First in JudoShiai: <b>Results → Print All (Web and PDF)</b>, tick <b>Create Statistics</b>. <b>Results → GDPR</b>: age limits 0.",
+      "settings": "JudoShiai settings",
+      "allSettings": "All JudoShiai settings",
+      "prepare": "Prepare JudoShiai: checklist",
+      "none": "No results have been published yet.",
+      "selection": {
+        "none": {
+          "title": "No result files found",
+          "text": "Choose all the files of the JudoShiai results folder, not a single page or a zipped folder."
+        },
+        "duplicates": {
+          "title": "The same file is there twice",
+          "text": "Choose the files of one competition's results folder only."
+        }
+      },
+      "checking": "Reading {count, plural, one {# file} other {# files}}. Nothing is published yet.",
+      "publishing": "Publishing the results.",
+      "completed": {
+        "title": "The competition has ended",
+        "text": "Only an administrator can still correct the results. New results replace everything published."
+      },
+      "confirm": {
+        "title": "Publish the results?",
+        "replaceTitle": "Replace the published results?",
+        "text": "Everyone sees the results at once.",
+        "replaceText": "The new results replace everything shown now ({at}, {name}). They are not combined.",
+        "replaceAll": "The new results replace everything shown now. They are not combined.",
+        "local": "imported by maintenance",
+        "counts": "{classes, plural, one {# weight class} other {# weight classes}}, {competitors, plural, one {# competitor} other {# competitors}}, {matches, plural, one {# match} other {# matches}}.",
+        "publish": "Publish",
+        "replace": "Replace results"
+      },
+      "unchanged": {
+        "title": "Nothing changed",
+        "text": "The files you chose match the published results. If you corrected something, create the results folder again in JudoShiai and choose its files."
+      },
+      "published": {
+        "title": "The results are published",
+        "text": "{count, plural, one {# weight class is} other {# weight classes are}} now shown to everyone.",
+        "correct": "Found a mistake? Correct it in JudoShiai, create the folder again and publish again.",
+        "again": "Publish new results"
+      },
+      "conflict": {
+        "title": "Someone else published first",
+        "text": "Your results were not published. See below which results are shown, and check your files again."
+      },
+      "warnings": {
+        "title": "The warnings changed",
+        "text": "The results were not published. Check the files again and accept the warnings."
+      },
+      "closed": {
+        "notAllowed": {
+          "title": "You can't publish results",
+          "text": "{hasOperators, select, yes {The JudoShiai operator {operators} or an administrator publishes the results. Ask one of them.} other {The competition's JudoShiai operator or an administrator publishes the results. Ask one of them.}}"
+        },
+        "notYet": {
+          "title": "Not yet",
+          "text": "Results can be published from the competition day {date}."
+        },
+        "draft": {
+          "title": "The competition is a draft",
+          "text": "Results can be published once the competition is published and its day {date} has begun."
+        },
+        "ended": {
+          "title": "The competition has ended",
+          "text": "You can no longer publish results. If they have a mistake, ask a Judo Federation administrator to correct it."
+        },
+        "cancelled": {
+          "title": "The competition is cancelled",
+          "text": "A cancelled competition's results can't be published. If the cancellation is a mistake, contact a Judo Federation administrator."
+        }
+      },
+      "failures": {
+        "connection": {
+          "title": "The check did not succeed",
+          "text": "The connection dropped. Nothing was published. Check your connection and try again."
+        },
+        "unknown": {
+          "title": "We don't know whether publishing succeeded",
+          "text": "The connection dropped or the service failed while publishing. See which results are shown before you publish again."
+        },
+        "signed_out": {
+          "title": "You are no longer signed in",
+          "text": "Nothing was published. Sign in again and choose the files."
+        },
+        "forbidden": {
+          "title": "You can no longer publish results",
+          "text": "Nothing was published. Your right has ended, for example because the competition was marked completed. Ask a Judo Federation administrator to publish the results."
+        },
+        "not_found": {
+          "title": "The competition was not found",
+          "text": "Nothing was published. Go back to Tasks and open the competition again."
+        },
+        "not_open": {
+          "title": "Results can't be published now",
+          "text": "Nothing was published. Results can be published for a published competition from its first day. Check the competition's status."
+        },
+        "no_storage": {
+          "title": "Publishing is not in use yet",
+          "text": "Nothing was published. Files can be checked, but publishing doesn't work in this environment. Contact the Judo Federation."
+        },
+        "too_many_requests": {
+          "title": "Too many attempts",
+          "text": "Nothing was published. Wait a minute and try again."
+        },
+        "server": {
+          "title": "The check did not succeed",
+          "text": "The service had a problem. Nothing was published. Try again in a moment."
+        },
+        "unsendable": {
+          "title": "The files could not be sent",
+          "text": "Nothing was published. Reload the page in your browser and choose the files again. If it happens again, contact the Judo Federation."
+        }
+      }
+    },
+    "resultsSummary": {
+      "notPublished": "These results have not been published yet.",
+      "shownStay": "The results shown now stay until you publish.",
+      "classes": "{count, plural, one {Weight class} other {Weight classes}}",
+      "competitors": "{count, plural, one {Competitor} other {Competitors}}",
+      "matches": "{count, plural, one {Match} other {Matches}}",
+      "linked": "Competitors linked to their own page",
+      "linkedValue": "{linked} / {all}",
+      "warnings": "{count, plural, one {# warning} other {# warnings}}",
+      "accept": "I accept",
+      "acceptFirst": "First accept {count, plural, one {the warning} other {all warnings}}.",
+      "publish": "Publish results",
+      "chooseOther": "Choose other files",
+      "warning": {
+        "unlinked_competitor": {
+          "title": "{count, plural, one {# competitor is not linked} other {# competitors are not linked}}",
+          "text": "{count, plural, one {Their results show by name, but not on their own page.} other {Their results show by name, but not on their own pages.}}"
+        },
+        "unmatched_class": {
+          "title": "{classCount, plural, one {Weight class {classes} is not in Judokisa} other {# weight classes are not in Judokisa}}",
+          "text": "{classCount, plural, one {It is published under this name.} other {{classes} are published under these names.}}"
+        },
+        "unfinished_class": {
+          "title": "{count, plural, one {# weight class is unfinished} other {# weight classes are unfinished}}",
+          "text": "{classes}: shown as “In progress”, without placements."
+        },
+        "unknown_competitor": {
+          "title": "{count, plural, one {# competitor is missing from the files} other {# competitors are missing from the files}}",
+          "text": "{classes}: shown as “Name not available”, without a club."
+        },
+        "placements_disagree": {
+          "title": "{classes}: placements and matches disagree",
+          "text": "Create the folder again in JudoShiai with Create Statistics ticked. Accept only if the placements are certainly right."
+        },
+        "date_unreadable": {
+          "title": "The date could not be read",
+          "text": "Make sure that the files are from this competition."
+        },
+        "missing_class": {
+          "title": "{classCount, plural, one {{classes} is missing from the new results} other {# weight classes are missing from the new results}}",
+          "text": "{classCount, plural, one {It is removed from the public pages.} other {{classes} are removed from the public pages.}}"
+        }
+      }
+    },
+    "resultsRefused": {
+      "unchanged": "The results published earlier are shown as before.",
+      "aFile": "a result file",
+      "no_matches": {
+        "title": "Results not published: the matches are missing",
+        "text": "The file matches.json is missing. JudoShiai makes it only when Create Statistics is ticked."
+      },
+      "file_missing": {
+        "title": "The file {file} is missing",
+        "text": "Choose all the files of the results folder again."
+      },
+      "invalid_json": {
+        "title": "The file {file} can't be read",
+        "text": "Create the results folder again in JudoShiai and choose its files."
+      },
+      "unexpected_form": {
+        "title": "The content of {file} is not as expected",
+        "text": "{hasItem, select, yes {The problem is at item {item} of the file. } other {}}Create the results folder again in JudoShiai. If it happens again, contact the Judo Federation."
+      },
+      "unknown_class": {
+        "title": "A weight class is missing from the files",
+        "text": "A match or placement refers to a weight class that is not there. Create the folder again in JudoShiai."
+      },
+      "wrong_date": {
+        "title": "The files are from another day",
+        "text": "This competition is on {date}. Choose this competition's results folder. If the folder is right, correct the date in the competition's details in JudoShiai and create the folder again."
+      },
+      "files_too_large": {
+        "title": "The files are too large (over 5 MB)",
+        "text": "Check that you chose this competition's folder. If you did, ask the Judo Federation for help."
+      },
+      "other": {
+        "title": "The files can't be used",
+        "text": "Create the results folder again in JudoShiai. If it happens again, contact the Judo Federation."
+      },
+      "steps": {
+        "open": "In JudoShiai, open Results → Print All (Web and PDF)",
+        "tick": "Tick Create Statistics and save the folder",
+        "choose": "Choose the files again"
+      }
+    },
+    "resultsHistory": {
+      "title": "Publications",
+      "caption": "Publications of results, newest first",
+      "none": "No results have been published yet.",
+      "at": "{day} at {time}",
+      "local": "Imported by maintenance",
+      "shown": "Shown",
+      "replaced": "Replaced",
+      "more": "Show earlier",
+      "columns": {
+        "at": "Time",
+        "by": "Published by",
+        "content": "Content",
+        "warnings": "Warnings",
+        "state": "State"
+      },
+      "classes": "{count, plural, one {# weight class} other {# weight classes}}",
+      "competitors": "{count, plural, one {# competitor} other {# competitors}}",
+      "matches": "{count, plural, one {# match} other {# matches}}",
+      "noWarnings": "No warnings",
+      "warnings": {
+        "unlinked_competitor": "{count} not linked",
+        "unmatched_class": "{count, plural, one {# weight class} other {# weight classes}} not in Judokisa",
+        "unfinished_class": "{count} unfinished",
+        "unknown_competitor": "{count} missing from the files",
+        "placements_disagree": "placements disagree",
+        "date_unreadable": "date unreadable",
+        "missing_class": "{count, plural, one {# weight class} other {# weight classes}} left out"
+      }
+    },
+    "resultsChecklist": {
+      "back": "Results",
+      "title": "JudoShiai settings",
+      "groups": {
+        "before": "Before the first match",
+        "during": "During the competition",
+        "after": "At the end"
+      },
+      "items": {
+        "points": {
+          "title": "Pool points 100, 10, 1 and 0",
+          "text": "Tournament → Properties: ippon 100, waza-ari 10, yuko 1, hantei 0."
+        },
+        "weight": {
+          "title": "Don't import the weight class as a weight",
+          "text": "When you import the competitors, don't map the weight class to the Weight field. “-66” would be read as a weigh-in of 66 kg."
+        },
+        "names": {
+          "title": "Keep the weight class names",
+          "text": "For example T18-57, without a space."
+        },
+        "withdrawal": {
+          "title": "Withdrawal or disqualification: tick Hansoku-make at once",
+          "text": "The box is in the competitor's details. Don't add it after the draw of the weight class is over: placements can be lost."
+        },
+        "privacy": {
+          "title": "GDPR age limits 0",
+          "text": "Results → GDPR. Judokisa decides what is shown."
+        },
+        "export": {
+          "title": "Print All with statistics on",
+          "text": "Results → Print All (Web and PDF), tick Create Statistics."
+        }
       }
     }
   },
