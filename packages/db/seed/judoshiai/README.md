@@ -27,7 +27,7 @@ never come here (`BR-RES-032`).
 |---|---|
 | `completed` | A full, consistent export with "Create Statistics" ticked |
 | `corrected` | The same competition exported again after two corrections. Replaces `completed` |
-| `demo` | `trial-run` as results of Turun Syysjudo 2026 (sample-data.md §2.8), generated from it: that competition's name, place, date and entry IDs in the short form, and Oona Pihlajamaa in Aino Koskinen's place. Only the files that Judokisa reads. Everything fought is as in `trial-run`, but the ID that was cut there is whole |
+| `demo` | `trial-run` as results of Turun Syysjudo 2026 (sample-data.md §2.8), generated from it: that competition's name, place, date and entry IDs in the short form, and Oona Pihlajamaa in Aino Koskinen's place. Only the files that Judokisa reads. Match times follow the Finnish competition rules (U11 and U13 2 min, U15 3 min, U18 and older 4 min): `mtime` and the matches' `time` are moved from the hall's times of the trial run. Everything else fought is as in `trial-run`, but the ID that was cut there is whole |
 | `invalid-no-matches` | "Create Statistics" was not ticked: no `matches.json`, `medals.json` or `statistics.json` |
 | `invalid-stale-matches` | Exported again without the tick into the same folder: new placements, old `matches.json` |
 | `invalid-unknown-competitor` | The first match points to competitor 999, who is in no file |

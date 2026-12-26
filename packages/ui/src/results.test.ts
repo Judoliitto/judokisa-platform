@@ -150,7 +150,41 @@ describe("Results: knock-out", () => {
     ]);
   });
 
-  it("BR-RES-008: lists the repechage in number order when it forms no bracket", async () => {
+  it("BR-RES-008: draws a repechage with byes as brackets, each round named", async () => {
+    // Two repechage rounds: in the first, both matches are byes.
+    show({
+      ...T18_57,
+      matches: [
+        ...T18_57.matches,
+        { ...match(12, "c4", null), status: "finished", isBye: true },
+        { ...match(13, "c6", null), status: "finished", isBye: true },
+      ],
+      structure: {
+        ...T18_57.structure,
+        repechage: [{ matches: [12, 13] }, { matches: [7, 8] }],
+      },
+    });
+    await choose("Kaavio");
+    for (const bronze of [1, 2]) {
+      const bracket = region(`Keräily, ${String(bronze)}. pronssiottelu`);
+      assert.deepEqual(names(bracket.getAllByRole("article")), [
+        `Ottelu ${String(6 + bronze)}, Keräily, 2. kierros`,
+        `Ottelu ${String(8 + bronze)}, Pronssiottelu`,
+      ]);
+      assert.match(
+        bracket.getByText("suoraan jatkoon").textContent,
+        /^Keräily, 1\. kierros: .+suoraan jatkoon$/,
+      );
+    }
+    await choose("Kierroksittain");
+    await choose("Keräily");
+    assert.ok(screen.getByRole("heading", { name: "Keräily, 1. kierros" }));
+    assert.ok(screen.getByText("Suoraan jatkoon: 2 kilpailijaa"));
+    assert.equal(screen.getAllByRole("article").length, 2);
+    await assertAccessible();
+  });
+
+  it("BR-RES-008: lists the repechage by round, bronze last, when it forms no bracket", async () => {
     show({
       ...T18_57,
       structure: { ...T18_57.structure, repechage: [{ matches: [8, 7] }], bronze: [9] },
@@ -159,6 +193,12 @@ describe("Results: knock-out", () => {
     assert.ok(screen.queryByRole("region", { name: /pronssiottelu/ }) === null);
     const list = must(
       screen.getByRole("heading", { name: "Keräily ja pronssiottelut" }).parentElement,
+    );
+    assert.deepEqual(
+      within(list)
+        .getAllByRole("heading", { level: 4 })
+        .map((heading) => heading.textContent),
+      ["Keräily", "Pronssiottelu"],
     );
     assert.deepEqual(
       within(list)
@@ -173,7 +213,7 @@ describe("Results: knock-out", () => {
     await choose("Kaavio");
     assert.equal(
       region(FI.bracket).getByText("suoraan jatkoon").textContent,
-      "Oskari Tervaojasuoraan jatkoon",
+      "Puolivälierä: Oskari Tervaojasuoraan jatkoon",
     );
     await choose("Kierroksittain");
     await choose("Puolivälierät");

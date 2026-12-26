@@ -94,13 +94,17 @@ export function mainBracket(structure: ResultsStructure, matches: Matches): Brac
 
 /**
  * BR-RES-008: the repechage as one bracket to each bronze match, fed by the repechage matches
- * its contestants won just before it. null when they don't form such brackets.
+ * its contestants won, or went past with a bye, just before it. null when they don't form such
+ * brackets.
  */
 export function repechageBrackets(
   structure: ResultsStructure,
   matches: Matches,
 ): BracketNode[] | null {
   const stages = (structure.repechage ?? []).map((stage) => new Set(stage.matches));
+  // Nobody fought a bye, but the one in it goes on all the same.
+  const goesOn = (match: ResultsMatch) =>
+    match.isBye ? (match.blue ?? match.white) : winnerRef(match);
   // A match that feeds two others makes this longer than the set of them.
   const used: number[] = [];
   const node = (match: ResultsMatch, below: number): BracketNode => ({
@@ -110,7 +114,7 @@ export function repechageBrackets(
       if (ref === null) return [];
       for (let stage = below - 1; stage >= 0; stage -= 1) {
         const fed = pick([...(stages[stage] ?? [])], matches).find(
-          (earlier) => winnerRef(earlier) === ref,
+          (earlier) => goesOn(earlier) === ref,
         );
         if (fed) {
           used.push(fed.number);
