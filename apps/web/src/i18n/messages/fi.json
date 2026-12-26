@@ -346,7 +346,8 @@
       "overview": "Yleiskatsaus",
       "video": "Video",
       "competitors": "Kilpailijat",
-      "registration": "Ilmoittautuminen"
+      "registration": "Ilmoittautuminen",
+      "results": "Tulokset"
     },
     "cancelledTitle": "Kilpailu on peruttu",
     "finnishOnly": "vain suomeksi",
@@ -376,7 +377,9 @@
       "opens": "Avautuu {date} klo {time}",
       "closedHeading": "Ilmoittautuminen on päättynyt",
       "completedHeading": "Kilpailu on päättynyt",
-      "register": "Ilmoittaudu"
+      "register": "Ilmoittaudu",
+      "resultsMissing": "Tuloksia ei ole vielä julkaistu.",
+      "seeResults": "Katso tulokset"
     },
     "facts": {
       "heading": "Tärkeimmät tiedot",
@@ -2076,5 +2079,31 @@
         "text": "Kutsua ei voi näyttää ilman linkkiä. Avaa saamasi linkki uudelleen."
       }
     }
+  },
+  "competitionResults": {
+    "title": "{name}: tulokset – Judokisa",
+    "description": "Sijoitukset painoluokittain: {name}.",
+    "heading": "Tulokset",
+    "final": "Lopulliset tulokset",
+    "classCount": "{count, plural, one {# painoluokka} other {# painoluokkaa}}",
+    "competitorCount": "{count, plural, one {# kilpailija} other {# kilpailijaa}}",
+    "classUnit": "{count, plural, one {painoluokka} other {painoluokkaa}}",
+    "search": "Hae kilpailijaa, seuraa tai painoluokkaa",
+    "categories": "Sarja",
+    "all": "Kaikki",
+    "other": "Muut",
+    "otherHeading": "Muut painoluokat",
+    "nextCategory": "Seuraava sarja: {category}",
+    "nextOther": "Seuraavaksi: muut painoluokat",
+    "place": "{position}. sija",
+    "unnamed": "Nimi ei saatavilla",
+    "openWeight": "avoin",
+    "noResults": "Ei tuloksia",
+    "unfinished": "Kesken",
+    "foundCompetitors": "Kilpailijat ({count})",
+    "foundClasses": "Painoluokat ({count})",
+    "noHits": "Ei osumia haulla ”{query}”.",
+    "noHitsHelp": "Haku kattaa sijoituksen saaneet kilpailijat. Tarkista kirjoitusasu tai hae seuran tai painoluokan nimellä.",
+    "summary": "Osumat: kilpailijoita {competitors}, seuroja {clubs}, painoluokkia {classes}."
   }
 }

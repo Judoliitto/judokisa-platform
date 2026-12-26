@@ -31,6 +31,7 @@ export { ReadOnlyField, ReadOnlyNote, type ReadOnlyFieldProps } from "./ReadOnly
 export { SectionNav, type SectionNavItem, type SectionNavProps } from "./SectionNav.tsx";
 export { BarList, type BarListItem, type BarListProps } from "./BarList.tsx";
 export { Medal, type MedalProps } from "./Medal.tsx";
+export { ChipNav, type ChipNavItem, type ChipNavProps } from "./ChipNav.tsx";
 export { StatTiles, type StatTile, type StatTilesProps } from "./StatTiles.tsx";
 export { Table, type TableColumn, type TableProps, type TableRow } from "./Table.tsx";
 export {

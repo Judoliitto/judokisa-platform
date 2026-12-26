@@ -15,6 +15,7 @@ export default [
       index("routes/competition-overview.tsx"),
       route("kilpailijat", "routes/competition-competitors.tsx"),
       route("video", "routes/competition-video.tsx"),
+      route("tulokset", "routes/competition-results.tsx"),
       route("ilmoittautuminen", "routes/competition-registration.tsx"),
     ]),
     // A competitor's public page (features/competitor-record.md §5).

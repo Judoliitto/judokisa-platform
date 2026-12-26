@@ -5,5 +5,7 @@ export { Bracket, type BracketProps } from "./Bracket.tsx";
 export { PoolTable, type PoolTableProps, type StandingsPoints } from "./PoolTable.tsx";
 export { formatDuration, matchOutcome, type MatchOutcome } from "./logic.ts";
 export type { ResultsLabels, ScoreKey } from "./labels.ts";
-export type { ResultsView } from "./view.ts";
+export type { NameView, ResultsView } from "./view.ts";
+export { ClassCard, type ClassCardProps } from "./ClassCard.tsx";
+export { FoundList, type FoundListProps, type FoundRow } from "./FoundList.tsx";
 export type * from "./types.ts";

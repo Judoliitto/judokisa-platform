@@ -1,8 +1,8 @@
 import { Link } from "../Link.tsx";
-import { findCompetitor, nameOf, type ResultsView } from "./view.ts";
+import { findCompetitor, nameOf, type NameView } from "./view.ts";
 
 /** A competitor's name: a link when the data says so, otherwise plain text (BR-RES-005). */
-export function CompetitorName({ view, competitor }: { view: ResultsView; competitor: string }) {
+export function CompetitorName({ view, competitor }: { view: NameView; competitor: string }) {
   const found = findCompetitor(view, competitor);
   const name = nameOf(view, competitor);
   return found?.name && found.publicPageId ? (
@@ -13,7 +13,7 @@ export function CompetitorName({ view, competitor }: { view: ResultsView; compet
 }
 
 /** The name over the club. */
-export function Person({ view, competitor }: { view: ResultsView; competitor: string }) {
+export function Person({ view, competitor }: { view: NameView; competitor: string }) {
   const club = findCompetitor(view, competitor)?.club;
   return (
     <span className="flex min-w-0 flex-col items-start wrap-anywhere hyphens-auto">

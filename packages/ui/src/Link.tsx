@@ -29,6 +29,8 @@ export type LinkVariant =
   | "headerAction"
   | "primary"
   | "accent"
+  | "chip"
+  | "cardHeader"
   | "tile"
   | "tileWarning";
 
@@ -47,7 +49,8 @@ export interface LinkProps extends Omit<AriaLinkOptions, "elementType" | "isDisa
    * section: a row of SectionNav. bar and barCurrent: an item of BottomNav. row: a row of
    * Valikko; with `aria-current`, tinted with a sky edge. headerAction: Haku on the web header.
    * primary and accent: looks like that Button (skewed; counter-skew the content with
-   * `unskew-control`), accent on navy. tile and tileWarning: a box of ClassTiles that opens.
+   * `unskew-control`), accent on navy. chip: one of ChipNav; the current one is filled navy.
+   * cardHeader: the whole heading band of a results class card. tile and tileWarning: a box of ClassTiles that opens.
    */
   variant?: LinkVariant;
   /** The language of the link text, e.g. on the language switch. */
@@ -97,6 +100,9 @@ const VARIANTS: Record<LinkVariant, string> = {
   onNavy: "font-semibold text-on-navy underline underline-offset-2 data-hovered:text-sky-200",
   section:
     "flex min-h-11 items-center justify-between gap-3 border-b border-line px-2 font-semibold text-navy-600 no-underline data-hovered:bg-surface",
+  chip: "inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full border-outline border-border-strong bg-bg px-4 font-semibold wrap-anywhere text-ink no-underline data-current:border-navy-600 data-current:bg-navy-600 data-current:text-on-navy data-hovered:border-navy-600",
+  cardHeader:
+    "flex min-h-12 items-center gap-2 bg-surface py-1 pr-2 pl-4 text-navy-600 no-underline data-hovered:underline data-focus-visible:-outline-offset-2",
   tile: `${CLASS_TILE} border-line bg-bg text-navy-600 data-hovered:border-navy-600`,
   tileWarning: `${CLASS_TILE} border-warning-bar bg-bg text-navy-600 data-hovered:border-navy-600`,
   card: "text-inherit no-underline after:absolute after:inset-0 data-hovered:underline",

@@ -136,7 +136,22 @@ function Registration({
   const locale = useLocale();
   if (view.kind === "cancelled") return null;
   if (view.kind === "completed") {
-    return <Notice tone="info" title={t("registration.completedHeading")} />;
+    // Results come first on a completed competition (features/competitions.md §5, Q168); until
+    // they are published it says so (results-interface.md §5).
+    const hasResults = competition.tabs.includes("results");
+    return (
+      <Notice tone="info" title={t("registration.completedHeading")}>
+        {hasResults ? (
+          <p>
+            <Link variant="action" href={competitionPath(competition.slug, locale, "/tulokset")}>
+              {t("registration.seeResults")}
+            </Link>
+          </p>
+        ) : (
+          <p>{t("registration.resultsMissing")}</p>
+        )}
+      </Notice>
+    );
   }
 
   const capacity =
