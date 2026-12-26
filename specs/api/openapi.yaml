@@ -2221,6 +2221,34 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
+  /competitions/{competitionId}/club-medals:
+    get:
+      operationId: getClubMedals
+      tags: [results-interface]
+      summary: The medal table of a competition, by club
+      description: |
+        Places 1, 2 and 3 of the shown results counted per club, both of two shared thirds included
+        (BR-RES-028). Clubs are in the order of gold, then silver, then bronze, then name; equal
+        clubs share a `rank`. 404 as in `listCompetitionResults`. The same for every caller
+        (BR-API-007).
+      parameters:
+        - $ref: '#/components/parameters/CompetitionId'
+      x-permission: competition.view_public
+      x-public-api: public-read
+      x-cache: public-live
+      security: [{}, { appKey: [] }, { accountToken: [] }]
+      responses:
+        '200':
+          description: The table.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClubMedalTable' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
   /competitions/{competitionId}/results/{classKey}:
     get:
       operationId: getClassResults
@@ -2902,6 +2930,25 @@ components:
       properties:
         position: { type: integer, minimum: 1 }
         ref: { $ref: '#/components/schemas/ResultsRef' }
+    ClubMedalTable:
+      type: object
+      required: [clubs]
+      additionalProperties: false
+      properties:
+        clubs:
+          type: array
+          description: Only clubs with a medal.
+          items: { $ref: '#/components/schemas/ClubMedals' }
+    ClubMedals:
+      type: object
+      required: [rank, name, gold, silver, bronze]
+      additionalProperties: false
+      properties:
+        rank: { type: integer, minimum: 1 }
+        name: { type: string, example: Oulun JK }
+        gold: { type: integer, minimum: 0 }
+        silver: { type: integer, minimum: 0 }
+        bronze: { type: integer, minimum: 0 }
     CompetitionResults:
       type: object
       required: [publishedAt, classes]

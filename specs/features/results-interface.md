@@ -110,6 +110,7 @@ Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots]
 | Screen | State | What the user sees | Flow |
 |---|---|---|---|
 | Tulokset | Normal | All classes ("Kaikki", the first choice of the filter and chosen at first) or those of one category at a time, in category order, each with places 1–3 and a link to its page; classes that match no category are a group of their own, "Muut". The chosen group is in the address (`?sarja=T18`, `kaikki`, `muut`); without one, or with an unknown one, all are shown. Once the competition is completed, Tulokset is its first tab (BR-CMP-005). A search by competitor, club or class that works in the page and is not in the address. It finds everyone who competed, with the class and the place, or "Ei sijoitusta" (in an unfinished class "Kesken"), and no match result. The number of hits is announced to screen readers | F2 |
+| Tulokset | Medal table | "Mitalitaulukko", beside "Sarjat" (`?nakyma=mitalit`): a table of the clubs with a medal, with rank, gold, silver, bronze and total (`BR-RES-028`). Without a medal yet, "Mitaleja ei ole vielä jaettu" | F2 |
 | Tulokset | No results | No tab. The address answers "Sivua ei löytynyt". The overview of a completed competition says "Tuloksia ei ole vielä julkaistu" | F2 |
 | Tulokset | Class not finished | The class without placements, "Kesken" | F2 |
 | Tulokset | Search finds nothing | "Ei osumia haulla …" | F2 |
@@ -191,7 +192,7 @@ Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots]
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-RES-028` | The medal table counts places 1, 2 and 3 per club, both of two shared thirds included. Clubs are ordered by gold, then silver, then bronze; equal clubs share a rank. A linked competitor counts for the club of their entry, others for the club name received | Q160 |
+| `BR-RES-028` | The medal table counts places 1, 2 and 3 per club, both of two shared thirds included. Clubs are ordered by gold, then silver, then bronze; equal clubs share a rank. A linked competitor counts for the club of their entry, others for the club name received. Names that differ only in case or spacing are one club; an entry without a club gives the received name, and a placement with no club name at all counts for none | Q160 |
 
 ### 6.1 Working out the structure
 

@@ -389,6 +389,29 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/competitions/{competitionId}/club-medals": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The medal table of a competition, by club
+     * @description Places 1, 2 and 3 of the shown results counted per club, both of two shared thirds included
+     *     (BR-RES-028). Clubs are in the order of gold, then silver, then bronze, then name; equal
+     *     clubs share a `rank`. 404 as in `listCompetitionResults`. The same for every caller
+     *     (BR-API-007).
+     */
+    get: operations["getClubMedals"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/competitions/{competitionId}/complete": {
     parameters: {
       query?: never;
@@ -1794,6 +1817,18 @@ export interface components {
     };
     ClubList: components["schemas"]["PageInfo"] & {
       items: components["schemas"]["ClubSummary"][];
+    };
+    ClubMedals: {
+      bronze: number;
+      gold: number;
+      /** @example Oulun JK */
+      name: string;
+      rank: number;
+      silver: number;
+    };
+    ClubMedalTable: {
+      /** @description Only clubs with a medal. */
+      clubs: components["schemas"]["ClubMedals"][];
     };
     ClubRef: {
       id: components["schemas"]["Uuid"];
@@ -4216,6 +4251,34 @@ export interface operations {
       404: components["responses"]["NotFound"];
       412: components["responses"]["PreconditionFailed"];
       422: components["responses"]["UnprocessableContent"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  getClubMedals: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        competitionId: components["parameters"]["CompetitionId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The table. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ClubMedalTable"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
       500: components["responses"]["InternalError"];
       503: components["responses"]["ServiceUnavailable"];

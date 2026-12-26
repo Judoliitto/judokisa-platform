@@ -10,6 +10,9 @@ type Category = NonNullable<ListedClass["category"]>;
 /** The address's `sarja`: a category's code, or one of these. */
 export const CATEGORY_PARAM = "sarja";
 export const ALL = "kaikki";
+/** The address's `nakyma`: the medal table by club instead of the classes. */
+export const VIEW_PARAM = "nakyma";
+export const MEDALS = "mitalit";
 /** The classes that match no category of the competition (BR-RES-022). */
 export const OTHER = "muut";
 

@@ -4,10 +4,12 @@ import {
   ClassCard,
   FoundList,
   Link,
+  MedalTable,
   PlacementList,
   Search,
   TextField,
 } from "@judokisa/ui";
+import type { components } from "@judokisa/api-client";
 import type { FoundRow, NameView } from "@judokisa/ui";
 import { useState, type ReactNode } from "react";
 import { data, useSearchParams } from "react-router";
@@ -21,6 +23,8 @@ import { competitionBack, type PageHandle } from "../lib/navigation";
 import {
   ALL,
   CATEGORY_PARAM,
+  MEDALS,
+  VIEW_PARAM,
   categoryGroups,
   classTitle,
   isSearch,
@@ -36,7 +40,8 @@ import type { Route } from "./+types/competition-results";
 
 // A competition's Tulokset tab (features/results-interface.md §5, AC-RES-001, AC-RES-002): the
 // classes, all of them or one category at a time, each with places 1–3, and a search over names, clubs
-// and classes. The chosen category is in the address; what is typed never is (BR-REC-011). A child
+// and classes; or the medal table by club (AC-RES-023). The view and the chosen category are in the
+// address; what is typed never is (BR-REC-011). A child
 // of the competition page layout. Server-rendered from the public API, the same for every visitor
 // of an address.
 
@@ -46,7 +51,7 @@ export const handle: PageHandle & { tab: "results" } = {
   listName: () => "competitionResults.heading",
 };
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function loader({ params, request }: Route.LoaderArgs) {
   const competition = await serverApi.GET("/competitions/{competitionKey}", {
     params: { path: { competitionKey: params.slug } },
   });
@@ -63,8 +68,19 @@ export async function loader({ params }: Route.LoaderArgs) {
   if (!results.data) {
     throw new Error(`listCompetitionResults answered ${String(results.response.status)}`);
   }
-  const { name, slug } = competition.data;
-  return { name, slug, classes: results.data.classes };
+  const { id, name, slug } = competition.data;
+  let clubs: components["schemas"]["ClubMedals"][] | null = null;
+  if (new URL(request.url).searchParams.get(VIEW_PARAM) === MEDALS) {
+    const medals = await serverApi.GET("/competitions/{competitionId}/club-medals", {
+      params: { path: { competitionId: id } },
+    });
+    if (medals.response.status === 404) throw data(null, { status: 404 });
+    if (!medals.data) {
+      throw new Error(`getClubMedals answered ${String(medals.response.status)}`);
+    }
+    clubs = medals.data.clubs;
+  }
+  return { name, slug, classes: results.data.classes, clubs };
 }
 
 /** The texts typed in this tab, by history entry, so that Back to it keeps its search. */
@@ -72,12 +88,8 @@ const typed = new Map<string, string>();
 
 export default function CompetitionResults({ loaderData }: Route.ComponentProps) {
   const t = useTranslations("competitionResults");
-  const { name, classes } = loaderData;
-  const key = useViewKey();
-  const [query, setQuery] = useState(() => typed.get(key) ?? "");
-  const found = isSearch(query) ? searchResults(classes, query.trim(), t("openWeight")) : null;
-  const hasHits =
-    found !== null && found.competitors.length + found.clubs.length + found.classes.length > 0;
+  const { name, classes, clubs } = loaderData;
+  const locale = useLocale() === "en" ? "en" : "fi";
   const competitorCount = classes.reduce((sum, one) => sum + one.competitorCount, 0);
   const isFinal = classes.every((one) => one.status === "finished");
 
@@ -86,12 +98,46 @@ export default function CompetitionResults({ loaderData }: Route.ComponentProps)
       <LinkPreview title={t("title", { name })} description={t("description", { name })} />
       {/* The competition's name is the h1 of the page layout (routes/competition.tsx). */}
       <p className="text-meta font-semibold text-muted">
-        {[
-          isFinal ? t("final") : t("heading"),
-          t("classCount", { count: classes.length }),
-          t("competitorCount", { count: competitorCount }),
-        ].join(" · ")}
+        {(clubs
+          ? [isFinal ? t("final") : t("heading"), t("clubCount", { count: clubs.length })]
+          : [
+              isFinal ? t("final") : t("heading"),
+              t("classCount", { count: classes.length }),
+              t("competitorCount", { count: competitorCount }),
+            ]
+        ).join(" · ")}
       </p>
+      <ChipNav
+        label={t("views")}
+        items={[
+          {
+            href: competitionPath(loaderData.slug, locale, "/tulokset"),
+            label: t("classesView"),
+            current: !clubs,
+          },
+          {
+            href: competitionPath(loaderData.slug, locale, `/tulokset?${VIEW_PARAM}=${MEDALS}`),
+            label: t("medalsView"),
+            current: clubs !== null,
+          },
+        ]}
+      />
+      {clubs ? <MedalView clubs={clubs} /> : <ClassesView {...loaderData} />}
+    </div>
+  );
+}
+
+/** The classes of the competition, or what a search finds in them. */
+function ClassesView({ slug, classes }: ViewProps) {
+  const t = useTranslations("competitionResults");
+  const key = useViewKey();
+  const [query, setQuery] = useState(() => typed.get(key) ?? "");
+  const found = isSearch(query) ? searchResults(classes, query.trim(), t("openWeight")) : null;
+  const hasHits =
+    found !== null && found.competitors.length + found.clubs.length + found.classes.length > 0;
+
+  return (
+    <>
       <div role="search" className="flex flex-col md:max-w-dialog">
         <TextField
           label={t("search")}
@@ -119,11 +165,37 @@ export default function CompetitionResults({ loaderData }: Route.ComponentProps)
             : t("noHits", { query: query.trim() })}
       </p>
       {found ? (
-        <SearchView slug={loaderData.slug} found={found} hasHits={hasHits} query={query.trim()} />
+        <SearchView slug={slug} found={found} hasHits={hasHits} query={query.trim()} />
       ) : (
-        <BrowseView slug={loaderData.slug} classes={classes} />
+        <BrowseView slug={slug} classes={classes} />
       )}
-    </div>
+    </>
+  );
+}
+
+function MedalView({ clubs }: { clubs: readonly components["schemas"]["ClubMedals"][] }) {
+  const t = useTranslations("competitionResults");
+  return (
+    <Group id="club-medals" title={t("medalsView")}>
+      {clubs.length === 0 ? (
+        <p className="text-muted">{t("noMedals")}</p>
+      ) : (
+        <>
+          <p className="text-meta text-muted">{t("medalOrder")}</p>
+          <MedalTable
+            rows={clubs}
+            labels={{
+              caption: t("medalCaption"),
+              rank: t("rank"),
+              club: t("club"),
+              total: t("total"),
+              totalShort: t("totalShort"),
+              place: (position) => t("place", { position }),
+            }}
+          />
+        </>
+      )}
+    </Group>
   );
 }
 

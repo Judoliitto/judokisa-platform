@@ -2557,6 +2557,17 @@
     "foundClasses": "Painoluokat ({count})",
     "noHits": "Ei osumia haulla ”{query}”.",
     "noHitsHelp": "Tarkista kirjoitusasu tai hae seuran tai painoluokan nimellä.",
-    "summary": "Osumat: kilpailijoita {competitors}, seuroja {clubs}, painoluokkia {classes}."
+    "summary": "Osumat: kilpailijoita {competitors}, seuroja {clubs}, painoluokkia {classes}.",
+    "views": "Tulosten näkymä",
+    "classesView": "Sarjat",
+    "medalsView": "Mitalitaulukko",
+    "clubCount": "{count, plural, one {# seura mitaleilla} other {# seuraa mitaleilla}}",
+    "medalOrder": "Järjestys: kultamitalit, sitten hopeat ja pronssit. Jaettu kolmas sija antaa kaksi pronssia.",
+    "medalCaption": "Mitalit seuroittain",
+    "rank": "Sija",
+    "club": "Seura",
+    "total": "Yhteensä",
+    "totalShort": "Yht.",
+    "noMedals": "Mitaleja ei ole vielä jaettu."
   }
 }
