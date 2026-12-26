@@ -630,7 +630,8 @@ describe("results import", () => {
         },
       } as Database;
       assert.deepEqual(await loadRecordFacts(publishing, AINO), seeded);
-      assert.ok(reads > 0);
+      // One statement sees the database at one moment.
+      assert.equal(reads, 1);
       assert.notDeepEqual(await loadRecordFacts(db.pool(), AINO), seeded);
     });
   });

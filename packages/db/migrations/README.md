@@ -24,7 +24,7 @@ that already has the step. Corrections are written here instead.
 
 ## Codes left out
 
-`0066` drops JudoShiai's codes from `matches`. On a database that was seeded before it, Aino
+`0067` drops JudoShiai's codes from `matches`. On a database that was seeded before it, Aino
 Koskinen's seeded matches stay as they were, so three lack a technique type and one has the old
 round. `pnpm db:reset` loads them again; it isn't needed otherwise.
 
