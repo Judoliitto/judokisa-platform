@@ -124,3 +124,4 @@ export {
   type ClassTile,
   type ClassTilesProps,
 } from "./ClassTiles.tsx";
+export * from "./results/index.ts";

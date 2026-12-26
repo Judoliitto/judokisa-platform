@@ -279,6 +279,21 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   { foreground: "navy-600", background: "surface", kind: "text", use: "StatTiles value" },
   { foreground: "muted", background: "surface", kind: "text", use: "StatTiles label" },
   { foreground: "navy-600", background: "neutral-bg", kind: "non-text", use: "BarList bar" },
+  // Results: the judogi squares, a match and the pool table
+  { foreground: "judogi-blue", background: "bg", kind: "non-text", use: "MatchCard blue judogi" },
+  {
+    foreground: "judogi-blue",
+    background: "surface",
+    kind: "non-text",
+    use: "MatchCard winner's blue judogi",
+  },
+  {
+    foreground: "success-fg",
+    background: "success-bg",
+    kind: "text",
+    use: "PoolTable winning cell, ongoing MatchCard",
+  },
+  { foreground: "success-fg", background: "bg", kind: "non-text", use: "MatchCard ongoing border" },
   // VideoPlayer placeholder (the tatami label is large text on navy-800)
   { foreground: "on-navy", background: "navy-800", kind: "large-text", use: "VideoPlayer label" },
   {

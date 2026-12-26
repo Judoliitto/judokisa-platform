@@ -7,6 +7,7 @@ import { listCompetitionEntries } from "../registration/competition-entries.ts";
 import { createEntries, createEntriesScope } from "../registration/create-entries.ts";
 import { entryScope } from "../registration/entry-access.ts";
 import { getEntry } from "../registration/get-entry.ts";
+import { exportJudoShiaiFile, getJudoShiaiExportState } from "../registration/judoshiai-export.ts";
 import { moveEntries } from "../registration/move-entries.ts";
 import { listMyEntries } from "../registration/my-entries.ts";
 import { registrationOptions, registrationOptionsScope } from "../registration/options.ts";
@@ -43,6 +44,26 @@ export const entryRoutes = [
     deniedStatus: 403,
     scope: managedScope,
     handler: listCompetitionEntries,
+  }),
+  defineRoute({
+    operationId: "exportJudoShiaiFile",
+    method: "post",
+    path: "/competitions/{competitionId}/judoshiai-exports",
+    permission: "registration.view_all",
+    // As the staff list (Q132). Not the JudoShiai Operator (Q70, AC-REG-111).
+    deniedStatus: 403,
+    scope: managedScope,
+    handler: exportJudoShiaiFile,
+  }),
+  defineRoute({
+    operationId: "getJudoShiaiExportState",
+    method: "get",
+    path: "/competitions/{competitionId}/judoshiai-export-state",
+    permission: "registration.view_all",
+    cache: "private",
+    deniedStatus: 403,
+    scope: managedScope,
+    handler: getJudoShiaiExportState,
   }),
   defineRoute({
     operationId: "moveEntries",

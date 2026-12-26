@@ -243,6 +243,10 @@ function respond(route: Route, result: ApiResult, log: Logger): Response {
   }
   headers.set("x-request-id", log.requestId);
   log.info("api.response", { status });
+  if (result.file) {
+    headers.set("content-type", result.file.type);
+    return new Response(result.file.content, { status, headers });
+  }
   if (status === 204 || result.body === undefined) return new Response(null, { status, headers });
   headers.set("content-type", "application/json");
   return new Response(JSON.stringify(result.body), { status, headers });

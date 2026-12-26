@@ -322,7 +322,7 @@ Constraints: individual = exactly 1 participant; kata = exactly 2 (may be from d
 
 **EntryExtraValue:** entry_id, extra_field_definition_id, value (text). One row per entry and field. A select value is the Finnish option label (Q106). PD possible; cleared with the entry's contact details.
 
-**Registration support tables** (features/registration-organizers.md, registration-bulk-kata-team.md): AnalyzeRun (competition_id, run_by_account_id, run_at, findings json, counts json); EntryFlagDismissal (entry_id, kind, dismissed_by_account_id, dismissed_at, basis_hash); BulkUpload (competition_id, club_id, uploaded_by_account_id, storage_key, status, report json — PD, deleted after 24 hours).
+**Registration support tables** (features/registration-organizers.md, registration-bulk-kata-team.md): AnalyzeRun (competition_id, run_by_account_id, run_at, findings json, counts json); EntryFlagDismissal (entry_id, kind, dismissed_by_account_id, dismissed_at, basis_hash); BulkUpload (competition_id, club_id, uploaded_by_account_id, storage_key, status, report json — PD, deleted after 24 hours); JudoShiaiExport (competition_id, exported_by_account_id, exported_at, content_hash).
 
 Capacity counts entries with status `registered` per competition and per category; pending, waitlisted, withdrawn and removed do not count. Competition and Category carry a cached `registered_count`, written in the same transaction as the entry, so concurrent submits for the last place conflict (features/registration.md BR-REG-014).
 
