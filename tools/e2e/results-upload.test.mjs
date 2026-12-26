@@ -1,7 +1,7 @@
 // Publishing a competition's results from JudoShiai's files (features/results-interface.md §5) in a
 // real browser against the running local stack started with the sample data's "today"
-// (README.md). Savon Judo 2026 is only checked, so its seeded results stay as they are; publishing
-// happens in a copy of it that the tests make and remove.
+// (README.md). The acceptance criteria publish in Savon Judo 2026, whose results are read first and
+// put back afterwards; the rest publishes in a copy of it that the tests make and remove.
 /* global fetch, AbortSignal, Buffer -- Node.js 24 globals */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -37,6 +37,28 @@ function files(folder, changed = {}) {
 
 let browser;
 let db;
+let savonBefore;
+
+/** A class as everyone reads it. */
+async function publicClass(competitionId, key) {
+  const response = await fetch(`${origin}/api/v1/competitions/${competitionId}/results/${key}`);
+  assert.equal(response.status, 200);
+  return response.json();
+}
+
+/** "1 Aino Koskinen" for each placement, shared places in the order of their names. */
+function placements({ competitors, placements: places }) {
+  const names = new Map(competitors.map((one) => [one.ref, one.name]));
+  return places.map(({ position, ref }) => `${String(position)} ${names.get(ref)}`).sort();
+}
+
+/** The third places on the public page of a competitor of the class. */
+async function thirdPlaces(results, name) {
+  const { publicPageId } = results.competitors.find((one) => one.name === name);
+  const response = await fetch(`${origin}/api/v1/competitors/${publicPageId}`);
+  assert.equal(response.status, 200);
+  return (await response.json()).summary.thirdPlaces;
+}
 
 /** The running API writes too: a conflicting statement runs again. */
 async function query(text, values) {
@@ -96,25 +118,45 @@ async function makeCopy() {
   }
 }
 
+/** The tables of a competition's results, in the order their rows can be deleted. */
+const OF_SETS = ["result_competitors", "result_classes"];
+const OF_COMPETITION = [
+  "results_uploads",
+  "result_files",
+  "competition_results",
+  "matches",
+  "placements",
+  "result_sets",
+];
+const inSets = "result_set_id IN (SELECT id FROM result_sets WHERE competition_id = $1)";
+
+async function readResults(competitionId) {
+  const saved = [];
+  for (const table of [...OF_SETS, ...OF_COMPETITION]) {
+    const where = OF_SETS.includes(table) ? inSets : "competition_id = $1";
+    const { rows } = await query(`SELECT * FROM ${table} WHERE ${where}`, [competitionId]);
+    saved.push([table, rows]);
+  }
+  return saved;
+}
+
+async function removeResults(competitionId) {
+  for (const table of OF_SETS) {
+    await query(`DELETE FROM ${table} WHERE ${inSets}`, [competitionId]);
+  }
+  for (const table of OF_COMPETITION) {
+    await query(`DELETE FROM ${table} WHERE competition_id = $1`, [competitionId]);
+  }
+}
+
+async function restoreResults(competitionId, saved) {
+  await removeResults(competitionId);
+  for (const [table, rows] of saved) for (const row of rows) await insert(table, row);
+}
+
 async function removeCopy() {
-  for (const table of ["result_competitors", "result_classes"]) {
-    await query(
-      `DELETE FROM ${table} WHERE result_set_id IN
-         (SELECT id FROM result_sets WHERE competition_id = $1)`,
-      [COPY],
-    );
-  }
-  for (const table of [
-    "results_uploads",
-    "result_files",
-    "competition_results",
-    "matches",
-    "placements",
-    "result_sets",
-    "competition_staff",
-  ]) {
-    await query(`DELETE FROM ${table} WHERE competition_id = $1`, [COPY]);
-  }
+  await removeResults(COPY);
+  await query("DELETE FROM competition_staff WHERE competition_id = $1", [COPY]);
   await query(
     `DELETE FROM category_weight_classes WHERE category_id IN
        (SELECT id FROM categories WHERE competition_id = $1)`,
@@ -139,10 +181,12 @@ before(async () => {
   db = createPool({ DATABASE_URL: derivedUrls(localEnv()).DATABASE_URL }, 1);
   await removeCopy();
   await makeCopy();
+  savonBefore = await readResults(SAVON);
 });
 
 after(async () => {
   if (db) {
+    if (savonBefore) await restoreResults(SAVON, savonBefore);
     await removeCopy();
     await db.end();
   }
@@ -200,19 +244,8 @@ const published = async () => {
   return rows.length;
 };
 
-const thirds = async () => {
-  const { rows } = await query(
-    `SELECT p.name_as_received AS name FROM placements p
-       JOIN competition_results r ON r.current_result_set_id = p.result_set_id
-       JOIN result_classes c ON c.id = p.result_class_id
-      WHERE r.competition_id = $1 AND c.slug = 'p15-50' AND p.position = 3`,
-    [COPY],
-  );
-  return rows.map((row) => row.name).join(", ");
-};
-
 describe("publishing results", () => {
-  it("AC-RES-013 Kaisa sees what a check found, and nothing is published", async () => {
+  it("AC-RES-013 Kaisa checks the files, accepts the warning and publishes", async () => {
     const uploads = async () => {
       const { rows } = await query("SELECT * FROM results_uploads WHERE competition_id = $1", [
         SAVON,
@@ -243,6 +276,11 @@ describe("publishing results", () => {
         true,
       );
       assert.equal(await uploads(), earlier);
+      // Without the acceptance the screen offers no publishing; the API's 422 is tested with it.
+      await publish(page);
+      await page.getByText("Tulokset on julkaistu").waitFor();
+      assert.equal(await uploads(), earlier + 1);
+      assert.ok(placements(await publicClass(SAVON, "t18-57")).includes("1 Aino Koskinen"));
     });
   });
 
@@ -270,26 +308,39 @@ describe("publishing results", () => {
       await choose(page, files("invalid-unknown-competitor"));
       await page.getByText("1 kilpailija puuttuu tiedostoista", { exact: true }).waitFor();
       assert.equal(await published(), 0);
+      await publish(page);
+      await page.getByText("Tulokset on julkaistu").waitFor();
+      const { competitors } = await publicClass(COPY, "t18-57");
+      const unnamed = competitors.filter((one) => one.name === null);
+      assert.equal(unnamed.length, 1);
+      assert.equal(unnamed[0].club, null);
+      assert.equal(unnamed[0].publicPageId, undefined);
     });
   });
 
   it("AC-RES-018 publishing again replaces the results, and the history keeps both", async () => {
-    await resultsTab("Mikko Rantanen", COPY, async (page) => {
-      await choose(page, files("completed"));
-      await publish(page);
-      await page.getByText("Tulokset on julkaistu").waitFor();
-      assert.equal(await published(), 1);
-      const before = await thirds();
+    await resultsTab("Kaisa Nieminen", SAVON, async (page) => {
+      // The "completed" files are shown (AC-RES-013).
+      const before = await publicClass(SAVON, "p15-50");
+      const tuukka = await thirdPlaces(before, "Tuukka Vaahterasalo");
+      const aapo = await thirdPlaces(before, "Aapo Saarikoski");
 
-      await page.getByRole("button", { name: "Julkaise uudet tulokset" }).press("Enter");
       await choose(page, files("corrected"));
       await publish(page, "Korvaa tulokset");
       await page.getByText("Tulokset on julkaistu").waitFor();
-      assert.notEqual(await thirds(), before);
-      const history = page.getByRole("table", { name: "Tulosten julkaisut, uusin ensin" });
-      assert.equal(await history.getByText("Näkyvissä").count(), 1);
-      assert.equal(await history.getByText("Korvattu").count(), 1);
-      assert.equal(await history.getByText("Mikko Rantanen").count(), 2);
+      const after = await publicClass(SAVON, "p15-50");
+      assert.deepEqual(
+        placements(after).filter((place) => /^[35] /.test(place)),
+        ["3 Aapo Saarikoski", "3 Oskari Tervaoja", "5 Eino Hiekkaniemi", "5 Tuukka Vaahterasalo"],
+      );
+      assert.equal(await thirdPlaces(after, "Tuukka Vaahterasalo"), tuukka - 1);
+      assert.equal(await thirdPlaces(after, "Aapo Saarikoski"), aapo + 1);
+      const rows = page
+        .getByRole("table", { name: "Tulosten julkaisut, uusin ensin" })
+        .getByRole("row");
+      await rows.nth(1).getByText("Näkyvissä").waitFor();
+      await rows.nth(2).getByText("Korvattu").waitFor();
+      await rows.nth(1).getByText("Kaisa Nieminen").waitFor();
 
       // The files that are shown change nothing (AC-RES-021).
       await page.getByRole("button", { name: "Julkaise uudet tulokset" }).press("Enter");
