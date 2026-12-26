@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { encodeEntryId } from "./entry-code.ts";
+import { encodeEntryId } from "@judokisa/format";
 import { addedAtVenue, fixtureCompetition, judoshiaiFixtures } from "./judoshiai-fixtures.ts";
 import { clubNames, firstNames, generateEntries, surnames } from "./seed-entries.ts";
 import { readSeedFiles, readSeedSources } from "./seed.ts";

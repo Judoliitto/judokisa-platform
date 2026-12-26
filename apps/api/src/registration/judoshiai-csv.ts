@@ -5,7 +5,7 @@
 // The import splits on the separator line by line and has no escape for a quote character inside
 // a quoted value, so values never hold a quote or a line break. There is no byte order mark: it
 // would stick to the first value.
-import { encodeEntryId } from "@judokisa/db";
+import { encodeEntryId } from "@judokisa/format";
 
 /** One registered individual entry: the only data that reaches the file. */
 export interface JudoShiaiRow {

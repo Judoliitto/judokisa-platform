@@ -15,6 +15,7 @@
     "test:integration": "node --env-file-if-exists=../../.env.local --test --test-concurrency=1 \"test/integration/**/*.test.ts\""
   },
   "dependencies": {
+    "@judokisa/format": "workspace:*",
     "pg": "8.23.1"
   },
   "devDependencies": {

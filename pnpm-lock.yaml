@@ -344,6 +344,9 @@ importers:
 
   packages/db:
     dependencies:
+      '@judokisa/format':
+        specifier: workspace:*
+        version: link:../format
       pg:
         specifier: 8.23.1
         version: 8.23.1
@@ -361,6 +364,12 @@ importers:
   packages/format: {}
 
   packages/log: {}
+
+  packages/results:
+    dependencies:
+      '@judokisa/format':
+        specifier: workspace:*
+        version: link:../format
 
   packages/ui:
     dependencies:

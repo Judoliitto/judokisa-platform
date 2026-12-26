@@ -4,16 +4,9 @@ import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { afterEach, before, beforeEach, describe, it } from "node:test";
-import {
-  createTransactionRunner,
-  decodeEntryId,
-  encodeEntryId,
-  migrate,
-  readSeedSources,
-  seed,
-  testClock,
-} from "@judokisa/db";
+import { createTransactionRunner, migrate, readSeedSources, seed, testClock } from "@judokisa/db";
 import { throwAwayDatabase } from "@judokisa/db/testing";
+import { decodeEntryId, encodeEntryId } from "@judokisa/format";
 import { createApp } from "../../src/app.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
 import { routes } from "../../src/routes/index.ts";
