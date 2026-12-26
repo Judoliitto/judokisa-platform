@@ -232,6 +232,30 @@ describe("Results: pools", () => {
     assert.ok(screen.getByText(FI.orderFromSource));
   });
 
+  /** The pool with its first rows changed to these wins and points. */
+  const withStandings = (standings: { wins: number; points: number | null }[]) => {
+    const pool = must(must(T15_36.structure.pools)[0]);
+    const rows = pool.rows.map((one, index) => ({ ...one, ...standings[index] }));
+    show({ ...T15_36, structure: { kind: "pool", pools: [{ ...pool, rows }] } });
+  };
+
+  it("BR-RES-009: doesn't separate by unknown points the one above from two who are equal", () => {
+    withStandings([
+      { wins: 2, points: null },
+      { wins: 2, points: 10 },
+      { wins: 2, points: 10 },
+    ]);
+    assert.ok(screen.getByText(FI.orderFromSource));
+  });
+
+  it("BR-RES-009: lets the match decide between two when the points of one are unknown", () => {
+    withStandings([
+      { wins: 3, points: 10 },
+      { wins: 3, points: null },
+    ]);
+    assert.ok(screen.queryByText(FI.orderFromSource) === null);
+  });
+
   it("BR-RES-009: marks the matches of one who withdrew as not counted", () => {
     const pool = must(must(T15_36.structure.pools)[0]);
     const rows = pool.rows.map((one) => (one.ref === "c2" ? { ...one, withdrew: true } : one));

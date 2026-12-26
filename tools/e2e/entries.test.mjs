@@ -291,6 +291,93 @@ describe("the organizers' competitors", () => {
     }
   });
 
+  it("AC-REG-117: a move puts the downloaded JudoShiai file out of date until it is downloaded again", async () => {
+    await addEetu();
+    const earlier = await query("SELECT id FROM judoshiai_exports WHERE competition_id = $1", [
+      TAMPERE,
+    ]);
+    const keep = earlier.rows.map((each) => each.id);
+    try {
+      await onTab("Leena Virtanen", TAMPERE, async (page) => {
+        const warning = page.getByText(/ladattu tiedosto on vanhentunut$/);
+        const download = async () => {
+          const [file] = await Promise.all([
+            page.waitForEvent("download"),
+            page.getByRole("button", { name: "Lataa tiedosto" }).click(),
+          ]);
+          assert.match(file.suggestedFilename(), /^judoshiai-.+\.csv$/);
+        };
+        await page.getByText("Tiedosto sisältää kilpailijoiden henkilötietoja.").waitFor();
+        await page.getByRole("button", { name: "Tuontiohjeet JudoShiaihin" }).click();
+        await page.getByText("Tyttöteksti on F.").waitFor();
+
+        await download();
+        // The API's clock can't be set here, so the record gets the time the criterion names.
+        await query(
+          `UPDATE judoshiai_exports SET exported_at = '2026-12-11T18:15:00Z'
+            WHERE competition_id = $1 AND NOT (id = ANY($2::uuid[]))`,
+          [TAMPERE, keep],
+        );
+        await page.reload({ waitUntil: "networkidle" });
+        await page.getByText(/^Ladattu viimeksi 11\.12\.2026 klo 20\.15, lataaja Leena/).waitFor();
+        assert.equal(await warning.count(), 0);
+
+        await page.getByRole("button", { name: /^Muokkaa: Lehtinen Eetu/ }).click();
+        const dialog = page.getByRole("dialog", { name: /^Lehtinen Eetu/ });
+        await dialog.getByLabel("Paino").selectOption("-34");
+        await dialog.getByRole("button", { name: "Tallenna" }).click();
+        await page.getByText("11.12.2026 klo 20.15 ladattu tiedosto on vanhentunut").waitFor();
+
+        // The API's clock is before the time given above: the next download must be the newer one.
+        await query(
+          `UPDATE judoshiai_exports SET exported_at = '2026-11-01T10:00:00Z'
+            WHERE competition_id = $1 AND NOT (id = ANY($2::uuid[]))`,
+          [TAMPERE, keep],
+        );
+        await download();
+        await warning.waitFor({ state: "detached" });
+
+        // The file has no contact details.
+        await query("UPDATE entries SET contact_email = 'uusi@example.com' WHERE id = $1", [
+          EETU_ENTRY,
+        ]);
+        await page.reload({ waitUntil: "networkidle" });
+        await page.getByText(/^Ladattu viimeksi /).waitFor();
+        assert.equal(await warning.count(), 0);
+      });
+    } finally {
+      await query(
+        "DELETE FROM judoshiai_exports WHERE competition_id = $1 AND NOT (id = ANY($2::uuid[]))",
+        [TAMPERE, keep],
+      );
+      await removeEetu();
+    }
+  });
+
+  it("AC-REG-117: a failed read of the download details and a failed download say so", async () => {
+    await openTab(
+      "Leena Virtanen",
+      TAMPERE,
+      async (page) => {
+        const failure = page
+          .getByRole("alert")
+          .filter({ hasText: "Latauksen tietojen haku ei onnistunut" });
+        await failure.waitFor();
+        await page.getByRole("button", { name: "Lataa tiedosto" }).click();
+        await page.getByText("Tiedoston lataaminen ei onnistunut").waitFor();
+        await page.unroute("**/judoshiai-export-state");
+        await failure.getByRole("button", { name: "Yritä uudelleen" }).click();
+        await failure.waitFor({ state: "detached" });
+      },
+      {
+        arrange: async (page) => {
+          await page.route("**/judoshiai-export-state", (route) => route.abort());
+          await page.route("**/judoshiai-exports", (route) => route.abort());
+        },
+      },
+    );
+  });
+
   // At high zoom the three actions leave no room between them and the heading (WCAG 1.4.10, #459).
   for (const { width, height, text } of [
     { width: 640, height: 360, text: 100 },

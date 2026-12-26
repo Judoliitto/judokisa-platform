@@ -1278,6 +1278,26 @@
           "denied": "You aren't allowed to move the competitors of this competition.",
           "failed": "The move failed. Try again."
         }
+      },
+      "judoshiai": {
+        "title": "File for JudoShiai",
+        "loading": "Loading the download details",
+        "loadFailed": "The download details could not be loaded, so it is not known whether the file is up to date.",
+        "retry": "Try again",
+        "last": "Last downloaded on {date} at {time} by {name}.",
+        "never": "The file has not been downloaded yet.",
+        "outOfDate": "The file downloaded on {date} at {time} is out of date",
+        "outOfDateText": "The registrations have changed since. Download the file again.",
+        "personalData": "The file contains the competitors’ personal data.",
+        "download": "Download the file",
+        "downloading": "Downloading the file…",
+        "downloadFailed": "The file could not be downloaded",
+        "downloadFailedText": "Try again.",
+        "tips": "Tips for importing into JudoShiai",
+        "tipHeader": "Select “First line is header”.",
+        "tipGirls": "The text for girls is F.",
+        "tipWeight": "Leave the weight class column (“Weight class (not weight)”) unmapped.",
+        "tipPoints": "Set the pool points to 100/10/1/0."
       }
     }
   },

@@ -151,10 +151,14 @@ export function isPoolOrderExplained(pool: ResultsPool, matches: Matches): boole
     const above = rows[index - 1];
     if (!above) return true;
     if (above.wins !== row.wins) return above.wins > row.wins;
+    // Unknown points can't separate two: they count as equal on points.
     if (above.points !== null && row.points !== null && above.points !== row.points) {
       return above.points > row.points;
     }
-    const equal = rows.filter((other) => other.wins === row.wins && other.points === row.points);
+    const equal = rows.filter(
+      (other) =>
+        other.wins === row.wins && (other.points === row.points || other.points === above.points),
+    );
     return (
       equal.length === 2 &&
       fought.some(
