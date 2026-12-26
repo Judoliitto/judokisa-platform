@@ -146,7 +146,7 @@ describe("BR-RES-014: structure from the matches", () => {
     });
   });
 
-  it("BR-RES-014, BR-RES-035: a knock-out where someone marked didn't come to a match", () => {
+  it("AC-RES-029: a knock-out where someone marked didn't come to a match", () => {
     const swapped = (...changes: ResultMatch[]) =>
       eight.map((match) => changes.find((one) => one.number === match.number) ?? match);
     const cases: Record<string, [ResultMatch[], places: string[][], marked: string]> = {
