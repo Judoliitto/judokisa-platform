@@ -438,6 +438,27 @@ describe("the files of the trial run with Judokisa's own export", () => {
     assert.equal(matchOf(bracket, 9).isBye, true);
   });
 
+  it("BR-RES-035: who missed a pool match but went on to the semi-finals didn't withdraw", async () => {
+    const { classes } = await all("trial-run-own-export");
+    const drawn = classOf(classes, "P15-66");
+    const rows = (describeStructure(drawn).pools ?? []).map((pool) =>
+      pool.rows.map((row) => [lastNameOf(drawn, row.ref), row.wins, row.withdrew]),
+    );
+    assert.deepEqual(rows, [
+      [
+        ["KANTOLAHTI", 2, false],
+        ["KOIVURANTA", 2, false],
+        ["KAISLARANTA", 2, false],
+        ["VAAHTERASALO", 0, false],
+      ],
+      [
+        ["HONKAHARJU", 1, false],
+        ["VUORENSOLA", 0, false],
+        ["TERVAOJA", 0, true],
+      ],
+    ]);
+  });
+
   it("BR-RES-038: classes that went on after Print All are unfinished, whatever categories.json says", async () => {
     const files = await folder("trial-run-own-export-early");
     const { categories } = JSON.parse(new TextDecoder().decode(files.get("categories.json"))) as {

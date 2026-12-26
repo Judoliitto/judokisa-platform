@@ -151,10 +151,12 @@ function Matches(props: PartProps) {
  */
 export function ClassResults({
   results,
-  labels,
+  labels: allLabels,
   competitorHref,
   standingsPoints,
 }: ClassResultsProps) {
+  const labels =
+    results.status === "finished" ? { ...allLabels, notFought: allLabels.neverFought } : allLabels;
   const view: ResultsView = { competitors: results.competitors, labels, competitorHref };
   const { placements, matches, competitors, status } = results;
   const placed = new Set(placements.map((placement) => placement.ref));

@@ -370,6 +370,13 @@ describe("Results: other draws and states", () => {
     assert.equal(next.getAllByText("Ei vielä tiedossa").length, 2);
   });
 
+  it("doesn't promise a match that a finished class left unfought", () => {
+    show({ ...T13_40, matches: [match(1, "c1", "c2", ippon("blue", 10)), match(2, "c1", "c2")] });
+    const unfought = within(screen.getByRole("article", { name: "Ottelu 2" }));
+    assert.ok(unfought.getByText("Ei oteltu"));
+    assert.ok(screen.queryByText(/Ei vielä/) === null);
+  });
+
   it("shows placements only without matches, and says when one competitor fought none", () => {
     show({ ...T18_57, matches: [] });
     assert.ok(screen.queryByRole("heading", { name: "Ottelut" }) === null);

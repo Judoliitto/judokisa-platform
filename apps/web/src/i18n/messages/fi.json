@@ -1862,6 +1862,7 @@
       "notKnown": "Ei vielä tiedossa",
       "inProgress": "Käynnissä",
       "notFought": "Ei vielä oteltu",
+      "neverFought": "Ei oteltu",
       "showMatch": "Näytä ottelun tiedot",
       "close": "Sulje",
       "rounds": {

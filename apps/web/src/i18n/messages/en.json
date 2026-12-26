@@ -1862,6 +1862,7 @@
       "notKnown": "Not known yet",
       "inProgress": "In progress",
       "notFought": "Not fought yet",
+      "neverFought": "Not fought",
       "showMatch": "Show match details",
       "close": "Close",
       "rounds": {
