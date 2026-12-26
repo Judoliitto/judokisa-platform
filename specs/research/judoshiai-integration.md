@@ -4,8 +4,8 @@
 |---|---|
 | **Status** | Draft (research note, input for ADR-0006 and `features/results-interface.md`) |
 | **Requirements** | [§4.7](../requirements/4.07-results-and-video.md), [§6 JudoShiai](../requirements/6-integrations.md#judoshiai-competition-management-software), Q20, Q31, Q34, Q36 |
-| **Sources** | JudoShiai user guide v4.3 (<https://www.judoshiai.org/doku.php?id=judoshiai-en:judoshiai-en>, page dated 27.12.2024); JudoShiai source, git `2099621b`; a local test run of that source (19.12.2026, made-up competition from sample-data.md) |
-| **Last updated** | 19.12.2026 |
+| **Sources** | JudoShiai user guide v4.3 (<https://www.judoshiai.org/doku.php?id=judoshiai-en:judoshiai-en>, page dated 27.12.2024); JudoShiai source, git `2099621b`; a local test run of that source (19.12.2026, made-up competition from sample-data.md); a **trial run** of the whole program (26.12.2026, JudoShiai 4.5, 104 invented competitors, [#649](https://github.com/Judoliitto/judokisa-platform/issues/649)), whose files are in [packages/db/seed/judoshiai](../../packages/db/seed/judoshiai/README.md) |
+| **Last updated** | 26.12.2026 |
 
 JudoShiai is GPL-3.0-or-later. This note describes its file formats and interfaces as observed facts. No JudoShiai code may be copied into Judokisa (AGENTS.md, Licences).
 
@@ -101,25 +101,37 @@ The operator's backups (`shiai_yyyymmdd_hhmmss.shi`) are full copies of this fil
 
 - Competitor `index` is an integer unique **within one database**. It is not stable across databases.
 - `id` (text) and `coachid` (text) are free fields. The CSV import maps an "ID" column into `id` (`import.c:39`). The JudoWeight JSON flow also uses `id`.
+- **The dialog for editing a competitor cuts `id` to 30 characters** (`competitors.c:1002`; trial run, every time). It saves the cut value also when something else was edited. Our UUID has 36 characters, so the export writes it in 26 (results-judoshiai-files.md `BR-RES-036`).
+- The CSV import, the database and `competitors.json` copy `id` as it is, without changing case or characters (`import.c:146`, `db-competitors.c:318`, `write-results.c:145`; whole UUIDs in the trial run). Only last names are put in capitals.
+- The messages of JudoWeight and of JudoShiai's own web page for editing competitors have room for 19 characters (`common/comm.h:409`). JudoWeight therefore can't find a competitor by our ID in either form; it saves only the weight and flags, so the ID stays. Saving on the web page cuts the ID (`httpd.c`, `set_competitor`). Both from the source, not tried.
 - There is no database UUID. If a competition uses more than one `.shi` (Q63), keys must include a source identifier.
 
 ### 4.2 Blue / white
 
-`matches.blue` is competitor 1 (`comp1`) and `matches.white` is competitor 2 (`comp2`). Our sample data lists white first, so the mapping must be explicit.
+`matches.blue` is competitor 1 (`comp1`) and `matches.white` is competitor 2 (`comp2`), but the names of the columns don't tell the colours. The setting "White first" does, and it is on by default: competitor 1 then wears **white** (trial run: JudoTimer showed competitor 1 on white). No JSON file gives the setting. Which colour is used in Finland is Q165.
 
 ### 4.3 Scores and win codes
 
-- `blue_score` / `white_score` are bit-packed: `(s>>16)&15` = ippon, `(s>>12)&15` = waza-ari, `(s>>8)&15` = yuko, `s&8` = hansoku-make, `s&7` = shidos (`matches.c:339–343`, `:3788`; JudoTimer `comm.c:89`). Confirmed in the test run: one waza-ari is stored as 4096, ippon as 65536. Hansoku-make sets `8` on the loser and the ippon bit on the winner. `get_win_code` (`print.c:2888`) reads waza-ari as `(s>>8)&15`, i.e. the yuko bits; this affects only JudoShiai's printed win codes, not the stored data. Judokisa decodes the stored bits.
-- `blue_points` / `white_points`: a code for how the winner won, computed by JudoShiai when the result arrives (`matches.c:3477–3510`): **10** = ippon (also hansoku-make, fusen-gachi), **7** = waza-ari, **5** = yuko, **1** = decision (hantei) or fewer shidos, **11/11** = hikiwake. These are not standings points: for pool tables JudoShiai turns them into configurable values (`match-data.c`, `get_points_gint`; by default 100, 10, 1 and 0, stored doubled in `properties.c`). Test run: 10, 7 and 1 seen as expected. Two waza-ari sent as a score are stored as they come (score 8192, 7 points); JudoShiai does not turn them into ippon. `get_win_code` assumes 5 = waza-ari, which no longer matches.
+- `blue_score` / `white_score` are bit-packed: `(s>>16)&15` = ippon, `(s>>12)&15` = waza-ari, `(s>>8)&15` = yuko, `s&8` = hansoku-make, `s&7` = shidos (`matches.c:339–343`, `:3788`; JudoTimer `comm.c:89`). Confirmed in the test run: one waza-ari is stored as 4096, ippon as 65536. Hansoku-make sent over HTTP sets `8` on the loser and the ippon bit on the winner. Given from JudoTimer's menu it sets only the winner's ippon (trial run): the loser's score is 0, and the only mark is win code 10 if the operator chooses it. A third shido is 3 on the loser and an ippon on the winner. `get_win_code` (`print.c:2888`) reads waza-ari as `(s>>8)&15`, i.e. the yuko bits; this affects only JudoShiai's printed win codes, not the stored data. Judokisa decodes the stored bits.
+- `blue_points` / `white_points`: a code for how the winner won, computed by JudoShiai when the result arrives (`matches.c:3477–3510`): **10** = ippon (also hansoku-make, fusen-gachi), **7** = waza-ari, **5** = yuko, **1** = decision (hantei) or fewer shidos, **11/11** = hikiwake. These are not standings points: for pool tables JudoShiai turns them into configurable values (`match-data.c`, `get_points_gint`; the Finnish default is **10, 1, 0 and 0**, so a yuko gives nothing; stored doubled in `properties.c`). In the trial run the same pool got another winner with 100, 10, 1 and 0. Test run: 10, 7 and 1 seen as expected. Two waza-ari sent as a score are stored as they come (score 8192, 7 points); JudoShiai does not turn them into ippon. `get_win_code` assumes 5 = waza-ari, which no longer matches.
 - **JudoShiai stores the win code as sent and doesn't check it against the scores.** A result can say "hold ippon" with only a waza-ari score. Judokisa keeps the received values and flags such combinations for review rather than correcting them.
 - `legend`: a win code, with bit `0x100` meaning golden score. Values (`common/common.h:14`): unknown, throw/hold/choke/armlock ippon, sogo-gachi, **hansoku-make**, **kiken-gachi**, throw/hold waza-ari, **decision (hantei)**, shido, **fusen-gachi**, ippon, waza-ari, waza-ari-awasete-ippon, yuko, golden-score variants, direct hansoku-make, double hansoku-make, **both no-show**.
-- `time`: match duration in seconds, as sent. `date`: **Unix time in seconds (UTC)** when the result was stored. A result sent again (JudoTimer, `/matchresult`) overwrites it; a correction in JudoShiai's own window changes score, points and win code but leaves `time` and `date` (source, not tested: `db-matches.c:1221`, `:1262`, `:1365`). Unplayed matches have 0 in every result field.
-- Byes (source, not tested; Q60): the empty side has index **1** and every result field is 0; the other competitor goes on without points. A bye can continue into the repechage. 0 means "not known yet" (`judoshiai.h:200–209`, `drawing.c:2046`, `matches.c:560–572`).
-- Win code numbers (`common/common.h:14`): 0 unknown, 1 throw ippon, 2 hold ippon, 3 choke ippon, 4 armlock ippon, 5 sogo-gachi, 6 hansoku-make, 7 kiken-gachi, 8 throw waza-ari, 9 hold waza-ari, 10 decision (yusei-gachi), 11 shido, 12 fusen-gachi, then the later additions. The user guide's legend table uses the same numbers 0–12. **The list operators choose from does not** (source, not tested): JudoTimer and JudoShiai's edit window store the position in another list (`common/common-utils.c:293`, `judotimer/stopwatch.c:686`, `matches.c:3799`): 0 `?`, 1 `(T)`, 2 `(H)`, 3 `(C)`, 4 `(L)`, 5 `TH`, 6 `HT`, 7 `TT`, 8 `HH`, 9 `FG`, 10 `HM`, 11 `/HM\`, 12 `KG`, 13 `/P\`, 14 `T`, 15 `H`, 16 `S`. Only 0–4 mean the same in both, so the win code alone is not reliable.
+- **Only the points tell whether a match counts** (trial run). A match that JudoShiai cancels afterwards keeps its score, time, date and win code, with points 0 and 0.
+- `time`: match duration in seconds, as sent. The clock goes on in golden score, so it includes the regular time (3:00 and 0:35 gave 215). The regular time is `mtime` of the class in `categories.json`; it is 0 when JudoShiai doesn't recognise the age group from the class name, for example with a space (`T18 -57`) or "P13 avoin". A walkover entered without starting the clock has 0. `date`: **Unix time in seconds (UTC)** when the result was stored. A result sent again (JudoTimer, `/matchresult`) overwrites it; a correction in JudoShiai's own window changes score, points and win code but leaves `time` and `date` (source, not tested: `db-matches.c:1221`, `:1262`, `:1365`). Unplayed matches have 0 in every result field.
+- Byes (trial run; Q60): the empty side has index **1**, which can be either side, or both in a match that isn't needed, and every result field is 0; the other competitor goes on without points. A bye can continue into the repechage. After a late disqualification a side can become 1 in a match that keeps its old score. 0 means "not known yet" (`judoshiai.h:200–209`, `drawing.c:2046`, `matches.c:560–572`).
+- Win code numbers (`common/common.h:14`): 0 unknown, 1 throw ippon, 2 hold ippon, 3 choke ippon, 4 armlock ippon, 5 sogo-gachi, 6 hansoku-make, 7 kiken-gachi, 8 throw waza-ari, 9 hold waza-ari, 10 decision (yusei-gachi), 11 shido, 12 fusen-gachi, then the later additions. The user guide's legend table uses the same numbers 0–12. **The list operators choose from does not** (source, not tested): JudoTimer and JudoShiai's edit window store the position in another list (`common/common-utils.c:293`, `judotimer/stopwatch.c:686`, `matches.c:3799`): 0 `?`, 1 `(T)`, 2 `(H)`, 3 `(C)`, 4 `(L)`, 5 `TH`, 6 `HT`, 7 `TT`, 8 `HH`, 9 `FG`, 10 `HM`, 11 `/HM\`, 12 `KG`, 13 `/P\`, 14 `T`, 15 `H`, 16 `S`. Only 0–4 mean the same in both, so the win code alone is not reliable. The trial run confirmed the second list for 9 (`FG`), 10 (`HM`), 12 (`KG`) and 14 (`T`) in JudoTimer.
+- `match_status` of a class: 0 not drawn, 51 finished, 55 unfought matches left (bit 4), 32 one competitor and no matches (trial run).
 
 ### 4.4 Placements
 
 `results.json` competitors carry `pos` (test run: 1st, 2nd and 3rd of a four-person pool). Knock-outs share places: two 3rds, two 5ths, two 7ths (`write-results.c:609–655`). A single pool does not, unless two bronzes are set for pools (`:415–449`).
+
+From the trial run:
+
+- Order in a pool: wins, points, the mutual match. Three equal ones: score, then time, then weight. **A tie that stays open still gets places 1, 2 and 3**, and nothing in the files tells.
+- **Withdrawal:** if the operator ticks "Hansoku-make" on the competitor, `flags` in `competitors.json` has bit 2, they get no place and, in a pool, their matches are not counted unless all of them were fought (the last from the source, `matches.c:471`). Without the tick, walkovers are ordinary wins and the one who left is placed.
+- **Ticked after the class is over:** a pool keeps the other places with a gap (1, 2, 3, 5). In a bracket the winner's matches were cancelled, `match_status` went from 51 to 55, and the class lost all its placements.
+- One competitor gets place 1 without matches. An unfinished or undrawn class is in `results.json` with no competitors; an undrawn one also has `numcomp` 0.
 
 ### 4.5 JudoShiai's GDPR filter
 
@@ -129,7 +141,7 @@ The published files skip a competitor when (`judoshiai/gdpr.c:67`):
 - they are younger than the configured competitor age, or
 - their category's age is below the configured category age.
 
-Data read from the files can therefore be missing young competitors. `matches.json` and `categories.json` are not filtered either, so a match can point to a competitor who is missing from `competitors.json`. The JSON API and the database are not filtered.
+Data read from the files can therefore be missing young competitors. They are missing from `results.json` too, which leaves gaps in the places. A hidden category is missing from `results.json` only, its competitors from both. `matches.json` and `categories.json` are not filtered (trial run), so a match can point to a competitor who is missing from `competitors.json`. The JSON API and the database are not filtered.
 
 ### 4.6 Corrections and redraws (test run)
 
@@ -159,7 +171,7 @@ See Q59–Q70 in the [open questions](../open-questions.md) and [decision log](.
 - **Q62:** The first version exports a JudoShiai-importable CSV with the entry ID in JudoShiai's ID column.
 - **Q64:** Match History is compatible with JudoShiai: no technique names; JudoShiai's enumerations (win code, golden score, scores, technique type) are stored as received. See domain-model.md section 7.
 
-**Answered by the test run (19.12.2026):** Q59 (which files are rewritten when; sections 3.1 and 3.2) and most of Q60 (encoding; section 4.3). Byes are still to be checked.
+**Answered by the test run (19.12.2026):** Q59 (which files are rewritten when; sections 3.1 and 3.2) and most of Q60 (encoding; section 4.3). Byes were checked in the trial run of 26.12.2026.
 
 **Still open:** Q60 (byes only), Q63 (several databases per competition), Q65 (which win codes records show separately), Q66 (redraws and corrections), Q68 (JudoShiai versions), Q69 (working with the JudoShiai maintainers). Answered since: Q67 (Judokisa's privacy rules apply), Q70 (the export follows `registration.view_all`).
 
