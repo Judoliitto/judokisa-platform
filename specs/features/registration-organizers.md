@@ -76,7 +76,7 @@ Late entries and staff changes use `createEntries` and `updateEntry` from regist
 | Add competitor | Possible match | "Max Holmberg, 2015, Shogun may already be in Judokisa." Choose the existing person or create a new one | F8 |
 | Remove | Confirm | "Remove this entry? Use this only for entries made by mistake. The registrant will be told." | F8 |
 | Exports | Normal | "Download Excel", "Download for JudoShiai" | F8 |
-| Exports | File out of date | Notice on the Competitors tab and beside the download: "The competitors have changed since the JudoShiai file was downloaded on 11.12.2026 at 20:15. Download it again and import it into JudoShiai." | F8 |
+| Exports | File out of date | Notice on the Competitors tab and beside the download: "The competitors have changed since the JudoShiai file was downloaded on 11.12.2026 at 20:15. Download it again and import it into an empty JudoShiai competition, or make the same changes in JudoShiai." | F8 |
 | Registrations | Selecting | Mockup of this and the following merge states: design/merge-classes-mockup.html. For those who may change entries, a checkbox on each individual entry, and one that selects every row shown. With a selection, a bar shows "3 selected", "Move to class…" and "Clear". The selection stays when the filters, search or sort change, and the bar says how many selected rows are hidden. Changing the status clears it. On the phone the bar takes the place of the bottom bar (design-system.md §5.3) | F8 |
 | Move to class | Choosing | Dialog: the selected people with their current class; target category and weight class; "New category" leads to the category editor. Below, the target class as it will be: everyone in it with year of birth, grade and club, the moved ones first and marked with their current class. Says how many of the selected are already in the class | F8 |
 | Move to class | Warnings | One list of the people outside the category's age limits or gender, with one "Move anyway". People already entered in the target category are listed apart, each with "Leave out of the move" | F8 |
@@ -415,12 +415,12 @@ Promotions by staff send NTF-REG-003; staff changes send NTF-REG-001. A move of 
   - Guardian rights that have ended give nothing: a manager who was the guardian is staff only, also before the deadline.
 - **Licence invalid but competing:** allowed; the flag stays and is in the export.
 - **A finding's entry is withdrawn:** the finding is hidden; the next Analyze drops it.
-- **Columns in JudoShiai's import:** the operator maps them by hand once, ticks "First line is header" and sets the girl text to `F`. The column "Weight class (not weight)" is left unused: as a weight, "-66" would be read as 66 kg. A competitor with gender `unspecified` has an empty sex, which JudoShiai then reads as male.
+- **Columns in JudoShiai's import:** the operator maps them by hand, ticks "First line is header" and sets the girl text to `F`. Nothing is mapped by default. JudoShiai remembers the mapping and the girl text for the next import, but not the tick. If the girl text is left empty, everyone becomes a girl (from the source). The column "Weight class (not weight)" is left unused: as a weight, "-66" would be read as 66 kg. A competitor with gender `unspecified` has an empty sex, which JudoShiai then reads as male.
 - **Kata pairs and teams in the JudoShiai file:** not included in the first version; JudoShiai's team events are set up by the operator (registration-bulk-kata-team.md).
 - **Two managers promote the last place at once:** the second gets 409 `no_free_place` unless it says `overCapacity`.
 - **Registration is still open when classes are merged:** the emptied class can still be chosen, so new entries may land in it. The dialog says so while registration is open.
 - **Undoing a merge:** there is no undo button. The organizer moves the entries back; the audit log shows where each one was.
-- **Merging after the import into JudoShiai:** the warning appears (BR-REG-120), and the organizer imports the file again or makes the same change in JudoShiai. A change made only in JudoShiai doesn't change the entry in Judokisa.
+- **Merging after the import into JudoShiai:** the warning appears (BR-REG-120), and the organizer makes the same change in JudoShiai or imports the new file **into an empty competition** there. A second import into the same one only adds: whoever was moved or renamed is then there twice with the same ID, and whoever withdrew stays (trial run). A change made only in JudoShiai doesn't change the entry in Judokisa.
 
 ## 11. Open questions
 

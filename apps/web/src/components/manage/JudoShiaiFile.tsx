@@ -125,7 +125,9 @@ export function JudoShiaiFile({
         </Button>
         {showsTips && (
           <ul className="flex list-disc flex-col gap-1 pl-5">
+            <li>{t("tipOnce")}</li>
             <li>{t("tipHeader")}</li>
+            <li>{t("tipId")}</li>
             <li>{t("tipGirls")}</li>
             <li>{t("tipWeight")}</li>
             <li>{t("tipPoints")}</li>

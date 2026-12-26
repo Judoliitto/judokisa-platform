@@ -37,6 +37,7 @@ export function useResultsLabels(): ResultsLabels {
     notKnown: t("notKnown"),
     inProgress: t("inProgress"),
     notFought: t("notFought"),
+    neverFought: t("neverFought"),
     showMatch: t("showMatch"),
     close: t("close"),
     rounds: rounds("rounds"),

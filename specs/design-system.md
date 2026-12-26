@@ -181,6 +181,7 @@ Where the prototype gives a range, slice 0a fixes one value per token and record
 
 | Token group | Value | Class |
 |---|---|---|
+| Table | 256 px (16 rem) of its own space: narrower, as with very large text on a phone, a pool table is shown as a list | `@table:` |
 | Bracket column | 13 to 17 rem, what lets all rounds fit between those | `bracket`, `w-bracket-column`, `grid-cols-bracket` in packages/ui |
 | Pool table | At least 2 rem for each competitor's column and 11.5 rem for the rest | `min-w-pool` in packages/ui |
 

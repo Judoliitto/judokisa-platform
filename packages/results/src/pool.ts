@@ -13,12 +13,13 @@ export interface Standing {
 /**
  * BR-RES-035: who withdrew from the pool, so that none of their matches count. A walkover in
  * someone's last match doesn't void the others. In a pool that isn't finished only the source's
- * mark tells that a match won't be fought.
+ * mark tells that a match won't be fought. Whoever went on from the pool didn't withdraw from it.
  */
 export function withdrawnFrom(
   matches: readonly ResultMatch[],
   { status, competitors }: Pick<ResultClass, "status" | "competitors">,
   places: Places,
+  wentOn: ReadonlySet<string> = new Set(),
 ): ReadonlySet<string> {
   const marked = new Set(competitors.filter((one) => one.withdrawn).map((one) => one.ref));
   const isOver = status === "finished";
@@ -34,11 +35,13 @@ export function withdrawnFrom(
             ? [loserOf(match)]
             : [];
       for (const ref of absent) {
-        if (ref === null || !(isOver || marked.has(ref))) continue;
+        if (ref === null || wentOn.has(ref) || !(isOver || marked.has(ref))) continue;
         if (match.number < (last.get(ref) ?? 0)) withdrawn.add(ref);
       }
     } else {
-      for (const ref of contestants(match)) if (marked.has(ref)) withdrawn.add(ref);
+      for (const ref of contestants(match)) {
+        if (marked.has(ref) && !wentOn.has(ref)) withdrawn.add(ref);
+      }
     }
   }
   if (!isOver) return withdrawn;
@@ -50,7 +53,9 @@ export function withdrawnFrom(
     for (const match of matches) {
       const refs = contestants(match);
       if (match.status === "finished" || refs.some((ref) => withdrawn.has(ref))) continue;
-      for (const ref of refs) missed.set(ref, (missed.get(ref) ?? 0) + 1);
+      for (const ref of refs) {
+        if (!wentOn.has(ref)) missed.set(ref, (missed.get(ref) ?? 0) + 1);
+      }
     }
     if (missed.size === 0) return withdrawn;
     const most = Math.max(...missed.values());
