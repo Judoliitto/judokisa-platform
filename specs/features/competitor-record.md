@@ -79,7 +79,7 @@ Added to `api/openapi.yaml` by the issues that build them.
 | Public page | Normal | Avatar, name, club; number of competitions, 1st, 2nd and 3rd places; "Voitot pistein"; competitions newest first with placement | F9 |
 | Public page | No results yet | Avatar, name, club and "Ei vielä tuloksia." | F9 |
 | Public page | Hidden, unknown, erased or not a competitor | The ordinary "Sivua ei löytynyt" page, also for those who can act for the person | F9 |
-| Private record | Normal | Who sees this page; summary with wins, losses and win percentage; tabs Kilpailut (with W–L) and Ottelut (`?nakyma=ottelut`); link to the public page | F9 |
+| Private record | Normal | Who sees this page, and that the matches are public in the results of a competition (`BR-RES-003`); summary with wins, losses and win percentage; tabs Kilpailut (with W–L) and Ottelut (`?nakyma=ottelut`); link to the public page | F9 |
 | Private record | Another person's | The same, with "Toimit henkilön Aino Koskinen puolesta" | F9 |
 | Private record | Public page hidden | "Julkinen sivusi on piilotettu" with a link to the setting, in place of the link to the page | F9 |
 | Private record | No results yet | "Ei vielä tuloksia." No zero percentage | F9 |
@@ -113,7 +113,7 @@ Added to `api/openapi.yaml` by the issues that build them.
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-REC-007` | A person's picture is initials until one of the five avatars is chosen: the judo gi, the judoka with short hair, the judoka with a ponytail, the fox or the bear. The belt can't be chosen (`BR-REC-022`). The avatar is shown on the profile, both record pages and in search | §3 Person; Markus, 25.12.2026 |
+| `BR-REC-007` | A person's picture is initials until one of the five avatars is chosen: the judo gi, the judoka with short hair, the judoka with a ponytail, the fox or the bear. The belt can't be chosen (`BR-REC-022`). The avatar is shown on their Omat greeting, the profile, both record pages and in search | §3 Person; Markus, 25.12.2026 |
 | `BR-REC-022` | The avatar's belt has the colour of the person's current grade: 6th kyu white, 5th yellow, 4th orange, 3rd green, 2nd blue, 1st brown, and every dan grade black. Without a grade it is white. When the grade changes, every new answer shows the new belt. The choice of avatar never changes the grade | §3 Person, Q153, Q156 |
 | `BR-REC-008` | Hiding takes effect at once in every new answer. The public page uses the cache class `public-live` (5 seconds, no stale copies), both as a page and in the API, so a hidden page is gone within 10 seconds. A link in a competitor list may stay for up to 6 minutes (`public-slow`) and then leads to the 404 page | §4.17, api/conventions.md §10 |
 | `BR-REC-009` | The page is visible by default. While hidden it answers 404 to everyone, including those who can act for the person, because public answers are the same for every caller (`BR-API-007`). They see the same information, and that the page is hidden, in the private record | §4.17, Q32 |
@@ -229,7 +229,7 @@ Given Iida Lehtinen (14, 3rd kyu) shows initials
 When she opens the avatar choice
 Then it offers initials, the judo gi, the two judoka, the fox and the bear, each with a green belt and no other belt
 When she chooses the fox
-Then her profile, private record, public page and search result show the fox with a green belt
+Then her Omat greeting, profile, private record, public page and search result show the fox with a green belt
 When her grade is changed to 2nd kyu
 Then the same places show the fox with a blue belt, without a new choice
 When her grade is removed

@@ -414,7 +414,7 @@ export function describeStructure(resultClass: ResultClass): ClassStructure {
   const advanced = new Set(main.flatMap(contestants));
   const pools = Map.groupBy(inPhase("pool"), (match) => match.place?.pool ?? "A");
   const described = [...pools].map(([name, own]): ClassPool => {
-    const rows = standings(own, withdrawnFrom(own, resultClass, places));
+    const rows = standings(own, withdrawnFrom(own, resultClass, places, advanced));
     const groups = calculatedOrder(rows, own);
     const out = rows.filter((row) => row.withdrew);
     return {

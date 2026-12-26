@@ -93,7 +93,7 @@ describe("AC-UI-009 — Valikko by keyboard", () => {
     await withPage(phone, async (page) => {
       await open(page, "/kirjaudu");
       await page.getByRole("button", { name: "Sanna Lehtinen" }).click();
-      await page.getByText("Kirjautuneena Sanna Lehtinen").waitFor();
+      await page.waitForURL(origin + "/omat");
 
       await barValikko(page).focus();
       await page.keyboard.press("Enter");
@@ -171,7 +171,7 @@ describe("the web header and account menu (design-system.md §5.3)", () => {
     await withPage({ width: 1440, height: 900 }, async (page) => {
       await open(page, "/kirjaudu");
       await page.getByRole("button", { name: "Leena Virtanen" }).click();
-      await page.getByText("Kirjautuneena Leena Virtanen").waitFor();
+      await page.waitForURL(origin + "/omat");
       assert.equal(await bar(page).isVisible(), false);
       const account = page.getByRole("banner").getByRole("button", { name: /Leena Virtanen/ });
       await account.focus();
@@ -192,7 +192,7 @@ describe("AC-UI-011 — The menus list shortcuts, not Omat itself", () => {
     await withPage(viewport, async (page) => {
       await open(page, "/kirjaudu");
       await page.getByRole("button", { name: "Leena Virtanen" }).click();
-      await page.getByText("Kirjautuneena Leena Virtanen").waitFor();
+      await page.waitForURL(origin + "/omat");
       await run(page);
     });
   }
@@ -259,15 +259,14 @@ describe("Tehtävät (ux-brief.md §3b)", () => {
   async function signInLeena(page) {
     await open(page, "/kirjaudu");
     await page.getByRole("button", { name: "Leena Virtanen" }).click();
-    await page.getByText("Kirjautuneena Leena Virtanen").waitFor();
+    await page.waitForURL(origin + "/omat");
   }
 
   it("lists no competitions for an Administrator who is staff of none", async () => {
     await withPage(phone, async (page) => {
       await open(page, "/kirjaudu");
       await page.getByRole("button", { name: "Kaisa Nieminen" }).click();
-      await page.getByText("Kirjautuneena Kaisa Nieminen").waitFor();
-      await bar(page).getByRole("link", { name: "Omat" }).click();
+      await page.waitForURL(origin + "/omat");
       // The link to the management list stays: she manages every competition.
       await page.getByRole("link", { name: "Kaikki tehtävät" }).waitFor();
       const main = page.getByRole("main");
@@ -296,23 +295,25 @@ describe("Tehtävät (ux-brief.md §3b)", () => {
         const read = page.waitForRequest(isRead);
         await Promise.all([read, action()]);
       };
-      await afterRead(() => signInLeena(page));
       const settled = () => page.waitForLoadState("networkidle");
       const arrive = async () => {
         await afterRead(() => bar(page).getByRole("link", { name: "Omat" }).click());
         await page.getByRole("link", { name: "Kaikki tehtävät" }).waitFor();
         await settled();
       };
-      await settled();
-      const signedIn = reads;
+      const leave = async () => {
+        await bar(page).getByRole("link", { name: "Kilpailut" }).click();
+        await page.waitForURL(`${origin}/`);
+        await settled();
+      };
+      await signInLeena(page);
+      await leave();
       await arrive();
-      assert.equal(reads, signedIn + 1);
-      await bar(page).getByRole("link", { name: "Kilpailut" }).click();
-      await page.waitForURL(`${origin}/`);
-      await settled();
-      assert.equal(reads, signedIn + 1);
+      const beforeLeaving = reads;
+      await leave();
+      assert.equal(reads, beforeLeaving);
       await arrive();
-      assert.equal(reads, signedIn + 2);
+      assert.equal(reads, beforeLeaving + 1);
     });
   });
 
@@ -320,7 +321,6 @@ describe("Tehtävät (ux-brief.md §3b)", () => {
     await withPage(phone, async (page) => {
       await page.route("**/competitions/*/staff", (route) => route.abort());
       await signInLeena(page);
-      await bar(page).getByRole("link", { name: "Omat" }).click();
       await page.getByRole("main").getByRole("alert").waitFor();
       await page.getByRole("link", { name: "Kaikki tehtävät" }).waitFor();
       await barValikko(page).click();
@@ -338,7 +338,7 @@ describe("AC-UI-012 — A subpage leads back to the page above it", () => {
     await withPage(viewport, async (page) => {
       await open(page, "/kirjaudu");
       await page.getByRole("button", { name: "Sanna Lehtinen" }).click();
-      await page.getByText("Kirjautuneena Sanna Lehtinen").waitFor();
+      await page.waitForURL(origin + "/omat");
       await open(page, "/omat/henkilot");
       const href = await page
         .getByRole("article", { name: "Eetu Lehtinen" })
@@ -442,7 +442,7 @@ describe("AC-UI-012 — the account page leads back to Omat only when signed in"
         }
         await open(page, "/kirjaudu");
         await page.getByRole("button", { name: "Sanna Lehtinen" }).click();
-        await page.getByText("Kirjautuneena Sanna Lehtinen").waitFor();
+        await page.waitForURL(origin + "/omat");
         for (const language of languages) {
           await open(page, language.path);
           const link = (viewport === web ? above : arrow)(

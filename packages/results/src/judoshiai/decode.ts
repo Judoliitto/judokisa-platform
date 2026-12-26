@@ -57,10 +57,26 @@ export const isNoMatch = (match: Match): boolean =>
 
 export const isCompetitor = (ix: number): boolean => ix !== NOBODY && ix !== NOT_KNOWN_YET;
 
-/** BR-RES-038. */
-export function classStatus(category: Category, hasFought: boolean): ResultsStatus {
+/**
+ * BR-RES-038: without points, a match still waits if a contestant isn't known yet, or if both are
+ * in the files (`canFight`) and neither has withdrawn.
+ */
+export const isWaiting = (match: Match, canFight: (ix: number) => boolean): boolean =>
+  !isFought(match) &&
+  [match.comp1, match.comp2].every((ix) => ix === NOT_KNOWN_YET || canFight(ix));
+
+/**
+ * BR-RES-038. JudoShiai goes on updating categories.json in the folder after "Print All", so its
+ * state may be newer than the other files: `isBehind` tells that they were written before the
+ * class was finished.
+ */
+export function classStatus(
+  category: Category,
+  { hasFought, isBehind }: { hasFought: boolean; isBehind: boolean },
+): ResultsStatus {
   if (category.matchStatus === 0) return "scheduled";
-  if ((category.matchStatus & UNFOUGHT_MATCHES_LEFT) === 0) return "finished";
+  const hasMatchesLeft = (category.matchStatus & UNFOUGHT_MATCHES_LEFT) !== 0;
+  if (!hasMatchesLeft && !isBehind) return "finished";
   return hasFought ? "in_progress" : "scheduled";
 }
 

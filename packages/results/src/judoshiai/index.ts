@@ -16,6 +16,7 @@ import {
   isFought,
   isMarkedWithdrawn,
   isNoMatch,
+  isWaiting,
 } from "./decode.ts";
 import {
   parseFiles,
@@ -59,11 +60,18 @@ function readClass(
     [...indexes].sort((a, b) => a - b).map((ix, index) => [ix, `c${String(index + 1)}`]),
   );
   const refOf = (ix: number) => refs.get(ix) ?? null;
+  const canFight = (ix: number) => {
+    const listed = competitors.get(ix);
+    return listed !== undefined && !isMarkedWithdrawn(listed.flags);
+  };
 
   return {
     key: String(category.ix),
     name: category.category,
-    status: classStatus(category, matches.some(isFought)),
+    status: classStatus(category, {
+      hasFought: matches.some(isFought),
+      isBehind: placed.length === 0 && matches.some((match) => isWaiting(match, canFight)),
+    }),
     structure: null,
     competitors: [...refs].map(([ix, ref]): ResultCompetitor => {
       const listed = competitors.get(ix);

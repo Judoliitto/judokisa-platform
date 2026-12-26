@@ -106,7 +106,7 @@ export function PoolTable({ view, pool, matches, standingsPoints, advanced }: Po
   return (
     <div className="@container min-w-0">
       {/* With very large text a narrow phone has no room for the columns: the same as a list. */}
-      <ol aria-label={labels.poolTableCaption(pool.name)} className="@3xs:hidden">
+      <ol aria-label={labels.poolTableCaption(pool.name)} className="@table:hidden">
         {pool.rows.map((row) => (
           <li key={row.ref} className="border-b border-line py-2 wrap-anywhere hyphens-auto">
             <p className="font-semibold">
@@ -132,7 +132,7 @@ export function PoolTable({ view, pool, matches, standingsPoints, advanced }: Po
         role="region"
         aria-label={labels.poolTableCaption(pool.name)}
         tabIndex={0}
-        className="relative hidden min-w-0 overflow-x-auto p-1 @3xs:block"
+        className="relative hidden min-w-0 overflow-x-auto p-1 @table:block"
       >
         <table
           className="w-full min-w-pool table-fixed border-collapse text-meta lg:text-body"

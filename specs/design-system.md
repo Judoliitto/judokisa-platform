@@ -181,6 +181,7 @@ Where the prototype gives a range, slice 0a fixes one value per token and record
 
 | Token group | Value | Class |
 |---|---|---|
+| Table | 256 px (16 rem) of its own space: narrower, as with very large text on a phone, a pool table is shown as a list | `@table:` |
 | Bracket column | 13 to 17 rem, what lets all rounds fit between those | `bracket`, `w-bracket-column`, `grid-cols-bracket` in packages/ui |
 | Pool table | At least 2 rem for each competitor's column and 11.5 rem for the rest | `min-w-pool` in packages/ui |
 
@@ -353,6 +354,8 @@ Decided in Q109; the model and its reasons are in [ux-brief.md §3b](ux-brief.md
 The links come from **one list** in `apps/web` (label, address, section, who sees it), which `PageShell` draws as the bar, Valikko, the header and the account menu. A feature adds its link to the list, never to the bar.
 
 **The personal links** are Ilmoittautumiset, Henkilöt and Omat tiedot (Q144). Omat is in the bar and the web header, so it is not repeated in the menus. "Kuka voi toimia puolestani" and the account page are reached from Omat.
+
+On Omat, a signed-in person's greeting has their chosen avatar and current belt beside it, or their initials if they have no avatar. The greeting is the page heading and the avatar beside it is decorative.
 
 **Omat's groups** (Q144, mockup [design/omat-navigation-mockup.html](design/omat-navigation-mockup.html)), in this order on the phone; on the web the first two are in the left column:
 

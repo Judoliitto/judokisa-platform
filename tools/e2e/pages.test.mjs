@@ -324,7 +324,10 @@ it("AC-ID-015: keyboard sign-in sets a script-inaccessible, auth-only cookie", a
     const shortcut = page.getByRole("main").getByRole("button", { name: "Sanna Lehtinen" });
     await shortcut.focus();
     await page.keyboard.press("Enter");
-    await page.getByText("Kirjautuneena Sanna Lehtinen").waitFor();
+    await page.waitForURL(origin + "/omat");
+    const greeting = page.getByRole("heading", { name: "Hei Sanna" });
+    await greeting.waitFor();
+    assert.equal(await greeting.evaluate((node) => node === document.activeElement), true);
     const cookie = (await context.cookies()).find((item) => item.name === "__Secure-judokisa");
     assert.ok(cookie);
     assert.equal(cookie.httpOnly, true);
@@ -333,6 +336,17 @@ it("AC-ID-015: keyboard sign-in sets a script-inaccessible, auth-only cookie", a
     assert.equal(cookie.path, "/api/v1/auth");
     await page.goto(origin + "/api/v1/auth/local/jwks");
     assert.equal(await page.evaluate(() => document.cookie.includes("__Secure-judokisa=")), false);
+  });
+});
+
+it("AC-DEV-002: local sign-in with an existing email opens Omat in English", async () => {
+  await withContext({}, async (context) => {
+    const page = await context.newPage();
+    await page.goto(origin + "/en/kirjaudu", { waitUntil: "networkidle" });
+    await page.getByLabel("Email address").fill("sanna.lehtinen@example.com");
+    await page.keyboard.press("Enter");
+    await page.waitForURL(origin + "/en/omat");
+    await page.getByRole("heading", { name: "Hi Sanna" }).waitFor();
   });
 });
 
@@ -458,6 +472,8 @@ it("AC-ID-016: Mikko signs out on one device, then everywhere", async () => {
       async function signIn(page) {
         await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
         await page.getByRole("main").getByRole("button", { name: "Mikko Rantanen" }).click();
+        await page.waitForURL(origin + "/omat");
+        await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
         await page.getByText("Kirjautuneena Mikko Rantanen").waitFor();
       }
       await signIn(first);
@@ -486,15 +502,16 @@ it("AC-DEV-002: switching persona from Jari to Sanna signs out and opens Iida's 
   await withContext({}, async (context) => {
     const page = await context.newPage();
     // The access token the page holds, read from its next /me call.
-    async function signedInAs(name, step) {
+    async function signedInAs(firstName, step) {
       const me = page.waitForRequest((request) => request.url().endsWith("/api/v1/me"));
       await step();
       const token = (await me).headers()["authorization"];
-      await page.getByText("Kirjautuneena " + name).waitFor();
+      await page.waitForURL(origin + "/omat");
+      await page.getByRole("heading", { name: `Hei ${firstName}` }).waitFor();
       return token;
     }
     await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
-    const jari = await signedInAs("Jari Mäkelä", () =>
+    const jari = await signedInAs("Jari", () =>
       page.getByRole("main").getByRole("button", { name: "Jari Mäkelä" }).click(),
     );
     const entry = (token) =>
@@ -503,8 +520,9 @@ it("AC-DEV-002: switching persona from Jari to Sanna signs out and opens Iida's 
       });
     assert.equal((await entry(jari)).status(), 404);
 
+    await page.getByRole("link", { name: "Kirjautuminen" }).click();
     await page.getByRole("heading", { name: "Vaihda testikäyttäjää" }).waitFor();
-    const sanna = await signedInAs("Sanna Lehtinen", () =>
+    const sanna = await signedInAs("Sanna", () =>
       page.getByRole("main").getByRole("button", { name: "Sanna Lehtinen" }).click(),
     );
     assert.equal((await entry(sanna)).status(), 200);

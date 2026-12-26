@@ -138,6 +138,7 @@
   --container-dialog: 35rem; /* 560 px, a dialog on the web */
   --container-time: 6.5rem; /* the time box of a DateTimeField */
   --container-account: 13.5rem; /* 216 px, the web header's account button, signed in or out */
+  --container-table: 16rem; /* 256 px: narrower, as with very large text, a table is a list */
   --container-line-part: 10rem; /* what a part of a line keeps before the next wraps under it */
 
   /* §4.3 Shape */

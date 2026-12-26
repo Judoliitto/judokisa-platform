@@ -184,6 +184,10 @@ const recordedSets: Record<string, string> = {
   "trial-run": "ae060cb6f17231e91878096a414731ed727a6eedd9afb86d42724e85cc7a753b",
   "trial-run-disqualified": "d06b950777b75f08ab247e6fa66158cfbbc7d10a39cab742b3e26eb3c537c358",
   "trial-run-no-statistics": "4d90f33291772126e5e152e9ff180a94815dce11db59f8c812360f554822ce5d",
+  "trial-run-own-export": "a545c8e023dee815b360fb52e55ac0fa0a57305426373180d7d937138e6b1c30",
+  "trial-run-own-export-corrected":
+    "5b08846cbf6d10329da007f7dfc41d83be9c0cb81a6915a12288a40939389521",
+  "trial-run-own-export-early": "302e05ffc5b07cec763eb16ca993c9fab676ec76cc50508b3addf4cac373cdfd",
   "trial-run-points": "cdad44fa3ee7d6e266bd8b8c80da1691f876588c8e17825ec6ecc91d39bb918f",
   "trial-run-privacy": "465296267fd90cacead24f4b8aa2cfbb70690bffafcd20462ad590e5d197b19b",
 };
@@ -292,14 +296,35 @@ describe("JudoShiai fixtures", () => {
         // A generated person, or one that sample-data.md names in full.
         const generated =
           isListed([...firstNames.men, ...firstNames.women], first) && isListed(surnames, last);
-        const written = `${first} ${last.charAt(0)}${last.slice(1).toLowerCase()}`;
+        const surname = last.toLowerCase().replace(/(^|-)./g, (start) => start.toUpperCase());
+        const written = `${first} ${surname}`;
         assert.ok(generated || sources.includes(`${written} `), `${set}: ${written}`);
         assert.ok(isListed(clubNames, club) || sources.includes(`| ${club} |`), `${set}: ${club}`);
       }
       for (const { id } of competitors) {
+        if (set.startsWith("trial-run-own-export")) {
+          assert.match(entryIdOf(id), /^0193a5c0-0000-7000-8000-000000\d{6}$/);
+          continue;
+        }
         // Whole, cut to 30 characters by JudoShiai's own dialog, or added at the venue.
         assert.match(id, /^(0193a5c0-0000-7000-8000-000000(\d{6})?)?$/);
       }
+    }
+  });
+
+  it("from Judokisa's own export have every individual entry of that competition", async () => {
+    const files = await readSeedFiles(seedFolder);
+    const rows = (table: string) =>
+      [...files, ...generateEntries(files)]
+        .filter((file) => file.table === table)
+        .flatMap((file) => file.rows);
+    const lahti = rows("competitions").find((row) => row["slug"] === "lahden-marraskuun-judo-2026");
+    const entries = rows("entries")
+      .filter((row) => row["competition_id"] === lahti?.["id"] && row["status"] === "registered")
+      .map((row) => String(row["id"]));
+    for (const set of Object.keys(recordedSets).filter((one) => one.includes("own-export"))) {
+      const ids = ((await read(set, "competitors.json")) as Competitor[]).map(({ id }) => id);
+      assert.deepEqual(ids.map(entryIdOf).sort(), entries.sort(), set);
     }
   });
 

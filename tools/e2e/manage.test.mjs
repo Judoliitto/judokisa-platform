@@ -51,7 +51,7 @@ async function signedIn(persona, options, run) {
     if (options.text) await setTextSize(page, options.text);
     await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: persona }).click();
-    await page.getByText("Kirjautuneena " + persona).waitFor();
+    await page.waitForURL(origin + "/omat");
     await run(page);
   } finally {
     await context.close();

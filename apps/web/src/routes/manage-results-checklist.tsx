@@ -15,7 +15,7 @@ export function loader() {
 }
 
 const GROUPS = [
-  { id: "before", items: ["points", "weight", "names"] },
+  { id: "before", items: ["system", "points", "id", "weight", "names"] },
   { id: "during", items: ["withdrawal"] },
   { id: "after", items: ["privacy", "export"] },
 ] as const;

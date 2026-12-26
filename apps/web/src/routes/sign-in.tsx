@@ -39,6 +39,15 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
   // A blacklisted or deactivated account gets a neutral refusal, never the reason (BR-ID-009).
   const [unavailable, setUnavailable] = useState(false);
 
+  async function finishSignIn(accessToken: string) {
+    const session = await readAccount(accessToken);
+    context?.signedIn(session);
+    // AppShell sends accounts with a missing date of birth to the required form first.
+    if (session.account.accountState === "active") {
+      await navigate(omatPath(locale), { replace: true, state: "mock-sign-in" });
+    }
+  }
+
   // "Sign in with another email" (developer-experience.md §5.4): no code locally.
   async function signInEmail(email: string) {
     if (pending || !context) return;
@@ -64,8 +73,7 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
         await navigate(pathInLocale("/tervetuloa", locale));
         return;
       }
-      context.signedIn(await readAccount(signedIn.accessToken));
-      heading.current?.focus();
+      await finishSignIn(signedIn.accessToken);
     } catch {
       setError(true);
     } finally {
@@ -90,8 +98,7 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
       }
       const { data: tokens } = await browserApi.POST("/auth/local", { body: { accountId } });
       if (!tokens) throw new Error();
-      context.signedIn(await readAccount(tokens.accessToken));
-      heading.current?.focus();
+      await finishSignIn(tokens.accessToken);
     } catch {
       setError(true);
     } finally {

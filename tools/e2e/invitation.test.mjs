@@ -87,7 +87,7 @@ const heading = (page, name) => page.getByRole("heading", { level: 1, name, exac
 async function signInAs(page, persona) {
   await open(page, "/kirjaudu");
   await page.getByRole("button", { name: persona }).click();
-  await page.getByText("Kirjautuneena " + persona).waitFor();
+  await page.waitForURL(origin + "/omat");
 }
 
 /** The ids of the messages to the address so far. */
