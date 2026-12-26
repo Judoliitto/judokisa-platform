@@ -78,13 +78,17 @@ export async function insertStoredFiles(
   );
 }
 
-/** Marks them as the files of a published upload, so that they are never removed. */
+/**
+ * Marks them as the files of a published upload, so that they are never removed. Throws when their
+ * removal has started (`claimUnkeptFiles`).
+ */
 export async function keepStoredFiles(
   tx: Tx,
   { id, uploadId, now }: { id: string; uploadId: string; now: Date },
 ): Promise<void> {
   const { rowCount } = await tx.query(
-    `UPDATE result_files SET results_upload_id = $2, kept_at = $3, updated_at = $3 WHERE id = $1`,
+    `UPDATE result_files SET results_upload_id = $2, kept_at = $3, updated_at = $3
+      WHERE id = $1 AND removal_started_at IS NULL`,
     [id, uploadId, now],
   );
   if (rowCount !== 1) throw new Error("The files of the results upload are gone");
@@ -102,6 +106,19 @@ export async function loadUnkeptFiles(
     ["id" in which ? which.id : which.storedBefore],
   );
   return rows;
+}
+
+/** Takes files that are not kept to be removed: after this they can't be kept. False if they are. */
+export async function claimUnkeptFiles(
+  tx: Tx,
+  { id, now }: { id: string; now: Date },
+): Promise<boolean> {
+  const { rowCount } = await tx.query(
+    `UPDATE result_files SET removal_started_at = $2, updated_at = $2
+      WHERE id = $1 AND kept_at IS NULL`,
+    [id, now],
+  );
+  return rowCount === 1;
 }
 
 export async function deleteUnkeptFiles(tx: Tx, id: string): Promise<void> {

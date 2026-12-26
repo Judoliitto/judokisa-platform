@@ -276,7 +276,8 @@ describe("publishing results", () => {
         true,
       );
       assert.equal(await uploads(), earlier);
-      // Without the acceptance the screen offers no publishing; the API's 422 is tested with it.
+      // Without the acceptance the screen offers no publishing. The API's 422 is tested under
+      // AC-RES-013 in apps/api/test/integration/results-upload.test.ts.
       await publish(page);
       await page.getByText("Tulokset on julkaistu").waitFor();
       assert.equal(await uploads(), earlier + 1);
