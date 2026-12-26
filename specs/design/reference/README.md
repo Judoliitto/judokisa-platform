@@ -161,6 +161,12 @@ pnpm screenshots:prototype
 
 The script is [`tools/prototype-screenshots/capture.mjs`](../../../tools/prototype-screenshots/capture.mjs). It reloads the prototype for every screen, clicks to it in both frames, and overwrites the files here. To capture another flow's screens before its slice starts, add them to `SCREENS` in the script and a section to this README.
 
+## Offline mockups
+
+After `pnpm install`, open `competitor-pages-mockup.html`, `results-mockup.html` or `results-upload-mockup.html` directly from `specs/design/`. They use the white federation logo and the installed Barlow and Barlow Condensed fonts (SIL Open Font License) from `packages/ui`. No server or network is needed.
+
+For a single HTML file to share, run `node tools/prototype-screenshots/export-mockups.mjs` from the repository root. It regenerates all three files in `artifacts/mockups/` with the fonts and logo embedded. Edit the sources in `specs/design/`.
+
 ## Omat: menu, back link and page (slice 5b, Q144)
 
 Source: the mockup [omat-navigation-mockup.html](../omat-navigation-mockup.html), reviewed by Markus on 25.12.2026. Finnish, phone 390 px and web 1440 px.
