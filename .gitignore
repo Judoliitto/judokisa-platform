@@ -11,7 +11,8 @@ coverage/
 .react-router/
 artifacts/
 # JudoShiai result files hold real people's data. Only the made-up fixtures are committed
-# (specs/features/results-judoshiai-files.md BR-RES-032).
+# (specs/features/results-judoshiai-files.md BR-RES-032). The names are common, and ignored in every
+# folder on purpose (AC-RES-026): give another file of ours a name that is not in this list.
 local-imports/
 competitors.json
 results.json

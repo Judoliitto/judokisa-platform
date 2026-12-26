@@ -17,6 +17,7 @@
     "@judokisa/db": "workspace:*",
     "@judokisa/format": "workspace:*",
     "@judokisa/log": "workspace:*",
+    "@judokisa/results": "workspace:*",
     "hono": "5.0.3",
     "jose": "^6.3.1"
   },

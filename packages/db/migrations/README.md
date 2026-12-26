@@ -21,3 +21,9 @@ that already has the step. Corrections are written here instead.
 - `0053-persons-profile-picture-key.sql`: the stored value is not `avatar:<belt colour>`. It is
   `avatar:gi`, `avatar:short-hair`, `avatar:ponytail`, `avatar:fox` or `avatar:bear`, or null for
   initials. The belt is not stored (features/competitor-record.md §3).
+
+## Tables made again
+
+`0057` to `0060` drop and make `matches` and `placements` again, because a `UNIQUE` can't be changed
+in the shared SQL subset. Until then only the seed had written them: run `pnpm db:seed` after
+`pnpm db:migrate` to get the seeded results back (`pnpm bootstrap` does both).
