@@ -54,7 +54,7 @@ For an Account principal, the backend loads once per request:
 |---|---|---|
 | `account_id`, `person_id` | Account | `self` scope; "own" records |
 | Federation roles | AccountRole | `all` grants |
-| Competition roles | CompetitionStaff rows with `removed_at` null | `competition` scope |
+| Competition roles | CompetitionStaff rows with `removed_at` null | `competition` scope and the Competition Manager creation grants |
 | Club roles | ClubRepresentative rows with `removed_at` null | `club` scope |
 | Referee | Person `referee_license_level` set | role `referee` (§2.5) |
 | Acts-for set | Effective Delegations where the caller is the delegate (section 6) | `own` scope and capabilities |
@@ -70,7 +70,7 @@ No part of this context is cached across requests in the first version: a remove
 2. **Status:** action `on_hold` or `legacy` → deny for everyone.
 3. **Principal restriction:** Results client and Action token principals are allowed only their listed actions on their one record (section 3); anything else → deny.
 4. **Roles:** expand the caller's roles with inheritance (`public` ⊂ `signed_in` ⊂ every other role). `open` entries count as not granted.
-5. **Scope:** allow if **any** granted (role, scope) pair covers the resource (section 5.1). Competition and club roles cover only their own competition or club.
+5. **Scope:** allow if **any** granted (role, scope) pair covers the resource (section 5.1). Competition and club roles normally cover their own competition or club. The two competition creation actions grant `all` scope to anyone with at least one current Competition Manager assignment (BR-CMP-006). The assignment is effective while its staff row has no removal timestamp.
 6. **Capability:** if the only covering grant is `own` through a delegation, or `club`, the relationship must also have the capability the action needs (section 6).
 7. **Age rules:** apply section 7 to the caller and the subject person.
 8. **Conditions:** the feature's `conditions` for the action (time windows, visibility…) are checked last by the feature module, through the same layer, and produce their own reason codes. One is decided here, from the scope facts: access that ends when the competition is completed or cancelled (`BR-AUTH-017`). If the facts don't tell whether it has ended, a competition role or results client doesn't get it.

@@ -329,7 +329,8 @@ export interface paths {
      *     created with `createKvCompetition`. Needs name, level, `startsOn` and `endsOn`; everything else
      *     can be filled in later (BR-CMP-008). Gets the default categories unless copied or its level is
      *     Kata or Team (BR-CMP-010), and the standard draft info pages (BR-CMP-011, Q103). The slug is
-     *     made from the name (BR-CMP-015). `copyFromCompetitionId` copies the previous edition
+     *     made from the name (BR-CMP-015). The creator is assigned as a Competition Manager in the
+     *     draft creation transaction (BR-CMP-006). `copyFromCompetitionId` copies the previous edition
      *     (BR-CMP-012; `AC-CMP-007`, not built in slice 3). Idempotency-Key is required.
      */
     post: operations["createCompetition"];

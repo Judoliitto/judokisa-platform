@@ -20,6 +20,8 @@ import { routes } from "../../src/routes/index.ts";
 const db = throwAwayDatabase();
 const root = join(import.meta.dirname, "../../../..");
 const clock = testClock(new Date("2026-11-22T10:00:00+02:00"));
+const responsible = "0193a5c0-0000-7000-8000-000000004110";
+const manager = "0193a5c0-0000-7000-8000-000000004106";
 const coordinator = "0193a5c0-0000-7000-8000-000000004107";
 const admin = "0193a5c0-0000-7000-8000-000000004108";
 const commission = "0193a5c0-0000-7000-8000-000000004109";
@@ -76,8 +78,34 @@ async function counts() {
     (SELECT count(*)::int FROM categories) AS categories,
     (SELECT count(*)::int FROM category_weight_classes) AS weights,
     (SELECT count(*)::int FROM competition_creation_results) AS results,
+    (SELECT count(*)::int FROM competition_staff) AS staff,
     (SELECT count(*)::int FROM audit_entries) AS audits`);
   return rows[0] as Record<string, number>;
+}
+
+async function assignedManager(competitionId: string, accountId: string) {
+  const { rows } = await db.pool().query<{
+    id: string;
+    account_id: string;
+    role: string;
+    is_primary_contact: boolean;
+    assigned_by_account_id: string;
+  }>(
+    `SELECT id, account_id, role, is_primary_contact, assigned_by_account_id
+       FROM competition_staff WHERE competition_id = $1 AND removed_at IS NULL`,
+    [competitionId],
+  );
+  assert.equal(rows.length, 1);
+  const [row] = rows;
+  assert.ok(row);
+  assert.deepEqual(row, {
+    id: row.id,
+    account_id: accountId,
+    role: "competition_manager",
+    is_primary_contact: false,
+    assigned_by_account_id: accountId,
+  });
+  return row.id;
 }
 
 describe("competition creation", () => {
@@ -88,14 +116,20 @@ describe("competition creation", () => {
     identity = await localIdentity(clock, transactions);
   });
 
-  it("AC-AUTH-007: Petri cannot create, even with a KV body. Anonymous callers need sign-in", async () => {
+  it("AC-CMP-005 AC-AUTH-007: Coordinator and Competition Responsible cannot create, and visitors need sign-in", async () => {
     const initial = await counts();
-    const petri = await client(coordinator);
-    for (const path of ["", "/kv"]) {
-      assert.equal((await (await client(null)).post(kv, undefined, path)).status, 401);
-      assert.equal((await petri.post(kv, undefined, path)).status, 403);
+    const visitor = await client(null);
+    const denied = [await client(coordinator), await client(responsible)];
+    for (const [body, path] of [
+      [draft, ""],
+      [kv, "/kv"],
+      [kv, ""],
+    ] as const) {
+      assert.equal((await visitor.post(body, undefined, path)).status, 401);
+      for (const caller of denied) {
+        assert.equal((await caller.post(body, undefined, path)).status, 403);
+      }
     }
-    assert.equal((await petri.post(draft)).status, 403);
     assert.deepEqual(await counts(), initial);
   });
 
@@ -144,7 +178,7 @@ describe("competition creation", () => {
     assert.equal(((await trimmed.json()) as { code: string }).code, "idempotency_key_reused");
   });
 
-  it("AC-CMP-005: Administrator creates the draft, with its management URL and one audit event", async () => {
+  it("AC-CMP-005: Administrator creates a draft and saves an audited manager assignment", async () => {
     const { post, get } = await client(admin);
     const competition = await created(await post(draft));
     assert.equal(competition.slug, "espoon-syysjudo-2027");
@@ -157,13 +191,18 @@ describe("competition creation", () => {
       competition,
     );
     assert.equal((await get("/api/v1/competitions/" + competition.slug)).status, 404);
+    const staffId = await assignedManager(competition.id, admin);
     const { rows } = await db.pool().query<{
       actor_account_id: string;
       action: string;
       entity_type: string;
       before: null;
       after: string;
-    }>("SELECT actor_account_id, action, entity_type, before, after FROM audit_entries WHERE entity_id = $1", [competition.id]);
+    }>(
+      `SELECT actor_account_id, action, entity_type, before, after FROM audit_entries
+        WHERE entity_id IN ($1, $2) ORDER BY action`,
+      [competition.id, staffId],
+    );
     assert.deepEqual(
       rows.map((row) => ({ ...row, after: JSON.parse(row.after) as unknown })),
       [
@@ -174,25 +213,84 @@ describe("competition creation", () => {
           before: null,
           after: { ...draft, slug: competition.slug, status: "draft" },
         },
+        {
+          actor_account_id: admin,
+          action: "competition_staff_added",
+          entity_type: "competition_staff",
+          before: null,
+          after: { competitionId: competition.id, accountId: admin, role: "competition_manager" },
+        },
       ],
     );
   });
 
-  it("AC-CMP-005: only the KV operation creates KV, including for Commission members", async () => {
-    const member = await client(commission);
-    assert.equal((await member.post(draft)).status, 403);
+  it("AC-CMP-005: Administrators, Commission and Managers create KV and non-KV and can edit their drafts", async () => {
     const key = randomUUID();
-    for (const caller of [member, await client(admin)]) {
+    const kvIds = new Set<string>();
+    for (const actor of [admin, commission, manager]) {
+      const caller = await client(actor);
       const response = await caller.post(kv);
       assert.equal(response.status, 422);
       assert.equal(((await response.json()) as { code: string }).code, "kv_needs_kv_operation");
+
+      const domestic = await created(await caller.post(draft, key));
+      const international = await created(await caller.post(dates, key, "/kv"));
+      assert.equal(domestic.level, "Muu");
+      assert.equal(international.level, "KV");
+      assert.equal(international.categories.length, 12);
+      kvIds.add(international.id);
+      for (const competition of [domestic, international]) {
+        await assignedManager(competition.id, actor);
+        const settings = await caller.get("/api/v1/manage/competitions/" + competition.id);
+        assert.equal(settings.status, 200);
+        const payload = (await settings.json()) as { editRights: { canEditSettings: boolean } };
+        assert.equal(payload.editRights.canEditSettings, true);
+        assert.deepEqual(payload, competition);
+      }
     }
-    const first = await created(await member.post(dates, key, "/kv"));
-    assert.equal(first.level, "KV");
-    assert.equal(first.categories.length, 12);
-    const other = await created(await (await client(admin)).post(kv, key, "/kv"));
-    assert.equal(other.level, "KV");
-    assert.notEqual(first.id, other.id);
+    assert.equal(kvIds.size, 3);
+  });
+
+  it("AC-CMP-005: removing the draft assignment blocks replay access without restoring it", async () => {
+    const key = randomUUID();
+    const caller = await client(manager);
+    const competition = await created(await caller.post(draft, key));
+    const staffId = await assignedManager(competition.id, manager);
+    await transactions.write("test.remove_creator_assignment", (tx) =>
+      tx.query("UPDATE competition_staff SET removed_at = $2 WHERE id = $1", [
+        staffId,
+        clock.now(),
+      ]),
+    );
+    const initial = await counts();
+    assert.equal((await caller.get("/api/v1/manage/competitions/" + competition.id)).status, 404);
+    assert.equal((await caller.post(draft, key)).status, 403);
+    assert.deepEqual(await counts(), initial);
+    assert.equal((await caller.get("/api/v1/manage/competitions/" + competition.id)).status, 404);
+  });
+
+  it("AC-CMP-005: removing all Manager assignments ends creation rights on the next request", async () => {
+    const caller = await client(manager);
+    const { rows } = await transactions.write("test.remove_manager_assignments", (tx) =>
+      tx.query<{ id: string }>(
+        `UPDATE competition_staff SET removed_at = $2
+         WHERE account_id = $1 AND role = 'competition_manager' AND removed_at IS NULL RETURNING id`,
+        [manager, clock.now()],
+      ),
+    );
+    const initial = await counts();
+    try {
+      assert.ok(rows.length > 0);
+      assert.equal((await caller.post(draft)).status, 403);
+      assert.equal((await caller.post(kv, undefined, "/kv")).status, 403);
+      assert.deepEqual(await counts(), initial);
+    } finally {
+      await transactions.write("test.restore_manager_assignments", async (tx) => {
+        for (const { id } of rows) {
+          await tx.query("UPDATE competition_staff SET removed_at = NULL WHERE id = $1", [id]);
+        }
+      });
+    }
   });
   it("AC-CMP-006: defaults follow §3 including the different M21 and N21 minima, with draft pages at every level", async () => {
     const { post } = await client(admin);
@@ -275,7 +373,8 @@ describe("competition creation", () => {
     assert.ok(retries.includes("competition.create"));
     const final = await counts();
     assert.equal(final.drafts, Number(initial.drafts) + 1);
-    assert.equal(final.audits, Number(initial.audits) + 1);
+    assert.equal(final.audits, Number(initial.audits) + 2);
+    assert.equal(final.staff, Number(initial.staff) + 1);
     assert.equal(final.results, Number(initial.results) + 1);
     assert.equal(final.pages, Number(initial.pages) + 6);
     await transactions.write("test.edit", (tx) =>
@@ -299,10 +398,11 @@ describe("competition creation", () => {
     assert.deepEqual(results.map((r) => r.status).sort(), [201, 409]);
     const final = await counts();
     assert.equal(final.drafts, Number(initial.drafts) + 1);
-    assert.equal(final.audits, Number(initial.audits) + 1);
+    assert.equal(final.audits, Number(initial.audits) + 2);
+    assert.equal(final.staff, Number(initial.staff) + 1);
   });
 
-  it("AC-PRV-006: failed audit rolls back the draft, all defaults and the key", async () => {
+  it("AC-PRV-006: failed audit rolls back the draft, defaults, creator assignment and key", async () => {
     const { post } = await client(admin);
     const initial = await counts();
     const key = randomUUID();

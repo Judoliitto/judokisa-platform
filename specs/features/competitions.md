@@ -109,7 +109,7 @@ These operations go into `api/openapi.yaml` when this spec is approved. Public r
 | Overview | Normal content | Name, dates, venue with address and map, level, area, categories with ages, weight classes and registered entries (Q99), key facts (weigh-in, entry fee, payment instructions, invitation PDF), referees "7 / 12", link to the previous edition | F1 |
 | Any public competition page | Not public | The normal 404 page | F1 |
 | Manage: my competitions | Normal | Drafts and published competitions the user may manage, with status badges and the setup checklist count | F8 |
-| Create competition | Form | Name, level, dates; "Copy from a previous competition" with a search. KV appears only for users who may create KV | F8 |
+| Create competition | Form | Name, level, dates; "Copy from a previous competition" with a search. Every eligible creator gets the same level choices and opens Asetukset after creating the draft | F8 |
 | Setup | Draft | Five tabs, in order: Asetukset (setup: basics, dates and registration, capacity, key facts, logistics, referee need, with summary rows for categories, extra fields and video), Sarjat (categories), Lisäkentät (extra fields), Henkilöstö (staff), Video. Setup checklist with links to the missing items; "Publish" disabled until it is empty | F8 |
 | Setup | Copied dates | "Dates were moved forward from Espoon Kevätjudo 2026. Check them." until saved | F8 |
 | Setup | Section the user may not edit | Read-only, with "Only the competition manager can change this" | F8 |
@@ -140,13 +140,13 @@ Staff and video screens are in [competition-staff-video.md](competition-staff-vi
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-CMP-006` | A new competition starts as `draft`. Administrators create competitions of any level except KV with `createCompetition`; Administrators and Commission members create KV competitions with `createKvCompetition`. Whether Coordinators may create competitions is Q6 | §2.7, §5 Competition Levels, Q6 (working assumption) |
+| `BR-CMP-006` | A new competition starts as `draft`. Administrators, Commission members and accounts with a current Competition Manager assignment can create any level. They use `createCompetition` for non-KV and `createKvCompetition` for KV. The same transaction assigns the creator as Competition Manager of the new draft, with the primary contact unset, and audits the creation and assignment. Whether Coordinators may create competitions is Q6 | §2.7, §5 Competition Levels, Q6 (working assumption) |
 | `BR-CMP-007` | Changing a competition's level to or from KV also needs `competition.create_kv`; without it the change is denied with 403 | §5 Competition Levels |
 | `BR-CMP-008` | Creating needs name, level, `starts_on` and `ends_on`. Everything else may be filled in later (BR-CMP-020) | F8 |
 | `BR-CMP-009` | Whenever set, dates and times must be in order: `starts_on` ≤ `ends_on`; `registration_opens_at` < `registration_closes_at` ≤ `changes_allowed_until` ≤ the end of `ends_on` (Finnish time). Otherwise 422 naming the fields | §3 Competition |
 | `BR-CMP-010` | A new competition gets the default individual categories and weight classes of §3, except when it is copied or its level is Kata or Team; then it starts with the copied categories or none | §3 Competition Categories, Q4 |
 | `BR-CMP-011` | A new competition, copied or not, gets the standard set of draft info pages (features/info-pages.md) | §3 Info Pages, §4.12 |
-| `BR-CMP-012` | Copying a previous competition copies its settings, logistics, key facts except the invitation file, categories and weight classes, extra field definitions, referee need and video layout. Dates and times move forward by 364 days (same weekday). Staff, stream URLs, entries, referee invitations and results are not copied. `previous_edition_id` is set to the source. Copying a KV competition needs `createKvCompetition` | §4.1, F8, Q84 |
+| `BR-CMP-012` | Copying a previous competition copies its settings, logistics, key facts except the invitation file, categories and weight classes, extra field definitions, referee need and video layout. Dates and times move forward by 364 days (same weekday). Staff, stream URLs, entries, referee invitations and results are not copied. The new draft gets its own creator assignment (BR-CMP-006). `previous_edition_id` is set to the source. Copying a KV competition needs `createKvCompetition` | §4.1, F8, Q84 |
 | `BR-CMP-013` | `previous_edition_id` names another competition that starts earlier. It may be set or changed in the settings at any time | §4.1 |
 
 ### Settings and categories
@@ -233,19 +233,23 @@ And its video page is not found, although a stream is set
 Verifies: `BR-CMP-006`, `BR-CMP-007`, `BR-CMP-008`
 
 ```gherkin
-Given Petri Honkanen is a Coordinator
-When he tries to create a competition
+Given Petri Honkanen holds only the Coordinator role
+When he tries either competition creation operation
 Then the request is denied with 403
-When an Administrator creates "Espoon Syysjudo 2027" with level Muu, starting and ending on 2.10.2027
-Then it is a draft
-When a Commission member creates a competition with createCompetition and level KV
+Given Kaisa Nieminen is an Administrator, Antti Salo is a Commission member,
+and Leena Virtanen is a Competition Manager of Espoon Kevätjudo 2027
+When each opens the creation form
+Then they have the same competition levels available
+When each creates a Muu competition with createCompetition or a KV competition with createKvCompetition
+Then it is a draft and its creator is assigned as a Competition Manager
+And the draft has no primary contact
+And the creator can open Asetukset and edit the draft immediately
+When any of them sends level KV to createCompetition
 Then it is denied with 422 "kv_needs_kv_operation"
-When they use createKvCompetition
-Then the KV competition is created as a draft
-When Leena Virtanen, manager of Espoon Kevätjudo 2027 (level Muu), changes its level to SC
+When Leena changes the level of Espoon Kevätjudo 2027 to or from KV
 Then the change is saved
-When she changes its level to KV
-Then the request is denied with 403
+When Leena no longer holds any Competition Manager assignments and has no other creation grant
+Then she can no longer create a competition
 ```
 
 ### `AC-CMP-006` — Default categories
@@ -431,7 +435,7 @@ Then NTF-CMP-001 goes to the 58 entries' contacts and to the competition's staff
 
 ## 9. Audit, privacy and logging
 
-**Audit entries** (§2.8): competition created (and copied from which), settings, logistics and video changed (before and after), category created, changed, deleted or reordered, extra fields replaced, published, cancelled (with reason), completed (by whom, or by the job), staff role added or removed, primary contact set.
+**Audit entries** (§2.8): competition created (and copied from which), creator assigned as Competition Manager, settings, logistics and video changed (before and after), category created, changed, deleted or reordered, extra fields replaced, published, cancelled (with reason), completed (by whom, or by the job), staff role added or removed, primary contact set.
 
 **Personal data:** the staff list (who holds which role) and the account search results for assigning staff. Competition data itself is not personal. The cancellation reason and blocks are public text; the UI reminds editors not to put personal data in them.
 
@@ -455,7 +459,7 @@ Then NTF-CMP-001 goes to the 58 entries' contacts and to the competition's staff
 |---|---|---|
 | Q1, Q2 — What NSM and FJO mean (open) | Kept as level codes; only the labels are uncertain | BR-CMP-006 |
 | Q4 — N21 minimum age 15 vs M21 18 (open) | The default table is used as is | BR-CMP-010 |
-| Q6 — May Coordinators create competitions? (open) | No; Administrators (and Commission for KV) | BR-CMP-006 |
+| Q6 — May Coordinators create competitions? (open) | Coordinators have no creation grant; Administrator, Commission and Competition Manager can create every level | BR-CMP-006 |
 | Q7 — May Coordinators assign staff? (open) | No | BR-CMP-024 |
 | Q80 — Editing categories that have entries (answered) | Used categories and weight classes can't be deleted; other changes allowed and flags re-evaluated; lower capacity moves nobody | BR-CMP-017 |
 | Q81 — Completing and changes afterwards (answered) | Manager completes from `ends_on`; job completes after 7 days; afterwards staff and Administrators keep their edit rights | BR-CMP-022, BR-CMP-023 |

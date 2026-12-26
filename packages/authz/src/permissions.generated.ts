@@ -205,13 +205,13 @@ export const actions = {
   },
   "competition.create": {
     status: "active",
-    grants: { administrator: "all" },
+    grants: { administrator: "all", commission: "all", competition_manager: "all" },
     open: ["coordinator"],
     conditions: false,
   },
   "competition.create_kv": {
     status: "active",
-    grants: { administrator: "all", commission: "all" },
+    grants: { administrator: "all", commission: "all", competition_manager: "all" },
     open: [],
     conditions: false,
   },

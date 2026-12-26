@@ -424,7 +424,7 @@ Valikko closes when a link in it is followed. The page leaves room under its foo
 | `BR-UI-012` | The bottom bar holds only those four items. The menus are drawn from one list of links: the public pages, and the personal pages used most. Every other personal page is linked from Omat, or from a page that Omat links to | Section 5.3; Q109; Q144 |
 | `BR-UI-013` | The bottom bar is a `nav` landmark that marks the active item with `aria-current="page"`. Valikko and the account menu are reached and closed by keyboard; Valikko keeps focus inside while open and returns it to its button when closed | §7 Accessibility; section 5.3 |
 | `BR-UI-014` | Every subpage has a link to the page above it: an arrow in the phone header, and on the web a link above the title with that page's name. It goes to the page above, not to the previous page in the browser's history. A competitor's public page has several pages above it: opened from a list of this site (a competition's Tulokset tab, a class page, its competitor list or a private record), Back leads to that list, named after it, with what the reader had chosen there (category, search, filters, bracket or rounds view); opened in any other way, also from Haku, by its address or in a new tab, it leads to Haku | Section 5.3; Q144; Markus, 26.12.2026 |
-| `BR-UI-015` | Omat shows its links in the groups of section 5.3. A group that can't apply to the user, such as Tehtävät for someone who manages nothing, is left out | Section 5.3; Q144 |
+| `BR-UI-015` | Omat shows its links in the groups of section 5.3. A group that can't apply to the user is left out. Tehtävät includes Uusi kilpailu for active, signed-in accounts with `competition.create` or `competition.create_kv`, even when they have no competition tasks | Section 5.3; Q144 |
 
 ## 8. Acceptance criteria
 
@@ -587,6 +587,10 @@ And "Kuka voi toimia puolestani" shows that one request is waiting
 Given Leena Virtanen is signed in and Espoon Kevätjudo 2027 is ahead
 When she opens Omat
 Then Tehtävät lists Espoon Kevätjudo 2027 and links to "Kaikki tehtävät"
+Given Kaisa Nieminen is signed in and has no competition tasks
+When she opens Omat
+Then Tehtävät shows "Uusi kilpailu" and "Ei tulevia tehtäviä."
+And "Uusi kilpailu" opens the competition creation form
 ```
 
 ## 9. Notifications

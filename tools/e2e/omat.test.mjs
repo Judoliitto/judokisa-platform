@@ -1,5 +1,5 @@
 // AC-UI-013 (design-system.md §8): Omat's groups in a real browser, against the running local
-// stack started with the sample data's "today" (README.md). Nothing is changed.
+// stack started with the sample data's "today" (README.md).
 /* global fetch, AbortSignal -- Node.js 24 globals */
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
@@ -85,9 +85,64 @@ describe("AC-UI-013 — Omat shows the groups that apply", () => {
     });
   });
 
+  it("AC-UI-013: a creator without upcoming tasks can start a draft from Tehtävät", async () => {
+    await onOmat(
+      "Kaisa Nieminen",
+      async (page, main) => {
+        const tasks = group(main, "Tehtävät");
+        await tasks.getByText("Ei tulevia tehtäviä.").waitFor();
+        await tasks.getByRole("link", { name: "Kaikki tehtävät" }).waitFor();
+        assert.deepEqual(await layoutProblems(page), []);
+
+        await tasks.getByRole("link", { name: "Uusi kilpailu" }).press("Enter");
+        await page.getByRole("heading", { name: "Uusi kilpailu", level: 1 }).waitFor();
+        await page.getByLabel("Nimi").fill("Espoon Syysjudo 2027");
+        await page.getByRole("radio", { name: "Muu" }).check({ force: true });
+        await page.getByLabel("Alkaa (p.k.vvvv)").fill("2.10.2027");
+        await page.getByLabel("Päättyy (p.k.vvvv)").fill("2.10.2027");
+        await page.getByRole("button", { name: "Luo luonnos" }).press("Enter");
+
+        await page.waitForURL(/\/hallinta\/kilpailut\/[0-9a-f-]{36}$/);
+        await page.getByRole("heading", { name: "Espoon Syysjudo 2027", level: 1 }).waitFor();
+        const tabs = page.getByRole("navigation", { name: "Kilpailun hallinta" });
+        assert.equal(
+          await tabs.getByRole("link", { name: "Asetukset" }).getAttribute("aria-current"),
+          "page",
+        );
+      },
+      {
+        // Other browser suites can leave Kaisa with manager assignments on their new drafts.
+        prepare: (page) =>
+          page.route(
+            (url) =>
+              url.pathname === "/api/v1/manage/competitions" &&
+              url.searchParams.get("staff") === "me",
+            (route) => route.fulfill({ json: { items: [], nextCursor: null } }),
+          ),
+      },
+    );
+  });
+
+  it("AC-UI-013: a Commission member can open the form from Tehtävät", async () => {
+    await onOmat("Antti Salo", async (page, main) => {
+      const tasks = group(main, "Tehtävät");
+      await tasks.getByRole("link", { name: "Uusi kilpailu" }).click();
+      await page.getByRole("heading", { name: "Uusi kilpailu", level: 1 }).waitFor();
+    });
+  });
+
+  it("AC-UI-013: a Coordinator sees Tehtävät without a create action", async () => {
+    await onOmat("Petri Honkanen", async (_page, main) => {
+      const tasks = group(main, "Tehtävät");
+      await tasks.getByRole("link", { name: "Kaikki tehtävät" }).waitFor();
+      assert.equal(await tasks.getByRole("link", { name: "Uusi kilpailu" }).count(), 0);
+    });
+  });
+
   it("AC-UI-013: lists an organizer's upcoming competition and links to all tasks", async () => {
     await onOmat("Leena Virtanen", async (page, main) => {
       const tasks = group(main, "Tehtävät");
+      await tasks.getByRole("link", { name: "Uusi kilpailu" }).waitFor();
       await tasks.getByRole("link", { name: /Espoon Kevätjudo 2027/ }).waitFor();
       await tasks.getByRole("link", { name: "Kaikki tehtävät" }).waitFor();
       assert.deepEqual(await layoutProblems(page), []);

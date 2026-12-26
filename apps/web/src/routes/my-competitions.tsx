@@ -52,8 +52,9 @@ const PAGE_SIZE = 20;
 export default function MyCompetitions() {
   const t = useTranslations("manage.shell");
   const context = useContext(SessionContext);
-  const signedIn = context?.session?.account.accountId;
-  const creates = mayCreate(context?.session?.account.roles ?? []).kv;
+  const account = context?.session?.account;
+  const signedIn = account?.accountId;
+  const creates = account?.accountState === "active" && mayCreate(account.roles);
   const create = useTranslations("manage.create");
   const locale = useLocale();
 

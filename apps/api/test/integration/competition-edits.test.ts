@@ -324,7 +324,7 @@ describe("versioned and audited competition edits", () => {
           canEditSettings: true,
           canEditLogistics: true,
           canEditVideo: false,
-          canChangeKvLevel: false,
+          canChangeKvLevel: true,
           canChangeStatus: true,
         };
         if (result.outcome === "ok")
@@ -353,15 +353,15 @@ describe("versioned and audited competition edits", () => {
     const sc = await leena.read();
     assert.equal(sc.level, "SC");
     const history = await audits();
-    assert.equal((await save(LEENA, "KV")).status, 403);
+    assert.equal((await save(ANTTI, "KV")).status, 403);
     assert.deepEqual(await leena.read(), sc);
     assert.deepEqual(await audits(), history);
-    assert.equal((await save(ADMIN, "KV")).status, 200);
+    assert.equal((await save(LEENA, "KV")).status, 200);
     const kv = await leena.read();
     assert.equal(kv.level, "KV");
-    assert.equal((await save(LEENA, "SC")).status, 403);
+    assert.equal((await save(ANTTI, "SC")).status, 403);
     assert.deepEqual(await leena.read(), kv);
-    assert.equal((await save(ADMIN, "Muu")).status, 200);
+    assert.equal((await save(LEENA, "Muu")).status, 200);
   });
 
   it("AC-CMP-008: PATCH rejects foreign fields even for an administrator", async () => {
@@ -569,7 +569,7 @@ describe("versioned and audited competition edits", () => {
     };
     const cases = [
       [ADMIN, ESPOO, { ...manages, canEditVideo: true, canChangeKvLevel: true }],
-      [LEENA, ESPOO, { ...none, ...manages }],
+      [LEENA, ESPOO, { ...none, ...manages, canChangeKvLevel: true }],
       [HEIDI, LAHTI, { ...none, canEditLogistics: true }],
       [SANNA, LAHTI, { ...none, canEditVideo: true }],
       [PETRI, ESPOO, none],

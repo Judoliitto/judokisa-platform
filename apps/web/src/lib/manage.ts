@@ -110,13 +110,11 @@ export function saveResult(response: { ok: boolean; status: number }, problem?: 
   return { outcome: "failed", ...(code ? { code } : {}) } satisfies SaveResult;
 }
 
-/**
- * Which create operations the account may use (BR-CMP-006), to show or leave out the form's
- * choices. The API checks the permission itself on every request.
- */
-export function mayCreate(roles: readonly string[]): { other: boolean; kv: boolean } {
-  const other = roles.includes("administrator");
-  return { other, kv: other || roles.includes("commission") };
+/** Whether the account should see the creation flow. The API authorizes every request. */
+export function mayCreate(roles: readonly string[]): boolean {
+  return roles.some(
+    (role) => role === "administrator" || role === "commission" || role === "competition_manager",
+  );
 }
 
 /**
