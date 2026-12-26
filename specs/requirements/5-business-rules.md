@@ -7,7 +7,7 @@
 | NSM | *To be confirmed* — see [open questions](../open-questions.md) |
 | SC | Samurai Cup — competition counted in the Samurai Cup points series (§4.10) |
 | FJO | *To be confirmed* — see [open questions](../open-questions.md) |
-| KV | International competition (requires Commission role to create) |
+| KV | International competition (creation roles in [§2.7](2-roles-and-permissions.md#27-permission-matrix)) |
 | StarttiCup | Beginner-level competition series |
 | Kata | Forms/kata competition |
 | Team | Team event competition |

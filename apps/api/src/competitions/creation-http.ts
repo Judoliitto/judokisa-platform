@@ -1,4 +1,4 @@
-import { authorize, type Principal } from "@judokisa/authz";
+import { authorize } from "@judokisa/authz";
 import { API_BASE } from "../app.ts";
 import { problem, problemCode, type FieldIssue } from "../problem.ts";
 import type { ApiResult, RequestContext } from "../route.ts";
@@ -15,21 +15,6 @@ export function isDate(value: unknown): value is string {
     return false;
   const date = new Date(value);
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
-}
-
-// AC-CMP-005. Commission members lack competition.create, but a KV request
-// belongs on the operation they can use. The router still records a denial.
-export function deniedCreation(principal: Principal, body: unknown) {
-  if (
-    body &&
-    typeof body === "object" &&
-    "level" in body &&
-    body.level === "KV" &&
-    authorize(principal, "competition.create_kv").allowed
-  ) {
-    return problem(422, "kv_needs_kv_operation");
-  }
-  return undefined;
 }
 
 function parseDraft(body: unknown, kv: boolean): NewCompetition {
@@ -93,12 +78,26 @@ export async function createCompetition(
   const result = await createDraft(transactions, clock, key, draft, request);
   if (result.outcome === "idempotency_key_reused") throw problem(409, "idempotency_key_reused");
   const competition = result.competition;
+  // Only a new draft adds a role. A replay uses the caller's current staff assignments.
+  const creator =
+    result.outcome === "created"
+      ? {
+          ...principal,
+          competitionRoles: [
+            ...principal.competitionRoles,
+            { role: "competition_manager" as const, competitionId: competition.id },
+          ],
+        }
+      : principal;
+  if (!authorize(creator, "competition.view_manage", { competitionId: competition.id }).allowed) {
+    throw problem(403, "forbidden");
+  }
   return {
     status: 201,
     headers: {
       etag: competition.version,
       location: API_BASE + "/manage/competitions/" + competition.id,
     },
-    body: managedBody(principal, competition),
+    body: managedBody(creator, competition),
   };
 }

@@ -104,7 +104,7 @@ The prototype has no F8 screens, so these are captured from a separate static mo
 | My competitions | `F8-my-competitions` | Leena's draft with "3 kohtaa puuttuu julkaisusta", and her completed 2026 edition |
 | Create competition | `F8-create` | From scratch, as Administrator Kaisa: every level, KV included |
 | | `F8-create-copy` | Copying Espoon Kevätjudo 2026: what is and isn't copied, dates moved 364 days |
-| | `F8-create-commission` | As Commission member Antti: KV is the only level he may create |
+| | `F8-create-commission` | As Commission member Antti: any competition level |
 | Setup | `F8-setup-draft` | Sections, setup checklist with links to 3 missing items, Publish disabled with its reason |
 | | `F8-setup-copied` | "Tarkista päivät" after copying; invitation not copied |
 | | `F8-setup-read-only` | As Competition Responsible Heidi: settings read-only with "Vain kilpailunjohtaja voi muuttaa tätä", logistics and referee need editable |

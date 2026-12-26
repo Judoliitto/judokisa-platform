@@ -4,7 +4,6 @@
 import type { ActionId, ListFilter, Principal, ResourceFacts, Scope } from "@judokisa/authz";
 import type { Clock, Pool, TransactionRunner } from "@judokisa/db";
 import type { Logger } from "@judokisa/log";
-import type { ApiProblem } from "./problem.ts";
 
 export type HttpMethod = "get" | "post" | "put" | "patch" | "delete";
 
@@ -82,8 +81,6 @@ interface RouteBase {
    * anyone else the record looks like a missing one (authorization.md §10). Needs `scope`.
    */
   readonly viewPermission?: ActionId;
-  /** A more specific problem for a denied signed-in caller. Never invokes the handler. */
-  readonly deniedValidation?: (principal: Principal, body: unknown) => ApiProblem | undefined;
   /**
    * Loads the scope facts of the resource (authorization.md §5.1) before the check. Return
    * null when the resource does not exist: the answer is then the same as for a resource the

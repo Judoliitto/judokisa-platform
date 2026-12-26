@@ -574,18 +574,25 @@ describe("create competition", () => {
     });
   });
 
-  it("AC-CMP-005: a Commission member creates a KV competition and no other level", async () => {
-    await signedIn("Antti Salo", {}, async (page) => {
-      await form(page);
-      await page.getByText("KV – kansainvälinen kilpailu").waitFor();
-      assert.equal(await page.getByRole("radio").count(), 0);
-      await page.getByLabel("Nimi").fill("Helsinki Open 2028");
-      await page.getByLabel("Alkaa (p.k.vvvv)").fill("5.2.2028");
-      await page.getByLabel("Päättyy (p.k.vvvv)").fill("6.2.2028");
-      await page.getByRole("button", { name: "Luo luonnos" }).click();
-      await page.getByRole("heading", { level: 1, name: "Helsinki Open 2028" }).waitFor();
+  for (const [persona, name, level, day] of [
+    ["Antti Salo", "Helsinki Open 2028", "KV", "5.2.2028"],
+    ["Leena Virtanen", "Espoon Syysjudo 2027", "Muu", "2.10.2027"],
+  ]) {
+    it(`AC-CMP-005: the creator of a ${level} draft can edit it immediately`, async () => {
+      await signedIn(persona, {}, async (page) => {
+        await form(page);
+        await page.getByRole("radio", { name: "KV", exact: true }).waitFor();
+        await page.getByRole("radio", { name: "Muu", exact: true }).waitFor();
+        await page.getByLabel("Nimi").fill(name);
+        await page.getByRole("radio", { name: level, exact: true }).check({ force: true });
+        await page.getByLabel("Alkaa (p.k.vvvv)").fill(day);
+        await page.getByLabel("Päättyy (p.k.vvvv)").fill(day);
+        await page.getByRole("button", { name: "Luo luonnos" }).click();
+        await page.getByRole("heading", { level: 1, name }).waitFor();
+        await section(page, "Perustiedot").getByRole("button", { name: "Tallenna" }).waitFor();
+      });
     });
-  });
+  }
 
   it("AC-CMP-005: a Coordinator is not offered the form", async () => {
     await signedIn("Petri Honkanen", {}, async (page) => {
@@ -696,10 +703,10 @@ describe("competition settings", () => {
       await basics.getByRole("button", { name: "Tallenna" }).waitFor();
       await section(page, "Logistiikka").getByRole("button", { name: "Tallenna" }).waitFor();
       assert.equal(await page.getByText("Vain kilpailunjohtaja voi muuttaa tätä.").count(), 0);
-      // A Competition Manager can't make it a KV competition (BR-CMP-007).
+      // A Competition Manager can now change the level to KV on their competition (BR-CMP-007).
       const levels = await basics.getByLabel("Taso").locator("option").allTextContents();
       assert.ok(levels.length > 1);
-      assert.ok(!levels.includes("KV"));
+      assert.ok(levels.includes("KV"));
       await page.goto(`${origin}${espoo}/sarjat`, { waitUntil: "networkidle" });
       await page.getByRole("button", { name: "Lisää sarja" }).waitFor();
     });
@@ -1090,12 +1097,19 @@ describe("competition staff", () => {
     await signedIn("Kaisa Nieminen", {}, async (page) => {
       await newDraft(page, "Espoon Toukokuun Judo 2027");
       await page.goto(page.url().replace(/#.*$/, "") + "/henkilosto", { waitUntil: "networkidle" });
+      const managers = role(page, "Kilpailunjohtajat");
+      await managers.getByText("Kaisa Nieminen").waitFor();
+      assert.equal(
+        await managers.getByText("Ensisijainen yhteyshenkilö", { exact: true }).count(),
+        0,
+      );
+      await managers.getByRole("button", { name: /^Poista Kaisa Nieminen/ }).click();
+      await page.getByRole("alertdialog").getByRole("button", { name: "Poista" }).click();
       await page.getByText("Kilpailulla ei ole kilpailunjohtajaa").waitFor();
 
       await page.getByRole("button", { name: "Lisää kilpailunjohtaja" }).first().press("Enter");
       const dialog = await pick(page, "Virtanen", "Leena Virtanen");
       await dialog.getByRole("button", { name: /^Lisää kilpailunjohtajaksi$/ }).click();
-      const managers = role(page, "Kilpailunjohtajat");
       await managers.getByText("Leena Virtanen").waitFor();
       await page.getByText("Kilpailulla ei ole kilpailunjohtajaa").waitFor({ state: "hidden" });
       await page

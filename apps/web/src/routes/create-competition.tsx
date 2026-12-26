@@ -6,7 +6,6 @@ import {
   DateField,
   Link,
   RadioGroup,
-  ReadOnlyField,
   Skeleton,
   TextField,
   isoFromFinnishDate,
@@ -48,7 +47,7 @@ export default function CreateCompetition({ loaderData }: Route.ComponentProps) 
   const locale = useLocale();
   const context = useContext(SessionContext);
   const account = context?.session?.account;
-  const allowed = mayCreate(account?.roles ?? []);
+  const allowed = account?.accountState === "active" && mayCreate(account.roles);
 
   return (
     <div className="mx-auto flex max-w-page flex-col gap-6 px-4 py-10 hyphens-auto wrap-anywhere lg:px-10">
@@ -62,19 +61,19 @@ export default function CreateCompetition({ loaderData }: Route.ComponentProps) 
         <p>
           {t("signInFirst")} <Link href={pathInLocale("/kirjaudu", locale)}>{t("toSignIn")}</Link>
         </p>
-      ) : !allowed.kv ? (
+      ) : !allowed ? (
         <div className="flex flex-col items-start gap-3">
           <p>{t("notAllowed")}</p>
           <Link href={myCompetitionsPath(locale)}>{t("toMyCompetitions")}</Link>
         </div>
       ) : (
-        <CreateForm key={account.accountId} allowed={allowed} today={loaderData.today} />
+        <CreateForm key={account.accountId} today={loaderData.today} />
       )}
     </div>
   );
 }
 
-function CreateForm({ allowed, today }: { allowed: { other: boolean }; today: string }) {
+function CreateForm({ today }: { today: string }) {
   const t = useTranslations("manage.create");
   const level = useTranslations("calendar.levels");
   const dateField = useTranslations("dateField");
@@ -83,7 +82,7 @@ function CreateForm({ allowed, today }: { allowed: { other: boolean }; today: st
   const call = useAuthorized();
   const form = useRef<HTMLFormElement>(null);
   const [name, setName] = useState("");
-  const [chosen, setChosen] = useState(allowed.other ? "" : "KV");
+  const [chosen, setChosen] = useState("");
   const [errors, setErrors] = useState<CreateErrors>({});
   const [failed, setFailed] = useState<"denied" | "failed" | null>(null);
   const [pending, setPending] = useState(false);
@@ -186,24 +185,17 @@ function CreateForm({ allowed, today }: { allowed: { other: boolean }; today: st
           }
           errorMessage={errors.name && t(`errors.${errors.name}`)}
         />
-        {allowed.other ? (
-          <RadioGroup
-            label={t("level")}
-            variant="pills"
-            name="level"
-            value={chosen}
-            onChange={setChosen}
-            isRequired
-            options={LEVELS.map((value) => ({ value, label: level(value as "Muu") }))}
-            description={t("levelHint")}
-            errorMessage={errors.level && t(`errors.${errors.level}`)}
-          />
-        ) : (
-          <div className="flex flex-col gap-2">
-            <ReadOnlyField label={t("level")} value={t("kvLevel")} emptyText="" />
-            <p className="text-meta text-muted">{t("kvOnly")}</p>
-          </div>
-        )}
+        <RadioGroup
+          label={t("level")}
+          variant="pills"
+          name="level"
+          value={chosen}
+          onChange={setChosen}
+          isRequired
+          options={LEVELS.map((value) => ({ value, label: level(value as "Muu") }))}
+          description={t("levelHint")}
+          errorMessage={errors.level && t(`errors.${errors.level}`)}
+        />
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {(["startsOn", "endsOn"] as const).map((field) => {
             const error = errors[field];

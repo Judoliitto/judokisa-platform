@@ -138,7 +138,7 @@ export function createApp(options: AppOptions): Hono {
           principalKind: code(principal.kind),
           reason: code(decision.reason),
         });
-        throw deniedProblem(route, principal, facts, body);
+        throw deniedProblem(route, principal, facts);
       }
       // Only a caller allowed without any facts (scope `all`) learns that the record is missing.
       if (facts === null) throw problem(404, "not_found");
@@ -227,13 +227,10 @@ function deniedProblem(
   route: Route,
   principal: Principal,
   facts: ResourceFacts | null,
-  body: unknown,
 ): ApiProblem {
   if (isAnonymous(principal) && !isPublicAction(route.permission)) {
     return problem(401, "unauthenticated");
   }
-  const validation = route.deniedValidation?.(principal, body);
-  if (validation) return validation;
   const seesRecord =
     route.viewPermission !== undefined &&
     facts !== null &&

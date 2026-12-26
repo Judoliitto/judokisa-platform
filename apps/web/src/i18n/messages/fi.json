@@ -639,8 +639,6 @@
       "addressHint": "Kilpailun osoite tehdään nimestä.",
       "level": "Taso",
       "levelHint": "Kata- ja Joukkue-tasolle ei lisätä oletussarjoja.",
-      "kvLevel": "KV – kansainvälinen kilpailu",
-      "kvOnly": "Voit luoda KV-kilpailuja. Muun tason kilpailut luo ylläpitäjä.",
       "startsOn": "Alkaa (p.k.vvvv)",
       "endsOn": "Päättyy (p.k.vvvv)",
       "submit": "Luo luonnos",
