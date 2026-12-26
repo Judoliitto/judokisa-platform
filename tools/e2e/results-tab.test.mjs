@@ -99,6 +99,32 @@ describe("AC-RES-001 — Placements of every class", () => {
     });
   });
 
+  it("finds who got no place, with the class and no match result", async () => {
+    await withPage(RESULTS, async (page) => {
+      await page.getByRole("searchbox", { name: SEARCH }).fill("Kaarlo Sammalkorpi");
+      const row = page.getByRole("listitem").filter({ hasText: "Kaarlo Sammalkorpi" });
+      await row.getByText("Ei sijoitusta").waitFor();
+      assert.equal(await row.getByRole("img").count(), 0);
+      assert.equal(
+        await row.getByRole("link", { name: /P11 −50 kg/ }).getAttribute("href"),
+        `${RESULTS}/p11-50`,
+      );
+    });
+  });
+
+  it("announces the number of hits in a status that is in the page before the search", async () => {
+    await withPage(RESULTS, async (page) => {
+      const status = page.getByRole("status");
+      await status.waitFor({ state: "attached" });
+      assert.equal(await status.textContent(), "");
+      // The same element, so that a screen reader is already listening to it.
+      const before = await status.elementHandle();
+      await page.getByRole("searchbox", { name: SEARCH }).fill("Oona Pihlaj");
+      await page.getByRole("heading", { name: "Kilpailijat (1)" }).waitFor();
+      assert.match(await before.textContent(), /^Osumat: kilpailijoita 1,/);
+    });
+  });
+
   it("the overview of the completed competition leads to the results", async () => {
     await withPage(COMPETITION, async (page) => {
       await page.getByRole("link", { name: "Katso tulokset" }).click();

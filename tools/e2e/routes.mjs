@@ -153,6 +153,12 @@ export const publicRoutes = [
     shows: ["Kilpailijat (1)", "Oona Pihlajamaa"],
     open: (page) => search(page, "Hae kilpailijaa, seuraa tai painoluokkaa", "Oona Pihlaj"),
   },
+  {
+    path: "/kilpailut/turun-syysjudo-2026/tulokset",
+    locale: "fi",
+    shows: ["Kilpailijat (1)", "Ei sijoitusta"],
+    open: (page) => search(page, "Hae kilpailijaa, seuraa tai painoluokkaa", "Kaarlo Sammal"),
+  },
   // The class page of the demo results (AC-RES-011; features/results-interface.md §5): a
   // knock-out, a pool and two pools. class-results.test.mjs checks them further.
   {

@@ -48,10 +48,13 @@ export interface CompetitionResultsFacts {
   readonly publishedAt: Date;
   /** In the order of the competition's categories; those that match none are last. */
   readonly classes: readonly ListedClassFact[];
-  /** Everyone placed in any class, by position. */
-  readonly placed: readonly (CompetitorFact & {
+  /**
+   * Everyone in any class, the placed ones first, by position. Someone with two places in a class is
+   * here twice.
+   */
+  readonly competitors: readonly (CompetitorFact & {
     readonly classId: string;
-    readonly position: number;
+    readonly position: number | null;
   })[];
 }
 
@@ -105,14 +108,15 @@ const COMPETITION_RESULTS = `SELECT shown.published_at AS "publishedAt",
                                                  AND w.label = k.weight_class
              WHERE k.result_set_id = shown.current_result_set_id
              ORDER BY g.position NULLS LAST, g.id, w.position NULLS LAST, k.position`)} AS classes,
-  ${listOf(`SELECT json_build_object('classId', p.result_class_id, 'position', p.position,
+  ${listOf(`SELECT json_build_object('classId', rc.result_class_id, 'position', p.position,
                                      ${COMPETITOR_FIELDS}) AS fact
-              FROM placements p
-              JOIN result_competitors rc ON rc.result_class_id = p.result_class_id
-                                        AND rc.ref = p.competitor_ref
+              FROM result_competitors rc
               LEFT JOIN persons pe ON pe.id = rc.person_id
-             WHERE p.result_set_id = shown.current_result_set_id
-             ORDER BY p.position, p.id`)} AS placed
+              LEFT JOIN placements p ON p.result_set_id = rc.result_set_id
+                                    AND p.result_class_id = rc.result_class_id
+                                    AND p.competitor_ref = rc.ref
+             WHERE rc.result_set_id = shown.current_result_set_id
+             ORDER BY p.position NULLS LAST, p.id, rc.id`)} AS competitors
   FROM ${SHOWN}`;
 
 /** Null when no results are public (BR-RES-001). */

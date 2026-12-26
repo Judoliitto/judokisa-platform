@@ -701,11 +701,12 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * The results of a competition, every class with its placements
+     * The results of a competition, every class with its competitors and placements
      * @description Every class of the shown results with all placements received (BR-RES-002), in the order of
      *     the competition's categories and weight classes; classes that match none are last, in the
      *     order received. Shared places have the same `position`. A class that isn't finished usually
-     *     has no placements. One document, not paginated: the Tulokset tab searches in the whole of it.
+     *     has no placements. `competitors` holds everyone in the class, also without a placement; no
+     *     match is in the answer. One document, not paginated: the Tulokset tab searches in the whole of it.
      *     A competition that is not published or completed, or has no published results, gets 404
      *     (BR-RES-001). The same for every caller (BR-API-007).
      */
@@ -2554,7 +2555,7 @@ export interface components {
       category: components["schemas"]["ResultsCategory"] | null;
       /** @description Everyone in the class. */
       competitorCount: number;
-      /** @description Only those who have a placement. */
+      /** @description Everyone in the class, the placed ones first. Some have no placement. */
       competitors: components["schemas"]["ResultsCompetitor"][];
       /**
        * @description Names the class in addresses. It can change when the results are replaced.

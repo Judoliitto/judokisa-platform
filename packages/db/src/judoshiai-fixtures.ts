@@ -651,7 +651,7 @@ const matchTime = (category: string) =>
  * classes of 2 and 4, and 4 in P18 avoin; and JudoShiai gave no time (0) to the two classes whose
  * names it didn't know. This gives each category its time and moves its matches to it: one fought
  * to the end of regular time still is, one that ended earlier ends proportionally earlier when the
- * new time is shorter, and golden score keeps its length.
+ * new time is shorter (so the order of the durations is kept), and golden score keeps its length.
  */
 function atMatchTimes(categories: TrialCategory[], matches: Match[]) {
   const times = new Map(
@@ -671,7 +671,7 @@ function atMatchTimes(categories: TrialCategory[], matches: Match[]) {
         return { ...match, time: now + (time > hall ? time - hall : time) };
       }
       if (time >= hall) return { ...match, time: now };
-      return { ...match, time: time < now ? time : Math.round((time * now) / hall) };
+      return { ...match, time: now < hall ? Math.round((time * now) / hall) : time };
     }),
   };
 }

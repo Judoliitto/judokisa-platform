@@ -25,7 +25,7 @@ export async function listCompetitionResults(context: RequestContext): Promise<A
   const { db } = context.services;
   const facts = await loadCompetitionResults(db, competitionIdOf(context));
   if (!facts) throw problem(404, "not_found");
-  return { body: competitionResults(facts, await linkedPersons(db, facts.placed)) };
+  return { body: competitionResults(facts, await linkedPersons(db, facts.competitors)) };
 }
 
 export async function getClassResults(context: RequestContext): Promise<ApiResult> {

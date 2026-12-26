@@ -87,13 +87,13 @@ structure:
 
 Matches in `rounds` are listed from the top of the bracket down, byes included. Position *n* of a round is fed by positions 2*n*−1 and 2*n* of the round before it. That also tells which contestant is drawn on top; the colour doesn't.
 
-`listCompetitionResults` answers `publishedAt` and `classes`. Each class has the same `key`, `name`, `category`, `weightClass`, `status` and `placements`, the number of competitors, and as `competitors` only those who have a placement. The classes are in the order of the competition's categories and weight classes; those that match none are last.
+`listCompetitionResults` answers `publishedAt` and `classes`. Each class has the same `key`, `name`, `category`, `weightClass`, `status` and `placements`, the number of competitors, and as `competitors` everyone in the class, those with a placement first. It has no matches, scores or withdrawals. The classes are in the order of the competition's categories and weight classes; those that match none are last.
 
 ## 4. API
 
 | operationId | Method and path | Permission action | Public API (§4.19)? | Notes |
 |---|---|---|---|---|
-| `listCompetitionResults` | `GET /competitions/{competitionId}/results` | `competition.view_public` | Public read | Every class with its placements. `x-cache: public-live` |
+| `listCompetitionResults` | `GET /competitions/{competitionId}/results` | `competition.view_public` | Public read | Every class with its competitors and placements. `x-cache: public-live` |
 | `getClassResults` | `GET /competitions/{competitionId}/results/{classKey}` | `competition.view_public` | No | Section 3.2. `x-cache: public-live`. Not offered to outside apps (Q159): without `Access-Control-Allow-Origin`, so pages of other sites can't read it. `X-Robots-Tag: noindex` |
 | `getClubMedals` | `GET /competitions/{competitionId}/club-medals` | `competition.view_public` | Public read | Optional. `x-cache: public-live` |
 | `uploadResults` | `POST /competitions/{competitionId}/results-uploads` | `results.upload` | No | `multipart/form-data` with the files. `?dryRun=true` checks without publishing, and gives the `version` of the shown results, also when there are none. `acceptedWarnings` lists the warning codes the user accepted. `If-Match` is that `version`: the results being replaced |
@@ -109,7 +109,7 @@ Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots]
 
 | Screen | State | What the user sees | Flow |
 |---|---|---|---|
-| Tulokset | Normal | The classes of one category at a time, or all ("Kaikki"), in category order, each with places 1–3 and a link to its page; classes that match no category are a group of their own, "Muut". The chosen group is in the address (`?sarja=T18`, `kaikki`, `muut`). A search by competitor, club or class that works in the page, shows every placement and is not in the address. It finds the competitors who got a placement, as the list answer holds no others | F2 |
+| Tulokset | Normal | The classes of one category at a time, or all ("Kaikki"), in category order, each with places 1–3 and a link to its page; classes that match no category are a group of their own, "Muut". The chosen group is in the address (`?sarja=T18`, `kaikki`, `muut`). A search by competitor, club or class that works in the page and is not in the address. It finds everyone who competed, with the class and the place, or "Ei sijoitusta" (in an unfinished class "Kesken"), and no match result. The number of hits is announced to screen readers | F2 |
 | Tulokset | No results | No tab. The address answers "Sivua ei löytynyt". The overview of a completed competition says "Tuloksia ei ole vielä julkaistu" | F2 |
 | Tulokset | Class not finished | The class without placements, "Kesken" | F2 |
 | Tulokset | Search finds nothing | "Ei osumia haulla …" | F2 |

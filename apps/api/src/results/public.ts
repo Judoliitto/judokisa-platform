@@ -76,11 +76,14 @@ const categoryOf = (category: CategoryFact | null) =>
 
 /** `linked`: the persons whose names link to their public page. */
 export function competitionResults(facts: CompetitionResultsFacts, linked: ReadonlySet<string>) {
-  const placed = Map.groupBy(facts.placed, (one) => one.classId);
+  const inClass = Map.groupBy(facts.competitors, (one) => one.classId);
   return {
     publishedAt: facts.publishedAt.toISOString(),
     classes: facts.classes.map((one) => {
-      const own = placed.get(one.id) ?? [];
+      const own = inClass.get(one.id) ?? [];
+      // Once each, however many places. No match or who withdrew: only that they took part.
+      const people = [...new Map(own.map((person) => [person.ref, person])).values()];
+      const refs = new Map(people.map((person, index) => [person.ref, refAt(index)]));
       return {
         key: one.key,
         name: one.name,
@@ -88,8 +91,11 @@ export function competitionResults(facts: CompetitionResultsFacts, linked: Reado
         weightClass: one.weightClass,
         status: one.status,
         competitorCount: one.competitorCount,
-        competitors: own.map((person, index) => competitor(person, refAt(index), linked)),
-        placements: own.map(({ position }, index) => ({ position, ref: refAt(index) })),
+        competitors: people.map((person, index) => competitor(person, refAt(index), linked)),
+        placements: own.flatMap(({ position, ref }) => {
+          const made = refs.get(ref);
+          return position === null || made === undefined ? [] : [{ position, ref: made }];
+        }),
       };
     }),
   };

@@ -2531,10 +2531,11 @@
     "openWeight": "open",
     "noResults": "No results",
     "unfinished": "Not finished",
+    "noPlace": "No place",
     "foundCompetitors": "Competitors ({count})",
     "foundClasses": "Weight classes ({count})",
     "noHits": "No matches for “{query}”.",
-    "noHitsHelp": "The search covers competitors who got a placement. Check the spelling, or search for a club or a weight class.",
+    "noHitsHelp": "Check the spelling, or search by the name of a club or a weight class.",
     "summary": "Found: competitors {competitors}, clubs {clubs}, weight classes {classes}."
   }
 }

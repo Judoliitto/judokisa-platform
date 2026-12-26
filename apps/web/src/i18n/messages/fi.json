@@ -2531,10 +2531,11 @@
     "openWeight": "avoin",
     "noResults": "Ei tuloksia",
     "unfinished": "Kesken",
+    "noPlace": "Ei sijoitusta",
     "foundCompetitors": "Kilpailijat ({count})",
     "foundClasses": "Painoluokat ({count})",
     "noHits": "Ei osumia haulla ”{query}”.",
-    "noHitsHelp": "Haku kattaa sijoituksen saaneet kilpailijat. Tarkista kirjoitusasu tai hae seuran tai painoluokan nimellä.",
+    "noHitsHelp": "Tarkista kirjoitusasu tai hae seuran tai painoluokan nimellä.",
     "summary": "Osumat: kilpailijoita {competitors}, seuroja {clubs}, painoluokkia {classes}."
   }
 }

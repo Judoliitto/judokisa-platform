@@ -5,6 +5,7 @@ import type { ResultMatch } from "@judokisa/results";
 import {
   areMatchesPublic,
   classResults,
+  competitionResults,
   MATCHES_HIDDEN,
   readableName,
 } from "../src/results/public.ts";
@@ -99,5 +100,49 @@ describe("BR-RES-003: whether matches are public is decided in one place", () =>
     assert.equal(areMatchesPublic(null, { under: 13 }), false);
     assert.equal(areMatchesPublic(null, "none"), true);
     assert.equal(areMatchesPublic({ maxAge: null }, "all"), false);
+  });
+});
+
+describe("the list of a competition's results", () => {
+  const person = (ref: string, position: number | null) => ({
+    classId: "k1",
+    position,
+    ref,
+    firstName: "Eeva",
+    lastName: null,
+    club: null,
+    personId: null,
+    enteredFirstName: null,
+    enteredLastName: null,
+  });
+
+  it("names everyone once, and places only who has a placement", () => {
+    const [listed] = competitionResults(
+      {
+        publishedAt: new Date("2026-10-17T15:12:00Z"),
+        classes: [
+          {
+            id: "k1",
+            key: "t13-40",
+            name: "T13-40",
+            status: "finished",
+            weightClass: "-40",
+            category: null,
+            competitorCount: 2,
+          },
+        ],
+        // The first has two places, as a source may give.
+        competitors: [person("7", 1), person("7", 2), person("8", null)],
+      },
+      new Set(),
+    ).classes;
+    assert.deepEqual(
+      listed?.competitors.map((one) => one.ref),
+      ["c1", "c2"],
+    );
+    assert.deepEqual(listed.placements, [
+      { position: 1, ref: "c1" },
+      { position: 2, ref: "c1" },
+    ]);
   });
 });
