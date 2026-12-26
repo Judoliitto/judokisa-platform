@@ -116,8 +116,20 @@ interface RouteBase {
 }
 
 export type Route =
-  | (RouteBase & { readonly method: "get"; readonly cache: CacheClass })
-  | (RouteBase & { readonly method: Exclude<HttpMethod, "get">; readonly cache?: never });
+  | (RouteBase & {
+      readonly method: "get";
+      readonly cache: CacheClass;
+      /**
+       * On a public read that is `x-public-api: first-party`: not offered to outside apps, so other
+       * sites' pages can't read it (conventions §12).
+       */
+      readonly firstParty?: true;
+    })
+  | (RouteBase & {
+      readonly method: Exclude<HttpMethod, "get">;
+      readonly cache?: never;
+      readonly firstParty?: never;
+    });
 
 /** Declares a route with its types checked. */
 export function defineRoute<const R extends Route>(route: R): R {

@@ -1,8 +1,26 @@
 // Module `results-interface` (features/results-interface.md §4).
+import { getClassResults, listCompetitionResults } from "../results/public-http.ts";
 import { listResultsUploads, uploadResults, uploadScope } from "../results/upload-http.ts";
 import { defineRoute } from "../route.ts";
 
 export const resultRoutes = [
+  defineRoute({
+    operationId: "listCompetitionResults",
+    method: "get",
+    path: "/competitions/{competitionId}/results",
+    permission: "competition.view_public",
+    cache: "public-live",
+    handler: listCompetitionResults,
+  }),
+  defineRoute({
+    operationId: "getClassResults",
+    method: "get",
+    path: "/competitions/{competitionId}/results/{classKey}",
+    permission: "competition.view_public",
+    cache: "public-live",
+    firstParty: true,
+    handler: getClassResults,
+  }),
   defineRoute({
     operationId: "uploadResults",
     method: "post",

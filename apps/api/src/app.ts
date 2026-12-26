@@ -159,7 +159,7 @@ export function createApp(options: AppOptions): Hono {
     const answer = errorProblem(error, log);
     const headers = new Headers(answer.options.headers);
     const route = matchedRoutes.get(c.req.raw);
-    if (route && isPublicRead(route)) headers.set("access-control-allow-origin", "*");
+    if (route && isOpenToOtherSites(route)) headers.set("access-control-allow-origin", "*");
     headers.set("content-type", "application/problem+json");
     headers.set("cache-control", CACHE_CONTROL.private);
     headers.set("x-request-id", log.requestId);
@@ -217,6 +217,11 @@ function isPublicRead(route: Route): boolean {
   return route.method === "get" && route.cache !== "private";
 }
 
+/** A public read that pages of any origin may call (conventions §12). */
+function isOpenToOtherSites(route: Route): boolean {
+  return isPublicRead(route) && !route.firstParty;
+}
+
 /** 401 before any operation-specific denial, otherwise default to 404 (authorization.md §10). */
 function deniedProblem(
   route: Route,
@@ -247,8 +252,8 @@ function respond(route: Route, result: ApiResult, log: Logger): Response {
   );
   if (isPublicRead(route)) {
     for (const name of CALLER_HEADERS) headers.delete(name);
-    headers.set("access-control-allow-origin", "*");
   }
+  if (isOpenToOtherSites(route)) headers.set("access-control-allow-origin", "*");
   headers.set("x-request-id", log.requestId);
   log.info("api.response", { status });
   if (result.file) {

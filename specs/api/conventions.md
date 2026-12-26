@@ -139,7 +139,7 @@ Over a limit, the API answers 429 with `Retry-After` (seconds). Limits are in op
 ## 12. Cross-origin access
 
 - Judokisa's own frontend is same-origin and needs no CORS.
-- Public read operations allow any origin (`Access-Control-Allow-Origin: *`) without credentials, so club websites can show competitions and results.
+- Public read operations allow any origin (`Access-Control-Allow-Origin: *`) without credentials, so club websites can show competitions and results. A public read that is `x-public-api: first-party`, such as `getClassResults`, doesn't.
 - Other operations allow no cross-origin browser calls until "Sign in with Judokisa" is designed.
 
 ## 13. Request limits and safety
