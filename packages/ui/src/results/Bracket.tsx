@@ -109,7 +109,7 @@ export function BracketChart({
 }) {
   return (
     <div className="@container w-full min-w-0">
-      <div role="region" aria-label={label} tabIndex={0} className="overflow-x-auto p-1">
+      <div role="region" aria-label={label} tabIndex={0} className="relative overflow-x-auto p-1">
         {/* The one inline style: the number of columns, which the column width follows. */}
         <div className="bracket w-max" style={{ "--rounds": headings.length } as CSSProperties}>
           <div aria-hidden="true" className="mb-2 grid grid-cols-bracket gap-6">
@@ -177,7 +177,7 @@ function Chart({ view, matches, structure }: BracketProps) {
               ))}
             </div>
           ) : (
-            <MatchList view={view} matches={others} />
+            <MatchList view={view} matches={others} rounds={rounds} />
           )}
         </div>
       )}
@@ -367,6 +367,17 @@ export function Bracket(props: BracketProps) {
           <Chart {...props} />
         </div>
       )}
+      {/* Without scripts the other rounds can't be chosen, so the phone lists every match. The
+          web has the chart. */}
+      <noscript>
+        <div className="lg:hidden">
+          <MatchList
+            view={props.view}
+            matches={inNumberOrder(props.matches)}
+            rounds={roundNames(props.view, props.structure)}
+          />
+        </div>
+      </noscript>
     </Section>
   );
 }

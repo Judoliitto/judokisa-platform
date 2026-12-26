@@ -38,6 +38,7 @@
     "@eslint/css": "^2.0.1",
     "@eslint/js": "^10.0.1",
     "@types/node": "^24.19.5",
+    "axe-core": "^4.14.1",
     "eslint": "^10.17.0",
     "eslint-plugin-import-x": "^4.20.3",
     "playwright": "^1.66.1",

@@ -194,6 +194,9 @@ importers:
       '@types/node':
         specifier: ^24.19.5
         version: 24.19.5
+      axe-core:
+        specifier: ^4.14.1
+        version: 4.14.1
       eslint:
         specifier: ^10.17.0
         version: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
@@ -270,6 +273,9 @@ importers:
       '@judokisa/log':
         specifier: workspace:*
         version: link:../../packages/log
+      '@judokisa/results':
+        specifier: workspace:*
+        version: link:../../packages/results
       '@judokisa/ui':
         specifier: workspace:*
         version: link:../../packages/ui
