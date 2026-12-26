@@ -47,14 +47,13 @@ export function otherReason(match: Won): WinReason | null {
 const POINTS = { ippon: 100, waza_ari: 10, yuko: 1, decision: 0 };
 
 /**
- * BR-RES-034: the standings points that the winner gets, from the deciding score only. null when
- * nobody won or the winning score isn't known.
+ * BR-RES-034: the standings points of a winning score, with the reason of "other", as the public
+ * answers give them. null when nobody won or the winning score isn't known.
  */
-export function standingsPoints(match: Won): number | null {
-  const score = winningScore(match);
+export function pointsFor(score: WinningScore | null, reason: string | null): number | null {
   if (score === null || score === "not_available") return null;
   if (score !== "other") return POINTS[score];
-  switch (otherReason(match)) {
+  switch (reason) {
     case "decision":
       return POINTS.decision;
     case "hansoku_make":
@@ -65,4 +64,9 @@ export function standingsPoints(match: Won): number | null {
     default:
       return null;
   }
+}
+
+/** The standings points that the winner of a match gets, from the deciding score only. */
+export function standingsPoints(match: Won): number | null {
+  return pointsFor(winningScore(match), otherReason(match));
 }

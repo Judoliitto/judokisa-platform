@@ -293,7 +293,9 @@ describe("Results: pools", () => {
       ...P11_50,
       structure: { ...P11_50.structure, pools: [must(a), { ...second, rows: shared }] },
     });
-    assert.equal(screen.getAllByText("Jatkoon").length, 4);
+    for (const name of ["Pooli A, taulukko", "Pooli B, taulukko"]) {
+      assert.equal(region(name).getAllByText("Jatkoon").length, 2);
+    }
     assert.ok(screen.getByText(new RegExp(FI.orderCalculated)));
     assert.ok(screen.queryByText(FI.orderFromSource) === null);
     const ranks = region("Pooli B, taulukko")

@@ -153,6 +153,28 @@ export const publicRoutes = [
     shows: ["Kilpailijat (1)", "Oona Pihlajamaa"],
     open: (page) => search(page, "Hae kilpailijaa, seuraa tai painoluokkaa", "Oona Pihlaj"),
   },
+  // The class page of the demo results (AC-RES-011; features/results-interface.md §5): a
+  // knock-out, a pool and two pools. class-results.test.mjs checks them further.
+  {
+    path: "/kilpailut/turun-syysjudo-2026/tulokset/t18-57",
+    locale: "fi",
+    shows: ["T18 −57 kg", "Sijoitukset", "Pudotuspelit ja keräily"],
+  },
+  {
+    path: "/en/kilpailut/turun-syysjudo-2026/tulokset/t18-57",
+    locale: "en",
+    shows: ["T18 −57 kg", "Placements"],
+  },
+  {
+    path: "/kilpailut/turun-syysjudo-2026/tulokset/t15-36",
+    locale: "fi",
+    shows: ["T15 −36 kg", "Ruudussa on voitosta saadut sijoituspisteet"],
+  },
+  {
+    path: "/kilpailut/turun-syysjudo-2026/tulokset/p11-50",
+    locale: "fi",
+    shows: ["P11 −50 kg", "Jatko-ottelut", "Pooli B"],
+  },
   // Aino Koskinen's public competitor page (AC-REC-001). Her competitions show as a list on the
   // phone and a table on the web; competitor-page.test.mjs checks them.
   {

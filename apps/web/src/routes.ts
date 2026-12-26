@@ -18,6 +18,9 @@ export default [
       route("tulokset", "routes/competition-results.tsx"),
       route("ilmoittautuminen", "routes/competition-registration.tsx"),
     ]),
+    // The results of one class (features/results-interface.md §5), outside the competition
+    // page's header and tabs.
+    route("kilpailut/:slug/tulokset/:classKey", "routes/class-results.tsx"),
     // A competitor's public page (features/competitor-record.md §5).
     route("kilpailijat/:personId", "routes/competitor.tsx"),
     route("seurat", "routes/clubs.tsx"),
