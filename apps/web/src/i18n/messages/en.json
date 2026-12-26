@@ -1454,7 +1454,8 @@
           "text": "Nothing was published. Reload the page in your browser and choose the files again. If it happens again, contact the Judo Federation."
         }
       },
-      "publicResults": "See the public results"
+      "publicResults": "See the public results",
+      "warningsAgain": "To see the warnings and names of the published results again, choose the same files. Nothing changes until you publish."
     },
     "resultsSummary": {
       "notPublished": "These results have not been published yet.",
@@ -1472,33 +1473,42 @@
       "warning": {
         "unlinked_competitor": {
           "title": "{count, plural, one {# competitor is not linked} other {# competitors are not linked}}",
-          "text": "{count, plural, one {Their results show by name, but not on their own page.} other {Their results show by name, but not on their own pages.}}"
+          "text": "{count, plural, one {Their results show by name, but not on their own page.} other {Their results show by name, but not on their own pages.}}",
+          "action": "If the competitor is entered in Judokisa, check in JudoShiai that the Id field has the ID from the file downloaded from Judokisa and that the name is right. Then make the results folder again and choose its files. Others need no correction."
         },
         "unmatched_class": {
           "title": "{classCount, plural, one {Weight class {classes} is not in Judokisa} other {# weight classes are not in Judokisa}}",
-          "text": "{classCount, plural, one {It is published under this name.} other {{classes} are published under these names.}}"
+          "text": "{classCount, plural, one {It is published under this name.} other {{classes} are published under these names.}}",
+          "action": "If the name of the class is wrong, correct it in JudoShiai, make the results folder again and choose its files. If you made or joined the class at the venue, there is nothing to correct."
         },
         "unfinished_class": {
           "title": "{count, plural, one {# weight class is unfinished} other {# weight classes are unfinished}}",
-          "text": "{classes}: shown as “In progress”, without placements."
+          "text": "{classes}: shown as “In progress”, without placements.",
+          "action": "If the matches have been fought, enter the missing results in JudoShiai, make the results folder again and choose its files."
         },
         "unknown_competitor": {
           "title": "{count, plural, one {# competitor is missing from the files} other {# competitors are missing from the files}}",
-          "text": "{classes}: shown as “Name not available”, without a club."
+          "text": "{count, plural, one {The competitor is} other {They are}} shown as “Name not available”, without a club.",
+          "action": "In JudoShiai, set Results → GDPR: age limits to 0, make the results folder again and choose its files."
         },
         "placements_disagree": {
           "title": "{classes}: placements and matches disagree",
-          "text": "Create the folder again in JudoShiai with Create Statistics ticked. Accept only if the placements are certainly right."
+          "text": "The placements of the class contradict its matches.",
+          "action": "Make the results folder again in JudoShiai with Create Statistics ticked and choose its files. Use these files only if you are sure the placements are right."
         },
         "date_unreadable": {
           "title": "The date could not be read",
-          "text": "Make sure that the files are from this competition."
+          "text": "The date of the files couldn't be compared with the competition's.",
+          "action": "Make sure the files are from this competition. If they are not, choose the results folder of the right one."
         },
         "missing_class": {
           "title": "{classCount, plural, one {{classes} is missing from the new results} other {# weight classes are missing from the new results}}",
-          "text": "{classCount, plural, one {It is removed from the public pages.} other {{classes} are removed from the public pages.}}"
+          "text": "{classCount, plural, one {It is removed from the public pages.} other {{classes} are removed from the public pages.}}",
+          "action": "If the class should be shown, check that it is in JudoShiai, make the results folder again and choose its files."
         }
-      }
+      },
+      "toDo": "How to fix:",
+      "competitorsInClass": "{count, plural, one {# competitor} other {# competitors}}"
     },
     "resultsRefused": {
       "unchanged": "The results published earlier are shown as before.",
@@ -1521,7 +1531,7 @@
       },
       "unknown_class": {
         "title": "A weight class is missing from the files",
-        "text": "A match or placement refers to a weight class that is not there. Create the folder again in JudoShiai."
+        "text": "{hasItem, select, yes {Item {item} of {file} refers to a class that does not exist. } other {A match or placement refers to a class that does not exist. }}Make the results folder again in JudoShiai and choose its files."
       },
       "wrong_date": {
         "title": "The files are from another day",

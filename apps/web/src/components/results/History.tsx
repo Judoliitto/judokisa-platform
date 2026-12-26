@@ -23,6 +23,8 @@ export function History({
 }) {
   const t = useTranslations("manage.resultsHistory");
   const publishedAt = usePublishedAt();
+  const locale = useLocale();
+  const list = new Intl.ListFormat(locale, { type: "conjunction" });
 
   const rows = uploads.map((upload) => {
     const at = publishedAt(upload.publishedAt);
@@ -35,7 +37,10 @@ export function History({
     ].join(" · ");
     const warnings =
       warningGroups(upload.warnings)
-        .map((group) => t(`warnings.${group.code}`, { count: group.count }))
+        .map(({ code, count, classNames }) => {
+          const summary = t(`warnings.${code}`, { count });
+          return classNames.length > 0 ? `${summary} (${list.format(classNames)})` : summary;
+        })
         .join(" · ") || t("noWarnings");
     const state = (
       <StatusBadge tone={upload.isShown ? "success" : "neutral"} variant="chip">
@@ -44,7 +49,14 @@ export function History({
     );
     return {
       id: upload.id,
-      cells: { at, by, content, warnings, state },
+      // The warnings take the width; a date or a state must not break in the middle.
+      cells: {
+        at: <span className="whitespace-nowrap">{at}</span>,
+        by,
+        content,
+        warnings,
+        state: <span className="whitespace-nowrap">{state}</span>,
+      },
       phone: (
         <div className="flex flex-col items-start gap-1">
           {state}

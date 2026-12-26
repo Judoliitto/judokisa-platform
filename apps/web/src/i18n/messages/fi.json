@@ -1454,7 +1454,8 @@
           "text": "Mitään ei julkaistu. Päivitä sivu selaimessa ja valitse tiedostot uudelleen. Jos sama toistuu, ota yhteyttä Judoliittoon."
         }
       },
-      "publicResults": "Näytä julkiset tulokset"
+      "publicResults": "Näytä julkiset tulokset",
+      "warningsAgain": "Näet julkaistujen tulosten huomiot ja nimet uudelleen valitsemalla samat tiedostot. Mitään ei muutu, ennen kuin julkaiset."
     },
     "resultsSummary": {
       "notPublished": "Näitä tuloksia ei ole vielä julkaistu.",
@@ -1472,33 +1473,42 @@
       "warning": {
         "unlinked_competitor": {
           "title": "{count, plural, one {# kilpailija ei linkity} other {# kilpailijaa ei linkity}}",
-          "text": "{count, plural, one {Hänen tuloksensa näkyvät nimellä, mutta eivät hänen omalla sivullaan.} other {Heidän tuloksensa näkyvät nimellä, mutta eivät heidän omilla sivuillaan.}}"
+          "text": "{count, plural, one {Hänen tuloksensa näkyvät nimellä, mutta eivät hänen omalla sivullaan.} other {Heidän tuloksensa näkyvät nimellä, mutta eivät heidän omilla sivuillaan.}}",
+          "action": "Jos kilpailija on ilmoittautunut Judokisassa, tarkista JudoShiaissa, että Id-kentässä on Judokisasta ladatun tiedoston tunnus ja että nimi on oikein. Tee sitten tuloskansio uudelleen ja valitse sen tiedostot. Muita ei tarvitse korjata."
         },
         "unmatched_class": {
           "title": "{classCount, plural, one {Painoluokkaa {classes} ei ole Judokisassa} other {# painoluokkaa ei ole Judokisassa}}",
-          "text": "{classCount, plural, one {Se julkaistaan tällä nimellä.} other {{classes} julkaistaan näillä nimillä.}}"
+          "text": "{classCount, plural, one {Se julkaistaan tällä nimellä.} other {{classes} julkaistaan näillä nimillä.}}",
+          "action": "Jos painoluokan nimi on väärin, korjaa se JudoShiaissa, tee tuloskansio uudelleen ja valitse sen tiedostot. Jos teit tai yhdistit painoluokan kilpailupaikalla, mitään ei tarvitse korjata."
         },
         "unfinished_class": {
           "title": "{count, plural, one {# painoluokka on kesken} other {# painoluokkaa on kesken}}",
-          "text": "{classes}: näkyy tekstillä ”Kesken”, ilman sijoituksia."
+          "text": "{classes}: näkyy tekstillä ”Kesken”, ilman sijoituksia.",
+          "action": "Jos ottelut on jo käyty, kirjaa puuttuvat tulokset JudoShiaihin, tee tuloskansio uudelleen ja valitse sen tiedostot."
         },
         "unknown_competitor": {
           "title": "{count, plural, one {# kilpailija puuttuu tiedostoista} other {# kilpailijaa puuttuu tiedostoista}}",
-          "text": "{classes}: näkyy tekstillä ”Nimi ei saatavilla”, ilman seuraa."
+          "text": "{count, plural, one {Hän näkyy} other {He näkyvät}} tekstillä ”Nimi ei saatavilla”, ilman seuraa.",
+          "action": "Aseta JudoShiaissa Tulokset → GDPR: ikärajat 0, tee tuloskansio uudelleen ja valitse sen tiedostot."
         },
         "placements_disagree": {
           "title": "{classes}: sijoitukset ja ottelut eivät täsmää",
-          "text": "Tee kansio JudoShiaissa uudelleen rasti Tee tilastot päällä. Hyväksy vain, jos sijoitukset ovat varmasti oikein."
+          "text": "Painoluokan sijoitukset ovat ristiriidassa sen otteluiden kanssa.",
+          "action": "Tee tuloskansio JudoShiaissa uudelleen rasti Tee tilastot päällä ja valitse sen tiedostot. Näitä tiedostoja voi käyttää vain, jos sijoitukset ovat varmasti oikein."
         },
         "date_unreadable": {
           "title": "Päiväystä ei voitu lukea",
-          "text": "Varmista, että tiedostot ovat tästä kilpailusta."
+          "text": "Tiedostojen päiväystä ei voitu verrata kilpailun päivään.",
+          "action": "Varmista, että tiedostot ovat tästä kilpailusta. Jos eivät ole, valitse oikean kilpailun tuloskansio."
         },
         "missing_class": {
           "title": "{classCount, plural, one {{classes} puuttuu uusista tuloksista} other {# painoluokkaa puuttuu uusista tuloksista}}",
-          "text": "{classCount, plural, one {Se poistuu julkisilta sivuilta.} other {{classes} poistuvat julkisilta sivuilta.}}"
+          "text": "{classCount, plural, one {Se poistuu julkisilta sivuilta.} other {{classes} poistuvat julkisilta sivuilta.}}",
+          "action": "Jos painoluokan pitää näkyä, tarkista, että se on JudoShiaissa, tee tuloskansio uudelleen ja valitse sen tiedostot."
         }
-      }
+      },
+      "toDo": "Näin korjaat:",
+      "competitorsInClass": "{count, plural, one {# kilpailija} other {# kilpailijaa}}"
     },
     "resultsRefused": {
       "unchanged": "Aiemmin julkaistut tulokset näkyvät ennallaan.",
@@ -1521,7 +1531,7 @@
       },
       "unknown_class": {
         "title": "Painoluokka puuttuu tiedostoista",
-        "text": "Ottelu tai sijoitus viittaa painoluokkaan, jota ei ole. Tee kansio JudoShiaissa uudelleen."
+        "text": "{hasItem, select, yes {Tiedoston {file} kohta {item} viittaa painoluokkaan, jota ei ole. } other {Ottelu tai sijoitus viittaa painoluokkaan, jota ei ole. }}Tee tuloskansio JudoShiaissa uudelleen ja valitse sen tiedostot."
       },
       "wrong_date": {
         "title": "Tiedostot ovat toiselta päivältä",
