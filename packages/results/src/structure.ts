@@ -171,11 +171,27 @@ const bronzePlace = (slot: number): MatchPlace => ({
   slot,
 });
 
+/** Those whom the source marks as withdrawn or disqualified. */
+const markedIn = ({ competitors }: Pick<ResultClass, "competitors">): ReadonlySet<string> =>
+  new Set(competitors.filter((one) => one.withdrawn).map((one) => one.ref));
+
+/**
+ * Who goes on from a match of a bracket: also from one that was not fought because the source
+ * marks the other as withdrawn (BR-RES-035).
+ */
+function advancing(match: ResultMatch, marked: ReadonlySet<string>): string | null {
+  const refs = contestants(match);
+  if (match.isBye) return refs.length === 1 ? (refs[0] ?? null) : null;
+  if (match.status === "finished") return isDecided(match) ? winnerOf(match) : null;
+  const present = refs.filter((ref) => !marked.has(ref));
+  return refs.length === 2 && present.length === 1 ? (present[0] ?? null) : null;
+}
+
 /**
  * The main bracket is where everyone is unbeaten. Its rounds, each from the top down, and the
  * other matches; null when the matches form no whole bracket.
  */
-function mainBracket(matches: readonly ResultMatch[]) {
+function mainBracket(matches: readonly ResultMatch[], marked: ReadonlySet<string>) {
   const rounds: Map<number, ResultMatch>[] = [];
   const others: ResultMatch[] = [];
   const beaten = new Set<string>();
@@ -184,9 +200,8 @@ function mainBracket(matches: readonly ResultMatch[]) {
 
   for (const match of matches) {
     const refs = contestants(match);
-    const [first, second] = refs;
-    if (first === undefined || !(match.isBye ? second === undefined : isDecided(match)))
-      return null;
+    const winner = advancing(match, marked);
+    if (winner === null) return null;
     if (refs.every((ref) => beaten.has(ref))) {
       others.push(match);
       continue;
@@ -199,17 +214,24 @@ function mainBracket(matches: readonly ResultMatch[]) {
     let slot = rounds[0]?.size ?? 0;
     if (round > 0) {
       // Fed by two matches next to each other: 0 and 1, 2 and 3 and so on.
-      const [one, two] = before.map((feeder) => feeder?.slot ?? 0);
-      if (one === undefined || two === undefined || one === two) return null;
+      const one = before[0]?.slot ?? 0;
+      let two = before[1]?.slot;
+      if (match.isBye) {
+        // The one who won the match next to it withdrew after that.
+        two = one % 2 === 0 ? one + 1 : one - 1;
+        const absent = [...won].find(([, last]) => last.slot === two && last.wins === round)?.[0];
+        if (absent === undefined || !marked.has(absent) || beaten.has(absent)) return null;
+        beaten.add(absent);
+      }
+      if (two === undefined || one === two) return null;
       slot = Math.floor(one / 2);
       if (slot !== Math.floor(two / 2)) return null;
     }
     const own = (rounds[round] ??= new Map<number, ResultMatch>());
     if (own.has(slot)) return null;
     own.set(slot, match);
-    won.set((match.isBye ? first : winnerOf(match)) ?? first, { slot, wins: round + 1 });
-    const loser = loserOf(match);
-    if (loser !== null) beaten.add(loser);
+    won.set(winner, { slot, wins: round + 1 });
+    for (const ref of refs) if (ref !== winner) beaten.add(ref);
   }
 
   const size = rounds[0]?.size ?? 0;
@@ -222,8 +244,12 @@ function mainBracket(matches: readonly ResultMatch[]) {
   };
 }
 
-function knockout(matches: readonly ResultMatch[], places: Places): Found | null {
-  const bracket = mainBracket(matches);
+function knockout(
+  matches: readonly ResultMatch[],
+  places: Places,
+  marked: ReadonlySet<string>,
+): Found | null {
+  const bracket = mainBracket(matches, marked);
   const final = bracket?.rounds.at(-1)?.[0];
   if (!bracket || !final || !isDecided(final)) return null;
   const last = lastMatches(matches);
@@ -234,8 +260,8 @@ function knockout(matches: readonly ResultMatch[], places: Places): Found | null
   const isLast = (match: ResultMatch) =>
     contestants(match).every((ref) => last.get(ref) === match.number);
   const isBronze = (match: ResultMatch) => {
-    const winner = match.isBye ? contestants(match)[0] : winnerOf(match);
-    return winner != null && isLast(match) && places.of(winner) === 3;
+    const winner = advancing(match, marked);
+    return winner !== null && isLast(match) && places.of(winner) === 3;
   };
   const bronzes = others.filter(isBronze);
   const eliminated = matches.filter((match) => {
@@ -287,7 +313,9 @@ export function workOutStructure(resultClass: ResultClass): WorkedOutStructure {
   const found = isUnique
     ? (bestOfThree(matches, places) ??
       singlePool(matches) ??
-      (isOver ? (twoPools(matches, places) ?? knockout(matches, places)) : null))
+      (isOver
+        ? (twoPools(matches, places) ?? knockout(matches, places, markedIn(resultClass)))
+        : null))
     : null;
   // Without placements yet, there is nothing to disagree with.
   const isConfirmed = found !== null && (found.isConfirmed || !isOver);
@@ -310,15 +338,15 @@ export function workOutStructure(resultClass: ResultClass): WorkedOutStructure {
 const numbers = (matches: readonly ResultMatch[]) => matches.map((match) => match.number);
 
 /** The repechage by rounds: each match by the repechage wins, byes included, behind it. */
-function repechageRounds(matches: readonly ResultMatch[]): number[][] {
+function repechageRounds(matches: readonly ResultMatch[], marked: ReadonlySet<string>): number[][] {
   const wins = new Map<string, number>();
   const rounds: number[][] = [];
   for (const match of matches) {
     const refs = contestants(match);
     const round = Math.max(0, ...refs.map((ref) => wins.get(ref) ?? 0));
     (rounds[round] ??= []).push(match.number);
-    const winner = match.isBye ? refs[0] : winnerOf(match);
-    if (winner != null) wins.set(winner, round + 1);
+    const winner = advancing(match, marked);
+    if (winner !== null) wins.set(winner, round + 1);
   }
   return rounds;
 }
@@ -377,7 +405,9 @@ export function describeStructure(resultClass: ResultClass): ClassStructure {
     const own = bySlot(main.filter((match) => match.place?.round === name));
     return own.length > 0 ? [{ name, matches: numbers(own) }] : [];
   });
-  const repechage = repechageRounds(inPhase("repechage")).map((own) => ({ matches: own }));
+  const repechage = repechageRounds(inPhase("repechage"), markedIn(resultClass)).map((own) => ({
+    matches: own,
+  }));
   const bronze = numbers(bySlot(inPhase("bronze")));
 
   const places = new Places(resultClass);

@@ -120,7 +120,7 @@ export function readJudoshiaiFiles(
   if (!parsed.ok) return parsed;
   const date = readDate(parsed.files.info.date);
   if (date !== null && dates && (date < dates.first || date > dates.last)) {
-    return { ok: false, errors: [{ code: "wrong_date", file: "info.json", field: "date" }] };
+    return { ok: false, errors: [{ code: "wrong_date", file: "info.json", item: null }] };
   }
   return {
     ok: true,
