@@ -693,6 +693,63 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/competitions/{competitionId}/results-uploads": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        competitionId: components["parameters"]["CompetitionId"];
+      };
+      cookie?: never;
+    };
+    /**
+     * Published results of the competition, newest first, and whether the caller may upload
+     * @description For the JudoShiai Operator, Competition Manager and Competition Responsible of the
+     *     competition, and Administrators (BR-RES-015). Each different content is listed once, at the
+     *     time it was last published. Refused and only checked files aren't listed. The kept files
+     *     can't be downloaded.
+     */
+    get: operations["listResultsUploads"];
+    put?: never;
+    /**
+     * Check or publish the competition's results from files
+     * @description The JudoShiai Operator of the competition until it is completed or cancelled, and
+     *     Administrators (BR-RES-015). `dryRun=true` checks the files and keeps nothing. Without it the
+     *     results replace everything the competition shows (BR-RES-023) and the files are kept
+     *     (BR-RES-026). Send the `version` of the check as `If-Match`, so that nobody else's results
+     *     are replaced unseen.
+     *
+     *     Refused, in this order, with nothing changed:
+     *     - 400 `if_match_required` when publishing without `If-Match`.
+     *     - 409 `results_not_open` before the first day of the competition, and for a draft or
+     *       cancelled one (BR-RES-016).
+     *     - 400 `malformed_request` and 415 `unsupported_media_type`: not a multipart form.
+     *     - 422 `validation_failed` at `/files/{index}` with `unknown_file` or `duplicate`, at
+     *       `/acceptedWarnings/{index}` with `invalid_value`, or for the form with `too_many_parts`;
+     *       422 `unknown_field`. File names are never repeated in an answer.
+     *     - 422 `results_files_refused` (BR-RES-017). Each issue has the params `file` (a file name or
+     *       null) and `item` (which competitor, class, result or match of the file, from 1, or null),
+     *       and one of the codes `files_too_large` (over 5 MB in all), `file_missing`, `invalid_json`,
+     *       `unexpected_form`, `unknown_class` (a match or placement of a class that is in no file)
+     *       and `wrong_date` (not of the competition's dates).
+     *     - 412 `version_mismatch` when publishing: other results are shown than `If-Match` names.
+     *       Check the files again. The `ETag` is the version shown now.
+     *     - 422 `warnings_not_accepted` when publishing (BR-RES-018): an issue at `/acceptedWarnings`
+     *       with the code of each warning that was not accepted.
+     *     - 403 also when the competition was completed while the request was running.
+     *
+     *     Files with the results that are already shown change nothing, whatever `If-Match` says: the
+     *     answer is 200 `unchanged` (BR-RES-025). After a lost connection, read the uploads to see what
+     *     is shown.
+     */
+    post: operations["uploadResults"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/competitions/{competitionId}/settings": {
     parameters: {
       query?: never;
@@ -3038,6 +3095,84 @@ export interface components {
      * @enum {string}
      */
     RegistrationState: "not_open_yet" | "open" | "full" | "closed";
+    ResultsCounts: {
+      classes: number;
+      competitors: number;
+      linkedCompetitors: number;
+      /** @description Without byes. */
+      matches: number;
+      placements: number;
+    };
+    ResultsUpload: {
+      counts: components["schemas"]["ResultsCounts"];
+      id: components["schemas"]["Uuid"];
+      isShown: boolean;
+      /** Format: date-time */
+      publishedAt: string;
+      /** @description Null for a local import (BR-RES-031). */
+      publishedBy: {
+        name: string;
+      } | null;
+      /** @description Those that were accepted. */
+      warnings: components["schemas"]["ResultsWarning"][];
+    };
+    ResultsUploadList: {
+      items: components["schemas"]["ResultsUpload"][];
+      nextCursor: string | null;
+      /**
+       * @description Whether the caller can upload now: `open`; `not_open` (they may, but not yet, or not for
+       *     a draft or cancelled competition); `ended` (they could until the competition was
+       *     completed or cancelled); `not_allowed`.
+       * @enum {string}
+       */
+      uploadState: "open" | "not_open" | "ended" | "not_allowed";
+    };
+    ResultsUploadOutcome: {
+      counts: components["schemas"]["ResultsCounts"];
+      /**
+       * @description `would_publish` (dry run), `published`, or `unchanged` when these results are shown
+       *     already.
+       * @enum {string}
+       */
+      outcome: "would_publish" | "published" | "unchanged";
+      /**
+       * @description Who is behind the warnings `unlinked_competitor`, as received, for the uploader only
+       *     (Q167). Competitors without a name are only counted, in `unknown_competitor`.
+       */
+      unlinkedCompetitors: {
+        className: string;
+        club: string | null;
+        firstName: string | null;
+        lastName: string | null;
+      }[];
+      /**
+       * @description Which results are shown now, for `If-Match` when publishing. Also before the first ones
+       *     are published.
+       */
+      version: string;
+      warnings: components["schemas"]["ResultsWarning"][];
+    };
+    ResultsWarning: {
+      /** @description As received; null when it is about the whole competition. */
+      className: string | null;
+      code: components["schemas"]["ResultsWarningCode"];
+      count: number;
+    };
+    /**
+     * @description What publishing needs accepted (BR-RES-018): `placements_disagree` (with the matches),
+     *     `unknown_competitor` (in no file), `unfinished_class`, `date_unreadable`,
+     *     `unlinked_competitor` (no entry), `unmatched_class` (no such class in Judokisa) and
+     *     `missing_class` (shown now but not in these files).
+     * @enum {string}
+     */
+    ResultsWarningCode:
+      | "placements_disagree"
+      | "unknown_competitor"
+      | "unfinished_class"
+      | "date_unreadable"
+      | "unlinked_competitor"
+      | "unmatched_class"
+      | "missing_class";
     SessionAccess: {
       accessToken: string;
     };
@@ -3251,7 +3386,7 @@ export interface components {
         "application/problem+json": components["schemas"]["Problem"];
       };
     };
-    /** @description Request body is not `application/json`. */
+    /** @description Request body is not `application/json`, or of the type that the operation names. */
     UnsupportedMediaType: {
       headers: {
         [name: string]: unknown;
@@ -4264,6 +4399,106 @@ export interface operations {
       400: components["responses"]["BadRequest"];
       401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];
+      422: components["responses"]["UnprocessableContent"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  listResultsUploads: {
+    parameters: {
+      query?: {
+        /** @description Opaque cursor from a previous page's `nextCursor`. Expires after 24 hours. */
+        cursor?: components["parameters"]["Cursor"];
+        /** @description Maximum items per page (conventions §8). */
+        limit?: components["parameters"]["Limit"];
+      };
+      header?: never;
+      path: {
+        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        competitionId: components["parameters"]["CompetitionId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The uploads. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ResultsUploadList"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  uploadResults: {
+    parameters: {
+      query?: {
+        /**
+         * @description Validate and report warnings and the outcome without saving anything (conventions §6).
+         *     A dry-run result is not a promise; warnings are evaluated again on the real request.
+         */
+        dryRun?: components["parameters"]["DryRun"];
+      };
+      header?: {
+        /** @description The `version` of the shown results that these replace. Required without `dryRun`. */
+        "If-Match"?: string;
+      };
+      path: {
+        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        competitionId: components["parameters"]["CompetitionId"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": {
+          /** @description One part for each code. Ignored in a dry run. */
+          acceptedWarnings?: components["schemas"]["ResultsWarningCode"][];
+          /**
+           * @description Each once, with its own file name: `info.json`, `categories.json`,
+           *     `competitors.json`, `results.json` and `matches.json`. No other files.
+           */
+          files: string[];
+        };
+      };
+    };
+    responses: {
+      /** @description Checked only, or these results are shown already. Nothing has changed. */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ResultsUploadOutcome"];
+        };
+      };
+      /** @description Published. There is no `Location`; the upload is the first of `listResultsUploads`. */
+      201: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ResultsUploadOutcome"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      412: components["responses"]["PreconditionFailed"];
+      415: components["responses"]["UnsupportedMediaType"];
       422: components["responses"]["UnprocessableContent"];
       429: components["responses"]["TooManyRequests"];
       500: components["responses"]["InternalError"];

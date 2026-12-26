@@ -146,7 +146,6 @@ async function importFolder(
       replaces: checked.shownResultSetId,
       acceptedWarnings: warnings.map(({ code }) => code),
       uploadedByAccountId: null,
-      storageKey: null,
       via: "local_import",
     },
   );

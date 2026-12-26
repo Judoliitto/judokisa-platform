@@ -40,6 +40,14 @@ export async function loadShownResults(
   return rows[0] ?? null;
 }
 
+export async function isShownSet(tx: Tx, resultSetId: string): Promise<boolean> {
+  const { rows } = await tx.query(
+    "SELECT 1 FROM competition_results WHERE current_result_set_id = $1",
+    [resultSetId],
+  );
+  return rows.length > 0;
+}
+
 /** Null when there is no such competition. */
 export async function loadCompetitionFacts(
   db: Tx,

@@ -5,7 +5,7 @@
 // A set is written in batches while nobody reads it, and one short transaction then shows it
 // (BR-RES-024). Two imports at the same time write sets of their own; the later one to publish
 // finds that the results it was to replace are no longer shown, and gives up.
-import { uuidv7Generator, type Clock, type TransactionRunner } from "@judokisa/db";
+import { uuidv7Generator, type Clock, type TransactionRunner, type Tx } from "@judokisa/db";
 import { errorFields, logId, type Logger } from "@judokisa/log";
 import type { CompetitionResults, ResultsWarning } from "@judokisa/results";
 import { appendAudit } from "../audit.ts";
@@ -16,6 +16,7 @@ import {
   type ImportPlan,
   type ImportWarning,
   type ImportWarningCode,
+  type UnlinkedCompetitor,
 } from "./plan.ts";
 import {
   deleteSeededBatch,
@@ -23,6 +24,7 @@ import {
   holdResultSet,
   insertBatch,
   insertResultSet,
+  isShownSet,
   loadCompetitionFacts,
   loadShownResults,
   otherResultSets,
@@ -31,7 +33,7 @@ import {
   showResultSet,
 } from "./repository.ts";
 
-export type { ImportCounts, ImportWarning, ImportWarningCode } from "./plan.ts";
+export type { ImportCounts, ImportWarning, ImportWarningCode, UnlinkedCompetitor } from "./plan.ts";
 
 export interface ImportServices {
   readonly db: Database;
@@ -50,6 +52,7 @@ export interface ReceivedResults {
 export interface CheckedResults {
   readonly counts: ImportCounts;
   readonly warnings: readonly ImportWarning[];
+  readonly unlinkedCompetitors: readonly UnlinkedCompetitor[];
   /** The set shown now, to give as `replaces`. Null when the competition shows none. */
   readonly shownResultSetId: string | null;
   /** Publishing would change nothing (BR-RES-025). */
@@ -60,11 +63,22 @@ export interface ImportRequest extends ReceivedResults {
   /** The set that these results replace, as the caller last saw it; null for none. */
   readonly replaces: string | null;
   readonly acceptedWarnings: readonly ImportWarningCode[];
-  /** Null for a local import, as is the storage key. */
+  /** Null for a local import. */
   readonly uploadedByAccountId: string | null;
-  readonly storageKey: string | null;
+  /** Without it, what was received isn't kept (BR-RES-031). */
+  readonly upload?: ReceivedUpload;
   /** For the audit log. */
   readonly via: string;
+}
+
+/** What was received, kept only if its results are published (BR-RES-026). */
+export interface ReceivedUpload {
+  /** Stores it and gives its storage key. Called once it is certain that something would change. */
+  store(): Promise<string>;
+  /** Runs in the transaction that shows the results. Throws to stop it: nothing is then shown. */
+  publish(tx: Tx, uploadId: string): Promise<void>;
+  /** The results weren't published. Never throws. */
+  discard(): Promise<void>;
 }
 
 export type ImportOutcome =
@@ -87,6 +101,7 @@ export async function checkResults(
   return {
     counts: plan.counts,
     warnings: plan.warnings,
+    unlinkedCompetitors: plan.unlinkedCompetitors,
     shownResultSetId: facts.shown?.resultSetId ?? null,
     alreadyShown: facts.shown?.contentHash === plan.contentHash,
   };
@@ -111,17 +126,22 @@ export async function importResults(
 
   const nextId = uuidv7Generator(clock);
   const resultSetId = nextId();
+  const undo = async () => {
+    await removeSets(services, [resultSetId]);
+    await request.upload?.discard();
+  };
   let published: Published | Settled;
   try {
+    const storageKey = (await request.upload?.store()) ?? null;
     published = (await writeSet(services, competitionId, plan, resultSetId, nextId))
-      ? await publishSet(services, request, plan, resultSetId, nextId)
+      ? await publishSet(services, request, plan, { resultSetId, storageKey, nextId })
       : { outcome: "replaced_by_another" };
   } catch (error) {
-    await removeSets(services, [resultSetId]);
+    await undo();
     throw error;
   }
   if (published.outcome !== "published") {
-    await removeSets(services, [resultSetId]);
+    await undo();
     return published;
   }
 
@@ -181,9 +201,9 @@ function publishSet(
   { transactions, clock }: ImportServices,
   request: ImportRequest,
   plan: ImportPlan,
-  resultSetId: string,
-  nextId: () => string,
+  set: { resultSetId: string; storageKey: string | null; nextId: () => string },
 ): Promise<Published | Settled> {
+  const { resultSetId, storageKey, nextId } = set;
   const { competitionId, uploadedByAccountId } = request;
   const [showId, newUploadId] = [nextId(), nextId()];
   return transactions.write("results.publish", async (tx) => {
@@ -199,10 +219,11 @@ function publishSet(
       uploadedByAccountId,
       appClientId: null,
       contentHash: plan.contentHash,
-      storageKey: request.storageKey,
+      storageKey,
       report: { counts: plan.counts, warnings: plan.warnings },
       now,
     });
+    await request.upload?.publish(tx, uploadId);
     await appendAudit(tx, {
       occurredAt: now,
       actorAccountId: uploadedByAccountId,
@@ -230,8 +251,11 @@ async function removeSets(
   seededOf?: string,
 ): Promise<void> {
   try {
+    // A set can be shown although publishing it failed: the answer to the commit was lost.
+    const removeBatch = async (tx: Tx, id: string) =>
+      (await isShownSet(tx, id)) || (await deleteSetBatch(tx, id));
     for (const id of ids) {
-      while (!(await transactions.write("results.remove", (tx) => deleteSetBatch(tx, id))));
+      while (!(await transactions.write("results.remove", (tx) => removeBatch(tx, id))));
     }
     if (seededOf === undefined) return;
     while (!(await transactions.write("results.remove", (tx) => deleteSeededBatch(tx, seededOf))));

@@ -357,6 +357,8 @@ Every upload is stored unchanged so everything below can be regenerated (§4.7, 
 | error_code | text | | No PD in errors |
 | received_at, processed_at | timestamp | | |
 
+**ResultFiles:** the files of each upload published in the browser: competition_id, results_upload_id, storage_key (unique), kept_at. Publishing the same content again keeps its files too, and `storage_key` of the ResultsUpload is the latest. The row is made before the files are stored. Without kept_at the upload wasn't published: its files and row are removed at once, or by the next upload that publishes once they are an hour old (features/results-interface.md §10).
+
 What live uploads and files migrated from the current system add is decided with ADR-0006 and `features/migration.md`.
 
 ### Derived, regenerable

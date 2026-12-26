@@ -23,6 +23,16 @@ export interface Services {
   readonly transactions: TransactionRunner;
   /** The only way a feature sends a notification (features/notifications.md, BR-NTF-002). */
   readonly notifications: import("./notifications/service.ts").Notifications;
+  /** Private files. Missing where there is no storage yet: what must keep a file then answers 503. */
+  readonly files?: import("./storage/storage.ts").FileStorage;
+}
+
+/** The body of an `upload` route, which the router leaves unread. */
+export interface UploadBody {
+  /** The `Content-Type` header. */
+  readonly contentType: string | undefined;
+  /** The whole body, or null as soon as it is known to be longer than this. Can be read once. */
+  read(maxBytes: number): Promise<Uint8Array | null>;
 }
 
 export interface RequestContext {
@@ -36,6 +46,8 @@ export interface RequestContext {
   readonly idempotencyKey?: string | undefined;
   /** The parsed JSON body; undefined when the request has none. Validate before use. */
   readonly body: unknown;
+  /** On an `upload` route: files instead of a JSON body. */
+  readonly upload?: UploadBody;
   readonly sessionCookie?: string;
   /** On a list route: the records the caller's grants cover. Filter the query by it (BR-AUTH-016). */
   readonly listFilter?: ListFilter;
@@ -94,6 +106,11 @@ interface RouteBase {
    * Only for signing out, reading one's own account and entering the date.
    */
   readonly beforeDateOfBirth?: true;
+  /**
+   * Takes files instead of a JSON body (conventions §13). The handler reads them from the context's
+   * `upload`, so nothing is read from a caller who is not allowed.
+   */
+  readonly upload?: true;
   /** Runs only after the authorization layer allowed the request. */
   readonly handler: (context: RequestContext) => Promise<ApiResult>;
 }

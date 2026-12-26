@@ -416,7 +416,7 @@ describe("BR-RES-017: refused files", () => {
     const files = written(sources());
     files.set("info.json", new TextEncoder().encode('{"date": KOSKINEN'));
     files.set("matches.json", new Uint8Array([0x22, 0xc4, 0x22]));
-    files.set("results.json", new TextEncoder().encode("[".repeat(1_000_000)));
+    files.set("results.json", new TextEncoder().encode("[1"));
     assert.deepEqual(errorsOf(files), [
       ["invalid_json", "info.json", null],
       ["invalid_json", "results.json", null],
@@ -455,6 +455,36 @@ describe("BR-RES-017: refused files", () => {
       assert.deepEqual(errors, [["unexpected_form", file, item]]);
       assert.doesNotMatch(JSON.stringify(errors), /KOSKINEN/);
     }
+  });
+
+  it("far more than a competition has, or nested deeper than JudoShiai writes", () => {
+    const many = (length: number, one: (number: number) => Row) =>
+      Array.from({ length }, (_, n) => one(n));
+    const cases: [change: (files: Sources) => void, file: string][] = [
+      [
+        (files) =>
+          (files.categories.categories = many(501, (n) => ({
+            ...files.categories.categories[0],
+            ix: n,
+            category: `C${String(n)}`,
+          }))),
+        "categories.json",
+      ],
+      [(files) => (files.competitors = many(10_001, person)), "competitors.json"],
+      [(files) => (files.matches = many(10_001, (n) => fight(n, 10, 11))), "matches.json"],
+    ];
+    for (const [change, file] of cases) {
+      assert.deepEqual(errorsOf(written(sources(change))), [["unexpected_form", file, null]]);
+    }
+
+    const files = written(sources());
+    files.set("results.json", new TextEncoder().encode("[".repeat(1_000_000)));
+    assert.deepEqual(errorsOf(files), [["unexpected_form", "results.json", null]]);
+    // Brackets in a text aren't levels, also after an escaped quote.
+    const named = sources(
+      (one) => (one.competitors[0] = person(10, { last: `\\"${"[".repeat(50)}` })),
+    );
+    assert.deepEqual(errorsOf(written(named)), []);
   });
 
   it("a match or placement of a class that is in no file", () => {
