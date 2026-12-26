@@ -490,7 +490,7 @@ describe("results uploads", () => {
       assert.equal(await state(), before);
     });
 
-    it("publishes with every warning accepted, in place of what the caller saw", async () => {
+    it("AC-RES-013: without every warning accepted it is 422; with them it replaces what the caller saw", async () => {
       const content = await files("completed");
       const before = await state();
       assert.deepEqual(await problemOf(await upload(account.kaisa, content, { accept: [] }), 422), [
@@ -762,6 +762,26 @@ describe("results uploads", () => {
       assert.deepEqual([(await storedFiles()).length, await count("result_files")], [10, 2]);
       await outcomeOf(await upload(account.kaisa, await files("corrected"), later(61)), 201);
       assert.equal((await storedFiles()).length, 10);
+      assert.deepEqual(await query("SELECT 1 FROM result_files WHERE kept_at IS NULL"), []);
+    });
+
+    it("BR-RES-026: an upload doesn't keep files whose removal has started", async () => {
+      const stuck: FileStorage = { ...storage, remove: () => Promise.reject(new Error("offline")) };
+      // While Mikko's upload is about to publish, another one an hour later starts to remove it.
+      const transactions = interrupted(async (name) => {
+        if (name !== "results.publish") return;
+        const at = testClock(new Date(clock.now().getTime() + 61 * 60_000));
+        const other = await upload(account.kaisa, await files("completed"), { at, storage: stuck });
+        assert.equal(other.status, 201);
+      });
+      const slow = await upload(account.mikko, await files("completed", "2026-11-22"), {
+        competitionId: LAHTI,
+        accept: ["unlinked_competitor", "unmatched_class"],
+        transactions,
+      });
+      assert.equal(slow.status, 500);
+      assert.deepEqual([await count("result_sets"), await count("result_files")], [1, 1]);
+      assert.equal((await storedFiles()).length, 5);
       assert.deepEqual(await query("SELECT 1 FROM result_files WHERE kept_at IS NULL"), []);
     });
 

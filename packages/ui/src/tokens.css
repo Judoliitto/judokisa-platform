@@ -134,6 +134,7 @@
   --container-phone: 24.375rem; /* 390 px, the prototype's phone frame */
   --container-page: 77.5rem; /* 1240 px web max width */
   --container-side: 26.25rem; /* 420 px web side column */
+  --container-column: 48rem; /* 768 px, a single column of a task on the web */
   --container-dialog: 35rem; /* 560 px, a dialog on the web */
   --container-time: 6.5rem; /* the time box of a DateTimeField */
   --container-account: 13.5rem; /* 216 px, the web header's account button, signed in or out */

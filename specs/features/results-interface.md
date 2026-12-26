@@ -152,7 +152,7 @@ Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots]
 | `BR-RES-003` | The class page also shows every match: both contestants, winner, winning score, scores and shidos, golden score and duration, as far as they are known. Whether matches are public is decided in one place in the backend, so an answer can limit them to placements for all classes or for some age groups | §4.7, Q159 |
 | `BR-RES-004` | Of a competitor, the public answers hold name, club and, when the name is to be linked, `publicPageId`. They hold no entry ID, ID from the source, licence number, year of birth, grade or weigh-in weight, and don't say that a competitor is unlinked | §4.14, `BR-REC-012` |
 | `BR-RES-005` | A name links to the person's public page if the result is linked and they have a page (`BR-REC-003`). An unlinked, hidden or erased person's name is plain text, with nothing to tell these apart | §4.17, Q13 |
-| `BR-RES-006` | Names may be received in capitals, as JudoShiai writes last names. A linked competitor whose name matches is shown with the spelling of their entry. Otherwise a name in capitals is shown with only the first letter of each part as a capital. The received name is kept | Assumption A5 |
+| `BR-RES-006` | Names may be received in capitals, as JudoShiai writes last names. A name that links to a public page (`BR-RES-005`) and matches that of the entry is shown with the entry's spelling. Every other name is shown as received, except that one in capitals has only the first letter of each part as a capital. A hidden or erased person's name is so spelled exactly as an unlinked one. The received name is kept | Assumption A5 |
 | `BR-RES-007` | Class pages answer `X-Robots-Tag: noindex` and are in no sitemap. No page or operation gathers one person's matches from the public results | Q159, `BR-REC-002` |
 
 **Next to `BR-REC-002`, which stays as it is:** a competitor page never tells of a loss, a match or an opponent. A class page shows how that class was decided, so a loss can be seen there, as in the hall. The two stay apart: nothing collects one person's matches or losses for the public. A privacy check comes before launch (Q11, Q130).
@@ -485,7 +485,7 @@ None.
 - A class named by a category's code alone is its open class, as in the file for JudoShiai (BR-REG-114), or the category itself when it has no weight classes.
 - Whether a class of the shown results is missing from the new ones is seen from its name, not its key: files of another JudoShiai database have the same class numbers (Q63).
 - A competitor whom the source doesn't name is in the warning about unknown competitors, not in the one about links.
-- A linked competitor's first and last name are each compared with the entry's (`BR-RES-006`): a part that matches has the entry's spelling, and a part that doesn't is shown as received, without capitals.
+- The first and last name of a competitor whose name links are each compared with the entry's (`BR-RES-006`): a part that matches has the entry's spelling, and a part that doesn't is shown as received, without capitals.
 - If matches are limited to some age groups (`BR-RES-003`), a class that matches no category shows no matches either, because its age isn't known.
 - One entry ID on two competitors, because the operator copied a child into a second class: both are linked if the name matches.
 - The competition lasts two days and is uploaded after the first: finished classes show placements, the others "Kesken".
@@ -493,7 +493,7 @@ None.
 - More rows than one transaction may change: 3,000 is the limit (ADR-0003), and replacing 1,100 matches and 600 placements passes it. The new rows are written in batches, `current_result_set_id` is changed last, and old rows are removed afterwards.
 
 - The operator uploads while the competition is being completed: the right and the state are checked again when the results are to be shown, and nothing is published (403).
-- Publishing stops after the files were stored: they are removed at once. If that isn't possible either, a row in ResultFiles still names them, and the next upload that publishes, of any competition, removes them once they are an hour old. Kept files are never removed.
+- Publishing stops after the files were stored: they are removed at once. If that isn't possible either, a row in ResultFiles still names them, and the next upload that publishes, of any competition, removes them once they are an hour old. Kept files are never removed: an upload that is still running when the removal of its files starts isn't published.
 - There is no file storage outside the local stack before slice 0b: files can be checked there, but publishing answers 503. On AWS a request through Lambda holds about 4.5 MB of files, less than the 5 MB here. The largest known export is 0.4 MB (results-judoshiai-files.md §8). Slice 0b decides.
 
 Assumptions about JudoShiai's files (A1 to A11): [results-judoshiai-files.md](results-judoshiai-files.md#8-assumptions).

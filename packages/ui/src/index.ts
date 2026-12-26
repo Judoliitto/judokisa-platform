@@ -40,6 +40,12 @@ export {
   type BilingualValue,
 } from "./BilingualField.tsx";
 export { Checkbox, type CheckboxProps } from "./Checkbox.tsx";
+export { FileChooser, type FileChooserProps } from "./FileChooser.tsx";
+export {
+  InstructionList,
+  type Instruction,
+  type InstructionListProps,
+} from "./InstructionList.tsx";
 export { DateTimeField, type DateTimeFieldProps } from "./DateTimeField.tsx";
 export { finnishFromInstant, instantFromFinnish } from "./finnish-time.ts";
 export {

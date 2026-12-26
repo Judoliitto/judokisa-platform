@@ -37,7 +37,7 @@ export function areMatchesPublic(
   return category !== null && (category.maxAge === null || category.maxAge >= hidden.under);
 }
 
-/** BR-RES-006: one part of a name, as received and as in the entry of who is linked. */
+/** BR-RES-006: one part of a name, as received and as in the entry of who the name links to. */
 export function readableName(received: string | null, entered: string | null): string | null {
   if (received === null) return null;
   if (entered !== null && sameName(received, entered)) return entered;
@@ -52,9 +52,11 @@ export function readableName(received: string | null, entered: string | null): s
 
 /** `ref` is one of this answer, never the source's. */
 function competitor(one: CompetitorFact, ref: string, linked: ReadonlySet<string>) {
+  const personId = one.personId !== null && linked.has(one.personId) ? one.personId : null;
+  // The entry's spelling would tell that a hidden person's name is linked (BR-RES-005).
   const name = [
-    readableName(one.firstName, one.enteredFirstName),
-    readableName(one.lastName, one.enteredLastName),
+    readableName(one.firstName, personId === null ? null : one.enteredFirstName),
+    readableName(one.lastName, personId === null ? null : one.enteredLastName),
   ]
     .filter((part) => part !== null)
     .join(" ");
@@ -63,9 +65,7 @@ function competitor(one: CompetitorFact, ref: string, linked: ReadonlySet<string
     name: name === "" ? null : name,
     club: one.club,
     // Left out, never null, for someone without a page: nothing tells why (BR-RES-005).
-    ...(name !== "" && one.personId !== null && linked.has(one.personId)
-      ? { publicPageId: one.personId }
-      : {}),
+    ...(name !== "" && personId !== null ? { publicPageId: personId } : {}),
   };
 }
 
