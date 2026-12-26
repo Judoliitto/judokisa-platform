@@ -1,7 +1,7 @@
 export { ClassResults, type ClassResultsProps } from "./ClassResults.tsx";
 export { PlacementList, type PlacementListProps } from "./Placements.tsx";
 export { MatchCard, MatchLegend, MatchList, type MatchCardProps } from "./MatchCard.tsx";
-export { Bracket, type BracketProps } from "./Bracket.tsx";
+export { Bracket, type BracketProps, type ResultsChoices } from "./Bracket.tsx";
 export { PoolTable, type PoolTableProps, type StandingsPoints } from "./PoolTable.tsx";
 export { formatDuration, matchOutcome, type MatchOutcome } from "./logic.ts";
 export type { ResultsLabels, ScoreKey } from "./labels.ts";

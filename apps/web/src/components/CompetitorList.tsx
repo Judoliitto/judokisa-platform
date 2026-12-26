@@ -1,8 +1,9 @@
 import type { components } from "@judokisa/api-client";
-import { FilterTable, type FilterTableFilter } from "@judokisa/ui";
-import { useMemo } from "react";
+import { FilterTable, type FilterTableFilter, type FilterTableState } from "@judokisa/ui";
+import { useCallback, useMemo } from "react";
 import { useLocale, useTranslations } from "use-intl";
 import { inLocale, type CompetitionOverview } from "../lib/competition";
+import { useViewKey } from "../lib/came-from";
 import { byDefault, competitorRows, searchText, type CompetitorRow } from "../lib/competitors";
 import { useCompetitorCells } from "./competitor-cells";
 
@@ -13,11 +14,21 @@ import { useCompetitorCells } from "./competitor-cells";
 type List = components["schemas"]["PublicCompetitorList"];
 type Level = CompetitionOverview["level"];
 
+/** The reader's filters, by history entry, so that Back to the list keeps them. */
+const tableStates = new Map<string, FilterTableState>();
+
 export function CompetitorList({ list, level }: { list: List; level: Level }) {
   const t = useTranslations("competitors");
   const locale = useLocale();
   const rows = useMemo(() => competitorRows(list), [list]);
   const cells = useCompetitorCells(level === "KV");
+  const viewKey = useViewKey();
+  const remember = useCallback(
+    (state: FilterTableState) => {
+      tableStates.set(viewKey, state);
+    },
+    [viewKey],
+  );
 
   if (list.registeredCount === 0 && list.waitlistedCount === 0) {
     return <p className="text-muted">{t("empty")}</p>;
@@ -52,6 +63,8 @@ export function CompetitorList({ list, level }: { list: List; level: Level }) {
 
   return (
     <FilterTable
+      initialState={tableStates.get(viewKey)}
+      onStateChange={remember}
       caption={t("heading")}
       rows={rows}
       rowKey={(row) => row.id}

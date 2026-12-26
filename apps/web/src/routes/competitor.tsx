@@ -17,6 +17,7 @@ import type { Route } from "./+types/competitor";
 // No link preview tags: a chat service would keep them after the page is hidden.
 
 export const handle: PageHandle = {
+  returnsToList: true,
   back: ({ locale }) => ({ href: searchPath(locale), name: "nav.search" }),
 };
 

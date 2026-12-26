@@ -37,6 +37,8 @@ interface PageShellBaseProps {
 /** Where Back goes: an arrow in the phone header, and a link above the title on the web. */
 export interface PageBack {
   href: string;
+  /** History state for that page, e.g. which of the reader's choices to put back. */
+  state?: unknown;
   /** The name of the page it goes to, e.g. "Omat": the web link's text. */
   label: string;
   /** The phone arrow's accessible name, which says where it goes, e.g. "Takaisin: Omat". */
@@ -192,7 +194,12 @@ export function PageShell(props: PageShellProps) {
         <div className={CONTAINER}>
           {back && (
             <div className="-mr-4 -ml-3 flex lg:hidden">
-              <Link variant="header" href={back.href} aria-label={back.arrowLabel}>
+              <Link
+                variant="header"
+                href={back.href}
+                aria-label={back.arrowLabel}
+                routerOptions={{ state: back.state }}
+              >
                 <ChevronLeft aria-hidden="true" className="size-6" />
               </Link>
             </div>
@@ -226,7 +233,7 @@ export function PageShell(props: PageShellProps) {
           // Takes back most of the page's top padding, so the title follows the link closely.
           <div className="mx-auto -mb-8 hidden max-w-page px-4 pt-5 lg:flex lg:px-10">
             <div className="relative -ml-1 flex min-w-0">
-              <Link variant="back" href={back.href}>
+              <Link variant="back" href={back.href} routerOptions={{ state: back.state }}>
                 <ChevronLeft aria-hidden="true" className="size-5 shrink-0" />
                 {back.label}
               </Link>
