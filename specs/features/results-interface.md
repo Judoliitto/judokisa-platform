@@ -126,6 +126,19 @@ Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots]
 | Upload | Published | Link to the public tab; earlier uploads | F8 |
 | Upload | May not upload | Upload history only, and who can upload | F8 |
 
+**Assumptions of the upload screens,** where the rules say nothing. The mockup numbers them; its U4 is Q167, and its U5 follows from `BR-RES-017`.
+
+| # | Assumption |
+|---|---|
+| U1 | The screens are a new "Tulokset" tab of the competition's management pages |
+| U2 | Choosing files checks them at once (the dry run). The whole folder may be chosen; only the needed files of results-judoshiai-files.md §3 are sent, and only they count towards the 5 MB |
+| U3 | Publishing and replacing each ask for a confirmation |
+| U6 | The history lists published uploads only, as refused and checked ones aren't kept (`BR-RES-026`) |
+| U7 | After completion the operator is told to ask an Administrator, without a contact address |
+| U8 | In an unfinished pool no rank is shown, and the rows keep the order of the draw |
+| U9 | The Finnish names of JudoShiai's menus are those of its own Finnish translation |
+| U10 | When the connection drops while publishing, the page doesn't claim that nothing changed |
+
 ## 6. Business rules
 
 ### Public results
@@ -150,7 +163,7 @@ Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots]
 | `BR-RES-009` | A pool is drawn as a table of who met whom, with wins and standings points (`BR-RES-034`). A single pool is always in the order of the received placements. The wins and points only explain it: if they, and the match between two who are equal, give another order, the received one stays and the page says "Sijoitus tulospalvelun mukaan". It doesn't say whether time or weight decided, and weigh-in weights are never published | §4.7, F2, Finnish competition rules §3.2 |
 | `BR-RES-010` | With two pools, the order within each pool isn't received. It is calculated: wins, then standings points (`BR-RES-034`), then the match between two who are still equal. Three or more still equal share a rank, because time and weight aren't used. Who went on is read from the semi-finals; if they disagree with the calculated order, those who went on are listed first, the winner before the second. The page says that the order is calculated | Finnish competition rules §3.2, assumption A4 |
 | `BR-RES-034` | **Standings points** come from the winning score of each won match: ippon 100, waza-ari 10, yuko 1, decision 0. A win by hansoku-make, three shidos or walkover counts as ippon. Only the winner's deciding score counts (Q164). The values are a rule of the competition rules, kept in one place in the results code. They are not read from a source, and a source's own codes for how a match was won are never shown or added up. If a won match has no known winning score, the pool shows wins but no points | [Finnish competition rules](https://judokisa.fi/media/documents/Kilpailumaaraykset_2025_valmi.pdf) 1.1.2025 §3.2; IJF SOR (2026) 2.5.5.1 for the decision |
-| `BR-RES-035` | When a competitor withdraws from a pool or doesn't come to a match, all their matches in that pool are void: no one gets wins or points from them. If it happened in their last pool match, all count. A source that marks a competitor as withdrawn or disqualified is followed, but the mark may not tell when it happened: if all their pool matches were fought, all count. Without a mark a competitor of a finished pool counts as withdrawn if they lost by walkover before their last match, or have a match that was not fought. If nothing else tells which of the two missed that match, it is the one with more such matches, then the one without a place, otherwise both. The matches are still listed, and competitor records don't change (`BR-REC-013`) | Finnish competition rules §2.6, §2.7, assumption A11 |
+| `BR-RES-035` | When a competitor withdraws from a pool or doesn't come to a match, all their matches in that pool are void: no one gets wins or points from them. If it happened in their last pool match, all count. A source that marks a competitor as withdrawn or disqualified is followed, but the mark may not tell when it happened: if all their pool matches were fought, all count. Without a mark a competitor of a finished pool counts as withdrawn if they lost by walkover before their last match, or have a match that was not fought. If nothing else tells which of the two missed that match, it is the one with more such matches, then the one without a place, otherwise both (Q166). The matches are still listed, and competitor records don't change (`BR-REC-013`) | Finnish competition rules §2.6, §2.7, assumption A11, Q166 |
 | `BR-RES-011` | If the structure is unknown, the class shows its placements and all its matches in number order. A bracket is never guessed | §4.7 |
 | `BR-RES-012` | Winner, winning score and the reason for "other" follow `BR-REC-014` and `BR-REC-015`, in the same code as the competitor pages. Results pages show "other" by its reason, such as "Luovutus"; the private record shows "Muu (luovutus)". In our tables contestant 1 is blue and contestant 2 white. An adapter puts each competitor on the side of the colour they wore; a source's own order isn't followed | §4.7, §4.17 |
 | `BR-RES-013` | The bracket and the pool table can be read in full with a keyboard and a screen reader, and at 390 px without losing information. Winner and judogi colour are never shown by colour alone | §7 Accessibility |
@@ -184,9 +197,9 @@ Written from the general rules of pools and knock-outs. **JudoShiai's own tables
 1. Leave out matches with nobody on either side.
 2. **Best of three:** two competitors, two or three matches. Two competitors with one match is a single final, which step 5 draws: Finnish championships and international events use it.
 3. **Pool:** 3 to 7 competitors, and every pair has exactly one match, fought or not (`BR-RES-035`). Finnish rules use a pool for up to five; larger ones are accepted because JudoShiai allows them.
-4. **Two pools:** the matches before the last stage split the competitors into two groups in which every pair has exactly one match, fought or not. The last stage is two semi-finals, each between the winner of one group and the second of the other, and a final. A source may not tell who won a group, so the check is that each semi-final has one from each. Both losing semi-finalists get bronze; a bronze match is accepted if there is one.
+4. **Two pools:** the matches before the last stage split the competitors into two groups in which every pair has exactly one match, fought or not. The last stage is two semi-finals, each between the winner of one group and the second of the other, and a final. A source may not tell who won a group, so the check is that each semi-final has one from each (assumption A12). Both losing semi-finalists get bronze; a bronze match is accepted if there is one.
 5. **Knock-out:** go through the matches in number order. A match belongs to the main bracket while everyone in it is unbeaten, and its round is the number of wins behind them, with a bye as a win. The first round's order is the match numbers; later matches take their place from the two they come from. All other matches are repechage, or bronze when the winner is placed 3rd and has no later match. A repechage or bronze match is fed by the repechage matches its contestants won just before it; its round is the number of repechage wins behind it.
-6. **Checks:** every main match is fed by the right two matches, the last one is the only final, and its winner and loser are placed 1st and 2nd. Nobody is placed better than the one whose win put them out of the class. A competitor without a place is accepted if they withdrew or the source leaves out their name. Up to 32 competitors.
+6. **Checks:** every main match is fed by the right two matches, the last one is the only final, and its winner and loser are placed 1st and 2nd. Nobody is placed better than the one whose win put them out of the class. A competitor without a place is accepted if they withdrew or the source leaves out their name (assumption A12). Up to 32 competitors.
 
 A class that isn't finished has no placements to check: a pool or a best of three is recognized, since all their matches are known, and anything else is `unknown`.
 
@@ -486,6 +499,8 @@ Assumptions about JudoShiai's files (A1 to A11): [results-judoshiai-files.md](re
 | Q162 — Which draw systems are drawn (answered) | Pool, two pools, best of three, and knock-out up to 32. Others as a list | BR-RES-014 |
 | Q163 — Classes made or joined in JudoShiai (answered) | Shown under the name received after a warning, and counted in records | BR-RES-022 |
 | Q164 — Which scores count as standings points in a pool | Only the winner's deciding score | BR-RES-034 |
+| Q166 — Who missed an unfought pool match | The one with more, then the one without a place, otherwise both | BR-RES-035 |
+| Q167 — Names behind upload warnings | The uploader sees them | BR-RES-018 |
 | Q13 — Names in results after deletion | Results keep the name | BR-RES-005 |
 | Q66 — Redraws and corrections | The newest files replace everything | BR-RES-023 |
 | Q11, Q130 — Privacy of minors | Checked before launch | BR-RES-003 |

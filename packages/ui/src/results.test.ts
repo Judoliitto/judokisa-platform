@@ -256,6 +256,26 @@ describe("Results: pools", () => {
     assert.ok(screen.queryByText(FI.orderFromSource) === null);
   });
 
+  it("BR-RES-009: counts unknown points as equal to every row with the same wins", () => {
+    withStandings([
+      { wins: 3, points: null },
+      { wins: 3, points: 10 },
+      { wins: 3, points: 5 },
+    ]);
+    assert.ok(screen.getByText(FI.orderFromSource));
+  });
+
+  it("BR-RES-002: shows a pool row without a received place, and reads that out", () => {
+    const pool = must(must(T15_36.structure.pools)[0]);
+    const rows = pool.rows.map((one, index) => (index === 3 ? { ...one, rank: null } : one));
+    show({ ...T15_36, structure: { kind: "pool", pools: [{ ...pool, rows }] } });
+    const last = must(region("Pooli A, taulukko").getAllByRole("row")[4]);
+    const cell = must(within(last).getAllByRole("cell")[0]);
+    assert.equal(cell.textContent, `–${FI.noRank}`);
+    assert.equal(within(cell).getByText("–").getAttribute("aria-hidden"), "true");
+    assert.ok(within(cell).getByText(FI.noRank));
+  });
+
   it("BR-RES-009: marks the matches of one who withdrew as not counted", () => {
     const pool = must(must(T15_36.structure.pools)[0]);
     const rows = pool.rows.map((one) => (one.ref === "c2" ? { ...one, withdrew: true } : one));
