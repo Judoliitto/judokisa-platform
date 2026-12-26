@@ -350,7 +350,7 @@ All 23 counted matches, newest first. The seed has each as a finished match of t
 |---|---|---|---|---|---|---|
 | 17.10.2026 | Savon Judo 2026 | Final | Ronja Saarinen (JS Sakura, Kuopio) | Win | Ippon | throw |
 | 17.10.2026 | Savon Judo 2026 | Semi-final | Pinja Kallio (Lahden JS) | Win | Waza-ari | throw |
-| 17.10.2026 | Savon Judo 2026 | Round 1 | Milla Hyvönen (Oulun JK) | Win | Ippon | hold-down |
+| 17.10.2026 | Savon Judo 2026 | Quarter-final | Milla Hyvönen (Oulun JK) | Win | Ippon | hold-down |
 | 14.3.2026 | Espoon Kevätjudo 2026 | Bronze | Julia Sundström (Espoon JK) | Win | Waza-ari | — |
 | 14.3.2026 | Espoon Kevätjudo 2026 | Semi-final | Ronja Saarinen (JS Sakura, Kuopio) | Loss | Ippon | — |
 | 14.3.2026 | Espoon Kevätjudo 2026 | Round 1 | Tilda Honkamäki (Nokian Judo) | Win | Ippon | — |

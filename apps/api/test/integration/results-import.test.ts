@@ -620,7 +620,7 @@ describe("results import", () => {
         `SELECT source_key, sequence, winner, win_reason, technique_type, golden_score, duration_s,
                 contestant1_ref, contestant1_person_id,
                 contestant1_name_as_received, contestant2_ref, contestant2_name_as_received,
-                contestant1_shido, contestant2_waza_ari, contestant1_points, win_code
+                contestant1_shido, contestant2_waza_ari
            FROM matches WHERE result_set_id = $1 ORDER BY sequence`,
         [setId],
       );
@@ -630,8 +630,6 @@ describe("results import", () => {
         contestant1_name_as_received: "Aino Koskinen",
         contestant2_ref: "c2",
         contestant2_name_as_received: "Ronja Saarinen",
-        contestant1_points: null,
-        win_code: null,
       };
       assert.deepEqual(matches, [
         {

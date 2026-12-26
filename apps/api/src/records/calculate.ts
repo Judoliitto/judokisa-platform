@@ -1,6 +1,17 @@
 // A competitor's record from their matches, placements and entries
 // (features/competitor-record.md BR-REC-013 to BR-REC-020). Pure: repository.ts reads the facts.
 
+import {
+  matchResult,
+  otherReason,
+  winningScore,
+  type ResultMatch,
+  type ResultsSide,
+  type TechniqueType,
+  type WinningScore,
+  type WinReason,
+} from "@judokisa/results";
+
 /** The competition and category a match, placement or entry belongs to. */
 export interface ResultPlace {
   readonly competitionId: string;
@@ -9,7 +20,9 @@ export interface ResultPlace {
   /** The competition's first day, YYYY-MM-DD. */
   readonly date: string;
   readonly competitionStatus: string;
+  /** Of the category, or of the received class when it matches no category (BR-RES-022). */
   readonly categoryId: string;
+  /** The class's name as received when it matches no category, as is the Finnish name. */
   readonly categoryCode: string;
   readonly categoryNameFi: string;
   readonly categoryNameEn: string | null;
@@ -17,30 +30,27 @@ export interface ResultPlace {
   readonly weightClass: string | null;
 }
 
-/** One contestant of a match, as received. The scores are null without score data. */
+/** One contestant of a match, as received. Everything is null when there is nobody. */
 export interface Contestant {
+  /** Someone whom the source doesn't name has only this (BR-RES-019); a seeded one has none. */
+  readonly ref: string | null;
   readonly personId: string | null;
   readonly entryId: string | null;
   readonly name: string | null;
   readonly club: string | null;
-  readonly points: number | null;
-  readonly ippon: number | null;
-  readonly wazaAri: number | null;
-  readonly yuko: number | null;
-  readonly hansokuMake: boolean | null;
 }
 
-export interface MatchFacts extends ResultPlace {
+export interface MatchFacts
+  extends
+    ResultPlace,
+    Pick<ResultMatch, "winner" | "winReason" | "techniqueType" | "isBye" | "score"> {
   readonly matchId: string;
   readonly status: string;
-  readonly isBye: boolean;
   readonly round: string | null;
   readonly sequence: number | null;
-  /** JudoShiai's win code. It only adds detail: it decides neither winner nor score. */
-  readonly winCode: string | null;
-  /** The person whose record this is. */
-  readonly own: Contestant;
-  readonly opponent: Contestant;
+  readonly contestants: Readonly<Record<ResultsSide, Contestant>>;
+  /** The side of the person whose record this is. */
+  readonly ownSide: ResultsSide;
 }
 
 export interface PlacementFacts extends ResultPlace {
@@ -63,8 +73,6 @@ export interface RecordFacts {
 }
 
 export type MatchResult = "win" | "loss";
-export type WinningScore = "ippon" | "waza_ari" | "yuko" | "other" | "not_available";
-export type TechniqueType = "throw" | "hold" | "choke" | "armlock";
 
 export interface RecordCompetition {
   readonly id: string;
@@ -125,8 +133,8 @@ export interface CountedMatch {
   readonly result: MatchResult | null;
   /** How it was won, by either side. Null when neither won. */
   readonly winningScore: WinningScore | null;
-  /** With "other", why: a JudoShiai win code, "walkover" or "hansoku_make"; null if unknown. */
-  readonly otherReason: string | null;
+  /** With "other", why; null if unknown. */
+  readonly otherReason: WinReason | null;
   readonly techniqueType: TechniqueType | null;
   readonly opponent: {
     readonly name: string | null;
@@ -162,8 +170,8 @@ const isShown = (at: ResultPlace) =>
   (at.competitionStatus === "published" || at.competitionStatus === "completed") &&
   at.entryType === "individual";
 
-const isPresent = ({ personId, entryId, name }: Contestant) =>
-  personId !== null || entryId !== null || name !== null;
+const isPresent = ({ ref, personId, entryId, name }: Contestant) =>
+  ref !== null || personId !== null || entryId !== null || name !== null;
 
 /** BR-REC-013. */
 export function isCountedMatch(match: MatchFacts): boolean {
@@ -171,66 +179,12 @@ export function isCountedMatch(match: MatchFacts): boolean {
     isShown(match) &&
     match.status === "finished" &&
     !match.isBye &&
-    isPresent(match.own) &&
-    isPresent(match.opponent)
+    isPresent(match.contestants.blue) &&
+    isPresent(match.contestants.white)
   );
 }
 
-/**
- * BR-REC-014: a disqualified contestant has lost, so both can, and the other one has won whatever
- * the points; otherwise the points decide. Null when neither won, also in a walkover whose points
- * don't tell who did.
- */
-export function matchResult(own: Contestant, opponent: Contestant): MatchResult | null {
-  if (own.hansokuMake) return "loss";
-  if (opponent.hansokuMake) return "win";
-  const difference = (own.points ?? 0) - (opponent.points ?? 0);
-  if (difference === 0) return null;
-  return difference > 0 ? "win" : "loss";
-}
-
-// JudoShiai's win codes that are not a score (domain-model.md §7).
-const WALKOVER = "fusen_gachi";
-const HANSOKU_MAKE_CODES = ["hansoku_make", "direct_hansoku_make", "double_hansoku_make"];
-const OTHER_CODES = [
-  ...HANSOKU_MAKE_CODES,
-  "sogo_gachi",
-  "kiken_gachi",
-  "decision",
-  "gs_decision",
-  "golden_score_one_point",
-  "shido",
-  "both_no_show",
-];
-
-/** BR-REC-015: the scores decide, and the win code only marks a walkover. */
-export function winningScore(
-  winner: Contestant,
-  loser: Contestant,
-  winCode: string | null,
-): WinningScore {
-  if (loser.hansokuMake || winCode === WALKOVER) return "other";
-  const { ippon, wazaAri, yuko } = winner;
-  if (ippon === null || wazaAri === null || yuko === null) return "not_available";
-  if (loser.wazaAri === null || loser.yuko === null) return "not_available";
-  if (ippon >= 1 || wazaAri >= 2) return "ippon";
-  if (wazaAri > loser.wazaAri) return "waza_ari";
-  if (yuko > loser.yuko) return "yuko";
-  return "other";
-}
-
-function otherReason(loser: Contestant, winCode: string | null): string | null {
-  if (winCode === WALKOVER) return "walkover";
-  if (loser.hansokuMake) {
-    return winCode !== null && HANSOKU_MAKE_CODES.includes(winCode) ? winCode : "hansoku_make";
-  }
-  return winCode !== null && OTHER_CODES.includes(winCode) ? winCode : null;
-}
-
-function techniqueType(winCode: string | null): TechniqueType | null {
-  const technique = /^(throw|hold|choke|armlock)_/.exec(winCode ?? "")?.[1];
-  return (technique as TechniqueType | undefined) ?? null;
-}
+const ownResult = (match: MatchFacts) => matchResult(match, match.ownSide);
 
 /** BR-REC-017: wins of wins and losses as a whole percentage, halves up. */
 export function winPercentage(wins: number, losses: number): number | null {
@@ -280,11 +234,11 @@ function byMatchOrder(a: MatchFacts, b: MatchFacts): number {
 }
 
 function countedMatch(match: MatchFacts): CountedMatch {
-  const { own, opponent, winCode } = match;
-  const result = matchResult(own, opponent);
-  const [winner, loser] = result === "win" ? [own, opponent] : [opponent, own];
-  const score = result === null ? null : winningScore(winner, loser, winCode);
+  const result = ownResult(match);
+  // Lost by both, when both were disqualified: there is a reason, but no winner with a score.
+  const score = winningScore(match) ?? (result === null ? null : "other");
   const scored = score === "ippon" || score === "waza_ari" || score === "yuko";
+  const opponent = match.contestants[match.ownSide === "blue" ? "white" : "blue"];
   return {
     matchId: match.matchId,
     date: match.date,
@@ -294,8 +248,8 @@ function countedMatch(match: MatchFacts): CountedMatch {
     round: match.round,
     result,
     winningScore: score,
-    otherReason: score === "other" ? otherReason(loser, winCode) : null,
-    techniqueType: scored ? techniqueType(winCode) : null,
+    otherReason: score === "other" ? otherReason(match) : null,
+    techniqueType: scored ? match.techniqueType : null,
     opponent: { name: opponent.name, club: opponent.club, internalPersonId: opponent.personId },
   };
 }
@@ -333,14 +287,14 @@ function historyRows(
     .map(([key, at]) => {
       const placed = placementsBy.get(key)?.[0];
       const fought = matchesBy.get(key) ?? [];
-      const results = fought.map(({ own, opponent }) => matchResult(own, opponent));
+      const results = fought.map(ownResult);
       const entry = unresulted.find((candidate) => rowKey(candidate) === key);
       return {
         date: at.date,
         competition: competitionOf(at),
         category: categoryOf(at),
         weightClass: at.weightClass,
-        club: placed?.club ?? fought[0]?.own.club ?? entry?.club ?? null,
+        club: placed?.club ?? fought[0]?.contestants[fought[0].ownSide].club ?? entry?.club ?? null,
         placement: placed?.position ?? null,
         wins: results.filter((result) => result === "win").length,
         losses: results.filter((result) => result === "loss").length,

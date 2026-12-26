@@ -4721,6 +4721,9 @@ components:
         name: { type: string }
     RecordCategory:
       type: object
+      description: >-
+        A class of the results that matches no category of the competition is under the name
+        received, in the code and in the name, without a weight class (BR-RES-022).
       required: [code, name]
       additionalProperties: false
       properties:
@@ -4765,8 +4768,8 @@ components:
         otherReason:
           type: [string, 'null']
           description: >-
-            With the winning score `other`, why: walkover or a win code of domain-model.md §7, such
-            as hansoku_make. Null when not known.
+            With the winning score `other`, why: a win reason of domain-model.md §7, such as
+            walkover or hansoku_make. Null when not known.
         techniqueType:
           type: [string, 'null']
           enum: [throw, hold, choke, armlock, null]
