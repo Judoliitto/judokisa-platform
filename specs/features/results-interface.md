@@ -123,9 +123,10 @@ Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots]
 | Class page | One competitor | The placement if there is one, otherwise "Ei tuloksia"; and that no matches were fought | F2 |
 | Class page | Matches not public | Placements only. For an age group limited by `BR-RES-003`; none is at first | F2 |
 | Upload | Empty | What to do in JudoShiai: Print All with "Create Statistics" ticked. Choose the files | F8 |
-| Upload | Checked | Numbers of classes, competitors, matches and linked competitors; warnings, each to be accepted; "Julkaise tulokset" | F8 |
-| Upload | Refused | What is wrong and how to fix it. The published results stay | F8 |
-| Upload | Published | Link to the public tab; earlier uploads | F8 |
+| Upload | Checked | Numbers of classes, competitors, matches and linked competitors; warnings, each with what it concerns (competitors by name, club and class; otherwise the classes) and how to fix it, and each to be accepted; "Julkaise tulokset" | F8 |
+| Upload | Refused | Everything that could be found wrong, naming the file and item where known, and how to fix it. The published results stay | F8 |
+| Upload | Published | Link to the public tab; the warnings in full, to correct them in JudoShiai; earlier uploads, with the classes of their warnings | F8 |
+| Upload | Same files again | That nothing changes, and the warnings in full once more, also the names (none are kept with a publication) | F8 |
 | Upload | May not upload | Upload history only, and who can upload | F8 |
 
 **Assumptions of the upload screens,** where the rules say nothing. The mockup numbers them; its U4 is Q167, and its U5 follows from `BR-RES-017`.

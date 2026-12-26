@@ -125,11 +125,15 @@ export function readJudoshiaiFiles(
   { dates }: ReadOptions = {},
 ): ReadResult {
   const parsed = parseFiles(content);
-  if (!parsed.ok) return parsed;
-  const date = readDate(parsed.files.info.date);
-  if (date !== null && dates && (date < dates.first || date > dates.last)) {
-    return { ok: false, errors: [{ code: "wrong_date", file: "info.json", item: null }] };
-  }
+  const info = parsed.ok ? parsed.files.info : parsed.info;
+  const date = info ? readDate(info.date) : null;
+  // Told together with the faults of the files, not only after them.
+  const isOtherDay = date !== null && dates && (date < dates.first || date > dates.last);
+  const dateErrors: ReadError[] = isOtherDay
+    ? [{ code: "wrong_date", file: "info.json", item: null }]
+    : [];
+  if (!parsed.ok) return { ok: false, errors: [...parsed.errors, ...dateErrors] };
+  if (isOtherDay) return { ok: false, errors: dateErrors };
   return {
     ok: true,
     results: readResults(parsed.files),

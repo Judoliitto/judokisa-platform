@@ -9,6 +9,7 @@ import { competitionPath } from "../lib/competition";
 import { History, usePublishedAt } from "../components/results/History";
 import { Refused } from "../components/results/Refused";
 import { Summary } from "../components/results/Summary";
+import { Warnings } from "../components/results/Warnings";
 import { browserApi } from "../lib/api";
 import { useAuthorized } from "../lib/authorized";
 import { webConfig } from "../lib/config.server";
@@ -40,7 +41,7 @@ type Phase =
   | { name: "choose"; selection?: "none" | "duplicates" }
   | { name: "checking"; files: File[] }
   | { name: "summary"; files: File[]; outcome: UploadOutcome }
-  | { name: "unchanged" }
+  | { name: "unchanged"; outcome: UploadOutcome }
   | { name: "refused"; refusals: Refusal[] }
   | { name: "published"; outcome: UploadOutcome }
   /** Someone else published, or the warnings changed: the same files are checked again. */
@@ -167,8 +168,9 @@ export default function ManageResults() {
     await refresh();
     if (isCancelled()) return;
     if (answer.kind === "checked") setPhase({ name: "summary", files, outcome: answer.outcome });
-    else if (answer.kind === "unchanged") setPhase({ name: "unchanged" });
-    else if (answer.kind === "refused") setPhase({ name: "refused", refusals: answer.refusals });
+    else if (answer.kind === "unchanged") {
+      setPhase({ name: "unchanged", outcome: answer.outcome });
+    } else if (answer.kind === "refused") setPhase({ name: "refused", refusals: answer.refusals });
     else {
       const failure = answer.kind === "failed" ? answer.failure : "unsendable";
       setPhase({ name: "failed", failure, files });
@@ -187,7 +189,7 @@ export default function ManageResults() {
         setPhase({ name: "published", outcome: answer.outcome });
         break;
       case "unchanged":
-        setPhase({ name: "unchanged" });
+        setPhase({ name: "unchanged", outcome: answer.outcome });
         break;
       case "refused":
         setPhase({ name: "refused", refusals: answer.refusals });
@@ -345,6 +347,7 @@ export default function ManageResults() {
             </Notice>
           )}
           {chooser}
+          {(current?.warnings.length ?? 0) > 0 && <p>{t("warningsAgain")}</p>}
           {!hasResults && !isCorrection && (
             <p>
               {t.rich("howExport", {
@@ -423,6 +426,7 @@ export default function ManageResults() {
           <Notice tone="info" size="compact" title={t("unchanged.title")}>
             {t("unchanged.text")}
           </Notice>
+          <Warnings outcome={phase.outcome} />
           {chooser}
           {history}
         </>
@@ -442,6 +446,7 @@ export default function ManageResults() {
             {t("published.text", { count: phase.outcome.counts.classes })}
           </Notice>
           <p>{t("published.correct")}</p>
+          <Warnings outcome={phase.outcome} />
           {publicLink}
           <div>
             <Button variant="secondary" onPress={startAgain}>

@@ -144,15 +144,20 @@ export interface WarningGroup {
   count: number;
   /** As received; empty when the warning is about the whole competition. */
   classNames: string[];
+  /** How many of `count` are in each of those classes. */
+  classes: { name: string; count: number }[];
 }
 
 /** One for each code, as each code is accepted once (BR-RES-018), in the order received. */
 export function warningGroups(warnings: readonly UploadWarning[]): WarningGroup[] {
   const groups = new Map<WarningCode, WarningGroup>();
   for (const { code, className, count } of warnings) {
-    const group = groups.get(code) ?? { code, count: 0, classNames: [] };
+    const group = groups.get(code) ?? { code, count: 0, classNames: [], classes: [] };
     group.count += count;
-    if (className !== null) group.classNames.push(className);
+    if (className !== null) {
+      group.classNames.push(className);
+      group.classes.push({ name: className, count });
+    }
     groups.set(code, group);
   }
   return [...groups.values()];
