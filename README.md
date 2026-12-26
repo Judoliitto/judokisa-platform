@@ -67,6 +67,14 @@ Stop `pnpm dev` with Ctrl+C. Change ports in `.env.local`.
 | `pnpm test:integration` | Tests against the local stack's PostgreSQL, each in a throw-away database (run `pnpm bootstrap` first) |
 | `pnpm test:e2e` | Browser tests of the public pages against the running local stack (run `pnpm dev` first); add a new public page to `tools/e2e/routes.mjs` ([README](tools/e2e/README.md)) |
 
+### Targeted search
+
+From the repository root, run `node tools/dev/search.mjs TERM [PATH ...]` for literal, case-sensitive matches in tracked text files, including local edits. For example, `node tools/dev/search.mjs --limit 10 x-permission specs/api` shows up to ten matching lines. Put options before the term and use `--` before terms starting with a dash.
+
+By default the first 40 matches get previews of up to 180 characters each plus ellipses. The search skips the legacy `specs/design/Judokisa*.html` bundles and generated `packages/api-client/src/schema.ts` even within an explicit scope. The footer counts skipped and limited lines. Use `--all` to include those files and `--limit N` to see more. Read the source at the indicated line for full context.
+
+Run `node tools/dev/search.mjs --measure HEAD` (or any commit) for fixed queries against that revision. Each row counts matching lines and UTF-8 bytes in full `path:line:text` output, after file exclusions, and in the default preview including its footer. Excluded and limited counts are separate. These measure search output, not billed tokens.
+
 ## Repository layout
 
 | Folder | What it holds |
