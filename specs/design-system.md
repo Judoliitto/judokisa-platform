@@ -7,7 +7,7 @@
 | **Requirements** | [§7](requirements/7-non-functional.md) Accessibility, Performance, Maintainability; [§4.15](requirements/4.15-language-support.md) |
 | **UX flows** | F1–F10 |
 | **Depends on** | ux-brief.md §3, §3a, §6; the prototype in design/; ADR-0007 (React Router v8); developer-experience.md |
-| **Last updated** | 22.12.2026 |
+| **Last updated** | 26.12.2026 |
 
 ## 1. Goal
 
@@ -176,6 +176,13 @@ Where the prototype gives a range, slice 0a fixes one value per token and record
 | Chosen option | 1 px inner ring in `navy-600`, with a `sky-50` background | `shadow-selected` |
 | Focus ring inside a control | As the global ring, for a control whose input is hidden or borderless | `focus-ring`, `field-focus` in packages/ui |
 
+**Fixed in slice 7** (results mockup):
+
+| Token group | Value | Class |
+|---|---|---|
+| Bracket column | 13 to 17 rem, what lets all rounds fit between those | `bracket`, `w-bracket-column`, `grid-cols-bracket` in packages/ui |
+| Pool table | At least 2 rem for each competitor's column and 11.5 rem for the rest | `min-w-pool` in packages/ui |
+
 ### 4.4 Logo
 
 The Suomen Judoliitto logo is used with the federation's permission. It is **excluded from EUPL-1.2 and CC BY 4.0**: see [TRADEMARKS.md](../TRADEMARKS.md). The files are in [packages/ui/assets/brand/](../packages/ui/assets/brand/README.md):
@@ -232,6 +239,7 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | Person as a link in a list: `PersonLinkRow` | Domain | Search result | 6 |
 | Follow button and followed highlight | Domain | Follow button | Later |
 | Medal, key figures and counts as bars: `Medal`, `StatTiles`, `BarList` | Domain | Record statistics | 6 |
+| Results of a class: `ClassResults` (placements, match, bracket, pool table), `PlacementList` | Domain | Match row, score badge | 7 |
 | Live indicator, match row, score badge | Domain | Match row | Later |
 | Info page blocks | Domain | Info page blocks | Later |
 
@@ -283,6 +291,11 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | `PersonCard`, `PersonCardSection`, `PersonCardGrid` | 5 | A person the user is or acts for (F4 "My people"): initials, the name as a heading, a `details` line, a `badge` (`StatusBadge` chip: "Minä", the link type or a request's state) `links` (`action` links with a per-person accessible name) and a `footer` for a quiet action last on the card (a `text` Button, e.g. stepping down). Each `PersonCardSection`, under a rule, is one state: the text, an email `address` (the account's or the invited one; the screen passes it only when the API gives it), a muted `note` such as an expiry, `actions`, a `status` chip and a `message` announced when it appears. `PersonCardGrid` is a list, one, two (`md`) or three (`lg`) across. `Card` is for a group of rows under a heading band; this is one person |
 | `PeopleSection`, `PeopleRow` | 5 | A heading over rows of people or clubs (F6 "Who can act for me", requests to decide): initials (`avatar`), name, `details`, `badge`, content, `actions`; `emptyText` when there are no rows; `explanation` on the section or a row says why an action isn't offered. `attention` frames a row that waits for the reader's decision |
 | `PersonLinkRow` | 6 | A person in a list of links, e.g. a Haku result: the chosen avatar with its belt, or initials (`Avatar`, `solid`), the name, a `details` line (the clubs) and a chevron, at least 56 px high. The name is the link and covers the row |
+| `ClassResults` | 7 | The results of one class in the neutral shape of results-interface.md §3.2 (`results`), with every text from the app (`labels`, type `ResultsLabels`), `competitorHref` and `standingsPoints(match)`, the points of BR-RES-034 from the results code. Placements with medals, then by `structure`: a bracket with its repechage and bronze matches (BR-RES-008), pool tables and their matches (two pools also semi-finals and final), or the matches in number order (best of three, and unknown with a note; a bracket is never guessed, BR-RES-011). Without matches, placements only. Places and pool rows are never re-ranked. The page draws the title above it |
+| `PlacementList` | 7 | Placements with `Medal` and the place number, name (a link when the data gives `publicPageId`) and club; `isWide` two columns from `md`. Takes a `view` (`competitors`, `labels`, `competitorHref`), for the class cards of the results tab |
+| `MatchCard`, `MatchList`, `MatchLegend` | 7 | One match: blue above white, each with a filled or outlined square and the colour in words; the winner bold with a check mark and "Voittaja". A finished match is a button that opens its details in a `Dialog`; a scheduled one has a dashed border, an ongoing one a `success` border and the live dot, both with the state in words. `isCompact` in a bracket (no score marks), `isVoid` in a pool for a match that isn't counted |
+| `Bracket` | 7 | A knock-out round by round (a choice of round groups; under each match, buttons to where its winner and loser went) or as a chart of columns joined by lines, chosen with a segmented control. Until then the phone shows the rounds and the web the chart, by style sheet, so that the server-rendered page is right. The chart scrolls sideways in a focusable region |
+| `PoolTable` | 7 | Who met whom, with rank, wins and standings points in the order given; a winning cell holds the points. On the phone the clubs are read out but not shown. Scrolls sideways when narrower than its columns |
 
 **Icons:** Lucide (ISC), imported through `packages/ui` only.
 
