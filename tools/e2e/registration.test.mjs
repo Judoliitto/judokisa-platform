@@ -52,7 +52,7 @@ async function signedIn(name, { width = 390, height = 844, text = 100, prepare }
     await prepare?.(page);
     await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
     await page.getByRole("main").getByRole("button", { name }).click();
-    await page.getByText(`Kirjautuneena ${name}`).waitFor();
+    await page.waitForURL(origin + "/omat");
     await run(page);
   } finally {
     await context.close();
@@ -61,7 +61,10 @@ async function signedIn(name, { width = 390, height = 844, text = 100, prepare }
 
 /** To the form as a user goes, by links: the session stays in the page. */
 async function openForm(page, competition, ready = persons(page)) {
-  await page.getByRole("main").getByRole("link", { name: "Kilpailukalenteriin" }).click();
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "Suomen Judoliitto – Judokisa, etusivu" })
+    .click();
   await page.getByRole("link", { name: competition }).first().click();
   await page.getByRole("main").getByRole("link", { name: "Ilmoittaudu", exact: true }).click();
   await ready.waitFor();
@@ -907,6 +910,7 @@ describe("registration states", () => {
       });
       await page.route("**/api/v1/persons/*", async (route) => {
         const request = route.request();
+        if (request.method() !== "PATCH") return route.fallback();
         saved = { match: request.headers()["if-match"], body: request.postDataJSON() };
         await route.fulfill({ status: 204 });
       });

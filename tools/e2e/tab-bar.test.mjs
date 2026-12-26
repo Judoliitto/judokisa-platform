@@ -146,7 +146,7 @@ async function withEntries({ width, height }, run) {
     const page = await context.newPage();
     await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: "Kaisa Nieminen" }).click();
-    await page.getByText("Kirjautuneena Kaisa Nieminen").waitFor();
+    await page.waitForURL(origin + "/omat");
     await page.goto(origin + entries, { waitUntil: "networkidle" });
     await page.getByRole("table", { name: "Kilpailijat" }).waitFor();
     await page.evaluate(() => document.fonts.ready);

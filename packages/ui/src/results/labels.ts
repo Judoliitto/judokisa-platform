@@ -26,6 +26,8 @@ export interface ResultsLabels {
   notKnown: string;
   inProgress: string;
   notFought: string;
+  /** The same in a finished class, where it won't be fought any more. */
+  neverFought: string;
   /** Added to the name of the button that opens a match. */
   showMatch: string;
   /** The dialog's close button. */

@@ -197,7 +197,7 @@ Re-run: `node tools/prototype-screenshots/capture-results-mockup.mjs` (all), or 
 
 ## Publishing results (slice 7)
 
-Source: the mockup [results-upload-mockup.html](../results-upload-mockup.html) (step 7.8), reviewed by an agent; Markus waived his own review and can ask for changes later. Spec: [results-interface.md](../../features/results-interface.md) §5. Finnish, phone 390 px and web 1440 px. All people and results are made up. The mockup's opening comment lists its working assumptions (U1 to U10).
+Source: the mockup [results-upload-mockup.html](../results-upload-mockup.html) (step 7.8), reviewed by an agent; Markus waived his own review and can ask for changes later. Spec: [results-interface.md](../../features/results-interface.md) §5. Finnish, phone 390 px and web 1440 px. All people and results are made up. The mockup's opening comment lists its working assumptions (U1 to U10). The trial run of #664 changed the texts of the checklist and added two items: [results-judoshiai-files.md §3.2](../../features/results-judoshiai-files.md) has what is built.
 
 | Name (`-390.png`, `-1440.png`) | Shows |
 |---|---|

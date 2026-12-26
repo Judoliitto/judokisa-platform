@@ -56,7 +56,7 @@ async function signedIn(persona, run, { viewport = PHONE, text, change } = {}) {
     }
     await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: persona }).click();
-    await page.getByText("Kirjautuneena " + persona).waitFor();
+    await page.waitForURL(origin + "/omat");
     const open = (path) => page.goto(origin + path, { waitUntil: "networkidle" });
     await run(page, page.getByRole("main"), open);
   } finally {

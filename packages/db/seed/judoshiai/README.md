@@ -13,7 +13,10 @@ There are two kinds. Neither contains JudoShiai code (it is GPL-3.0-or-later).
   `2099621b92a3f311a476e6c74f534643f71c49a3`) on 26.12.2026
   ([#649](https://github.com/Judoliitto/judokisa-platform/issues/649)). The competitors are the
   seed's made-up ones, but the results are invented apart from the other folders, so Aino Koskinen
-  is 7th here. Never change them; the test has their checksums.
+  is 7th here. Never change them; the test has their checksums. The three `trial-run-own-export`
+  folders are from a second run on the same day
+  ([#664](https://github.com/Judoliitto/judokisa-platform/issues/664)), with the file that Judokisa
+  exports of Lahden Marraskuun Judo 2026 in the seed. They have only the files that Judokisa reads.
 
 `judoshiai-fixtures.test.ts` (part of `pnpm test`) checks all of this. Files of real competitions
 never come here (`BR-RES-032`).
@@ -33,6 +36,9 @@ never come here (`BR-RES-032`).
 | `trial-run-privacy` | The same with JudoShiai's privacy setting: classes under 12 and names under 14 hidden. Hidden people are in no `competitors.json` or placement; a hidden class is missing only from `results.json`; all matches stay |
 | `trial-run-disqualified` | "Hansoku-make" also ticked for one in the finished pool T11-25/36 and for the winner of P15-50 |
 | `trial-run-points` | As `trial-run-disqualified`, with pool points 100, 10, 1 and 0 instead of 10, 1, 0 and 0. T15-36 gets another winner from the same matches |
+| `trial-run-own-export` | Lahden Marraskuun Judo 2026 from Judokisa's own export: 164 competitors, all with the short entry ID, 61 classes, 188 matches. Pool points 100, 10, 1 and 0. Withdrawn, with "Hansoku-make" ticked at once: Vanamo Kivisalmi in the pool T18-57 and Elmeri Muurainniemi in the knock-out P11-38 |
+| `trial-run-own-export-corrected` | The same after a correction: P11-27 match 22 has another winner, so 3rd and 5th change places |
+| `trial-run-own-export-early` | The same exported while P15-66, P11-38, T15-48 and T18-57 were unfinished, and left in place. JudoShiai went on updating its `categories.json`, which says that all are finished |
 
 ### Cases in `trial-run`
 
