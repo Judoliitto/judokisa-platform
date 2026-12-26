@@ -246,14 +246,14 @@ describe("a competition's results from end to end", () => {
           "2 Lenni Lepistöniemi",
           "3 Väinö Jokivarsi",
           "3 Oskari Korpijoki",
-          "5 Oskari Koivuranta",
           "5 Eino Vaahterasalo",
+          "5 Oskari Koivuranta",
         ]);
         await assertUsable(page);
 
         await placements(page).getByRole("link", { name: "Oskari Korpijoki" }).click();
         await page.getByRole("heading", { level: 1, name: "Oskari Korpijoki" }).waitFor();
-        await page.getByText("Lahden Marraskuun Judo 2026").first().waitFor();
+        await page.getByText("Lahden Marraskuun Judo 2026").filter({ visible: true }).waitFor();
         await assertUsable(page);
 
         // Back through the same pages, the chosen category kept.

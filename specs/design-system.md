@@ -163,6 +163,7 @@ Where the prototype gives a range, slice 0a fixes one value per token and record
 
 | Token group | Value | Class |
 |---|---|---|
+| Table | 256 px (16 rem) of its own space: narrower, as with very large text on a phone, a pool table is shown as a list | `@table:` |
 | Line part | 160 px (10 rem): what a part keeps before the next wraps under it | `basis-line-part` |
 | Task column | 768 px (48 rem): the single column of a task on a wide page, e.g. publishing results | `max-w-column` |
 | Sticky table heading | 2 px `line` under it | `shadow-heading` |

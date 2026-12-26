@@ -165,6 +165,27 @@ describe("the class page without JavaScript", () => {
   }
 });
 
+describe("AC-RES-004: who met whom in a pool", () => {
+  for (const viewport of [PHONE, WEB]) {
+    it(`AC-RES-004: is a table at ${String(viewport.width)} px`, async () => {
+      await withPage(viewport, async (page) => {
+        await page.goto(`${origin}${base}/t15-36`, { waitUntil: "networkidle" });
+        const rows = page.getByRole("table").getByRole("row");
+        await rows.first().waitFor();
+        assert.equal(await rows.count(), 5);
+        // The same as a list is only for a very narrow window.
+        assert.equal(
+          await page
+            .getByText(/^Vastaan .*: Tappio$/)
+            .filter({ visible: true })
+            .count(),
+          0,
+        );
+      });
+    });
+  }
+});
+
 describe("AC-RES-010: moving between classes", () => {
   it("AC-RES-010: the next class opens without indexing, and Back leads to the results", async () => {
     await withPage(WEB, async (page) => {
