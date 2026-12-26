@@ -2121,6 +2121,74 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
+  /competitions/{competitionId}/judoshiai-exports:
+    parameters:
+      - $ref: '#/components/parameters/CompetitionId'
+    post:
+      operationId: exportJudoShiaiFile
+      tags: [registration]
+      summary: Download the JudoShiai import file
+      description: |
+        The file for JudoShiai's text import and a record of this download (BR-REG-114,
+        BR-REG-120). It holds the registered entries of individual categories, in the order they
+        were made, and personal data: it is not stored on the server.
+
+        UTF-8 without BOM, comma-separated, CRLF line ends and a header line. Columns: last name,
+        first name, year of birth, grade (`6.kyu`, `1.dan`), club, country (three letters),
+        category (JudoShiai's class name without a space, `T18-57`; the code alone for an open
+        class), weight class (not to be imported as weight), ID (the entry ID as 26 symbols of
+        Crockford base32, alphabet 0-9 A-Z without I, L, O and U) and sex (`M`, `F` or empty). A
+        value with a comma is quoted. Values hold no quote characters, semicolons or line breaks, and typed
+        text does not start with `=`, `+`, `-` or `@`.
+      x-permission: registration.view_all
+      x-public-api: first-party
+      x-audit: judoshiai_file_downloaded
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: The file.
+          headers:
+            Content-Disposition:
+              description: '`attachment` with the file name `judoshiai-<slug>.csv`.'
+              schema: { type: string }
+          content:
+            text/csv:
+              schema: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /competitions/{competitionId}/judoshiai-export-state:
+    parameters:
+      - $ref: '#/components/parameters/CompetitionId'
+    get:
+      operationId: getJudoShiaiExportState
+      tags: [registration]
+      summary: Last download of the JudoShiai file and whether it is out of date
+      description: |
+        Out of date means that the file generated now would differ from the last one downloaded,
+        whatever the reason (BR-REG-120). Before the first download `lastDownload` is null and
+        `outOfDate` false.
+      x-permission: registration.view_all
+      x-public-api: first-party
+      x-cache: private
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: The state.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JudoShiaiExportState' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
   /competitions/{competitionId}/entry-moves:
     parameters:
       - $ref: '#/components/parameters/CompetitionId'
@@ -2585,6 +2653,24 @@ components:
     Gender:
       type: string
       enum: [woman, man, unspecified]
+    JudoShiaiExportState:
+      type: object
+      required: [lastDownload, outOfDate]
+      properties:
+        lastDownload:
+          oneOf:
+            - type: object
+              required: [downloadedAt, downloadedBy]
+              properties:
+                downloadedAt: { type: string, format: date-time }
+                downloadedBy:
+                  type: object
+                  required: [name]
+                  properties:
+                    name: { type: string }
+            - type: 'null'
+        outOfDate: { type: boolean }
+
     JudoGrade:
       type: string
       enum: [kyu6, kyu5, kyu4, kyu3, kyu2, kyu1, dan1, dan2, dan3, dan4, dan5, dan6, dan7, dan8, dan9, dan10]
