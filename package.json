@@ -18,6 +18,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "specs": "python3 scripts/check-specs.py",
+    "context": "python3 scripts/context.py",
     "sql-lint": "node packages/db/bin/lint-sql.ts",
     "secrets": "secretlint --secretlintignore .secretlintignore \"**/*\"",
     "licence-check": "node tools/check-licences.mjs",
