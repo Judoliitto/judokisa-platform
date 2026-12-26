@@ -6,7 +6,7 @@
 //
 // Competitors with an entry come from the seed. The three that sample-data.md §6.3 names but the
 // seed has no entry for are "added at the venue", so they have no entry ID.
-import { encodeEntryId } from "./entry-code.ts";
+import { encodeEntryId } from "@judokisa/format";
 import { generateEntries } from "./seed-entries.ts";
 import type { SeedFile, SeedRow } from "./seed.ts";
 

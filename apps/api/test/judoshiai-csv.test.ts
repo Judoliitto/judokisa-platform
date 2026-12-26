@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { encodeEntryId } from "@judokisa/db";
+import { encodeEntryId } from "@judokisa/format";
 import { judoShiaiCsv, type JudoShiaiRow } from "../src/registration/judoshiai-csv.ts";
 
 const eetu: JudoShiaiRow = {
