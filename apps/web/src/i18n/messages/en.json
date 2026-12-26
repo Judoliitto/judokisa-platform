@@ -347,7 +347,8 @@
       "overview": "Overview",
       "video": "Video",
       "competitors": "Competitors",
-      "registration": "Registration"
+      "registration": "Registration",
+      "results": "Results"
     },
     "cancelledTitle": "Competition cancelled",
     "finnishOnly": "in Finnish only",
@@ -377,7 +378,9 @@
       "opens": "Registration opens {date} at {time}",
       "closedHeading": "Registration closed",
       "completedHeading": "Competition completed",
-      "register": "Register"
+      "register": "Register",
+      "resultsMissing": "The results have not been published yet.",
+      "seeResults": "See the results"
     },
     "facts": {
       "heading": "Key facts",
@@ -1448,7 +1451,8 @@
           "title": "The files could not be sent",
           "text": "Nothing was published. Reload the page in your browser and choose the files again. If it happens again, contact the Judo Federation."
         }
-      }
+      },
+      "publicResults": "See the public results"
     },
     "resultsSummary": {
       "notPublished": "These results have not been published yet.",
@@ -2506,5 +2510,31 @@
         "text": "The invitation can't be shown without its link. Open the link you got again."
       }
     }
+  },
+  "competitionResults": {
+    "title": "{name}: results – Judokisa",
+    "description": "Placements by weight class: {name}.",
+    "heading": "Results",
+    "final": "Final results",
+    "classCount": "{count, plural, one {# weight class} other {# weight classes}}",
+    "competitorCount": "{count, plural, one {# competitor} other {# competitors}}",
+    "classUnit": "{count, plural, one {weight class} other {weight classes}}",
+    "search": "Search for a competitor, club or weight class",
+    "categories": "Category",
+    "all": "All",
+    "other": "Other",
+    "otherHeading": "Other weight classes",
+    "nextCategory": "Next category: {category}",
+    "nextOther": "Next: other weight classes",
+    "place": "Place {position}",
+    "unnamed": "Name not available",
+    "openWeight": "open",
+    "noResults": "No results",
+    "unfinished": "Not finished",
+    "foundCompetitors": "Competitors ({count})",
+    "foundClasses": "Weight classes ({count})",
+    "noHits": "No matches for “{query}”.",
+    "noHitsHelp": "The search covers competitors who got a placement. Check the spelling, or search for a club or a weight class.",
+    "summary": "Found: competitors {competitors}, clubs {clubs}, weight classes {classes}."
   }
 }

@@ -1,0 +1,299 @@
+import {
+  ChevronRight,
+  ChipNav,
+  ClassCard,
+  FoundList,
+  Link,
+  PlacementList,
+  Search,
+  TextField,
+} from "@judokisa/ui";
+import type { FoundRow, NameView } from "@judokisa/ui";
+import { useState, type ReactNode } from "react";
+import { data, useLocation, useSearchParams } from "react-router";
+import { useLocale, useTranslations } from "use-intl";
+import { LinkPreview } from "../components/LinkPreview";
+import { pathInLocale } from "../i18n/locale";
+import { serverApi } from "../lib/api.server";
+import { competitionPath, inLocale } from "../lib/competition";
+import { competitionBack, type PageHandle } from "../lib/navigation";
+import {
+  ALL,
+  CATEGORY_PARAM,
+  categoryGroups,
+  classTitle,
+  isSearch,
+  medalPlacements,
+  searchResults,
+  selectedGroup,
+  type CategoryGroup,
+  type Found,
+  type ListedClass,
+} from "../lib/results-tab";
+import type { Route } from "./+types/competition-results";
+
+// A competition's Tulokset tab (features/results-interface.md §5, AC-RES-001, AC-RES-002): the
+// classes of one category at a time, or all, each with places 1–3, and a search over names, clubs
+// and classes. The chosen category is in the address; what is typed never is (BR-REC-011). A child
+// of the competition page layout. Server-rendered from the public API, the same for every visitor
+// of an address.
+
+export const handle: PageHandle & { tab: "results" } = {
+  tab: "results",
+  back: competitionBack,
+};
+
+export async function loader({ params }: Route.LoaderArgs) {
+  const competition = await serverApi.GET("/competitions/{competitionKey}", {
+    params: { path: { competitionKey: params.slug } },
+  });
+  if (competition.response.status === 404) throw data(null, { status: 404 });
+  if (!competition.data) {
+    throw new Error(`getCompetition answered ${String(competition.response.status)}`);
+  }
+  // No results, or a cancelled competition: no tab and no page (BR-RES-001).
+  if (!competition.data.tabs.includes("results")) throw data(null, { status: 404 });
+  const results = await serverApi.GET("/competitions/{competitionId}/results", {
+    params: { path: { competitionId: competition.data.id } },
+  });
+  if (results.response.status === 404) throw data(null, { status: 404 });
+  if (!results.data) {
+    throw new Error(`listCompetitionResults answered ${String(results.response.status)}`);
+  }
+  const { name, slug } = competition.data;
+  return { name, slug, classes: results.data.classes };
+}
+
+/** The texts typed in this tab, by history entry, so that Back from a class keeps its search. */
+const typed = new Map<string, string>();
+
+export default function CompetitionResults({ loaderData }: Route.ComponentProps) {
+  const t = useTranslations("competitionResults");
+  const { name, classes } = loaderData;
+  const { key } = useLocation();
+  const [query, setQuery] = useState(() => typed.get(key) ?? "");
+  const isSearching = isSearch(query);
+  const competitorCount = classes.reduce((sum, one) => sum + one.competitorCount, 0);
+  const isFinal = classes.every((one) => one.status === "finished");
+
+  return (
+    <div className="mx-auto flex w-full max-w-page flex-col gap-6 px-4 py-6 lg:px-10 lg:py-8">
+      <LinkPreview title={t("title", { name })} description={t("description", { name })} />
+      {/* The competition's name is the h1 of the page layout (routes/competition.tsx). */}
+      <p className="text-meta font-semibold text-muted">
+        {[
+          isFinal ? t("final") : t("heading"),
+          t("classCount", { count: classes.length }),
+          t("competitorCount", { count: competitorCount }),
+        ].join(" · ")}
+      </p>
+      <div role="search" className="flex flex-col md:max-w-dialog">
+        <TextField
+          label={t("search")}
+          type="search"
+          icon={Search}
+          autoComplete="off"
+          value={query}
+          onChange={(value) => {
+            typed.set(key, value);
+            setQuery(value);
+          }}
+        />
+      </div>
+      {isSearching ? (
+        <SearchView slug={loaderData.slug} classes={classes} query={query.trim()} />
+      ) : (
+        <BrowseView slug={loaderData.slug} classes={classes} />
+      )}
+    </div>
+  );
+}
+
+type ViewProps = { slug: string; classes: readonly ListedClass[] };
+
+/** What names and links a class's competitors need. */
+function useClassView(slug: string) {
+  const t = useTranslations("competitionResults");
+  const locale = useLocale() === "en" ? "en" : "fi";
+  const labels = {
+    unnamed: t("unnamed"),
+    place: (position: number) => t("place", { position }),
+  };
+  return {
+    view: (listed: ListedClass): NameView & { labels: typeof labels } => ({
+      competitors: listed.competitors,
+      labels,
+      competitorHref: (id) => pathInLocale(`/kilpailijat/${id}`, locale),
+    }),
+    href: (listed: ListedClass) => competitionPath(slug, locale, `/tulokset/${listed.key}`),
+    title: (listed: ListedClass) => classTitle(listed, t("openWeight")),
+    place: labels.place,
+  };
+}
+
+function BrowseView({ slug, classes }: ViewProps) {
+  const t = useTranslations("competitionResults");
+  const locale = useLocale() === "en" ? "en" : "fi";
+  const [params] = useSearchParams();
+  const groups = categoryGroups(classes);
+  const selected = selectedGroup(groups, params.get(CATEGORY_PARAM));
+  const shown = selected === ALL ? groups : groups.filter((group) => group.key === selected);
+  const next =
+    selected === ALL ? undefined : groups[groups.findIndex((g) => g.key === selected) + 1];
+  const href = (value: string) =>
+    competitionPath(
+      slug,
+      locale,
+      `/tulokset?${new URLSearchParams({ [CATEGORY_PARAM]: value }).toString()}`,
+    );
+  const code = (group: CategoryGroup) => group.category?.code ?? t("other");
+  const categoryName = (group: CategoryGroup) =>
+    group.category ? inLocale(group.category.name, locale) : null;
+  const heading = (group: CategoryGroup) => {
+    const own = categoryName(group);
+    if (!own) return t("otherHeading");
+    return (
+      <>
+        {code(group)} · <span lang={own.finnishOnly ? "fi" : undefined}>{own.text}</span>
+      </>
+    );
+  };
+
+  return (
+    <>
+      <ChipNav
+        label={t("categories")}
+        items={[
+          ...groups.map((group) => {
+            const own = categoryName(group);
+            return {
+              href: href(group.key),
+              label: code(group),
+              count: group.classes.length,
+              ...(own && { nameBefore: `${own.text}, ` }),
+              countUnit: ` ${t("classUnit", { count: group.classes.length })}`,
+              current: group.key === selected,
+            };
+          }),
+          { href: href(ALL), label: t("all"), current: selected === ALL },
+        ]}
+      />
+      {shown.map((group) => (
+        <Group key={group.key} id={`sarja-${group.key}`} title={heading(group)}>
+          <ClassCards slug={slug} classes={group.classes} headingLevel={3} />
+        </Group>
+      ))}
+      {next && (
+        <p>
+          <Link variant="action" href={href(next.key)}>
+            {next.category
+              ? t("nextCategory", {
+                  category: `${next.category.code} · ${inLocale(next.category.name, locale).text}`,
+                })
+              : t("nextOther")}
+            <ChevronRight aria-hidden="true" className="size-5 shrink-0" />
+          </Link>
+        </p>
+      )}
+    </>
+  );
+}
+
+function ClassCards({ slug, classes, headingLevel }: ViewProps & { headingLevel: 2 | 3 }) {
+  const t = useTranslations("competitionResults");
+  const { view, href, title } = useClassView(slug);
+  return (
+    <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {classes.map((listed) => (
+        <li key={listed.key} className="min-w-0">
+          <ClassCard
+            title={title(listed)}
+            href={href(listed)}
+            details={t("competitorCount", { count: listed.competitorCount })}
+            headingLevel={headingLevel}
+          >
+            {listed.placements.length > 0 ? (
+              <PlacementList view={view(listed)} placements={medalPlacements(listed)} />
+            ) : (
+              <p className="py-3 text-muted">
+                {listed.status === "finished" ? t("noResults") : t("unfinished")}
+              </p>
+            )}
+          </ClassCard>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function SearchView({ slug, classes, query }: ViewProps & { query: string }) {
+  const t = useTranslations("competitionResults");
+  const { view, href, title, place } = useClassView(slug);
+  const found = searchResults(classes, query, t("openWeight"));
+  const row = ({ listed, position, ref }: Found): FoundRow => ({
+    id: `${listed.key}/${ref}/${String(position)}`,
+    position,
+    competitor: ref,
+    view: view(listed),
+    className: title(listed),
+    classHref: href(listed),
+  });
+  const hasHits = found.competitors.length + found.clubs.length + found.classes.length > 0;
+
+  return (
+    <>
+      {/* Read out as the results change. */}
+      <p role="status" className="sr-only">
+        {hasHits
+          ? t("summary", {
+              competitors: found.competitors.length,
+              clubs: found.clubs.length,
+              classes: found.classes.length,
+            })
+          : t("noHits", { query })}
+      </p>
+      {!hasHits && (
+        <div>
+          <p className="font-bold">{t("noHits", { query })}</p>
+          <p className="text-muted">{t("noHitsHelp")}</p>
+        </div>
+      )}
+      {found.competitors.length > 0 && (
+        <Group
+          id="found-competitors"
+          title={t("foundCompetitors", { count: found.competitors.length })}
+        >
+          <FoundList rows={found.competitors.map(row)} place={place} />
+        </Group>
+      )}
+      {found.clubs.map(({ club, found: own }, index) => (
+        <Group
+          key={club}
+          id={`found-club-${String(index)}`}
+          title={`${club} (${String(own.length)})`}
+        >
+          <FoundList rows={own.map(row)} place={place} />
+        </Group>
+      ))}
+      {found.classes.length > 0 && (
+        <Group id="found-classes" title={t("foundClasses", { count: found.classes.length })}>
+          <ClassCards slug={slug} classes={found.classes} headingLevel={3} />
+        </Group>
+      )}
+    </>
+  );
+}
+
+function Group({ id, title, children }: { id: string; title: ReactNode; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-3">
+      <h2
+        id={id}
+        className="border-b-2 border-navy-600 pb-2 font-display text-section font-extrabold wrap-anywhere text-navy-600 uppercase italic"
+      >
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}

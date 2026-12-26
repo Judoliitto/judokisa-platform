@@ -130,6 +130,29 @@ export const publicRoutes = [
     locale: "fi",
     shows: ["Kilpailu on päättynyt"],
   },
+  // The Tulokset tab (features/results-interface.md §5, AC-RES-001): one category, all, a class
+  // that matches no category (AC-RES-017) and a search, which has no address of its own.
+  {
+    path: "/kilpailut/turun-syysjudo-2026/tulokset",
+    locale: "fi",
+    shows: ["18 painoluokkaa", "P15 · U15 pojat"],
+  },
+  {
+    path: "/en/kilpailut/turun-syysjudo-2026/tulokset?sarja=T18",
+    locale: "en",
+    shows: ["18 weight classes", "Next category: T15"],
+  },
+  {
+    path: "/kilpailut/turun-syysjudo-2026/tulokset?sarja=kaikki",
+    locale: "fi",
+    shows: ["Muut painoluokat", "P13 avoin"],
+  },
+  {
+    path: "/kilpailut/turun-syysjudo-2026/tulokset",
+    locale: "fi",
+    shows: ["Kilpailijat (1)", "Oona Pihlajamaa"],
+    open: (page) => search(page, "Hae kilpailijaa, seuraa tai painoluokkaa", "Oona Pihlaj"),
+  },
   // The class page of the demo results (AC-RES-011; features/results-interface.md §5): a
   // knock-out, a pool and two pools. class-results.test.mjs checks them further.
   {

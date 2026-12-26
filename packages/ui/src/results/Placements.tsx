@@ -3,10 +3,11 @@ import { cx } from "../classes.ts";
 import { Medal } from "../Medal.tsx";
 import { Person } from "./Person.tsx";
 import type { ResultsPlacement } from "./types.ts";
-import { nameOf, type ResultsView } from "./view.ts";
+import type { ResultsLabels } from "./labels.ts";
+import { nameOf, type NameView, type ResultsView } from "./view.ts";
 
 export interface PlacementListProps {
-  view: ResultsView;
+  view: NameView & { labels: Pick<ResultsLabels, "place"> };
   /** As received; shared places have the same number. */
   placements: readonly ResultsPlacement[];
   /** Two columns from md, as on the class page. */

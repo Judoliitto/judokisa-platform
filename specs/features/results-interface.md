@@ -109,7 +109,7 @@ Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots]
 
 | Screen | State | What the user sees | Flow |
 |---|---|---|---|
-| Tulokset | Normal | The classes of one category at a time, or all ("Kaikki"), in category order, each with places 1–3 and a link to its page; a search by competitor, club or class that works in the page, shows every placement and is not in the address | F2 |
+| Tulokset | Normal | The classes of one category at a time, or all ("Kaikki"), in category order, each with places 1–3 and a link to its page; classes that match no category are a group of their own, "Muut". The chosen group is in the address (`?sarja=T18`, `kaikki`, `muut`). A search by competitor, club or class that works in the page, shows every placement and is not in the address. It finds the competitors who got a placement, as the list answer holds no others | F2 |
 | Tulokset | No results | No tab. The address answers "Sivua ei löytynyt". The overview of a completed competition says "Tuloksia ei ole vielä julkaistu" | F2 |
 | Tulokset | Class not finished | The class without placements, "Kesken" | F2 |
 | Tulokset | Search finds nothing | "Ei osumia haulla …" | F2 |
@@ -510,6 +510,7 @@ Assumptions about JudoShiai's files (A1 to A11): [results-judoshiai-files.md](re
 | Q164 — Which scores count as standings points in a pool | Only the winner's deciding score | BR-RES-034 |
 | Q166 — Who missed an unfought pool match | The one with more, then the one without a place, otherwise both | BR-RES-035 |
 | Q167 — Names behind upload warnings | The uploader sees them | BR-RES-018 |
+| Q169 — Results first on a completed competition's overview | A notice with a link to the tab | §5 |
 | Q13 — Names in results after deletion | Results keep the name | BR-RES-005 |
 | Q66 — Redraws and corrections | The newest files replace everything | BR-RES-023 |
 | Q11, Q130 — Privacy of minors | Checked before launch | BR-RES-003 |

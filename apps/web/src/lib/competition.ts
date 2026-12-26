@@ -20,7 +20,7 @@ export function competitionPath(slug: string, locale: Locale, subpage = ""): str
 
 /**
  * The subpage of each tab that this build has. The API lists every tab BR-CMP-005 allows; a
- * tab whose page a later slice builds (Info, Match list, Results)
+ * tab whose page a later slice builds (Info, Match list)
  * is not shown until then (open-questions.md Q98). Categories (#45) are a section of the
  * overview, not a tab.
  */
@@ -29,6 +29,7 @@ const TAB_PAGES: Partial<Record<CompetitionTab, string>> = {
   competitors: "/kilpailijat",
   registration: "/ilmoittautuminen",
   video: "/video",
+  results: "/tulokset",
 };
 
 export interface TabLink {

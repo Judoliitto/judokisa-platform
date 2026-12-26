@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Button, ConfirmDialog, FileChooser, Link, Notice, Skeleton, Steps } from "@judokisa/ui";
 import { data } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
+import { competitionPath } from "../lib/competition";
 import { History, usePublishedAt } from "../components/results/History";
 import { Refused } from "../components/results/Refused";
 import { Summary } from "../components/results/Summary";
@@ -261,6 +262,14 @@ export default function ManageResults() {
       {...(uploads.nextCursor && { onMore: () => void more() })}
     />
   );
+  // The public tab is there once something is published, and never for a cancelled one (BR-RES-001).
+  const publicLink = hasResults && competition.status !== "cancelled" && (
+    <p>
+      <Link variant="action" href={competitionPath(competition.slug, locale, "/tulokset")}>
+        {t("publicResults")}
+      </Link>
+    </p>
+  );
   const chooser = (
     <FileChooser
       label={t("choose")}
@@ -283,6 +292,7 @@ export default function ManageResults() {
           {t("title.publish")}
         </h2>
         <Closed state={state} />
+        {publicLink}
         {state === "not_open" && settings(t("prepare"))}
         {(state !== "not_open" || uploads.items.length > 0) && history}
       </Page>
@@ -343,6 +353,7 @@ export default function ManageResults() {
             </p>
           )}
           {settings(t(hasResults ? "settings" : "allSettings"))}
+          {publicLink}
           {(hasResults || isCorrection) && history}
           {!hasResults && !isCorrection && <p className="text-meta text-muted">{t("none")}</p>}
         </>
@@ -431,6 +442,7 @@ export default function ManageResults() {
             {t("published.text", { count: phase.outcome.counts.classes })}
           </Notice>
           <p>{t("published.correct")}</p>
+          {publicLink}
           <div>
             <Button variant="secondary" onPress={startAgain}>
               {t("published.again")}
