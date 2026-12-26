@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readdir, readFile } from "node:fs/promises";
+import { cp, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { encodeEntryId } from "@judokisa/format";
@@ -186,27 +188,76 @@ function entryIdOf(short: string): string {
   return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
 }
 
-describe("JudoShiai fixtures", () => {
-  it("on disk are what the generator writes", async () => {
-    const expected = judoshiaiFixtures(await readSeedFiles(seedFolder));
-    const names = (await readdir(folder, { recursive: true }))
-      .map((name) => name.replaceAll("\\", "/"))
-      .filter((name) => name.endsWith(".json") && !isRecorded(name));
-    assert.deepEqual(names.sort(), [...expected.keys()].sort());
-    for (const [name, content] of expected) {
-      assert.equal(await readFile(join(folder, name), "utf8"), content, name);
+/** Fails unless the folder holds exactly the generated files and the recorded trial runs. */
+async function assertOnlyFixtures(folder: string) {
+  const expected = judoshiaiFixtures(await readSeedFiles(seedFolder));
+  const names = (await readdir(folder, { recursive: true }))
+    .map((name) => name.replaceAll("\\", "/"))
+    .filter((name) => name.endsWith(".json") && !isRecorded(name));
+  assert.deepEqual(names.sort(), [...expected.keys()].sort());
+  for (const [name, content] of expected) {
+    assert.equal(await readFile(join(folder, name), "utf8"), content, name);
+  }
+  for (const [set, recorded] of Object.entries(recordedSets)) {
+    const hash = createHash("sha256");
+    for (const name of (await readdir(join(folder, set))).sort()) {
+      hash.update(`${name}\n`).update(await readFile(join(folder, set, name)));
     }
+    assert.equal(hash.digest("hex"), recorded, set);
+  }
+}
+
+describe("AC-RES-026: real files can't be added by accident", () => {
+  const repository = join(import.meta.dirname, "..", "..", "..");
+  /** Those of the paths that git would leave out of a commit. */
+  const ignored = (paths: string[]) => {
+    const { status, stdout } = spawnSync("git", ["check-ignore", "--no-index", "--stdin", "-z"], {
+      cwd: repository,
+      input: paths.join("\0"),
+      encoding: "utf8",
+    });
+    assert.ok(status === 0 || status === 1, "git check-ignore runs");
+    return stdout.split("\0").filter((path) => path !== "");
+  };
+
+  it("git ignores the files everywhere but among the fixtures", async () => {
+    const names = await readdir(join(folder, "completed"));
+    assert.ok(names.includes("competitors.json"));
+    const elsewhere = ["", "local-imports/", "packages/db/seed/", "apps/api/test/kisa 1/"].flatMap(
+      (place) => names.map((name) => place + name),
+    );
+    elsewhere.push("local-imports/kisa/anything.html");
+    assert.deepEqual(ignored(elsewhere), elsewhere);
+    assert.deepEqual(
+      ignored(names.map((name) => `packages/db/seed/judoshiai/completed/${name}`)),
+      [],
+    );
   });
 
-  it("from the trial run are the recorded ones", async () => {
-    for (const [set, expected] of Object.entries(recordedSets)) {
-      const hash = createHash("sha256");
-      for (const name of (await readdir(join(folder, set))).sort()) {
-        hash.update(`${name}\n`).update(await readFile(join(folder, set, name)));
+  it("a fixture that is replaced, edited or added fails this check", async () => {
+    const copy = await mkdtemp(join(tmpdir(), "judokisa-fixtures-"));
+    try {
+      const reset = () => cp(folder, copy, { recursive: true, force: true });
+      await reset();
+      await assertOnlyFixtures(copy);
+      for (const [from, to] of [
+        ["corrected/matches.json", "completed/matches.json"],
+        ["completed/competitors.json", "trial-run/competitors.json"],
+      ] as const) {
+        await cp(join(folder, from), join(copy, to));
+        await assert.rejects(assertOnlyFixtures(copy), assert.AssertionError, to);
+        await reset();
       }
-      assert.equal(hash.digest("hex"), expected, set);
+      await cp(join(folder, "completed"), join(copy, "another"), { recursive: true });
+      await assert.rejects(assertOnlyFixtures(copy), assert.AssertionError);
+    } finally {
+      await rm(copy, { recursive: true });
     }
   });
+});
+
+describe("JudoShiai fixtures", () => {
+  it("are what the generator writes and the trial run recorded", () => assertOnlyFixtures(folder));
 
   it("from the trial run name only the seed's made-up people and real clubs", async () => {
     const sources = await readSeedSources(join(import.meta.dirname, "..", "..", ".."));

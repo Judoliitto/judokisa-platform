@@ -1,5 +1,6 @@
 // Who is a competitor and who has a public page (features/competitor-record.md §3, BR-REC-003).
 // The page, the search and the links use these conditions, so that they agree.
+import { shownResultsCondition } from "../results/shown.ts";
 import type { Database } from "../route.ts";
 
 /** Competitions whose entries and results are shown. A cancelled one is not among them. */
@@ -22,6 +23,7 @@ export function competitorCondition(person: string): string {
             OR rm.contestant1_name_as_received IS NOT NULL)
        AND (rm.contestant2_person_id IS NOT NULL OR rm.contestant2_entry_id IS NOT NULL
             OR rm.contestant2_name_as_received IS NOT NULL)
+       AND ${shownResultsCondition("rm")}
        AND rc.status IN ${SHOWN} AND rk.entry_type = 'individual')`;
   return `(EXISTS (
     SELECT 1 FROM entry_participants rep
@@ -34,7 +36,7 @@ export function competitorCondition(person: string): string {
     SELECT 1 FROM placements rp
       JOIN competitions rc ON rc.id = rp.competition_id
       JOIN categories rk ON rk.id = rp.category_id
-     WHERE rp.person_id = ${person}.id
+     WHERE rp.person_id = ${person}.id AND ${shownResultsCondition("rp")}
        AND rc.status IN ${SHOWN} AND rk.entry_type = 'individual')
   OR ${match(1)}
   OR ${match(2)})`;

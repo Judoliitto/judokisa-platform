@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **Requirements** | §3 Core Entities, §2.6, §2.8, §4.7, §4.12, §4.16–§4.19, §5 |
 | **Depends on** | ADR-0003 (Aurora DSQL, SQL subset), ADR-0004 (Cognito, own account ID), architecture.md |
-| **Last updated** | 24.12.2026 |
+| **Last updated** | 26.12.2026 |
 
 Entities, fields, types, constraints and state machines for the first implementation. Feature specs refer here instead of redefining data. Field-level rules that belong to one feature (validation messages, UI) stay in the feature spec.
 
@@ -350,7 +350,7 @@ Every upload is stored unchanged so everything below can be regenerated (§4.7, 
 | competition_id | id | ✓ | |
 | result_set_id | id | ✓ | The results it was read into |
 | uploaded_by_account_id, app_client_id | id | | A person or a results client. Both null for a local import |
-| content_hash | text | ✓ | Unique with competition_id → idempotent re-sends |
+| content_hash | text | ✓ | Of the results as a whole, after reading them. Unique with competition_id → idempotent re-sends. Showing an earlier version again updates its row; the audit log has every time |
 | storage_key | text | | As received, in versioned object storage. Null for a local import |
 | status | enum(received, processed, failed) | ✓ | |
 | report | json | | Counts and warning codes with class names. No names of people |
@@ -363,11 +363,12 @@ What live uploads and files migrated from the current system add is decided with
 
 | Table | Fields | Notes |
 |---|---|---|
-| ResultSet | competition_id, source enum(judoshiai_files) | One consistent set of a competition's results and where it came from. A file import makes a new set; a live source could keep updating one |
+| ResultSet | competition_id, source enum(judoshiai_files) | One consistent set of a competition's results and where it came from. A file import makes a new set; a live source could keep updating one. A set that isn't shown is being written or waits to be removed, and is never read |
 | CompetitionResults | competition_id (unique), current_result_set_id, published_at | Which set is shown. Changing it is what publishes |
-| ResultClass | result_set_id, source_key, slug, name_as_received, category_id (nullable), weight_class, status enum(scheduled, in_progress, finished), competitor_count, structure enum(knockout, pool, two_pools, best_of_three, unknown) | Unique (result_set_id, source_key). category_id is null when it matches no category (Q163) |
-| Match | competition_id, result_set_id, result_class_id, category_id (nullable), weight_class, phase enum(main, pool, repechage, bronze), pool, round (round_1, round_2, quarter_final, semi_final, bronze, final, repechage), slot, tatami, sequence, status enum(scheduled, in_progress, finished), contestant1/2_entry_id, contestant1/2_person_id, contestant1/2_name_as_received, contestant1/2_club_as_received, winner (1, 2, null), contestant1/2_ippon, _waza_ari, _yuko, _shido (counts) and _hansoku_make (bool), win_reason, technique_type enum(throw, hold, choke, armlock), golden_score bool, duration_s, is_bye, source_key | Contestant 1 is blue, 2 white. Phase, pool, round and slot are null when unknown, scores without score data. No points are stored: standings points in a pool are worked out (results-interface.md `BR-RES-034`). Unique (result_set_id, source_key) → upsert, also of one match. Linked through the entry ID (Q62); name and club kept as received. Seeded rows have no set or class and count only while the competition has no shown set. Byes not counted, walkovers count, disqualification = loss (Q31, Q34) |
-| Placement | competition_id, result_set_id, result_class_id, category_id (nullable), weight_class, position, entry_id (nullable), person_id (nullable), name_as_received, club_as_received, entry_type | Ties share a position (two 3rds) |
+| ResultClass | result_set_id, source_key, slug, position, name_as_received, category_id (nullable), weight_class, status enum(scheduled, in_progress, finished), competitor_count, structure enum(knockout, pool, two_pools, best_of_three, unknown) | Unique (result_set_id, source_key) and (result_set_id, slug). Position is the order received. category_id is null when it matches no category (Q163) |
+| ResultCompetitor | result_set_id, result_class_id, ref, first_name_as_received, last_name_as_received (PD), club_as_received, entry_id (nullable), person_id (nullable), withdrawn bool | Everyone in the class, also without a match or a placement, as pool tables and class pages need. Unique (result_class_id, ref); matches and placements name a competitor by the ref. Both names are null when the source gives none (`BR-RES-019`). entry_id and person_id only by `BR-RES-021`: another received ID is never stored. withdrawn is the source's own mark (`BR-RES-035`) |
+| Match | competition_id, result_set_id, result_class_id, category_id (nullable), weight_class, phase enum(main, pool, repechage, bronze), pool, round (round_1, round_2, quarter_final, semi_final, bronze, final, repechage), slot, tatami, sequence, status enum(scheduled, in_progress, finished), contestant1/2_ref, contestant1/2_entry_id, contestant1/2_person_id, contestant1/2_name_as_received, contestant1/2_club_as_received, winner (1, 2, null), contestant1/2_ippon, _waza_ari, _yuko, _shido (counts) and _hansoku_make (bool), win_reason, technique_type enum(throw, hold, choke, armlock), golden_score bool, duration_s, is_bye, source_key | Contestant 1 is blue, 2 white. Phase, pool, round and slot are null when unknown, scores without score data. No points are stored: standings points in a pool are worked out (results-interface.md `BR-RES-034`). Unique (result_set_id, source_key) → upsert, also of one match. Linked through the entry ID (Q62); name and club kept as received. Seeded rows have no set or class and count only while the competition has no shown set. Byes not counted, walkovers count, disqualification = loss (Q31, Q34) |
+| Placement | competition_id, result_set_id, result_class_id, category_id (nullable), weight_class, position, competitor_ref, entry_id (nullable), person_id (nullable), name_as_received, club_as_received, entry_type | Ties share a position (two 3rds) |
 | PersonRecordSummary *(cached)* | person_id, season, competitions, golds, silvers, bronzes, wins, losses, wins_ippon, wins_waza_ari, wins_yuko, wins_other | Rebuilt from Match and Placement |
 
 **How a match was won:** `win_reason` is score, walkover, withdrawal, hansoku_make, decision, shido, both_no_show or unknown. The winning score is worked out from the scores, never stored (competitor-record.md `BR-REC-015`). Values that contradict each other are kept as received. Technique names (e.g. o-soto-gari) are not stored. Which "other" reasons records show separately is Q65. The tables of slice 6 still have JudoShiai's `win_code` and its points, which are codes for how a match was won; slice 7 replaces both with the winner and the win reason.

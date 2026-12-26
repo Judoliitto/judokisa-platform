@@ -60,6 +60,7 @@ Stop `pnpm dev` with Ctrl+C. Change ports in `.env.local`.
 | `pnpm db:seed` | Loads `packages/db/seed` (data copied from sample-data.md); refused in staging and production |
 | `pnpm db:reset` | Drops the local tables, migrates and seeds again: the fix for schema drift between branches. Local only |
 | `pnpm job <name>` | Runs one scheduled job now; `pnpm job nightly` runs them all in order ([how to add one](apps/api/README.md#adding-a-scheduled-job)). Refused unless `JUDOKISA_ENV` is `local` |
+| `pnpm results:import <competition> <folder>` | Imports a folder of JudoShiai's result files for one competition (ID or slug) and prints counts and warning codes. Publishes only with `--accept-warnings` when there are warnings. Put the files in `local-imports/`, which git ignores, or outside the repository. Local only |
 | `pnpm sql-lint` | SQL subset lint for migrations (ADR-0003); part of `pnpm check` |
 | `pnpm test` | Unit tests; no database needed |
 | `pnpm test:integration` | Tests against the local stack's PostgreSQL, each in a throw-away database (run `pnpm bootstrap` first) |

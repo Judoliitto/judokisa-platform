@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 const REPOSITORY = join(import.meta.dirname, "..", "..", "..");
 const ADAPTER = join("packages", "results", "src", "judoshiai");
 /** Where files are taken in: the only code that may import the adapter (AC-RES-024). */
-const MAY_IMPORT: readonly string[] = [];
+const MAY_IMPORT: readonly string[] = [join("apps", "api", "src", "results", "read-files.ts")];
 
 async function sourcesIn(folder: string): Promise<{ path: string; text: string }[]> {
   const names = (await readdir(join(REPOSITORY, folder), { recursive: true })).filter(

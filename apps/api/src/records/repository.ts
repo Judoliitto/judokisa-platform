@@ -1,5 +1,6 @@
-// SQL of a person's record: every match, placement and entry linked to them. What counts is
-// decided in calculate.ts (BR-REC-013, BR-REC-019).
+// SQL of a person's record: every entry, and every match and placement of the shown results,
+// linked to them. What counts is decided in calculate.ts (BR-REC-013, BR-REC-019).
+import { shownResultsCondition } from "../results/shown.ts";
 import type { Database } from "../route.ts";
 import {
   calculateRecord,
@@ -41,7 +42,8 @@ async function loadMatches(db: Database, personId: string): Promise<MatchFacts[]
        FROM matches m
        JOIN competitions c ON c.id = m.competition_id
        JOIN categories k ON k.id = m.category_id
-      WHERE m.contestant1_person_id = $1 OR m.contestant2_person_id = $1`,
+      WHERE (m.contestant1_person_id = $1 OR m.contestant2_person_id = $1)
+        AND ${shownResultsCondition("m")}`,
     [personId],
   );
   return rows.map(({ contestant1, contestant2, ...match }) =>
@@ -57,7 +59,7 @@ async function loadPlacements(db: Database, personId: string): Promise<Placement
        FROM placements p
        JOIN competitions c ON c.id = p.competition_id
        JOIN categories k ON k.id = p.category_id
-      WHERE p.person_id = $1`,
+      WHERE p.person_id = $1 AND ${shownResultsCondition("p")}`,
     [personId],
   );
   return rows;
@@ -69,8 +71,10 @@ async function loadEntries(db: Database, personId: string): Promise<EntryFacts[]
   >(
     `SELECT e.status AS "entryStatus", cl.display_name AS club,
             (EXISTS (SELECT 1 FROM matches rm
-                      WHERE rm.competition_id = c.id AND rm.status = 'finished' AND NOT rm.is_bye)
-             OR EXISTS (SELECT 1 FROM placements rp WHERE rp.competition_id = c.id))
+                      WHERE rm.competition_id = c.id AND rm.status = 'finished' AND NOT rm.is_bye
+                        AND ${shownResultsCondition("rm")})
+             OR EXISTS (SELECT 1 FROM placements rp
+                         WHERE rp.competition_id = c.id AND ${shownResultsCondition("rp")}))
               AS "competitionHasResults",
             ${placeColumns("e")}
        FROM entry_participants ep

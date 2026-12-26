@@ -466,6 +466,9 @@ None.
 
 ## 10. Edge cases
 
+- A class named by a category's code alone is its open class, as in the file for JudoShiai (BR-REG-114), or the category itself when it has no weight classes.
+- Whether a class of the shown results is missing from the new ones is seen from its name, not its key: files of another JudoShiai database have the same class numbers (Q63).
+- A competitor whom the source doesn't name is in the warning about unknown competitors, not in the one about links.
 - One entry ID on two competitors, because the operator copied a child into a second class: both are linked if the name matches.
 - The competition lasts two days and is uploaded after the first: finished classes show placements, the others "Kesken".
 - Two class names that give the same `classKey`: the later one gets a number at the end. `+` becomes `plus`, so M +100 is `m-plus100`.
