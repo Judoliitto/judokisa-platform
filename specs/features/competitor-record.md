@@ -79,7 +79,7 @@ Added to `api/openapi.yaml` by the issues that build them.
 | Public page | Normal | Avatar, name, club; number of competitions, 1st, 2nd and 3rd places; "Voitot pistein"; competitions newest first with placement | F9 |
 | Public page | No results yet | Avatar, name, club and "Ei vielä tuloksia." | F9 |
 | Public page | Hidden, unknown, erased or not a competitor | The ordinary "Sivua ei löytynyt" page, also for those who can act for the person | F9 |
-| Private record | Normal | Who sees this page; summary with wins, losses and win percentage; tabs Kilpailut (with W–L) and Ottelut (`?nakyma=ottelut`); link to the public page | F9 |
+| Private record | Normal | Who sees this page, and that the matches are public in the results of a competition (`BR-RES-003`); summary with wins, losses and win percentage; tabs Kilpailut (with W–L) and Ottelut (`?nakyma=ottelut`); link to the public page | F9 |
 | Private record | Another person's | The same, with "Toimit henkilön Aino Koskinen puolesta" | F9 |
 | Private record | Public page hidden | "Julkinen sivusi on piilotettu" with a link to the setting, in place of the link to the page | F9 |
 | Private record | No results yet | "Ei vielä tuloksia." No zero percentage | F9 |
