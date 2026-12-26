@@ -10,11 +10,12 @@ import {
 } from "@judokisa/ui";
 import type { FoundRow, NameView } from "@judokisa/ui";
 import { useState, type ReactNode } from "react";
-import { data, useLocation, useSearchParams } from "react-router";
+import { data, useSearchParams } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
 import { LinkPreview } from "../components/LinkPreview";
 import { pathInLocale } from "../i18n/locale";
 import { serverApi } from "../lib/api.server";
+import { useViewKey } from "../lib/came-from";
 import { competitionPath, inLocale } from "../lib/competition";
 import { competitionBack, type PageHandle } from "../lib/navigation";
 import {
@@ -42,6 +43,7 @@ import type { Route } from "./+types/competition-results";
 export const handle: PageHandle & { tab: "results" } = {
   tab: "results",
   back: competitionBack,
+  listName: () => "competitionResults.heading",
 };
 
 export async function loader({ params }: Route.LoaderArgs) {
@@ -65,13 +67,13 @@ export async function loader({ params }: Route.LoaderArgs) {
   return { name, slug, classes: results.data.classes };
 }
 
-/** The texts typed in this tab, by history entry, so that Back from a class keeps its search. */
+/** The texts typed in this tab, by history entry, so that Back to it keeps its search. */
 const typed = new Map<string, string>();
 
 export default function CompetitionResults({ loaderData }: Route.ComponentProps) {
   const t = useTranslations("competitionResults");
   const { name, classes } = loaderData;
-  const { key } = useLocation();
+  const key = useViewKey();
   const [query, setQuery] = useState(() => typed.get(key) ?? "");
   const found = isSearch(query) ? searchResults(classes, query.trim(), t("openWeight")) : null;
   const hasHits =

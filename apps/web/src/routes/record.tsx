@@ -23,6 +23,7 @@ export const handle: PageHandle = {
     params["personId"] === undefined
       ? { href: omatPath(locale), name: "omat.title" }
       : { href: myPeoplePath(locale), name: "myPeople.title" },
+  listName: () => "privateRecord.title",
 };
 
 // Signing in exists only locally until the identity service is deployed, as for /kirjaudu.

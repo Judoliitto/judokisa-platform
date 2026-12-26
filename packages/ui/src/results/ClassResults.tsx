@@ -1,4 +1,4 @@
-import { Bracket, BracketChart, roundNames } from "./Bracket.tsx";
+import { Bracket, BracketChart, roundNames, type ChoiceMemory } from "./Bracket.tsx";
 import type { ResultsLabels } from "./labels.ts";
 import {
   bestOfThreeScore,
@@ -115,13 +115,21 @@ function Pools({ view, results, standingsPoints }: PartProps) {
   );
 }
 
-function Matches(props: PartProps) {
+function Matches(props: PartProps & ChoiceMemory) {
   const { view, results } = props;
   const { labels } = view;
   const { structure, matches } = results;
   const map = matchMap(matches);
   if (structure.kind === "knockout" && isBracket(structure, map)) {
-    return <Bracket view={view} matches={matches} structure={structure} />;
+    return (
+      <Bracket
+        view={view}
+        matches={matches}
+        structure={structure}
+        initialChoices={props.initialChoices}
+        onChoices={props.onChoices}
+      />
+    );
   }
   if ((structure.kind === "pool" || structure.kind === "two_pools") && structure.pools?.length) {
     return <Pools {...props} />;
@@ -154,7 +162,9 @@ export function ClassResults({
   labels: allLabels,
   competitorHref,
   standingsPoints,
-}: ClassResultsProps) {
+  initialChoices,
+  onChoices,
+}: ClassResultsProps & ChoiceMemory) {
   const labels =
     results.status === "finished" ? { ...allLabels, notFought: allLabels.neverFought } : allLabels;
   const view: ResultsView = { competitors: results.competitors, labels, competitorHref };
@@ -179,7 +189,13 @@ export function ClassResults({
         </p>
       )}
       {matches.length > 0 ? (
-        <Matches results={results} view={view} standingsPoints={standingsPoints} />
+        <Matches
+          results={results}
+          view={view}
+          standingsPoints={standingsPoints}
+          initialChoices={initialChoices}
+          onChoices={onChoices}
+        />
       ) : (
         competitors.length === 1 && <p className="text-muted">{labels.singleCompetitor}</p>
       )}

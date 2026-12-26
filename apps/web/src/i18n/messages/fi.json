@@ -1455,7 +1455,7 @@
         }
       },
       "publicResults": "Näytä julkiset tulokset",
-      "warningsAgain": "Näet julkaistujen tulosten huomiot ja nimet uudelleen valitsemalla samat tiedostot. Mitään ei muutu, ennen kuin julkaiset."
+      "warningsAgain": "Näet julkaistujen tulosten huomiot ja nimet uudelleen valitsemalla samat tiedostot. Mikään ei muutu ennen kuin julkaiset."
     },
     "resultsSummary": {
       "notPublished": "Näitä tuloksia ei ole vielä julkaistu.",

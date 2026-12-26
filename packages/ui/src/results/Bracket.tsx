@@ -294,8 +294,19 @@ function groupsOf({ view, matches, structure }: BracketProps): Group[] {
   return groups;
 }
 
+/** What the reader has chosen on a knock-out, so that the app can put it back. */
+export interface ResultsChoices {
+  view?: "rounds" | "chart";
+  round?: string;
+}
+
+export interface ChoiceMemory {
+  initialChoices?: ResultsChoices | undefined;
+  onChoices?: ((changed: ResultsChoices) => void) | undefined;
+}
+
 /** Round by round: the phone's view, and the plain reading order. */
-function Rounds(props: BracketProps) {
+function Rounds(props: BracketProps & ChoiceMemory) {
   const { view, matches, structure } = props;
   const { labels } = view;
   const groups = groupsOf(props);
@@ -305,7 +316,11 @@ function Rounds(props: BracketProps) {
       group.parts.some((part) => part.matches.some((match) => match.number === number)),
     )?.id;
   const ongoing = matches.find((match) => match.status === "in_progress");
-  const [chosen, setChosen] = useState<string | null>(null);
+  const [chosen, setOwnChosen] = useState<string | null>(props.initialChoices?.round ?? null);
+  const setChosen = (round: string | null) => {
+    setOwnChosen(round);
+    if (round !== null) props.onChoices?.({ round });
+  };
   const selected = chosen ?? (ongoing && groupOf(ongoing.number)) ?? "medals";
   const [target, setTarget] = useState<number | null>(null);
   const container = useRef<HTMLDivElement>(null);
@@ -382,9 +397,11 @@ const subscribe = (change: () => void) => {
  * A knock-out with its repechage and bronze matches (BR-RES-008), round by round or as a
  * chart. Until the reader chooses, the phone shows the rounds and the web the chart.
  */
-export function Bracket(props: BracketProps) {
+export function Bracket(props: BracketProps & ChoiceMemory) {
   const { labels } = props.view;
-  const [chosen, setChosen] = useState<"rounds" | "chart" | null>(null);
+  const [chosen, setChosen] = useState<"rounds" | "chart" | null>(
+    props.initialChoices?.view ?? null,
+  );
   const isWide = useSyncExternalStore(
     subscribe,
     () => wideQuery()?.matches ?? false,
@@ -405,6 +422,7 @@ export function Bracket(props: BracketProps) {
           selected={shown}
           onSelect={(id) => {
             setChosen(id as "rounds" | "chart");
+            props.onChoices?.({ view: id as "rounds" | "chart" });
           }}
         />
       }

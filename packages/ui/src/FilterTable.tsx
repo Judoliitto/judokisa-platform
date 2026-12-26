@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import { Button } from "./Button.tsx";
 import { Checkbox } from "./Checkbox.tsx";
@@ -100,6 +100,13 @@ export interface FilterTableSelection<Row> {
   };
 }
 
+/** What the reader has chosen on a table. */
+export interface FilterTableState {
+  chosen: FilterTableChoices;
+  query: string;
+  sort: FilterTableSort;
+}
+
 export interface FilterTableProps<Row> {
   /** Names the table and the list. Read by screen readers, not shown. */
   caption: string;
@@ -121,6 +128,10 @@ export interface FilterTableProps<Row> {
    * ignored.
    */
   givenChoices?: FilterTableChoices;
+  /** The filters, the search and the order at first, e.g. as the reader left them. */
+  initialState?: FilterTableState | undefined;
+  /** Every change of them, for the caller to remember. */
+  onStateChange?: ((state: FilterTableState) => void) | undefined;
   /** Adds a checkbox to each selectable row. Without one selectable row there are none. */
   selection?: FilterTableSelection<Row>;
   /** The order of rows that the sorted column leaves equal, in both directions. */
@@ -189,12 +200,16 @@ export function FilterTable<Row>({
   search,
   initialSort,
   givenChoices = {},
+  initialState,
+  onStateChange,
   selection,
   tieBreak,
   summary,
   labels,
 }: FilterTableProps<Row>) {
-  const [chosen, setChosen] = useState<FilterTableChoices>(() => offered(filters, givenChoices));
+  const [chosen, setChosen] = useState<FilterTableChoices>(() =>
+    offered(filters, initialState?.chosen ?? givenChoices),
+  );
   // Compared by value: the caller makes a new object on every render.
   const given = JSON.stringify(givenChoices);
   const [followed, setFollowed] = useState(given);
@@ -202,8 +217,11 @@ export function FilterTable<Row>({
     setFollowed(given);
     setChosen(offered(filters, givenChoices));
   }
-  const [query, setQuery] = useState("");
-  const [sort, setSort] = useState(initialSort);
+  const [query, setQuery] = useState(initialState?.query ?? "");
+  const [sort, setSort] = useState(initialState?.sort ?? initialSort);
+  useEffect(() => {
+    onStateChange?.({ chosen, query, sort });
+  }, [chosen, query, sort, onStateChange]);
   const [isOpen, setOpen] = useState(false);
   const panelId = useId();
   const status = useRef<HTMLSpanElement>(null);

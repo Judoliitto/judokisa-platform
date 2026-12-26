@@ -12,8 +12,10 @@ import {
   navigationLinks,
   omatPath,
   pageHandle,
+  type BackTarget,
   staffTask,
 } from "../lib/navigation";
+import { useCameFrom } from "./use-came-from";
 import { TaskBarContext } from "../lib/task-bar";
 
 /**
@@ -31,8 +33,18 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
   const page = pageHandle(matches);
   const params = useParams();
   const person = account.session?.account.person;
-  const above = page.back?.({ locale, params, matches, signedIn: person !== undefined });
-  const aboveName = above && (typeof above.name === "string" ? t(above.name) : above.name.text);
+  const context = { locale, params, matches, signedIn: person !== undefined };
+  const nameOf = (name: BackTarget["name"]) => (typeof name === "string" ? t(name) : name.text);
+  const listName = page.listName?.({ ...context, openWeight: t("resultsClass.openWeight") });
+  const from = useCameFrom(
+    listName === undefined ? null : { href: pathname + search, name: nameOf(listName) },
+    page.returnsToList === true,
+  );
+  const fallback = page.back?.(context);
+  const above = from
+    ? { href: from.href, name: { text: from.name }, state: { viewKey: from.viewKey } }
+    : fallback && { ...fallback, state: undefined };
+  const aboveName = above && nameOf(above.name);
   const [taskBar, setTaskBar] = useState(false);
   // Omat reads the tasks again on arrival, so that it shows what was just changed.
   const tasks = useMyTasks(account.session, pathname === omatPath(locale));
@@ -104,6 +116,7 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
           ? {
               back: {
                 href: above.href,
+                state: above.state,
                 label: aboveName,
                 arrowLabel: t("common.backTo", { name: aboveName }),
                 arrowOnly: page.ownBackLink === true,

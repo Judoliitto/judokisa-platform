@@ -14,6 +14,7 @@ import type { Route } from "./+types/competition-competitors";
 export const handle: PageHandle & { tab: "competitors" } = {
   tab: "competitors",
   back: competitionBack,
+  listName: () => "competition.tabs.competitors",
 };
 
 export async function loader({ params }: Route.LoaderArgs) {
