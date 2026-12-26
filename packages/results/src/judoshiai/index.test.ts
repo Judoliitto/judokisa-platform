@@ -590,6 +590,13 @@ describe("BR-RES-017: refused files", () => {
       assert.deepEqual(errorsOf(dated(date), weekend), [["wrong_date", "info.json", null]]);
       assert.deepEqual(errorsOf(dated(date)), []);
     }
+    // Told at once with what else is wrong, not only when that has been corrected.
+    const withoutMatches = dated("19.10.2026");
+    withoutMatches.delete("matches.json");
+    assert.deepEqual(errorsOf(withoutMatches, weekend), [
+      ["file_missing", "matches.json", null],
+      ["wrong_date", "info.json", null],
+    ]);
     assert.deepEqual(read(dated("17.-18.10.2026"), weekend).warnings, [
       { code: "date_unreadable", classKey: null, count: 1 },
     ]);

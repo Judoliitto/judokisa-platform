@@ -243,14 +243,17 @@ function isTooDeep(content: Uint8Array): boolean {
   return false;
 }
 
-/** The files by name, checked, or everything that is wrong with them. */
+/**
+ * The files by name, checked, or everything that is wrong with them. `info` is given also then,
+ * when its own file could be read.
+ */
 export function parseFiles(
   files: ReadonlyMap<string, Uint8Array>,
-): { ok: true; files: Files } | { ok: false; errors: ReadError[] } {
+): { ok: true; files: Files } | { ok: false; errors: ReadError[]; info: Info | null } {
   let bytes = 0;
   for (const content of files.values()) bytes += content.byteLength;
   if (bytes > MAX_BYTES) {
-    return { ok: false, errors: [{ code: "files_too_large", file: null, item: null }] };
+    return { ok: false, errors: [{ code: "files_too_large", file: null, item: null }], info: null };
   }
 
   const errors: ReadError[] = [];
@@ -286,7 +289,9 @@ export function parseFiles(
   const competitors = read("competitors.json", readCompetitors);
   const results = read("results.json", readResults);
   const matches = read("matches.json", readMatches);
-  if (!info || !categories || !competitors || !results || !matches) return { ok: false, errors };
+  if (!info || !categories || !competitors || !results || !matches) {
+    return { ok: false, errors, info };
+  }
 
   const numbers = new Set(categories.map((one) => one.ix));
   const names = new Set(categories.map((one) => one.category));
@@ -299,6 +304,6 @@ export function parseFiles(
     errors.push({ code: "unknown_class", file: "matches.json", item: lostMatch + 1 });
   }
   return errors.length > 0
-    ? { ok: false, errors }
+    ? { ok: false, errors, info }
     : { ok: true, files: { info, categories, competitors, results, matches } };
 }

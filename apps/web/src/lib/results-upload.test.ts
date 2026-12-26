@@ -83,8 +83,16 @@ describe("warnings", () => {
         { code: "unfinished_class", className: "P15 -38", count: 1 },
       ]),
       [
-        { code: "unfinished_class", count: 2, classNames: ["T15 -48", "P15 -38"] },
-        { code: "date_unreadable", count: 1, classNames: [] },
+        {
+          code: "unfinished_class",
+          count: 2,
+          classNames: ["T15 -48", "P15 -38"],
+          classes: [
+            { name: "T15 -48", count: 1 },
+            { name: "P15 -38", count: 1 },
+          ],
+        },
+        { code: "date_unreadable", count: 1, classNames: [], classes: [] },
       ],
     );
   });

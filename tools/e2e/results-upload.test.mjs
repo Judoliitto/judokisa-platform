@@ -165,6 +165,14 @@ async function choose(page, chosen) {
 const heading = (page, name) => page.getByRole("heading", { level: 2, name, exact: true });
 const publishButton = (page) => page.getByRole("button", { name: "Julkaise tulokset" });
 
+/** The rows of the competitors who couldn't be linked. */
+const unlinked = (page) =>
+  page
+    .getByRole("heading", { level: 3, name: /huomio/ })
+    .locator("..")
+    .getByRole("listitem")
+    .filter({ has: page.locator("strong") });
+
 async function acceptAll(page) {
   for (const box of await page.getByRole("checkbox").all()) {
     await box.focus();
@@ -222,10 +230,19 @@ describe("publishing results", () => {
       assert.equal(await uploads(), earlier);
       // Without the acceptance the screen offers no publishing. The API's 422 is tested under
       // AC-RES-013 in apps/api/test/integration/results-upload.test.ts.
+      const named = await unlinked(page).allTextContents();
+      assert.equal(named.length, 3);
       await publish(page);
       await page.getByText("Tulokset on julkaistu").waitFor();
       assert.equal(await uploads(), earlier + 1);
       assert.ok(placements(await publicClass(SAVON, "t18-57")).includes("1 Aino Koskinen"));
+      // Who couldn't be linked stays on the screen, and comes back with the same files.
+      assert.deepEqual(await unlinked(page).allTextContents(), named);
+      assert.equal(await page.getByRole("checkbox").count(), 0);
+      await page.getByRole("button", { name: "Julkaise uudet tulokset" }).press("Enter");
+      await choose(page, files("completed"));
+      await heading(page, "Nämä tulokset näkyvät jo").waitFor();
+      assert.deepEqual(await unlinked(page).allTextContents(), named);
     });
   });
 
