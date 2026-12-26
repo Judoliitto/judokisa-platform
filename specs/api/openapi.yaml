@@ -4134,6 +4134,7 @@ components:
             - type: 'null'
         tabs:
           type: array
+          description: In the order to show them (BR-CMP-005).
           items: { $ref: '#/components/schemas/CompetitionTab' }
 
     # --- Clubs (features/clubs.md) -----------------------------------------

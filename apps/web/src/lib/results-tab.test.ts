@@ -80,10 +80,14 @@ describe("AC-RES-001 — Placements of every class", () => {
         [OTHER, 1],
       ],
     );
-    assert.equal(selectedGroup(groups, null), "P15");
     assert.equal(selectedGroup(groups, "T18"), "T18");
     assert.equal(selectedGroup(groups, ALL), ALL);
-    assert.equal(selectedGroup(groups, "M"), "P15");
+  });
+
+  it("BR-CMP-005: all classes are chosen unless the address names a category", () => {
+    const groups = categoryGroups(classes);
+    for (const param of [null, "", "M", ALL]) assert.equal(selectedGroup(groups, param), ALL);
+    assert.equal(selectedGroup(groups, OTHER), OTHER);
   });
 
   it("AC-RES-001: the tab is listed when the API lists it", () => {
