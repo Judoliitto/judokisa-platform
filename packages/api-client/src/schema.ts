@@ -549,6 +549,64 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/competitions/{competitionId}/judoshiai-export-state": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        competitionId: components["parameters"]["CompetitionId"];
+      };
+      cookie?: never;
+    };
+    /**
+     * Last download of the JudoShiai file and whether it is out of date
+     * @description Out of date means that the file generated now would differ from the last one downloaded,
+     *     whatever the reason (BR-REG-120). Before the first download `lastDownload` is null and
+     *     `outOfDate` false.
+     */
+    get: operations["getJudoShiaiExportState"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/competitions/{competitionId}/judoshiai-exports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        competitionId: components["parameters"]["CompetitionId"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Download the JudoShiai import file
+     * @description The file for JudoShiai's text import and a record of this download (BR-REG-114,
+     *     BR-REG-120). It holds the registered entries of individual categories, in the order they
+     *     were made, and personal data: it is not stored on the server.
+     *
+     *     UTF-8 without BOM, comma-separated, CRLF line ends and a header line. Columns: last name,
+     *     first name, year of birth, grade (`6.kyu`, `1.dan`), club, country (three letters),
+     *     category (JudoShiai's class name without a space, `T18-57`; the code alone for an open
+     *     class), weight class (not to be imported as weight), ID (the entry ID as 26 symbols of
+     *     Crockford base32, alphabet 0-9 A-Z without I, L, O and U) and sex (`M`, `F` or empty). A
+     *     value with a comma is quoted. Values hold no quote characters, semicolons or line breaks, and typed
+     *     text does not start with `=`, `+`, `-` or `@`.
+     */
+    post: operations["exportJudoShiaiFile"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/competitions/{competitionId}/logistics": {
     parameters: {
       query?: never;
@@ -2340,6 +2398,16 @@ export interface components {
       | "dan8"
       | "dan9"
       | "dan10";
+    JudoShiaiExportState: {
+      lastDownload: {
+        /** Format: date-time */
+        downloadedAt: string;
+        downloadedBy: {
+          name: string;
+        };
+      } | null;
+      outOfDate: boolean;
+    };
     /** @enum {string} */
     Language: "fi" | "en";
     LocalEmailSignIn: {
@@ -4021,6 +4089,66 @@ export interface operations {
       409: components["responses"]["Conflict"];
       412: components["responses"]["PreconditionFailed"];
       422: components["responses"]["UnprocessableContent"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  getJudoShiaiExportState: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        competitionId: components["parameters"]["CompetitionId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The state. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["JudoShiaiExportState"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  exportJudoShiaiFile: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        competitionId: components["parameters"]["CompetitionId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The file. */
+      200: {
+        headers: {
+          /** @description `attachment` with the file name `judoshiai-<slug>.csv`. */
+          "Content-Disposition"?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
       500: components["responses"]["InternalError"];
       503: components["responses"]["ServiceUnavailable"];
