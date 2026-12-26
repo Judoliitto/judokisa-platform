@@ -25,6 +25,8 @@
   U7  After completion the operator is told to ask an Administrator; no contact address is named.
   U8  In an unfinished pool no rank is shown, and the rows keep the order of the draw.
   U9  Finnish names of JudoShiai's menus are from its own Finnish translation.
+  The figures and unlinked names of the upload screens are those of the Savon Judo 2026 test
+  files, also where the screen shows Lahti.
   U10 A dropped connection while publishing: the page doesn't claim that nothing changed.
 -->
 <style>
@@ -186,6 +188,7 @@
   .board section{margin-top:3rem} .board p{max-width:60rem;color:var(--color-muted)}
   .frames{display:flex;gap:1.5rem;margin-top:1rem;align-items:flex-start} .frame{margin:0} .frame figcaption{font-size:.9375rem;font-weight:700;margin-bottom:.5rem}
   .frame div{overflow:hidden;background:#fff;border:1px solid var(--color-border);border-radius:6px} .frame iframe{border:0;transform-origin:0 0;display:block}
+  :root{--color-warning-fg:#8a4b00;--color-warning-bg:#fff1d6;--color-warning-bar:#e09200;--color-warning-notice:#6b3a00;--color-error-fg:#b3261e;--color-error-bg:#fde8e8}
   /* Management pages and upload */
   .band .crumbs{font-size:var(--text-meta);display:flex;flex-wrap:wrap;gap:.5rem;color:var(--color-on-navy-muted)} .band .crumbs a{color:var(--color-on-navy);text-decoration:underline}
   .tabs.scrolls ul{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;position:relative} .tabs.scrolls a{white-space:nowrap}
@@ -236,7 +239,7 @@ const q=new URLSearchParams(location.search);
 /* ---------- Competitions (sample-data.md §4) ---------- */
 const LAHTI={name:"Lahden Marraskuun Judo 2026",lvl:"Muu · Lahti",when:"su 22.11.2026 · Kisapuiston urheiluhalli, Lahti",status:"Julkaistu",user:"Mikko R."};
 const SAVON={name:"Savon Judo 2026",lvl:"SC · Kuopio",when:"la 17.10.2026 · Kuopio",status:"Päättynyt",user:"Kaisa N."};
-const TAMPERE={name:"Tampereen Talvijudo 2026",lvl:"Muu · Tampere",when:"la 12.12.2026 · Tampere",status:"Julkaistu",user:"Kaisa N."};
+const TAMPERE={name:"Tampereen Talvijudo 2026",lvl:"SC · Tampere",when:"la 12.12.2026 · Tampere",status:"Julkaistu",user:"Kaisa N."};
 const LAHTI_DONE={...LAHTI,status:"Päättynyt"};
 
 /* ---------- Components ---------- */
@@ -246,14 +249,14 @@ const sec=(t,to)=>`<button class="sec" ${to?`data-to="${to}"`:""}>${t}</button>`
 const lnk=(t,to)=>`<a class="lnk" href="?s=${to}">${t}</a>`;
 const steps=n=>`<nav class="steps" aria-label="Julkaisun vaiheet"><ol>${["Valitse","Tarkista","Julkaise"].map((s,k)=>`<li ${k===n?'aria-current="step"':""} class="${k<n?"done":""}"><b><span>${k+1}</span></b><span>${s}${k<n?'<span class="sr">, valmis</span>':""}</span></li>`).join("")}</ol></nav>`;
 const chooser=(label="Valitse tiedostot")=>`<div class="drop">${pri(label,"checking")}<p class="web">tai raahaa tiedostot tähän</p><p class="why">Valitse JudoShiain tuloskansion kaikki tiedostot.</p></div>`;
-const howExport=`<p>JudoShiaissa ensin: <b>Tulokset → Tulosta kaikki (Web ja PDF)</b>, rasti <b>Tee tilastot</b>.</p><p>${lnk("Kaikki JudoShiain asetukset","checklist")}</p>`;
+const howExport=`<p>JudoShiaissa ensin: <b>Tulokset → Tulosta kaikki (Web ja PDF)</b>, rasti <b>Tee tilastot</b>. <b>Tulokset → GDPR</b>: ikärajat 0.</p><p>${lnk("Kaikki JudoShiain asetukset","checklist")}</p>`;
 const tiles=(c,p,m,l)=>`<dl class="tiles"><div><dt>Paino&shy;luokkaa</dt><dd>${c}</dd></div><div><dt>Kilpailijaa</dt><dd>${p}</dd></div><div><dt>Ottelua</dt><dd>${m}</dd></div><div class="all3"><dt>Kilpailijaa linkittyy omalle sivulleen</dt><dd>${l} / ${p}</dd></div></dl>`;
 const people=a=>`<ul class="who">${a.map(([n,m])=>`<li><b>${n}</b> · ${m}</li>`).join("")}</ul>`;
 const accept=(title,body,ticked)=>notice("warn",title,`${body}<label class="check"><input type="checkbox" data-accept ${ticked?"checked":""}><span>Hyväksyn<span class="sr">: ${title}</span></span></label>`);
 const UNLINKED=people([["Milla Hyvönen","Oulun JK · T18 -57"],["Pinja Kallio","Lahden JS · T18 -57"],["Ronja Saarinen","JS Sakura, Kuopio · T18 -57"]]);
 const wUnlinked=t=>accept("3 kilpailijaa ei linkity",`<p>Heidän tuloksensa näkyvät nimellä, mutta eivät heidän omilla sivuillaan.</p>${UNLINKED}`,t);
 
-const summary=(warnings,count)=>`${steps(1)}<section><h2>Tarkista ennen julkaisua</h2><p><b>Mitään ei ole vielä julkaistu.</b></p>${tiles(5,27,37,24)}</section>
+const summary=(warnings,count,shown,f=[5,27,37,24])=>`${steps(1)}<section><h2>Tarkista ennen julkaisua</h2><p><b>Näitä tuloksia ei ole vielä julkaistu.</b>${shown?" Nyt näkyvät tulokset pysyvät, kunnes julkaiset.":""}</p>${tiles(...f)}</section>
   <section><h3>${count===1?"1 huomio":count+" huomiota"}</h3>${warnings}</section>
   <section>${`<div class="row"><div class="act">${pri("Julkaise tulokset","confirm-publish",true)}<p class="why" id="why">Hyväksy ensin ${count===1?"huomio":"kaikki huomiot"}.</p></div>${sec("Valitse muut tiedostot","choose")}</div>`}</section>`;
 
@@ -273,15 +276,15 @@ const SCREENS={
  summary:{c:LAHTI,html:summary(wUnlinked(false),1)},
  "summary-warnings":{c:SAVON,html:summary([
    wUnlinked(true),
-   accept("Sarjaa P11-27/30 ei ole Judokisassa","<p>Se julkaistaan tällä nimellä.</p>",true),
+   accept("Painoluokkaa P11-27/30 ei ole Judokisassa","<p>Se julkaistaan tällä nimellä.</p>",true),
    accept("2 painoluokkaa on kesken","<p>T15 -48 ja P15 -38 näkyvät ”Kesken”, ilman sijoituksia.</p>"),
    accept("1 kilpailija puuttuu tiedostoista","<p>T18 -57: näkyy tekstillä ”Nimi ei saatavilla”, ilman seuraa.</p>"),
    accept("P15 -50: sijoitukset ja ottelut eivät täsmää","<p>Tee kansio JudoShiaissa uudelleen rasti <b>Tee tilastot</b> päällä. Hyväksy vain, jos sijoitukset ovat varmasti oikein.</p>"),
    accept("Päiväystä ei voitu lukea","<p>Varmista, että tiedostot ovat tästä kilpailusta.</p>"),
-   accept("T13 -40 puuttuu uusista tuloksista","<p>Se poistuu julkisilta sivuilta.</p>")].join(""),7)},
+   accept("T13 -40 puuttuu uusista tuloksista","<p>Se poistuu julkisilta sivuilta.</p>")].join(""),7,true,[7,38,41,34])},
  "confirm-publish":{c:LAHTI,html:summary(wUnlinked(true),1),dlg:["Julkaistaanko tulokset?","<p>Tulokset näkyvät heti kaikille.</p><p><b>5 painoluokkaa, 27 kilpailijaa, 37 ottelua.</b></p>","Julkaise","published"]},
- "confirm-replace":{c:LAHTI,html:summary(wUnlinked(true),1),dlg:["Korvataanko julkaistut tulokset?","<p>Uudet tulokset korvaavat kaikki nyt näkyvät (22.11. klo 13.15, Mikko Rantanen). Niitä ei yhdistetä.</p><p><b>Uudet: 5 painoluokkaa, 27 kilpailijaa, 37 ottelua.</b></p>","Korvaa tulokset","published"]},
- published:{c:LAHTI,html:`${steps(3)}<section>${notice("","Tulokset on julkaistu",`<p>5 painoluokkaa näkyy nyt kaikille.</p>${publicLink}`,"","status")}<p>Huomasitko virheen? Korjaa se JudoShiaissa, tee kansio uudelleen ja julkaise uudelleen.</p><div class="row">${sec("Julkaise uudet tulokset","choose")}</div></section>${history(UPS)}`},
+ "confirm-replace":{c:LAHTI,html:summary(wUnlinked(true),1,true),dlg:["Korvataanko julkaistut tulokset?","<p>Uudet tulokset korvaavat kaikki nyt näkyvät (22.11. klo 13.15, Mikko Rantanen). Niitä ei yhdistetä.</p><p><b>Uudet: 5 painoluokkaa, 27 kilpailijaa, 37 ottelua.</b></p>","Korvaa tulokset","published"]},
+ published:{c:LAHTI,html:`${steps(3)}<section>${notice("","Tulokset on julkaistu",`<p>5 painoluokkaa näkyy nyt kaikille.</p>${publicLink}`,"","status")}<p>Huomasitko virheen? Korjaa se JudoShiaissa, tee kansio uudelleen ja julkaise uudelleen.</p><div class="row">${sec("Julkaise uudet tulokset","choose")}</div></section>${history([UPS[0]])}`},
  history:{c:LAHTI,html:`<section><h2>Julkaise uudet tulokset</h2><p>Uudet tulokset korvaavat kaikki julkaistut.</p>${chooser()}<p>${lnk("JudoShiain asetukset","checklist")}</p>${publicLink}</section>${history(UPS)}`},
  refused:{c:LAHTI,html:`${steps(1)}<section><h2>Korjaa ja valitse uudelleen</h2>${notice("err","Tuloksia ei julkaistu: ottelut puuttuvat",`<p>Tiedosto <b>matches.json</b> puuttuu. JudoShiai tekee sen vain, kun tilastot on valittu.</p>${unchanged}`,"","alert")}
    <ol class="steps-list"><li><b>Avaa JudoShiaissa Tulokset → Tulosta kaikki (Web ja PDF)</b></li><li><b>Rastita Tee tilastot</b><span>ja tallenna kansio.</span></li><li><b>Valitse tiedostot uudelleen</b></li></ol>${chooser()}</section>`},
@@ -290,7 +293,7 @@ const SCREENS={
    ["Tiedostoa competitors.json ei voi lukea","Tee kansio JudoShiaissa uudelleen."],
    ["Tiedostot ovat toiselta päivältä","Tiedostojen päiväys on 17.10.2026, tämä kilpailu on 22.11.2026. Valitse oikea kansio."],
    ["Tiedostot ovat liian suuria (yli 5 Mt)","Tarkista, että valitsit tämän kilpailun kansion. Jos valitsit, pyydä apua Judoliitosta."],
-   ["Sarja puuttuu tiedostoista","Ottelu tai sijoitus viittaa sarjaan, jota ei ole. Tee kansio JudoShiaissa uudelleen."]
+   ["Painoluokka puuttuu tiedostoista","Ottelu tai sijoitus viittaa painoluokkaan, jota ei ole. Tee kansio JudoShiaissa uudelleen."]
   ].map(([t,b])=>notice("err","Tuloksia ei julkaistu",`<p><b>${t}.</b></p><p>${b}</p>`)).join("")}<p><b>Aiemmin julkaistut tulokset näkyvät ennallaan.</b></p></section>
   <section><h2>Yhteys ja ajoitus</h2>${notice("err","Tarkistus ei onnistunut","<p>Yhteys katkesi. Mitään ei julkaistu.</p>",sec("Yritä uudelleen","checking"))}
    ${notice("err","Emme tiedä, menikö julkaisu läpi","<p>Yhteys katkesi kesken. Katso, mitkä tulokset näkyvät, ennen kuin julkaiset uudelleen.</p>",sec("Päivitä sivu","history"))}
@@ -301,8 +304,8 @@ const SCREENS={
  "completed-operator":{c:LAHTI_DONE,html:`<section>${notice("","Kilpailu on päättynyt","<p>Et voi enää julkaista tuloksia. Jos niissä on virhe, pyydä Judoliiton ylläpitäjää korjaamaan.</p>")}${publicLink}</section>${history(UPS)}`},
  "completed-admin":{c:SAVON,html:`<section><h2>Korjaa tulokset</h2>${notice("","Kilpailu on päättynyt","<p>Vain ylläpitäjä voi enää korjata tuloksia. Uudet tulokset korvaavat kaikki julkaistut.</p>")}${chooser()}${publicLink}</section>${history(SAVON_UPS)}`},
  checklist:{c:LAHTI,html:`<p>${lnk(i("left")+"Tulokset","choose")}</p><section><h2>JudoShiain asetukset</h2>${[
-   ["Ennen ensimmäistä ottelua",[["Poolien pisteet 100, 10, 1 ja 0","Kilpailu → Ominaisuudet: ippon 100, waza-ari 10, yuko 1, hantei 0."],["Älä tuo painoluokkaa painoksi","Kun tuot kilpailijat, älä liitä painoluokkaa Paino-kenttään. ”-66” luettaisiin 66 kg:n punnitukseksi."],["Pidä sarjojen nimet ennallaan","Esimerkiksi T18-57, ilman välilyöntiä."]]],
-   ["Kilpailun aikana",[["Luovutus tai hylkäys: rastita heti Hansoku-make","Rasti on kilpailijan tiedoissa. Älä lisää sitä enää, kun pudotuspelisarja on päättynyt: sijoitukset voivat kadota."]]],
+   ["Ennen ensimmäistä ottelua",[["Poolien pisteet 100, 10, 1 ja 0","Kilpailu → Ominaisuudet: ippon 100, waza-ari 10, yuko 1, hantei 0."],["Älä tuo painoluokkaa painoksi","Kun tuot kilpailijat, älä liitä painoluokkaa Paino-kenttään. ”-66” luettaisiin 66 kg:n punnitukseksi."],["Pidä painoluokkien nimet ennallaan","Esimerkiksi T18-57, ilman välilyöntiä."]]],
+   ["Kilpailun aikana",[["Luovutus tai hylkäys: rastita heti Hansoku-make","Rasti on kilpailijan tiedoissa. Älä lisää sitä enää, kun painoluokan kaavio on päättynyt: sijoitukset voivat kadota."]]],
    ["Lopuksi",[["GDPR-ikärajat 0","Tulokset → GDPR. Judokisa päättää, mitä näytetään."],["Tulosta kaikki, tilastot päällä","Tulokset → Tulosta kaikki (Web ja PDF), rasti Tee tilastot."]]]
   ].map(([h,a])=>`<h3>${h}</h3><ol class="steps-list">${a.map(([t,d])=>`<li><b>${t}</b><span>${d}</span></li>`).join("")}</ol>`).join("")}</section>`},
 };
@@ -316,6 +319,7 @@ const kesken='<p class="empty"><b>Kesken</b></p>';
 const side=(n,c,colour,win)=>`<div class="sd ${win?"win":""}"><span class="gi ${colour==="Sininen"?"b":""}" aria-hidden="true"></span><span class="sr">${colour}: </span><span class="t">${nm(n)}<span class="meta">${c}</span></span><span class="ok">${win?i("ok")+'<span class="sr">Voittaja</span>':""}</span></div>`;
 const match=(no,a,b,w,out,isVoid)=>`<div class="mb ${w===null?"todo":""}">${side(...a,"Sininen",w===0)}${side(...b,"Valkoinen",w===1)}${isVoid?'<p class="mf"><b>Ei lasketa</b></p>':""}<p class="mf"><span class="no">Ott. ${no}</span><span class="g">${w===null?"Ei vielä oteltu":out}</span></p></div>`;
 const A=["Oona Vuorensola","Hämeenlinnan JS"],B=["Vilma Kaislaranta","Lahden JS"],C=["Enni Kuusimäki","Espoon JK"],D=["Unna Koivuranta","Oulun JK"];
+const E=["Aada Kalliovaara","Lahden JS"],F=["Helmi Niittysaari","Espoon JK"],G=["Iiris Louhivaara","Oulun JK"],H=["Veera Metsälampi","Hämeenlinnan JS"];
 const poolTable=(rows,note)=>`<div class="scroll" role="region" aria-label="Pooli, taulukko" tabindex="0"><table class="pool"><caption class="sr">Pooli, taulukko</caption><thead><tr><th class="r"><span class="sr">Sija poolissa</span></th><th>Kilpailija</th>${rows.map((r,k)=>`<th class="x c"><span aria-hidden="true">${k+1}</span><span class="sr">Vastaan ${r.n}</span></th>`).join("")}<th class="s c">Voitot</th><th class="s c"><span aria-hidden="true">Pist.</span><span class="sr">Pisteet</span></th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r.rank}</b></td><th scope="row">${nm(r.n)}${r.out?'<span class="meta"><b>Keskeytti</b></span>':""}</th>${r.cells.join("")}<td class="c"><b>${r.w}</b></td><td class="c">${r.p}</td></tr>`).join("")}</tbody></table></div><p class="meta">${note}</p>`;
 const self='<td class="c" style="background:var(--color-line)"><span class="sr">–</span></td>';
 const cw=p=>`<td class="c n"><b><span aria-hidden="true">${p}</span><span class="sr">${p} sijoituspistettä, voitto</span></b></td>`;
@@ -325,10 +329,10 @@ const classHead=(cls,n)=>`<div><p class="meta">U15 tytöt · ${n} kilpailijaa</p
 Object.assign(SCREENS,{
  "public-unfinished":{pub:1,c:LAHTI,html:`<section><h2>Tulokset</h2><p class="meta" style="margin-top:.5rem">Osa painoluokista on vielä kesken.</p><div class="cards">${card("T15 −36 kg",4,pl([[1,"Oona Vuorensola","Hämeenlinnan JS"],[2,"Vilma Kaislaranta","Lahden JS"],[3,"Enni Kuusimäki","Espoon JK"]]))}${card("T15 −48 kg",4,kesken)}${card("P15 −38 kg",9,kesken)}</div></section>`},
  "public-unfinished-class":{pub:1,cat:1,c:LAHTI,html:`${classHead("−48",4)}<section><h2>Sijoitukset</h2><p style="margin-top:.75rem"><b>Kesken</b></p></section><section><h2>Pooli</h2>${poolTable([
-   {rank:"–",n:A[0],cells:[self,cw(100),cn,cn],w:1,p:100},{rank:"–",n:B[0],cells:[cl,self,cn,cn],w:0,p:0},{rank:"–",n:C[0],cells:[cn,cn,self,cw(10)],w:1,p:10},{rank:"–",n:D[0],cells:[cn,cn,cl,self],w:0,p:0}],NOTE)}</section>
-   <section><h2>Pooliottelut</h2><div class="rgrid">${match(1,A,B,0,"<b>Ippon</b> · 1:12")}${match(2,C,D,0,"<b>Waza-ari</b> · 3:00")}${match(3,A,C,null)}${match(4,B,D,null)}${match(5,A,D,null)}${match(6,B,C,null)}</div></section>`},
+   {rank:"–",n:E[0],cells:[self,cw(100),cn,cn],w:1,p:100},{rank:"–",n:F[0],cells:[cl,self,cn,cn],w:0,p:0},{rank:"–",n:G[0],cells:[cn,cn,self,cw(10)],w:1,p:10},{rank:"–",n:H[0],cells:[cn,cn,cl,self],w:0,p:0}],NOTE)}</section>
+   <section><h2>Pooliottelut</h2><div class="rgrid">${match(1,E,F,0,"<b>Ippon</b> · 1:12")}${match(2,G,H,0,"<b>Waza-ari</b> · 3:00")}${match(3,E,G,null)}${match(4,F,H,null)}${match(5,E,H,null)}${match(6,F,G,null)}</div></section>`},
  "public-withdrawn":{pub:1,cat:1,c:LAHTI,html:`${classHead("−36",4)}<section><h2>Sijoitukset</h2>${pl([[1,A[0],A[1]],[2,B[0],B[1]],[3,C[0],C[1]]])}<details><summary>Muut kilpailijat (1) ${i("chev")}</summary><ul class="plain"><li>${nm(D[0])}<span class="meta">${D[1]}</span></li></ul></details></section><section><h2>Pooli</h2>${poolTable([
-   {rank:"1.",n:A[0],cells:[self,cw(100),cw(10),cv],w:2,p:110},{rank:"2.",n:B[0],cells:[cl,self,cw(100),cv],w:1,p:100},{rank:"3.",n:C[0],cells:[cl,cl,self,cv],w:0,p:0},{rank:"4.",n:D[0],out:1,cells:[cv,cv,cv,self],w:"–",p:"–"}],NOTE)}</section>
+   {rank:"1.",n:A[0],cells:[self,cw(100),cw(10),cv],w:2,p:110},{rank:"2.",n:B[0],cells:[cl,self,cw(100),cv],w:1,p:100},{rank:"3.",n:C[0],cells:[cl,cl,self,cv],w:0,p:0},{rank:"–",n:D[0],out:1,cells:[cv,cv,cv,self],w:"–",p:"–"}],NOTE)}</section>
    <section><h2>Pooliottelut</h2><div class="rgrid">${match(1,A,B,0,"<b>Ippon</b> · 1:12")}${match(2,C,D,0,"<b>Ippon</b> · 0:48",1)}${match(3,A,C,0,"<b>Waza-ari</b> · 3:00")}${match(4,B,D,0,"<b>Luovutus</b>",1)}${match(5,A,D,0,"<b>Luovutus</b>",1)}${match(6,B,C,0,"<b>Ippon</b> · 2:05")}</div></section>`},
 });
 
