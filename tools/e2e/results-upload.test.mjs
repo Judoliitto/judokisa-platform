@@ -9,9 +9,9 @@ import { after, before, describe, it } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
-import { derivedUrls, localEnv, port } from "../dev/lib.mjs";
-import { createPool } from "../../packages/db/src/pool.ts";
+import { localEnv, port } from "../dev/lib.mjs";
 import { layoutProblems, setTextSize } from "./checks.mjs";
+import { resultsDatabase } from "./results-db.mjs";
 
 const origin = `http://localhost:${String(port(localEnv(), "JUDOKISA_WEB_PORT"))}`;
 const id = (number) => `0193a5c0-0000-7000-8000-${String(number).padStart(12, "0")}`;
@@ -60,30 +60,10 @@ async function thirdPlaces(results, name) {
   return (await response.json()).summary.thirdPlaces;
 }
 
-/** The running API writes too: a conflicting statement runs again. */
-async function query(text, values) {
-  for (let attempt = 1; ; attempt += 1) {
-    try {
-      return await db.query(text, values);
-    } catch (error) {
-      if (error.code !== "40001" || attempt === 5) throw error;
-    }
-  }
-}
-
-async function insert(table, row) {
-  const columns = Object.keys(row);
-  const places = columns.map((_, index) => `$${String(index + 1)}`);
-  await query(
-    `INSERT INTO ${table} (${columns.join(", ")}) VALUES (${places.join(", ")})`,
-    Object.values(row),
-  );
-}
-
 /** A published copy of Savon Judo 2026 and its categories, with Mikko as its JudoShiai operator. */
 async function makeCopy() {
-  const { rows } = await query("SELECT * FROM competitions WHERE id = $1", [SAVON]);
-  await insert("competitions", {
+  const { rows } = await db.query("SELECT * FROM competitions WHERE id = $1", [SAVON]);
+  await db.insert("competitions", {
     ...rows[0],
     id: COPY,
     name: NAME,
@@ -91,15 +71,15 @@ async function makeCopy() {
     status: "published",
     completed_at: null,
   });
-  const categories = await query("SELECT * FROM categories WHERE competition_id = $1", [SAVON]);
+  const categories = await db.query("SELECT * FROM categories WHERE competition_id = $1", [SAVON]);
   for (const [index, category] of categories.rows.entries()) {
     const categoryId = id(9906610 + index);
-    await insert("categories", { ...category, id: categoryId, competition_id: COPY });
-    const weights = await query("SELECT * FROM category_weight_classes WHERE category_id = $1", [
+    await db.insert("categories", { ...category, id: categoryId, competition_id: COPY });
+    const weights = await db.query("SELECT * FROM category_weight_classes WHERE category_id = $1", [
       category.id,
     ]);
     for (const [number, weight] of weights.rows.entries()) {
-      await insert("category_weight_classes", {
+      await db.insert("category_weight_classes", {
         ...weight,
         id: id(99066100 + index * 100 + number),
         category_id: categoryId,
@@ -110,7 +90,7 @@ async function makeCopy() {
     [id(9906601), MIKKO, "judoshiai_operator"],
     [id(9906602), LEENA, "competition_manager"],
   ]) {
-    await query(
+    await db.query(
       `INSERT INTO competition_staff (id, account_id, competition_id, role)
        VALUES ($1, $2, $3, $4)`,
       [staffId, accountId, COPY, role],
@@ -118,52 +98,16 @@ async function makeCopy() {
   }
 }
 
-/** The tables of a competition's results, in the order their rows can be deleted. */
-const OF_SETS = ["result_competitors", "result_classes"];
-const OF_COMPETITION = [
-  "results_uploads",
-  "result_files",
-  "competition_results",
-  "matches",
-  "placements",
-  "result_sets",
-];
-const inSets = "result_set_id IN (SELECT id FROM result_sets WHERE competition_id = $1)";
-
-async function readResults(competitionId) {
-  const saved = [];
-  for (const table of [...OF_SETS, ...OF_COMPETITION]) {
-    const where = OF_SETS.includes(table) ? inSets : "competition_id = $1";
-    const { rows } = await query(`SELECT * FROM ${table} WHERE ${where}`, [competitionId]);
-    saved.push([table, rows]);
-  }
-  return saved;
-}
-
-async function removeResults(competitionId) {
-  for (const table of OF_SETS) {
-    await query(`DELETE FROM ${table} WHERE ${inSets}`, [competitionId]);
-  }
-  for (const table of OF_COMPETITION) {
-    await query(`DELETE FROM ${table} WHERE competition_id = $1`, [competitionId]);
-  }
-}
-
-async function restoreResults(competitionId, saved) {
-  await removeResults(competitionId);
-  for (const [table, rows] of saved) for (const row of rows) await insert(table, row);
-}
-
 async function removeCopy() {
-  await removeResults(COPY);
-  await query("DELETE FROM competition_staff WHERE competition_id = $1", [COPY]);
-  await query(
+  await db.removeResults(COPY);
+  await db.query("DELETE FROM competition_staff WHERE competition_id = $1", [COPY]);
+  await db.query(
     `DELETE FROM category_weight_classes WHERE category_id IN
        (SELECT id FROM categories WHERE competition_id = $1)`,
     [COPY],
   );
-  await query("DELETE FROM categories WHERE competition_id = $1", [COPY]);
-  await query("DELETE FROM competitions WHERE id = $1", [COPY]);
+  await db.query("DELETE FROM categories WHERE competition_id = $1", [COPY]);
+  await db.query("DELETE FROM competitions WHERE id = $1", [COPY]);
 }
 
 before(async () => {
@@ -178,15 +122,15 @@ before(async () => {
     await sleep(1000);
   }
   browser = await chromium.launch();
-  db = createPool({ DATABASE_URL: derivedUrls(localEnv()).DATABASE_URL }, 1);
+  db = resultsDatabase();
   await removeCopy();
   await makeCopy();
-  savonBefore = await readResults(SAVON);
+  savonBefore = await db.readResults(SAVON);
 });
 
 after(async () => {
   if (db) {
-    if (savonBefore) await restoreResults(SAVON, savonBefore);
+    if (savonBefore) await db.restoreResults(SAVON, savonBefore);
     await removeCopy();
     await db.end();
   }
@@ -238,7 +182,7 @@ async function publish(page, confirm = "Julkaise") {
 }
 
 const published = async () => {
-  const { rows } = await query("SELECT * FROM competition_results WHERE competition_id = $1", [
+  const { rows } = await db.query("SELECT * FROM competition_results WHERE competition_id = $1", [
     COPY,
   ]);
   return rows.length;
@@ -247,7 +191,7 @@ const published = async () => {
 describe("publishing results", () => {
   it("AC-RES-013 Kaisa checks the files, accepts the warning and publishes", async () => {
     const uploads = async () => {
-      const { rows } = await query("SELECT * FROM results_uploads WHERE competition_id = $1", [
+      const { rows } = await db.query("SELECT * FROM results_uploads WHERE competition_id = $1", [
         SAVON,
       ]);
       return rows.length;
@@ -420,5 +364,20 @@ describe("publishing results", () => {
         { viewport: { width, height: 844 }, ...(text && { text }) },
       );
     }
+  });
+
+  // Last: it reads what the tests above left published in the copy.
+  it("AC-RES-001: the published results show places 1–3 of every class", async () => {
+    await resultsTab("Mikko Rantanen", COPY, async (page) => {
+      await page.getByRole("link", { name: "Näytä julkiset tulokset" }).click();
+      await page.waitForURL(/\/kilpailut\/savon-judo-2026-testi-julkaisu\/tulokset$/);
+      await page.goto(`${page.url()}?sarja=kaikki`, { waitUntil: "networkidle" });
+      const cards = page.getByRole("article");
+      assert.equal(await cards.count(), 5);
+      const t18 = cards.filter({ has: page.getByRole("link", { name: /T18 −57 kg/ }) });
+      for (const name of ["Aino Koskinen", "Ronja Saarinen", "Nelli Rantakallio", "Pinja Kallio"]) {
+        assert.match(await t18.innerText(), new RegExp(name));
+      }
+    });
   });
 });

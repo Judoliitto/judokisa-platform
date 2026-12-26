@@ -15,6 +15,7 @@ export default [
       index("routes/competition-overview.tsx"),
       route("kilpailijat", "routes/competition-competitors.tsx"),
       route("video", "routes/competition-video.tsx"),
+      route("tulokset", "routes/competition-results.tsx"),
       route("ilmoittautuminen", "routes/competition-registration.tsx"),
     ]),
     // The results of one class (features/results-interface.md §5), outside the competition
