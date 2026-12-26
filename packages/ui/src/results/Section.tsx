@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cx } from "../classes.ts";
 
 /** A part of a class's results under a ruled heading. */
 export function Section({
@@ -21,6 +22,12 @@ export function Section({
   );
 }
 
-export function Subheading({ children }: { children: ReactNode }) {
-  return <h3 className="text-card-title font-extrabold italic">{children}</h3>;
+/** level 4 is a heading under another subheading. */
+export function Subheading({ children, level = 3 }: { children: ReactNode; level?: 3 | 4 }) {
+  const Heading = level === 3 ? "h3" : "h4";
+  return (
+    <Heading className={cx("font-extrabold italic", level === 3 ? "text-card-title" : "text-body")}>
+      {children}
+    </Heading>
+  );
 }

@@ -136,7 +136,7 @@ function Registration({
   const locale = useLocale();
   if (view.kind === "cancelled") return null;
   if (view.kind === "completed") {
-    // Results come first on a completed competition (features/competitions.md §5, Q168); until
+    // Results come first on a completed competition (features/competitions.md §5, Q169); until
     // they are published it says so (results-interface.md §5).
     const hasResults = competition.tabs.includes("results");
     return (

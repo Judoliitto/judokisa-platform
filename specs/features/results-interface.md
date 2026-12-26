@@ -510,7 +510,7 @@ Assumptions about JudoShiai's files (A1 to A11): [results-judoshiai-files.md](re
 | Q164 — Which scores count as standings points in a pool | Only the winner's deciding score | BR-RES-034 |
 | Q166 — Who missed an unfought pool match | The one with more, then the one without a place, otherwise both | BR-RES-035 |
 | Q167 — Names behind upload warnings | The uploader sees them | BR-RES-018 |
-| Q168 — Results first on a completed competition's overview | A notice with a link to the tab | §5 |
+| Q169 — Results first on a completed competition's overview | A notice with a link to the tab | §5 |
 | Q13 — Names in results after deletion | Results keep the name | BR-RES-005 |
 | Q66 — Redraws and corrections | The newest files replace everything | BR-RES-023 |
 | Q11, Q130 — Privacy of minors | Checked before launch | BR-RES-003 |

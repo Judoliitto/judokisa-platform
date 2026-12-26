@@ -424,8 +424,9 @@ describe("JudoShiai fixtures", () => {
 
   it("demo is the trial run as fought, for the entries of the demo competition", async () => {
     const [demo, run] = [await readSet("demo"), await readSet("trial-run")];
+    // All but the times, which follow the rules in the demo (the next test).
     const outcomes = ({ matches, results }: FileSet) => [
-      matches,
+      matches.map((match) => ({ ...match, time: 0 })),
       results.map(({ category, competitors }) => [category, competitors.map((one) => one.pos)]),
     ];
     assert.deepEqual(outcomes(demo), outcomes(run));
@@ -457,6 +458,21 @@ describe("JudoShiai fixtures", () => {
     );
     // Aino's whole record is in sample-data.md §6.
     assert.ok(!JSON.stringify(demo).includes("KOSKINEN"));
+  });
+
+  it("demo has the match times of the Finnish competition rules", async () => {
+    const { categories, matches } = await readSet("demo");
+    for (const { ix, category, mtime } of categories) {
+      const expected = /^[PT](11|13)/.test(category) ? 120 : /^[PT]15/.test(category) ? 180 : 240;
+      assert.equal(mtime, expected, category);
+      for (const { time, legend, number } of matches.filter((match) => match.category === ix)) {
+        const isGoldenScore = (legend & 0x100) !== 0;
+        const name = `${category} match ${String(number)}`;
+        // A time in golden score includes the regular time.
+        if (isGoldenScore) assert.ok(time > mtime, name);
+        else assert.ok(time <= mtime, name);
+      }
+    }
   });
 
   it("give Aino Koskinen the matches of sample-data.md §6.3", async () => {
