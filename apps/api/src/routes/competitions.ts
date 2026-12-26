@@ -38,6 +38,7 @@ import {
   ltext,
 } from "../competitions/overview.ts";
 import { publicCondition } from "../competitions/visibility-sql.ts";
+import { hasResultsCondition } from "../results/shown.ts";
 import { problem } from "../problem.ts";
 import { patchCompetition } from "../competitions/patch-http.ts";
 import { redirectTarget } from "../competitions/slug-repository.ts";
@@ -90,6 +91,7 @@ interface OverviewRow {
   cancellation_reason_en: string | null;
   previous_slug: string | null;
   previous_name: string | null;
+  has_results: boolean;
 }
 
 async function oldAddress(db: Database, slug: string, suffix = "") {
@@ -382,7 +384,8 @@ export const competitionRoutes = [
                 c.weigh_in_fi, c.weigh_in_en, c.entry_fee_fi, c.entry_fee_en,
                 c.payment_instructions_fi, c.payment_instructions_en,
                 c.cancellation_reason_fi, c.cancellation_reason_en,
-                p.slug AS previous_slug, p.name AS previous_name
+                p.slug AS previous_slug, p.name AS previous_name,
+                ${hasResultsCondition("c")} AS has_results
            FROM competitions c
            LEFT JOIN competitions p
              ON p.id = c.previous_edition_id
@@ -398,13 +401,13 @@ export const competitionRoutes = [
         `SELECT count(*)::integer AS count FROM competition_video_streams WHERE competition_id = $1`,
         [row.id],
       );
-      // Info pages, the match order, results and accepted referee invitations belong to
-      // modules that later slices build (delivery-plan.md slice 1 "Not in this slice"); until
-      // then a competition has none of them.
+      // Info pages, the match order and accepted referee invitations belong to modules that later
+      // slices build (delivery-plan.md slice 1 "Not in this slice"); until then a competition has
+      // none of them.
       const facts: ContentFacts = {
         publishedInfoPages: 0,
         hasMatchOrder: false,
-        hasResults: false,
+        hasResults: row.has_results,
         streamCount: streams[0]?.count ?? 0,
       };
       const acceptedReferees = 0;

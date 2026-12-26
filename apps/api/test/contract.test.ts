@@ -29,6 +29,7 @@ describe("OpenAPI contract and x-permission", () => {
         operationId: "listCompetitions",
         "x-permission": "competition.view_public",
         "x-cache": "public-slow",
+        "x-public-api": "public-read",
       });
       assert.deepEqual(contractMismatches([route], matching), []);
     });
@@ -49,6 +50,7 @@ describe("OpenAPI contract and x-permission", () => {
         operationId: "listCompetitions",
         "x-permission": "competition.view_manage",
         "x-cache": "public-slow",
+        "x-public-api": "public-read",
       });
       assert.match(
         contractMismatches([route], other).join("\n"),
@@ -61,8 +63,23 @@ describe("OpenAPI contract and x-permission", () => {
         operationId: "getCompetitions",
         "x-permission": "competition.view_public",
         "x-cache": "private",
+        "x-public-api": "public-read",
       });
       assert.equal(contractMismatches([route], other).length, 2);
+    });
+
+    it("fails when a public read is open to other sites and shouldn't be, or the reverse", () => {
+      const operation = {
+        operationId: "listCompetitions",
+        "x-permission": "competition.view_public",
+        "x-cache": "public-slow",
+      };
+      const firstParty = spec({ ...operation, "x-public-api": "first-party" });
+      const publicRead = spec({ ...operation, "x-public-api": "public-read" });
+      const closed = { ...route, firstParty: true } as Route;
+      assert.equal(contractMismatches([route], firstParty).length, 1);
+      assert.equal(contractMismatches([closed], publicRead).length, 1);
+      assert.deepEqual(contractMismatches([closed], firstParty), []);
     });
   });
 });

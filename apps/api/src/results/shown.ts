@@ -10,3 +10,13 @@ export function shownResultsCondition(row: string): string {
     SELECT shown.current_result_set_id FROM competition_results shown
      WHERE shown.competition_id = ${row}.competition_id)`;
 }
+
+/**
+ * A condition that is true when results have been published for the competition under `competition`,
+ * an alias written in the source code (BR-RES-001). Seeded rows without a set aren't such results:
+ * they have no classes to show.
+ */
+export function hasResultsCondition(competition: string): string {
+  return `EXISTS (SELECT 1 FROM competition_results shown
+     WHERE shown.competition_id = ${competition}.id)`;
+}

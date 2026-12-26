@@ -115,7 +115,8 @@ export interface ImportPlan {
 
 const withoutAccents = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
-const sameName = (received: string | null, entered: string) => {
+/** Ignoring case and accents (BR-RES-021, BR-RES-006). */
+export const sameName = (received: string | null, entered: string) => {
   const name = withoutAccents(received ?? "").trim();
   return name !== "" && name === withoutAccents(entered).trim();
 };

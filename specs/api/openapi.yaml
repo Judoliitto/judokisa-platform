@@ -43,7 +43,8 @@
 #   public-read     security: [{}, { appKey: [] }, { accountToken: [] }]
 #                   (none, an app key or a signed-in user; the response is the same for all, BR-API-007)
 #   first-party     security: [{ accountToken: [] }], or [{}] for operations a visitor may call
-#                   (e.g. sign-in, redeeming an action token in the request body)
+#                   (e.g. sign-in, redeeming an action token in the request body), or both for a
+#                   public read that is not offered to outside apps
 #   results-client  security: [{ resultsClient: [] }]
 # A request carrying more than one credential gets 400 multiple_credentials
 # (authorization.md §3); OpenAPI cannot express this, the router enforces it.
@@ -2189,6 +2190,76 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
+  /competitions/{competitionId}/results:
+    get:
+      operationId: listCompetitionResults
+      tags: [results-interface]
+      summary: The results of a competition, every class with its placements
+      description: |
+        Every class of the shown results with all placements received (BR-RES-002), in the order of
+        the competition's categories and weight classes; classes that match none are last, in the
+        order received. Shared places have the same `position`. A class that isn't finished usually
+        has no placements. One document, not paginated: the Tulokset tab searches in the whole of it.
+        A competition that is not published or completed, or has no published results, gets 404
+        (BR-RES-001). The same for every caller (BR-API-007).
+      parameters:
+        - $ref: '#/components/parameters/CompetitionId'
+      x-permission: competition.view_public
+      x-public-api: public-read
+      x-cache: public-live
+      security: [{}, { appKey: [] }, { accountToken: [] }]
+      responses:
+        '200':
+          description: The results.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CompetitionResults' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /competitions/{competitionId}/results/{classKey}:
+    get:
+      operationId: getClassResults
+      tags: [results-interface]
+      summary: The results of one class, with its matches and their structure
+      description: |
+        What the class page draws (features/results-interface.md §3.2): competitors, placements,
+        matches in number order, and how the matches hang together. Matches may be limited to some age
+        groups later (BR-RES-003, Q159): `matches` is then empty and the structure `unknown`.
+
+        Not offered to outside apps, and pages of other sites can't read it (Q159). Not to be indexed
+        by search engines (BR-RES-007). 404 as in `listCompetitionResults`, and for an unknown class.
+        The same for every caller (BR-API-007).
+      parameters:
+        - $ref: '#/components/parameters/CompetitionId'
+        - name: classKey
+          in: path
+          required: true
+          description: The `key` of a class in `listCompetitionResults`.
+          schema: { type: string, pattern: '^[a-z0-9-]+$', example: t18-57 }
+      x-permission: competition.view_public
+      x-public-api: first-party
+      x-cache: public-live
+      security: [{}, { accountToken: [] }]
+      responses:
+        '200':
+          description: The class.
+          headers:
+            X-Robots-Tag:
+              description: Always `noindex`.
+              schema: { type: string, const: noindex }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClassResults' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
   /competitions/{competitionId}/results-uploads:
     parameters:
       - $ref: '#/components/parameters/CompetitionId'
@@ -2794,6 +2865,252 @@ components:
 
     # --- Results (features/results-interface.md) ----------------------------
 
+    ResultsStatus:
+      type: string
+      enum: [scheduled, in_progress, finished]
+    ResultsCategory:
+      type: object
+      required: [code, name]
+      additionalProperties: false
+      properties:
+        code: { type: string, example: T18 }
+        name: { $ref: '#/components/schemas/LText' }
+    ResultsRef:
+      type: string
+      description: Names one of `competitors`. Valid only among those beside it, in this answer.
+      example: c1
+    ResultsCompetitor:
+      type: object
+      required: [ref, name, club]
+      additionalProperties: false
+      properties:
+        ref: { $ref: '#/components/schemas/ResultsRef' }
+        name:
+          type: [string, 'null']
+          description: Readable, not in capitals (BR-RES-006). Null when no source has the name.
+        club: { type: [string, 'null'], description: As received. }
+        publicPageId:
+          $ref: '#/components/schemas/Uuid'
+          description: >-
+            The person ID, for linking the name to the public page. Otherwise left out, without a
+            reason (BR-RES-004, BR-RES-005).
+    ResultsPlacement:
+      type: object
+      required: [position, ref]
+      additionalProperties: false
+      properties:
+        position: { type: integer, minimum: 1 }
+        ref: { $ref: '#/components/schemas/ResultsRef' }
+    CompetitionResults:
+      type: object
+      required: [publishedAt, classes]
+      additionalProperties: false
+      properties:
+        publishedAt: { type: string, format: date-time }
+        classes:
+          type: array
+          items: { $ref: '#/components/schemas/ListedClassResults' }
+    ListedClassResults:
+      type: object
+      required:
+        [key, name, category, weightClass, status, competitorCount, competitors, placements]
+      additionalProperties: false
+      properties:
+        key:
+          type: string
+          description: Names the class in addresses. It can change when the results are replaced.
+          example: t18-57
+        name: { type: string, description: As received., example: T18-57 }
+        category:
+          description: Null when the class matches no category of the competition (BR-RES-022).
+          oneOf:
+            - $ref: '#/components/schemas/ResultsCategory'
+            - type: 'null'
+        weightClass: { type: [string, 'null'], example: '-57' }
+        status: { $ref: '#/components/schemas/ResultsStatus' }
+        competitorCount: { type: integer, description: Everyone in the class. }
+        competitors:
+          type: array
+          description: Only those who have a placement.
+          items: { $ref: '#/components/schemas/ResultsCompetitor' }
+        placements:
+          type: array
+          description: All placements received, by position.
+          items: { $ref: '#/components/schemas/ResultsPlacement' }
+    ClassResults:
+      type: object
+      required:
+        - key
+        - name
+        - category
+        - weightClass
+        - status
+        - updatedAt
+        - competitors
+        - placements
+        - matches
+        - structure
+      additionalProperties: false
+      properties:
+        key:
+          type: string
+          description: Names the class in addresses. It can change when the results are replaced.
+          example: t18-57
+        name: { type: string, description: As received., example: T18-57 }
+        category:
+          description: Null when the class matches no category of the competition (BR-RES-022).
+          oneOf:
+            - $ref: '#/components/schemas/ResultsCategory'
+            - type: 'null'
+        weightClass: { type: [string, 'null'], example: '-57' }
+        status: { $ref: '#/components/schemas/ResultsStatus' }
+        updatedAt: { type: string, format: date-time }
+        competitors:
+          type: array
+          description: Everyone in the class; the placed ones first, by position.
+          items: { $ref: '#/components/schemas/ResultsCompetitor' }
+        placements:
+          type: array
+          description: All placements received, by position.
+          items: { $ref: '#/components/schemas/ResultsPlacement' }
+        matches:
+          type: array
+          description: In number order.
+          items: { $ref: '#/components/schemas/ResultsMatch' }
+        structure: { $ref: '#/components/schemas/ResultsStructure' }
+    ResultsMatch:
+      type: object
+      required:
+        - number
+        - status
+        - blue
+        - white
+        - isBye
+        - winner
+        - winningScore
+        - otherReason
+        - goldenScore
+        - durationSeconds
+        - score
+      additionalProperties: false
+      properties:
+        number: { type: integer, description: Unique in the class. }
+        status: { $ref: '#/components/schemas/ResultsStatus' }
+        blue:
+          description: Null when not known yet, or in a bye.
+          oneOf:
+            - $ref: '#/components/schemas/ResultsRef'
+            - type: 'null'
+        white:
+          description: As `blue`.
+          oneOf:
+            - $ref: '#/components/schemas/ResultsRef'
+            - type: 'null'
+        isBye: { type: boolean }
+        winner:
+          type: [string, 'null']
+          enum: [blue, white, null]
+        winningScore:
+          type: [string, 'null']
+          enum: [ippon, waza_ari, yuko, other, not_available, null]
+          description: >-
+            How the match was won (BR-REC-015). not_available: received without score data. Null when
+            neither won.
+        otherReason:
+          type: [string, 'null']
+          description: >-
+            With the winning score `other`, why, or why neither won: a win reason of domain-model.md
+            §7, such as walkover or hansoku_make. Null when not known.
+        goldenScore: { type: boolean }
+        durationSeconds:
+          type: [integer, 'null']
+          description: The length of golden score alone when there was one.
+        score:
+          description: Null without score data.
+          oneOf:
+            - type: object
+              required: [blue, white]
+              additionalProperties: false
+              properties:
+                blue: { $ref: '#/components/schemas/ResultsSideScore' }
+                white: { $ref: '#/components/schemas/ResultsSideScore' }
+            - type: 'null'
+    ResultsSideScore:
+      type: object
+      required: [ippon, wazaAri, yuko, shido, hansokuMake]
+      additionalProperties: false
+      properties:
+        ippon: { type: integer }
+        wazaAri: { type: integer }
+        yuko: { type: integer }
+        shido: { type: integer }
+        hansokuMake: { type: boolean }
+    ResultsStructure:
+      type: object
+      description: |
+        How the matches, named by their numbers, hang together. With `unknown` and `best_of_three`
+        only `kind` is given. Position *n* of a round is fed by positions 2*n*−1 and 2*n* of the
+        round before it.
+      required: [kind]
+      additionalProperties: false
+      properties:
+        kind:
+          type: string
+          enum: [knockout, pool, two_pools, best_of_three, unknown]
+        rounds:
+          type: array
+          description: From the first round to the final; matches from the top of the bracket down.
+          items:
+            type: object
+            required: [name, matches]
+            additionalProperties: false
+            properties:
+              name:
+                type: string
+                enum: [round_1, round_2, quarter_final, semi_final, final, repechage, bronze]
+              matches: { type: array, items: { type: integer } }
+        repechage:
+          type: array
+          description: Rounds in order. The bronze matches are their last stage.
+          items:
+            type: object
+            required: [matches]
+            additionalProperties: false
+            properties:
+              matches: { type: array, items: { type: integer } }
+        bronze: { type: array, items: { type: integer } }
+        pools:
+          type: array
+          items: { $ref: '#/components/schemas/ResultsPool' }
+    ResultsPool:
+      type: object
+      required: [name, matches, rows]
+      additionalProperties: false
+      properties:
+        name: { type: string, example: A }
+        matches: { type: array, items: { type: integer } }
+        rows:
+          type: array
+          description: In the order to show them.
+          items:
+            type: object
+            required: [ref, wins, points, rank, withdrew]
+            additionalProperties: false
+            properties:
+              ref: { $ref: '#/components/schemas/ResultsRef' }
+              wins: { type: integer }
+              points:
+                type: [integer, 'null']
+                description: >-
+                  Standings points (BR-RES-034). Null when a won match has no known winning score.
+              rank:
+                type: [integer, 'null']
+                description: >-
+                  The received place, or in two pools the calculated one (BR-RES-009, BR-RES-010).
+                  Null without one.
+              withdrew:
+                type: boolean
+                description: None of their matches in the pool count (BR-RES-035).
     ResultsWarningCode:
       type: string
       description: |

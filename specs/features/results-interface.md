@@ -53,7 +53,7 @@ Everything a source may lack is optional: structure, phase, round, slot, score, 
 ```yaml
 key: t18-57
 name: T18 -57              # as received
-category: { code: T18, nameFi: …, nameEn: … }   # null when unmatched
+category: { code: T18, name: { fi: …, en: … } }   # null when unmatched
 weightClass: "-57"
 status: finished           # scheduled | in_progress | finished
 updatedAt: 2026-10-17T15:12:00Z
@@ -87,12 +87,14 @@ structure:
 
 Matches in `rounds` are listed from the top of the bracket down, byes included. Position *n* of a round is fed by positions 2*n*−1 and 2*n* of the round before it. That also tells which contestant is drawn on top; the colour doesn't.
 
+`listCompetitionResults` answers `publishedAt` and `classes`. Each class has the same `key`, `name`, `category`, `weightClass`, `status` and `placements`, the number of competitors, and as `competitors` only those who have a placement. The classes are in the order of the competition's categories and weight classes; those that match none are last.
+
 ## 4. API
 
 | operationId | Method and path | Permission action | Public API (§4.19)? | Notes |
 |---|---|---|---|---|
 | `listCompetitionResults` | `GET /competitions/{competitionId}/results` | `competition.view_public` | Public read | Every class with its placements. `x-cache: public-live` |
-| `getClassResults` | `GET /competitions/{competitionId}/results/{classKey}` | `competition.view_public` | No | Section 3.2. `x-cache: public-live`. Not offered to outside apps (Q159) |
+| `getClassResults` | `GET /competitions/{competitionId}/results/{classKey}` | `competition.view_public` | No | Section 3.2. `x-cache: public-live`. Not offered to outside apps (Q159): without `Access-Control-Allow-Origin`, so pages of other sites can't read it. `X-Robots-Tag: noindex` |
 | `getClubMedals` | `GET /competitions/{competitionId}/club-medals` | `competition.view_public` | Public read | Optional. `x-cache: public-live` |
 | `uploadResults` | `POST /competitions/{competitionId}/results-uploads` | `results.upload` | No | `multipart/form-data` with the files. `?dryRun=true` checks without publishing, and gives the `version` of the shown results, also when there are none. `acceptedWarnings` lists the warning codes the user accepted. `If-Match` is that `version`: the results being replaced |
 | `listResultsUploads` | `GET /competitions/{competitionId}/results-uploads` | `results.view_upload_status` | No | Uploads newest first: when, by whom, counts, warnings, which one is shown; and whether the caller can upload now. `x-cache: private` |
@@ -483,6 +485,8 @@ None.
 - A class named by a category's code alone is its open class, as in the file for JudoShiai (BR-REG-114), or the category itself when it has no weight classes.
 - Whether a class of the shown results is missing from the new ones is seen from its name, not its key: files of another JudoShiai database have the same class numbers (Q63).
 - A competitor whom the source doesn't name is in the warning about unknown competitors, not in the one about links.
+- A linked competitor's first and last name are each compared with the entry's (`BR-RES-006`): a part that matches has the entry's spelling, and a part that doesn't is shown as received, without capitals.
+- If matches are limited to some age groups (`BR-RES-003`), a class that matches no category shows no matches either, because its age isn't known.
 - One entry ID on two competitors, because the operator copied a child into a second class: both are linked if the name matches.
 - The competition lasts two days and is uploaded after the first: finished classes show placements, the others "Kesken".
 - Two class names that give the same `classKey`: the later one gets a number at the end. `+` becomes `plus`, so M +100 is `m-plus100`.

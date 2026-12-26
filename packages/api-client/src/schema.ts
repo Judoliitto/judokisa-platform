@@ -693,6 +693,31 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/competitions/{competitionId}/results": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The results of a competition, every class with its placements
+     * @description Every class of the shown results with all placements received (BR-RES-002), in the order of
+     *     the competition's categories and weight classes; classes that match none are last, in the
+     *     order received. Shared places have the same `position`. A class that isn't finished usually
+     *     has no placements. One document, not paginated: the Tulokset tab searches in the whole of it.
+     *     A competition that is not published or completed, or has no published results, gets 404
+     *     (BR-RES-001). The same for every caller (BR-API-007).
+     */
+    get: operations["listCompetitionResults"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/competitions/{competitionId}/results-uploads": {
     parameters: {
       query?: never;
@@ -744,6 +769,32 @@ export interface paths {
      *     is shown.
      */
     post: operations["uploadResults"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/competitions/{competitionId}/results/{classKey}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The results of one class, with its matches and their structure
+     * @description What the class page draws (features/results-interface.md §3.2): competitors, placements,
+     *     matches in number order, and how the matches hang together. Matches may be limited to some age
+     *     groups later (BR-RES-003, Q159): `matches` is then empty and the structure `unknown`.
+     *
+     *     Not offered to outside apps, and pages of other sites can't read it (Q159). Not to be indexed
+     *     by search engines (BR-RES-007). 404 as in `listCompetitionResults`, and for an unknown class.
+     *     The same for every caller (BR-API-007).
+     */
+    get: operations["getClassResults"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -1714,6 +1765,32 @@ export interface components {
       /** @description The secret from the link. Never logged. */
       claimInvitationToken: string;
     };
+    ClassResults: {
+      /** @description Null when the class matches no category of the competition (BR-RES-022). */
+      category: components["schemas"]["ResultsCategory"] | null;
+      /** @description Everyone in the class; the placed ones first, by position. */
+      competitors: components["schemas"]["ResultsCompetitor"][];
+      /**
+       * @description Names the class in addresses. It can change when the results are replaced.
+       * @example t18-57
+       */
+      key: string;
+      /** @description In number order. */
+      matches: components["schemas"]["ResultsMatch"][];
+      /**
+       * @description As received.
+       * @example T18-57
+       */
+      name: string;
+      /** @description All placements received, by position. */
+      placements: components["schemas"]["ResultsPlacement"][];
+      status: components["schemas"]["ResultsStatus"];
+      structure: components["schemas"]["ResultsStructure"];
+      /** Format: date-time */
+      updatedAt: string;
+      /** @example -57 */
+      weightClass: string | null;
+    };
     ClubList: components["schemas"]["PageInfo"] & {
       items: components["schemas"]["ClubSummary"][];
     };
@@ -1873,6 +1950,11 @@ export interface components {
       tatamiCount: number | null;
       venueName: string | null;
       weighIn: components["schemas"]["LText"] | null;
+    };
+    CompetitionResults: {
+      classes: components["schemas"]["ListedClassResults"][];
+      /** Format: date-time */
+      publishedAt: string;
     };
     CompetitionSearch: {
       q: string;
@@ -2467,6 +2549,29 @@ export interface components {
     };
     /** @enum {string} */
     Language: "fi" | "en";
+    ListedClassResults: {
+      /** @description Null when the class matches no category of the competition (BR-RES-022). */
+      category: components["schemas"]["ResultsCategory"] | null;
+      /** @description Everyone in the class. */
+      competitorCount: number;
+      /** @description Only those who have a placement. */
+      competitors: components["schemas"]["ResultsCompetitor"][];
+      /**
+       * @description Names the class in addresses. It can change when the results are replaced.
+       * @example t18-57
+       */
+      key: string;
+      /**
+       * @description As received.
+       * @example T18-57
+       */
+      name: string;
+      /** @description All placements received, by position. */
+      placements: components["schemas"]["ResultsPlacement"][];
+      status: components["schemas"]["ResultsStatus"];
+      /** @example -57 */
+      weightClass: string | null;
+    };
     LocalEmailSignIn: {
       accessToken: string;
       /**
@@ -3095,6 +3200,20 @@ export interface components {
      * @enum {string}
      */
     RegistrationState: "not_open_yet" | "open" | "full" | "closed";
+    ResultsCategory: {
+      /** @example T18 */
+      code: string;
+      name: components["schemas"]["LText"];
+    };
+    ResultsCompetitor: {
+      /** @description As received. */
+      club: string | null;
+      /** @description Readable, not in capitals (BR-RES-006). Null when no source has the name. */
+      name: string | null;
+      /** @description The person ID, for linking the name to the public page. Otherwise left out, without a reason (BR-RES-004, BR-RES-005). */
+      publicPageId?: components["schemas"]["Uuid"];
+      ref: components["schemas"]["ResultsRef"];
+    };
     ResultsCounts: {
       classes: number;
       competitors: number;
@@ -3102,6 +3221,89 @@ export interface components {
       /** @description Without byes. */
       matches: number;
       placements: number;
+    };
+    ResultsMatch: {
+      /** @description Null when not known yet, or in a bye. */
+      blue: components["schemas"]["ResultsRef"] | null;
+      /** @description The length of golden score alone when there was one. */
+      durationSeconds: number | null;
+      goldenScore: boolean;
+      isBye: boolean;
+      /** @description Unique in the class. */
+      number: number;
+      /** @description With the winning score `other`, why, or why neither won: a win reason of domain-model.md §7, such as walkover or hansoku_make. Null when not known. */
+      otherReason: string | null;
+      /** @description Null without score data. */
+      score: {
+        blue: components["schemas"]["ResultsSideScore"];
+        white: components["schemas"]["ResultsSideScore"];
+      } | null;
+      status: components["schemas"]["ResultsStatus"];
+      /** @description As `blue`. */
+      white: components["schemas"]["ResultsRef"] | null;
+      /** @enum {string|null} */
+      winner: "blue" | "white" | null;
+      /**
+       * @description How the match was won (BR-REC-015). not_available: received without score data. Null when neither won.
+       * @enum {string|null}
+       */
+      winningScore: "ippon" | "waza_ari" | "yuko" | "other" | "not_available" | null;
+    };
+    ResultsPlacement: {
+      position: number;
+      ref: components["schemas"]["ResultsRef"];
+    };
+    ResultsPool: {
+      matches: number[];
+      /** @example A */
+      name: string;
+      /** @description In the order to show them. */
+      rows: {
+        /** @description Standings points (BR-RES-034). Null when a won match has no known winning score. */
+        points: number | null;
+        /** @description The received place, or in two pools the calculated one (BR-RES-009, BR-RES-010). Null without one. */
+        rank: number | null;
+        ref: components["schemas"]["ResultsRef"];
+        wins: number;
+        /** @description None of their matches in the pool count (BR-RES-035). */
+        withdrew: boolean;
+      }[];
+    };
+    /**
+     * @description Names one of `competitors`. Valid only among those beside it, in this answer.
+     * @example c1
+     */
+    ResultsRef: string;
+    ResultsSideScore: {
+      hansokuMake: boolean;
+      ippon: number;
+      shido: number;
+      wazaAri: number;
+      yuko: number;
+    };
+    /** @enum {string} */
+    ResultsStatus: "scheduled" | "in_progress" | "finished";
+    /**
+     * @description How the matches, named by their numbers, hang together. With `unknown` and `best_of_three`
+     *     only `kind` is given. Position *n* of a round is fed by positions 2*n*−1 and 2*n* of the
+     *     round before it.
+     */
+    ResultsStructure: {
+      bronze?: number[];
+      /** @enum {string} */
+      kind: "knockout" | "pool" | "two_pools" | "best_of_three" | "unknown";
+      pools?: components["schemas"]["ResultsPool"][];
+      /** @description Rounds in order. The bronze matches are their last stage. */
+      repechage?: {
+        matches: number[];
+      }[];
+      /** @description From the first round to the final; matches from the top of the bracket down. */
+      rounds?: {
+        matches: number[];
+        /** @enum {string} */
+        name:
+          "round_1" | "round_2" | "quarter_final" | "semi_final" | "final" | "repechage" | "bronze";
+      }[];
     };
     ResultsUpload: {
       counts: components["schemas"]["ResultsCounts"];
@@ -4405,6 +4607,34 @@ export interface operations {
       503: components["responses"]["ServiceUnavailable"];
     };
   };
+  listCompetitionResults: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        competitionId: components["parameters"]["CompetitionId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The results. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CompetitionResults"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
   listResultsUploads: {
     parameters: {
       query?: {
@@ -4500,6 +4730,38 @@ export interface operations {
       412: components["responses"]["PreconditionFailed"];
       415: components["responses"]["UnsupportedMediaType"];
       422: components["responses"]["UnprocessableContent"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  getClassResults: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The `key` of a class in `listCompetitionResults`. */
+        classKey: string;
+        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        competitionId: components["parameters"]["CompetitionId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The class. */
+      200: {
+        headers: {
+          /** @description Always `noindex`. */
+          "X-Robots-Tag"?: "noindex";
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ClassResults"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
       500: components["responses"]["InternalError"];
       503: components["responses"]["ServiceUnavailable"];
