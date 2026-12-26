@@ -215,6 +215,34 @@ The seed code (`packages/db/src/seed-entries.ts`) adds made-up competitors until
 - **Grade:** by age, from 6th kyu for the youngest to 3rd dan for adults. About one in seventeen has none.
 - **Entry:** registered, nationality FIN. Kaisa Nieminen (Administrator) entered them as staff, and their licences are valid. The contact email is the competitor's `firstname.lastname@example.com`. Generated people have no account, club membership, guardian or phone number.
 
+### 2.8 Turun Syysjudo 2026 — results to try
+
+A completed competition with results of many kinds, for building and trying the results pages and the records of others than Aino. It is not used in the flows, and is apart from Savon Judo 2026 so that Aino's record (section 6) stays as it is.
+
+| Competition | Slug | Date | City | Area | Level | Tatami | Entrants |
+|---|---|---|---|---|---|---|---|
+| Turun Syysjudo 2026 | `turun-syysjudo-2026` | Sat 19.9.2026 | Turku | Lounais-Suomi (southwest) | Muu | 3 | 101 |
+
+It has the twelve default categories, and no venue, weigh-in or fee. The entrants are generated competitors of section 2.7 who are also entered here, in the same category and weight class and for the same club: 100 of those of Savon Judo 2026, and Oona Pihlajamaa of Lahden Marraskuun Judo 2026.
+
+| M | M21 | P18 | P15 | P13 | P11 | N | N21 | T18 | T15 | T13 | T11 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | 0 | 15 | 21 | 20 | 12 | 1 | 3 | 8 | 12 | 4 | 5 |
+
+**Results:** 18 classes, 138 matches, 24 byes and 104 competitors. They are those of the trial run of JudoShiai, which are invented (`packages/db/seed/judoshiai/README.md` lists the cases), with Oona in Aino Koskinen's place. Milla Hyvönen, Pinja Kallio and Ronja Saarinen were added at the venue without an entry, so these results aren't linked to them and aren't in their records. `pnpm db:seed` and `pnpm db:reset` import them on the local stack from the folder `demo`.
+
+| Try | Class |
+|---|---|
+| Knock-out with repechage | T18 -57 (8 competitors), P15 -50 (7), P18 (15), P13 (17) |
+| One pool, two pools | T15 -36 (4); P11 -50 (6), P15 -66 (7) |
+| Best of three | T13 -40, T13 -52 |
+| Somebody withdrew from a pool, or didn't come to their last matches | T15 -63; T11 -25/36 |
+| Not finished; not drawn | T15 -48, P15 -38; P11 -27 |
+| One competitor | N -48 |
+| Matches no category, because classes were joined or named at the venue | T11 -25/36, "P13 avoin", "P18 avoin" |
+
+In records, Kaisla Koskenniska won T18 -57 with three wins, and Milja Mäntyharju won T11 -25/36 with three wins and a loss.
+
 ---
 
 ## 3. Mikko's club members — Tampereen Talvijudo 2026 (F5)
@@ -350,7 +378,7 @@ All 23 counted matches, newest first. The seed has each as a finished match of t
 |---|---|---|---|---|---|---|
 | 17.10.2026 | Savon Judo 2026 | Final | Ronja Saarinen (JS Sakura, Kuopio) | Win | Ippon | throw |
 | 17.10.2026 | Savon Judo 2026 | Semi-final | Pinja Kallio (Lahden JS) | Win | Waza-ari | throw |
-| 17.10.2026 | Savon Judo 2026 | Round 1 | Milla Hyvönen (Oulun JK) | Win | Ippon | hold-down |
+| 17.10.2026 | Savon Judo 2026 | Quarter-final | Milla Hyvönen (Oulun JK) | Win | Ippon | hold-down |
 | 14.3.2026 | Espoon Kevätjudo 2026 | Bronze | Julia Sundström (Espoon JK) | Win | Waza-ari | — |
 | 14.3.2026 | Espoon Kevätjudo 2026 | Semi-final | Ronja Saarinen (JS Sakura, Kuopio) | Loss | Ippon | — |
 | 14.3.2026 | Espoon Kevätjudo 2026 | Round 1 | Tilda Honkamäki (Nokian Judo) | Win | Ippon | — |

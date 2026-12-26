@@ -5,6 +5,7 @@ export * from "./migrate.ts";
 export * from "./pool.ts";
 export * from "./reset.ts";
 export * from "./seed.ts";
+export { demoCompetition } from "./seed-entries.ts";
 export * from "./sql-lint.ts";
 export * from "./transaction.ts";
 export * from "./uuid.ts";

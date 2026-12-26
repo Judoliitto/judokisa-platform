@@ -136,6 +136,7 @@ describe("management reads on the seeded database", () => {
     // Newest first. Those before Savon Judo 2026 are Aino's record (sample-data.md §6).
     assert.deepEqual(names(await managed(token, "?when=past")), [
       "Savon Judo 2026",
+      "Turun Syysjudo 2026",
       "Espoon Kevätjudo 2026",
       "Savon Judo 2025",
       "Pohjanmaan Kevätjudo 2025",

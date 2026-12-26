@@ -1,15 +1,33 @@
-import type { ResultMatch, WinningScore, WinReason } from "./neutral.ts";
+// Who won a match and by which score: the one place for BR-REC-014 and BR-REC-015, for the results
+// pages and the competitor records alike (BR-RES-012).
+import type { ResultMatch, ResultsSide, WinningScore, WinReason } from "./neutral.ts";
 
 type Won = Pick<ResultMatch, "winner" | "winReason" | "score">;
 
 const loserOf = ({ winner }: Won) => (winner === "blue" ? "white" : "blue");
 
-/** BR-RES-012, BR-REC-015: the scores decide. null when nobody won. */
+/**
+ * BR-REC-014: a match for the contestant on a side. When both are disqualified, both have lost.
+ * null when neither won for another reason.
+ */
+export function matchResult(match: Won, side: ResultsSide): "win" | "loss" | null {
+  if (match.winner !== null) return match.winner === side ? "win" : "loss";
+  const isDisqualified = match.winReason === "hansoku_make" || match.score?.[side].hansokuMake;
+  return isDisqualified ? "loss" : null;
+}
+
+/**
+ * These are "other" whatever the scores: the source gives the winner an ippon for them, and may
+ * not mark the loser. Three shidos are a hansoku-make, however they are received.
+ */
+const NOT_BY_SCORE: readonly (WinReason | null)[] = ["walkover", "hansoku_make", "shido"];
+
+/** BR-RES-012, BR-REC-015: otherwise the scores decide. null when nobody won. */
 export function winningScore(match: Won): WinningScore | null {
   if (match.winner === null) return null;
   const won = match.score?.[match.winner];
   const lost = match.score?.[loserOf(match)];
-  if (match.winReason === "hansoku_make" || match.winReason === "walkover") return "other";
+  if (NOT_BY_SCORE.includes(match.winReason)) return "other";
   if (!won || !lost) return "not_available";
   if (lost.hansokuMake) return "other";
   if (won.ippon >= 1 || won.wazaAri >= 2) return "ippon";

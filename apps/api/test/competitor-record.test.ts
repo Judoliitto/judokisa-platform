@@ -2,9 +2,9 @@
 // those of sample-data.md; their results here are made up for the case.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { winningScore, type ResultSideScore } from "@judokisa/results";
 import {
   calculateRecord,
-  matchResult,
   winPercentage,
   type Contestant,
   type EntryFacts,
@@ -31,38 +31,48 @@ const place = (competition: string, more: Partial<ResultPlace> = {}): ResultPlac
 });
 
 const contestant = (more: Partial<Contestant> = {}): Contestant => ({
+  ref: null,
   personId: null,
   entryId: null,
   name: "Tuomas Lahtinen",
   club: "Rauman JS Samurai",
-  points: 0,
+  ...more,
+});
+
+const LAURI_BLUE = contestant({
+  personId: LAURI,
+  name: "Lauri Peltonen",
+  club: "Tampereen Judo",
+});
+
+type Score = Partial<ResultSideScore>;
+const score = (more: Score = {}): ResultSideScore => ({
   ippon: 0,
   wazaAri: 0,
   yuko: 0,
+  shido: 0,
   hansokuMake: false,
   ...more,
 });
 
-const lauri = (more: Partial<Contestant> = {}) =>
-  contestant({ personId: LAURI, name: "Lauri Peltonen", club: "Tampereen Judo", ...more });
-
 let matchNumber = 0;
-const match = (
-  own: Partial<Contestant>,
-  opponent: Partial<Contestant> = {},
-  more: Partial<MatchFacts> = {},
-): MatchFacts => ({
+/** Lauri is blue. */
+const match = (own: Score, opponent: Score = {}, more: Partial<MatchFacts> = {}): MatchFacts => ({
   ...place("Savon Judo 2026"),
   matchId: String(++matchNumber).padStart(3, "0"),
   status: "finished",
   isBye: false,
   round: null,
   sequence: matchNumber,
-  winCode: null,
-  own: lauri(own),
-  opponent: contestant(opponent),
+  winner: null,
+  winReason: null,
+  techniqueType: null,
+  score: { blue: score(own), white: score(opponent) },
+  contestants: { blue: LAURI_BLUE, white: contestant() },
+  ownSide: "blue",
   ...more,
 });
+const WON = { winner: "blue", winReason: "score" } as const;
 
 const record = (
   matches: MatchFacts[],
@@ -71,18 +81,18 @@ const record = (
 ) => calculateRecord({ matches, placements, entries });
 
 describe("AC-REC-013: byes, walkovers, disqualifications and win percentage", () => {
+  const nobody = contestant({ name: null, club: null });
   const bye = () =>
-    match({ points: 10 }, { name: null, club: null }, { isBye: true, winCode: null });
-  const walkover = { winCode: "fusen_gachi" };
+    match({}, {}, { isBye: true, contestants: { blue: LAURI_BLUE, white: nobody } });
 
   it("counts 1 win, 2 losses and 33 %", () => {
     const { summary, matches } = record([
       bye(),
       match({}, {}, { status: "scheduled" }),
       match({}, {}),
-      match({ points: 10 }, {}, walkover),
-      match({}, { points: 10 }, walkover),
-      match({ hansokuMake: true }, { points: 10 }, { winCode: "hansoku_make" }),
+      match({ ippon: 1 }, {}, { winner: "blue", winReason: "walkover" }),
+      match({}, { ippon: 1 }, { winner: "white", winReason: "walkover" }),
+      match({ hansokuMake: true }, {}, { winner: "white", winReason: "hansoku_make" }),
     ]).privateRecord;
     assert.deepEqual(summary, { wins: 1, losses: 2, winPercentage: 33 });
     // The match without a winner is counted, but as neither.
@@ -90,30 +100,36 @@ describe("AC-REC-013: byes, walkovers, disqualifications and win percentage", ()
   });
 
   it("adds one loss to each when both are disqualified", () => {
-    const both = { hansokuMake: true };
-    assert.equal(matchResult(lauri(both), contestant(both)), "loss");
-    assert.equal(matchResult(contestant(both), lauri(both)), "loss");
-    const { summary } = record([
-      match(both, both, { winCode: "double_hansoku_make" }),
-    ]).privateRecord;
-    assert.deepEqual(summary, { wins: 0, losses: 1, winPercentage: 0 });
-  });
-
-  it("gives the win to the other side of a disqualified contestant whatever the points", () => {
     const out = { hansokuMake: true };
-    for (const points of [0, null]) {
-      assert.equal(matchResult(lauri({ points }), contestant({ points, ...out })), "win");
-      assert.equal(matchResult(lauri({ points, ...out }), contestant({ points })), "loss");
+    for (const ownSide of ["blue", "white"] as const) {
+      const { summary, matches } = record([
+        match(out, out, { winReason: "hansoku_make", ownSide }),
+      ]).privateRecord;
+      assert.deepEqual(summary, { wins: 0, losses: 1, winPercentage: 0 });
+      assert.deepEqual(
+        [matches[0]?.winningScore, matches[0]?.otherReason],
+        ["other", "hansoku_make"],
+      );
     }
-    assert.equal(matchResult(lauri(), contestant({ points: 10, ...out })), "win");
   });
 
-  it("gives a walkover without a points difference no winner", () => {
-    for (const points of [0, null]) {
-      const { summary, matches } = record([match({ points }, { points }, walkover)]).privateRecord;
+  it("gives a walkover that neither won no result", () => {
+    for (const winReason of ["walkover", "both_no_show"] as const) {
+      const { summary, matches } = record([match({}, {}, { winReason })]).privateRecord;
       assert.deepEqual(summary, { wins: 0, losses: 0, winPercentage: null });
-      assert.equal(matches[0]?.result, null);
+      assert.deepEqual([matches[0]?.result, matches[0]?.winningScore], [null, null]);
     }
+  });
+
+  it("counts a match against someone whom the source doesn't name", () => {
+    const unnamed = contestant({ ref: "c2", name: null, club: null });
+    const { summary, matches } = record([
+      match({ ippon: 1 }, {}, { ...WON, contestants: { blue: LAURI_BLUE, white: unnamed } }),
+      // Nobody, though not marked as a bye.
+      match({ ippon: 1 }, {}, { ...WON, contestants: { blue: LAURI_BLUE, white: nobody } }),
+    ]).privateRecord;
+    assert.equal(summary.wins, 1);
+    assert.equal(matches[0]?.opponent.name, null);
   });
 
   it("gives no percentage with only the bye", () => {
@@ -131,21 +147,18 @@ describe("AC-REC-013: byes, walkovers, disqualifications and win percentage", ()
 });
 
 describe("AC-REC-014: the winning score comes from the scores", () => {
-  const noData = { ippon: null, wazaAri: null, yuko: null, hansokuMake: null };
   // In the order of the AC's table; the sequence puts the first one first in the answer.
-  const rows: [Partial<Contestant>, Partial<Contestant>, string | null][] = [
-    [{ ippon: 1 }, { wazaAri: 1 }, "throw_ippon"],
-    [{ wazaAri: 2 }, {}, null],
-    [{ wazaAri: 1 }, { yuko: 1 }, "decision"],
-    [{ yuko: 1 }, {}, null],
-    [{}, { hansokuMake: true }, null],
-    [{ ippon: 1 }, {}, "fusen_gachi"],
-    [noData, noData, null],
+  const rows = [
+    match({ ippon: 1 }, { wazaAri: 1 }, { ...WON, techniqueType: "throw" }),
+    match({ wazaAri: 2 }, {}, WON),
+    match({ wazaAri: 1 }, { yuko: 1 }, { ...WON, winReason: "decision" }),
+    match({ yuko: 1 }, {}, WON),
+    match({}, { hansokuMake: true }, { ...WON, winReason: "unknown" }),
+    match({ ippon: 1 }, {}, { ...WON, winReason: "walkover" }),
+    match({}, {}, { ...WON, winReason: null, score: null }),
   ];
   const { publicRecord, privateRecord } = record(
-    rows.map(([own, opponent, winCode], index) =>
-      match({ points: 10, ...own }, opponent, { winCode, sequence: rows.length - index }),
-    ),
+    rows.map((one, index) => ({ ...one, sequence: rows.length - index })),
   );
 
   it("groups the wins by score, which add up to all wins", () => {
@@ -172,6 +185,17 @@ describe("AC-REC-014: the winning score comes from the scores", () => {
         ["not_available", null, null],
       ],
     );
+  });
+});
+
+describe("BR-REC-015: the same winning score as on the results pages", () => {
+  it("a third shido is 'other', with or without the loser's hansoku-make mark", () => {
+    for (const lost of [{ shido: 3 }, { hansokuMake: true }]) {
+      const facts = match({ ippon: 1 }, lost, { ...WON, winReason: "hansoku_make" });
+      const [counted] = record([facts]).privateRecord.matches;
+      assert.deepEqual([counted?.winningScore, counted?.otherReason], ["other", "hansoku_make"]);
+      assert.equal(counted?.winningScore, winningScore(facts));
+    }
   });
 });
 
@@ -234,7 +258,7 @@ describe("AC-REC-018: kata and team results are left out", () => {
   it("leaves nothing in either record", () => {
     const kata = place("Kata", { entryType: "kata" });
     const { publicRecord, privateRecord } = record(
-      [match({ points: 10, ippon: 1 }, {}, { entryType: "team" })],
+      [match({ ippon: 1 }, {}, { ...WON, entryType: "team" })],
       [{ ...kata, position: 1, club: null }],
       [{ ...kata, entryStatus: "registered", club: null, competitionHasResults: false }],
     );
@@ -248,7 +272,7 @@ describe("AC-REC-018: kata and team results are left out", () => {
 
   it("leaves a cancelled competition out too", () => {
     const cancelled = { competitionStatus: "cancelled" };
-    const { publicRecord } = record([match({ points: 10 }, {}, cancelled)]);
+    const { publicRecord } = record([match({ ippon: 1 }, {}, { ...WON, ...cancelled })]);
     assert.deepEqual(publicRecord.history, []);
   });
 });

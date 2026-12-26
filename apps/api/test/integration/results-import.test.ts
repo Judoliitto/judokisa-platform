@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { before, beforeEach, describe, it } from "node:test";
 import {
   createTransactionRunner,
+  demoCompetition,
   migrate,
   readSeedSources,
   seed,
@@ -20,7 +21,7 @@ import { encodeEntryId } from "@judokisa/format";
 import { createLogger } from "@judokisa/log";
 import type { CompetitionResults, ResultClass, ResultMatch } from "@judokisa/results";
 import { loadPublicPageIds } from "../../src/records/competitor.ts";
-import { loadRecordFacts } from "../../src/records/repository.ts";
+import { loadCompetitorRecord, loadRecordFacts } from "../../src/records/repository.ts";
 import {
   checkResults,
   importResults,
@@ -28,6 +29,7 @@ import {
   type ImportWarningCode,
   type ReceivedResults,
 } from "../../src/results/import.ts";
+import type { Database } from "../../src/route.ts";
 import { runLocalImport } from "../../src/results/local-import.ts";
 import { readResultFiles } from "../../src/results/read-files.ts";
 import { restoreTables, snapshotTables } from "../seeded-tables.ts";
@@ -551,6 +553,89 @@ describe("results import", () => {
     });
   });
 
+  describe("AC-RES-019: seeded results are replaced", () => {
+    const savonRow = async () => {
+      const { privateRecord } = await loadCompetitorRecord(db.pool(), AINO);
+      return privateRecord.history
+        .filter((row) => row.competition.id === SAVON)
+        .map((row) => [row.category.code, row.weightClass, row.placement, row.wins, row.losses]);
+    };
+
+    it("AC-RES-019: Aino's figures stay, and Savon Judo 2026 is there once", async () => {
+      const before = await loadCompetitorRecord(db.pool(), AINO);
+      assert.deepEqual(before.privateRecord.summary, { wins: 17, losses: 6, winPercentage: 74 });
+      await published(await fromFolder("completed"));
+      const after = await loadCompetitorRecord(db.pool(), AINO);
+      assert.deepEqual(after.publicRecord, before.publicRecord);
+      assert.equal(after.publicRecord.summary.competitions, 7);
+      assert.deepEqual(after.privateRecord.summary, before.privateRecord.summary);
+      assert.deepEqual(await savonRow(), [["T18", "-57", 1, 3, 0]]);
+      // How each was won and in which round doesn't change either. The files have no trusted
+      // technique for the waza-ari (BR-RES-020), and spell last names in capitals.
+      const matches = (record: typeof after) =>
+        record.privateRecord.matches.map((one) => [
+          one.opponent.name?.toLowerCase(),
+          one.result,
+          one.winningScore,
+          one.round,
+        ]);
+      assert.deepEqual(matches(after), matches(before));
+    });
+
+    it("BR-RES-027: the figures change with the shown results", async () => {
+      await published(handWritten());
+      // Won one without score data, and lost one.
+      assert.deepEqual(await savonRow(), [["T18", "-57", 1, 1, 1]]);
+      const { publicRecord } = await loadCompetitorRecord(db.pool(), AINO);
+      assert.equal(publicRecord.summary.winsByScore.notAvailable, 1);
+    });
+
+    it("BR-RES-022: a class that matches no category counts under the name received", async () => {
+      const [one] = handWritten().results.classes;
+      assert.ok(one);
+      // Only this result makes her a competitor.
+      await query("DELETE FROM matches");
+      await query("DELETE FROM placements");
+      await query("UPDATE entries SET status = 'withdrawn' WHERE id = $1", [AINO_ENTRY]);
+      assert.deepEqual(await loadPublicPageIds(db.pool(), [AINO]), new Set());
+      for (const placements of [one.placements, []]) {
+        await published(neutral({ ...one, name: "T18-52/57", placements }));
+        assert.deepEqual(await savonRow(), [["T18-52/57", null, placements.length || null, 1, 1]]);
+        assert.deepEqual(await loadPublicPageIds(db.pool(), [AINO]), new Set([AINO]));
+      }
+    });
+
+    it("BR-RES-019: a match counts against someone whom the source doesn't name", async () => {
+      const [one] = handWritten().results.classes;
+      assert.ok(one);
+      await query("DELETE FROM matches");
+      await query("DELETE FROM placements");
+      await query("UPDATE entries SET status = 'withdrawn' WHERE id = $1", [AINO_ENTRY]);
+      await published(neutral({ ...one, placements: [], matches: [match(1, { white: "c3" })] }));
+      const { matches, summary } = (await loadCompetitorRecord(db.pool(), AINO)).privateRecord;
+      assert.deepEqual([summary.wins, summary.losses], [1, 0]);
+      assert.deepEqual(matches[0]?.opponent, { name: null, club: null, internalPersonId: null });
+      assert.deepEqual(await loadPublicPageIds(db.pool(), [AINO]), new Set([AINO]));
+    });
+
+    it("BR-RES-024: a record read while results are published is of one set", async () => {
+      const seeded = await loadRecordFacts(db.pool(), AINO);
+      let reads = 0;
+      const publishing: Database = {
+        query: async <Row extends Record<string, unknown>>(text: string, values?: unknown[]) => {
+          const answer = await db.pool().query<Row>(text, values);
+          reads += 1;
+          if (reads === 1) await published(handWritten());
+          return answer;
+        },
+      } as Database;
+      assert.deepEqual(await loadRecordFacts(publishing, AINO), seeded);
+      // One statement sees the database at one moment.
+      assert.equal(reads, 1);
+      assert.notDeepEqual(await loadRecordFacts(db.pool(), AINO), seeded);
+    });
+  });
+
   describe("AC-RES-024 (import): results don't depend on JudoShiai's format", () => {
     it("hand-written results are saved as received, and again without duplicates", async () => {
       const setId = await published(handWritten());
@@ -619,7 +704,7 @@ describe("results import", () => {
         `SELECT source_key, sequence, winner, win_reason, technique_type, golden_score, duration_s,
                 contestant1_ref, contestant1_person_id,
                 contestant1_name_as_received, contestant2_ref, contestant2_name_as_received,
-                contestant1_shido, contestant2_waza_ari, contestant1_points, win_code
+                contestant1_shido, contestant2_waza_ari
            FROM matches WHERE result_set_id = $1 ORDER BY sequence`,
         [setId],
       );
@@ -629,8 +714,6 @@ describe("results import", () => {
         contestant1_name_as_received: "Aino Koskinen",
         contestant2_ref: "c2",
         contestant2_name_as_received: "Ronja Saarinen",
-        contestant1_points: null,
-        win_code: null,
       };
       assert.deepEqual(matches, [
         {
@@ -775,6 +858,47 @@ describe("results import", () => {
       const again = await run("completed");
       assert.equal(again.code, 0);
       assert.equal(again.lines.at(-1), "✓ These results are shown already: nothing changed");
+    });
+
+    it("sample-data.md §2.8: the demo's results are in its competitors' records", async () => {
+      const lines: string[] = [];
+      const code = await runLocalImport({
+        args: [demoCompetition, "demo", "--accept-warnings"],
+        env: { JUDOKISA_ENV: "local", DATABASE_URL: db.url() },
+        workingFolder: fixtures,
+        print: (line) => lines.push(line),
+      });
+      assert.deepEqual([code, lines.at(-1)], [0, "✓ Published"]);
+      assert.equal(
+        lines[0],
+        "  Classes 18, competitors 104, linked 101, matches 138, placements 65",
+      );
+
+      const recordOf = async (first: string, last: string) => {
+        const [person] = await query<{ id: string }>(
+          "SELECT id FROM persons WHERE first_name = $1 AND last_name = $2",
+          [first, last],
+        );
+        assert.ok(person);
+        assert.ok((await loadPublicPageIds(db.pool(), [person.id])).has(person.id));
+        const { publicRecord, privateRecord } = await loadCompetitorRecord(db.pool(), person.id);
+        assert.equal(publicRecord.summary.competitions, 1);
+        assert.equal(privateRecord.history.length, 1);
+        const { wins, losses } = privateRecord.summary;
+        const byScore: number[] = Object.values({ ...publicRecord.summary.winsByScore });
+        assert.equal(
+          byScore.reduce((sum, some) => sum + some, 0),
+          wins,
+        );
+        const [row] = privateRecord.history;
+        return [row?.category.code, row?.weightClass, row?.placement, wins, losses];
+      };
+      assert.deepEqual(await recordOf("Kaisla", "Koskenniska"), ["T18", "-57", 1, 3, 0]);
+      // A class joined at the venue.
+      assert.deepEqual(await recordOf("Milja", "Mäntyharju"), ["T11-25/36", null, 1, 3, 1]);
+
+      const { privateRecord } = await loadCompetitorRecord(db.pool(), AINO);
+      assert.deepEqual(privateRecord.summary, { wins: 17, losses: 6, winPercentage: 74 });
     });
 
     it("tells what is wrong with the files by code and place", async () => {

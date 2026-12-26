@@ -24,7 +24,7 @@ Show an athlete's judo career in one place. Everyone sees the achievements on a 
 - The rules for counting competitions, podiums, wins and losses
 
 **Not covered yet.** The requirements stay; a later slice adds them to this spec or another.
-- Real results from JudoShiai: `features/results-interface.md` (slice 7). Until then the data comes from the seed
+- Where results come from: `features/results-interface.md` (slice 7)
 - Uploaded photos, picture reports and picture removal (§3, `BR-ID-026`)
 - Head-to-head, season and category filters (§4.17)
 - Kata and team results (§4.17 shows them separately)
@@ -54,7 +54,7 @@ Match, Placement and Person are defined in domain-model.md. This feature only re
 
 **Seed:** sample-data.md §6 lists Aino's full record: her totals, her seven competitions, all 23 matches and the Person records of the three opponents linked to their results. The seed holds them, and the totals in §6.1, §6.2 and §6.4 must hold.
 
-**Slice 7** replaces the win code and JudoShiai's points in the tables with the winner, a win reason and a technique type (domain-model.md §7). The rules below then read those; what they say doesn't change.
+**What the rules read:** the shown results of a competition (results-interface.md `BR-RES-027`), or its seeded ones while it has none: the winner, the scores, the win reason and the technique type (domain-model.md §7). One record is read at one moment, so it never mixes old and new results (`BR-RES-024`). A class of the results that matches no category is in the record under the name received, without a weight class (`BR-RES-022`).
 
 ## 4. API
 
@@ -131,8 +131,8 @@ Added to `api/openapi.yaml` by the issues that build them.
 | ID | Rule | Source |
 |---|---|---|
 | `BR-REC-013` | A **counted match** is a finished match with two contestants in an individual category of a `published` or `completed` competition, linked to the person. Byes, scheduled and unfinished matches, and kata and team categories are not counted | §4.17, Q31 (working assumption) |
-| `BR-REC-014` | The points decide the winner. A walkover is a win for one and a loss for the other. A disqualification is a loss; if both are disqualified, both lose. A walkover whose points don't show who won is listed without a win or loss, as is any match with no winner for another reason | §4.17, Q31 (working assumption) |
-| `BR-REC-015` | The scores decide the winning score, in this order: the loser has hansoku-make, or the match is marked as a walkover: **other**; the winner has an ippon or two waza-ari: **ippon**; more waza-ari than the loser: **waza-ari**; more yuko: **yuko**; otherwise **other**. Without score data it is **not available**. The win code only adds detail: the walkover mark (`fusen_gachi`), the reason for "other" and the technique type | §4.17, Q34, Q65 (working assumptions) |
+| `BR-REC-014` | The winner is the one that the results give. A walkover is a win for one and a loss for the other. A disqualification is a loss; if both are disqualified, both lose. A walkover that doesn't tell who won is listed without a win or loss, as is any match with no winner for another reason | §4.17, Q31 (working assumption) |
+| `BR-REC-015` | The scores decide the winning score, in this order: the loser has hansoku-make, also by a third shido, or the match was won by walkover: **other**; the winner has an ippon or two waza-ari: **ippon**; more waza-ari than the loser: **waza-ari**; more yuko: **yuko**; otherwise **other**. Without score data it is **not available**. The win reason adds the walkover, a hansoku-make that isn't marked in the scores, and the reason for "other". Results pages use the same code (`BR-RES-012`) | §4.17, Q34, Q65 (working assumptions) |
 | `BR-REC-016` | Wins by winning score add up to all wins. "Not available" is a group of its own, shown only when it isn't zero | §4.17 |
 | `BR-REC-017` | Win percentage is wins / (wins + losses), rounded to a whole number, halves up. With no wins or losses there is no percentage: the API gives null and the page "–" | §4.17 |
 | `BR-REC-018` | The number of competitions is the number of different competitions where the person has a placement or a counted match. Two categories in one competition are two rows in the history but one competition | §4.17 |
@@ -325,7 +325,7 @@ Verifies: `BR-REC-015`, `BR-REC-016`
 
 ```gherkin
 Given Lauri Peltonen has won seven matches:
-  | his score  | opponent's score | win code   |
+  | his score  | opponent's score | won by     |
   | ippon      | waza-ari         | throw      |
   | 2 waza-ari | -                | none       |
   | waza-ari   | yuko             | decision   |
@@ -416,5 +416,5 @@ None.
 | Question | Working assumption built | Affects |
 |---|---|---|
 | Q13 — Names in results after deletion | Results keep the name; the page is gone | BR-REC-003, BR-REC-021 |
-| Q31 — Byes, walkovers, disqualifications | Byes aren't counted; a walkover is a win and a loss; a disqualification is a loss; a walkover whose points don't show who won is listed without a win or loss | BR-REC-013, BR-REC-014 |
+| Q31 — Byes, walkovers, disqualifications | Byes aren't counted; a walkover is a win and a loss; a disqualification is a loss; a walkover that doesn't tell who won is listed without a win or loss | BR-REC-013, BR-REC-014 |
 | Q34, Q65 — Other ways of winning | Ippon, Waza-ari and Yuko; everything else is "other" with the reason | BR-REC-015 |

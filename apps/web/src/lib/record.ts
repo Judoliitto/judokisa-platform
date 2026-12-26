@@ -67,13 +67,8 @@ export const ROUNDS = [
 export const OTHER_REASONS = [
   "walkover",
   "hansoku_make",
-  "direct_hansoku_make",
-  "double_hansoku_make",
-  "sogo_gachi",
-  "kiken_gachi",
+  "withdrawal",
   "decision",
-  "gs_decision",
-  "golden_score_one_point",
   "shido",
   "both_no_show",
 ] as const;

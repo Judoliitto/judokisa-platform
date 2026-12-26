@@ -135,6 +135,77 @@ function item<T>(list: readonly T[], index: number): T {
   return value;
 }
 
+/** The competition for trying the results (sample-data.md §2.8). Its results are imported. */
+export const demoCompetition = "turun-syysjudo-2026";
+
+/**
+ * Who competed there: numbers of the generated competitors below, from and to. They are those that
+ * the trial run of seed/judoshiai has results for, and Oona Pihlajamaa (128) in the place of Aino
+ * Koskinen, whose whole record is in §6.
+ */
+const demoEntrants: readonly (readonly [number, number])[] = [
+  [128, 128],
+  [647, 704],
+  [706, 707],
+  [709, 710],
+  [712, 713],
+  [715, 716],
+  [718, 719],
+  [721, 721],
+  [727, 727],
+  [729, 729],
+  [731, 752],
+  [759, 761],
+  [763, 764],
+  [766, 767],
+];
+/** Added to a competitor's number for their second entry. */
+const DEMO_OFFSET = 50_000;
+
+/** The entry of each demo entrant: as their other one, in the same category of the demo. */
+function demoEntries(
+  { competitions, categories }: Record<"competitions" | "categories", SeedRow[]>,
+  entries: readonly SeedRow[],
+  participants: readonly SeedRow[],
+): { entries: SeedRow[]; participants: SeedRow[] } {
+  const demo = competitions.find((row) => row["slug"] === demoCompetition);
+  if (!demo) return { entries: [], participants: [] };
+  const codes = new Map(categories.map((row) => [row["id"], row["code"]]));
+  const inDemo = new Map(
+    categories
+      .filter((row) => row["competition_id"] === demo["id"])
+      .map((row) => [row["code"], row["id"]]),
+  );
+  const numbers = demoEntrants.flatMap(([from, to]) =>
+    Array.from({ length: to - from + 1 }, (_, index) => from + index),
+  );
+  const rows = numbers.map((n, index) => {
+    const [entry, participant] = [entries[n - 1], participants[n - 1]];
+    const category = inDemo.get(codes.get(entry?.["category_id"] ?? null) ?? null);
+    if (!entry || !participant || category === undefined) {
+      throw new Error("A demo entrant is not generated");
+    }
+    const at = new Date(Date.parse("2026-08-01T06:00:00Z") + index * 3_600_000)
+      .toISOString()
+      .replace(".000Z", "Z");
+    const times = { created_at: at, updated_at: at };
+    const id = rowId(200_000 + DEMO_OFFSET, n);
+    return {
+      entry: { ...entry, id, competition_id: demo["id"] ?? null, category_id: category, ...times },
+      participant: {
+        ...participant,
+        id: rowId(300_000 + DEMO_OFFSET, n),
+        entry_id: id,
+        ...times,
+      },
+    };
+  });
+  return {
+    entries: rows.map((row) => row.entry),
+    participants: rows.map((row) => row.participant),
+  };
+}
+
 /** The rows of the competitors that the hand-written seed files count but don't list. */
 export function generateEntries(files: SeedFile[]): SeedFile[] {
   const rowsOf = (table: string): SeedRow[] =>
@@ -166,6 +237,7 @@ export function generateEntries(files: SeedFile[]): SeedFile[] {
       Number(a["position"]) - Number(b["position"]),
   );
   for (const category of categories) {
+    if (competitions.get(category["competition_id"])?.["slug"] === demoCompetition) continue;
     const missing = Number(category["registered_count"]) - (registered.get(category["id"]) ?? 0);
     if (missing <= 0) continue;
     const competition = competitions.get(category["competition_id"]);
@@ -241,15 +313,20 @@ export function generateEntries(files: SeedFile[]): SeedFile[] {
     }
   }
 
-  const source = "specs/sample-data.md §2.7";
+  const demo = demoEntries(
+    { competitions: rowsOf("competitions"), categories },
+    entries,
+    participants,
+  );
+  const source = "specs/sample-data.md §2.7, §2.8";
   return [
     { file: "generated-persons", source, table: "persons", rows: persons },
-    { file: "generated-entries", source, table: "entries", rows: entries },
+    { file: "generated-entries", source, table: "entries", rows: [...entries, ...demo.entries] },
     {
       file: "generated-entry-participants",
       source,
       table: "entry_participants",
-      rows: participants,
+      rows: [...participants, ...demo.participants],
     },
   ].filter(({ rows }) => rows.length > 0);
 }

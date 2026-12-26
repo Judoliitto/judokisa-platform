@@ -6,6 +6,18 @@ import type { Database } from "../route.ts";
 /** Competitions whose entries and results are shown. A cancelled one is not among them. */
 const SHOWN = "('published', 'completed')";
 
+/** Somebody is on the side of a match; one whom the source doesn't name has only the ref. */
+const present = (contestant: string) =>
+  `(${contestant}_ref IS NOT NULL OR ${contestant}_person_id IS NOT NULL
+    OR ${contestant}_entry_id IS NOT NULL OR ${contestant}_name_as_received IS NOT NULL)`;
+
+/**
+ * The result under `row` is of an individual category, joined as `rk`, or of a received class that
+ * matches none and counts as one (BR-RES-022).
+ */
+const individualClass = (row: string) =>
+  `(rk.entry_type = 'individual' OR (rk.id IS NULL AND ${row}.result_class_id IS NOT NULL))`;
+
 /**
  * A condition that is true when the person in the persons table under `person` is a competitor:
  * they have a registered individual entry, or a placement or counted match (BR-REC-013) of an
@@ -16,15 +28,12 @@ export function competitorCondition(person: string): string {
   const match = (side: 1 | 2) => `EXISTS (
     SELECT 1 FROM matches rm
       JOIN competitions rc ON rc.id = rm.competition_id
-      JOIN categories rk ON rk.id = rm.category_id
+      LEFT JOIN categories rk ON rk.id = rm.category_id
      WHERE rm.contestant${String(side)}_person_id = ${person}.id
        AND rm.status = 'finished' AND NOT rm.is_bye
-       AND (rm.contestant1_person_id IS NOT NULL OR rm.contestant1_entry_id IS NOT NULL
-            OR rm.contestant1_name_as_received IS NOT NULL)
-       AND (rm.contestant2_person_id IS NOT NULL OR rm.contestant2_entry_id IS NOT NULL
-            OR rm.contestant2_name_as_received IS NOT NULL)
+       AND ${present("rm.contestant1")} AND ${present("rm.contestant2")}
        AND ${shownResultsCondition("rm")}
-       AND rc.status IN ${SHOWN} AND rk.entry_type = 'individual')`;
+       AND rc.status IN ${SHOWN} AND ${individualClass("rm")})`;
   return `(EXISTS (
     SELECT 1 FROM entry_participants rep
       JOIN entries re ON re.id = rep.entry_id
@@ -35,9 +44,9 @@ export function competitorCondition(person: string): string {
   OR EXISTS (
     SELECT 1 FROM placements rp
       JOIN competitions rc ON rc.id = rp.competition_id
-      JOIN categories rk ON rk.id = rp.category_id
+      LEFT JOIN categories rk ON rk.id = rp.category_id
      WHERE rp.person_id = ${person}.id AND ${shownResultsCondition("rp")}
-       AND rc.status IN ${SHOWN} AND rk.entry_type = 'individual')
+       AND rc.status IN ${SHOWN} AND ${individualClass("rp")})
   OR ${match(1)}
   OR ${match(2)})`;
 }
