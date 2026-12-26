@@ -11,8 +11,8 @@ import type {
 import type { Category, Match } from "./files.ts";
 
 /**
- * BR-RES-020: the colour of contestant 1. White is JudoShiai's default, and the files don't tell
- * if a competition changed it (Q165).
+ * BR-RES-020: the colour of contestant 1. White is JudoShiai's default and what is used in Finland
+ * (Q165). The files don't tell if a competition changed it.
  */
 const SIDE_OF_FIRST = "white" satisfies ResultsSide;
 const SIDE_OF_SECOND = "blue" satisfies ResultsSide;

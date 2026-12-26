@@ -128,7 +128,7 @@ Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots]
 | Upload | Published | Link to the public tab; earlier uploads | F8 |
 | Upload | May not upload | Upload history only, and who can upload | F8 |
 
-**Assumptions of the upload screens,** where the rules say nothing. The mockup numbers them; its U4 is Q167, and its U5 follows from `BR-RES-017`.
+**Assumptions of the upload screens,** where the rules say nothing. The mockup numbers them; its U4 is Q167 (answered), and its U5 follows from `BR-RES-017`.
 
 | # | Assumption |
 |---|---|
@@ -161,7 +161,7 @@ Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots]
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-RES-008` | A knock-out is drawn as a bracket from the first round to the final, with byes marked. Repechage and bronze matches are shown apart, as brackets that lead to each bronze match. If they don't form such brackets, they are listed in number order. The page doesn't state which repechage rule was used, because that isn't known | §4.7, F2 |
+| `BR-RES-008` | A knock-out is drawn as a bracket from the first round to the final, with byes marked. Repechage and bronze matches are shown apart, as brackets that lead to each bronze match. If they don't form such brackets, they are listed under the repechage rounds, in number order within each, with the bronze matches last (Q168). The page doesn't state which repechage rule was used, because that isn't known | §4.7, F2 |
 | `BR-RES-009` | A pool is drawn as a table of who met whom, with wins and standings points (`BR-RES-034`). A single pool is always in the order of the received placements. The wins and points only explain it: if they, and the match between two who are equal, give another order, the received one stays and the page says "Sijoitus tulospalvelun mukaan". It doesn't say whether time or weight decided, and weigh-in weights are never published | §4.7, F2, Finnish competition rules §3.2 |
 | `BR-RES-010` | With two pools, the order within each pool isn't received. It is calculated: wins, then standings points (`BR-RES-034`), then the match between two who are still equal. Three or more still equal share a rank, because time and weight aren't used. Who went on is read from the semi-finals; if they disagree with the calculated order, those who went on are listed first, the winner before the second. The page says that the order is calculated | Finnish competition rules §3.2, assumption A4 |
 | `BR-RES-034` | **Standings points** come from the winning score of each won match: ippon 100, waza-ari 10, yuko 1, decision 0. A win by hansoku-make, three shidos or walkover counts as ippon. Only the winner's deciding score counts (Q164). The values are a rule of the competition rules, kept in one place in the results code. They are not read from a source, and a source's own codes for how a match was won are never shown or added up. If a won match has no known winning score, the pool shows wins but no points | [Finnish competition rules](https://judokisa.fi/media/documents/Kilpailumaaraykset_2025_valmi.pdf) 1.1.2025 §3.2; IJF SOR (2026) 2.5.5.1 for the decision |
@@ -509,8 +509,9 @@ Assumptions about JudoShiai's files (A1 to A11): [results-judoshiai-files.md](re
 | Q163 — Classes made or joined in JudoShiai (answered) | Shown under the name received after a warning, and counted in records | BR-RES-022 |
 | Q164 — Which scores count as standings points in a pool | Only the winner's deciding score | BR-RES-034 |
 | Q166 — Who missed an unfought pool match | The one with more, then the one without a place, otherwise both | BR-RES-035 |
-| Q167 — Names behind upload warnings | The uploader sees them | BR-RES-018 |
-| Q169 — Results first on a completed competition's overview | A notice with a link to the tab | §5 |
+| Q167 — Names behind upload warnings (answered) | The uploader sees them | BR-RES-018 |
+| Q168 — A repechage that forms no bracket (answered) | Listed by round, bronze matches last | BR-RES-008 |
+| Q169 — Results first on a completed competition (answered) | Tulokset becomes the first tab; built in #728 | §5 |
 | Q170 — Who missed a pool match but went on | They didn't withdraw: their pool matches count | BR-RES-035 |
 | Q13 — Names in results after deletion | Results keep the name | BR-RES-005 |
 | Q66 — Redraws and corrections | The newest files replace everything | BR-RES-023 |
