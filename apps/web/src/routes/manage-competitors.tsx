@@ -8,6 +8,7 @@ import { data, useNavigate } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
 import { EntriesTable } from "../components/manage/EntriesTable";
 import { EntryDialog } from "../components/manage/EntryDialog";
+import { JudoShiaiFile } from "../components/manage/JudoShiaiFile";
 import { MoveDialog, type Moved } from "../components/manage/MoveDialog";
 import { browserApi } from "../lib/api";
 import { useAuthorized } from "../lib/authorized";
@@ -327,6 +328,7 @@ function Entries({ now }: { now: string }) {
           {t(`promote.${failure}`)}
         </Notice>
       )}
+      {entries.length > 0 && <JudoShiaiFile competitionId={competition.id} entries={entries} />}
       {entries.length === 0 ? (
         <p className="rounded-sm bg-surface p-6">
           {opens ? t("noneOpens", { date: opens }) : t("none")}

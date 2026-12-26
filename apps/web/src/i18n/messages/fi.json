@@ -1278,6 +1278,26 @@
           "denied": "Sinulla ei ole oikeutta siirtää tämän kilpailun kilpailijoita.",
           "failed": "Siirto ei onnistunut. Yritä uudelleen."
         }
+      },
+      "judoshiai": {
+        "title": "Tiedosto JudoShiaihin",
+        "loading": "Ladataan latauksen tietoja",
+        "loadFailed": "Latauksen tietojen haku ei onnistunut, joten tiedoston ajantasaisuutta ei voitu tarkistaa.",
+        "retry": "Yritä uudelleen",
+        "last": "Ladattu viimeksi {date} klo {time}, lataaja {name}.",
+        "never": "Tiedostoa ei ole vielä ladattu.",
+        "outOfDate": "{date} klo {time} ladattu tiedosto on vanhentunut",
+        "outOfDateText": "Ilmoittautumiset ovat muuttuneet sen jälkeen. Lataa tiedosto uudelleen.",
+        "personalData": "Tiedosto sisältää kilpailijoiden henkilötietoja.",
+        "download": "Lataa tiedosto",
+        "downloading": "Ladataan tiedostoa…",
+        "downloadFailed": "Tiedoston lataaminen ei onnistunut",
+        "downloadFailedText": "Yritä uudelleen.",
+        "tips": "Tuontiohjeet JudoShiaihin",
+        "tipHeader": "Valitse ”Ensimmäinen rivi on otsikko”.",
+        "tipGirls": "Tyttöteksti on F.",
+        "tipWeight": "Älä liitä painoluokkasaraketta (”Weight class (not weight)”) mihinkään kenttään.",
+        "tipPoints": "Aseta poolin pisteiksi 100/10/1/0."
       }
     }
   },
