@@ -7,7 +7,7 @@
 | **Requirements** | [§4.7](../requirements/4.07-results-and-video.md), [§4.18](../requirements/README.md), [§7 Availability](../requirements/README.md) |
 | **UX flows** | F2 (live day), competition staff "on the day" (upload status) |
 | **Depends on** | [research/judoshiai-integration.md](../research/judoshiai-integration.md), [sample-data.md](../sample-data.md) §5 |
-| **Last updated** | 19.12.2026 |
+| **Last updated** | 26.12.2026 |
 
 ## 1. Goal
 
@@ -45,7 +45,7 @@ A scenario is a text file (YAML) in the repository under `tools/judoshiai-mock/s
 |---|---|
 | `competition` | name, date, place, number of tatami, JudoShiai `info` values |
 | `competitors` | path to a Judokisa CSV export, or inline rows: last, first, birth year, grade, club, country, reg. category, weight, **id** (may be empty), gender, hide_name |
-| `categories` | name (e.g. `P11 -30`), tatami, system (`pool`, `double_pool`, `double_repechage`), competitor order as drawn |
+| `categories` | name (e.g. `P11 -30`, written `P11-30` in the files: JudoShiai doesn't recognise the age group with a space), tatami, system (`pool`, `double_pool`, `double_repechage`), competitor order as drawn |
 | `matches` | per category: number, blue (competitor ref), white, planned tatami order |
 | `timeline` | list of events at simulated times (section 3.2) |
 | `encoding` | score/legend encoding table (section 3.3), so Q60 findings can be applied without code changes |
@@ -68,16 +68,20 @@ A scenario is a text file (YAML) in the repository under `tools/judoshiai-mock/s
 
 ### 3.3 Encoding
 
-Default encoding, confirmed by a JudoShiai test run (research 4.3):
+Default encoding, confirmed by JudoShiai runs on 19.12. and 26.12.2026 (research 4.3):
 
 - score = `ippon<<16 | waza_ari<<12 | yuko<<8 | hm<<3 | shidos`
 - points (JudoShiai's codes for how the match was won, not standings points): ippon 10, waza-ari 7, yuko 5, decision or fewer shidos 1, hikiwake 11 / 11
-- hansoku-make: `8` on the loser's score and the ippon bit on the winner's
+- hansoku-make: the ippon bit on the winner's score. `8` on the loser's only when sent over HTTP; from JudoTimer's menu the loser has 0, or 3 after a third shido
+- time: seconds, with the regular time included in golden score; `mtime` of the class is the regular time
+- competitor 1 (`comp1`, `blue`) wears white by default (Q165)
+- bye: index 1 on the empty side, either or both, and 0 in every result field
+- a cancelled match keeps score, time and date, with points 0 and 0
 - date: Unix time in seconds (UTC) when the result was stored; corrections overwrite it
 - the win code is not checked against the scores; scenarios may send inconsistent pairs on purpose
 - legend = win code + `0x100` for golden score
 
-The table stays data in the scenario, not code, so later JudoShiai versions can be followed (Q68). Byes are still unverified (Q60).
+The table stays data in the scenario, not code, so later JudoShiai versions can be followed (Q68).
 
 ### 3.4 Output
 
@@ -171,12 +175,14 @@ New people, if needed, are added to sample-data.md first.
 
 - A competitor with an empty `id` (entered at the venue): the mock emits `id: ""`, and Judokisa must fall back to name + club matching.
 - A category with one competitor: no matches; position 1 only.
-- A bye: a match with one empty side (to be aligned with Q60).
+- A bye: a match with index 1 on the empty side.
+- A competitor who withdrew: `flags` bit 2 and no place if the operator ticked it; otherwise walkovers only, and a place.
+- An ID longer than 30 characters is cut when the competitor is edited (`edit_competitor`). Judokisa's own is 26 (results-judoshiai-files.md `BR-RES-036`).
 - A clock jump (`--until`): all due events are applied in order, and files are written once at the end.
 
 ## 9. Open questions
 
-Q59 and Q60 were answered by a JudoShiai test run, except byes. The triggers and encoding stay config, so the mock can follow later JudoShiai versions.
+Q59 and Q60 were answered by JudoShiai runs. The triggers and encoding stay config, so the mock can follow later JudoShiai versions.
 
 Two decisions for the product owner:
 

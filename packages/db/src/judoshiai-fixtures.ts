@@ -1,6 +1,8 @@
 // The files that JudoShiai's "Print All" would write for Savon Judo 2026, with made-up results.
 // The format is described in packages/db/seed/judoshiai/README.md; it was written from the
-// observed format and contains no JudoShiai code. Deterministic: the same files on every run.
+// observed format, checked against a real run on 26.12.2026, and contains no JudoShiai code.
+// Deterministic: the same files on every run. The "trial-run" folders are not made here: they are
+// what the real program wrote.
 //
 // Competitors with an entry come from the seed. The three that sample-data.md §6.3 names but the
 // seed has no entry for are "added at the venue", so they have no entry ID.
@@ -10,7 +12,7 @@ import type { SeedFile, SeedRow } from "./seed.ts";
 export const fixtureCompetition = "savon-judo-2026";
 
 const FIRST_COMPETITOR = 10;
-const FIRST_CATEGORY = 10_000;
+const FIRST_CATEGORY = 10_001;
 /** Stands in a match where there is nobody: a bye. */
 const NOBODY = 1;
 const MALE = 0x80;
@@ -19,7 +21,6 @@ const GOLDEN_SCORE = 0x100;
 const IPPON = 1 << 16;
 const WAZA_ARI = 1 << 12;
 const YUKO = 1 << 8;
-const HANSOKU_MAKE = 8;
 /** Exists, has results, has real matches, system chosen; no unplayed matches. */
 const CATEGORY_FINISHED = 1 | 2 | 16 | 32;
 
@@ -41,6 +42,7 @@ interface Result {
   /** Packed scores and points of the winner and the loser. */
   score: [winner: number, loser: number];
   points: number;
+  /** Length of the regular time, or of golden score alone. */
   seconds: number;
   legend: number;
 }
@@ -64,14 +66,14 @@ const wazaAriHold = win([WAZA_ARI + YUKO, YUKO + 1], 7, legends.holdScore);
 const yukoThrow = win([YUKO, 1], 5, legends.throwScore);
 /** Referees' decision: no score and one point. */
 const decision = win([0, 0], 1, legends.none);
-/** The loser was given hansoku-make with the timer's own button. */
-const hansokuMake = win([IPPON, HANSOKU_MAKE], 10, legends.hansokuMake);
-/** The loser got a third shido: no hansoku-make bit, and nobody chose a technique. */
+/** Hansoku-make from the timer's menu: nothing in the loser's score, only the code chosen by hand. */
+const hansokuMake = win([IPPON, 0], 10, legends.hansokuMake);
+/** The loser got a third shido: no other mark, and nobody chose a technique. */
 const thirdShido = win([IPPON, 3], 10, legends.none);
 const walkover = (winner: 1 | 2) => win([IPPON, 0], 10, legends.fusenGachi)(winner, 0);
 
-/** Blue (comp1), white (comp2), result. `null` is a bye. */
-type Bout = [blue: string | null, white: string | null, result?: Result];
+/** comp1, comp2, result. `null` is a bye. */
+type Bout = [first: string | null, second: string | null, result?: Result];
 
 interface CategoryPlan {
   code: string;
@@ -252,7 +254,20 @@ const completedPlans: CategoryPlan[] = [
 ];
 
 /** The age categories of JudoShiai's Finnish defaults, which statistics.json lists every time. */
-const ageCategories = "M M21 P18 P15 P13 P11 N N21 T18 T15 T13 T11".split(" ");
+const ageCategories = "P11 T11 T13 P13 T15 P15 T18 P18 N21 M21 N M".split(" ");
+
+const CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+
+/** The entry ID as Judokisa's export writes it (results-judoshiai-files.md BR-RES-036). */
+export function shortEntryId(uuid: string): string {
+  const digits = BigInt(`0x${uuid.replaceAll("-", "")}`)
+    .toString(32)
+    .padStart(26, "0");
+  return digits.replace(/./g, (digit) => CROCKFORD.charAt(parseInt(digit, 32)));
+}
+
+/** `kyu6` as `6.kyu`; `?` when the grade isn't known. */
+const beltOf = (grade: string | undefined) => grade?.replace(/^(kyu|dan)(\d+)$/, "$2.$1") ?? "?";
 
 interface Competitor {
   ix: number;
@@ -263,6 +278,7 @@ interface Competitor {
   first: string;
   club: string;
   category: string;
+  belt: string;
 }
 
 interface Match {
@@ -300,7 +316,7 @@ function found<T>(value: T | undefined, what: string): T {
   return value;
 }
 
-/** The entry ID and club of everyone entered in a competition, by category, weight and name. */
+/** The entry ID, club and grade of everyone entered in a competition, by category, weight and name. */
 function seededEntries(files: SeedFile[], competitionId: SeedRow[string]) {
   const all = [...files, ...generateEntries(files)];
   const rowsOf = (table: string) =>
@@ -319,7 +335,11 @@ function seededEntries(files: SeedFile[], competitionId: SeedRow[string]) {
         const name = `${String(person?.["first_name"])} ${String(person?.["last_name"])}`;
         return [
           `${String(code)}${String(row["weight_class"])} ${name}`,
-          { id: String(row["id"]), club: String(clubs.get(row["club_id"])?.["display_name"]) },
+          {
+            id: shortEntryId(String(row["id"])),
+            club: String(clubs.get(row["club_id"])?.["display_name"]),
+            grade: person?.["judo_grade"]?.toString(),
+          },
         ];
       }),
   );
@@ -385,10 +405,10 @@ function competitionOf(files: SeedFile[], corrected: boolean): Competition {
   for (const { plan, name } of [...imported, ...added]) {
     const category = `${plan.code}${plan.weight}`;
     const venueClub = addedAtVenue[name];
-    const { id, club } =
+    const { id, club, grade } =
       venueClub === undefined
         ? found(entries.get(`${category} ${name}`), `the entry of ${name} in ${category}`)
-        : { id: "", club: venueClub };
+        : { id: "", club: venueClub, grade: undefined };
     const [first = "", last = ""] = name.split(" ");
     const ix = FIRST_COMPETITOR + competitors.length;
     indexes.set(`${category} ${name}`, ix);
@@ -401,6 +421,7 @@ function competitionOf(files: SeedFile[], corrected: boolean): Competition {
       first,
       club,
       category,
+      belt: beltOf(grade),
     });
   }
 
@@ -411,16 +432,23 @@ function competitionOf(files: SeedFile[], corrected: boolean): Competition {
     const name = `${plan.code}${plan.weight}`;
     const indexOf = (who: string | null) =>
       who === null ? NOBODY : found(indexes.get(`${name} ${who}`), who);
-    let matches = plan.bouts.map(([blue, white, result], bout): Match => {
-      const sides = { category: ix, number: bout + 1, comp1: indexOf(blue), comp2: indexOf(white) };
+    let matches = plan.bouts.map(([first, second, result], bout): Match => {
+      const sides = {
+        category: ix,
+        number: bout + 1,
+        comp1: indexOf(first),
+        comp2: indexOf(second),
+      };
       if (!result) {
         const nothing = { score1: 0, score2: 0, points1: 0, points2: 0 };
         return { ...sides, ...nothing, time: 0, flags: 0, date: 0, legend: 0 };
       }
+      // The clock goes on in golden score, so its time includes the regular time.
+      const time = result.seconds + (result.legend & GOLDEN_SCORE ? plan.matchSeconds : 0);
       // Two minutes from one match to the next on the same tatami, plus the match itself.
-      const date = (clocks.get(plan.tatami) ?? startsAt) + result.seconds + 120;
+      const date = (clocks.get(plan.tatami) ?? startsAt) + time + 120;
       clocks.set(plan.tatami, date);
-      return { ...sides, ...resultFields(result), time: result.seconds, flags: 0, date };
+      return { ...sides, ...resultFields(result), time, flags: 0, date };
     });
     if (corrected && name === resent.category) {
       const { seconds: time } = resent.result;
@@ -454,7 +482,7 @@ function competitorsJson({ competitors }: Competition) {
   const order = (one: string, other: string) => (one < other ? -1 : one > other ? 1 : 0);
   return [...competitors]
     .sort((a, b) => order(a.last, b.last) || order(a.first, b.first))
-    .map(({ ix, id, pos, gender, last, first, club, category }) => ({
+    .map(({ ix, id, pos, gender, last, first, club, category, belt }) => ({
       ix,
       id,
       coachid: "",
@@ -465,10 +493,10 @@ function competitorsJson({ competitors }: Competition) {
       club,
       country: COUNTRY,
       category,
-      // Empty unless the operator shows grades.
-      belt: "",
+      belt,
+      // The next match: none. The real program leaves other numbers here too.
       tatami: 0,
-      waittime: 0,
+      waittime: -1,
       matchnum: 0,
       round: 0,
     }));
