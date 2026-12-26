@@ -50,7 +50,8 @@ export interface ResultsPoolRow {
   wins: number;
   /** Standings points (BR-RES-034); null when a won match has no known winning score. */
   points: number | null;
-  rank: number;
+  /** null without a received place. */
+  rank: number | null;
   withdrew: boolean;
 }
 
