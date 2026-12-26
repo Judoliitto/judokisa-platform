@@ -2,12 +2,13 @@
 // The format is described in packages/db/seed/judoshiai/README.md; it was written from the
 // observed format, checked against a real run on 26.12.2026, and contains no JudoShiai code.
 // Deterministic: the same files on every run. The "trial-run" folders are not made here: they are
-// what the real program wrote.
+// what the real program wrote. "demo" is one of them, moved to the competition for trying the
+// results (sample-data.md §2.8).
 //
 // Competitors with an entry come from the seed. The three that sample-data.md §6.3 names but the
 // seed has no entry for are "added at the venue", so they have no entry ID.
 import { encodeEntryId } from "@judokisa/format";
-import { generateEntries } from "./seed-entries.ts";
+import { demoCompetition, generateEntries } from "./seed-entries.ts";
 import type { SeedFile, SeedRow } from "./seed.ts";
 
 export const fixtureCompetition = "savon-judo-2026";
@@ -620,8 +621,80 @@ function printAll(competition: Competition): FileSet {
   };
 }
 
+/** The files of the "trial-run" folder that "demo" is made from: those that Judokisa reads. */
+export const trialRunFiles = [
+  "info.json",
+  "categories.json",
+  "competitors.json",
+  "results.json",
+  "matches.json",
+] as const;
+/** The content of each. */
+export type TrialRun = Readonly<Record<(typeof trialRunFiles)[number], string>>;
+
+/** In the trial run and in the demo. Aino's whole record is in sample-data.md §6. */
+const replaced = { first: "Aino", last: "KOSKINEN", by: "Oona Pihlajamaa" };
+
+/**
+ * What the trial run wrote, as results of the demo competition: its name, place and date, the
+ * entry IDs of the same people there, and someone else in Aino's place. Everything that was fought
+ * is as it was.
+ */
+function demoFiles(files: SeedFile[], trialRun: TrialRun): FileSet {
+  const demo = found(
+    files
+      .filter((file) => file.table === "competitions")
+      .flatMap((file) => file.rows)
+      .find((row) => row["slug"] === demoCompetition),
+    demoCompetition,
+  );
+  const entries = new Map(
+    [...seededEntries(files, demo["id"] ?? null)].map(([key, entry]) => [
+      // Without the class: it may have been joined at the venue.
+      key.slice(key.indexOf(" ") + 1).toUpperCase(),
+      entry,
+    ]),
+  );
+
+  interface Named {
+    first: string;
+    last: string;
+    club: string;
+  }
+  const entryOf = ({ first, last }: Named) => entries.get(`${first} ${last}`.toUpperCase());
+  const renamed = <T extends Named>(one: T): T => {
+    if (one.first !== replaced.first || one.last !== replaced.last) return one;
+    const [first = "", last = ""] = replaced.by.split(" ");
+    const named = { ...one, first, last: last.toUpperCase() };
+    return { ...named, club: found(entryOf(named), replaced.by).club };
+  };
+  const read = (name: (typeof trialRunFiles)[number]): unknown => JSON.parse(trialRun[name]);
+
+  return {
+    "info.json": {
+      name: String(demo["name"]),
+      date: String(demo["starts_on"]),
+      place: String(demo["city"]),
+    },
+    "categories.json": read("categories.json"),
+    "competitors.json": (read("competitors.json") as (Named & { id: string; belt: string })[]).map(
+      (received) => {
+        const one = renamed(received);
+        // The three added at the venue have no entry here either.
+        const entry = entryOf(one);
+        return { ...one, id: entry?.id ?? "", belt: entry ? beltOf(entry.grade) : one.belt };
+      },
+    ),
+    "results.json": (read("results.json") as { competitors: Named[] }[]).map((one) => ({
+      ...one,
+      competitors: one.competitors.map(renamed),
+    })),
+    "matches.json": read("matches.json"),
+  };
+}
+
 /** Folder/file name and exact content of every fixture. README.md says what each folder tests. */
-export function judoshiaiFixtures(files: SeedFile[]): Map<string, string> {
+export function judoshiaiFixtures(files: SeedFile[], trialRun: TrialRun): Map<string, string> {
   const completed = printAll(competitionOf(files, false));
   const corrected = printAll(competitionOf(files, true));
   const without = (set: FileSet, ...names: string[]): FileSet =>
@@ -631,6 +704,7 @@ export function judoshiaiFixtures(files: SeedFile[]): Map<string, string> {
   const sets: Record<string, FileSet> = {
     completed,
     corrected,
+    demo: demoFiles(files, trialRun),
     "invalid-no-matches": without(completed, "medals.json", "statistics.json", "matches.json"),
     // The files that need "Create Statistics" are left from the first export.
     "invalid-stale-matches": {

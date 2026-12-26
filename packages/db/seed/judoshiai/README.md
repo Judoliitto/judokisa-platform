@@ -1,8 +1,8 @@
 # JudoShiai result files
 
 What JudoShiai's **Results → Print All** writes for a finished competition, with made-up results
-for Savon Judo 2026. For integration tests and the development setup. `pnpm db:seed` does not load
-this folder.
+for Savon Judo 2026. For integration tests and the development setup. `pnpm db:seed` loads
+only `demo`, for Turun Syysjudo 2026.
 
 There are two kinds. Neither contains JudoShiai code (it is GPL-3.0-or-later).
 
@@ -24,6 +24,7 @@ never come here (`BR-RES-032`).
 |---|---|
 | `completed` | A full, consistent export with "Create Statistics" ticked |
 | `corrected` | The same competition exported again after two corrections. Replaces `completed` |
+| `demo` | `trial-run` as results of Turun Syysjudo 2026 (sample-data.md §2.8), generated from it: that competition's name, place, date and entry IDs in the short form, and Oona Pihlajamaa in Aino Koskinen's place. Only the files that Judokisa reads. Everything fought is as in `trial-run`, but the ID that was cut there is whole |
 | `invalid-no-matches` | "Create Statistics" was not ticked: no `matches.json`, `medals.json` or `statistics.json` |
 | `invalid-stale-matches` | Exported again without the tick into the same folder: new placements, old `matches.json` |
 | `invalid-unknown-competitor` | The first match points to competitor 999, who is in no file |

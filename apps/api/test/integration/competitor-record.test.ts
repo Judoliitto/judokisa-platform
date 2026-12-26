@@ -88,7 +88,7 @@ describe("competitor records on the seeded database", () => {
         [
           ["final", "Ronja Saarinen", "win", "throw"],
           ["semi_final", "Pinja Kallio", "win", "throw"],
-          ["round_1", "Milla Hyvönen", "win", "hold"],
+          ["quarter_final", "Milla Hyvönen", "win", "hold"],
         ],
       );
       assert.equal(matches[0]?.opponent.internalPersonId, RONJA);
@@ -143,10 +143,10 @@ describe("competitor records on the seeded database", () => {
       await db.pool().query(
         `INSERT INTO matches (id, competition_id, category_id, status, contestant2_person_id,
                             contestant1_name_as_received, contestant2_name_as_received,
-                            contestant2_points, winner, created_at, updated_at)
+                            win_reason, winner, created_at, updated_at)
        VALUES ('0193a5c0-0000-7000-8000-0000000fd201', $1,
                '0193a5c0-0000-7000-8000-0000000fd002', 'finished', $2, 'Tuomas Lahtinen',
-               'Lauri Peltonen', 10, 2, now(), now())`,
+               'Lauri Peltonen', 'score', 2, now(), now())`,
         [competition, lauri],
       );
       assert.ok(!(await hasPage(lauri)));

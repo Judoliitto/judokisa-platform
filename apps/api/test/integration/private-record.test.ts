@@ -201,7 +201,7 @@ describe("getCompetitorRecord on the seeded database", () => {
 
     it("BR-REC-005: a match without score data or round says so with null and not_available", async () => {
       await query(
-        `UPDATE matches SET round = NULL, win_code = NULL,
+        `UPDATE matches SET round = NULL, win_reason = NULL, technique_type = NULL,
                 contestant1_ippon = NULL, contestant1_waza_ari = NULL, contestant1_yuko = NULL,
                 contestant2_ippon = NULL, contestant2_waza_ari = NULL, contestant2_yuko = NULL
           WHERE id = $1`,
@@ -409,8 +409,8 @@ describe("getCompetitorRecord on the seeded database", () => {
       await query(
         `INSERT INTO matches (id, competition_id, category_id, status, contestant1_person_id,
                               contestant1_name_as_received, contestant2_name_as_received,
-                              contestant1_points, winner, created_at, updated_at)
-         SELECT $1, competition_id, id, 'finished', $3, 'Lauri Peltonen', 'Tuomas Lahtinen', 10, 1,
+                              win_reason, winner, created_at, updated_at)
+         SELECT $1, competition_id, id, 'finished', $3, 'Lauri Peltonen', 'Tuomas Lahtinen', 'score', 1,
                 now(), now()
            FROM categories WHERE id = $2`,
         [newId(), await addCategory(SAVON, "team", "TEAM"), person("lauri")],

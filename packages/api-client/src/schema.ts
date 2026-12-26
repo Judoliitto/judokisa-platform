@@ -1984,7 +1984,7 @@ export interface components {
         /** @description For linking the name to the opponent's public page; null without one. */
         publicPageId: components["schemas"]["Uuid"] | null;
       };
-      /** @description With the winning score `other`, why: walkover or a win code of domain-model.md §7, such as hansoku_make. Null when not known. */
+      /** @description With the winning score `other`, why: a win reason of domain-model.md §7, such as walkover or hansoku_make. Null when not known. */
       otherReason: string | null;
       /**
        * @description Null when neither won (BR-REC-014).
@@ -3006,6 +3006,7 @@ export interface components {
       registeredCount: number;
       waitlistedCount: number;
     };
+    /** @description A class of the results that matches no category of the competition is under the name received, in the code and in the name, without a weight class (BR-RES-022). */
     RecordCategory: {
       code: string;
       name: components["schemas"]["LText"];

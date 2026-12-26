@@ -25,7 +25,7 @@ interface Match {
   opponent_id: string | null;
   won: boolean;
   score: "Ippon" | "Waza-ari" | "Yuko" | "Other (hansoku-make)";
-  win_code: string;
+  technique_type: string | null;
 }
 
 interface Placing {
@@ -72,7 +72,7 @@ describe("Aino Koskinen's seeded record (sample-data.md §6)", () => {
     await seed(runner, join(packageRoot, "seed"), await readSeedSources(repositoryRoot));
 
     // The side Aino is on as "mine", the other as "theirs". The score is read from the scores,
-    // not the win code (BR-REC-015).
+    // not the win reason (BR-REC-015).
     const side = (mine: 1 | 2) => {
       const theirs = mine === 1 ? 2 : 1;
       const winner = (field: string) =>
@@ -84,7 +84,7 @@ describe("Aino Koskinen's seeded record (sample-data.md §6)", () => {
         m.contestant${String(theirs)}_name_as_received AS opponent,
         m.contestant${String(theirs)}_club_as_received AS opponent_club,
         m.contestant${String(theirs)}_person_id AS opponent_id,
-        m.winner = ${String(mine)} AS won, m.win_code,
+        m.winner = ${String(mine)} AS won, m.technique_type,
         CASE WHEN ${loser} THEN 'Other (hansoku-make)'
              WHEN ${winner("ippon")} > 0 THEN 'Ippon'
              WHEN ${winner("waza_ari")} > 0 THEN 'Waza-ari'
@@ -156,8 +156,6 @@ describe("Aino Koskinen's seeded record (sample-data.md §6)", () => {
       round_2: "Round 2",
       repechage: "Repechage",
     };
-    const technique = (code: string) =>
-      code.startsWith("throw_") ? "throw" : code.startsWith("hold_") ? "hold-down" : null;
     const seeded = matches.map((match) =>
       [
         day(match.date),
@@ -166,11 +164,11 @@ describe("Aino Koskinen's seeded record (sample-data.md §6)", () => {
         `${match.opponent} (${match.opponent_club})`,
         match.won ? "Win" : "Loss",
         match.score,
-        technique(match.win_code),
+        match.technique_type === "hold" ? "hold-down" : match.technique_type,
       ].join("|"),
     );
     const published = table("6.3").map((row) =>
-      // "—" and "details not available" are both a win code without a technique.
+      // "—" and "details not available" are both a match without a technique type.
       [...row.slice(0, 6), row[6] === "throw" || row[6] === "hold-down" ? row[6] : null].join("|"),
     );
     assert.equal(published.length, 23);

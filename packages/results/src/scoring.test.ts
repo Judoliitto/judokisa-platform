@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { ResultSideScore, WinReason } from "./neutral.ts";
-import { otherReason, standingsPoints, winningScore } from "./scoring.ts";
+import { matchResult, otherReason, standingsPoints, winningScore } from "./scoring.ts";
 import { NO_SCORE } from "./test/neutral.ts";
 
 const match = (
@@ -51,6 +51,26 @@ describe("winning score and standings points", () => {
       "walkover",
       100,
     ]);
+  });
+
+  it("BR-REC-015: three shidos are 'other', however the source tells them", () => {
+    const shidos = [{ ippon: 1 }, { shido: 3 }] as const;
+    assert.deepEqual(read(match(...shidos, "hansoku_make")), ["other", "hansoku_make", 100]);
+    assert.deepEqual(read(match(...shidos, "shido")), ["other", "shido", 100]);
+  });
+
+  it("BR-REC-014: a win for one is a loss for the other, and two disqualified both lose", () => {
+    const results = (one: Parameters<typeof matchResult>[0]) => [
+      matchResult(one, "white"),
+      matchResult(one, "blue"),
+    ];
+    const out = { ...NO_SCORE, hansokuMake: true };
+    const nobody = { winner: null, winReason: null, score: null };
+    assert.deepEqual(results(match({ ippon: 1 })), ["win", "loss"]);
+    assert.deepEqual(results({ ...nobody, winReason: "hansoku_make" }), ["loss", "loss"]);
+    assert.deepEqual(results({ ...nobody, score: { white: out, blue: out } }), ["loss", "loss"]);
+    assert.deepEqual(results(nobody), [null, null]);
+    assert.deepEqual(results({ ...nobody, winReason: "both_no_show" }), [null, null]);
   });
 
   it("nobody wins a match without a winner", () => {

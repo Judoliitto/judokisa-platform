@@ -1885,13 +1885,8 @@
     "reasons": {
       "walkover": "luovutus",
       "hansoku_make": "hansoku-make",
-      "direct_hansoku_make": "hansoku-make",
-      "double_hansoku_make": "hansoku-make molemmille",
-      "sogo_gachi": "sogo-gachi",
-      "kiken_gachi": "keskeytys",
+      "withdrawal": "keskeytys",
       "decision": "tuomariäänestys",
-      "gs_decision": "tuomariäänestys jatkoajalla",
-      "golden_score_one_point": "jatkoaika",
       "shido": "shido",
       "both_no_show": "kumpikaan ei saapunut"
     },

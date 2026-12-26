@@ -335,8 +335,8 @@ describe("getCompetitorPage on the seeded database", () => {
       await sql(
         `INSERT INTO matches (id, competition_id, category_id, status, contestant1_person_id,
                               contestant1_name_as_received, contestant2_name_as_received,
-                              contestant1_points, winner, created_at, updated_at)
-         SELECT $1, competition_id, id, 'finished', $3, 'Lauri Peltonen', 'Tuomas Lahtinen', 10, 1,
+                              win_reason, winner, created_at, updated_at)
+         SELECT $1, competition_id, id, 'finished', $3, 'Lauri Peltonen', 'Tuomas Lahtinen', 'score', 1,
                 now(), now()
            FROM categories WHERE id = $2`,
         [newId(), team, lauri],

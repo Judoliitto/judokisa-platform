@@ -1885,13 +1885,8 @@
     "reasons": {
       "walkover": "walkover",
       "hansoku_make": "hansoku-make",
-      "direct_hansoku_make": "hansoku-make",
-      "double_hansoku_make": "hansoku-make for both",
-      "sogo_gachi": "sogo-gachi",
-      "kiken_gachi": "withdrawal",
+      "withdrawal": "withdrawal",
       "decision": "decision",
-      "gs_decision": "decision in golden score",
-      "golden_score_one_point": "golden score",
       "shido": "shido",
       "both_no_show": "neither showed up"
     },
