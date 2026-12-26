@@ -179,7 +179,7 @@ Re-run: `node tools/prototype-screenshots/capture-omat-navigation-mockup.mjs` (a
 
 ## Results of a past competition (slice 7)
 
-Source: the mockup [results-mockup.html](../results-mockup.html), Markus chose variant B, with matches, on 26.12.2026. Spec: [results-interface.md](../../features/results-interface.md). Finnish, phone 390 px and web 1440 px. All people and results are made up. The upload screens get their own mockup before they are built.
+Source: the mockup [results-mockup.html](../results-mockup.html), Markus chose variant B, with matches, on 26.12.2026. Spec: [results-interface.md](../../features/results-interface.md). Finnish, phone 390 px and web 1440 px. All people and results are made up. The upload screens have [their own mockup](#publishing-results-slice-7).
 
 | Name (`-390.png`, `-1440.png`) | Shows |
 |---|---|
@@ -194,3 +194,19 @@ Source: the mockup [results-mockup.html](../results-mockup.html), Markus chose v
 | `results-state-not-uploaded`, `-state-no-results`, `-state-draw-unknown`, `-state-no-hits` | Special states |
 
 Re-run: `node tools/prototype-screenshots/capture-results-mockup.mjs` (all), or add names.
+
+## Publishing results (slice 7)
+
+Source: the mockup [results-upload-mockup.html](../results-upload-mockup.html) (step 7.8), reviewed by an agent; Markus waived his own review and can ask for changes later. Spec: [results-interface.md](../../features/results-interface.md) §5. Finnish, phone 390 px and web 1440 px. All people and results are made up. The mockup's opening comment lists its working assumptions (U1 to U10).
+
+| Name (`-390.png`, `-1440.png`) | Shows |
+|---|---|
+| `results-upload-choose`, `-checking`, `-summary` | Choosing the files, the check, and what was found before publishing |
+| `results-upload-summary-warnings` | Every warning of `BR-RES-018`, each accepted separately |
+| `results-upload-confirm-publish`, `-confirm-replace`, `-published`, `-history` | Publishing, replacing, and the earlier publications |
+| `results-upload-refused`, `-refused-reasons`, `-conflict` | Refused, failed or overtaken |
+| `results-upload-may-not-upload`, `-not-open`, `-completed-operator`, `-completed-admin` | Who may publish, and when |
+| `results-upload-checklist` | What the operator sets up in JudoShiai |
+| `results-upload-public-unfinished`, `-public-unfinished-class`, `-public-withdrawn` | Public pages: an unfinished class and a pool from which someone withdrew |
+
+Re-run: `node tools/prototype-screenshots/capture-results-upload-mockup.mjs` (all), or add names.
