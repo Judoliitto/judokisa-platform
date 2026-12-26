@@ -3,7 +3,7 @@
 // (BR-UI-015). Signed out, an invitation to sign in. Rendered in the browser: everything on it
 // depends on the session, and the server sends the same page to everyone.
 import { useContext, useEffect, useRef, useState } from "react";
-import { Avatar, Card, CardRow, CompetitionCard, Link, Skeleton } from "@judokisa/ui";
+import { Avatar, Card, CardRow, CompetitionCard, Link, Plus, Skeleton } from "@judokisa/ui";
 import { useLocation } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
 import { EntryBadge } from "../components/my-registrations/EntryBadge";
@@ -19,7 +19,7 @@ import {
   participantNames,
   type Entry,
 } from "../lib/my-registrations";
-import { managedCard, myCompetitionsPath } from "../lib/manage";
+import { managedCard, mayCreate, myCompetitionsPath } from "../lib/manage";
 import { useManagedCardTexts } from "../lib/managed-card-texts";
 import { MyTasksContext } from "../lib/my-tasks";
 import { accountPath, profilePath, recordPath, type PageHandle } from "../lib/navigation";
@@ -242,29 +242,39 @@ function MyRegistrationsBlock() {
   );
 }
 
-/**
- * "Tehtävät": left out for someone who manages nothing. "Ei tulevia tehtäviä." only when the
- * list was read and is empty, never while it loads or after it failed.
- */
 function TasksBlock() {
   const t = useTranslations("omat");
   const shell = useTranslations("manage.shell");
+  const create = useTranslations("manage.create");
   const locale = useLocale() === "en" ? "en" : "fi";
   const texts = useManagedCardTexts();
   const tasks = useContext(MyTasksContext);
+  const account = useContext(SessionContext)?.session?.account;
+  const { other, kv } = mayCreate(account?.roles ?? []);
+  const canCreate = account?.accountState === "active" && (other || kv);
 
-  if (tasks.state === "none") return null;
+  if (tasks.state === "none" && !canCreate) return null;
 
   return (
     <section aria-labelledby="tasks-heading" className="flex flex-col gap-2">
       <h2 id="tasks-heading" className={SECTION_HEADING}>
         {t("tasksHeading")}
       </h2>
+      {canCreate && (
+        <p className="px-1 pt-1">
+          <Link variant="primary" href={`${myCompetitionsPath(locale)}/uusi`}>
+            <span className="unskew-control flex items-center gap-2">
+              <Plus aria-hidden="true" className="size-4 shrink-0" />
+              {create("heading")}
+            </span>
+          </Link>
+        </p>
+      )}
       {tasks.state === "loading" ? (
         <Skeleton label={shell("loadingList")} />
       ) : tasks.state === "failed" ? (
         <p role="alert">{shell("listFailed")}</p>
-      ) : tasks.items.length === 0 ? (
+      ) : tasks.state === "none" || tasks.items.length === 0 ? (
         <p className="py-5 text-muted">{t("noTasks")}</p>
       ) : (
         <ul className="divide-y divide-line border-b border-line">
