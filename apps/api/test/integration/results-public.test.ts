@@ -357,6 +357,28 @@ describe("public results", () => {
       }
     });
 
+    it("BR-RES-005, BR-RES-006: only a name that links has the spelling of the entry", async () => {
+      await query(
+        "UPDATE persons SET last_name = 'RantaKallio' WHERE first_name = 'Nelli' AND last_name = 'Rantakallio'",
+      );
+      await query("UPDATE persons SET last_name = 'KosKinen' WHERE id = $1", [AINO]);
+      const shown = async () => {
+        const listed = (await list()).classes.find((one) => one.key === "t18-57");
+        assert.ok(listed);
+        return [listed, await classOf("t18-57")];
+      };
+      // Nelli's page is hidden: spelled like the unlinked Ronja's name, from the capitals.
+      for (const one of await shown()) {
+        named(one, "Nelli Rantakallio");
+        named(one, "Ronja Saarinen");
+        assert.equal(named(one, "Aino KosKinen").publicPageId, AINO);
+      }
+      await query("UPDATE persons SET public_page_visible = true");
+      for (const one of await shown()) named(one, "Nelli RantaKallio");
+      await query("UPDATE persons SET erased_at = now() WHERE id = $1", [AINO]);
+      for (const one of await shown()) named(one, "Aino Koskinen");
+    });
+
     it("AC-RES-008: an erased person keeps the name without a link", async () => {
       await query("UPDATE persons SET erased_at = now() WHERE id = $1", [AINO]);
       const aino = named(await classOf("t18-57"), "Aino Koskinen");

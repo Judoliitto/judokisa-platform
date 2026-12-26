@@ -20,6 +20,7 @@ import {
 } from "./import.ts";
 import { RESULT_FILE_NAMES } from "./read-files.ts";
 import {
+  claimUnkeptFiles,
   deleteUnkeptFiles,
   insertStoredFiles,
   keepStoredFiles,
@@ -132,12 +133,19 @@ function receivedUpload(
   };
 }
 
-/** The row goes last, so that a failure leaves it to try again by. */
+/**
+ * The row is claimed first, so that an upload that is still running can't keep files that are being
+ * removed (BR-RES-026). It goes last, so that a failure leaves it to try again by.
+ */
 async function removeFiles(
-  { files, transactions }: UploadServices,
+  { clock, files, transactions }: UploadServices,
   unkept: readonly StoredFiles[],
 ): Promise<void> {
   for (const { id, storageKey } of unkept) {
+    const isClaimed = await transactions.write("results.claim_files", (tx) =>
+      claimUnkeptFiles(tx, { id, now: clock.now() }),
+    );
+    if (!isClaimed) continue;
     for (const name of RESULT_FILE_NAMES) await files.remove(`${storageKey}/${name}`);
     await transactions.write("results.forget_files", (tx) => deleteUnkeptFiles(tx, id));
   }
