@@ -113,6 +113,7 @@ Confirmed answers retain their original question IDs. The [open questions](open-
 | Q167 | Results, privacy | May the person uploading results (the JudoShiai Operator or an Administrator) see the names and clubs of the competitors behind a warning, such as those not linked? | §4.7, BR-RES-018, BR-RES-021 | Markus, 26.12.2026: Yes, as proposed: the uploader sees their names and clubs. "We should make it easy to see all errors." |
 | Q168 | Results | When a knock-out's repechage forms no bracket to each bronze match, BR-RES-008 lists the matches in number order. May the list be divided under the repechage rounds and the bronze matches, so that a reader can tell them apart? | §4.7, BR-RES-008 | Markus, 26.12.2026: Yes, as proposed: the matches are grouped by repechage round, the bronze matches last. |
 | Q169 | Results | The overview of a completed competition shows "Results tab first if there are results" (competitions.md §5), but the results mockup keeps Tulokset after Kilpailijat in the tab row. What comes first? | §4.1, §4.7, BR-CMP-005 | Markus, 26.12.2026: Not as the working assumption: once the competition is over and has results, Tulokset is the first tab. Also decided: the tab's category filter has "Kaikki" as its default, first from the left. BR-CMP-005 and the screens' specs change with [#728](https://github.com/Judoliitto/judokisa-platform/issues/728). |
+| Q172 | Open API | How does the pilot's Android app prove who it is, and may the pilot API be closed to everyone without a key? `BR-AUTH-022` says public data needs no key. A key built into an app can be taken out of the app file, and Android Keystore can't prevent that | §4.19, BR-AUTH-022 | Markus, 27.12.2026: one key per tester, and the API is closed to everyone else. The key is entered once and stored encrypted with a Keystore key, and it can be revoked. This is a temporary exception to `BR-AUTH-022` and §4.19 (public data without sign-in), and it ends with the pilot |
 
 ## Partial decisions
 
@@ -125,3 +126,7 @@ The remaining parts of these questions are in the open register.
 ### Q61 — JudoShiai
 
 Judokisa accepts HTTPS uploads only; option A (SFTP) is not used. Choice between B and C is made later.
+
+### Q173 — Migration, privacy
+
+27.12.2026: the full export of the current system is loaded into a new database in the cloud, and the import scripts run there. The data never leaves the cloud. The details are planned when the export arrives. Still open: which account, who may open it and when it is deleted.
