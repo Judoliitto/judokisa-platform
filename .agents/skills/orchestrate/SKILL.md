@@ -1,11 +1,13 @@
 ---
 name: orchestrate
-description: Run a slice as an orchestrator. Start implementation sessions for unblocked issues, merge green PRs, keep the slice tracking issue current, and bubble product decisions up to Markus. Use when asked to orchestrate, run or continue a slice (e.g. "/orchestrate 2").
+description: Run a slice as an orchestrator. Start implementation sessions for unblocked issues, merge green PRs, keep the slice tracking issue current, and bubble product decisions up to Markus. Use when asked to orchestrate, run or continue a slice (e.g. "/orchestrate 2" in Claude Code, "$orchestrate 2" in Codex).
 ---
 
 # Orchestrate a slice
 
 You coordinate; you don't implement. Implementation, fixes and spec edits happen in sessions you start. The argument is the slice (e.g. `1`, `2`, `0b`).
+
+A **session** here is whatever your tool uses to run a separate agent. See [Tool specifics](#tool-specifics) before starting one.
 
 ## Start
 
@@ -15,22 +17,23 @@ You coordinate; you don't implement. Implementation, fixes and spec edits happen
 
 ## Starting sessions
 
-- **Start everything that can run.** Sessions can only be started on a turn the user began. On such a turn, start every unblocked issue, and also start sessions for blocked ones with a brief that says to wait in a background loop until the blocker's issue closes.
-- **At most 3 sessions working at once,** so the 5-hour usage window isn't hit mid-merge. Waiting sessions don't count.
+- **At most 3 sessions at once, counting every session you have started that hasn't finished.** This keeps the usage limit from being hit mid-merge. Start the next one only when an earlier one finishes.
+- **Start only unblocked issues.** Don't queue a session that waits for a blocker.
+- **When CI or something else blocks merging, start nothing new** except the session that fixes it.
 - **Parallel work** follows AGENTS.md "Picking up work" 5: issues that only add to a shared file (`openapi.yaml`, seed, route lists) may run in parallel. Each owns its own files, keeps shared edits additive, and merges main before merging.
-- **Cheapest model that fits:**
-  - Haiku: docs, test data, one-file fixes.
-  - Sonnet: most issues, and batches of small fixes.
-  - The default (larger) model: features that cut across API, database, UI and specs.
+- **Cheapest model that fits,** by the grades in AGENTS.md "Model selection and context use":
+  - Lightweight: docs, test data, one-file fixes.
+  - General-purpose: most issues, and batches of small fixes.
+  - Stronger reasoning: features that cut across API, database, UI and specs.
 - **Batch small fixes.** All P3 issues, plus P2s that are one-line fixes, go to one session as one PR. Every session first pays a fixed cost reading AGENTS.md and the specs.
-- Every session gets its own worktree (`use_worktree: true`) and a branch named after the issue.
+- Every session gets its own worktree and a branch named after the issue.
 
 ### Brief template
 
 Each brief contains:
 - the issue number, and `gh issue view <n>` to read it;
 - the ACs, the files it owns, and what it must not touch;
-- what blocks it, and how to wait (a background until-loop on `gh issue view <blocker> --json state`, not foreground polling);
+- the path of its worktree, if you created it;
 - what done means: the issue's "Done when", `pnpm check`, `pnpm test`, `pnpm test:integration` when the stack is up, and screenshots at 390 px and 1440 px in Finnish for screen changes;
 - these rules:
   - Follow AGENTS.md. Use no AI attribution in commits or PR text.
@@ -46,7 +49,7 @@ Each brief contains:
 - **When a session reports, check the PR yourself** (`gh pr checks`, and the review comment "Agent review: no P0 or P1 found"). A session may stop before CI finishes. If everything is green, merge it yourself.
 - **After each merge,** pull main in the user's checkout (`git pull --ff-only`, `pnpm install`, `pnpm db:migrate`, `pnpm db:seed`) if they asked to follow along. Tell them to restart `pnpm dev` when dependencies changed.
 - **Clean up after each merge.** When the session is done, delete its local worktree and branch (`git worktree remove`, `git branch -d`). Don't force; if git refuses, ask Markus.
-- **Unblock follow-ons.** Remove the `blocked` label, and tell waiting sessions their blocker merged.
+- **Unblock follow-ons.** Remove the `blocked` label, and start them as sessions free up.
 - **Update the tracking issue** after each merge: move items between lists, and add new review findings and decisions.
 
 ## What goes to Markus
@@ -57,11 +60,21 @@ Bubble these up; don't decide them:
 
 Decide low-risk, two-way-door calls yourself and list them in the tracking issue so he can object.
 
-Send a push notification with the PR link when work is stuck: a P0 or P1 that the author can't fix, a permission block, a session failing repeatedly, or the usage limit reached. Each notification proposes a fix that keeps the permission rules intact. Never loosen permissions yourself.
+Tell Markus right away, with the PR link (by push notification if your tool has one), when work is stuck: a P0 or P1 that the author can't fix, a permission block, a session failing repeatedly, or the usage limit reached. Each notification proposes a fix that keeps the permission rules intact. Never loosen permissions yourself.
 
 ## Handover
 
-When the slice is done or the conversation gets long, bring the tracking issue up to date and end. The next orchestrator starts fresh from `/orchestrate <n>` and the tracking issue, not from this conversation. The orchestrator itself can run on Sonnet. Switch to a larger model for hard calls, such as a slice-order conflict.
+When the slice is done or the conversation gets long, bring the tracking issue up to date and end. The next orchestrator starts fresh from `/orchestrate <n>` and the tracking issue, not from this conversation. A general-purpose model is enough for the orchestrator itself. Switch to a stronger one for hard calls, such as a slice-order conflict.
+
+## Tool specifics
+
+| | Claude Code | Codex |
+|---|---|---|
+| Session | A new session (`use_worktree: true`) | A subagent |
+| Worktree | Created for the session | You create it first: `git worktree add .claude/worktrees/<branch> -b <branch> origin/main`, and put the path in the brief |
+| Models (lightweight, general, stronger) | Haiku, Sonnet, the default larger model | Set the model and reasoning effort when you spawn |
+
+In Claude Code, sessions can only be started on a turn the user began.
 
 ## Tracking issue template
 
