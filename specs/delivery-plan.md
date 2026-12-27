@@ -159,7 +159,7 @@ The offline infrastructure harness can be tested before AWS access is available.
 - Cognito with email one-time codes and SES (ADR-0004). The sign-in screens get the email and code steps from identity-accounts.md, and mock sign-in is refused there (BR-DEV-005).
 - CloudFront, WAF and rate limits in front of the web and API Lambdas.
 
-**Acceptance criteria:** `AC-DEV-003`, `AC-ID-001`, `AC-PRV-007`, `AC-OPS-008`
+**Acceptance criteria:** `AC-DEV-003`, `AC-ID-001`, `AC-PRV-007`, `AC-OPS-008`, `AC-OPS-009`
 
 #### First PR — Offline Pulumi harness
 
@@ -236,7 +236,7 @@ Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL s
 
 **Check before launch:**
 - A page that collects a child's results in one place goes further than a name in a list, so it belongs in the privacy check of Q11 and Q130.
-- The public competitor search needs a decision on a rate limit (#642).
+- The public competitor search gets a lower rate limit of its own, built in slice 0b (`AC-OPS-009`, Q183).
 
 **Left out:** photos and picture reports, head-to-head, season filters, reporting a wrong or missing result, following, results from the current system.
 
