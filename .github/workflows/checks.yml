@@ -1,5 +1,5 @@
 # The CI harness (specs/operations.md §6): the checks that run without AWS.
-# A pull request that changes only documentation skips the unit tests (BR-OPS-013).
+# Pull requests select app and infrastructure tests independently (BR-OPS-013).
 # Third-party actions are pinned to a full commit hash (operations.md §5.1).
 name: Checks
 
@@ -29,11 +29,15 @@ jobs:
         with:
           node-version-file: .node-version
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm check
       - name: Which tests are needed
         id: scope
         if: github.event_name == 'pull_request'
         run: node tools/ci/scope.mjs
-      - run: pnpm test
-        if: steps.scope.outputs.tests != 'false'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - name: Application unit tests
+        if: steps.scope.outputs.appTests != 'false'
+        run: pnpm test
+      - name: Offline infrastructure checks
+        if: steps.scope.outputs.infraTests != 'false'
+        run: pnpm infra:check

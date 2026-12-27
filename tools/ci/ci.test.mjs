@@ -33,19 +33,50 @@ describe("BR-OPS-013: which files are documentation", () => {
 });
 
 describe("BR-OPS-013: pull requests", () => {
-  const tests = (changed) => decide("pull_request", repo({ "HEAD^1": { changed } })).tests;
-  it("skips for documentation only", () => assert.equal(tests(["specs/a.md"]), false));
-  it("runs when code changes too", () => assert.equal(tests(["specs/a.md", "apps/a.ts"]), true));
-  it("runs when nothing is listed", () => assert.equal(tests([]), true));
+  const tests = (changed) => {
+    const { appTests, infraTests } = decide("pull_request", repo({ "HEAD^1": { changed } }));
+    return { appTests, infraTests };
+  };
+  const both = { appTests: true, infraTests: true };
+
+  it("skips for documentation only", () =>
+    assert.deepEqual(tests(["specs/a.md"]), { appTests: false, infraTests: false }));
+  it("runs only infrastructure checks for infrastructure and documentation changes", () =>
+    assert.deepEqual(tests(["infra/src/logs.ts", "specs/a.md"]), {
+      appTests: false,
+      infraTests: true,
+    }));
+  it("runs only application tests for known application inputs", () =>
+    assert.deepEqual(tests(["apps/web/src/routes/a.tsx", "tools/e2e/a.test.mjs"]), {
+      appTests: true,
+      infraTests: false,
+    }));
+  it("runs both for mixed changes", () =>
+    assert.deepEqual(tests(["infra/src/logs.ts", "apps/web/src/routes/a.tsx"]), both));
+  for (const path of [
+    "pnpm-lock.yaml",
+    "apps/api/src/config.ts",
+    "packages/db/migrations/0001.sql",
+    "tools/ci/scope.mjs",
+    "specs/sample-data.md",
+    "unknown/a.ts",
+  ])
+    it(`runs both when ${path} changes`, () => assert.deepEqual(tests([path]), both));
+  it("runs both when nothing is listed", () => assert.deepEqual(tests([]), both));
 });
 
 describe("BR-OPS-013: pushes to main", () => {
   const head = { sha: "head", tree: "t1" };
-  const push = (commits, passed) => decide("push", repo(commits, passed)).tests;
+  const push = (commits, passed) => decide("push", repo(commits, passed)).appTests;
   const docs = { sha: "one", tree: "t0", changed: ["specs/a.md"] };
 
   it("skips when the merged branch had the same files and passed", () => {
     assert.equal(push({ HEAD: head, "HEAD^2": { sha: "pr", tree: "t1" } }, ["pr"]), false);
+  });
+  it("keeps infrastructure checks in scope when a local stack run can be reused", () => {
+    const result = decide("push", repo({ HEAD: head }, ["head"]));
+    assert.equal(result.appTests, false);
+    assert.equal(result.infraTests, true);
   });
   it("runs when the branch's tests did not pass or were skipped", () => {
     assert.equal(push({ HEAD: head, "HEAD^2": { sha: "pr", tree: "t1" } }), true);
@@ -55,6 +86,18 @@ describe("BR-OPS-013: pushes to main", () => {
   });
   it("skips documentation on top of a commit that passed", () => {
     assert.equal(push({ HEAD: head, "HEAD~1": docs }, ["one"]), false);
+  });
+  it("skips infrastructure-only changes on top of a commit whose local stack passed", () => {
+    assert.equal(
+      push({ HEAD: head, "HEAD~1": { ...docs, changed: ["infra/src/logs.ts"] } }, ["one"]),
+      false,
+    );
+  });
+  it("runs after infrastructure-only changes when no local stack run passed", () => {
+    assert.equal(
+      push({ HEAD: head, "HEAD~1": { ...docs, changed: ["infra/src/logs.ts"] } }, []),
+      true,
+    );
   });
   it("skips documentation on top of a merge whose branch passed", () => {
     const commits = { HEAD: head, "HEAD~1": docs, "HEAD~1^2": { sha: "pr", tree: "t0" } };

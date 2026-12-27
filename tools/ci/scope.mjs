@@ -1,5 +1,5 @@
-// Decides whether CI has to run the tests for this commit (operations.md §6, BR-OPS-013) and
-// writes `tests=true|false` to $GITHUB_OUTPUT. When in doubt, the tests run.
+// Selects app and infrastructure tests (operations.md §6, BR-OPS-013).
+// An unknown input keeps both suites in scope.
 import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -27,6 +27,23 @@ export const isDocumentation = (path) =>
     path.startsWith("specs/design/") ||
     path.startsWith("tools/prototype-screenshots/"));
 
+const isInfrastructure = (path) => path.startsWith("infra/");
+
+// These app inputs are independent of the offline Pulumi checks. Leave runtime entry points,
+// configuration, migrations, packaging, lockfiles and CI itself in scope for both suites.
+const applicationPaths = [
+  "apps/api/test/",
+  "apps/web/src/components/",
+  "apps/web/src/i18n/",
+  "apps/web/src/routes/",
+  "packages/ui/src/",
+  "tools/e2e/",
+];
+
+const isApplication = (path) => applicationPaths.some((prefix) => path.startsWith(prefix));
+
+const both = (reason) => ({ appTests: true, infraTests: true, reason });
+
 /** Whether one run of the workflow passed every test job. */
 export const passedAll = (jobs) =>
   testJobs.every((name) => jobs.some((job) => job.name === name && job.conclusion === "success"));
@@ -39,11 +56,17 @@ export function decide(event, repo) {
   if (event === "pull_request") {
     // HEAD is the pull request merged into its base, which is HEAD's first parent.
     const files = repo.changed("HEAD^1", "HEAD");
-    return files.length > 0 && files.every(isDocumentation)
-      ? { tests: false, reason: "only documentation changed" }
-      : { tests: true, reason: "code changed" };
+    if (files.length === 0) return both("no changed files found");
+    const code = files.filter((path) => !isDocumentation(path));
+    if (code.length === 0)
+      return { appTests: false, infraTests: false, reason: "only documentation changed" };
+    if (code.every(isInfrastructure))
+      return { appTests: false, infraTests: true, reason: "only infrastructure code changed" };
+    if (code.every(isApplication))
+      return { appTests: true, infraTests: false, reason: "only application code changed" };
+    return both("shared, mixed, or uncategorised code changed");
   }
-  if (event !== "push") return { tests: true, reason: `event ${event}` };
+  if (event !== "push") return both(`event ${event}`);
 
   /** Tested itself, or merged from a branch with exactly the same files that was. */
   const tested = (ref) => {
@@ -53,20 +76,33 @@ export function decide(event, repo) {
     const branch = repo.commit(`${ref}^2`);
     return branch?.tree === commit.tree && repo.passed(branch.sha);
   };
-  if (tested("HEAD")) return { tests: false, reason: "the tests passed on the same files" };
-  // The previous push's run may have been cancelled by this one, so "only documentation changed"
-  // is not enough here: the code below it must have passed.
+  if (tested("HEAD"))
+    return {
+      appTests: false,
+      infraTests: true,
+      reason: "local stack tests passed on the same files",
+    };
+  // The previous run may have been cancelled or skipped. An unchanged local stack still needs
+  // a successful test run on an ancestor before this push can skip it.
   for (let back = 1; back <= MAX_ANCESTORS; back++) {
     const ref = `HEAD~${String(back)}`;
-    if (!repo.commit(ref) || !repo.changed(ref, "HEAD").every(isDocumentation)) break;
+    if (
+      !repo.commit(ref) ||
+      !repo.changed(ref, "HEAD").every((path) => isDocumentation(path) || isInfrastructure(path))
+    )
+      break;
     if (tested(ref))
-      return { tests: false, reason: `only documentation changed since ${ref}, which passed` };
+      return {
+        appTests: false,
+        infraTests: true,
+        reason: `local stack inputs are unchanged since ${ref}, which passed`,
+      };
   }
-  return { tests: true, reason: "no passed run covers this code" };
+  return both("no passed run covers this code");
 }
 
 const run = (command, args) =>
-  execFileSync(command, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  execFileSync(command, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 
 const github = (path) =>
   JSON.parse(run("gh", ["api", `repos/${process.env.GITHUB_REPOSITORY}/actions/${path}`]));
@@ -77,7 +113,7 @@ const repository = {
     run("git", ["diff", "--name-only", "--no-renames", "-z", from, to]).split("\0").filter(Boolean),
   commit: (ref) => {
     try {
-      const [sha, tree] = run("git", ["show", "-s", "--format=%H %T", ref, "--"]).split(" ");
+      const [sha, tree] = run("git", ["show", "-s", "--format=%H %T", ref, "--"]).trim().split(" ");
       return { sha, tree };
     } catch {
       return undefined;
@@ -94,11 +130,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
     result = decide(process.env.GITHUB_EVENT_NAME, repository);
   } catch (error) {
-    result = { tests: true, reason: `could not decide: ${error.message}` };
+    result = both(`could not decide: ${error.message}`);
   }
-  const line = `Tests ${result.tests ? "run" : "skipped"}: ${result.reason}`;
+  const line = `Application tests ${result.appTests ? "run" : "skipped"}, infrastructure checks ${result.infraTests ? "run" : "skipped"}: ${result.reason}`;
   console.log(line);
   if (process.env.GITHUB_OUTPUT)
-    appendFileSync(process.env.GITHUB_OUTPUT, `tests=${String(result.tests)}\n`);
+    appendFileSync(
+      process.env.GITHUB_OUTPUT,
+      `appTests=${String(result.appTests)}\ninfraTests=${String(result.infraTests)}\n`,
+    );
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${line}\n`);
 }

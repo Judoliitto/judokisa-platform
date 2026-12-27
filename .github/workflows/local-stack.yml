@@ -30,7 +30,7 @@ jobs:
       # To see whether the tests already passed on the same code.
       actions: read
     outputs:
-      tests: ${{ steps.scope.outputs.tests }}
+      appTests: ${{ steps.scope.outputs.appTests }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,7 +46,7 @@ jobs:
   integration:
     name: Integration tests
     needs: scope
-    if: needs.scope.outputs.tests != 'false'
+    if: needs.scope.outputs.appTests != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -84,7 +84,7 @@ jobs:
   browser:
     name: Browser tests ${{ matrix.part }}
     needs: scope
-    if: needs.scope.outputs.tests != 'false'
+    if: needs.scope.outputs.appTests != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -124,13 +124,13 @@ jobs:
       - name: Every part passed, or no tests were needed
         env:
           SCOPE: ${{ needs.scope.result }}
-          TESTS: ${{ needs.scope.outputs.tests }}
+          APP_TESTS: ${{ needs.scope.outputs.appTests }}
           INTEGRATION: ${{ needs.integration.result }}
           BROWSER: ${{ needs.browser.result }}
         run: |
-          echo "scope: $SCOPE (tests: $TESTS), integration: $INTEGRATION, browser: $BROWSER"
+          echo "scope: $SCOPE (app tests: $APP_TESTS), integration: $INTEGRATION, browser: $BROWSER"
           test "$SCOPE" = success
-          if [ "$TESTS" = false ]; then
+          if [ "$APP_TESTS" = false ]; then
             test "$INTEGRATION" = skipped && test "$BROWSER" = skipped
           else
             test "$INTEGRATION" = success && test "$BROWSER" = success
