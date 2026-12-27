@@ -125,3 +125,7 @@ The remaining parts of these questions are in the open register.
 ### Q61 — JudoShiai
 
 Judokisa accepts HTTPS uploads only; option A (SFTP) is not used. Choice between B and C is made later.
+
+### Q173 — Migration, privacy
+
+27.12.2026: the full export of the current system is loaded into a new database in the cloud, and the import scripts run there. The data never leaves the cloud. The details are planned when the export arrives. Still open: which account, who may open it and when it is deleted.

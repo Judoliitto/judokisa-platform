@@ -39,14 +39,14 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 4d | F8 Merging classes | The manager moves entries from classes with too few competitors to another class in one action | 25.12.2026 | Delivered |
 | 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets their own login, and guardian rights end at 18. The job runner and local email | 23.12.2026 | Delivered |
 | 5b | Omat navigation | Omat is the hub of the personal pages, with a shorter menu and a way back from every subpage (Q144) | 25.12.2026 | Delivered |
-| 0b | Cloud foundation | Offline infrastructure checks, on-demand PR sandboxes, staging and real email-code sign-in with Cognito | Not yet | Offline work can start once agreed; cloud work waits for AWS access |
+| 0b | Cloud foundation | Offline infrastructure checks, on-demand PR sandboxes, staging and real email-code sign-in with Cognito | Not yet | To be replanned with the API pilot first. Cloud work waits for AWS access |
 | 6 | F9 Competitor pages | Everyone who has competed has a public page and a private record with wins and losses, and an avatar | 25.12.2026 | Delivered |
 | 7 | F8, F2 Results after the event | Anyone can see a past competition's placements, matches, brackets and pools. Results are uploaded from JudoShiai after the event and link to competitor pages, and the JudoShiai file carries the entry IDs | 26.12.2026 | Delivered |
 | 8a | API description | The API describes the operations it offers to outside apps, and a pilot guide explains how to use them | Not yet | Can start once agreed; needs no AWS |
 | 8b | Pilot access | Only the pilot's keys can read the API, and each key can be revoked | Not yet | Can start once agreed; needs no AWS |
-| 8c | Import from the current system | Competitions, results and competitor history come from the current system with a repeatable import | Not yet | Needs the export, the result files and answers to Q173 and Q174 |
-| 8d | Pilot on sample data | The pilot's Android app reads a deployed API with sample data | Not yet | Needs 8a, 8b and part of 0b |
-| 8e | Pilot on real data | The same app reads real competitions, results and competitor histories | Not yet | Needs 8c, 8d, the production account and the privacy decisions |
+| 8c | Import from the current system | Competitions, results and competitor history come from the current system with a repeatable import | Not yet | Planned in detail when the export arrives. Needs a place for it in the cloud (0b), the result files, Q173 and Q174 |
+| 8d | Pilot on sample data | The pilot's Android app reads a deployed API with sample data | Not yet | Needs 8a, 8b and stage A of 0b |
+| 8e | Pilot on real data | The same app reads real competitions, results and competitor histories | Not yet | Needs 8c, 8d, stage B of 0b and the privacy decisions |
 
 **Later**, in an order still to be decided. IDs are the acceptance criteria already written; the rest need a spec first.
 
@@ -154,8 +154,6 @@ The offline infrastructure harness can be tested before AWS access is available.
 
 **Agreed for build:** not yet.
 
-**First for the API pilot:** slice 8d needs only part of this slice. Its section lists that part in order.
-
 **Builds**
 - Pulumi stacks for preview and staging (ADR-0008); the OIDC deploy roles; the CI deploy jobs; the infrastructure policy check.
 - Cognito with email one-time codes and SES (ADR-0004). The sign-in screens get the email and code steps from identity-accounts.md, and mock sign-in is refused there (BR-DEV-005).
@@ -175,6 +173,41 @@ Foundation for `AC-PRV-007`. No AWS access is needed. The criterion is complete 
 Follow with a separate CI PR that uses `tools/ci/scope.mjs` to select the infra and app suites independently. Keep the existing status checks, run both suites when shared inputs change or scope is unclear, and test the skip cases. Update operations §6 and BR-OPS-013 in that PR. Changes to merge-gating checks require Markus's approval and merge under AGENTS.md.
 
 Once AWS access is ready, provision the S3 state backend and OIDC roles, pin the Pulumi CLI, and exercise the policy pack in a real Pulumi preview. Then deploy one selected PR revision to its sandbox, run a smoke check, and verify cleanup. Keep IAM, application packaging, Cognito, DSQL, CloudFront and WAF work out of the offline PR.
+
+#### Replanning brief — API pilot first
+
+The API pilot (slices 8a to 8e) is the first user of the cloud, before the website. This slice is to be replanned in that order. The brief says what the pilot needs; how the slice is split is open. The offline harness and the CI scope selection are done (#752, #753); progress is in #751.
+
+**Stage A — the API on staging with sample data. Blocks slice 8d.** In this order:
+
+| # | Need | Notes |
+|---|---|---|
+| A1 | AWS access, the Pulumi state backend and the deploy roles | Blocks everything below. Getting the accounts isn't development work, so start it first |
+| A2 | The database: the DSQL spike and the connection with IAM tokens, or the fallback of ADR-0003 | The largest technical risk. #288, and migration 0067 on DSQL (#698) |
+| A3 | The API on Lambda behind API Gateway | At an address that stays the same, because the app contains it |
+| A4 | Migrations, the sample-data seed and a smoke test as deploy steps | Also the command that makes and revokes pilot keys (slice 8b) must work against staging |
+| A5 | Limits, log retention and a cost alert | A limit for each key and API Gateway throttling. Logs contain no keys, search texts or other personal data |
+
+**Stage B — a place for real data. Blocks the data work of slice 8c, and slice 8e.** Plan it alongside stage A, because the export may arrive first:
+
+| # | Need | Notes |
+|---|---|---|
+| B1 | The production account, with its own state backend and deploy role | Only A1 comes before it |
+| B2 | A private, encrypted bucket for the export and the result files | Files go there straight from the current system's server, not through a laptop |
+| B3 | A temporary MySQL database that the export is loaded into | Reachable only from inside the account. Deleted when the import no longer needs it |
+| B4 | A way to run the import scripts inside the account | The code comes from the repository through a deploy. Only counts and IDs come out |
+| B5 | Access for at most two named operators, with every session recorded | operations.md §11 |
+| B6 | The API and its database in production | Same code as A2 to A5. Only this need waits for stage A |
+
+**Can wait until after the pilot:** Cognito and the sign-in screens, SES (#212), CloudFront and WAF, the web app, nightly jobs (#214), storage for uploaded files and PR sandboxes. `AC-DEV-003` and `AC-ID-001` therefore move to a later part. So does `AC-OPS-008`, which limits callers without a key by IP address in WAF; the pilot refuses those callers.
+
+**To settle in the replanning**
+- **Order of environments:** ADR-0008 and the plan above start with a PR sandbox. *Recommended:* staging first, because the pilot needs a permanent address.
+- **Production before beta:** architecture.md §5 has production only from beta onward. Stage B needs the account earlier.
+- **The network rule:** no Lambda may be in a VPC (architecture.md §4), but a private MySQL database is in one. *Recommended:* run the import as a one-off container task and keep the rule for Lambdas.
+- **New services:** the temporary database and the import task need a row in architecture.md §4 and a cost estimate.
+- **No shared cache in the pilot:** if CloudFront comes during it, it must not answer before the key check.
+- **The address:** `judokisa.fi/api/v1` goes through CloudFront (ADR-0005). The pilot needs a temporary name, and somebody who can change the DNS records.
 
 **Verifications** (results go into the named ADR or spec; ADR-0007 and ADR-0008 call them slice 0):
 
@@ -239,13 +272,14 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 
 **Agreed for build:** none of the five yet. Their acceptance criteria are written first, in `features/open-api.md` (8a, 8b, 8d and 8e) and `features/migration.md` (8c).
 
-**Order:** 8a, 8b and 8c don't depend on each other or on AWS. 8d needs 8a and 8b. 8e needs 8c and 8d.
+**Order:** 8a and 8b don't depend on each other or on AWS. 8c waits for the export and a place for it in the cloud. 8d needs 8a and 8b. 8e needs 8c and 8d.
 
 **Decided** (Markus, 27.12.2026):
 - The pilot is an Android app.
 - It gets the calendar, upcoming competitions, results and competitor history.
 - We get a full export of the current system's database, with its whole history. How much of it is imported depends on how clean the data is.
 - The import is repeatable on the real pilot.
+- The export is loaded into a new database in the cloud, and the import scripts run there, so the data never leaves the cloud. The details are planned when we have the export.
 - The privacy questions are settled before real data goes live.
 
 #### Slice 8a — API description
@@ -256,12 +290,13 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 - `GET /api/v1/openapi.json` (#737).
 - Checked descriptions, examples and error codes for the operations the pilot uses.
 - A short pilot guide: address, key, paging, caching, errors, limits, and that anything may still change.
-- Competitor search for outside apps. `searchCompetitors` is `first-party` today, so the app could reach a competitor's history only through a result.
+- Competitor search for outside apps. `searchCompetitors` is `first-party` today, so the app could reach a competitor's page only through a result or a competition's competitor list.
 
 **Decide first**
 - The new grant for reading the description (#737).
 - Which operations the description lists. *Recommended:* only the built `public-read` ones, because the others aren't offered to outside apps.
 - Opening competitor search to outside apps, and its limit (#642).
+- Whether the app gets more than placements. Matches and brackets (`getClassResults`) aren't offered to outside apps (Q159), and wins and losses (`getCompetitorRecord`) are private to the person. *Recommended:* leave both out of the pilot.
 
 #### Slice 8b — Pilot access
 
@@ -291,12 +326,16 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 - Nothing identifies a person across competitions. Each entry is a row of its own with name, club, birth year, gender and grade.
 - The oldest results are web pages only. JudoShiai writes `matches.json` only with a certain setting on, and the importer needs it (`BR-RES-017`).
 
+**Where it runs:** in the cloud only, in stage B of slice 0b's [replanning brief](#replanning-brief--api-pilot-first). The export is loaded into a temporary MySQL database, the scripts read it there and write to Judokisa's database in the same account.
+
+**When the export arrives,** this slice is planned in detail. Until then the steps and rules below are a starting point, and nothing is built.
+
 **Steps**
 1. **Look at the data:** a report with counts only: competitions per year, which have complete result files, and how many people look the same, unclear or different. It decides how far back we go.
 2. **Competitions and results:** past and upcoming competitions, and results through the import service of slice 7. This is enough for the calendar and results.
 3. **People:** results are linked to persons, which gives the competitor history.
 
-**Rules to specify**
+**Rules to start from**
 - **Repeatable:** the source's IDs are stored with ours, so a new run updates the same records and their IDs stay the same in the app. A dry run shows the changes first. What a person hid or had erased in Judokisa stays so.
 - **Only what is needed:** the import reads a fixed list of tables and columns. Passwords, contact details and addresses are never read.
 - **No invented dates:** only a birth year is known, so the date of birth stays empty. The person then counts as a minor (authorization.md §7).
@@ -304,7 +343,7 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 - Tests use invented data in the source's format (hard rule 3). The report and logs contain counts and IDs only.
 
 **Decide first**
-- Where the export is kept and opened (Q173).
+- Which account the export is in, who may open it and when it is deleted (Q173).
 - How people are matched without a wrong link (Q174). Until then only steps 1 and 2 can be built.
 - Results without `matches.json`: placements only, or left out. History needs only placements, but wins by score need matches.
 - How often the import is run. Between runs, upcoming competitions in the app are out of date.
@@ -313,14 +352,7 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 
 **Outcome:** the Android app reads the staging API, with sample data only.
 
-**Needs from slice 0b, in this order**
-1. AWS access, the Pulumi state backend and the deploy roles.
-2. The database: the DSQL spike and the connection with IAM tokens, or the fallback of ADR-0003.
-3. The API on Lambda behind API Gateway, with throttling.
-4. Migrations and the seed as deploy steps.
-5. Log retention and a cost alert.
-
-**Doesn't need:** Cognito, SES, CloudFront, WAF, the web app, nightly jobs or file storage. Without an identity service the API refuses every sign-in, which suits a pilot that only reads.
+**Needs from slice 0b:** stage A of its [replanning brief](#replanning-brief--api-pilot-first). Without an identity service the API refuses every sign-in, which suits a pilot that only reads.
 
 **Done when** the pilot's app shows all four kinds of data, a revoked key stops working, and the pilot's feedback is in issues.
 
@@ -329,7 +361,7 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 **Outcome:** the same app reads real data from the production account.
 
 **Needs**
-- The production account, and a safe way to run the import there. Today's command refuses anything but a local database (`BR-RES-031`).
+- Stage B of slice 0b's [replanning brief](#replanning-brief--api-pilot-first): the production account and a safe way to run the import there. Today's command refuses anything but a local database (`BR-RES-031`).
 - Erasing or hiding a person on request, also after a new import.
 
 **Blockers to settle first.** Several need the federation, so they should be started early:
