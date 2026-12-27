@@ -1535,7 +1535,8 @@ export interface paths {
     /**
      * The description of this API
      * @description This document: OpenAPI 3.1 as JSON, made from the version of the API that answers. It lists
-     *     the operations that outside apps can use, and says for each whether it needs a key.
+     *     the operations that outside apps can use, and says for each whether it needs a key. Reading it
+     *     needs none, also where the other operations require one.
      *     The answer is the same for every caller.
      */
     get: operations["getApiDescription"];
