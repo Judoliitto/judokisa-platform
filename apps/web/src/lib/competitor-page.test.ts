@@ -21,6 +21,7 @@ const row = (name: string, date: string, weightClass: string | null, placement: 
   competition: { id: id(date.replaceAll("-", "")), slug: "savon-judo", name },
   category: { code: "T18", name: { fi: "U18 tytöt", en: "U18 girls" } },
   weightClass,
+  classKey: null as string | null,
   club: "Seinäjoen JS",
   placement,
 });
@@ -38,7 +39,7 @@ const aino = {
     winsByScore: { ippon: 9, wazaAri: 7, yuko: 0, other: 1, notAvailable: 0 },
   },
   history: [
-    row("Savon Judo 2026", "2026-10-17", "-57", 1),
+    { ...row("Savon Judo 2026", "2026-10-17", "-57", 1), classKey: "t18-57" },
     row("Savon Judo 2025", "2025-10-18", "open", null),
   ],
 };
@@ -118,6 +119,28 @@ describe("AC-REC-001 — Public page shows the achievements", () => {
     assert.match(text, /Ei vielä tuloksia\./);
     assert.doesNotMatch(text, /Voitot pistein|Saavutukset/);
     assert.match((await open(NO_RESULTS, { prefix: "/en" })).text, /No results yet\./);
+  });
+});
+
+describe("BR-REC-023 — The way to the class results", () => {
+  const links = (html: string) =>
+    [...html.matchAll(/<a [^>]*href="([^"]*\/tulokset\/[^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map(
+      ([, href, content = ""]) => [href, content.replace(/<!-- -->/g, "").replace(/<[^>]+>/g, "")],
+    );
+
+  it("BR-REC-023: a competition with published results links to the class, named in the link", async () => {
+    for (const [prefix, word] of [
+      ["", "tulokset"],
+      ["/en", "results"],
+    ] as const) {
+      const found = links((await open(AINO, { prefix })).html);
+      const link = [
+        `${prefix}/kilpailut/savon-judo/tulokset/t18-57`,
+        `Savon Judo 2026 ${word} T18 −57 kg`,
+      ];
+      // Once in the table and once in the phone's list; none for the row without a class.
+      assert.deepEqual(found, [link, link]);
+    }
   });
 });
 

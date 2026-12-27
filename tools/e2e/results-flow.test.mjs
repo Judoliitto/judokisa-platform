@@ -253,8 +253,17 @@ describe("a competition's results from end to end", () => {
 
         await placements(page).getByRole("link", { name: "Oskari Korpijoki" }).click();
         await page.getByRole("heading", { level: 1, name: "Oskari Korpijoki" }).waitFor();
-        await page.getByText("Lahden Marraskuun Judo 2026").filter({ visible: true }).waitFor();
+        const back = page
+          .getByRole("link", { name: "Lahden Marraskuun Judo 2026 tulokset P11 −27 kg" })
+          .filter({ visible: true });
+        await back.waitFor();
         await assertUsable(page);
+
+        // BR-REC-023: and from the competitor to the class again, with the keyboard.
+        await back.press("Enter");
+        await page.waitForURL(`${origin}${RESULTS}/p11-27`);
+        await page.goBack();
+        await page.getByRole("heading", { level: 1, name: "Oskari Korpijoki" }).waitFor();
 
         // Back through the same pages, the chosen category kept.
         await page.goBack();

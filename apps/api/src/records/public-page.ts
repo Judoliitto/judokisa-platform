@@ -89,6 +89,7 @@ export function competitorPage(person: PublicCompetitor, record: PublicRecord) {
         name: ltext(row.category.nameFi, row.category.nameEn),
       },
       weightClass: row.weightClass,
+      classKey: row.classKey,
       club: row.club,
       placement: row.placement,
     })),

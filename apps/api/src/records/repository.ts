@@ -13,7 +13,8 @@ const placeFields = (table: string) => `'competitionId', c.id, 'competitionSlug'
   'competitionName', c.name, 'date', c.starts_on::text, 'competitionStatus', c.status,
   'categoryId', COALESCE(k.id, rk.id), 'categoryCode', COALESCE(k.code, rk.name_as_received),
   'categoryNameFi', COALESCE(k.name_fi, rk.name_as_received), 'categoryNameEn', k.name_en,
-  'entryType', COALESCE(k.entry_type, 'individual'), 'weightClass', ${table}.weight_class`;
+  'entryType', COALESCE(k.entry_type, 'individual'), 'weightClass', ${table}.weight_class,
+  'classKey', rk.slug`;
 
 const placeJoins = (table: "m" | "p") => `JOIN competitions c ON c.id = ${table}.competition_id
   LEFT JOIN categories k ON k.id = ${table}.category_id
@@ -57,7 +58,7 @@ const ENTRIES = `SELECT json_build_object('entryStatus', e.status, 'club', cl.di
     'competitionId', c.id, 'competitionSlug', c.slug, 'competitionName', c.name,
     'date', c.starts_on::text, 'competitionStatus', c.status, 'categoryId', k.id,
     'categoryCode', k.code, 'categoryNameFi', k.name_fi, 'categoryNameEn', k.name_en,
-    'entryType', k.entry_type, 'weightClass', e.weight_class) AS fact
+    'entryType', k.entry_type, 'weightClass', e.weight_class, 'classKey', NULL) AS fact
   FROM entry_participants ep
   JOIN entries e ON e.id = ep.entry_id
   JOIN competitions c ON c.id = e.competition_id

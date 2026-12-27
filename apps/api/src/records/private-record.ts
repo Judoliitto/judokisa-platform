@@ -55,6 +55,7 @@ function matchView(match: CountedMatch, publicPageIds: ReadonlySet<string>) {
     competition: { id: competition.id, slug: competition.slug, name: competition.name },
     category: { code: category.code, name: ltext(category.nameFi, category.nameEn) },
     weightClass: match.weightClass,
+    classKey: match.classKey,
     round: match.round,
     result: match.result,
     winningScore: match.winningScore,

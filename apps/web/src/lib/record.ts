@@ -27,8 +27,9 @@ const rowKey = ({
   competition,
   category,
   weightClass,
-}: Pick<RecordRow, "competition" | "category" | "weightClass">) =>
-  JSON.stringify([competition.id, category.code, weightClass]);
+  classKey,
+}: Pick<RecordRow, "competition" | "category" | "weightClass" | "classKey">) =>
+  JSON.stringify([competition.id, category.code, weightClass, classKey]);
 
 export interface MatchGroup {
   readonly key: string;

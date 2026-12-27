@@ -194,6 +194,43 @@ describe("AC-REC-017 — Opponents link only to visible pages", () => {
   });
 });
 
+describe("BR-REC-023 — The way to the class results", () => {
+  // The seeded results have no classes, so the answer is given one.
+  const published = (record) => {
+    const withClass = (row) =>
+      row.competition.name === "Savon Judo 2026" ? { ...row, classKey: "t18-57" } : row;
+    return {
+      ...record,
+      history: record.history.map(withClass),
+      matches: record.matches.map(withClass),
+    };
+  };
+
+  for (const viewport of [PHONE, WEB]) {
+    it(`BR-REC-023: from a competition and from its matches at ${String(viewport.width)} px`, async () => {
+      await signedIn(
+        "Aino Koskinen",
+        async (page, main, open) => {
+          for (const path of ["/omat/historia", "/omat/historia?nakyma=ottelut"]) {
+            await open(path);
+            const link = main
+              .getByRole("link", { name: "Savon Judo 2026 tulokset T18 −57 kg" })
+              .filter({ visible: true });
+            assert.match(
+              (await link.getAttribute("href")) ?? "",
+              /^\/kilpailut\/savon-judo-2026\/tulokset\/t18-57$/,
+            );
+            // A competition without published results is plain text.
+            assert.equal(await main.getByRole("link", { name: /Espoon Kevätjudo/ }).count(), 0);
+            assert.deepEqual(await layoutProblems(page), []);
+          }
+        },
+        { viewport, change: published },
+      );
+    });
+  }
+});
+
 describe("The private record's states (features/competitor-record.md §5)", () => {
   it("BR-REC-009: a hidden public page is told in place of the link", async () => {
     await signedIn(

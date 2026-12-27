@@ -28,6 +28,8 @@ export interface ResultPlace {
   readonly categoryNameEn: string | null;
   readonly entryType: string;
   readonly weightClass: string | null;
+  /** The key of the class page of the shown results; null for a row that is of none. */
+  readonly classKey: string | null;
 }
 
 /** One contestant of a match, as received. Everything is null when there is nobody. */
@@ -107,12 +109,14 @@ export interface PublicRecord {
   readonly history: readonly PublicHistoryRow[];
 }
 
-/** One category of one competition. */
+/** One category of one competition, or one class of its results. */
 export interface PublicHistoryRow {
   readonly date: string;
   readonly competition: RecordCompetition;
   readonly category: RecordCategory;
   readonly weightClass: string | null;
+  /** BR-REC-023. */
+  readonly classKey: string | null;
   readonly club: string | null;
   readonly placement: number | null;
 }
@@ -128,6 +132,7 @@ export interface CountedMatch {
   readonly competition: RecordCompetition;
   readonly category: RecordCategory;
   readonly weightClass: string | null;
+  readonly classKey: string | null;
   readonly round: string | null;
   /** Null when neither won. */
   readonly result: MatchResult | null;
@@ -245,6 +250,7 @@ function countedMatch(match: MatchFacts): CountedMatch {
     competition: competitionOf(match),
     category: categoryOf(match),
     weightClass: match.weightClass,
+    classKey: match.classKey,
     round: match.round,
     result,
     winningScore: score,
@@ -255,9 +261,12 @@ function countedMatch(match: MatchFacts): CountedMatch {
 }
 
 const rowKey = (at: ResultPlace) =>
-  JSON.stringify([at.competitionId, at.categoryId, at.weightClass]);
+  JSON.stringify([at.competitionId, at.categoryId, at.weightClass, at.classKey]);
 
-/** BR-REC-018 and BR-REC-019: a row for each category the person competed in. */
+/**
+ * BR-REC-018 and BR-REC-019: a row for each category the person competed in, and for each class of
+ * the results where one category has several (BR-REC-023).
+ */
 function historyRows(
   matches: readonly MatchFacts[],
   placements: readonly PlacementFacts[],
@@ -282,7 +291,8 @@ function historyRows(
         newestFirst(a, b) ||
         names.compare(a.competitionName, b.competitionName) ||
         names.compare(a.categoryCode, b.categoryCode) ||
-        names.compare(a.weightClass ?? "", b.weightClass ?? ""),
+        names.compare(a.weightClass ?? "", b.weightClass ?? "") ||
+        names.compare(a.classKey ?? "", b.classKey ?? ""),
     )
     .map(([key, at]) => {
       const placed = placementsBy.get(key)?.[0];
@@ -294,6 +304,7 @@ function historyRows(
         competition: competitionOf(at),
         category: categoryOf(at),
         weightClass: at.weightClass,
+        classKey: at.classKey,
         club: placed?.club ?? fought[0]?.contestants[fought[0].ownSide].club ?? entry?.club ?? null,
         placement: placed?.position ?? null,
         wins: results.filter((result) => result === "win").length,
@@ -336,6 +347,7 @@ export function calculateRecord(facts: RecordFacts): CompetitorRecord {
         competition: row.competition,
         category: row.category,
         weightClass: row.weightClass,
+        classKey: row.classKey,
         club: row.club,
         placement: row.placement,
       })),

@@ -246,6 +246,7 @@ describe("getCompetitorPage on the seeded database", () => {
         ".history[].category.code",
         ".history[].category.name.en",
         ".history[].category.name.fi",
+        ".history[].classKey",
         ".history[].club",
         ".history[].competition.id",
         ".history[].competition.name",

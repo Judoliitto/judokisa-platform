@@ -12,7 +12,7 @@ import {
   type MatchGroup,
   type RecordMatch,
 } from "../../lib/record";
-import { CategoryName } from "./parts";
+import { CategoryName, CompetitionName } from "./parts";
 
 export function MatchList({ record }: { record: CompetitorRecord }) {
   const t = useTranslations("privateRecord");
@@ -35,7 +35,7 @@ function Group({ group: { row, matches } }: { group: MatchGroup }) {
     <section>
       <div className="rounded-sm bg-surface px-3 py-2 wrap-anywhere hyphens-auto">
         <h3 className="font-display text-card-title font-extrabold italic">
-          {row.competition.name}
+          <CompetitionName {...row} />
         </h3>
         <p className="text-meta text-muted">
           {formatDay(row.date)} · <CategoryName {...row} />

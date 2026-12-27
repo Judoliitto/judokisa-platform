@@ -347,7 +347,7 @@ describe("publishing results", () => {
   it("shows the manager the history and who can publish", async () => {
     await resultsTab("Leena Virtanen", COPY, async (page) => {
       await page.getByText("Et voi julkaista tuloksia").waitFor();
-      await page.getByText("JudoShiai-vastaava Mikko Rantanen tai ylläpitäjä").waitFor();
+      await page.getByText("JudoShiai-operaattori Mikko Rantanen tai ylläpitäjä").waitFor();
       await page.getByRole("table", { name: "Tulosten julkaisut, uusin ensin" }).waitFor();
       assert.equal(await page.getByRole("button", { name: "Valitse tiedostot" }).count(), 0);
     });

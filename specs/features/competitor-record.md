@@ -7,7 +7,7 @@
 | **Requirements** | [§4.17](../requirements/4.17-competitor-record.md), [§3 Person](../requirements/3-core-entities.md#person) (profile picture), [§3 Match History](../requirements/3-core-entities.md#match-history), [§2.6](../requirements/2-roles-and-permissions.md#26-acting-on-behalf-of-others-delegations) |
 | **UX flows** | F9 steps 1–2; mockup [design/competitor-pages-mockup.html](../design/competitor-pages-mockup.html) |
 | **Depends on** | [domain-model.md](../domain-model.md) §3, §7, [authorization.md](../authorization.md) §6–§8, §10, [privacy-and-data.md](../privacy-and-data.md) §5.2, §11, [api/conventions.md](../api/conventions.md) §10, [features/identity-accounts.md](identity-accounts.md), [features/registration.md](registration.md) |
-| **Last updated** | 25.12.2026 |
+| **Last updated** | 27.12.2026 |
 
 ## 1. Goal
 
@@ -76,10 +76,10 @@ Added to `api/openapi.yaml` by the issues that build them.
 
 | Screen | State | What the user sees | Flow |
 |---|---|---|---|
-| Public page | Normal | Avatar, name, club; number of competitions, 1st, 2nd and 3rd places; "Voitot pistein"; competitions newest first with placement | F9 |
+| Public page | Normal | Avatar, name, club; number of competitions, 1st, 2nd and 3rd places; "Voitot pistein"; competitions newest first with placement. A competition links to the class's results when they are published (`BR-REC-023`) | F9 |
 | Public page | No results yet | Avatar, name, club and "Ei vielä tuloksia." | F9 |
 | Public page | Hidden, unknown, erased or not a competitor | The ordinary "Sivua ei löytynyt" page, also for those who can act for the person | F9 |
-| Private record | Normal | Who sees this page, and that the matches are public in the results of a competition (`BR-RES-003`); summary with wins, losses and win percentage; tabs Kilpailut (with W–L) and Ottelut (`?nakyma=ottelut`); link to the public page | F9 |
+| Private record | Normal | Who sees this page, and that the matches are public in the results of a competition (`BR-RES-003`); summary with wins, losses and win percentage; tabs Kilpailut (with W–L) and Ottelut (`?nakyma=ottelut`); competitions link to the class's results as on the public page (`BR-REC-023`); link to the public page | F9 |
 | Private record | Another person's | The same, with "Toimit henkilön Aino Koskinen puolesta" | F9 |
 | Private record | Public page hidden | "Julkinen sivusi on piilotettu" with a link to the setting, in place of the link to the page | F9 |
 | Private record | No results yet | "Ei vielä tuloksia." No zero percentage | F9 |
@@ -97,7 +97,7 @@ Added to `api/openapi.yaml` by the issues that build them.
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-REC-001` | The public page shows avatar, name, clubs with a confirmed membership, number of competitions, number of 1st, 2nd and 3rd places, wins by winning score over the whole career, and the competition history: date, competition, category, weight class, club at the time and placement | §4.17 |
+| `BR-REC-001` | The public page shows avatar, name, clubs with a confirmed membership, number of competitions, number of 1st, 2nd and 3rd places, wins by winning score over the whole career, and the competition history: date, competition, category, weight class, club at the time, placement and the way to the class's results (`BR-REC-023`) | §4.17 |
 | `BR-REC-002` | Losses are private. The page and its API answer contain no losses, win percentage, match count, matches, opponents or wins per competition, and no field that says such data was left out | §4.17, Q32, Markus 25.12.2026 |
 | `BR-REC-003` | The page exists only for a competitor (section 3) whose page is visible and who isn't erased. In every other case the answer is the same 404 as for an unknown ID | §4.17, Q155, `BR-AUTH-015` |
 | `BR-REC-004` | The page is not indexed: it answers `X-Robots-Tag: noindex` and is in no sitemap | Q52, `BR-PRV-014` |
@@ -139,6 +139,12 @@ Added to `api/openapi.yaml` by the issues that build them.
 | `BR-REC-019` | An entry in status `registered` in a completed competition that has no results at all is in the history without a placement and isn't counted. If the competition has results but none for the person, they didn't compete and it isn't in the history. Withdrawn, removed and waitlisted entries never add a row | §4.17 |
 | `BR-REC-020` | A podium place is a placement of 1, 2 or 3 as received. Both of two shared 3rd places count | §4.17 |
 | `BR-REC-021` | Only results linked to the person are used. An opponent is shown with the name and club received. The name links to the opponent's public page if they have one; an opponent who is unlinked, hidden or erased is plain text, with nothing to tell these apart | §4.17, Q13 |
+
+### Way to the class results
+
+| ID | Rule | Source |
+|---|---|---|
+| `BR-REC-023` | On both record pages, a row whose class is in the competition's published results (`BR-RES-001`) links to the class page: the competition's name is the link, on the private record also above the matches. A row without such a class, such as a completed competition without results or a seeded result, has no link, and the answers give `classKey` null. Where the results have several classes for one category and weight class, each class is its own row with its own placement, wins and losses. The link collects no matches on the competitor page (`BR-RES-007`) | §4.17, `BR-RES-001`, issue #713 |
 
 ## 7. Acceptance criteria
 
