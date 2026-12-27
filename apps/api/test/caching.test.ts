@@ -48,6 +48,7 @@ async function get(table: readonly Route[], path: string, principal: Principal, 
     routes: table,
     services,
     resolvePrincipal: () => Promise.resolve(principal),
+    countAppRequest: () => Promise.resolve({ allowed: true }),
     logSink: () => undefined,
   });
   const response = await app.request(`http://localhost${API_BASE}${path}`, { method });

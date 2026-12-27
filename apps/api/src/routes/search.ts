@@ -36,6 +36,7 @@ export const searchRoutes = [
     method: "post",
     path: "/competitors/search",
     permission: "competitor_page.view_public",
+    competitorSearch: true,
     handler: async ({ body, services }) => {
       const words = searchWords(searchText(body));
       if (Array.from(words.join("")).length < MIN_LETTERS) throw invalid("too_short");
