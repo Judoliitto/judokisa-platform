@@ -85,7 +85,7 @@ describe("open and closed mode on the seeded database", () => {
     await db.pool().query("DELETE FROM app_credentials");
   });
 
-  describe("AC-API-010: closed mode refuses everyone without a key", () => {
+  describe("AC-API-010: closed mode refuses everyone without a key, except for the description", () => {
     const REFUSED = {
       status: 401,
       headers: { "cache-control": "private, no-store", "content-type": "application/problem+json" },
