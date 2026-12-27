@@ -111,6 +111,18 @@ interface RouteBase {
    * `upload`, so nothing is read from a caller who is not allowed.
    */
   readonly upload?: true;
+  /**
+   * A search that could list every competitor. A caller with an app key may do only a few of these
+   * (BR-API-022, src/app-keys/limits.ts).
+   */
+  readonly competitorSearch?: true;
+  /**
+   * `x-public-api` of an operation that is not simply `public-read` (conventions §14). `app-key`:
+   * offered to outside apps with a key only. `first-party`, on a public read: not offered at all.
+   * Neither can be read by pages of other sites (conventions §12). A public read without this is
+   * `public-read`; anything else without it isn't offered.
+   */
+  readonly publicApi?: "app-key" | "first-party";
   /** Runs only after the authorization layer allowed the request. */
   readonly handler: (context: RequestContext) => Promise<ApiResult>;
 }
@@ -119,16 +131,10 @@ export type Route =
   | (RouteBase & {
       readonly method: "get";
       readonly cache: CacheClass;
-      /**
-       * On a public read that is `x-public-api: first-party`: not offered to outside apps, so other
-       * sites' pages can't read it (conventions §12).
-       */
-      readonly firstParty?: true;
     })
   | (RouteBase & {
       readonly method: Exclude<HttpMethod, "get">;
       readonly cache?: never;
-      readonly firstParty?: never;
     });
 
 /** A GET whose response CloudFront may cache and give to anyone (conventions §10). */
@@ -138,12 +144,12 @@ export function isPublicRead(route: Route): boolean {
 
 /** A public read that pages of any origin may call: `x-public-api: public-read` (conventions §12). */
 export function isOpenToOtherSites(route: Route): boolean {
-  return isPublicRead(route) && !route.firstParty;
+  return isPublicRead(route) && route.publicApi === undefined;
 }
 
 /** What a caller with an app key may use (features/open-api.md §4, BR-API-017). */
 export function isOfferedToApps(route: Route): boolean {
-  return isOpenToOtherSites(route);
+  return isOpenToOtherSites(route) || route.publicApi === "app-key";
 }
 
 /** Declares a route with its types checked. */

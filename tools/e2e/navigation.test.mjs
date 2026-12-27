@@ -56,12 +56,13 @@ async function withPage(viewport, run) {
 const open = (page, path) => page.goto(origin + path, { waitUntil: "networkidle" });
 
 /**
- * Waits for Omat to be drawn, not only for its address: an account menu opened before that is
- * closed again when the page scrolls to the top.
+ * Waits for Omat after signing in: its address is there before it is drawn, and its heading takes
+ * the focus just after. Focus moved or a menu opened before that is undone.
  */
 async function arriveOnOmat(page) {
   await page.waitForURL(origin + "/omat");
   await page.getByRole("main").getByRole("link", { name: "Kaikki tehtävät" }).waitFor();
+  await page.getByRole("main").locator("h1:focus").waitFor();
 }
 const bar = (page) => page.locator("nav[data-bottom-nav]");
 const barValikko = (page) => bar(page).getByRole("button", { name: "Valikko" });
@@ -102,7 +103,7 @@ describe("AC-UI-009 — Valikko by keyboard", () => {
     await withPage(phone, async (page) => {
       await open(page, "/kirjaudu");
       await page.getByRole("button", { name: "Sanna Lehtinen" }).click();
-      await page.waitForURL(origin + "/omat");
+      await arriveOnOmat(page);
 
       await barValikko(page).focus();
       await page.keyboard.press("Enter");

@@ -94,10 +94,11 @@ describe("app keys on the seeded database", () => {
   describe("AC-API-012: a key gives only what is offered to outside apps", () => {
     it("AC-API-012: every other built operation answers 403 operation_not_offered, and nothing is changed", async () => {
       const { key } = await make("tester-1");
+      // Every table but the count of the key's requests (BR-API-022).
       const contents = async () => {
         const { rows } = await db.pool().query<{ name: string }>(
           `SELECT table_name AS name FROM information_schema.tables
-         WHERE table_schema = 'public' ORDER BY table_name`,
+         WHERE table_schema = 'public' AND table_name <> 'app_requests' ORDER BY table_name`,
         );
         const hashes: Record<string, unknown> = {};
         for (const { name } of rows) {
@@ -248,6 +249,14 @@ describe("app keys on the seeded database", () => {
       assert.equal(line["reason"], "operation_not_offered");
       assert.equal(line["appCredentialId"], id);
       assert.ok(!logs.join("\n").includes(key));
+    });
+
+    it("of two keys made at once with the same label, only one is made", async () => {
+      // The first round also makes the app itself.
+      for (const label of ["tester-1", "tester-2", "tester-3"]) {
+        const made = await Promise.all([1, 2, 3].map(() => command("make", label, "2027-01-31")));
+        assert.deepEqual(made.map(({ code }) => code).toSorted(), [0, 1, 1], label);
+      }
     });
 
     it("a label is like tester-1, and two valid keys never share one", async () => {

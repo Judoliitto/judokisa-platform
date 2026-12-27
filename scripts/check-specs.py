@@ -357,7 +357,7 @@ def check_permissions(perm):
 FILE_EXTENSIONS = {"md", "json", "yaml", "yml", "csv", "html", "xml", "txt", "js", "ts",
                    "py", "sql", "pdf", "ics", "png", "svg", "jpg", "zip", "shi"}
 METHODS = {"get", "put", "post", "delete", "patch", "head", "options"}
-PUBLIC_API = {"public-read", "first-party", "results-client"}
+PUBLIC_API = {"public-read", "app-key", "first-party", "results-client"}
 CACHE = {"public-slow", "public-live", "private"}
 
 

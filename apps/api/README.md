@@ -5,6 +5,8 @@ The Judokisa API at `/api/v1` (ADR-0005), a plain Node HTTP server on [Hono](htt
 - `pnpm dev` (root) starts it with `.env.local` on port 3000, debugger on 9230.
 - `pnpm --filter @judokisa/api test` runs its tests.
 
+[PILOT-GUIDE.md](PILOT-GUIDE.md) is for the developer of an outside app that uses the API with a key.
+
 ## How a request is handled
 
 `src/app.ts` is the only place routes are registered. For every request it resolves the
@@ -38,6 +40,13 @@ Send the key in the `Judokisa-App-Key` header. The local website doesn't work in
 its visitors have no key.
 
 An answer to a request with a key is `private` instead of `public` in both modes (BR-API-026).
+
+## Limits of an app key
+
+`src/app-keys/limits.ts` counts every request with a valid key in `app_requests`: at most 600 in 5
+minutes, of which 30 competitor searches (BR-API-022). Over a limit the answer is 429 with
+`Retry-After`. An operation that could list every competitor sets `competitorSearch: true` in its
+route.
 
 ## Adding an operation
 

@@ -40,6 +40,9 @@ const OFFERED = new Set(["public-read", "app-key"]);
 
 const APP_KEY = "appKey";
 
+/** Where `info` has the text for outside apps. */
+const APPS_TEXT = "x-description-for-apps";
+
 /**
  * `node --watch` follows imported modules only. This is the message with which the process reports
  * a module to its watcher, so that the dev server also restarts when another file changes
@@ -104,12 +107,19 @@ export function describeApi(
 
   return {
     openapi: contract.openapi,
-    info: contract.info,
+    info: infoForApps(contract),
     ...(contract.servers ? { servers: contract.servers } : {}),
     tags: (contract.tags ?? []).filter((tag) => tags.has(tag.name)),
     paths,
     components,
   };
+}
+
+/** The contract's `info` with the text for outside apps, who are offered only a part of the API. */
+function infoForApps({ info }: Contract): Json {
+  const { [APPS_TEXT]: description, ...rest } = info;
+  if (typeof description !== "string") throw new Error(`The contract's info has no ${APPS_TEXT}`);
+  return { ...rest, description };
 }
 
 /** The components that `paths` refers to, also through other components. */
