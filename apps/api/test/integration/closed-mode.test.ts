@@ -227,6 +227,28 @@ describe("open and closed mode on the seeded database", () => {
     );
   });
 
+  it("AC-API-008: the description requires the key in closed mode, and shows it as optional in open mode", async () => {
+    const { key } = await make("tester-1");
+    const path = "/api/v1/openapi.json";
+    interface Description {
+      paths: Record<string, Record<string, { security?: unknown }>>;
+      components: { securitySchemes: Record<string, { in: string; name: string }> };
+    }
+    for (const [access, init, security] of [
+      ["closed", withKey(key), [{ appKey: [] }]],
+      ["open", {}, [{}, { appKey: [] }]],
+    ] as const) {
+      const answer = await send(access, path, init);
+      assert.equal(answer.status, 200);
+      const { paths, components } = JSON.parse(answer.body) as Description;
+      const { appKey } = components.securitySchemes;
+      assert.deepEqual([appKey?.in, appKey?.name], ["header", "Judokisa-App-Key"]);
+      const operations = Object.values(paths).flatMap((item) => (item["get"] ? [item["get"]] : []));
+      assert.ok(operations.length > 5);
+      for (const operation of operations) assert.deepEqual(operation.security, security);
+    }
+  });
+
   it("AC-API-019: open mode needs no key, but refuses a revoked one and answers a valid one privately", async () => {
     const visitor = await send("open", "/api/v1/competitions");
     assert.equal(visitor.status, 200);

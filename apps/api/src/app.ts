@@ -146,6 +146,7 @@ export function createApp(options: AppOptions): Hono {
       const context: RequestContext = {
         ...(sessionCookie ? { sessionCookie } : {}),
         principal: isPublicRead(route) ? EVERY_CALLER : principal,
+        access,
         params: c.req.param(),
         ifMatch: c.req.header("if-match"),
         idempotencyKey: c.req.header("idempotency-key"),
