@@ -135,7 +135,7 @@ Public responses never depend on who is asking, so they are identical for all vi
 
 ## 11. Rate limits
 
-Over a limit, the API answers 429 with `Retry-After` (seconds). Limits are in operations.md §10. Responses may include `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` headers.
+Over a limit, the API answers 429 with `Retry-After` (seconds). Limits are in operations.md §10. `searchCompetitors` has a lower limit than other public reads, without an app key too (`BR-OPS-014`). Responses may include `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` headers.
 
 ## 12. Cross-origin access
 

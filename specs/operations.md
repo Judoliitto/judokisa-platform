@@ -168,6 +168,7 @@ Starting values, tuned after the beta from level 0 metrics. Limits answer 429 wi
 | What | Limit (starting value) | Where |
 |---|---|---|
 | Public reads without an app key | 600 requests per 5 minutes per IP | AWS WAF rate rule |
+| Competitor searches without an app key, part of the row above too | 30 searches per 5 minutes per IP (`BR-OPS-014`, Q183) | AWS WAF rate rule |
 | Public reads with an app key | 6,000 requests per 5 minutes per key | Backend (API Gateway HTTP APIs have no usage plans) |
 | The API pilot's keys | 600 requests per 5 minutes per key, of which at most 30 competitor searches (`BR-API-022`, Q175, Q176) | Backend |
 | Sign-in code requests | 5 per 15 minutes per email address, 20 per hour per IP | Backend, plus the identity service's own limits |
@@ -209,6 +210,7 @@ Cached public pages served by CloudFront do not count against the API limits.
 | `BR-OPS-011` | Only named operators can access production personal data, with a second factor and recorded sessions | §2.2, §7 Privacy |
 | `BR-OPS-012` | Results uploads replayed after an outage are stored once each, and the match list ends up the same as without the outage | Section 8 |
 | `BR-OPS-013` | A pull request can skip a test suite if none of its inputs changed. A push to main can skip integration and browser tests only if both passed with the same inputs. Missing or ambiguous evidence runs the tests (section 6) | §7 Maintainability |
+| `BR-OPS-014` | Competitor searches without an app key have a lower limit of their own for each visitor's IP address, signed in or not: the number is in section 10. It counts `searchCompetitors` and searches posted to the search page, which works without JavaScript. Other public reads keep their limit. A search with a key counts against the key's limit instead (`BR-API-022`) | §7 Security, Q183 |
 
 ## 14. Acceptance criteria
 
@@ -264,6 +266,16 @@ Given a visitor without an app key has made 600 public API requests in 5 minutes
 When they make another request
 Then the response is 429 with a retry time
 And cached public pages still load
+```
+
+### `AC-OPS-009` — Lower limit for competitor searches
+Verifies: `BR-OPS-014`, `BR-OPS-009`
+```gherkin
+Given a visitor without an app key has made 30 competitor searches in 5 minutes
+When they search for competitors again, through the API or the search page
+Then the response is 429 with a retry time
+And they can still get the competition list
+And a visitor at another IP address can still search
 ```
 
 ## 15. Notifications
