@@ -199,7 +199,7 @@ The API pilot (slices 8a to 8e) is the first user of the cloud, before the websi
 | B5 | Access for at most two named operators, with every session recorded | operations.md §11 |
 | B6 | The API and its database in production | Same code as A2 to A5. Only this need waits for stage A |
 
-**Can wait until after the pilot:** Cognito and the sign-in screens, SES (#212), CloudFront and WAF, the web app, nightly jobs (#214), storage for uploaded files and PR sandboxes. `AC-DEV-003` and `AC-ID-001` therefore move to a later part. So does `AC-OPS-008`, which limits callers without a key by IP address in WAF; the pilot refuses those callers.
+**Can wait until after the pilot:** Cognito and the sign-in screens, SES (#212), CloudFront and WAF, the web app, nightly jobs (#214), storage for uploaded files and PR sandboxes. `AC-DEV-003` and `AC-ID-001` therefore move to a later part. So does `AC-OPS-008`, which limits callers without a key by IP address in WAF; the pilot refuses those callers, except when they read the API description (Q181).
 
 **To settle in the replanning**
 - **Order of environments:** ADR-0008 and the plan above start with a PR sandbox. *Recommended:* staging first, because the pilot needs a permanent address.
@@ -300,6 +300,7 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 
 **Still applies:**
 - Closed mode is a temporary exception to `BR-AUTH-022` (public data needs no key), and it ends with the pilot (Q172).
+- The API description can be read without a key, also in closed mode (Q181, #802).
 - Each tester has a key of their own, pasted into the app once and stored encrypted with an Android Keystore key. A key built into the app could be taken out of the app file. If the pilot grows, a key pair made on each phone would protect better.
 - The first 10 to 20 testers get their key as text. How it is done for more is open (Q177).
 

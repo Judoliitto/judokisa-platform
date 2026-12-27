@@ -120,7 +120,7 @@ Validation issues that must not block (eligibility, unchecked licence, possible 
 | Session cookie | `__Secure-` cookie, `HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth`, holding the refresh token. Accepted only by the refresh and sign-out operations (features/identity-accounts.md) |
 | Action token (email link) | The link opens a site page; the page sends the token in the **body** of a `POST` (e.g. `/action-tokens/redeem`), never as an API query parameter |
 
-Public operations accept requests with no credential at all (authorization.md §3, `BR-AUTH-022`). Without an app key the caller gets the anonymous per-IP rate limit; with one, the per-key limit (operations.md §10). During the API pilot, an environment in closed mode refuses requests without a key ([features/open-api.md](../features/open-api.md)). A request with more than one credential gets 400.
+Public operations accept requests with no credential at all (authorization.md §3, `BR-AUTH-022`). Without an app key the caller gets the anonymous per-IP rate limit; with one, the per-key limit (operations.md §10). During the API pilot, an environment in closed mode refuses requests without a key, except reading the API description and the health check ([features/open-api.md](../features/open-api.md) `BR-API-024`). A request with more than one credential gets 400.
 
 ## 10. Caching
 
@@ -128,7 +128,7 @@ Public operations accept requests with no credential at all (authorization.md §
 |---|---|---|
 | Public, slowly changing (competition list, info pages) | `public, max-age=60, stale-while-revalidate=300` | Cached by CloudFront |
 | Public, live (match list, results of a running competition, competitor pages) | `public, max-age=5` | The match list and results are polled by pages (ADR-0006); a hidden competitor page is gone within 10 seconds (BR-REC-008) |
-| A public read with an app key, or in closed mode (`BR-API-026`) | As above, with `private` instead of `public` | Never cached by CloudFront; the app may cache it |
+| A public read with an app key, or in closed mode (`BR-API-026`; not the API description read without a key) | As above, with `private` instead of `public` | Never cached by CloudFront; the app may cache it |
 | Anything else that depends on who asks, and every error | `private, no-store` | Never cached by CloudFront |
 
 Public responses never depend on who is asking, so they are identical for all visitors and safe to cache: a signed-in user or app reading a public operation gets the same body and headers as a visitor. The exception is a request with an app key: its key and limit are checked every time, so its answer is `private` instead of `public`, and it may be 401, 403 or 429 (`BR-API-016`, `BR-API-017`, `BR-API-026`). A response never sets a cookie or `Vary` when it is public. Each operation's cache class is set with `x-cache: public-slow | public-live | private` in openapi.yaml.
@@ -178,7 +178,7 @@ From ADR-0005:
 | `BR-API-004` | Edits and actions require a matching `If-Match` version | Section 7 |
 | `BR-API-005` | A repeated create with the same idempotency key returns the original result | Section 7 |
 | `BR-API-006` | Personal data is never sent in URLs | privacy-and-data.md §8 |
-| `BR-API-007` | Public responses are identical for every caller and cacheable; private responses are `no-store`. With an app key, or in closed mode, a public response has the same body but isn't stored in shared caches, and it can be refused (`BR-API-016`, `BR-API-017`, `BR-API-026`) | Section 10 |
+| `BR-API-007` | Public responses are identical for every caller and cacheable; private responses are `no-store`. With an app key, or in closed mode (except the API description read without a key), a public response has the same body but isn't stored in shared caches, and it can be refused (`BR-API-016`, `BR-API-017`, `BR-API-026`) | Section 10 |
 | `BR-API-008` | Unknown request fields are rejected | Section 13 |
 | `BR-API-009` | After production, `v1` changes are backwards compatible only | ADR-0005 |
 

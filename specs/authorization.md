@@ -42,7 +42,7 @@ Every request is resolved to exactly one principal before authorization.
 | **New identity** | Verified identity-service access token with no IdentityLink yet | role `public`, plus `account.create` | Only between first sign-in and account creation (features/identity-accounts.md BR-ID-010) |
 | **Action token** | Single-purpose link token (ActionToken) | the one operation the token was issued for, on that one record | `referee_response` → `referee_invitation.respond` for one invitation. `claim_invitation` tokens are not a principal: a New identity sends the token in the body of `createAccount`, and the token decides which Person the account is linked to. Only the hash is stored. Expired, revoked or used tokens give 401, except `claim_invitation` tokens, whose answers are those of `previewClaimInvitation` (404 or 409) |
 
-**Public data needs no credential.** Every action granted to `public` works without signing in and without an app key; an app key identifies the app and has a limit of its own (§4.19). During the API pilot, an environment can be closed to callers without a key ([features/open-api.md](features/open-api.md), Q172).
+**Public data needs no credential.** Every action granted to `public` works without signing in and without an app key; an app key identifies the app and has a limit of its own (§4.19). During the API pilot, an environment can be closed to callers without a key, who can then only read the API description ([features/open-api.md](features/open-api.md), Q172, Q181).
 
 **A key gives no more than a visitor has, and only what is offered to outside apps:** the operations marked `public-read` or `app-key` (`BR-API-017`).
 
@@ -229,7 +229,7 @@ Lists are filtered **in the query** by the caller's scope, not by loading everyt
 | `BR-AUTH-019` | The Maintainer role gives no access to competition, registration or personal data | §2.2 |
 | `BR-AUTH-020` | A profile change containing any field the caller may not change is refused as a whole | Section 6.3 |
 | `BR-AUTH-021` | A registrant keeps access to an entry they made only while they could still register every participant; when the relationship ends (delegation revoked, club blocked, membership ended), access ends | Q46 |
-| `BR-AUTH-022` | Public data is readable without signing in and without an app key. Temporary exception: an environment in closed mode during the API pilot (`BR-API-024`) | §2.1, §4.19, Q172 |
+| `BR-AUTH-022` | Public data is readable without signing in and without an app key. Temporary exception: an environment in closed mode during the API pilot, which serves only the API description and the health check without a key (`BR-API-024`) | §2.1, §4.19, Q172, Q181 |
 
 ## 13. Acceptance criteria
 

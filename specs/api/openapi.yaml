@@ -70,7 +70,8 @@ info:
     only reads data.
 
     **Key.** Send your app's key in the `Judokisa-App-Key` header, never in the address. Some
-    environments need a key for every request; each operation's security says whether it does.
+    environments need a key for every request except reading this description; each operation's
+    security says whether it does.
     Signing in isn't offered to outside apps, so don't send an `Authorization` header. A key gives
     only the operations in this description: any other answers 403 `operation_not_offered`.
 
@@ -136,7 +137,8 @@ paths:
       summary: The description of this API
       description: |
         This document: OpenAPI 3.1 as JSON, made from the version of the API that answers. It lists
-        the operations that outside apps can use, and says for each whether it needs a key.
+        the operations that outside apps can use, and says for each whether it needs a key. Reading it
+        needs none, also where the other operations require one.
         The answer is the same for every caller.
       x-permission: api_description.view
       x-public-api: public-read

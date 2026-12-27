@@ -119,6 +119,7 @@ Confirmed answers retain their original question IDs. The [open questions](open-
 | Q178 | Open API | If the API can't count a request with an app key because of a database error, is the request refused or answered? | §4.19, BR-API-022 | Markus, 27.12.2026: refused with 503. The limits must always hold, because without a count one key could list every competitor |
 | Q179 | Open API | In closed mode, what does an address outside `/api/v1` answer without a valid key? | §4.19, BR-API-024 | Markus, 27.12.2026: the same 401 as everywhere else |
 | Q180 | Open API | `AC-API-008` said that in open mode the description shows the key as optional, but section 4 of features/open-api.md requires it for the operations offered only with a key. Should the criterion say so too? | §4.19, BR-API-014 | Markus, 27.12.2026: yes, the criterion matches section 4 |
+| Q181 | Open API | In closed mode, does reading the API description need a key? It has no secrets or real data, and `specs/api/openapi.yaml` is in the public repository | §4.19, BR-API-024 | Markus, 27.12.2026: no. The description can be read without a key, also in closed mode, so developers can read it before they have one. Every other operation still needs a key (changes Q172's "closed to everyone else") |
 
 ## Partial decisions
 

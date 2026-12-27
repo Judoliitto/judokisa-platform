@@ -11,7 +11,7 @@
 
 ## 1. Goal
 
-An outside developer can build an app on Judokisa's public data from the API's own description. The first user is one pilot, an Android app that only reads. During the pilot the API answers only callers with a key.
+An outside developer can build an app on Judokisa's public data from the API's own description. The first user is one pilot, an Android app that only reads. During the pilot the API answers only callers with a key, except that anyone can read the description.
 
 This file covers slices 8a (description) and 8b (pilot access) of the [delivery plan](../delivery-plan.md#slices-8a-to-8e--api-pilot).
 
@@ -21,7 +21,7 @@ This file covers slices 8a (description) and 8b (pilot access) of the [delivery 
 - The API description, served by the API (#737)
 - Which operations outside apps get, and what their descriptions must contain
 - App keys: one for each tester, made and revoked with a command
-- Closed mode, where the API answers only callers with a key
+- Closed mode, where the API answers only callers with a key, apart from the health check and the description
 - What the pilot guide tells
 
 **Out of scope**
@@ -51,7 +51,7 @@ Uses the tables of domain-model.md §8.
 |---|---|---|---|---|
 | `getApiDescription` | `GET /openapi.json` | `api_description.view` | `public-read` | `public-slow` |
 
-`getApiDescription` answers OpenAPI 3.1 as JSON. A caller with a key may read it, and the description lists it too. In the description each operation's `security` has only the app key: optional, or required where the API is closed or the operation is `app-key` (`BR-API-014`). Signing in isn't offered to outside apps.
+`getApiDescription` answers OpenAPI 3.1 as JSON. A caller with a key may read it, and the description lists it too. In the description each operation's `security` has only the app key: optional, or required where the API is closed or the operation is `app-key`. Reading the description itself never needs a key (`BR-API-014`, Q181). Signing in isn't offered to outside apps.
 
 **What the pilot's app uses**
 
@@ -86,7 +86,7 @@ None. Keys are handled with a command (`BR-API-023`).
 | `BR-API-011` | The description lists exactly the offered operations that are built (section 4), and only the shared parts they use | #737, Q38 |
 | `BR-API-012` | Every listed operation has a summary, a description, every error status it can return with its codes, and an example answer that fits its schema. Examples use only sample-data.md | §4.19, hard rule 3 |
 | `BR-API-013` | The texts in the description make sense without Judokisa's specs: no rule, criterion or question IDs and no file names. In `openapi.yaml` those are in YAML comments | §4.19 |
-| `BR-API-014` | The description shows how to send the key, and whether one is required in this environment | §4.19, Q172, Q180 |
+| `BR-API-014` | The description shows how to send the key, and whether one is required in this environment. Reading the description never requires one | §4.19, Q172, Q180, Q181 |
 | `BR-API-015` | `searchCompetitors` is offered to outside apps with the same rules as on the site (`BR-REC-011`), and with a lower limit of its own (`BR-API-022`) | Q175 |
 
 | `BR-API-029` | The matches, brackets and pools of a class are offered to outside apps, with the same limits as on the site: only published results, nothing that gathers one person's matches (`BR-RES-007`), and the same rule that can limit an age group to placements (`BR-RES-003`) | Q159; Markus, 27.12.2026 |
@@ -96,7 +96,7 @@ None. Keys are handled with a command (`BR-API-023`).
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-API-016` | A key is sent only in the `Judokisa-App-Key` header. A missing key in closed mode, and an unknown, expired or revoked key in any mode, get the same 401 `unauthenticated` | conventions.md §9 |
+| `BR-API-016` | A key is sent only in the `Judokisa-App-Key` header. A missing key in closed mode, except on the requests that need none (`BR-API-024`), and an unknown, expired or revoked key in any mode, on any address, get the same 401 `unauthenticated` | conventions.md §9, Q181 |
 | `BR-API-017` | A caller with a key has the role `public` and nothing more, and gets only the offered operations (section 4). Every other operation answers 403 `operation_not_offered`, also when a visitor on the site may call it. This is checked in the authorization layer | §4.19, authorization.md §9, Q159 |
 | `BR-API-018` | Each tester has a key of their own. One app can have many valid keys at a time, and revoking one doesn't affect the others | Q172 |
 | `BR-API-019` | A key has at least 128 random bits, made by a cryptographic random generator. It contains only characters that are easy to tell apart, so it can be typed. It starts with a fixed prefix, so that secret scanning recognises it: `judokisa_` and 26 of the letters A–Z and digits, without I, O, 0 and 1 | Hard rule 5 |
@@ -115,9 +115,9 @@ None. Keys are handled with a command (`BR-API-023`).
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-API-024` | In closed mode, every request without a valid key gets the same 401, whatever its address, also outside `/api/v1`, for public data, for unknown addresses and for signed-in users. The one exception is the health check, which returns no data (operations.md §3) | Q172, Q179, temporary exception to `BR-AUTH-022` |
+| `BR-API-024` | In closed mode, every request without a valid key gets the same 401, whatever its address, also outside `/api/v1`, for public data, for unknown addresses and for signed-in users. There are two exceptions: the health check, which returns no data (operations.md §3), and `GET /api/v1/openapi.json`, only with that method and address, which is answered without a key as in open mode, also to a request with a sign-in token. With a key, it is checked and counted as everywhere | Q172, Q179, Q181, temporary exception to `BR-AUTH-022` |
 | `BR-API-025` | Closed or open is a setting of the environment, `JUDOKISA_API_ACCESS`: `open` or `closed`. The API doesn't start with any other value. In staging and production the API doesn't start if the setting is missing. Local and preview are open by default | Q172 |
-| `BR-API-026` | In closed mode, and in open mode for a request with a key, no answer is stored in a shared cache or served from one: public reads answer `private` instead of `public`, and the rest of the header is the same as for a visitor. The app itself may cache them. So the key and its limit are checked on every request that reaches Judokisa | conventions.md §10 |
+| `BR-API-026` | In closed mode, and in open mode for a request with a key, no answer is stored in a shared cache or served from one: public reads answer `private` instead of `public`, and the rest of the header is the same as for a visitor. The app itself may cache them. So the key and its limit are checked on every request that reaches Judokisa. The one exception is the description read without a key (`BR-API-024`), which is cached as in open mode | conventions.md §10, Q181 |
 | `BR-API-027` | Open mode works as before: public data needs no key (`BR-AUTH-022`) | §4.19 |
 
 ## 7. Acceptance criteria
@@ -153,8 +153,9 @@ Verifies: `BR-API-014`
 
 ```gherkin
 Given an API in closed mode
-When a caller with a valid key gets the description
-Then every operation in it requires the header Judokisa-App-Key
+When a caller with a valid key, or without any key, gets the description
+Then every operation in it except reading the description requires the header Judokisa-App-Key
+And the description shows the key as optional for reading itself
 Given an API in open mode
 Then the description shows the key as optional
 But as required for the operations offered only with a key
@@ -208,6 +209,10 @@ Given an API in closed mode
 When a caller without a key gets the competition list, a competition that doesn't exist, or an unknown address
 Then each answer is the same 401 "unauthenticated"
 And no answer tells whether the competition exists
+When a caller without a key gets the API description
+Then they get it
+When a caller gets the description with an unknown, expired or revoked key
+Then the answer is 401 "unauthenticated"
 ```
 
 ### `AC-API-011` — A valid key reads public data
@@ -294,6 +299,10 @@ Verifies: `BR-API-026`
 Given an API in closed mode and a valid key
 When the app gets the competition list
 Then the answer has "Cache-Control: private, max-age=60, stale-while-revalidate=300"
+When the app gets the description with the key
+Then the answer has "Cache-Control: private, max-age=60, stale-while-revalidate=300"
+When a caller without a key gets the description
+Then the answer has "Cache-Control: public, max-age=60, stale-while-revalidate=300"
 ```
 
 ### `AC-API-018` — The setting can't be forgotten
@@ -320,7 +329,7 @@ When a caller with a valid key gets the competition list
 Then the answer has "Cache-Control: private, max-age=60, stale-while-revalidate=300"
 ```
 
-A request with both a key and a sign-in token gets 400 `multiple_credentials` (authorization.md §3), as today. In closed mode the key is checked first, so without a valid key the answer is the 401 of `BR-API-024`.
+A request with both a key and a sign-in token gets 400 `multiple_credentials` (authorization.md §3), as today. In closed mode the key is checked first, so without a valid key the answer is the 401 of `BR-API-024`. The description without a key is the exception: a sign-in token is treated there as in open mode.
 
 ## 8. Notifications
 
@@ -348,6 +357,7 @@ Slice 8a writes a short guide in English for the pilot's developer, next to the 
 - **A tester takes the key from their own phone.** Nothing prevents it. The key reads only public data, has its own limit and can be revoked.
 - **A phone is lost or changed:** the old key is revoked and a new one made. A backup restored to a new phone can't decrypt the key, so the app asks for it again.
 - **A shared cache in front of the API** (CloudFront, later) must pass every request with a key on to the API, because a cached answer would skip the check.
+- **The cached description:** in closed mode a stored copy may answer other requests without a key. It is the same for every caller and holds no secrets or personal data. Reading it without a key has no limit of its own before the per-IP limit exists (operations.md §10).
 - **Guessing keys:** 128 random bits can't be guessed. API Gateway's throttling (slice 0b) limits the load from wrong keys.
 - **How requests are counted:** each counted request is a new row, and the count is the key's rows of the last 5 minutes, read from an index. The price is up to 600 small index rows read for each request. One counter row for each key would be cheaper, but simultaneous requests would conflict on it on Aurora DSQL (ADR-0003). Counters for fixed 5-minute periods would allow 1,200 requests around the change of a period.
 - **Old rows of counted requests** are never read by the count, so they don't slow it down. The nightly `retention` job deletes them. The pilot has no nightly jobs yet (delivery-plan.md), so there they stay until the pilot ends. A key at its limit all day makes about 170,000 rows.
