@@ -86,7 +86,7 @@ None. Keys are handled with a command (`BR-API-023`).
 | `BR-API-011` | The description lists exactly the offered operations that are built (section 4), and only the shared parts they use | #737, Q38 |
 | `BR-API-012` | Every listed operation has a summary, a description, every error status it can return with its codes, and an example answer that fits its schema. Examples use only sample-data.md | §4.19, hard rule 3 |
 | `BR-API-013` | The texts in the description make sense without Judokisa's specs: no rule, criterion or question IDs and no file names. In `openapi.yaml` those are in YAML comments | §4.19 |
-| `BR-API-014` | The description shows how to send the key, and whether one is required in this environment | §4.19, Q172 |
+| `BR-API-014` | The description shows how to send the key, and whether one is required in this environment | §4.19, Q172, Q180 |
 | `BR-API-015` | `searchCompetitors` is offered to outside apps with the same rules as on the site (`BR-REC-011`), and with a lower limit of its own (`BR-API-022`) | Q175 |
 
 | `BR-API-029` | The matches, brackets and pools of a class are offered to outside apps, with the same limits as on the site: only published results, nothing that gathers one person's matches (`BR-RES-007`), and the same rule that can limit an age group to placements (`BR-RES-003`) | Q159; Markus, 27.12.2026 |
@@ -102,7 +102,7 @@ None. Keys are handled with a command (`BR-API-023`).
 | `BR-API-019` | A key has at least 128 random bits, made by a cryptographic random generator. It contains only characters that are easy to tell apart, so it can be typed. It starts with a fixed prefix, so that secret scanning recognises it: `judokisa_` and 26 of the letters A–Z and digits, without I, O, 0 and 1 | Hard rule 5 |
 | `BR-API-020` | Only a hash of a key is stored. The key is shown once, when it is made. Logs, errors and traces name a key only by its ID | Hard rules 2 and 5 |
 | `BR-API-021` | Every key has an end date, at most 90 days after it was made. It works until the end of that day in Finnish time. Revoking and expiry apply from the next request | Q176 |
-| `BR-API-022` | Limits are counted for each key: 600 requests in any 5 minutes, of which at most 30 are competitor searches. Every request with a valid key counts, also one that gets 403 or 404, but not one that gets 429. Over a limit the answer is 429 with `Retry-After`. The count is shared by all running copies of the API | operations.md §10, Q175, Q176 |
+| `BR-API-022` | Limits are counted for each key: 600 requests in any 5 minutes, of which at most 30 are competitor searches. Every request with a valid key counts, also one that gets 403 or 404, but not one that gets 429. Over a limit the answer is 429 with `Retry-After`. The count is shared by all running copies of the API. A request with a key that can't be counted is refused with 503 `service_unavailable` and `Retry-After`; callers without a key aren't affected | operations.md §10, Q175, Q176, Q178 |
 | `BR-API-023` | Keys are made, listed and revoked with a command, by someone with access to that environment's database. The list shows ID, label, dates and whether the key is valid. The command isn't run in CI, because the new key would be in its log. A key works only in the environment where it was made | Q172 |
 
 ### Handing out a key (slice 8b)
@@ -115,7 +115,7 @@ None. Keys are handled with a command (`BR-API-023`).
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-API-024` | In closed mode, every request under `/api/v1` without a valid key gets 401, also for public data, for unknown addresses and for signed-in users. The one exception is the health check, which returns no data (operations.md §3) | Q172, temporary exception to `BR-AUTH-022` |
+| `BR-API-024` | In closed mode, every request without a valid key gets the same 401, whatever its address, also outside `/api/v1`, for public data, for unknown addresses and for signed-in users. The one exception is the health check, which returns no data (operations.md §3) | Q172, Q179, temporary exception to `BR-AUTH-022` |
 | `BR-API-025` | Closed or open is a setting of the environment, `JUDOKISA_API_ACCESS`: `open` or `closed`. The API doesn't start with any other value. In staging and production the API doesn't start if the setting is missing. Local and preview are open by default | Q172 |
 | `BR-API-026` | In closed mode, and in open mode for a request with a key, no answer is stored in a shared cache or served from one: public reads answer `private` instead of `public`, and the rest of the header is the same as for a visitor. The app itself may cache them. So the key and its limit are checked on every request that reaches Judokisa | conventions.md §10 |
 | `BR-API-027` | Open mode works as before: public data needs no key (`BR-AUTH-022`) | §4.19 |
@@ -157,6 +157,7 @@ When a caller with a valid key gets the description
 Then every operation in it requires the header Judokisa-App-Key
 Given an API in open mode
 Then the description shows the key as optional
+But as required for the operations offered only with a key
 ```
 
 ### `AC-API-009` — An app finds a competitor and their history
@@ -350,7 +351,7 @@ Slice 8a writes a short guide in English for the pilot's developer, next to the 
 - **Guessing keys:** 128 random bits can't be guessed. API Gateway's throttling (slice 0b) limits the load from wrong keys.
 - **How requests are counted:** each counted request is a new row, and the count is the key's rows of the last 5 minutes, read from an index. The price is up to 600 small index rows read for each request. One counter row for each key would be cheaper, but simultaneous requests would conflict on it on Aurora DSQL (ADR-0003). Counters for fixed 5-minute periods would allow 1,200 requests around the change of a period.
 - **Old rows of counted requests** are never read by the count, so they don't slow it down. The nightly `retention` job deletes them. The pilot has no nightly jobs yet (delivery-plan.md), so there they stay until the pilot ends. A key at its limit all day makes about 170,000 rows.
-- **A request can't be counted** because of a database error: it gets 503 `service_unavailable`, and callers without a key aren't affected (Q178).
+- **A request can't be counted** because of a database error: it gets 503 `service_unavailable`, and callers without a key aren't affected (`BR-API-022`).
 - **Many requests at once with one key:** counting must not make requests fail or wait for each other. Requests sent one at a time are counted exactly; a few over the limit are acceptable when many are sent at once.
 - **The website in a closed environment** doesn't work, because its visitors have no key. The website isn't deployed in the pilot's environment.
 - **The end of the pilot:** the environment is switched to open mode or taken down, and the keys are revoked.
@@ -361,7 +362,4 @@ Slice 8a writes a short guide in English for the pilot's developer, next to the 
 |---|---|---|
 | Q38 — Which operations outside apps get | Reading public data only, marked operation by operation | `BR-API-011`, `BR-API-017` |
 | Q130 — Years of birth of minors in the public list | Shown. Settled before real data | Section 9, slice 8e |
-| Q180 — `AC-API-008` and operations that need a key also in open mode | The description shows the key as required for them | `BR-API-014` |
-| Q179 — Addresses outside `/api/v1` in closed mode | The same 401 | `BR-API-024` |
-| Q178 — A request that can't be counted | Refused with 503 | `BR-API-022` |
 | Q177 — Handing out keys to more than 10 to 20 testers | Not decided. The first testers get their key as text | `BR-API-028` |

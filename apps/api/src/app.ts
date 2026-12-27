@@ -124,7 +124,7 @@ export function createApp(options: AppOptions): Hono {
     try {
       decision = await countAppRequest({ credentialId, isCompetitorSearch });
     } catch (error) {
-      // Without a count there would be no limit, so the request is refused (Q178).
+      // Without a count there would be no limit, so the request is refused (BR-API-022).
       loggerFor(c).error("app_key.count_failed", errorFields(error));
       throw problem(503, "service_unavailable", { headers: { "retry-after": "5" } });
     }

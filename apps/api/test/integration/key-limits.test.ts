@@ -243,7 +243,7 @@ describe("limits of each app key", () => {
     assert.equal((await send(key)).status, 429);
   });
 
-  it("Q178: if a request can't be counted it gets 503 and does no work, and the log has no key", async () => {
+  it("BR-API-022: if a request can't be counted it gets 503 and does no work, and the log has no key", async () => {
     const send = instance({
       write: () => Promise.reject(new Error("the database refused")),
     });
