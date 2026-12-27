@@ -42,8 +42,8 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 0b | Cloud foundation | Offline infrastructure checks, on-demand PR sandboxes, staging and real email-code sign-in with Cognito | Not yet | To be replanned with the API pilot first. Cloud work waits for AWS access |
 | 6 | F9 Competitor pages | Everyone who has competed has a public page and a private record with wins and losses, and an avatar | 25.12.2026 | Delivered |
 | 7 | F8, F2 Results after the event | Anyone can see a past competition's placements, matches, brackets and pools. Results are uploaded from JudoShiai after the event and link to competitor pages, and the JudoShiai file carries the entry IDs | 26.12.2026 | Delivered |
-| 8a | API description | The API describes the operations it offers to outside apps, and a pilot guide explains how to use them | Not yet | Can start once agreed; needs no AWS |
-| 8b | Pilot access | Only the pilot's keys can read the API, and each key can be revoked | Not yet | Can start once agreed; needs no AWS |
+| 8a | API description | The API describes the operations it offers to outside apps, and a pilot guide explains how to use them | 27.12.2026 | Needs no AWS. Its new permission (#737) is merged first |
+| 8b | Pilot access | Only the pilot's keys can read the API, and each key can be revoked | 27.12.2026 | Can start; needs no AWS |
 | 8c | Import from the current system | Competitions, results and competitor history come from the current system with a repeatable import | Not yet | Planned in detail when the export arrives. Needs a place for it in the cloud (0b), the result files, Q173 and Q174 |
 | 8d | Pilot on sample data | The pilot's Android app reads a deployed API with sample data | Not yet | Needs 8a, 8b and stage A of 0b |
 | 8e | Pilot on real data | The same app reads real competitions, results and competitor histories | Not yet | Needs 8c, 8d, stage B of 0b and the privacy decisions |
@@ -270,23 +270,24 @@ Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL s
 
 The API becomes a product in steps. The first user is one pilot: an Android app that shows the calendar, upcoming competitions, results and competitor history. It only reads.
 
-**Agreed for build:** none of the five yet. The acceptance criteria of 8a and 8b are in [features/open-api.md](features/open-api.md). Those of 8d and 8e are added there, and those of 8c go to `features/migration.md`.
+**Agreed for build:** 8a and 8b on 27.12.2026; 8c, 8d and 8e not yet. The acceptance criteria of 8a and 8b are in [features/open-api.md](features/open-api.md). Those of 8d and 8e are added there, and those of 8c go to `features/migration.md`.
 
-**Order:** 8a and 8b need no AWS. Two criteria of 8a, `AC-API-008` and `AC-API-009`, use a key, so they pass once 8b is built. 8c waits for the export and a place for it in the cloud. 8d needs 8a and 8b. 8e needs 8c and 8d.
+**Order:** 8a and 8b need no AWS. Four criteria of 8a, `AC-API-008`, `AC-API-009`, `AC-API-020` and `AC-API-021`, use a key, so they pass once 8b's keys and closed mode are built. 8c waits for the export and a place for it in the cloud. 8d needs 8a and 8b. 8e needs 8c and 8d.
 
 **Decided** (Markus, 27.12.2026):
 - The pilot is an Android app.
-- It gets the calendar, upcoming competitions, results and competitor history.
+- It gets the calendar, upcoming competitions, results with matches and brackets, and competitor history from public profiles.
 - We get a full export of the current system's database, with its whole history. How much of it is imported depends on how clean the data is.
 - The import is repeatable on the real pilot.
 - The export is loaded into a new database in the cloud, and the import scripts run there, so the data never leaves the cloud. The details are planned when we have the export.
 - The privacy questions are settled before real data goes live.
+- Competitor search is offered to outside apps, with a limit (Q175), and the pilot's keys have a limit and an end date (Q176).
 
 #### Slice 8a — API description
 
 **Outcome:** an outside developer can build against the API from its own description.
 
-**Acceptance criteria:** `AC-API-006`, `AC-API-007`, `AC-API-008`, `AC-API-009` ([open-api.md](features/open-api.md))
+**Acceptance criteria:** `AC-API-006`, `AC-API-007`, `AC-API-008`, `AC-API-009`, `AC-API-020`, `AC-API-021` ([open-api.md](features/open-api.md))
 
 **Builds**
 - `GET /api/v1/openapi.json` (#737).
@@ -294,11 +295,11 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 - A short pilot guide: address, key, paging, caching, errors, limits, and that anything may still change.
 - Competitor search for outside apps. `searchCompetitors` is `first-party` today, so the app could reach a competitor's page only through a result or a competition's competitor list.
 
-**Decide first**
-- The new grant for reading the description (#737).
-- Which operations the description lists. *Recommended:* only the built `public-read` ones, because the others aren't offered to outside apps.
-- Opening competitor search to outside apps, and its limit (Q175, #642).
-- Whether the app gets more than placements. Matches and brackets (`getClassResults`) aren't offered to outside apps (Q159), and wins and losses (`getCompetitorRecord`) are private to the person. *Recommended:* leave both out of the pilot.
+**Decided** (Markus, 27.12.2026)
+- `public` gets a new permission for reading the description (#737).
+- Outside apps may search competitors, with a limit for each key (Q175). The site's own search limit is still open (#642).
+- The pilot gets all public competition data, also matches and brackets (`getClassResults`, Q159), and competitors' public profiles unless the person has hidden theirs. Private records with losses (`getCompetitorRecord`) aren't public, so the pilot doesn't get them.
+- The description lists only built operations that are offered to outside apps.
 
 #### Slice 8b — Pilot access
 

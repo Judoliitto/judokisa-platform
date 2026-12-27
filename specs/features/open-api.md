@@ -27,7 +27,7 @@ This file covers slices 8a (description) and 8b (pilot access) of the [delivery 
 **Out of scope**
 - A documentation page on the site (#762), registering apps and getting keys without us, and terms of use: after the pilot
 - "Sign in with Judokisa", club apps and write access: later (§4.19)
-- Matches and brackets (Q159) and private competitor records (`BR-REC-006`): not offered to outside apps
+- Private competitor records with losses and win percentages (`BR-REC-006`): never public, so not offered to outside apps
 - Calls with a key from a web page in a browser: the pilot is a native app
 - Deploying the pilot and its real data: slices 8d and 8e
 
@@ -56,10 +56,14 @@ It needs a new action, `api_description.view`, granted to `public`. That grant i
 |---|---|---|
 | Calendar and upcoming competitions | `listCompetitions`, `getCompetition`, `listCompetitionCategories`, `listPublicCompetitors` | Yes |
 | Results | `listCompetitionResults`, `getClubMedals` | Yes |
+| Matches, brackets and pools | `getClassResults` | No. Slice 8a changes it to `app-key` (Q159) |
+| Videos and clubs | `getCompetitionVideo`, `listClubs` | Yes |
 | Competitor history | `getCompetitorPage` | Yes |
-| Finding a competitor | `searchCompetitors` | No. Slice 8a changes it to `public-read` (Q175) |
+| Finding a competitor | `searchCompetitors` | No. Slice 8a changes it to `app-key` (Q175) |
 
-`listClubs` and `getCompetitionVideo` are also `public-read`, so they are in the description too.
+**Offered operations** are those marked `public-read` and those with the new value `app-key`. `app-key` means: offered to outside apps, but only with a key. Without one, only Judokisa's own site uses it, and pages of other sites can't read it.
+
+This is all public competition data that is built. `searchCompetitions` stays `first-party`, because `listCompetitions` finds the same competitions.
 
 **New error code:** `operation_not_offered` (403): the key is valid, but the operation isn't offered to outside apps.
 
@@ -74,23 +78,26 @@ None. Keys are handled with a command (`BR-API-023`).
 | ID | Rule | Source |
 |---|---|---|
 | `BR-API-010` | The API serves its own description. It is made from `specs/api/openapi.yaml` of the deployed version, so the two can't differ | §4.19, #737 |
-| `BR-API-011` | The description lists exactly the operations that are built and `public-read`, and only the shared parts they use | #737, Q38 |
+| `BR-API-011` | The description lists exactly the offered operations that are built (section 4), and only the shared parts they use | #737, Q38 |
 | `BR-API-012` | Every listed operation has a summary, a description, every error status it can return with its codes, and an example answer that fits its schema. Examples use only sample-data.md | §4.19, hard rule 3 |
 | `BR-API-013` | The texts in the description make sense without Judokisa's specs: no rule, criterion or question IDs and no file names. In `openapi.yaml` those are in YAML comments | §4.19 |
 | `BR-API-014` | The description shows how to send the key, and whether one is required in this environment | §4.19, Q172 |
-| `BR-API-015` | `searchCompetitors` is offered to outside apps with the same rules as on the site (`BR-REC-011`), and with a lower limit of its own (`BR-API-022`) | Q175 (working assumption) |
+| `BR-API-015` | `searchCompetitors` is offered to outside apps with the same rules as on the site (`BR-REC-011`), and with a lower limit of its own (`BR-API-022`) | Q175 |
+
+| `BR-API-029` | The matches, brackets and pools of a class are offered to outside apps, with the same limits as on the site: only published results, nothing that gathers one person's matches (`BR-RES-007`), and the same rule that can limit an age group to placements (`BR-RES-003`) | Q159; Markus, 27.12.2026 |
+| `BR-API-030` | A competitor's public profile is offered only while it is visible (`BR-REC-003`). A hidden one gets 404, isn't found by search, and has no `publicPageId` in results. The name stays in results as plain text (`BR-RES-005`) | §4.17, Q32; Markus, 27.12.2026 |
 
 ### Keys (slice 8b)
 
 | ID | Rule | Source |
 |---|---|---|
 | `BR-API-016` | A key is sent only in the `Judokisa-App-Key` header. A missing key in closed mode, and an unknown, expired or revoked key in any mode, get the same 401 `unauthenticated` | conventions.md §9 |
-| `BR-API-017` | A caller with a key has the role `public` and nothing more, and gets only `public-read` operations. Every other operation answers 403 `operation_not_offered`, also when a visitor on the site may call it. This is checked in the authorization layer | §4.19, authorization.md §9, Q159 |
+| `BR-API-017` | A caller with a key has the role `public` and nothing more, and gets only the offered operations (section 4). Every other operation answers 403 `operation_not_offered`, also when a visitor on the site may call it. This is checked in the authorization layer | §4.19, authorization.md §9, Q159 |
 | `BR-API-018` | Each tester has a key of their own. One app can have many valid keys at a time, and revoking one doesn't affect the others | Q172 |
 | `BR-API-019` | A key has at least 128 random bits, made by a cryptographic random generator. It contains only characters that are easy to tell apart, so it can be typed. It starts with a fixed prefix, so that secret scanning recognises it | Hard rule 5 |
 | `BR-API-020` | Only a hash of a key is stored. The key is shown once, when it is made. Logs, errors and traces name a key only by its ID | Hard rules 2 and 5 |
-| `BR-API-021` | Every key has an end date, at most 90 days after it was made. Revoking and expiry apply from the next request | Q176 (working assumption) |
-| `BR-API-022` | Limits are counted for each key: 600 requests in 5 minutes, of which at most 30 are competitor searches. Over a limit the answer is 429 with `Retry-After`. The count is shared by all running copies of the API | operations.md §10, Q175 and Q176 (working assumptions) |
+| `BR-API-021` | Every key has an end date, at most 90 days after it was made. Revoking and expiry apply from the next request | Q176 |
+| `BR-API-022` | Limits are counted for each key: 600 requests in 5 minutes, of which at most 30 are competitor searches. Over a limit the answer is 429 with `Retry-After`. The count is shared by all running copies of the API | operations.md §10, Q175, Q176 |
 | `BR-API-023` | Keys are made, listed and revoked with a command, by someone with access to that environment's database. The list shows ID, label, dates and whether the key is valid. The command isn't run in CI, because the new key would be in its log. A key works only in the environment where it was made | Q172 |
 
 ### Handing out a key (slice 8b)
@@ -105,7 +112,7 @@ None. Keys are handled with a command (`BR-API-023`).
 |---|---|---|
 | `BR-API-024` | In closed mode, every request under `/api/v1` without a valid key gets 401, also for public data, for unknown addresses and for signed-in users. The one exception is the health check, which returns no data (operations.md §3) | Q172, temporary exception to `BR-AUTH-022` |
 | `BR-API-025` | Closed or open is a setting of the environment. In staging and production the API doesn't start if the setting is missing. Local and preview are open by default | Q172 |
-| `BR-API-026` | In closed mode, and in open mode for a request with a key, no answer is stored in a shared cache or served from one: public reads answer `private` with the same `max-age` as for a visitor. The app itself may cache them. So the key and its limit are checked on every request that reaches Judokisa | conventions.md §10 |
+| `BR-API-026` | In closed mode, and in open mode for a request with a key, no answer is stored in a shared cache or served from one: public reads answer `private` instead of `public`, and the rest of the header is the same as for a visitor. The app itself may cache them. So the key and its limit are checked on every request that reaches Judokisa | conventions.md §10 |
 | `BR-API-027` | Open mode works as before: public data needs no key (`BR-AUTH-022`) | §4.19 |
 
 ## 7. Acceptance criteria
@@ -120,7 +127,7 @@ Verifies: `BR-API-010`, `BR-API-011`
 Given the API is running
 When a caller gets /api/v1/openapi.json
 Then the answer is a valid OpenAPI 3.1 document
-And it lists every built public-read operation, and no other operation
+And it lists every built operation that is offered to outside apps, and no other operation
 And it has no shared schema that a listed operation doesn't use
 ```
 
@@ -160,6 +167,30 @@ Then it has her placement in Savon Judo 2026
 And it has no losses, matches or date of birth
 ```
 
+### `AC-API-020` — An app reads matches and brackets
+
+Verifies: `BR-API-029`
+
+```gherkin
+Given a caller with a valid key
+When they get the results of T18 -57 in Savon Judo 2026
+Then they get the same matches and the same structure of the class as Judokisa's own class page
+When a page of another site asks for them without a key
+Then the answer has no Access-Control-Allow-Origin header
+```
+
+### `AC-API-021` — A hidden profile is hidden from apps
+
+Verifies: `BR-API-030`
+
+```gherkin
+Given Aino Koskinen's public page is hidden
+When a caller with a valid key gets her page
+Then the answer is 404
+And a search for "koskinen" doesn't find her
+And the results of Savon Judo 2026 have her name without a link to a page
+```
+
 ### Slice 8b
 
 ### `AC-API-010` — Closed mode refuses everyone without a key
@@ -190,7 +221,7 @@ Verifies: `BR-API-017`
 
 ```gherkin
 Given a valid key
-When the app calls any built operation that isn't public-read, such as the matches of a class in Savon Judo 2026
+When the app calls any built operation that isn't offered to outside apps, such as creating a competition
 Then the answer is 403 "operation_not_offered"
 And nothing is changed
 ```
@@ -256,7 +287,7 @@ Verifies: `BR-API-026`
 ```gherkin
 Given an API in closed mode and a valid key
 When the app gets the competition list
-Then the answer has "Cache-Control: private, max-age=60"
+Then the answer has "Cache-Control: private, max-age=60, stale-while-revalidate=300"
 ```
 
 ### `AC-API-018` — The setting can't be forgotten
@@ -280,7 +311,7 @@ Then they get the competitions
 When a caller sends a revoked key
 Then the answer is 401 "unauthenticated"
 When a caller with a valid key gets the competition list
-Then the answer has "Cache-Control: private, max-age=60"
+Then the answer has "Cache-Control: private, max-age=60, stale-while-revalidate=300"
 ```
 
 A request with both a key and a sign-in token gets 400 `multiple_credentials` (authorization.md §3), as today.
@@ -291,7 +322,7 @@ None. Testers are told about new and ending keys by whoever handed them out.
 
 ## 9. Audit, privacy and logging
 
-- **Personal data the app gets:** names, clubs, grades, years of birth (Q130) and results, also of minors. On sample data (slice 8d) this affects nobody. Real data waits for the blockers of slice 8e.
+- **Personal data the app gets:** names, clubs, grades, years of birth (Q130) and results with matches, also of minors. On sample data (slice 8d) this affects nobody. Real data waits for the blockers of slice 8e.
 - **Logs:** the ID of the key, never the key, the search text or an address with a query string.
 - **Audit log:** making and revoking a key isn't in the audit log during the pilot, because no account does it. The key's row has the times. The app register after the pilot adds the events.
 - **Retention:** the pilot's keys and counters are deleted when the pilot ends. They hold no personal data.
@@ -300,7 +331,7 @@ None. Testers are told about new and ending keys by whoever handed them out.
 
 Slice 8a writes a short guide in English for the pilot's developer, next to the code of the API. It tells:
 - the address, how to send the key, and how to get the description
-- which operations give the calendar, results and competitor history, with one example of each
+- which operations give the calendar, results, matches and brackets, and competitor history, with one example of each
 - paging, caching, error codes and limits. After a 429 the app waits for `Retry-After`; after a 401 it asks for the key again
 - that anything may change during the pilot, and that the app must ignore fields it doesn't know
 - **handling the key:** the tester pastes it once. The app encrypts it with a key made in Android Keystore, and never puts it in the app file, logs, crash reports, addresses or backups
@@ -320,8 +351,6 @@ Slice 8a writes a short guide in English for the pilot's developer, next to the 
 
 | Question | Working assumption built | Affects |
 |---|---|---|
-| Q38 — Which operations outside apps get | Public reads only, marked operation by operation | `BR-API-011`, `BR-API-017` |
+| Q38 — Which operations outside apps get | Reading public data only, marked operation by operation | `BR-API-011`, `BR-API-017` |
 | Q130 — Years of birth of minors in the public list | Shown. Settled before real data | Section 9, slice 8e |
-| Q175 — Competitor search for outside apps | Offered, with 30 searches in 5 minutes for each key | `BR-API-015`, `BR-API-022`, `AC-API-009` |
 | Q177 — Handing out keys to more than 10 to 20 testers | Not decided. The first testers get their key as text | `BR-API-028` |
-| Q176 — Limit and lifetime of a pilot key | 600 requests in 5 minutes, at most 90 days | `BR-API-021`, `BR-API-022`, `AC-API-014`, `AC-API-016` |
