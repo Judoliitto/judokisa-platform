@@ -13,6 +13,14 @@ export function fold(text: string): string {
   return folded;
 }
 
+/**
+ * Whether text from a request can be given to the database, which refuses NUL, and is well-formed
+ * Unicode, which only a JSON string can fail to be.
+ */
+export function isStorableText(text: string): boolean {
+  return text.isWellFormed() && !text.includes("\0");
+}
+
 /** The SQL that folds a text column like `fold()` does. */
 export function foldSql(column: string): string {
   return `translate(lower(${column}), '${FOLD_FROM}', '${FOLD_TO}')`;
