@@ -104,6 +104,40 @@ tags:
     description: Users, roles, clubs, merges, reports, moderation, audit log (features/admin.md)
 
 paths:
+  /openapi.json:
+    get:
+      operationId: getApiDescription
+      tags: [open-api]
+      summary: The description of this API
+      description: |
+        This document: OpenAPI 3.1 as JSON, made from the version of the API that answers. It lists
+        the operations that outside apps can use, and says for each whether it needs a key. The
+        answer is the same for every caller.
+      x-permission: api_description.view
+      x-public-api: public-read
+      x-cache: public-slow
+      security: [{}, { appKey: [] }, { accountToken: [] }]
+      responses:
+        '200':
+          description: The description.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiDescription' }
+              example:
+                openapi: 3.1.0
+                info: { title: Judokisa API, version: 1.0.0-draft }
+                paths:
+                  /clubs:
+                    get:
+                      operationId: listClubs
+                      summary: List and search clubs
+                      responses:
+                        '200': { description: The clubs. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
 
   /auth/refresh:
     post:
@@ -2797,6 +2831,17 @@ components:
       schema: { type: string }
 
   schemas:
+    ApiDescription:
+      type: object
+      description: An OpenAPI 3.1 document.
+      required: [openapi, info, paths]
+      properties:
+        openapi: { type: string }
+        info: { type: object }
+        servers: { type: array, items: { type: object } }
+        tags: { type: array, items: { type: object } }
+        paths: { type: object }
+        components: { type: object }
     LocalKeys:
       type: object
       required: [keys]
