@@ -130,7 +130,7 @@ Public operations accept requests with no credential at all (authorization.md §
 | Public, live (match list, results of a running competition, competitor pages) | `public, max-age=5` | The match list and results are polled by pages (ADR-0006); a hidden competitor page is gone within 10 seconds (BR-REC-008) |
 | Anything that depends on who asks, and every error | `private, no-store` | Never cached by CloudFront |
 
-Public responses never depend on who is asking, so they are identical for all visitors and safe to cache: a signed-in user or app reading a public operation gets the same body and headers as a visitor. A response never sets a cookie or `Vary` when it is public. Each operation's cache class is set with `x-cache: public-slow | public-live | private` in openapi.yaml.
+Public responses never depend on who is asking, so they are identical for all visitors and safe to cache: a signed-in user or app reading a public operation gets the same body and headers as a visitor. The exception is a request with an app key: its key and limit are checked every time, so its answer is `private` with the same `max-age`, and it may be 401, 403 or 429 (`BR-API-016`, `BR-API-017`, `BR-API-026`). A response never sets a cookie or `Vary` when it is public. Each operation's cache class is set with `x-cache: public-slow | public-live | private` in openapi.yaml.
 
 ## 11. Rate limits
 

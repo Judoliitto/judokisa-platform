@@ -46,7 +46,7 @@ Uses the tables of domain-model.md §8.
 
 ## 4. API
 
-**One new operation, `getApiDescription`:** `GET /openapi.json`, a public read with the cache class `public-slow`. It answers OpenAPI 3.1 as JSON.
+**One new operation, `getApiDescription`:** `GET /openapi.json`, marked `x-public-api: public-read` with the cache class `public-slow`. A caller with a key may therefore read it, and the description lists it too. It answers OpenAPI 3.1 as JSON.
 
 It needs a new action, `api_description.view`, granted to `public`. That grant is Markus's decision (#737) and gets a PR of its own. The operation is then added to `openapi.yaml` and to a table here.
 
@@ -93,13 +93,19 @@ None. Keys are handled with a command (`BR-API-023`).
 | `BR-API-022` | Limits are counted for each key: 600 requests in 5 minutes, of which at most 30 are competitor searches. Over a limit the answer is 429 with `Retry-After`. The count is shared by all running copies of the API | operations.md §10, Q175 and Q176 (working assumptions) |
 | `BR-API-023` | Keys are made, listed and revoked with a command, by someone with access to that environment's database. The list shows ID, label, dates and whether the key is valid. The command isn't run in CI, because the new key would be in its log. A key works only in the environment where it was made | Q172 |
 
+### Handing out a key (slice 8b)
+
+| ID | Rule | Source |
+|---|---|---|
+| `BR-API-028` | For the first 10 to 20 testers, the command shows the key as text. Whoever made it sends it privately to one tester, who pastes it into the app once. There is no QR code, invite link or registration in the app. How keys are handed out is decided again before there are more testers (Q177) | Markus, 27.12.2026 |
+
 ### Closed mode (slice 8b)
 
 | ID | Rule | Source |
 |---|---|---|
 | `BR-API-024` | In closed mode, every request under `/api/v1` without a valid key gets 401, also for public data, for unknown addresses and for signed-in users. The one exception is the health check, which returns no data (operations.md §3) | Q172, temporary exception to `BR-AUTH-022` |
 | `BR-API-025` | Closed or open is a setting of the environment. In staging and production the API doesn't start if the setting is missing. Local and preview are open by default | Q172 |
-| `BR-API-026` | In closed mode no answer may be stored in a shared cache: public reads answer `private` with the same `max-age` as in open mode. The app itself may cache them | conventions.md §10 |
+| `BR-API-026` | In closed mode, and in open mode for a request with a key, no answer is stored in a shared cache or served from one: public reads answer `private` with the same `max-age` as for a visitor. The app itself may cache them. So the key and its limit are checked on every request that reaches Judokisa | conventions.md §10 |
 | `BR-API-027` | Open mode works as before: public data needs no key (`BR-AUTH-022`) | §4.19 |
 
 ## 7. Acceptance criteria
@@ -216,11 +222,11 @@ Then the command refuses
 
 ### `AC-API-015` — The key is shown once and never stored or logged
 
-Verifies: `BR-API-019`, `BR-API-020`, `BR-API-023`
+Verifies: `BR-API-019`, `BR-API-020`, `BR-API-023`, `BR-API-028`
 
 ```gherkin
 When someone makes the key "tester-3" with the command
-Then the command shows the key once
+Then the command shows the key once, as text that can be copied
 And the database has only its hash
 When the app makes one request with the key, and one with a wrong key
 Then the log has the ID of "tester-3", and neither of the keys
@@ -265,7 +271,7 @@ Then it stops with an error that names the setting
 
 ### `AC-API-019` — Open mode still needs no key
 
-Verifies: `BR-API-016`, `BR-API-027`
+Verifies: `BR-API-016`, `BR-API-026`, `BR-API-027`
 
 ```gherkin
 Given an API in open mode
@@ -273,6 +279,8 @@ When a visitor without a key gets the competition list
 Then they get the competitions
 When a caller sends a revoked key
 Then the answer is 401 "unauthenticated"
+When a caller with a valid key gets the competition list
+Then the answer has "Cache-Control: private, max-age=60"
 ```
 
 A request with both a key and a sign-in token gets 400 `multiple_credentials` (authorization.md §3), as today.
@@ -295,13 +303,14 @@ Slice 8a writes a short guide in English for the pilot's developer, next to the 
 - which operations give the calendar, results and competitor history, with one example of each
 - paging, caching, error codes and limits. After a 429 the app waits for `Retry-After`; after a 401 it asks for the key again
 - that anything may change during the pilot, and that the app must ignore fields it doesn't know
-- **handling the key:** the tester enters or scans it once. The app encrypts it with a key made in Android Keystore, and never puts it in the app file, logs, crash reports, addresses or backups
+- **handling the key:** the tester pastes it once. The app encrypts it with a key made in Android Keystore, and never puts it in the app file, logs, crash reports, addresses or backups
 - how to report a problem or a lost key
 
 ## 10. Edge cases
 
 - **A tester takes the key from their own phone.** Nothing prevents it. The key reads only public data, has its own limit and can be revoked.
 - **A phone is lost or changed:** the old key is revoked and a new one made. A backup restored to a new phone can't decrypt the key, so the app asks for it again.
+- **A shared cache in front of the API** (CloudFront, later) must pass every request with a key on to the API, because a cached answer would skip the check.
 - **Guessing keys:** 128 random bits can't be guessed. API Gateway's throttling (slice 0b) limits the load from wrong keys.
 - **Many requests at once with one key:** counting must not make requests fail or wait for each other. Requests sent one at a time are counted exactly; a few over the limit are acceptable when many are sent at once.
 - **The website in a closed environment** doesn't work, because its visitors have no key. The website isn't deployed in the pilot's environment.
@@ -314,4 +323,5 @@ Slice 8a writes a short guide in English for the pilot's developer, next to the 
 | Q38 — Which operations outside apps get | Public reads only, marked operation by operation | `BR-API-011`, `BR-API-017` |
 | Q130 — Years of birth of minors in the public list | Shown. Settled before real data | Section 9, slice 8e |
 | Q175 — Competitor search for outside apps | Offered, with 30 searches in 5 minutes for each key | `BR-API-015`, `BR-API-022`, `AC-API-009` |
+| Q177 — Handing out keys to more than 10 to 20 testers | Not decided. The first testers get their key as text | `BR-API-028` |
 | Q176 — Limit and lifetime of a pilot key | 600 requests in 5 minutes, at most 90 days | `BR-API-021`, `BR-API-022`, `AC-API-014`, `AC-API-016` |
