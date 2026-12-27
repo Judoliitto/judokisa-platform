@@ -77,9 +77,28 @@ describe("OpenAPI contract and x-permission", () => {
       const firstParty = spec({ ...operation, "x-public-api": "first-party" });
       const publicRead = spec({ ...operation, "x-public-api": "public-read" });
       const closed = { ...route, firstParty: true } as Route;
-      assert.equal(contractMismatches([route], firstParty).length, 1);
-      assert.equal(contractMismatches([closed], publicRead).length, 1);
+      assert.match(contractMismatches([route], firstParty).join("\n"), /is open to other sites/);
+      assert.match(contractMismatches([closed], publicRead).join("\n"), /is first-party, but not/);
       assert.deepEqual(contractMismatches([closed], firstParty), []);
+    });
+
+    it("BR-API-017: fails when an operation is offered to outside apps on one side only", () => {
+      const operation = {
+        operationId: "listCompetitions",
+        "x-permission": "competition.view_public",
+        "x-cache": "private",
+      };
+      const kept = { ...route, cache: "private" } as Route;
+      const offered = spec({ ...operation, "x-public-api": "public-read" });
+      assert.match(
+        contractMismatches([kept], offered).join("\n"),
+        /is not offered to outside apps/,
+      );
+      const firstParty = spec({ ...operation, "x-cache": "public-slow" });
+      assert.match(
+        contractMismatches([route], firstParty).join("\n"),
+        /is offered to outside apps/,
+      );
     });
   });
 });

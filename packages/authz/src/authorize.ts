@@ -24,7 +24,8 @@ export type ClubRoleId = {
 /** Who is calling (authorization.md §3). Every request resolves to exactly one. */
 export type Principal =
   | { readonly kind: "visitor" }
-  | { readonly kind: "public_read_app"; readonly appId: string }
+  /** An outside app with a valid key; `credentialId` tells which of the app's keys (BR-API-018). */
+  | { readonly kind: "public_read_app"; readonly appId: string; readonly credentialId: string }
   /** A verified identity-service user with no account yet; `subject` is its user ID (ADR-0004). */
   | { readonly kind: "new_identity"; readonly subject: string }
   | AccountPrincipal
@@ -85,6 +86,7 @@ export interface ResourceFacts {
 }
 
 export type DenyReason =
+  | "operation_not_offered"
   | "unknown_action"
   | "action_not_active"
   | "principal_restricted"
@@ -316,6 +318,19 @@ export function authorize(
     case "account":
       return decideByRoles(action, resource, accountRoles(principal), principal);
   }
+}
+
+/**
+ * Whether the caller may use the operation at all, asked before `authorize`: a caller with an app key
+ * gets only what is offered to outside apps, also when a visitor may do the action (BR-API-017).
+ */
+export function authorizeOperation(
+  principal: Principal,
+  operation: { readonly offeredToApps: boolean },
+): { readonly allowed: true } | Extract<Decision, { allowed: false }> {
+  return principal.kind === "public_read_app" && !operation.offeredToApps
+    ? { allowed: false, reason: "operation_not_offered" }
+    : { allowed: true };
 }
 
 export interface HeldRoles {

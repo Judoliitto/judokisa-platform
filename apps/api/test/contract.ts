@@ -1,10 +1,11 @@
 // Compares the route table with the API contract (operations.md §6 "OpenAPI contract and
 // x-permission"): every route must be an operation in specs/api/openapi.yaml with the same
 // method, path, operationId, x-permission and, for GET, x-cache. A public read is open to other sites
-// only when its x-public-api is public-read (api/conventions.md §12).
+// only when its x-public-api is public-read (api/conventions.md §12), and callers with an app key get
+// exactly the operations that openapi.yaml offers to outside apps (BR-API-017).
 import { readFileSync } from "node:fs";
 import { parse } from "yaml";
-import type { Route } from "../src/route.ts";
+import { isOfferedToApps, isOpenToOtherSites, type Route } from "../src/route.ts";
 
 export interface OpenApiOperation {
   operationId?: string;
@@ -20,6 +21,9 @@ export function readContract(): OpenApiDocument {
   const file = new URL("../../../specs/api/openapi.yaml", import.meta.url);
   return parse(readFileSync(file, "utf8")) as OpenApiDocument;
 }
+
+/** The `x-public-api` values that a caller with an app key may use (BR-API-017). */
+export const OFFERED_TO_APPS: ReadonlySet<string | undefined> = new Set(["public-read"]);
 
 /** One line per difference; empty when the routes match the contract. */
 export function contractMismatches(routes: readonly Route[], contract: OpenApiDocument): string[] {
@@ -44,11 +48,17 @@ export function contractMismatches(routes: readonly Route[], contract: OpenApiDo
         `${where}: cache ${route.cache}, openapi.yaml has x-cache ${String(operation["x-cache"])}`,
       );
     }
-    const isOpen = route.method === "get" && route.cache !== "private" && !route.firstParty;
-    if (isOpen && operation["x-public-api"] !== "public-read") {
+    const publicApi = operation["x-public-api"];
+    // Both ways: what openapi.yaml offers must also be served to a caller with a key.
+    if (isOfferedToApps(route) !== OFFERED_TO_APPS.has(publicApi)) {
+      problems.push(
+        `${where} is ${isOfferedToApps(route) ? "" : "not "}offered to outside apps, but openapi.yaml has x-public-api ${String(publicApi)}`,
+      );
+    }
+    if (isOpenToOtherSites(route) && publicApi !== "public-read") {
       problems.push(`${where} is open to other sites, but not public-read in openapi.yaml`);
     }
-    if (route.firstParty && operation["x-public-api"] !== "first-party") {
+    if (route.firstParty && publicApi !== "first-party") {
       problems.push(`${where} is first-party, but not in openapi.yaml`);
     }
   }

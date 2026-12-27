@@ -64,6 +64,10 @@ const SHARED: Record<string, { title: string; detail: string }> = {
     detail: "A valid credential is needed for this operation.",
   },
   forbidden: { title: "Forbidden", detail: "The caller may not do this action." },
+  operation_not_offered: {
+    title: "Operation not offered",
+    detail: "The key is valid, but this operation is not offered to outside apps.",
+  },
   not_found: { title: "Not found", detail: "The resource does not exist or is not visible." },
   conflict: { title: "Conflict", detail: "The request conflicts with the current state." },
   idempotency_key_reused: {

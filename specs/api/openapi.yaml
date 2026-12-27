@@ -3796,6 +3796,7 @@ components:
         - if_match_required        # 400 an edit or action without If-Match
         - unauthenticated          # 401 credential missing, expired, revoked or blacklisted
         - forbidden                # 403 may see the resource but not do this
+        - operation_not_offered    # 403 valid app key, operation not offered to outside apps (BR-API-017)
         - not_found                # 404 does not exist or may not be seen (authorization.md §10)
         - conflict                 # 409 conflicts with the current state; features use specific codes
         - idempotency_key_reused   # 409 same Idempotency-Key, different body
