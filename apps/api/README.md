@@ -25,7 +25,8 @@ an action that visitors may not do stops start-up. Anything that depends on the 
 ## Open and closed mode
 
 `JUDOKISA_API_ACCESS` is `open` or `closed` (BR-API-024, BR-API-025). In closed mode every request
-without a valid app key gets the same 401, before the router looks at its address, method or body.
+without a valid app key gets the same 401, before the router looks at its address, method or body. The one request answered without a key is
+`GET /api/v1/openapi.json`, the API's description (`needsNoKey` in `src/principal.ts`).
 The API doesn't start with an unknown value, or without the setting in staging and production.
 Local and preview are open by default.
 

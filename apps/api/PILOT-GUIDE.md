@@ -18,7 +18,8 @@ export KEY="YOUR-APP-KEY"
 
 `API-ADDRESS` is a placeholder. You get the real address with your key.
 
-Send the key in the `Judokisa-App-Key` header of every request. Never put it in an address. Don't send
+Send the key in the `Judokisa-App-Key` header of every request. Only reading the API description,
+below, needs none. Never put it in an address. Don't send
 an `Authorization` header: signing in isn't offered to outside apps, and a request with both gets 400
 `multiple_credentials`.
 
@@ -29,11 +30,14 @@ to you when that is.
 
 The full description (OpenAPI 3.1) lists every operation you can use, with its parameters, answers,
 error codes and examples. It comes from the version of the API that answers, so it is up to date
-when this guide is not.
+when this guide is not. You can read it without a key, so you can start before you have one:
 
 ```bash
-curl -H "Judokisa-App-Key: $KEY" "$API/openapi.json"
+curl "$API/openapi.json"
 ```
+
+Without a key, its answer may also be stored in shared caches (`public`). A key that doesn't work
+gets 401 here too.
 
 ## What to use
 

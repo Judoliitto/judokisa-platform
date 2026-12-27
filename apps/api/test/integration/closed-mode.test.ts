@@ -85,7 +85,7 @@ describe("open and closed mode on the seeded database", () => {
     await db.pool().query("DELETE FROM app_credentials");
   });
 
-  describe("AC-API-010: closed mode refuses everyone without a key", () => {
+  describe("AC-API-010: closed mode refuses everyone without a key, except for the description", () => {
     const REFUSED = {
       status: 401,
       headers: { "cache-control": "private, no-store", "content-type": "application/problem+json" },
@@ -124,6 +124,18 @@ describe("open and closed mode on the seeded database", () => {
         ["/api/v1/competitions/%E0%A4%A"],
         ["/api/v1/competitions?limit=wrong&cursor=wrong"],
         ["/api/v1/auth/local/jwks"],
+        // Next to the description, which is the one read without a key.
+        ["/openapi.json"],
+        ["/api/v1/openapi"],
+        ["/api/v1/openapi.json/"],
+        ["/api/v1/openapi.json.bak"],
+        ["/api/v1//openapi.json"],
+        ["/api/v1/OPENAPI.JSON"],
+        ["/api/v2/openapi.json"],
+        ["/api/v1/openapi.json", { method: "POST" }],
+        ["/api/v1/openapi.json", { method: "PUT" }],
+        ["/api/v1/openapi.json", { method: "DELETE" }],
+        ["/api/v1/openapi.json", { method: "OPTIONS" }],
         ["/api/v1/auth/refresh", { method: "POST", headers: { cookie: "__Secure-judokisa=x" } }],
         ["/api/v1/competitions", { method: "DELETE" }],
         ["/api/v1/competitions", { method: "POST", headers: json, body: "{ not JSON" }],
@@ -150,14 +162,39 @@ describe("open and closed mode on the seeded database", () => {
       const head = await send("closed", "/api/v1/competitions", { method: "HEAD" });
       assert.deepEqual(head, { ...REFUSED, body: "" });
       assert.deepEqual(await send("closed", "/api/v1/nothing-here", { method: "HEAD" }), head);
+      assert.deepEqual(await send("closed", "/api/v1/openapi.json", { method: "HEAD" }), head);
     });
 
     it("BR-API-024: every built operation refuses a caller without a key", async () => {
-      for (const { method, path } of routes) {
+      for (const { operationId, method, path } of routes) {
+        if (operationId === "getApiDescription") continue;
         const address = path.replace(/\{\w+\}/g, "0193a5c0-0000-7000-8000-000000000207");
         const answer = await send("closed", `/api/v1${address}`, { method: method.toUpperCase() });
         assert.deepEqual(answer, REFUSED, `${method} ${path}`);
       }
+    });
+
+    it("AC-API-010: the description is read without a key, but not with one that doesn't work", async () => {
+      const read = await send("closed", "/api/v1/openapi.json");
+      assert.equal(read.status, 200);
+      assert.equal(read.headers["access-control-allow-origin"], "*");
+      assert.deepEqual(queries, [], "nothing is looked up");
+
+      const expired = await command("make", "tester-1", "2026-12-31");
+      await db.pool().query("UPDATE app_credentials SET expires_at = $1", [clock.now()]);
+      const { id, key: revoked } = await make("tester-2");
+      await command("revoke", id);
+      const ended = /Key: +(\S+)/.exec(expired)?.[1] ?? "";
+      for (const wrong of [ended, revoked, newAppKey(), "wrong", ""]) {
+        assert.deepEqual(await send("closed", "/api/v1/openapi.json", withKey(wrong)), REFUSED);
+      }
+    });
+
+    it("BR-API-024: a sign-in token on the description is checked as in open mode", async () => {
+      const token = { headers: { authorization: "Bearer abc" } };
+      const closed = await send("closed", "/api/v1/openapi.json", token);
+      assert.equal(closed.status, 401);
+      assert.equal((await send("open", "/api/v1/openapi.json", token)).status, 401);
     });
 
     it("BR-API-024: a signed-in user is refused too", async () => {
@@ -184,6 +221,10 @@ describe("open and closed mode on the seeded database", () => {
           }),
       });
       assert.equal((await app.request("/api/v1/competitions")).status, 401);
+      // Except the description, which they get as a visitor does.
+      const description = await app.request("/api/v1/openapi.json");
+      assert.equal(description.status, 200);
+      assert.equal(description.headers.get("cache-control"), `public, ${SLOW}`);
     });
 
     it("BR-API-016: a wrong or revoked key is refused in the same way, also with a sign-in token", async () => {
@@ -227,7 +268,17 @@ describe("open and closed mode on the seeded database", () => {
     );
   });
 
-  it("AC-API-008: the description requires the key in closed mode, and shows it as optional in open mode except where only a key gives access", async () => {
+  it("AC-API-017: the description is private with a key, and public without one", async () => {
+    const { key } = await make("tester-1");
+    const path = "/api/v1/openapi.json";
+    const app = await send("closed", path, withKey(key));
+    const nobody = await send("closed", path);
+    assert.equal(app.headers["cache-control"], `private, ${SLOW}`);
+    assert.equal(nobody.headers["cache-control"], `public, ${SLOW}`);
+    assert.equal(nobody.body, app.body);
+  });
+
+  it("AC-API-008: in closed mode every operation but reading the description requires the key, and in open mode only those offered with a key alone", async () => {
     const { key } = await make("tester-1");
     const path = "/api/v1/openapi.json";
     interface Description {
@@ -236,6 +287,7 @@ describe("open and closed mode on the seeded database", () => {
     }
     for (const [access, init, security] of [
       ["closed", withKey(key), [{ appKey: [] }]],
+      ["closed", {}, [{ appKey: [] }]],
       ["open", {}, [{}, { appKey: [] }]],
     ] as const) {
       const answer = await send(access, path, init);
@@ -252,7 +304,8 @@ describe("open and closed mode on the seeded database", () => {
         // Offered only with a key, also in open mode (open-api.md §4).
         const keyOnly = ["getClassResults", "searchCompetitors"].includes(operationId);
         if (keyOnly) required.push(operationId);
-        assert.deepEqual(shown, keyOnly ? [{ appKey: [] }] : security, operationId);
+        const expected = operationId === "getApiDescription" ? [{}, { appKey: [] }] : security;
+        assert.deepEqual(shown, keyOnly ? [{ appKey: [] }] : expected, operationId);
       }
       assert.equal(required.length, 2, "both are in the description");
     }

@@ -1,4 +1,4 @@
-import { describeApi, readContract, type Contract } from "../api-description.ts";
+import { DESCRIPTION_PATH, describeApi, readContract, type Contract } from "../api-description.ts";
 import type { ApiAccess } from "../config.ts";
 import { defineRoute, type Route } from "../route.ts";
 
@@ -13,7 +13,7 @@ export function apiDescriptionRoutes(builtRoutes: () => readonly Route[]): reado
     defineRoute({
       operationId: "getApiDescription",
       method: "get",
-      path: "/openapi.json",
+      path: DESCRIPTION_PATH,
       permission: "api_description.view",
       cache: "public-slow",
       handler: ({ access }) => {
