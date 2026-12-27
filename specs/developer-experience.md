@@ -149,7 +149,17 @@ The rule is decided once, by licence category and by whether the code ships to u
 **When the check fails:**
 1. Choose another package; or
 2. move it to `devDependencies` if it really is a development tool; or
-3. raise it with the product owner. An agreed exception is recorded in [tools/licence-exceptions.json](../tools/licence-exceptions.json) as `"package-name": "reason and date"`.
+3. raise it with the product owner. An agreed exception is recorded in [tools/licence-exceptions.json](../tools/licence-exceptions.json).
+
+**Format of an exception:**
+
+```json
+{ "package-name": { "tiers": ["dev"], "reason": "who agreed it, when and why" } }
+```
+
+- `tiers` lists where the exception was agreed to apply: `"prod"` for shipped code, `"dev"` for development tools. It applies nowhere else, so a package excepted only as a development tool still fails when shipped code depends on it.
+- A package that needs the exception in both tiers lists both.
+- An entry without a known tier or without a reason fails the check and excepts nothing.
 
 Changing the table above is a change to this spec and goes through a pull request that the product owner reviews.
 
