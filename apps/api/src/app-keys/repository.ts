@@ -44,6 +44,10 @@ export async function listAppCredentials(db: Tx): Promise<AppCredentialRow[]> {
   return rows;
 }
 
+/**
+ * Changes the app's row too, so that of two keys made at once one conflicts and is tried again. It
+ * then sees the other's label (#784).
+ */
 export async function insertPilotCredential(
   tx: Tx,
   credential: { id: string; label: string; secretHash: string; expiresAt: Date },
@@ -51,7 +55,8 @@ export async function insertPilotCredential(
 ): Promise<void> {
   await tx.query(
     `INSERT INTO app_clients (id, name, kind, status, created_at, updated_at)
-     VALUES ($1, 'API pilot', 'public_read', 'active', $2, $2) ON CONFLICT (id) DO NOTHING`,
+     VALUES ($1, 'API pilot', 'public_read', 'active', $2, $2)
+     ON CONFLICT (id) DO UPDATE SET updated_at = EXCLUDED.updated_at`,
     [PILOT_APP_ID, now],
   );
   await tx.query(
