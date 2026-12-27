@@ -126,7 +126,7 @@ export function createApp(options: AppOptions): Hono {
     } catch (error) {
       // Without a count there would be no limit, so the request is refused (Q178).
       loggerFor(c).error("app_key.count_failed", errorFields(error));
-      throw problem(503, "service_unavailable");
+      throw problem(503, "service_unavailable", { headers: { "retry-after": "5" } });
     }
     if (decision.allowed) return;
     loggerFor(c).info("app_key.rate_limited", { competitorSearch: isCompetitorSearch });

@@ -16,7 +16,13 @@ import { testServices } from "./services.ts";
 const OFFERED_NEXT = ["getClassResults", "searchCompetitors"];
 
 /** Status and codes of each error that an operation can answer. */
-const KEY = { 401: ["unauthenticated"], 429: ["rate_limited"], 500: ["internal_error"] };
+const KEY = {
+  401: ["unauthenticated"],
+  429: ["rate_limited"],
+  500: ["internal_error"],
+  // A request with a key that can't be counted (src/app.ts).
+  503: ["service_unavailable"],
+};
 const PLAIN = { ...KEY, 400: ["multiple_credentials"] };
 const RECORD = { ...PLAIN, 404: ["not_found"] };
 const PAGED = { ...KEY, 400: ["malformed_request", "multiple_credentials"] };
