@@ -1,5 +1,7 @@
 // The API router: one place where every operation is authorized (AGENTS.md hard rule 1,
 // specs/authorization.md §11). For each request, in this order:
+//   0. in closed mode, refuse with the same 401 every request without a valid app key, whatever its
+//      address, method or body (BR-API-024). This is before the route is known;
 //   1. resolve the principal from the credential, and refuse with 403 `operation_not_offered` a
 //      caller with an app key when the operation isn't offered to outside apps (BR-API-017);
 //   2. read the JSON body, if any (conventions §13); an `upload` route's handler reads its own;
@@ -14,6 +16,7 @@
 // IDs cannot be probed (BR-AUTH-015, authorization.md §10).
 // A public read (a GET whose `x-cache` is public) is cached and shared, so its scope loader and
 // handler see a visitor whoever calls: the response cannot vary by caller (BR-API-007).
+// The answer to a caller with an app key is `private`: the key is checked every time (BR-API-026).
 // Routes are registered only here, from the route table; there is no other way to add one.
 import {
   authorize,
@@ -28,7 +31,8 @@ import {
 import { TransactionConflictError } from "@judokisa/db";
 import { code, createLogger, errorFields, logId, type Logger } from "@judokisa/log";
 import { getCookie } from "hono/cookie";
-import { Hono, type Context } from "hono";
+import { Hono, type Context, type Next } from "hono";
+import type { ApiAccess } from "./config.ts";
 import { credentialResolver, type PrincipalResolver } from "./principal.ts";
 import { ApiProblem, problem, problemBody } from "./problem.ts";
 import {
@@ -63,6 +67,8 @@ const CALLER_HEADERS = ["set-cookie", "vary"] as const;
 export interface AppOptions {
   readonly routes: readonly Route[];
   readonly services: Services;
+  /** `closed`: only callers with a valid app key are answered (BR-API-024). Default `open`. */
+  readonly access?: ApiAccess;
   /** How credentials become principals. Tests pass their own; the server uses the default. */
   readonly resolvePrincipal?: PrincipalResolver;
   /** Where log lines go. Default: standard output. */
@@ -77,9 +83,9 @@ export function honoPath(path: string): string {
 }
 
 export function createApp(options: AppOptions): Hono {
-  const { routes, services, logSink, onDecision } = options;
+  const { routes, services, logSink, onDecision, access = "open" } = options;
   checkRequiredDependencies(services);
-  const resolve = options.resolvePrincipal ?? credentialResolver(services);
+  const resolve = options.resolvePrincipal ?? credentialResolver(services, access);
   const app = new Hono();
   const loggers = new WeakMap<Request, Logger>();
   const matchedRoutes = new WeakMap<Request, Route>();
@@ -94,12 +100,32 @@ export function createApp(options: AppOptions): Hono {
 
   checkRouteTable(routes);
 
+  /** Resolved once for each request. From then on its log lines name the caller. */
+  const principals = new WeakMap<Request, Principal>();
+  const principalOf = async (c: Context): Promise<Principal> => {
+    const known = principals.get(c.req.raw);
+    if (known) return known;
+    const principal = await resolve(c.req.raw);
+    principals.set(c.req.raw, principal);
+    loggers.set(c.req.raw, callerLogger(loggerFor(c), principal));
+    return principal;
+  };
+
+  if (access === "closed") {
+    // On every address, also those that aren't there. The health check, which isn't built yet, will
+    // be the one exception: exempt that exact address and method, never a prefix.
+    app.use("*", async (c: Context, next: Next) => {
+      const principal = await principalOf(c);
+      if (principal.kind !== "public_read_app") throw problem(401, "unauthenticated");
+      await next();
+    });
+  }
+
   for (const route of routes) {
     app.on(route.method.toUpperCase(), honoPath(route.path), async (c) => {
       matchedRoutes.set(c.req.raw, route);
-      const principal = await resolve(c.req.raw);
-      const log = callerLogger(loggerFor(c), principal);
-      loggers.set(c.req.raw, log);
+      const principal = await principalOf(c);
+      const log = loggerFor(c);
       const usesCookie = route.operationId === "refreshSession" || route.operationId === "signOut";
       const sessionCookie = usesCookie ? getCookie(c, "__Secure-judokisa") : undefined;
       if (sessionCookie && principal.kind !== "visitor") throw problem(400, "multiple_credentials");
@@ -120,6 +146,7 @@ export function createApp(options: AppOptions): Hono {
       const context: RequestContext = {
         ...(sessionCookie ? { sessionCookie } : {}),
         principal: isPublicRead(route) ? EVERY_CALLER : principal,
+        access,
         params: c.req.param(),
         ifMatch: c.req.header("if-match"),
         idempotencyKey: c.req.header("idempotency-key"),
@@ -153,11 +180,13 @@ export function createApp(options: AppOptions): Hono {
       const result = await route.handler(
         listed?.allowed ? { ...context, listFilter: listed.filter } : context,
       );
-      return respond(route, result, log);
+      return respond(route, result, log, principal);
     });
   }
 
-  app.notFound(() => {
+  app.notFound(async (c) => {
+    // A key that doesn't work gets 401 on any address (BR-API-016).
+    if (c.req.header("judokisa-app-key") !== undefined) await principalOf(c);
     throw problem(404, "not_found");
   });
 
@@ -249,13 +278,17 @@ function deniedProblem(
     : problem(404, "not_found");
 }
 
-function respond(route: Route, result: ApiResult, log: Logger): Response {
+/** What the response says about caching. Only an answer to a caller without a key may be shared. */
+function cacheControl(route: Route, principal: Principal): string {
+  if (route.method !== "get") return CACHE_CONTROL.private;
+  const value = CACHE_CONTROL[route.cache];
+  return principal.kind === "public_read_app" ? value.replace(/^public\b/, "private") : value;
+}
+
+function respond(route: Route, result: ApiResult, log: Logger, principal: Principal): Response {
   const status = result.status ?? 200;
   const headers = new Headers(result.headers);
-  headers.set(
-    "cache-control",
-    route.method === "get" ? CACHE_CONTROL[route.cache] : CACHE_CONTROL.private,
-  );
+  headers.set("cache-control", cacheControl(route, principal));
   if (isPublicRead(route)) {
     for (const name of CALLER_HEADERS) headers.delete(name);
   }

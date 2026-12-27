@@ -127,13 +127,92 @@ describe("AC-DEV-004: development features refuse to start in staging", () => {
   });
 
   it("starts in production without development features", () => {
-    const config = readApiConfig({ JUDOKISA_ENV: "production", PORT: "3000" });
+    const config = readApiConfig({
+      JUDOKISA_ENV: "production",
+      JUDOKISA_API_ACCESS: "open",
+      PORT: "3000",
+    });
     assert.equal(config.environment, "production");
     assert.equal(config.port, 3000);
   });
 
   it("an unknown JUDOKISA_ENV refuses to start", () => {
     assert.throws(() => readApiConfig({ JUDOKISA_ENV: "prod" }), ConfigError);
+  });
+});
+
+describe("AC-API-018: the setting for open or closed mode can't be forgotten", () => {
+  const DATABASE_URL = "postgres://localhost:1/none";
+
+  it("AC-API-018: the API configured for staging without the setting stops with an error that names it", async () => {
+    const port = await freePort();
+    const result = await startApi({ JUDOKISA_ENV: "staging", DATABASE_URL, PORT: String(port) });
+    assert.notEqual(result.code, 0, "start-up must fail");
+    assert.match(result.output, /JUDOKISA_API_ACCESS is missing in staging/);
+    assert.match(result.output, /api\.start_refused/);
+    assert.doesNotMatch(result.output, /api\.started/);
+  });
+
+  it("BR-API-025: a missing setting is refused in staging and production, and open elsewhere", () => {
+    for (const value of [{}, { JUDOKISA_API_ACCESS: "" }]) {
+      for (const environment of ["staging", "production"]) {
+        assert.throws(() => readApiConfig({ JUDOKISA_ENV: environment, ...value }), {
+          name: "ConfigError",
+          message: /JUDOKISA_API_ACCESS/,
+        });
+      }
+      // A missing JUDOKISA_ENV counts as production.
+      assert.throws(() => readApiConfig(value), /JUDOKISA_API_ACCESS/);
+      for (const environment of ["local", "preview"]) {
+        assert.equal(readApiConfig({ JUDOKISA_ENV: environment, ...value }).access, "open");
+      }
+    }
+  });
+
+  it("BR-API-025: an unknown value is refused everywhere, without repeating it", () => {
+    for (const environment of ["local", "preview", "staging", "production"]) {
+      for (const access of ["open", "closed"]) {
+        const config = readApiConfig({ JUDOKISA_ENV: environment, JUDOKISA_API_ACCESS: access });
+        assert.equal(config.access, access);
+      }
+      for (const wrong of ["Closed", "true", " ", "close"]) {
+        assert.throws(
+          () => readApiConfig({ JUDOKISA_ENV: environment, JUDOKISA_API_ACCESS: wrong }),
+          (error: unknown) =>
+            error instanceof ConfigError &&
+            error.message ===
+              "JUDOKISA_API_ACCESS has an unknown value. It must be open or closed (BR-API-025)",
+        );
+      }
+    }
+  });
+
+  it("BR-API-024: the server started in closed mode refuses a visitor", async () => {
+    const port = await freePort();
+    const child = spawn(process.execPath, [main], {
+      env: {
+        PATH: process.env["PATH"] ?? "",
+        JUDOKISA_ENV: "preview",
+        JUDOKISA_API_ACCESS: "closed",
+        DATABASE_URL,
+        PORT: String(port),
+      },
+      stdio: ["ignore", "pipe", "inherit"],
+    });
+    try {
+      await new Promise<void>((resolve, reject) => {
+        child.once("exit", () => {
+          reject(new Error("the API stopped"));
+        });
+        child.stdout.on("data", (chunk: Buffer) => {
+          if (chunk.toString().includes("api.started")) resolve();
+        });
+      });
+      const response = await fetch(`http://127.0.0.1:${String(port)}/api/v1/competitions`);
+      assert.equal(response.status, 401);
+    } finally {
+      child.kill("SIGKILL");
+    }
   });
 });
 

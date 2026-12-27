@@ -33,6 +33,7 @@ const transactions = createTransactionRunner(db, { forcedConflicts: config.force
 const identity = local ? await localIdentity(config.clock, transactions) : undefined;
 const app = createApp({
   routes,
+  access: config.access,
   services: {
     clock: config.clock,
     db,
@@ -49,6 +50,7 @@ const server = serve(
     log.info("api.started", {
       port: info.port,
       environment: code(config.environment),
+      access: code(config.access),
       operations: routes.length,
     });
   },

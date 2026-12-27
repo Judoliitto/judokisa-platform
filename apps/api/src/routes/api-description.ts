@@ -1,4 +1,5 @@
 import { describeApi, readContract, type Contract } from "../api-description.ts";
+import type { ApiAccess } from "../config.ts";
 import { defineRoute, type Route } from "../route.ts";
 
 /**
@@ -7,7 +8,7 @@ import { defineRoute, type Route } from "../route.ts";
  */
 export function apiDescriptionRoutes(builtRoutes: () => readonly Route[]): readonly Route[] {
   const contract = readContract();
-  let description: Contract | undefined;
+  const descriptions = new Map<ApiAccess, Contract>();
   return [
     defineRoute({
       operationId: "getApiDescription",
@@ -15,8 +16,14 @@ export function apiDescriptionRoutes(builtRoutes: () => readonly Route[]): reado
       path: "/openapi.json",
       permission: "api_description.view",
       cache: "public-slow",
-      handler: () =>
-        Promise.resolve({ body: (description ??= describeApi(contract, builtRoutes())) }),
+      handler: ({ access }) => {
+        let description = descriptions.get(access);
+        if (!description) {
+          description = describeApi(contract, builtRoutes(), { keyRequired: access === "closed" });
+          descriptions.set(access, description);
+        }
+        return Promise.resolve({ body: description });
+      },
     }),
   ];
 }
