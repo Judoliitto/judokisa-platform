@@ -4,6 +4,7 @@
 import type { ActionId, ListFilter, Principal, ResourceFacts, Scope } from "@judokisa/authz";
 import type { Clock, Pool, TransactionRunner } from "@judokisa/db";
 import type { Logger } from "@judokisa/log";
+import type { ApiAccess } from "./config.ts";
 
 export type HttpMethod = "get" | "post" | "put" | "patch" | "delete";
 
@@ -37,6 +38,8 @@ export interface UploadBody {
 export interface RequestContext {
   /** Who is calling, resolved from the credential (authorization.md §3). */
   readonly principal: Principal;
+  /** Who this environment's API answers (BR-API-024). The same for every caller. */
+  readonly access: ApiAccess;
   /** Path parameters by their OpenAPI names. */
   readonly params: Readonly<Record<string, string>>;
   readonly query: URLSearchParams;

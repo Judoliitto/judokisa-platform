@@ -113,7 +113,7 @@ None. Keys are handled with a command (`BR-API-023`).
 | ID | Rule | Source |
 |---|---|---|
 | `BR-API-024` | In closed mode, every request under `/api/v1` without a valid key gets 401, also for public data, for unknown addresses and for signed-in users. The one exception is the health check, which returns no data (operations.md §3) | Q172, temporary exception to `BR-AUTH-022` |
-| `BR-API-025` | Closed or open is a setting of the environment. In staging and production the API doesn't start if the setting is missing. Local and preview are open by default | Q172 |
+| `BR-API-025` | Closed or open is a setting of the environment, `JUDOKISA_API_ACCESS`: `open` or `closed`. The API doesn't start with any other value. In staging and production the API doesn't start if the setting is missing. Local and preview are open by default | Q172 |
 | `BR-API-026` | In closed mode, and in open mode for a request with a key, no answer is stored in a shared cache or served from one: public reads answer `private` instead of `public`, and the rest of the header is the same as for a visitor. The app itself may cache them. So the key and its limit are checked on every request that reaches Judokisa | conventions.md §10 |
 | `BR-API-027` | Open mode works as before: public data needs no key (`BR-AUTH-022`) | §4.19 |
 
@@ -316,7 +316,7 @@ When a caller with a valid key gets the competition list
 Then the answer has "Cache-Control: private, max-age=60, stale-while-revalidate=300"
 ```
 
-A request with both a key and a sign-in token gets 400 `multiple_credentials` (authorization.md §3), as today.
+A request with both a key and a sign-in token gets 400 `multiple_credentials` (authorization.md §3), as today. In closed mode the key is checked first, so without a valid key the answer is the 401 of `BR-API-024`.
 
 ## 8. Notifications
 
