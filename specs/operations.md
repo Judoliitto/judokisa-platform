@@ -76,10 +76,11 @@ Redeploy the previous release. Because migrations are backwards compatible for o
 
 ## 6. CI harness
 
-Every check runs on every pull request and blocks merge on failure, except that tests are skipped when nothing they cover changed (BR-OPS-013):
+The Checks and Local stack workflows report results on every pull request and block merge on failure. The harness selects the application and offline infrastructure suites independently (BR-OPS-013):
 
-- **Only documentation changed:** a pull request skips the unit, integration and browser tests. Documentation is Markdown, `specs/design/` and `tools/prototype-screenshots/`. Everything else is code, also `api/openapi.yaml`, `permissions.yaml`, and `sample-data.md` and `appendix-clubs.md`, which the seed is checked against. The other checks and the agent review still run.
-- **Already tested:** a push to the main branch skips the integration and browser tests when they passed on the same files, or on a commit since which only documentation changed. A skipped or cancelled run doesn't count as passed.
+- **Only documentation changed:** a pull request skips both suites. Documentation is Markdown, `specs/design/` and `tools/prototype-screenshots/`. OpenAPI, permissions and the seed sources (`sample-data.md` and `appendix-clubs.md`) are test inputs. The general repository checks and agent review still run.
+- **Only one suite's inputs changed:** a pull request with changes confined to `infra/` and documentation runs `pnpm infra:check` without application unit, integration or browser tests. A pull request with changes confined to known application-only paths in `tools/ci/scope.mjs` and documentation runs the application suite. Both run when files affect both suites or when the scope is unclear, including changes to shared dependencies, runtime configuration, migrations or CI.
+- **Already tested on main:** a push runs the offline infrastructure and application unit checks. It skips integration and browser tests when both passed on the same files, or on an ancestor followed only by documentation and infrastructure changes. A skipped or cancelled run doesn't count as passed.
 - **In doubt, the tests run.**
 
 The integration tests and the parts of the browser tests run at the same time, each on its own stack. The [command reference](../README.md#commands) lists the local commands.
@@ -206,7 +207,7 @@ Cached public pages served by CloudFront do not count against the API limits.
 | `BR-OPS-010` | CI and deploys use short-lived federated credentials only | Hard rule 5, architecture.md §6 |
 | `BR-OPS-011` | Only named operators can access production personal data, with a second factor and recorded sessions | §2.2, §7 Privacy |
 | `BR-OPS-012` | Results uploads replayed after an outage are stored once each, and the match list ends up the same as without the outage | Section 8 |
-| `BR-OPS-013` | CI skips tests only when nothing they cover changed: documentation alone in a pull request, or on the main branch code on which they already passed (section 6) | §7 Maintainability |
+| `BR-OPS-013` | A pull request can skip a test suite if none of its inputs changed. A push to main can skip integration and browser tests only if both passed with the same inputs. Missing or ambiguous evidence runs the tests (section 6) | §7 Maintainability |
 
 ## 14. Acceptance criteria
 
