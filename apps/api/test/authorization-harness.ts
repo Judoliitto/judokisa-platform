@@ -168,6 +168,7 @@ async function callRoute(route: Route, principal: Principal, facts: ResourceFact
     routes: [probe],
     services: testServices("2026-12-01T10:00:00Z"),
     resolvePrincipal: () => Promise.resolve(principal),
+    countAppRequest: () => Promise.resolve({ allowed: true }),
     logSink: () => undefined,
     onDecision: (decided) => seen.decisions.push(decided.permission),
   });

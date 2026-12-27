@@ -4,6 +4,7 @@
 //      address, method or body (BR-API-024). This is before the route is known;
 //   1. resolve the principal from the credential, and refuse with 403 `operation_not_offered` a
 //      caller with an app key when the operation isn't offered to outside apps (BR-API-017);
+//      Before that refusal, count the request for the key, and answer 429 over its limit (BR-API-022);
 //   2. read the JSON body, if any (conventions §13); an `upload` route's handler reads its own;
 //   3. refuse with 409 `date_of_birth_required` a signed-in caller whose Person has no date of
 //      birth, except on the routes marked `beforeDateOfBirth` (BR-ID-023, AC-ID-011);
@@ -32,6 +33,7 @@ import { TransactionConflictError } from "@judokisa/db";
 import { code, createLogger, errorFields, logId, type Logger } from "@judokisa/log";
 import { getCookie } from "hono/cookie";
 import { Hono, type Context, type Next } from "hono";
+import { requestCounter, type RequestCounter } from "./app-keys/limits.ts";
 import type { ApiAccess } from "./config.ts";
 import { credentialResolver, type PrincipalResolver } from "./principal.ts";
 import { ApiProblem, problem, problemBody } from "./problem.ts";
@@ -71,6 +73,8 @@ export interface AppOptions {
   readonly access?: ApiAccess;
   /** How credentials become principals. Tests pass their own; the server uses the default. */
   readonly resolvePrincipal?: PrincipalResolver;
+  /** Counts the requests of each app key. Tests without a database pass their own. */
+  readonly countAppRequest?: RequestCounter;
   /** Where log lines go. Default: standard output. */
   readonly logSink?: (line: string) => void;
   /** Called with every authorization decision, before the handler would run. For metrics and tests. */
@@ -86,6 +90,7 @@ export function createApp(options: AppOptions): Hono {
   const { routes, services, logSink, onDecision, access = "open" } = options;
   checkRequiredDependencies(services);
   const resolve = options.resolvePrincipal ?? credentialResolver(services, access);
+  const countAppRequest = options.countAppRequest ?? requestCounter(services);
   const app = new Hono();
   const loggers = new WeakMap<Request, Logger>();
   const matchedRoutes = new WeakMap<Request, Route>();
@@ -109,6 +114,25 @@ export function createApp(options: AppOptions): Hono {
     principals.set(c.req.raw, principal);
     loggers.set(c.req.raw, callerLogger(loggerFor(c), principal));
     return principal;
+  };
+
+  /** Called once for each request with a valid key, whatever its answer, before any other work. */
+  const enforceLimits = async (c: Context, principal: Principal, isCompetitorSearch: boolean) => {
+    if (principal.kind !== "public_read_app") return;
+    const { credentialId } = principal;
+    let decision;
+    try {
+      decision = await countAppRequest({ credentialId, isCompetitorSearch });
+    } catch (error) {
+      // Without a count there would be no limit, so the request is refused (Q178).
+      loggerFor(c).error("app_key.count_failed", errorFields(error));
+      throw problem(503, "service_unavailable", { headers: { "retry-after": "5" } });
+    }
+    if (decision.allowed) return;
+    loggerFor(c).info("app_key.rate_limited", { competitorSearch: isCompetitorSearch });
+    throw problem(429, "rate_limited", {
+      headers: { "retry-after": String(decision.retryAfter) },
+    });
   };
 
   if (access === "closed") {
@@ -137,7 +161,9 @@ export function createApp(options: AppOptions): Hono {
         });
         return answer;
       };
-      const offered = authorizeOperation(principal, { offeredToApps: isOfferedToApps(route) });
+      const offeredToApps = isOfferedToApps(route);
+      await enforceLimits(c, principal, offeredToApps && route.competitorSearch === true);
+      const offered = authorizeOperation(principal, { offeredToApps });
       if (!offered.allowed) {
         onDecision?.(route, principal, offered);
         throw refuse(offered, problem(403, "operation_not_offered"));
@@ -186,7 +212,9 @@ export function createApp(options: AppOptions): Hono {
 
   app.notFound(async (c) => {
     // A key that doesn't work gets 401 on any address (BR-API-016).
-    if (c.req.header("judokisa-app-key") !== undefined) await principalOf(c);
+    if (c.req.header("judokisa-app-key") !== undefined) {
+      await enforceLimits(c, await principalOf(c), false);
+    }
     throw problem(404, "not_found");
   });
 

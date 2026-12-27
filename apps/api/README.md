@@ -39,6 +39,13 @@ its visitors have no key.
 
 An answer to a request with a key is `private` instead of `public` in both modes (BR-API-026).
 
+## Limits of an app key
+
+`src/app-keys/limits.ts` counts every request with a valid key in `app_requests`: at most 600 in 5
+minutes, of which 30 competitor searches (BR-API-022). Over a limit the answer is 429 with
+`Retry-After`. An operation that could list every competitor sets `competitorSearch: true` in its
+route.
+
 ## Adding an operation
 
 See [Backend conventions](../../specs/backend-conventions.md) for where to put queries, business rules and tests.

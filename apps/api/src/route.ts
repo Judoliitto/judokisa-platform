@@ -111,6 +111,11 @@ interface RouteBase {
    * `upload`, so nothing is read from a caller who is not allowed.
    */
   readonly upload?: true;
+  /**
+   * A search that could list every competitor. A caller with an app key may do only a few of these
+   * (BR-API-022, src/app-keys/limits.ts).
+   */
+  readonly competitorSearch?: true;
   /** Runs only after the authorization layer allowed the request. */
   readonly handler: (context: RequestContext) => Promise<ApiResult>;
 }

@@ -5,6 +5,7 @@ import {
   findAddressesToErase,
   lockAddressesToErase,
 } from "../notifications/retention.ts";
+import { deleteRequests, findOldRequests, lockOldRequests } from "../app-keys/limits.ts";
 import type { Job } from "./job.ts";
 
 export const retention: Job = {
@@ -36,6 +37,18 @@ export const retention: Job = {
           },
         ]);
       },
+    });
+    // Counters without personal data, so there is nothing for the audit log.
+    await run.eachDue({
+      name: "retention.delete_app_requests",
+      batchSize: 500,
+      find: findOldRequests,
+      lockDue: lockOldRequests,
+      change: (tx, rows) =>
+        deleteRequests(
+          tx,
+          rows.map((row) => row.id),
+        ),
     });
   },
 };
