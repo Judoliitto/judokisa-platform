@@ -4,7 +4,7 @@
 // depends on the session, and the server sends the same page to everyone.
 import { useContext, useEffect, useRef, useState } from "react";
 import { Avatar, Card, CardRow, CompetitionCard, Link, Skeleton } from "@judokisa/ui";
-import { useLocation } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
 import { NewCompetitionLink } from "../components/NewCompetitionLink";
 import { EntryBadge } from "../components/my-registrations/EntryBadge";
@@ -134,9 +134,18 @@ function Greeting({
   const heading = useRef<HTMLHeadingElement>(null);
   const [picture, setPicture] = useState<Pick<Person, "avatar" | "avatarBelt">>();
 
+  // Focus moves here once, after sign-in. The mark is then taken out of the history entry, so that
+  // a reload or a later Back doesn't move it again.
+  const location = useLocation();
+  const navigate = useNavigate();
   useEffect(() => {
-    if (focus) heading.current?.focus();
-  }, [focus]);
+    if (!focus) return;
+    heading.current?.focus();
+    void navigate(
+      { pathname: location.pathname, search: location.search, hash: location.hash },
+      { replace: true, state: null, preventScrollReset: true },
+    );
+  }, [focus, location, navigate]);
 
   useEffect(() => {
     let active = true;
@@ -243,6 +252,11 @@ function MyRegistrationsBlock() {
   );
 }
 
+/**
+ * "Tehtävät": left out for someone who manages nothing and may not create a competition. "Ei
+ * tulevia tehtäviä." only when there is nothing to list: never while the list loads or after it
+ * failed. A creator gets the create link once the list is no longer loading.
+ */
 function TasksBlock() {
   const t = useTranslations("omat");
   const shell = useTranslations("manage.shell");

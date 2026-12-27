@@ -131,7 +131,7 @@ def references(wanted):
     for file in sorted(spec.FILES):
         if ".test." in file.name:
             hits = defaultdict(list)
-            for n, line in enumerate(file.read_text().splitlines(), 1):
+            for n, line in enumerate(file.read_text(encoding="utf-8").splitlines(), 1):
                 for key in sorted(wanted & ids(line)):
                     hits[key].append(str(n))
             for key, positions in hits.items():

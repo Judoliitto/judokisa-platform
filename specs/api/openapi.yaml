@@ -3274,9 +3274,10 @@ components:
       in: header
       name: Judokisa-App-Key
       description: |
-        Optional key of a registered public-read app (AppClient kind `public_read`). Identifies the
-        app and gives it the per-key rate limit instead of the per-IP one (operations.md §10).
-        Grants no extra access (BR-AUTH-022). Never sent in the URL.
+        Key of a registered public-read app (AppClient kind `public_read`). Identifies the app and
+        gives it the per-key rate limit instead of the per-IP one (operations.md §10). Optional on
+        `public-read` operations; outside apps need it on `app-key` ones. Grants no extra access
+        (BR-AUTH-022). Never sent in the URL.
     resultsClient:
       type: http
       scheme: bearer

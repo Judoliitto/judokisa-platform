@@ -190,8 +190,23 @@ describe("describeApi", () => {
     const scheme = description.components?.["securitySchemes"]?.["appKey"] as {
       description: string;
     };
-    assert.match(scheme.description, /`Judokisa-App-Key`.*Every request needs a key\./);
+    assert.match(
+      scheme.description,
+      /`Judokisa-App-Key`.*Every request needs a key, except reading this description\./,
+    );
     await assertValid(description);
+  });
+
+  it("BR-API-014: reading the description never requires the key", () => {
+    const description = describeApi(
+      {
+        ...contract,
+        paths: { "/openapi.json": { get: operation("getApiDescription", "public-read", "Id") } },
+      },
+      [{ method: "get", path: "/openapi.json" }],
+      { keyRequired: true },
+    );
+    assert.deepEqual(operations(description), { "get /openapi.json": OPTIONAL });
   });
 
   it("refuses a reference that leads nowhere", () => {

@@ -3,7 +3,16 @@ import { test } from "node:test";
 import { logRetention } from "../policy/log-retention.ts";
 
 const cases: { label: string; props: Record<string, unknown>; violates: boolean }[] = [
-  { label: "allows 30 days", props: { retentionInDays: 30 }, violates: false },
+  ...[1, 3, 5, 7, 14, 30].map((days) => ({
+    label: `allows ${String(days)} days`,
+    props: { retentionInDays: days },
+    violates: false,
+  })),
+  ...[2, 10, 29].map((days) => ({
+    label: `rejects ${String(days)} days, which CloudWatch doesn't accept`,
+    props: { retentionInDays: days },
+    violates: true,
+  })),
   { label: "rejects missing retention", props: {}, violates: true },
   { label: "rejects unlimited retention", props: { retentionInDays: 0 }, violates: true },
   { label: "rejects retention above 30 days", props: { retentionInDays: 60 }, violates: true },
@@ -18,7 +27,7 @@ for (const { label, props, violates } of cases) {
     );
     assert.deepEqual(
       violations,
-      violates ? ["example-logs must declare log retention between 1 and 30 days."] : [],
+      violates ? ["example-logs must declare a log retention of 1, 3, 5, 7, 14 or 30 days."] : [],
     );
   });
 }

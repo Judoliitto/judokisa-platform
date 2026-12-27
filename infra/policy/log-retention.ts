@@ -4,6 +4,9 @@ import type {
   ResourceValidationPolicy,
 } from "@pulumi/policy";
 
+/** The retention periods CloudWatch accepts, up to 30 days. It refuses any other at deploy. */
+const ACCEPTED_DAYS: readonly unknown[] = [1, 3, 5, 7, 14, 30];
+
 export const logRetention = {
   name: "log-retention",
   description: "CloudWatch log groups must have retention of at most 30 days.",
@@ -15,8 +18,10 @@ export const logRetention = {
     if (resource.type !== "aws:cloudwatch/logGroup:LogGroup") return;
 
     const days: unknown = resource.props.retentionInDays;
-    if (typeof days !== "number" || !Number.isInteger(days) || days < 1 || days > 30) {
-      reportViolation(`${resource.name} must declare log retention between 1 and 30 days.`);
+    if (!ACCEPTED_DAYS.includes(days)) {
+      reportViolation(
+        `${resource.name} must declare a log retention of 1, 3, 5, 7, 14 or 30 days.`,
+      );
     }
   },
 } satisfies ResourceValidationPolicy;
