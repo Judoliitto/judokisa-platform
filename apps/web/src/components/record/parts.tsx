@@ -3,10 +3,11 @@
 // drawn by the private record itself, never passed through here.
 import type { components } from "@judokisa/api-client";
 import { displayWeightClass } from "@judokisa/format";
-import { BarList, Medal, StatTiles, Table } from "@judokisa/ui";
+import { BarList, Link, Medal, StatTiles, Table } from "@judokisa/ui";
 import { useId, type ReactNode } from "react";
 import { useLocale, useTranslations } from "use-intl";
-import { inLocale } from "../../lib/competition";
+import { classSubpage } from "../../lib/class-results";
+import { competitionPath, inLocale } from "../../lib/competition";
 import { formatDay } from "../../lib/dates";
 
 type Achievements = components["schemas"]["CompetitorAchievements"];
@@ -92,6 +93,30 @@ export function CategoryName({
   );
 }
 
+/**
+ * The competition of a row. With published results it links to the row's class, and the link's name
+ * then says which class (BR-REC-023).
+ */
+export function CompetitionName({
+  competition,
+  category,
+  weightClass,
+  classKey,
+}: Pick<HistoryRow, "competition" | "category" | "weightClass" | "classKey">) {
+  const t = useTranslations("competitorRecord");
+  const locale = useLocale() === "en" ? "en" : "fi";
+  if (classKey === null) return competition.name;
+  return (
+    <Link href={competitionPath(competition.slug, locale, classSubpage(classKey))}>
+      {competition.name}
+      <span className="sr-only">
+        {` ${t("classResults")} `}
+        <CategoryName category={category} weightClass={weightClass} />
+      </span>
+    </Link>
+  );
+}
+
 /** A last column of the page's own, from its own kind of row. */
 export interface HistoryColumn<Row> {
   readonly header: string;
@@ -127,10 +152,10 @@ export function CompetitionHistory<Row extends HistoryRow>({
         ...(column ? [{ key: "own", header: column.header }] : []),
       ]}
       rows={rows.map((row) => ({
-        id: [row.competition.id, row.category.code, row.weightClass].join("/"),
+        id: [row.competition.id, row.category.code, row.weightClass, row.classKey].join("/"),
         cells: {
           date: formatDay(row.date),
-          competition: row.competition.name,
+          competition: <CompetitionName {...row} />,
           category: category(row),
           club: row.club ?? "–",
           placement: medal(row),
@@ -141,7 +166,7 @@ export function CompetitionHistory<Row extends HistoryRow>({
             {medal(row)}
             <div className="flex min-w-0 grow flex-col wrap-anywhere hyphens-auto">
               <p className="font-display text-card-title font-extrabold italic">
-                {row.competition.name}
+                <CompetitionName {...row} />
               </p>
               <p className="text-meta text-muted">
                 {formatDay(row.date)} · {category(row)}

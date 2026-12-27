@@ -2212,6 +2212,7 @@ paths:
                         fi: U18 tytöt
                         en: U18 girls
                     weightClass: "-57"
+                    classKey: t18-57
                     club: Seinäjoen JS
                     placement: 1
                   - date: 2026-03-14
@@ -2225,6 +2226,7 @@ paths:
                         fi: U18 tytöt
                         en: U18 girls
                     weightClass: "-52"
+                    classKey: t18-52
                     club: Seinäjoen JS
                     placement: 3
         '400': { $ref: '#/components/responses/BadCredentials' }
@@ -5810,7 +5812,7 @@ components:
               description: Wins received without score data.
     CompetitionHistoryRow:
       type: object
-      required: [date, competition, category, weightClass, club, placement]
+      required: [date, competition, category, weightClass, classKey, club, placement]
       additionalProperties: false
       properties:
         date: { type: string, format: date, description: The competition's first day. }
@@ -5830,6 +5832,7 @@ components:
             code: { type: string }
             name: { $ref: '#/components/schemas/LText' }
         weightClass: { type: [string, 'null'] }
+        classKey: { $ref: '#/components/schemas/RecordClassKey' }
         club:
           type: [string, 'null']
           description: The club's name at the time.
@@ -5891,13 +5894,14 @@ components:
           items: { $ref: '#/components/schemas/CompetitorMatch' }
     CompetitorRecordRow:
       type: object
-      required: [date, competition, category, weightClass, club, placement, wins, losses]
+      required: [date, competition, category, weightClass, classKey, club, placement, wins, losses]
       additionalProperties: false
       properties:
         date: { type: string, format: date, description: The competition's first day. }
         competition: { $ref: '#/components/schemas/RecordCompetition' }
         category: { $ref: '#/components/schemas/RecordCategory' }
         weightClass: { type: [string, 'null'] }
+        classKey: { $ref: '#/components/schemas/RecordClassKey' }
         club:
           type: [string, 'null']
           description: The club's name at the time.
@@ -5912,6 +5916,13 @@ components:
         id: { $ref: '#/components/schemas/Uuid' }
         slug: { type: string }
         name: { type: string }
+    RecordClassKey:
+      # BR-REC-023
+      type: [string, 'null']
+      pattern: '^[a-z0-9-]+$'
+      description: >-
+        The `classKey` of the class in the competition's published results, for `getClassResults`.
+        Null when the row is of no published class, such as a competition without results.
     RecordCategory:
       type: object
       description: >-
@@ -5930,6 +5941,7 @@ components:
         - competition
         - category
         - weightClass
+        - classKey
         - round
         - result
         - winningScore
@@ -5943,6 +5955,7 @@ components:
         competition: { $ref: '#/components/schemas/RecordCompetition' }
         category: { $ref: '#/components/schemas/RecordCategory' }
         weightClass: { type: [string, 'null'] }
+        classKey: { $ref: '#/components/schemas/RecordClassKey' }
         round:
           type: [string, 'null']
           description: >-

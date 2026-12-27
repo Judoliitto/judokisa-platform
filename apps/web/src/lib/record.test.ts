@@ -18,6 +18,7 @@ const place = (competition: string, code: string, weightClass: string | null) =>
   competition: { id: competition, slug: competition, name: competition },
   category: { code, name: { fi: code, en: null } },
   weightClass,
+  classKey: null,
 });
 const row = (...at: Parameters<typeof place>): RecordRow => ({
   ...place(...at),
@@ -46,6 +47,17 @@ describe("The private record's page", () => {
     );
     assert.equal(recordTab(new URLSearchParams("nakyma=ottelut")), "matches");
     assert.equal(recordTab(new URLSearchParams("nakyma=x")), "competitions");
+  });
+
+  it("BR-REC-023: keeps the matches of two classes of one category apart", () => {
+    const groups = matchGroups({
+      history: ["x", "y"].map((classKey) => ({ ...row("a", "T18", "-57"), classKey })),
+      matches: ["y", "x"].map((classKey) => ({ ...match(classKey, "a", "T18", "-57"), classKey })),
+    });
+    assert.deepEqual(
+      groups.map((group) => group.matches.map(({ id }) => id)),
+      [["x"], ["y"]],
+    );
   });
 
   it("groups the matches by competition, category and class, in the history's order", () => {

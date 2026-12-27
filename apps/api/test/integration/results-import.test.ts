@@ -22,6 +22,7 @@ import { createLogger } from "@judokisa/log";
 import type { CompetitionResults, ResultClass, ResultMatch } from "@judokisa/results";
 import { loadPublicPageIds } from "../../src/records/competitor.ts";
 import { loadCompetitorRecord, loadRecordFacts } from "../../src/records/repository.ts";
+import { loadClassResults } from "../../src/results/public-repository.ts";
 import {
   checkResults,
   importResults,
@@ -566,7 +567,14 @@ describe("results import", () => {
       assert.deepEqual(before.privateRecord.summary, { wins: 17, losses: 6, winPercentage: 74 });
       await published(await fromFolder("completed"));
       const after = await loadCompetitorRecord(db.pool(), AINO);
-      assert.deepEqual(after.publicRecord, before.publicRecord);
+      // Only the way to the class is new (BR-REC-023).
+      assert.deepEqual(
+        {
+          ...after.publicRecord,
+          history: after.publicRecord.history.map((row) => ({ ...row, classKey: null })),
+        },
+        before.publicRecord,
+      );
       assert.equal(after.publicRecord.summary.competitions, 7);
       assert.deepEqual(after.privateRecord.summary, before.privateRecord.summary);
       assert.deepEqual(await savonRow(), [["T18", "-57", 1, 3, 0]]);
@@ -588,6 +596,29 @@ describe("results import", () => {
       assert.deepEqual(await savonRow(), [["T18", "-57", 1, 1, 1]]);
       const { publicRecord } = await loadCompetitorRecord(db.pool(), AINO);
       assert.equal(publicRecord.summary.winsByScore.notAvailable, 1);
+    });
+
+    it("BR-REC-023: a row names the class page of the published results, and only then", async () => {
+      const savonKeys = async () => {
+        const { publicRecord, privateRecord } = await loadCompetitorRecord(db.pool(), AINO);
+        const own = (rows: readonly { competition: { id: string }; classKey: string | null }[]) =>
+          rows.filter((row) => row.competition.id === SAVON).map((row) => row.classKey);
+        return {
+          rows: own(publicRecord.history),
+          matches: [...new Set(own(privateRecord.matches))],
+        };
+      };
+      // The seeded results have no class page.
+      assert.deepEqual(await savonKeys(), { rows: [null], matches: [null] });
+      await published(await fromFolder("completed"));
+      assert.deepEqual(await savonKeys(), { rows: ["t18-57"], matches: ["t18-57"] });
+      assert.ok(await loadClassResults(db.pool(), SAVON, "t18-57"));
+
+      // Two classes of the results for one category and weight class.
+      const [one] = handWritten().results.classes;
+      assert.ok(one);
+      await published(neutral(one, { ...one, key: "b", name: "T18 -57", matches: [] }));
+      assert.deepEqual((await savonKeys()).rows, ["t18-57", "t18-57-2"]);
     });
 
     it("BR-RES-022: a class that matches no category counts under the name received", async () => {

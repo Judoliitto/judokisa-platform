@@ -1942,6 +1942,7 @@ export interface components {
         code: string;
         name: components["schemas"]["LText"];
       };
+      classKey: components["schemas"]["RecordClassKey"];
       /** @description The club's name at the time. */
       club: string | null;
       competition: {
@@ -2120,6 +2121,7 @@ export interface components {
     };
     CompetitorMatch: {
       category: components["schemas"]["RecordCategory"];
+      classKey: components["schemas"]["RecordClassKey"];
       competition: components["schemas"]["RecordCompetition"];
       /**
        * Format: date
@@ -2202,6 +2204,7 @@ export interface components {
     };
     CompetitorRecordRow: {
       category: components["schemas"]["RecordCategory"];
+      classKey: components["schemas"]["RecordClassKey"];
       /** @description The club's name at the time. */
       club: string | null;
       competition: components["schemas"]["RecordCompetition"];
@@ -3178,6 +3181,8 @@ export interface components {
       code: string;
       name: components["schemas"]["LText"];
     };
+    /** @description The `classKey` of the class in the competition's published results, for `getClassResults`. Null when the row is of no published class, such as a competition without results. */
+    RecordClassKey: string | null;
     RecordCompetition: {
       id: components["schemas"]["Uuid"];
       name: string;
@@ -5982,6 +5987,7 @@ export interface operations {
            *             }
            *           },
            *           "weightClass": "-57",
+           *           "classKey": "t18-57",
            *           "club": "Seinäjoen JS",
            *           "placement": 1
            *         },
@@ -6000,6 +6006,7 @@ export interface operations {
            *             }
            *           },
            *           "weightClass": "-52",
+           *           "classKey": "t18-52",
            *           "club": "Seinäjoen JS",
            *           "placement": 3
            *         }

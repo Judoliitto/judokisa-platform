@@ -544,7 +544,7 @@
       "roles": {
         "competition_manager": "Kilpailunjohtaja",
         "competition_responsible": "Kilpailuvastaava",
-        "judoshiai_operator": "JudoShiai-vastaava",
+        "judoshiai_operator": "JudoShiai-operaattori",
         "video_operator": "Videovastaava"
       },
       "tabs": {
@@ -1308,7 +1308,7 @@
     "results": {
       "loading": "Ladataan julkaisuja",
       "loadFailed": "Julkaisujen lataaminen ei onnistunut. Tarkista yhteys ja yritä uudelleen.",
-      "denied": "Et näe tämän kilpailun tulosten julkaisuja. Niitä näkevät JudoShiai-vastaava, kilpailunjohtaja, kilpailuvastaava ja ylläpitäjä. Pyydä tarvittaessa tulokset heiltä.",
+      "denied": "Et näe tämän kilpailun tulosten julkaisuja. Niitä näkevät JudoShiai-operaattori, kilpailunjohtaja, kilpailuvastaava ja ylläpitäjä. Pyydä tarvittaessa tulokset heiltä.",
       "retry": "Yritä uudelleen",
       "refresh": "Päivitä sivu",
       "startAgain": "Valitse tiedostot uudelleen",
@@ -1391,7 +1391,7 @@
       "closed": {
         "notAllowed": {
           "title": "Et voi julkaista tuloksia",
-          "text": "{hasOperators, select, yes {Tulokset julkaisee JudoShiai-vastaava {operators} tai ylläpitäjä. Pyydä jompaakumpaa.} other {Tulokset julkaisee kilpailun JudoShiai-vastaava tai ylläpitäjä. Pyydä jompaakumpaa.}}"
+          "text": "{hasOperators, select, yes {Tulokset julkaisee JudoShiai-operaattori {operators} tai ylläpitäjä. Pyydä jompaakumpaa.} other {Tulokset julkaisee kilpailun JudoShiai-operaattori tai ylläpitäjä. Pyydä jompaakumpaa.}}"
         },
         "notYet": {
           "title": "Ei vielä",
@@ -1981,6 +1981,7 @@
       "other": "Muu",
       "notAvailable": "Ei tiedossa"
     },
+    "classResults": "tulokset",
     "historyCaption": "Kilpailuhistoria",
     "date": "Päivä",
     "competition": "Kilpailu",

@@ -27,6 +27,7 @@ const place = (competition: string, more: Partial<ResultPlace> = {}): ResultPlac
   categoryNameEn: "Men",
   entryType: "individual",
   weightClass: "-73",
+  classKey: null,
   ...more,
 });
 
@@ -274,5 +275,38 @@ describe("AC-REC-018: kata and team results are left out", () => {
     const cancelled = { competitionStatus: "cancelled" };
     const { publicRecord } = record([match({ ippon: 1 }, {}, { ...WON, ...cancelled })]);
     assert.deepEqual(publicRecord.history, []);
+  });
+});
+
+describe("BR-REC-023: the class of the results", () => {
+  const keys = (rows: readonly { classKey: string | null }[]) => rows.map((row) => row.classKey);
+
+  it("is the row's and each match's, and two classes of one category are two rows", () => {
+    const of = (classKey: string) => place("Savon Judo 2026", { classKey });
+    const { publicRecord, privateRecord } = record(
+      [
+        match({ ippon: 1 }, {}, { ...WON, classKey: "m-73" }),
+        match({}, {}, { classKey: "m-73-2" }),
+      ],
+      [
+        { ...of("m-73"), position: 1, club: null },
+        { ...of("m-73-2"), position: 2, club: null },
+      ],
+    );
+    assert.deepEqual(
+      publicRecord.history.map((row) => [row.classKey, row.placement]),
+      [
+        ["m-73", 1],
+        ["m-73-2", 2],
+      ],
+    );
+    assert.deepEqual(keys(privateRecord.matches).sort(), ["m-73", "m-73-2"]);
+    assert.equal(publicRecord.summary.competitions, 1);
+  });
+
+  it("is null for a competition without results", () => {
+    const entry = { ...place("Savon Judo 2026"), entryStatus: "registered", club: null };
+    const { history } = record([], [], [{ ...entry, competitionHasResults: false }]).publicRecord;
+    assert.deepEqual(keys(history), [null]);
   });
 });
