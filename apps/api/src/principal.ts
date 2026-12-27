@@ -1,4 +1,5 @@
 import type { Principal, FederationRoleId, CompetitionRoleId } from "@judokisa/authz";
+import { DESCRIPTION_PATH } from "./api-description.ts";
 import type { ApiAccess } from "./config.ts";
 import type { Services } from "./route.ts";
 import { findValidKey } from "./app-keys/repository.ts";
@@ -24,6 +25,14 @@ export function ageOn(birth: string | null, today: string) {
   return today.slice(5) < birthday ? years - 1 : years;
 }
 
+/**
+ * The one request that a closed API answers without a key: reading its description, with exactly
+ * this method and address (BR-API-024). It is then treated as in open mode.
+ */
+export function needsNoKey(request: Request): boolean {
+  return request.method === "GET" && new URL(request.url).pathname === `/api/v1${DESCRIPTION_PATH}`;
+}
+
 export function credentialResolver(
   { identity, db, clock }: Pick<Services, "identity" | "db" | "clock">,
   access: ApiAccess = "open",
@@ -32,7 +41,9 @@ export function credentialResolver(
     const authorization = request.headers.get("authorization");
     const appKey = request.headers.get("judokisa-app-key");
     // In closed mode nothing but a valid key matters until there is one (BR-API-024).
-    if (appKey === null && access === "closed") throw problem(401, "unauthenticated");
+    if (appKey === null && access === "closed" && !needsNoKey(request)) {
+      throw problem(401, "unauthenticated");
+    }
     if (appKey !== null) {
       if (authorization && access === "open") throw problem(400, "multiple_credentials");
       // Read on every request, so revoking and expiry apply from the next one (BR-API-021). The

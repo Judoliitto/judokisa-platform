@@ -40,6 +40,9 @@ const OFFERED = new Set(["public-read", "app-key"]);
 
 const APP_KEY = "appKey";
 
+/** Where the description is. It is read without a key, also where the API is closed (BR-API-024). */
+export const DESCRIPTION_PATH = "/openapi.json";
+
 /** Where `info` has the text for outside apps. */
 const APPS_TEXT = "x-description-for-apps";
 
@@ -79,7 +82,8 @@ export function describeApi(
       if (offer === undefined || !OFFERED.has(offer)) continue;
       for (const tag of operation.tags ?? []) tags.add(tag);
       // An outside app sends a key or nothing: it can't sign a user in.
-      const required = keyRequired || offer === "app-key";
+      const isDescription = method === "get" && path === DESCRIPTION_PATH;
+      const required = (keyRequired && !isDescription) || offer === "app-key";
       listed[method] = {
         ...operation,
         security: required ? [{ [APP_KEY]: [] }] : [{}, { [APP_KEY]: [] }],
@@ -100,7 +104,7 @@ export function describeApi(
       description:
         `Send the app's key in the \`${String(appKey["name"])}\` header, never in the address. ` +
         (keyRequired
-          ? "Every request needs a key."
+          ? "Every request needs a key, except reading this description."
           : "A key is optional, except for an operation that requires one."),
     },
   };
