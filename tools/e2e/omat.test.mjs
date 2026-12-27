@@ -1,6 +1,6 @@
 // AC-UI-013 (design-system.md §8): Omat's groups in a real browser, against the running local
 // stack started with the sample data's "today" (README.md).
-/* global fetch, AbortSignal -- Node.js 24 globals */
+/* global fetch, AbortSignal, document, history -- Node.js 24 globals; the last two in the page */
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -182,6 +182,21 @@ describe("Omat's groups (design-system.md §5.3)", () => {
       },
       { prepare },
     );
+  });
+
+  it("moves focus to the greeting after sign-in only, not after a reload", async () => {
+    await onOmat("Aino Koskinen", async (page, main) => {
+      const greeting = main.getByRole("heading", { level: 1 });
+      const focused = () => greeting.evaluate((heading) => heading === document.activeElement);
+      assert.equal(await focused(), true);
+      // The mark that asked for the focus is gone from the history entry.
+      await page.waitForFunction(() => (history.state?.usr ?? null) === null);
+      assert.equal(await focused(), true);
+
+      await page.reload({ waitUntil: "networkidle" });
+      await group(main, "Henkilöt").waitFor();
+      assert.equal(await focused(), false);
+    });
   });
 
   // A request gives no access (BR-ID-031), so whoever it names is no person in the list.

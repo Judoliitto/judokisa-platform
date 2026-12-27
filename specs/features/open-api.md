@@ -88,7 +88,6 @@ None. Keys are handled with a command (`BR-API-023`).
 | `BR-API-013` | The texts in the description make sense without Judokisa's specs: no rule, criterion or question IDs and no file names. In `openapi.yaml` those are in YAML comments | §4.19 |
 | `BR-API-014` | The description shows how to send the key, and whether one is required in this environment. Reading the description never requires one | §4.19, Q172, Q180, Q181 |
 | `BR-API-015` | `searchCompetitors` is offered to outside apps with the same rules as on the site (`BR-REC-011`), and with a lower limit of its own (`BR-API-022`) | Q175 |
-
 | `BR-API-029` | The matches, brackets and pools of a class are offered to outside apps, with the same limits as on the site: only published results, nothing that gathers one person's matches (`BR-RES-007`), and the same rule that can limit an age group to placements (`BR-RES-003`) | Q159; Markus, 27.12.2026 |
 | `BR-API-030` | A competitor's public profile is offered only while it is visible (`BR-REC-003`). A hidden one gets 404, isn't found by search, and has no `publicPageId` in results. The name stays in results as plain text (`BR-RES-005`) | §4.17, Q32; Markus, 27.12.2026 |
 
