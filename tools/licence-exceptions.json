@@ -1,1 +1,3 @@
-{}
+{
+  "spdx-exceptions": "Approved by Markus on 2026-12-27 for the unmodified CC-BY-3.0 SPDX data used transitively by Pulumi development tooling in infra/."
+}
