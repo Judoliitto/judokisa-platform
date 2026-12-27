@@ -5,6 +5,8 @@ The Judokisa API at `/api/v1` (ADR-0005), a plain Node HTTP server on [Hono](htt
 - `pnpm dev` (root) starts it with `.env.local` on port 3000, debugger on 9230.
 - `pnpm --filter @judokisa/api test` runs its tests.
 
+[PILOT-GUIDE.md](PILOT-GUIDE.md) is for the developer of an outside app that uses the API with a key.
+
 ## How a request is handled
 
 `src/app.ts` is the only place routes are registered. For every request it resolves the
