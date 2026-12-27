@@ -13,7 +13,11 @@ import { throwAwayDatabase } from "@judokisa/db/testing";
 import { createLogger } from "@judokisa/log";
 import { createApp } from "../../src/app.ts";
 import { appKeyHash, newAppKey } from "../../src/app-keys/key.ts";
-import { MAX_COMPETITOR_SEARCHES, MAX_REQUESTS } from "../../src/app-keys/limits.ts";
+import {
+  findOldRequests,
+  MAX_COMPETITOR_SEARCHES,
+  MAX_REQUESTS,
+} from "../../src/app-keys/limits.ts";
 import { insertPilotCredential } from "../../src/app-keys/repository.ts";
 import { retention } from "../../src/jobs/retention.ts";
 import { runJobs } from "../../src/jobs/runner.ts";
@@ -272,5 +276,12 @@ describe("limits of each app key", () => {
     });
     assert.equal(result?.ok, true);
     assert.equal(await counted(id), 2);
+  });
+
+  it("finds at most as many old rows as one run handles", async () => {
+    const { id } = await makeKey("tester-1");
+    await madeBefore(id, 5, new Date(NOW.getTime() - 5 * MINUTE));
+    assert.equal((await findOldRequests(db.pool(), NOW, 3)).length, 3);
+    assert.equal((await findOldRequests(db.pool(), NOW)).length, 5);
   });
 });

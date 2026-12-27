@@ -123,7 +123,12 @@ describe("describeApi", () => {
   });
   const contract: Contract = {
     openapi: "3.1.0",
-    info: { title: "Test", version: "1" },
+    info: {
+      title: "Test",
+      version: "1",
+      description: "For everyone.",
+      "x-description-for-apps": "For apps.",
+    },
     tags: [{ name: "shown" }, { name: "hidden" }],
     paths: {
       "/things/{id}": {
@@ -171,6 +176,7 @@ describe("describeApi", () => {
       "#/components/schemas/Thing",
     ]);
     assert.deepEqual(description.tags, [{ name: "shown" }]);
+    assert.deepEqual(description.info, { title: "Test", version: "1", description: "For apps." });
     assert.ok(description.paths["/things/{id}"]?.["parameters"]);
     await assertValid(description);
   });

@@ -92,11 +92,21 @@ async function freeAgainAt(tx: Tx, request: Counted): Promise<Date> {
   return new Date(freeAt);
 }
 
-/** Rows no count reads any more. The `retention` job deletes them. */
-export async function findOldRequests(db: Database, now: Date): Promise<string[]> {
+/** IDs that one run holds in memory. A key at its limit all day makes about 170,000 rows. */
+const MAX_OLD_REQUESTS = 500_000;
+
+/**
+ * Rows no count reads any more. The `retention` job deletes them; what is over `max` waits for its
+ * next run. IDs are in time order, so the oldest rows come first and are read by the primary key.
+ */
+export async function findOldRequests(
+  db: Database,
+  now: Date,
+  max = MAX_OLD_REQUESTS,
+): Promise<string[]> {
   const { rows } = await db.query<{ id: string }>(
-    "SELECT id FROM app_requests WHERE created_at <= $1 ORDER BY id",
-    [windowStart(now)],
+    "SELECT id FROM app_requests WHERE created_at <= $1 ORDER BY id LIMIT $2",
+    [windowStart(now), max],
   );
   return rows.map(({ id }) => id);
 }

@@ -251,6 +251,14 @@ describe("app keys on the seeded database", () => {
       assert.ok(!logs.join("\n").includes(key));
     });
 
+    it("of two keys made at once with the same label, only one is made", async () => {
+      // The first round also makes the app itself.
+      for (const label of ["tester-1", "tester-2", "tester-3"]) {
+        const made = await Promise.all([1, 2, 3].map(() => command("make", label, "2027-01-31")));
+        assert.deepEqual(made.map(({ code }) => code).toSorted(), [0, 1, 1], label);
+      }
+    });
+
     it("a label is like tester-1, and two valid keys never share one", async () => {
       const { id } = await make("tester-1");
       assert.equal((await command("make", "Aino Koskinen", "2027-01-31")).code, 1);

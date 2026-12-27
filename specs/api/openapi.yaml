@@ -57,8 +57,14 @@ info:
   title: Judokisa API
   version: 1.0.0-draft
   summary: Competitions, competitors and results of the Finnish Judo Federation.
-  # requirements §4.19; api/conventions.md. Served with the description, which has only public reads.
+  # requirements §4.19; api/conventions.md
   description: |
+    The API of the Finnish Judo Federation's competition site Judokisa. Its own site, results
+    software and outside apps all use it. Each operation says who may call it and with which
+    credential. Errors are Problem Details (RFC 9457) with a stable `code`.
+  # Replaces the description in the document that is served, which has only what outside apps are
+  # offered (describeApi in apps/api/src/api-description.ts).
+  x-description-for-apps: |
     The public data of the Finnish Judo Federation's competition site Judokisa, for apps: the
     competition calendar, competitors, clubs, results with matches, and videos. Everything here
     only reads data.
@@ -6028,7 +6034,7 @@ components:
       description: |
         No valid credential. Codes:
 
-        - `unauthenticated`: the key is unknown, expired or revoked, or a key is required and none was sent. The answer doesn't say which.
+        - `unauthenticated`: the key or sign-in is unknown, expired or revoked, or one is required and none was sent. The answer doesn't say which.
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
