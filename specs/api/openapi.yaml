@@ -54,17 +54,28 @@ openapi: 3.1.0
 info:
   title: Judokisa API
   version: 1.0.0-draft
-  summary: Competition calendar, registrations, referees, results and competitor records of the Finnish Judo Federation.
+  summary: Competitions, competitors and results of the Finnish Judo Federation.
+  # requirements §4.19; api/conventions.md. Served with the description, which has only public reads.
   description: |
-    One API for Judokisa's own web frontend, club and personal apps, and JudoShiai (requirements §4.19).
-    Every operation is authorized in the backend in one place; none is exempt.
+    The public data of the Finnish Judo Federation's competition site Judokisa, for apps: the
+    competition calendar, competitors, clubs, results with matches, and videos. Everything here
+    only reads data.
 
-    Conventions (errors, warnings, dry run, versions, idempotency, pagination, caching,
-    rate limits, languages) are in `specs/api/conventions.md`.
+    **Key.** Send your app's key in the `Judokisa-App-Key` header, never in the address. Some
+    environments need a key for every request; each operation's security says whether it does.
+    Signing in isn't offered to outside apps, so don't send an `Authorization` header. A key gives
+    only the operations in this description: any other answers 403 `operation_not_offered`.
 
-    Until production, anything in `v1` may change. After production, `v1` changes are
-    backwards compatible only; clients must ignore unknown response fields and tolerate
-    unknown enum values and error codes.
+    **Errors** are Problem Details (RFC 9457) with a stable `code`; each operation lists the codes
+    it can return. An address that doesn't exist answers 404 `not_found`, or 401 where a key is
+    required and none that works was sent.
+
+    **Data.** Dates are `YYYY-MM-DD` and times are in UTC; show them in Finnish time. Texts in two
+    languages have `fi` and `en`, and `en` can be null. Long lists are paged with `limit` and
+    `cursor`. Follow `Cache-Control`.
+
+    **Changes.** The API may still change. Ignore fields you don't know, and accept values and error
+    codes you don't know.
   license:
     name: EUPL-1.2
     identifier: EUPL-1.2
@@ -83,17 +94,23 @@ tags:
   - name: identity-accounts
     description: Accounts, sign-in, profile, guardians and delegations (features/identity-accounts.md)
   - name: clubs
-    description: Club list, memberships and representatives (features/clubs.md)
+    # Club list, memberships and representatives (features/clubs.md)
+    description: The clubs
   - name: competitions
-    description: Calendar, competition settings, categories, staff, video (features/competitions.md)
+    # Calendar, competition settings, categories, staff, video (features/competitions.md)
+    description: The competition calendar and competitions, their categories and videos
   - name: registration
-    description: Individual, bulk, kata and team registration (features/registration.md)
+    # Individual, bulk, kata and team registration (features/registration.md)
+    description: Who is registered to a competition
   - name: results-interface
-    description: Results upload from JudoShiai and public results (features/results-interface.md, ADR-0006)
+    # Results upload from JudoShiai and public results (features/results-interface.md, ADR-0006)
+    description: Results, medals, and the matches of a class
   - name: competitor-record
-    description: Competitor pages, records, following (features/competitor-record.md)
+    # Competitor pages, records, following (features/competitor-record.md)
+    description: Competitors and their results over the years
   - name: open-api
-    description: App register and app keys (features/open-api.md)
+    # App register and app keys (features/open-api.md)
+    description: This description
   - name: referees
     description: Referee directory, invitations, open calls, courses (features/referees.md)
   - name: info-pages
@@ -111,8 +128,8 @@ paths:
       summary: The description of this API
       description: |
         This document: OpenAPI 3.1 as JSON, made from the version of the API that answers. It lists
-        the operations that outside apps can use, and says for each whether it needs a key. The
-        answer is the same for every caller.
+        the operations that outside apps can use, and says for each whether it needs a key.
+        The answer is the same for every caller.
       x-permission: api_description.view
       x-public-api: public-read
       x-cache: public-slow
@@ -133,10 +150,10 @@ paths:
                       summary: List and search clubs
                       responses:
                         '200': { description: The clubs. }
+        '400': { $ref: '#/components/responses/BadCredentials' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
 
   /auth/refresh:
@@ -898,35 +915,37 @@ paths:
       operationId: listCompetitions
       tags: [competitions]
       summary: List public competitions for the calendar
+      # BR-CMP-001, BR-CMP-002, BR-CMP-003, BR-API-007
       description: |
-        Public competitions only: published or completed, or cancelled after having been published
-        (BR-CMP-001). Drafts are never listed. The same for every caller (BR-API-007).
+        The public competitions: published, completed, and those cancelled after they were published.
+        Drafts are never listed. The answer is the same for every caller.
 
-        `when=upcoming` (the default): competitions that end today or later in Finnish time, sorted by
-        start date, then name, then ID. `when=past`: the others, newest first (start date descending,
-        then name, then ID). A cancelled competition stays in its list with status `cancelled`
-        (BR-CMP-002). The calendar asks for 10 and pages through the rest with `cursor` (BR-CMP-003).
+        `when=upcoming` (the default) lists the competitions that end today or later in Finnish time,
+        sorted by start date, then name. `when=past` lists the others, newest first. A cancelled
+        competition stays in its list with the status `cancelled`.
 
-        Filters combine with AND. `month` keeps competitions whose dates overlap the month; `q`
-        matches the name or the city, ignoring case and accents. A malformed or unknown parameter
-        value, or a cursor from another `when` or older than 24 hours, gets 400 `malformed_request`.
+        Filters combine with AND. The list is paged: ask for the next page with `cursor` and the same
+        filters. The example is shortened.
       parameters:
         - name: when
           in: query
+          description: Which competitions to list.
           schema: { type: string, enum: [upcoming, past], default: upcoming }
         - name: area
           in: query
+          description: Only competitions in this part of Finland.
           schema: { $ref: '#/components/schemas/Area' }
         - name: level
           in: query
+          description: Only competitions of this level.
           schema: { $ref: '#/components/schemas/CompetitionLevel' }
         - name: month
           in: query
-          description: A month, YYYY-MM.
+          description: Only competitions whose dates overlap this month, as YYYY-MM.
           schema: { type: string, pattern: '^\d{4}-(0[1-9]|1[0-2])$', examples: ['2027-04'] }
         - name: q
           in: query
-          description: Text to find in the name or the city (not personal data, conventions §8).
+          description: Text to find in the name or the city, ignoring case and accents.
           schema: { type: string, maxLength: 100 }
         - $ref: '#/components/parameters/Limit'
         - $ref: '#/components/parameters/Cursor'
@@ -936,15 +955,41 @@ paths:
       security: [{}, { appKey: [] }, { accountToken: [] }]
       responses:
         '200':
-          description: The competitions.
+          description: A page of competitions.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CompetitionList' }
-        '400': { $ref: '#/components/responses/BadRequest' }
+              example:
+                items:
+                  - id: 0193a5c0-0000-7000-8000-000000000202
+                    slug: tampereen-talvijudo-2026
+                    name: Tampereen Talvijudo 2026
+                    status: published
+                    level: SC
+                    area: west
+                    city: Tampere
+                    startsOn: 2026-12-12
+                    endsOn: 2026-12-12
+                    registrationState: open
+                    registrationOpensAt: null
+                    registrationClosesAt: 2026-12-01T21:59:00.000Z
+                  - id: 0193a5c0-0000-7000-8000-000000000203
+                    slug: rovaniemen-joulujudo-2026
+                    name: Rovaniemen Joulujudo 2026
+                    status: cancelled
+                    level: Muu
+                    area: north
+                    city: Rovaniemi
+                    startsOn: 2026-12-19
+                    endsOn: 2026-12-19
+                    registrationState: closed
+                    registrationOpensAt: null
+                    registrationClosesAt: null
+                nextCursor: WyJ1cGNvbWluZyIsIjIwMjYtMTItMTkiLCJSb3ZhbmllbWVuIEpvdWx1anVkbyAyMDI2IiwiMDE5M2E1YzAtMDAwMC03MDAwLTgwMDAtMDAwMDAwMDAwMjAzIiwxNzk1MzM0NDAwMDAwXQ
+        '400': { $ref: '#/components/responses/BadQuery' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
     post:
       operationId: createCompetition
@@ -991,11 +1036,15 @@ paths:
       operationId: searchCompetitors
       tags: [competitor-record]
       summary: Find competitors
+      # BR-REC-003, BR-REC-011, BR-API-015; the text is not in the URL (conventions §8) and never logged
       description: |
-        Persons with a public page (BR-REC-003) whose names have a part starting with every word of
-        `q`, ignoring case and accents. The words have at least 3 characters together (422
-        otherwise). At most 20, in alphabetical order by last and first name (BR-REC-011). The text
-        is in the body, not the URL (conventions §8), and never logged.
+        Finds people who have a public page by name. Every word of `q` must start a part of the first or
+        last name; case and accents don't matter, and a hyphen separates words. The words need at least
+        3 characters together. At most 20 people are returned, ordered by last and then first name, and
+        `hasMore` says whether there were more.
+
+        The text is sent in the body, so that names don't end up in addresses. Searches have a lower
+        limit of their own than other requests.
       x-permission: competitor_page.view_public
       x-public-api: first-party
       security: [{}]
@@ -1004,17 +1053,41 @@ paths:
         content:
           application/json:
             schema: { $ref: '#/components/schemas/CompetitorSearch' }
+            example: { q: koskinen }
       responses:
         '200':
-          description: The competitors found.
+          description: The people found.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CompetitorSearchResult' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '422': { $ref: '#/components/responses/UnprocessableContent' }
+              example:
+                items:
+                  - personId: 0193a5c0-0000-7000-8000-000000004004
+                    firstName: Aino
+                    lastName: Koskinen
+                    avatar: null
+                    avatarBelt: null
+                    clubs:
+                      - id: 0193a5c0-0000-7000-8000-000000001109
+                        name: Seinäjoen JS
+                hasMore: false
+        '400': { $ref: '#/components/responses/BadBody' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422':
+          description: |
+            The body is not a search. Codes:
+
+            - `validation_failed`: the body is missing, is not an object or is empty, or `q` is not
+              usable. For `q`, `errors` points to `/q` with the code `required`, `invalid_value`,
+              `too_short` or `too_long`.
+            - `unknown_field`: the body has another field than `q`.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
   /competitions/search:
     post:
@@ -1050,11 +1123,11 @@ paths:
       operationId: getCompetition
       tags: [competitions]
       summary: The competition overview
+      # BR-CMP-001, BR-CMP-004, BR-CMP-005, BR-API-007
       description: |
-        What the competition page's overview shows (BR-CMP-004) and which tabs the page has
-        (BR-CMP-005). `competitionKey` is the competition ID or its slug. A competition that is not
-        public (BR-CMP-001), and an unknown key, get the same 404. The same for every caller
-        (BR-API-007).
+        The basic facts of one competition, and the tabs that its page on the site has. A competition
+        that is not public, such as a draft, gets the same 404 as an unknown one. The answer is the same
+        for every caller.
       parameters:
         - $ref: '#/components/parameters/CompetitionKey'
       x-permission: competition.view_public
@@ -1067,23 +1140,60 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CompetitionOverview' }
+              example:
+                id: 0193a5c0-0000-7000-8000-000000000202
+                slug: tampereen-talvijudo-2026
+                name: Tampereen Talvijudo 2026
+                status: published
+                level: SC
+                area: west
+                venueName: Hervannan liikuntahalli
+                streetAddress: null
+                city: Tampere
+                startsOn: 2026-12-12
+                endsOn: 2026-12-12
+                registrationState: open
+                registrationOpensAt: null
+                registrationClosesAt: 2026-12-01T21:59:00.000Z
+                changesAllowedUntil: 2026-12-05T21:59:00.000Z
+                registeredCount: 231
+                maxEntries: 250
+                referees: null
+                tatamiCount: 4
+                weighIn:
+                  fi: pe 11.12.2026 klo 18.00–20.00 ja la 12.12.2026 klo 7.30–8.30
+                  en: Fri 11.12.2026 18:00–20:00 and Sat 12.12.2026 7:30–8:30
+                entryFee:
+                  fi: 35 € kilpailijalta
+                  en: 35 € per competitor
+                paymentInstructions:
+                  fi: "Tilisiirto: Tampereen Judo, tili FI00 0000 0000 0000 00 (esimerkki), viite:
+                    kilpailijan nimi. Maksa viimeistään 1.12.2026."
+                  en: "Bank transfer to Tampereen Judo, account FI00 0000 0000 0000 00 (example), reference:
+                    competitor's name. Pay by 1.12.2026."
+                cancellationReason: null
+                previousEdition: null
+                tabs:
+                  - overview
+                  - competitors
+                  - registration
         '308': { $ref: '#/components/responses/CompetitionRedirect' }
+        '400': { $ref: '#/components/responses/BadCredentials' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
   /competitions/{competitionKey}/categories:
     get:
       operationId: listCompetitionCategories
       tags: [competitions]
       summary: List a competition's categories and weight classes
+      # BR-CMP-001, BR-CMP-016, BR-CMP-019, BR-API-007
       description: |
-        The categories of a public competition (BR-CMP-001) in display order, each with its weight
-        classes, registered count and capacity (BR-CMP-016). All of them on one page, so
-        `nextCursor` is null. A competition that is not public, or does not exist, gets 404. The
-        same for every caller (BR-API-007).
+        The categories of a public competition in display order, each with its weight classes, number of
+        registered entries and capacity. All of them are on one page, so `nextCursor` is null. The
+        answer is the same for every caller. The example is shortened.
       parameters:
         - $ref: '#/components/parameters/CompetitionKey'
       x-permission: competition.view_public
@@ -1096,12 +1206,53 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CategoryList' }
+              example:
+                items:
+                  - id: 0193a5c0-0000-7000-8000-000000040201
+                    entryType: individual
+                    code: M
+                    name:
+                      fi: Miehet
+                      en: Men
+                    minAge: 18
+                    maxAge: null
+                    gender: men
+                    weightClasses:
+                      - "-60"
+                      - "-66"
+                      - "-73"
+                      - "-81"
+                      - "-90"
+                      - "-100"
+                      - "+100"
+                    registeredCount: 22
+                    maxEntries: null
+                  - id: 0193a5c0-0000-7000-8000-000000040202
+                    entryType: individual
+                    code: M21
+                    name:
+                      fi: U21 miehet
+                      en: U21 men
+                    minAge: 18
+                    maxAge: 21
+                    gender: men
+                    weightClasses:
+                      - "-55"
+                      - "-60"
+                      - "-66"
+                      - "-73"
+                      - "-81"
+                      - "-90"
+                      - "+90"
+                    registeredCount: 18
+                    maxEntries: null
+                nextCursor: null
         '308': { $ref: '#/components/responses/CompetitionRedirect' }
+        '400': { $ref: '#/components/responses/BadCredentials' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
     post:
       operationId: createCategory
@@ -1152,13 +1303,13 @@ paths:
       operationId: getCompetitionVideo
       tags: [competitions]
       summary: Get a competition's video page
+      # BR-CMP-001, BR-CMP-005, BR-CMP-026, BR-CMP-027, BR-PRV-013, BR-API-007
       description: |
-        The video page of a public competition (BR-CMP-001): its layout, one stream per tatami that
-        has one, in tatami order, and the blocks shown next to the streams (BR-CMP-026, BR-CMP-027).
-        Each stream carries the player address Judokisa derived from the stored URL; YouTube
-        players use youtube-nocookie.com and Vimeo players `dnt=1`. Clients load a player only
-        after the viewer starts it (BR-PRV-013). A competition that is not public, is cancelled
-        (BR-CMP-005), or does not exist, gets 404. The same for every caller (BR-API-007).
+        The video page of a public competition: its layout and one stream for each tatami (mat) that has
+        one, in tatami order. Each stream has the address of its player (YouTube without cookies, or
+        Vimeo with do-not-track). Load a player only after the viewer starts the video.
+
+        A cancelled competition has no video page and gets 404. The answer is the same for every caller.
       parameters:
         - $ref: '#/components/parameters/CompetitionKey'
       x-permission: competition.view_public
@@ -1171,13 +1322,21 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CompetitionVideo' }
+              example:
+                competitionId: 0193a5c0-0000-7000-8000-000000000201
+                competitionName: Lahden Marraskuun Judo 2026
+                layout: grid
+                streams:
+                  - tatamiNumber: 1
+                    provider: youtube
+                    embedUrl: https://www.youtube-nocookie.com/embed/P2Rsiwl2RYE
+                blocks: []
         '308': { $ref: '#/components/responses/CompetitionRedirect' }
-        '400': { $ref: '#/components/responses/BadRequest' }
+        '400': { $ref: '#/components/responses/BadCredentials' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
     put:
       operationId: updateCompetitionVideo
@@ -1858,24 +2017,26 @@ paths:
       operationId: listClubs
       tags: [clubs]
       summary: List and search clubs
+      # BR-CLB-001, BR-API-007
       description: |
-        Approved clubs, in Finnish alphabetical order of the display name, then ID. With
-        `includePending`, also pending ones, told apart by `status`. Merged clubs are never
-        listed (BR-CLB-001). No representatives or members. The same for every caller
-        (BR-API-007). A malformed parameter, or a cursor older than 24 hours, gets 400
-        `malformed_request`.
+        The clubs that the federation has approved, in Finnish alphabetical order of their names. With
+        `includePending=true` also clubs that wait for approval; `status` tells them apart. No people
+        are listed. The answer is the same for every caller.
+
+        The list is paged: ask for the next page with `cursor` and the same filters. The example is
+        shortened.
       parameters:
         - name: q
           in: query
-          description: Text to find in the display name, ignoring case and accents (not personal data, conventions §8).
+          description: Text to find in the club's name, ignoring case and accents.
           schema: { type: string, maxLength: 100 }
         - name: country
           in: query
-          description: ISO 3166-1 alpha-2 country code.
+          description: Two-letter country code (ISO 3166-1 alpha-2).
           schema: { type: string, pattern: '^[A-Z]{2}$', examples: ['FI'] }
         - name: includePending
           in: query
-          description: Also list clubs the federation has not approved yet.
+          description: Also list clubs that the federation has not approved yet.
           schema: { type: boolean, default: false }
         - $ref: '#/components/parameters/Limit'
         - $ref: '#/components/parameters/Cursor'
@@ -1885,31 +2046,40 @@ paths:
       security: [{}, { appKey: [] }, { accountToken: [] }]
       responses:
         '200':
-          description: The clubs.
+          description: A page of clubs.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ClubList' }
-        '400': { $ref: '#/components/responses/BadRequest' }
+              example:
+                items:
+                  - id: 0193a5c0-0000-7000-8000-000000001014
+                    name: Gladiator Turku Judo-Samboseura
+                    country: FI
+                    status: approved
+                  - id: 0193a5c0-0000-7000-8000-000000001019
+                    name: Heinolan Judo
+                    country: FI
+                    status: approved
+                nextCursor: WyJjbHVicyIsImhlbHNpbmdpbiBqdWRvc3BvcnQiLCIwMTkzYTVjMC0wMDAwLTcwMDAtODAwMC0wMDAwMDAwMDEwMjAiLDE3OTUzMzQ0MDAwMDBd
+        '400': { $ref: '#/components/responses/BadQuery' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
   /competitions/{competitionKey}/competitors:
     get:
       operationId: listPublicCompetitors
       tags: [registration]
       summary: The public competitor list
+      # BR-REG-016, BR-REG-024, BR-REC-012, BR-CMP-001, BR-CMP-005, Q130
       description: |
-        Registered entries of a public competition by category and weight class (BR-REG-024):
-        names, club, nationality, grade and year of birth (Q130, working assumption), never the full
-        date of birth, contact details or account IDs. The only person ID is `publicPageId`, of a
-        participant of an individual category who has a public page (BR-REC-012).
-        Waitlisted entries are counted, not named (BR-REG-016). The counts are those of the
-        competition and its categories. Categories are in display order, weight classes in the
-        category's order, competitors by last and first name. One document, not paginated: the
-        Competitors tab shows every category at once. A competition that is not public, is
-        cancelled, or does not exist, gets 404 (BR-CMP-005). The same for every caller (BR-API-007).
+        Who is registered to a public competition, by category and weight class: name, club,
+        nationality, grade and year of birth. A person's full date of birth and contact details are never
+        included. `publicPageId` is there only in an individual category, for a person who has a public
+        page; use it with `getCompetitorPage`. Entries on the waiting list are counted but not named.
+
+        Everything is in one answer, without paging. A cancelled competition gets 404. The answer is the
+        same for every caller. The example is shortened.
       parameters:
         - $ref: '#/components/parameters/CompetitionKey'
       x-permission: competition.view_public
@@ -1922,27 +2092,66 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/PublicCompetitorList' }
+              example:
+                registeredCount: 231
+                waitlistedCount: 0
+                categories:
+                  - categoryId: 0193a5c0-0000-7000-8000-000000040201
+                    entryType: individual
+                    code: M
+                    name:
+                      fi: Miehet
+                      en: Men
+                    registeredCount: 22
+                    waitlistedCount: 0
+                    weightClasses:
+                      - weightClass: "-60"
+                        competitors:
+                          - participants:
+                              - firstName: Iivari
+                                lastName: Haapakoski
+                                nationality: FIN
+                                grade: kyu2
+                                birthYear: 1993
+                                club:
+                                  id: 0193a5c0-0000-7000-8000-000000001060
+                                  name: Kouvolan JS
+                                publicPageId: 0193a5c0-0000-7000-8000-000000100180
+                          - participants:
+                              - firstName: Rasmus
+                                lastName: Hallamaa
+                                nationality: FIN
+                                grade: dan2
+                                birthYear: 1994
+                                club:
+                                  id: 0193a5c0-0000-7000-8000-000000001039
+                                  name: Jyväskylä Jigotai
+                                publicPageId: 0193a5c0-0000-7000-8000-000000100166
         '308': { $ref: '#/components/responses/CompetitionRedirect' }
+        '400': { $ref: '#/components/responses/BadCredentials' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
   /competitors/{personId}:
     get:
       operationId: getCompetitorPage
       tags: [competitor-record]
       summary: A competitor's public page
+      # BR-REC-001, BR-REC-003, BR-REC-009, BR-API-007
       description: |
-        A person's name, clubs, avatar and achievements (BR-REC-001). Only a competitor has a page;
-        a hidden page, an erased person, a person who has never competed and an unknown ID all get
-        the same 404, also for the person and those who act for them (BR-REC-003, BR-REC-009). The
-        same for every caller (BR-API-007).
+        A competitor's name, clubs, picture and results over the years: placements and wins. Losses,
+        matches and the date of birth are never included.
+
+        Only a person who has competed has a page. A hidden page, a removed person and an unknown ID all
+        get the same 404. The answer is the same for every caller. The example is shortened: `summary`
+        counts more competitions than `history` shows here.
       parameters:
         - name: personId
           in: path
           required: true
+          description: The person's ID, from a search result or a `publicPageId`.
           schema: { $ref: '#/components/schemas/Uuid' }
       x-permission: competitor_page.view_public
       x-public-api: public-read
@@ -1954,11 +2163,57 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CompetitorPage' }
+              example:
+                firstName: Aino
+                lastName: Koskinen
+                avatar: null
+                avatarBelt: null
+                clubs:
+                  - id: 0193a5c0-0000-7000-8000-000000001109
+                    name: Seinäjoen JS
+                summary:
+                  competitions: 7
+                  firstPlaces: 2
+                  secondPlaces: 2
+                  thirdPlaces: 2
+                  winsByScore:
+                    ippon: 9
+                    wazaAri: 7
+                    yuko: 0
+                    other: 1
+                    notAvailable: 0
+                history:
+                  - date: 2026-10-17
+                    competition:
+                      id: 0193a5c0-0000-7000-8000-000000000207
+                      slug: savon-judo-2026
+                      name: Savon Judo 2026
+                    category:
+                      code: T18
+                      name:
+                        fi: U18 tytöt
+                        en: U18 girls
+                    weightClass: "-57"
+                    club: Seinäjoen JS
+                    placement: 1
+                  - date: 2026-03-14
+                    competition:
+                      id: 0193a5c0-0000-7000-8000-000000000211
+                      slug: espoon-kevatjudo-2026
+                      name: Espoon Kevätjudo 2026
+                    category:
+                      code: T18
+                      name:
+                        fi: U18 tytöt
+                        en: U18 girls
+                    weightClass: "-52"
+                    club: Seinäjoen JS
+                    placement: 3
+        '400': { $ref: '#/components/responses/BadCredentials' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
   /persons/{personId}/record:
     get:
@@ -2230,14 +2485,16 @@ paths:
       operationId: listCompetitionResults
       tags: [results-interface]
       summary: The results of a competition, every class with its competitors and placements
+      # BR-RES-001, BR-RES-002, BR-API-007
       description: |
-        Every class of the shown results with all placements received (BR-RES-002), in the order of
-        the competition's categories and weight classes; classes that match none are last, in the
-        order received. Shared places have the same `position`. A class that isn't finished usually
-        has no placements. `competitors` holds everyone in the class, also without a placement; no
-        match is in the answer. One document, not paginated: the Tulokset tab searches in the whole of it.
-        A competition that is not published or completed, or has no published results, gets 404
-        (BR-RES-001). The same for every caller (BR-API-007).
+        Every class of a competition's published results, with everyone in it and all placements. Classes
+        are in the order of the competition's categories and weight classes; classes that match none are
+        last. Shared places have the same `position`, and a class that isn't finished usually has no
+        placements. Matches are in `getClassResults`.
+
+        Everything is in one answer, without paging. A competition that is not published or completed, or
+        has no published results, gets 404. The answer is the same for every caller. The example is
+        shortened.
       parameters:
         - $ref: '#/components/parameters/CompetitionId'
       x-permission: competition.view_public
@@ -2250,22 +2507,52 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CompetitionResults' }
+              example:
+                publishedAt: 2026-11-22T08:00:00.000Z
+                classes:
+                  - key: t13-40
+                    name: T13-40
+                    category:
+                      code: T13
+                      name:
+                        fi: U13 tytöt
+                        en: U13 girls
+                    weightClass: "-40"
+                    status: finished
+                    competitorCount: 2
+                    competitors:
+                      - ref: c1
+                        name: Eeva Tervaoja
+                        club: Chikara, H:ki
+                        publicPageId: 0193a5c0-0000-7000-8000-000000100751
+                      - ref: c2
+                        name: Lotta Vesakoski
+                        club: Judo-Kan, Espoo
+                        publicPageId: 0193a5c0-0000-7000-8000-000000100759
+                    placements:
+                      - position: 1
+                        ref: c1
+                      - position: 2
+                        ref: c2
+        '400': { $ref: '#/components/responses/BadCredentials' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
   /competitions/{competitionId}/club-medals:
     get:
       operationId: getClubMedals
       tags: [results-interface]
       summary: The medal table of a competition, by club
+      # BR-RES-001, BR-RES-028, BR-API-007
       description: |
-        Places 1, 2 and 3 of the shown results counted per club, both of two shared thirds included
-        (BR-RES-028). Clubs are in the order of gold, then silver, then bronze, then name; equal
-        clubs share a `rank`. 404 as in `listCompetitionResults`. The same for every caller
-        (BR-API-007).
+        First, second and third places of the published results counted for each club, including both of
+        two shared third places. Clubs are in the order of gold, silver, bronze and then name, and equal
+        clubs share a `rank`.
+
+        A competition without published results gets 404. The answer is the same for every caller. The
+        example is shortened.
       parameters:
         - $ref: '#/components/parameters/CompetitionId'
       x-permission: competition.view_public
@@ -2274,36 +2561,54 @@ paths:
       security: [{}, { appKey: [] }, { accountToken: [] }]
       responses:
         '200':
-          description: The table.
+          description: The medal table.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ClubMedalTable' }
+              example:
+                clubs:
+                  - rank: 1
+                    name: Chikara, H:ki
+                    gold: 1
+                    silver: 1
+                    bronze: 0
+                  - rank: 1
+                    name: JS Sakura, Kuopio
+                    gold: 1
+                    silver: 1
+                    bronze: 0
+                  - rank: 3
+                    name: Lahden JS
+                    gold: 1
+                    silver: 0
+                    bronze: 1
+        '400': { $ref: '#/components/responses/BadCredentials' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
   /competitions/{competitionId}/results/{classKey}:
     get:
       operationId: getClassResults
       tags: [results-interface]
       summary: The results of one class, with its matches and their structure
+      # results-interface.md §3.2; BR-RES-001, BR-RES-003, BR-RES-007, BR-API-007, BR-API-029, Q159
       description: |
-        What the class page draws (features/results-interface.md §3.2): competitors, placements,
-        matches in number order, and how the matches hang together. Matches may be limited to some age
-        groups later (BR-RES-003, Q159): `matches` is then empty and the structure `unknown`.
+        One class of a competition's published results: its competitors, placements, matches in number
+        order, and how the matches hang together (knockout, pools or best of three). The federation may
+        limit some age groups to placements: `matches` is then empty and the structure is `unknown`.
 
-        Not offered to outside apps, and pages of other sites can't read it (Q159). Not to be indexed
-        by search engines (BR-RES-007). 404 as in `listCompetitionResults`, and for an unknown class.
-        The same for every caller (BR-API-007).
+        Don't publish the answer where search engines can index it. Web pages of other sites can't read
+        it. A competition without published results, and an unknown class, get 404. The answer is the
+        same for every caller.
       parameters:
         - $ref: '#/components/parameters/CompetitionId'
         - name: classKey
           in: path
           required: true
           description: The `key` of a class in `listCompetitionResults`.
-          schema: { type: string, pattern: '^[a-z0-9-]+$', example: t18-57 }
+          schema: { type: string, pattern: '^[a-z0-9-]+$', example: t15-36 }
       x-permission: competition.view_public
       x-public-api: first-party
       x-cache: public-live
@@ -2318,11 +2623,219 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ClassResults' }
+              example:
+                key: t15-36
+                name: T15-36
+                category:
+                  code: T15
+                  name:
+                    fi: U15 tytöt
+                    en: U15 girls
+                weightClass: "-36"
+                status: finished
+                updatedAt: 2026-11-22T08:00:00.000Z
+                competitors:
+                  - ref: c1
+                    name: Oona Vuorensola
+                    club: Lahden JS
+                    publicPageId: 0193a5c0-0000-7000-8000-000000100739
+                  - ref: c2
+                    name: Vilma Kaislaranta
+                    club: Joen Yawara, Joensuu
+                    publicPageId: 0193a5c0-0000-7000-8000-000000100745
+                  - ref: c3
+                    name: Enni Kuusimäki
+                    club: Hämeenlinnan JS
+                    publicPageId: 0193a5c0-0000-7000-8000-000000100748
+                  - ref: c4
+                    name: Unna Koivuranta
+                    club: Jyväskylä Jigotai
+                    publicPageId: 0193a5c0-0000-7000-8000-000000100742
+                placements:
+                  - position: 1
+                    ref: c1
+                  - position: 2
+                    ref: c2
+                  - position: 3
+                    ref: c3
+                  - position: 4
+                    ref: c4
+                matches:
+                  - number: 1
+                    status: finished
+                    blue: c4
+                    white: c1
+                    isBye: false
+                    winner: white
+                    winningScore: ippon
+                    otherReason: null
+                    goldenScore: false
+                    durationSeconds: 48
+                    score:
+                      blue:
+                        ippon: 0
+                        wazaAri: 0
+                        yuko: 0
+                        shido: 0
+                        hansokuMake: false
+                      white:
+                        ippon: 1
+                        wazaAri: 0
+                        yuko: 0
+                        shido: 0
+                        hansokuMake: false
+                  - number: 2
+                    status: finished
+                    blue: c3
+                    white: c2
+                    isBye: false
+                    winner: white
+                    winningScore: waza_ari
+                    otherReason: null
+                    goldenScore: false
+                    durationSeconds: 180
+                    score:
+                      blue:
+                        ippon: 0
+                        wazaAri: 0
+                        yuko: 0
+                        shido: 0
+                        hansokuMake: false
+                      white:
+                        ippon: 0
+                        wazaAri: 1
+                        yuko: 0
+                        shido: 0
+                        hansokuMake: false
+                  - number: 3
+                    status: finished
+                    blue: c2
+                    white: c1
+                    isBye: false
+                    winner: white
+                    winningScore: other
+                    otherReason: decision
+                    goldenScore: true
+                    durationSeconds: 60
+                    score:
+                      blue:
+                        ippon: 0
+                        wazaAri: 0
+                        yuko: 0
+                        shido: 0
+                        hansokuMake: false
+                      white:
+                        ippon: 0
+                        wazaAri: 0
+                        yuko: 0
+                        shido: 0
+                        hansokuMake: false
+                  - number: 4
+                    status: finished
+                    blue: c3
+                    white: c4
+                    isBye: false
+                    winner: blue
+                    winningScore: yuko
+                    otherReason: null
+                    goldenScore: false
+                    durationSeconds: 180
+                    score:
+                      blue:
+                        ippon: 0
+                        wazaAri: 0
+                        yuko: 1
+                        shido: 0
+                        hansokuMake: false
+                      white:
+                        ippon: 0
+                        wazaAri: 0
+                        yuko: 0
+                        shido: 1
+                        hansokuMake: false
+                  - number: 5
+                    status: finished
+                    blue: c3
+                    white: c1
+                    isBye: false
+                    winner: white
+                    winningScore: ippon
+                    otherReason: null
+                    goldenScore: false
+                    durationSeconds: 133
+                    score:
+                      blue:
+                        ippon: 0
+                        wazaAri: 0
+                        yuko: 0
+                        shido: 1
+                        hansokuMake: false
+                      white:
+                        ippon: 1
+                        wazaAri: 0
+                        yuko: 0
+                        shido: 0
+                        hansokuMake: false
+                  - number: 6
+                    status: finished
+                    blue: c2
+                    white: c4
+                    isBye: false
+                    winner: blue
+                    winningScore: waza_ari
+                    otherReason: null
+                    goldenScore: false
+                    durationSeconds: 180
+                    score:
+                      blue:
+                        ippon: 0
+                        wazaAri: 1
+                        yuko: 1
+                        shido: 0
+                        hansokuMake: false
+                      white:
+                        ippon: 0
+                        wazaAri: 0
+                        yuko: 1
+                        shido: 1
+                        hansokuMake: false
+                structure:
+                  kind: pool
+                  pools:
+                    - name: A
+                      matches:
+                        - 1
+                        - 2
+                        - 3
+                        - 4
+                        - 5
+                        - 6
+                      rows:
+                        - ref: c1
+                          wins: 3
+                          points: 200
+                          rank: 1
+                          withdrew: false
+                        - ref: c2
+                          wins: 2
+                          points: 20
+                          rank: 2
+                          withdrew: false
+                        - ref: c3
+                          wins: 1
+                          points: 1
+                          rank: 3
+                          withdrew: false
+                        - ref: c4
+                          wins: 0
+                          points: 0
+                          rank: 4
+                          withdrew: false
+        '400': { $ref: '#/components/responses/BadCredentials' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
   /competitions/{competitionId}/results-uploads:
     parameters:
@@ -2753,13 +3266,14 @@ components:
       name: competitionKey
       in: path
       required: true
-      description: The competition's ID or its slug (features/competitions.md §4).
+      # features/competitions.md §4
+      description: 'The competition''s ID or its slug.'
       schema: { type: string, maxLength: 200 }
     CompetitionId:
       name: competitionId
       in: path
       required: true
-      description: The competition's ID. Management operations take the ID only, never the slug.
+      description: 'The competition''s ID, not its slug.'
       schema: { $ref: '#/components/schemas/Uuid' }
     CategoryId:
       name: categoryId
@@ -2775,12 +3289,13 @@ components:
     Limit:
       name: limit
       in: query
-      description: Maximum items per page (conventions §8).
+      # conventions §8
+      description: 'Maximum items in one page.'
       schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
     Cursor:
       name: cursor
       in: query
-      description: Opaque cursor from a previous page's `nextCursor`. Expires after 24 hours.
+      description: 'The `nextCursor` of the previous page. Expires after 24 hours.'
       schema: { type: string, maxLength: 512 }
     DryRun:
       name: dryRun
@@ -2962,13 +3477,13 @@ components:
         ref: { $ref: '#/components/schemas/ResultsRef' }
         name:
           type: [string, 'null']
-          description: Readable, not in capitals (BR-RES-006). Null when no source has the name.
+          # BR-RES-006
+          description: 'Null when the name is not known.'
         club: { type: [string, 'null'], description: As received. }
         publicPageId:
           $ref: '#/components/schemas/Uuid'
-          description: >-
-            The person ID, for linking the name to the public page. Otherwise left out, without a
-            reason (BR-RES-004, BR-RES-005).
+          # BR-RES-004, BR-RES-005
+          description: 'The person''s ID, for `getCompetitorPage`. Otherwise left out, without a reason.'
     ResultsPlacement:
       type: object
       required: [position, ref]
@@ -3016,7 +3531,8 @@ components:
           example: t18-57
         name: { type: string, description: As received., example: T18-57 }
         category:
-          description: Null when the class matches no category of the competition (BR-RES-022).
+          # BR-RES-022
+          description: 'Null when the class matches no category of the competition.'
           oneOf:
             - $ref: '#/components/schemas/ResultsCategory'
             - type: 'null'
@@ -3052,7 +3568,8 @@ components:
           example: t18-57
         name: { type: string, description: As received., example: T18-57 }
         category:
-          description: Null when the class matches no category of the competition (BR-RES-022).
+          # BR-RES-022
+          description: 'Null when the class matches no category of the competition.'
           oneOf:
             - $ref: '#/components/schemas/ResultsCategory'
             - type: 'null'
@@ -3107,14 +3624,12 @@ components:
         winningScore:
           type: [string, 'null']
           enum: [ippon, waza_ari, yuko, other, not_available, null]
-          description: >-
-            How the match was won (BR-REC-015). not_available: received without score data. Null when
-            neither won.
+          # BR-REC-015
+          description: 'How the match was won. `not_available`: there is no score data. Null when neither won.'
         otherReason:
           type: [string, 'null']
-          description: >-
-            With the winning score `other`, why, or why neither won: a win reason of domain-model.md
-            §7, such as walkover or hansoku_make. Null when not known.
+          # domain-model.md §7
+          description: 'With the winning score `other`, why, or why neither won, such as `walkover` or `hansoku_make`. Null when not known.'
         goldenScore: { type: boolean }
         durationSeconds:
           type: [integer, 'null']
@@ -3195,16 +3710,16 @@ components:
               wins: { type: integer }
               points:
                 type: [integer, 'null']
-                description: >-
-                  Standings points (BR-RES-034). Null when a won match has no known winning score.
+                # BR-RES-034
+                description: Standings points. Null when a won match has no known winning score.
               rank:
                 type: [integer, 'null']
-                description: >-
-                  The received place, or in two pools the calculated one (BR-RES-009, BR-RES-010).
-                  Null without one.
+                # BR-RES-009, BR-RES-010
+                description: The place in the pool. Null without one.
               withdrew:
                 type: boolean
-                description: None of their matches in the pool count (BR-RES-035).
+                # BR-RES-035
+                description: None of their matches in the pool count.
     ResultsWarningCode:
       type: string
       description: |
@@ -3333,11 +3848,13 @@ components:
           enum: [requested, confirmed]
     AvatarName:
       type: string
-      description: A ready-made avatar (BR-REC-007).
+      # BR-REC-007
+      description: 'A ready-made picture.'
       enum: [gi, short-hair, ponytail, fox, bear]
     BeltColour:
       type: string
-      description: The belt colour of a grade, worked out by the backend (BR-REC-022).
+      # BR-REC-022
+      description: 'The belt colour of a grade.'
       enum: [white, yellow, orange, green, blue, brown, black]
     PersonField:
       type: string
@@ -3778,7 +4295,8 @@ components:
     Uuid:
       type: string
       format: uuid
-      description: Time-ordered UUID (UUIDv7, ADR-0003).
+      # ADR-0003
+      description: 'A UUID that grows with time (version 7).'
     Date:
       type: string
       format: date
@@ -3794,9 +4312,9 @@ components:
       enum: [fi, en]
     LText:
       type: object
+      # requirements §4.12, conventions §3
       description: |
-        Text in both UI languages. `en` may be null; the client then shows Finnish with a notice (§4.12).
-        Responses always carry both, so one cached copy serves everyone (conventions §3).
+        Text in Finnish and English. `en` may be null; then show the Finnish text.
       required: [fi, en]
       additionalProperties: false
       properties:
@@ -3807,10 +4325,11 @@ components:
 
     Problem:
       type: object
+      # conventions §5, BR-API-002
       description: |
-        RFC 9457 Problem Details, sent as `application/problem+json`. `detail` is for developers and
-        never shown to users; the frontend translates `code` and `params`. No field ever contains
-        personal data, stack traces or internal paths (BR-API-002).
+        RFC 9457 Problem Details, sent as `application/problem+json`. `code` and `params` are for your
+        app; `detail` is for developers and not meant to be shown to users. No field contains personal
+        data.
       required: [type, title, status, code]
       properties:
         type:
@@ -3829,12 +4348,11 @@ components:
           items: { $ref: '#/components/schemas/FieldIssue' }
         traceId:
           type: string
-          description: Links the response to server logs, which hold IDs only.
+          description: 'Identifies the request. Quote it when you report a problem.'
     ProblemCode:
       type: string
       description: |
-        Stable machine-readable code. Shared codes are listed here; each feature spec adds its own
-        (e.g. `registration_closed`). Clients must tolerate codes they do not know.
+        Stable machine-readable code. Each operation lists its codes; accept codes you do not know.
       examples:
         - malformed_request        # 400 unparseable JSON or wrong parameter type
         - multiple_credentials     # 400 more than one credential (authorization.md §3)
@@ -3859,7 +4377,7 @@ components:
       properties:
         pointer:
           type: string
-          description: JSON Pointer (RFC 6901) into the request body, e.g. `/weightClass`.
+          description: 'JSON Pointer (RFC 6901) to the field of the request body, e.g. `/q`.'
         code: { type: string }
         params: { $ref: '#/components/schemas/MessageParams' }
     Warning:
@@ -3874,7 +4392,7 @@ components:
         params: { $ref: '#/components/schemas/MessageParams' }
     MessageParams:
       type: object
-      description: Values the frontend puts into the translated message. Codes, IDs, numbers and allowed values only; never personal data.
+      description: 'Values that go with a code, such as IDs, numbers and allowed values. Never personal data.'
       additionalProperties:
         type: [string, number, boolean, array, 'null']
 
@@ -3882,9 +4400,7 @@ components:
 
     PageInfo:
       type: object
-      description: |
-        Envelope fields of every list response. A list schema is
-        `allOf: [PageInfo, {properties: {items: {type: array, items: <Item>}}}]`.
+      description: 'What every paged list has.'
       required: [nextCursor]
       properties:
         nextCursor:
@@ -3908,19 +4424,21 @@ components:
 
     Area:
       type: string
-      description: Geographic area (requirements §5 Geographic Areas).
+      # requirements §5 Geographic Areas
+      description: 'A part of Finland.'
       enum: [southwest, west, north, east, southeast, south]
     CompetitionLevel:
       type: string
-      description: Competition level (requirements §5 Competition Levels).
+      # requirements §5 Competition Levels
+      description: 'The level of a competition.'
       enum: [SM, NSM, SC, FJO, KV, StarttiCup, Kata, Team, Muu]
     RegistrationState:
       type: string
+      # features/competitions.md §3
       description: |
-        Derived (features/competitions.md §3): `open` while registration is open and places are left,
-        `full` while open with `max_entries` reached (new entries go to the waiting list),
-        `not_open_yet` before `registrationOpensAt`, otherwise `closed`. Cancelled and completed
-        competitions are `closed`.
+        `open` while registration is open and places are left, `full` while open with no places left (new
+        entries go to a waiting list), `not_open_yet` before `registrationOpensAt`, otherwise `closed`.
+        Cancelled and completed competitions are `closed`.
       enum: [not_open_yet, open, full, closed]
     # --- Search in Haku (features/competitor-record.md) ---------------------
 
@@ -3956,7 +4474,8 @@ components:
             - $ref: '#/components/schemas/AvatarName'
             - type: 'null'
         avatarBelt:
-          description: The belt to draw on the avatar (BR-REC-022). Null without an avatar.
+          # BR-REC-022
+          description: 'The belt to draw on the picture. Null without a picture.'
           oneOf:
             - $ref: '#/components/schemas/BeltColour'
             - type: 'null'
@@ -3985,20 +4504,23 @@ components:
 
     CompetitionSummary:
       type: object
-      description: A competition in the calendar list (features/competitions.md §5 "Competition list").
+      # features/competitions.md §5 "Competition list"
+      description: 'A competition in the calendar list.'
       required:
         [id, slug, name, status, level, area, city, startsOn, endsOn, registrationState, registrationOpensAt, registrationClosesAt]
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
         slug:
           type: string
-          description: The competition's address, `/kilpailut/<slug>` (BR-CMP-015).
+          # BR-CMP-015
+          description: 'The last part of the competition''s address on the site, `/kilpailut/<slug>`.'
         name:
           type: string
-          description: Not translated (domain-model.md §4).
+          description: 'Not translated.'
         status:
           type: string
-          description: Public statuses only (BR-CMP-001).
+          # BR-CMP-001
+          description: 'Drafts are never listed.'
           enum: [published, cancelled, completed]
         level: { $ref: '#/components/schemas/CompetitionLevel' }
         area:
@@ -4072,11 +4594,13 @@ components:
               items: { $ref: '#/components/schemas/ManagedCompetitionSummary' }
     VideoLayout:
       type: string
-      description: '`grid` shows every stream; `single_with_selector` one large stream and a tatami selector (BR-CMP-027).'
+      # BR-CMP-027
+      description: '`grid` shows every stream; `single_with_selector` shows one large stream and a selector for the tatami (mat).'
       enum: [grid, single_with_selector]
     VideoStream:
       type: object
-      description: One tatami's stream (BR-CMP-026).
+      # BR-CMP-026
+      description: 'One tatami''s (mat''s) stream.'
       required: [tatamiNumber, provider, embedUrl]
       properties:
         tatamiNumber: { type: integer, minimum: 1, maximum: 4 }
@@ -4084,18 +4608,20 @@ components:
         embedUrl:
           type: string
           format: uri
+          # BR-PRV-013
           description: |
             The player address, on www.youtube-nocookie.com or player.vimeo.com. Load it only after the
-            viewer starts the video (BR-PRV-013).
+            viewer starts the video.
     CompetitionVideo:
       type: object
-      description: A competition's video page (features/competitions.md §4 getCompetitionVideo).
+      # features/competitions.md §4 getCompetitionVideo
+      description: 'A competition''s video page.'
       required: [competitionId, competitionName, layout, streams, blocks]
       properties:
         competitionId: { $ref: '#/components/schemas/Uuid' }
         competitionName:
           type: string
-          description: Not translated (domain-model.md §4).
+          description: 'Not translated.'
         layout: { $ref: '#/components/schemas/VideoLayout' }
         streams:
           type: array
@@ -4103,22 +4629,24 @@ components:
           items: { $ref: '#/components/schemas/VideoStream' }
         blocks:
           type: array
+          # BR-CMP-027; features/info-pages.md
           description: |
-            Info page blocks shown next to the streams (BR-CMP-027; features/info-pages.md). Always
-            empty until info pages are built.
+            Reserved for content next to the streams. Empty for now.
           items: { type: object }
 
     CompetitionTab:
       type: string
-      description: A tab of the competition page (BR-CMP-005), in the order the page shows them.
+      # BR-CMP-005
+      description: 'A tab of the competition''s page on the site.'
       enum: [overview, info, competitors, registration, match_list, results, video]
     Category:
       type: object
+      # domain-model.md §4, BR-CMP-019
       description: |
-        A category of a competition (domain-model.md §4). Ages are by birth year: the year of the
-        competition's `startsOn` minus the birth year (BR-CMP-019); null is no limit.
-        `weightClasses` are labels such as `-66`, `+100` or `open`, lightest first, and empty for
-        kata and team categories. `maxEntries` is null when the category has no capacity.
+        A category of a competition. Ages are by year of birth: the year of the competition's `startsOn`
+        minus the birth year; null is no limit. `weightClasses` are labels such as `-66`, `+100` or
+        `open`, lightest first, and empty for kata and team categories. `maxEntries` is null when the
+        category has no capacity.
       required:
         [id, entryType, code, name, minAge, maxAge, gender, weightClasses, registeredCount, maxEntries]
       additionalProperties: false
@@ -4146,11 +4674,11 @@ components:
               items: { $ref: '#/components/schemas/Category' }
     CompetitionOverview:
       type: object
+      # features/competitions.md §5 "Overview", BR-CMP-004, BR-CMP-005
       description: |
-        The competition overview (features/competitions.md §5 "Overview", BR-CMP-004). Times are UTC;
-        the client shows them in Finnish time. `referees` is null when no referee target is set.
-        `cancellationReason` is set only for a cancelled competition. `previousEdition` is set only
-        when the previous edition is public. `tabs` lists the tabs to show (BR-CMP-005).
+        The facts of a competition. `referees` is null when no referee target is set.
+        `cancellationReason` is set only for a cancelled competition, and `previousEdition` only when the
+        previous year's competition is public. `tabs` lists what the competition's page shows.
       required:
         [id, slug, name, status, level, area, venueName, streetAddress, city, startsOn, endsOn, registrationState, registrationOpensAt, registrationClosesAt, changesAllowedUntil, registeredCount, maxEntries, referees, tatamiCount, weighIn, entryFee, paymentInstructions, cancellationReason, previousEdition, tabs]
       properties:
@@ -4158,10 +4686,11 @@ components:
         slug: { type: string }
         name:
           type: string
-          description: Not translated (domain-model.md §4).
+          description: 'Not translated.'
         status:
           type: string
-          description: Public statuses only (BR-CMP-001).
+          # BR-CMP-001
+          description: 'Drafts are never shown.'
           enum: [published, cancelled, completed]
         level: { $ref: '#/components/schemas/CompetitionLevel' }
         area:
@@ -4228,7 +4757,8 @@ components:
             - type: 'null'
         tabs:
           type: array
-          description: In the order to show them (BR-CMP-005).
+          # BR-CMP-005
+          description: 'In the order the site shows them.'
           items: { $ref: '#/components/schemas/CompetitionTab' }
 
     # --- Clubs (features/clubs.md) -----------------------------------------
@@ -4617,7 +5147,8 @@ components:
               items: { $ref: '#/components/schemas/StaffCandidate' }
     ClubSummary:
       type: object
-      description: A club in the public list. Never carries representatives or members (BR-CLB-001).
+      # BR-CLB-001
+      description: 'A club in the public list. Never has representatives or members.'
       required: [id, name, country, status]
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
@@ -5186,9 +5717,8 @@ components:
                                   description: The grade at registration.
                                 birthYear:
                                   type: [integer, 'null']
-                                  description: >-
-                                    Year only. Public for everyone, minors included, as a working
-                                    assumption (Q130).
+                                  # Public for everyone, minors included, as a working assumption (Q130).
+                                  description: The year only.
                                 club:
                                   description: The club at registration.
                                   oneOf:
@@ -5196,10 +5726,10 @@ components:
                                     - type: 'null'
                                 publicPageId:
                                   $ref: '#/components/schemas/Uuid'
+                                  # BR-REC-012
                                   description: >-
-                                    The person ID, for linking the name to the public page. Only in
-                                    an individual category and only when the person has one;
-                                    otherwise the field is left out, without a reason (BR-REC-012).
+                                    The person's ID, for `getCompetitorPage`. Only in an individual category and only when the
+                                    person has a public page; otherwise the field is left out, without a reason.
 
     # --- Competitor pages (features/competitor-record.md) ------------------
 
@@ -5218,7 +5748,8 @@ components:
             - $ref: '#/components/schemas/AvatarName'
             - type: 'null'
         avatarBelt:
-          description: The belt to draw on the avatar (BR-REC-022). Null without an avatar.
+          # BR-REC-022
+          description: 'The belt to draw on the picture. Null without a picture.'
           oneOf:
             - $ref: '#/components/schemas/BeltColour'
             - type: 'null'
@@ -5242,7 +5773,8 @@ components:
         thirdPlaces: { type: integer, minimum: 0 }
         winsByScore:
           type: object
-          description: Wins over the whole career by winning score (BR-REC-015, BR-REC-016).
+          # BR-REC-015, BR-REC-016
+          description: 'Wins over the whole career by the winning score.'
           required: [ippon, wazaAri, yuko, other, notAvailable]
           additionalProperties: false
           properties:
@@ -5447,13 +5979,42 @@ components:
         problem: { $ref: '#/components/schemas/Problem' }
 
   responses:
+    BadCredentials:
+      description: |
+        The request was not accepted. Codes:
+
+        - `multiple_credentials`: both an app key and an `Authorization` header were sent.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    BadQuery:
+      description: |
+        The request was not accepted. Codes:
+
+        - `malformed_request`: a query parameter has a value that isn't allowed or is given twice, or the `cursor` is from another list or too old.
+        - `multiple_credentials`: both an app key and an `Authorization` header were sent.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    BadBody:
+      description: |
+        The request was not accepted. Codes:
+
+        - `malformed_request`: the body is not valid JSON.
+        - `multiple_credentials`: both an app key and an `Authorization` header were sent.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
     BadRequest:
       description: Malformed request, missing If-Match or more than one credential.
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
     Unauthorized:
-      description: No valid credential where one is needed.
+      description: |
+        No valid credential. Codes:
+
+        - `unauthenticated`: the key is unknown, expired or revoked, or a key is required and none was sent. The answer doesn't say which.
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
@@ -5462,14 +6023,18 @@ components:
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
+    # BR-CMP-015
     CompetitionRedirect:
-      description: This former public slug redirects to the competition's current address (BR-CMP-015).
+      description: The competition's address has changed. `Location` has the current one.
       headers:
         Location:
           required: true
           schema: { type: string, format: uri-reference }
     NotFound:
-      description: The resource does not exist or the caller may not see it; the two are indistinguishable.
+      description: |
+        Nothing to show. Codes:
+
+        - `not_found`: it doesn't exist or isn't visible to you. The two look the same.
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
@@ -5486,12 +6051,18 @@ components:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
     PayloadTooLarge:
-      description: Request body over 1 MB.
+      description: |
+        The body is too large. Codes:
+
+        - `payload_too_large`: the body is over the size limit.
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
     UnsupportedMediaType:
-      description: Request body is not `application/json`, or of the type that the operation names.
+      description: |
+        The body has the wrong type. Codes:
+
+        - `unsupported_media_type`: the body is not the type that the operation takes.
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
@@ -5500,15 +6071,22 @@ components:
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
+    # operations.md §10
     TooManyRequests:
-      description: Rate limit exceeded (operations.md §10).
+      description: |
+        Too many requests. Codes:
+
+        - `rate_limited`: a limit was passed. Wait as long as `Retry-After` says.
       headers:
         Retry-After: { $ref: '#/components/headers/RetryAfter' }
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
     InternalError:
-      description: Server error. Carries a `traceId`, never internals.
+      description: |
+        The server failed. Try again later. Codes:
+
+        - `internal_error`: an unexpected error. Quote the `traceId` when you report it.
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }

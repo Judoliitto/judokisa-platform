@@ -70,6 +70,8 @@ This is all public competition data that is built. `searchCompetitions` stays `f
 
 **New error code:** `operation_not_offered` (403): the key is valid, but the operation isn't offered to outside apps.
 
+**Errors in the description.** An operation lists what an outside app can get from it: not what only a signed-in caller gets, and not `operation_not_offered`, which no listed operation answers and the general text explains.
+
 ## 5. UI states
 
 None. Keys are handled with a command (`BR-API-023`).
