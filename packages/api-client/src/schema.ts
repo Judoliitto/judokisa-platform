@@ -3132,6 +3132,7 @@ export interface components {
      * @example if_match_required
      * @example unauthenticated
      * @example forbidden
+     * @example operation_not_offered
      * @example not_found
      * @example conflict
      * @example idempotency_key_reused

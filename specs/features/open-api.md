@@ -38,7 +38,7 @@ Uses the tables of domain-model.md §8.
 | Entity | Field / derived value | Notes |
 |---|---|---|
 | AppClient | `kind` = `public_read` | One row for the pilot app. It has no owner account or club during the pilot |
-| AppCredential | `label` | Tells keys apart, for example `tester-1`. Never a person's name |
+| AppCredential | `label` | Tells keys apart, for example `tester-1`. Never a person's name, so the command takes only `tester-` and a number. Two valid keys never have the same label |
 | AppCredential | `secret_hash`, `expires_at`, `revoked_at` | One row for each key. The key itself isn't stored |
 | AppCredential | Derived: **valid** | Not revoked, not expired, and its AppClient is `active` |
 
@@ -96,9 +96,9 @@ None. Keys are handled with a command (`BR-API-023`).
 | `BR-API-016` | A key is sent only in the `Judokisa-App-Key` header. A missing key in closed mode, and an unknown, expired or revoked key in any mode, get the same 401 `unauthenticated` | conventions.md §9 |
 | `BR-API-017` | A caller with a key has the role `public` and nothing more, and gets only the offered operations (section 4). Every other operation answers 403 `operation_not_offered`, also when a visitor on the site may call it. This is checked in the authorization layer | §4.19, authorization.md §9, Q159 |
 | `BR-API-018` | Each tester has a key of their own. One app can have many valid keys at a time, and revoking one doesn't affect the others | Q172 |
-| `BR-API-019` | A key has at least 128 random bits, made by a cryptographic random generator. It contains only characters that are easy to tell apart, so it can be typed. It starts with a fixed prefix, so that secret scanning recognises it | Hard rule 5 |
+| `BR-API-019` | A key has at least 128 random bits, made by a cryptographic random generator. It contains only characters that are easy to tell apart, so it can be typed. It starts with a fixed prefix, so that secret scanning recognises it: `judokisa_` and 26 of the letters A–Z and digits, without I, O, 0 and 1 | Hard rule 5 |
 | `BR-API-020` | Only a hash of a key is stored. The key is shown once, when it is made. Logs, errors and traces name a key only by its ID | Hard rules 2 and 5 |
-| `BR-API-021` | Every key has an end date, at most 90 days after it was made. Revoking and expiry apply from the next request | Q176 |
+| `BR-API-021` | Every key has an end date, at most 90 days after it was made. It works until the end of that day in Finnish time. Revoking and expiry apply from the next request | Q176 |
 | `BR-API-022` | Limits are counted for each key: 600 requests in 5 minutes, of which at most 30 are competitor searches. Over a limit the answer is 429 with `Retry-After`. The count is shared by all running copies of the API | operations.md §10, Q175, Q176 |
 | `BR-API-023` | Keys are made, listed and revoked with a command, by someone with access to that environment's database. The list shows ID, label, dates and whether the key is valid. The command isn't run in CI, because the new key would be in its log. A key works only in the environment where it was made | Q172 |
 

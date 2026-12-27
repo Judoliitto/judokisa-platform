@@ -5,6 +5,8 @@
 //   - an anonymous caller of an action that needs sign-in never makes it look a record up;
 //   - a missing record is answered exactly like one outside the caller's scope, so IDs cannot
 //     be probed (BR-AUTH-015);
+//   - a caller with an app key gets 403 `operation_not_offered` on what isn't offered to outside
+//     apps, before any lookup (BR-API-017);
 //   - the handler runs only when the layer allows;
 //   - a denial answers 401 (signing in could help), 403 or 404, never anything else; with a
 //     `viewPermission`, 403 exactly when that action covers the caller for the record.
@@ -28,7 +30,7 @@ import {
 import { testServices } from "./services.ts";
 import { createApp } from "../src/app.ts";
 import { API_BASE } from "../src/app.ts";
-import type { Route } from "../src/route.ts";
+import { isOfferedToApps, type Route } from "../src/route.ts";
 
 const COMPETITION_A = "0193b6e2-0000-7000-8000-00000000000a";
 const COMPETITION_B = "0193b6e2-0000-7000-8000-00000000000b";
@@ -71,7 +73,11 @@ export function principals(): Record<string, Principal> {
   };
   const result: Record<string, Principal> = {
     visitor: { kind: "visitor" },
-    public_read_app: { kind: "public_read_app", appId: "0193b6e2-0000-7000-8000-0000000000f2" },
+    public_read_app: {
+      kind: "public_read_app",
+      appId: "0193b6e2-0000-7000-8000-0000000000f2",
+      credentialId: "0193b6e2-0000-7000-8000-0000000000f4",
+    },
     new_identity: { kind: "new_identity", subject: "0193b6e2-0000-7000-8000-0000000000f3" },
     results_client: {
       kind: "results_client",
@@ -177,6 +183,19 @@ export function describeRouteAuthorization(routes: readonly Route[]): void {
     for (const [principalName, principal] of Object.entries(principals())) {
       const anonymous = ["visitor", "public_read_app", "new_identity"].includes(principal.kind);
       const signInNeeded = anonymous && !isPublicAction(route.permission);
+
+      // Refused as a whole, before the action, the body or any record is looked at (BR-API-017).
+      if (principal.kind === "public_read_app" && !isOfferedToApps(route)) {
+        void it(`BR-API-017: ${route.operationId} (${route.permission}): ${principalName}, not offered`, async () => {
+          const got = await callRoute(route, principal, resources["inside"] ?? {});
+          assert.deepEqual(got.decisions, [route.permission], "asked the layer once");
+          assert.equal(got.status, 403);
+          assert.equal(got.body["code"], "operation_not_offered");
+          assert.equal(got.lookups, 0, "no lookup");
+          assert.equal(got.handlerRuns, 0);
+        });
+        continue;
+      }
       const deniedWith = signInNeeded ? 401 : (route.deniedStatus ?? 404);
 
       if (route.list) {
