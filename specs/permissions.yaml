@@ -127,6 +127,13 @@ actions:
     prd_row: Remove a profile picture (moderation)
     grants: { administrator: all }
 
+  # --- API description (not a §2.7 row) ------------------------------------
+
+  - id: api_description.view
+    prd_row: "§4.19 Read the API's published description"
+    grants: { public: all }
+    notes: "Lists only operations offered to outside apps. Contains no personal data. Markus, 27.12.2026 (#737)."
+
   # --- Sign-in and accounts (not §2.7 rows; features/identity-accounts.md) --
 
   - id: session.manage
