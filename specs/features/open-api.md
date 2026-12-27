@@ -102,7 +102,7 @@ None. Keys are handled with a command (`BR-API-023`).
 | `BR-API-019` | A key has at least 128 random bits, made by a cryptographic random generator. It contains only characters that are easy to tell apart, so it can be typed. It starts with a fixed prefix, so that secret scanning recognises it: `judokisa_` and 26 of the letters A–Z and digits, without I, O, 0 and 1 | Hard rule 5 |
 | `BR-API-020` | Only a hash of a key is stored. The key is shown once, when it is made. Logs, errors and traces name a key only by its ID | Hard rules 2 and 5 |
 | `BR-API-021` | Every key has an end date, at most 90 days after it was made. It works until the end of that day in Finnish time. Revoking and expiry apply from the next request | Q176 |
-| `BR-API-022` | Limits are counted for each key: 600 requests in any 5 minutes, of which at most 30 are competitor searches. Every request with a valid key counts, also one that gets 403 or 404, but not one that gets 429. Over a limit the answer is 429 with `Retry-After`. The count is shared by all running copies of the API | operations.md §10, Q175, Q176 |
+| `BR-API-022` | Limits are counted for each key: 600 requests in any 5 minutes, of which at most 30 are competitor searches. Every request with a valid key counts, also one that gets 403 or 404, but not one that gets 429. Over a limit the answer is 429 with `Retry-After`. The count is shared by all running copies of the API. A request with a key that can't be counted is refused with 503 `service_unavailable` and `Retry-After`; callers without a key aren't affected | operations.md §10, Q175, Q176, Q178 |
 | `BR-API-023` | Keys are made, listed and revoked with a command, by someone with access to that environment's database. The list shows ID, label, dates and whether the key is valid. The command isn't run in CI, because the new key would be in its log. A key works only in the environment where it was made | Q172 |
 
 ### Handing out a key (slice 8b)
@@ -351,7 +351,7 @@ Slice 8a writes a short guide in English for the pilot's developer, next to the 
 - **Guessing keys:** 128 random bits can't be guessed. API Gateway's throttling (slice 0b) limits the load from wrong keys.
 - **How requests are counted:** each counted request is a new row, and the count is the key's rows of the last 5 minutes, read from an index. The price is up to 600 small index rows read for each request. One counter row for each key would be cheaper, but simultaneous requests would conflict on it on Aurora DSQL (ADR-0003). Counters for fixed 5-minute periods would allow 1,200 requests around the change of a period.
 - **Old rows of counted requests** are never read by the count, so they don't slow it down. The nightly `retention` job deletes them. The pilot has no nightly jobs yet (delivery-plan.md), so there they stay until the pilot ends. A key at its limit all day makes about 170,000 rows.
-- **A request can't be counted** because of a database error: it gets 503 `service_unavailable`, and callers without a key aren't affected (Q178).
+- **A request can't be counted** because of a database error: it gets 503 `service_unavailable`, and callers without a key aren't affected (`BR-API-022`).
 - **Many requests at once with one key:** counting must not make requests fail or wait for each other. Requests sent one at a time are counted exactly; a few over the limit are acceptable when many are sent at once.
 - **The website in a closed environment** doesn't work, because its visitors have no key. The website isn't deployed in the pilot's environment.
 - **The end of the pilot:** the environment is switched to open mode or taken down, and the keys are revoked.
@@ -362,5 +362,4 @@ Slice 8a writes a short guide in English for the pilot's developer, next to the 
 |---|---|---|
 | Q38 — Which operations outside apps get | Reading public data only, marked operation by operation | `BR-API-011`, `BR-API-017` |
 | Q130 — Years of birth of minors in the public list | Shown. Settled before real data | Section 9, slice 8e |
-| Q178 — A request that can't be counted | Refused with 503 | `BR-API-022` |
 | Q177 — Handing out keys to more than 10 to 20 testers | Not decided. The first testers get their key as text | `BR-API-028` |
