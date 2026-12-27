@@ -139,7 +139,7 @@ Use **AWS eu-north-1 (Stockholm)** and copy backups to a second EU region ([ADR-
 | Environment | Purpose | Data | Lifetime |
 |---|---|---|---|
 | Local | Development, tests; runs without AWS ([developer-experience.md](developer-experience.md)) | Seeded from `sample-data.md` | — |
-| Preview | One per pull request, for review | Seeded from `sample-data.md` | Deleted when the PR closes |
+| Preview | On-demand sandbox for a selected PR revision, with one stack per PR | Seeded from `sample-data.md` | Deleted when the PR closes |
 | Staging | Release candidate, beta trials | `sample-data.md` only; never copies of production (privacy-and-data.md §12) | Permanent |
 | Production | Real use | Real data | Permanent; exists only from beta onward |
 

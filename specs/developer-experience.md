@@ -78,7 +78,8 @@ The setup command is `pnpm bootstrap`, not `pnpm setup`: `setup` is a built-in p
 | `pnpm test:e2e` | Playwright end-to-end and accessibility tests against the running local stack |
 | `pnpm check` | Type check, lint, format, spec check and SQL subset lint: the same checks CI runs first |
 | `pnpm judoshiai-mock` | Starts the JudoShiai mock against the local API |
-| `pnpm infra:preview -- --stack dev-<name>` | Optional: preview or deploy a personal stack in the development account (ADR-0008) |
+| `pnpm infra:check` | Type-check, lint and test the Pulumi package without AWS credentials or a Pulumi CLI (delivery-plan.md, slice 0b) |
+| `pnpm infra:preview -- --stack dev-<name>` | Show proposed infrastructure changes to a personal stack in the development account (ADR-0008); requires AWS and state access |
 
 ### 5.2 Debugging
 

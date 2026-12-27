@@ -1,0 +1,6 @@
+description: Judokisa infrastructure policies
+main: index.ts
+runtime:
+  name: nodejs
+  options:
+    typescript: false

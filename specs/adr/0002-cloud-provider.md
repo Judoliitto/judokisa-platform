@@ -25,7 +25,7 @@ The board deck for 15.12.2026 already assumes **serverless AWS** with build-time
    - File storage with image resizing and metadata stripping (§3)
    - Rate limiting and a web application firewall (§7 Security, §4.19)
    - Encrypted backups in a second location, RPO 1 h, RTO 4 h, 30-day retention (§7)
-   - Infrastructure as code, automated deployments, a staging environment and a preview per pull request (§7, handover)
+   - Infrastructure as code, automated deployments, a staging environment and on-demand PR sandboxes (§7, handover)
 2. **Low running cost.** Usage-based services that cost close to nothing when idle. Traffic is small and peaks on competition days and registration deadlines (§9).
 3. **Easy to maintain.** Few services, no servers to patch, and skills that volunteers are likely to have.
 
