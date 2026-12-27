@@ -227,7 +227,7 @@ describe("open and closed mode on the seeded database", () => {
     );
   });
 
-  it("AC-API-008: the description requires the key in closed mode, and shows it as optional in open mode", async () => {
+  it("AC-API-008: the description requires the key in closed mode, and shows it as optional in open mode except where only a key gives access", async () => {
     const { key } = await make("tester-1");
     const path = "/api/v1/openapi.json";
     interface Description {
@@ -247,11 +247,14 @@ describe("open and closed mode on the seeded database", () => {
         Object.values(item).filter(({ operationId }) => operationId !== undefined),
       );
       assert.ok(operations.length > 5);
+      const required = [];
       for (const { operationId = "", security: shown } of operations) {
         // Offered only with a key, also in open mode (open-api.md §4).
         const keyOnly = ["getClassResults", "searchCompetitors"].includes(operationId);
+        if (keyOnly) required.push(operationId);
         assert.deepEqual(shown, keyOnly ? [{ appKey: [] }] : security, operationId);
       }
+      assert.equal(required.length, 2, "both are in the description");
     }
   });
 
