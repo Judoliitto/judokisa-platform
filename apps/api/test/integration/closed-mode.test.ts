@@ -231,7 +231,7 @@ describe("open and closed mode on the seeded database", () => {
     const { key } = await make("tester-1");
     const path = "/api/v1/openapi.json";
     interface Description {
-      paths: Record<string, Record<string, { security?: unknown }>>;
+      paths: Record<string, Record<string, { operationId?: string; security?: unknown }>>;
       components: { securitySchemes: Record<string, { in: string; name: string }> };
     }
     for (const [access, init, security] of [
@@ -243,9 +243,15 @@ describe("open and closed mode on the seeded database", () => {
       const { paths, components } = JSON.parse(answer.body) as Description;
       const { appKey } = components.securitySchemes;
       assert.deepEqual([appKey?.in, appKey?.name], ["header", "Judokisa-App-Key"]);
-      const operations = Object.values(paths).flatMap((item) => (item["get"] ? [item["get"]] : []));
+      const operations = Object.values(paths).flatMap((item) =>
+        Object.values(item).filter(({ operationId }) => operationId !== undefined),
+      );
       assert.ok(operations.length > 5);
-      for (const operation of operations) assert.deepEqual(operation.security, security);
+      for (const { operationId = "", security: shown } of operations) {
+        // Offered only with a key, also in open mode (open-api.md §4).
+        const keyOnly = ["getClassResults", "searchCompetitors"].includes(operationId);
+        assert.deepEqual(shown, keyOnly ? [{ appKey: [] }] : security, operationId);
+      }
     }
   });
 

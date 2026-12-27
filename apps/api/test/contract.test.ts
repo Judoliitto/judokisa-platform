@@ -76,10 +76,21 @@ describe("OpenAPI contract and x-permission", () => {
       };
       const firstParty = spec({ ...operation, "x-public-api": "first-party" });
       const publicRead = spec({ ...operation, "x-public-api": "public-read" });
-      const closed = { ...route, firstParty: true } as Route;
+      const closed = { ...route, publicApi: "first-party" } as Route;
       assert.match(contractMismatches([route], firstParty).join("\n"), /is open to other sites/);
       assert.match(contractMismatches([closed], publicRead).join("\n"), /is first-party, but not/);
       assert.deepEqual(contractMismatches([closed], firstParty), []);
+
+      const appKey = spec({ ...operation, "x-public-api": "app-key" });
+      const keyed = { ...route, publicApi: "app-key" } as Route;
+      assert.match(contractMismatches([route], appKey).join("\n"), /is open to other sites/);
+      assert.match(contractMismatches([keyed], publicRead).join("\n"), /is app-key, but not/);
+      assert.match(
+        contractMismatches([keyed], firstParty).join("\n"),
+        /is offered to outside apps/,
+      );
+      assert.match(contractMismatches([closed], appKey).join("\n"), /is not offered to outside/);
+      assert.deepEqual(contractMismatches([keyed], appKey), []);
     });
 
     it("BR-API-017: fails when an operation is offered to outside apps on one side only", () => {

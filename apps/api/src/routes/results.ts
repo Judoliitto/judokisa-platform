@@ -18,7 +18,7 @@ export const resultRoutes = [
     path: "/competitions/{competitionId}/results/{classKey}",
     permission: "competition.view_public",
     cache: "public-live",
-    firstParty: true,
+    publicApi: "app-key",
     handler: getClassResults,
   }),
   defineRoute({
