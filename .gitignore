@@ -25,3 +25,5 @@ statistics.json
 nextmatches.json
 info.json
 !packages/db/seed/judoshiai/**
+# Worktrees of agent sessions
+.claude/worktrees/

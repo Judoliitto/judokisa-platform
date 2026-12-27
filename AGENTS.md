@@ -43,7 +43,7 @@ Some changes are never merged by an agent, however small, and whatever the revie
 1. **Agent authority, approval requirements and review governance:** anything that changes what agents may do on their own, what needs whose approval, or how changes are reviewed and merged. That includes:
    - this file's "Working agreement", "Boundaries" and "Review" sections;
    - `REVIEW.md` and `.github/workflows/agent-review.yml`;
-   - checked-in agent settings and skills (`.claude/`);
+   - checked-in agent settings and skills (`.claude/`, `.agents/`, `.codex/`);
    - CI checks or branch rules that gate merging.
 2. **Product decisions:** changes to the requirements (`specs/requirements/`), setting a spec's status to **Approved** (in the spec or the [spec index](specs/README.md)), marking a slice *agreed for build* in `delivery-plan.md` or adding, removing or replacing ACs in an agreed slice, `permissions.yaml` grants, and answers in `open-questions.md`. Agents may otherwise shape the delivery plan: slices, their scope and their order.
 
