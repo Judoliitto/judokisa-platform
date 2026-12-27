@@ -1,7 +1,8 @@
 // The API router: one place where every operation is authorized (AGENTS.md hard rule 1,
 // specs/authorization.md §11). For each request, in this order:
 //   0. in closed mode, refuse with the same 401 every request without a valid app key, whatever its
-//      address, method or body (BR-API-024). This is before the route is known;
+//      address, method or body (BR-API-024), except reading the API description (`needsNoKey`).
+//      This is before the route is known;
 //   1. resolve the principal from the credential, and refuse with 403 `operation_not_offered` a
 //      caller with an app key when the operation isn't offered to outside apps (BR-API-017);
 //      Before that refusal, count the request for the key, and answer 429 over its limit (BR-API-022);
@@ -35,7 +36,7 @@ import { getCookie } from "hono/cookie";
 import { Hono, type Context, type Next } from "hono";
 import { requestCounter, type RequestCounter } from "./app-keys/limits.ts";
 import type { ApiAccess } from "./config.ts";
-import { credentialResolver, type PrincipalResolver } from "./principal.ts";
+import { credentialResolver, needsNoKey, type PrincipalResolver } from "./principal.ts";
 import { ApiProblem, problem, problemBody } from "./problem.ts";
 import {
   isOfferedToApps,
@@ -140,7 +141,9 @@ export function createApp(options: AppOptions): Hono {
     // be the one exception: exempt that exact address and method, never a prefix.
     app.use("*", async (c: Context, next: Next) => {
       const principal = await principalOf(c);
-      if (principal.kind !== "public_read_app") throw problem(401, "unauthenticated");
+      if (principal.kind !== "public_read_app" && !needsNoKey(c.req.raw)) {
+        throw problem(401, "unauthenticated");
+      }
       await next();
     });
   }
