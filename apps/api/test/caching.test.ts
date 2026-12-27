@@ -132,6 +132,24 @@ describe("AC-API-005: public responses are cacheable and the same for everyone",
     assert.deepEqual(JSON.parse(listed.body), { caller: "visitor" });
   });
 
+  it("BR-API-026: a caller with an app key gets the same answer as private", async () => {
+    const app: Principal = {
+      kind: "public_read_app",
+      appId: "0193b6e2-1111-7000-8000-0000000000f2",
+      credentialId: "0193b6e2-1111-7000-8000-0000000000f4",
+    };
+    for (const [table, path, value] of [
+      [routes, "/competitions", "max-age=60, stale-while-revalidate=300"],
+      [[careless], "/careless", "max-age=5"],
+    ] as const) {
+      const asVisitor = await get(table, path, visitor);
+      const asApp = await get(table, path, app);
+      assert.equal(asVisitor.headers["cache-control"], `public, ${value}`);
+      const headers = { ...asVisitor.headers, "cache-control": `private, ${value}` };
+      assert.deepEqual(asApp, { ...asVisitor, headers });
+    }
+  });
+
   it("conventions §12: public read errors remain readable across origins", async () => {
     for (const status of [404, 422, 500] as const) {
       const failing: Route = {

@@ -20,6 +20,25 @@ and `Vary` are removed, so one cached response serves everyone (BR-API-007). A p
 an action that visitors may not do stops start-up. Anything that depends on the caller is a
 `private` operation.
 
+## Open and closed mode
+
+`JUDOKISA_API_ACCESS` is `open` or `closed` (BR-API-024, BR-API-025). In closed mode every request
+without a valid app key gets the same 401, before the router looks at its address, method or body.
+The API doesn't start with an unknown value, or without the setting in staging and production.
+Local and preview are open by default.
+
+To try closed mode locally, make a key and start the stack with the setting:
+
+```bash
+pnpm app-key make tester-1 <last day, at most 90 days from now>
+JUDOKISA_API_ACCESS=closed pnpm dev
+```
+
+Send the key in the `Judokisa-App-Key` header. The local website doesn't work in closed mode, because
+its visitors have no key.
+
+An answer to a request with a key is `private` instead of `public` in both modes (BR-API-026).
+
 ## Adding an operation
 
 See [Backend conventions](../../specs/backend-conventions.md) for where to put queries, business rules and tests.

@@ -33,9 +33,17 @@ export const devFeatures: readonly DevFeature[] = [
   { setting: "JUDOKISA_FILES_DIR", allowedIn: ["local"] },
 ];
 
+/**
+ * Who the API answers (features/open-api.md BR-API-024, BR-API-027): `closed` is only callers with a
+ * valid app key, `open` is everyone.
+ */
+export const apiAccessModes = ["open", "closed"] as const;
+export type ApiAccess = (typeof apiAccessModes)[number];
+
 export interface ApiConfig {
   readonly environment: Environment;
   readonly port: number;
+  readonly access: ApiAccess;
   readonly clock: Clock;
   readonly forcedConflicts: readonly string[];
   /** Without it, messages are neither stored nor sent (BR-NTF-012). */
@@ -62,6 +70,22 @@ function emailFrom(env: Env): ApiConfig["email"] {
     throw new ConfigError("JUDOKISA_MAILPIT_URL must be an http address");
   }
   return { mailpitUrl, siteUrl: `http://localhost:${env["JUDOKISA_WEB_PORT"] ?? "5173"}` };
+}
+
+/**
+ * Local and preview are open unless told otherwise. Anywhere else a missing setting stops the start,
+ * and a mistyped one does everywhere, so the API is never open by mistake (BR-API-025).
+ */
+function accessFrom(env: Env, environment: Environment): ApiAccess {
+  const setting = "JUDOKISA_API_ACCESS";
+  const value = env[setting] ?? "";
+  if (value === "" && (environment === "local" || environment === "preview")) return "open";
+  const access = apiAccessModes.find((mode) => mode === value);
+  if (access) return access;
+  throw new ConfigError(
+    `${setting} ${value === "" ? `is missing in ${environment}. It` : "has an unknown value. It"} ` +
+      `must be ${apiAccessModes.join(" or ")} (BR-API-025)`,
+  );
 }
 
 /** Refuses every development feature configured outside the environments that allow it. */
@@ -100,6 +124,7 @@ export function readApiConfig(env: Env): ApiConfig {
   return {
     environment,
     port,
+    access: accessFrom(env, environment),
     clock: clockFromEnv(env),
     forcedConflicts: forcedConflictsFromEnv(env),
     ...(email ? { email } : {}),
