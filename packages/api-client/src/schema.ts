@@ -236,11 +236,12 @@ export interface paths {
     };
     /**
      * List and search clubs
-     * @description Approved clubs, in Finnish alphabetical order of the display name, then ID. With
-     *     `includePending`, also pending ones, told apart by `status`. Merged clubs are never
-     *     listed (BR-CLB-001). No representatives or members. The same for every caller
-     *     (BR-API-007). A malformed parameter, or a cursor older than 24 hours, gets 400
-     *     `malformed_request`.
+     * @description The clubs that the federation has approved, in Finnish alphabetical order of their names. With
+     *     `includePending=true` also clubs that wait for approval; `status` tells them apart. No people
+     *     are listed. The answer is the same for every caller.
+     *
+     *     The list is paged: ask for the next page with `cursor` and the same filters. The example is
+     *     shortened.
      */
     get: operations["listClubs"];
     put?: never;
@@ -309,17 +310,15 @@ export interface paths {
     };
     /**
      * List public competitions for the calendar
-     * @description Public competitions only: published or completed, or cancelled after having been published
-     *     (BR-CMP-001). Drafts are never listed. The same for every caller (BR-API-007).
+     * @description The public competitions: published, completed, and those cancelled after they were published.
+     *     Drafts are never listed. The answer is the same for every caller.
      *
-     *     `when=upcoming` (the default): competitions that end today or later in Finnish time, sorted by
-     *     start date, then name, then ID. `when=past`: the others, newest first (start date descending,
-     *     then name, then ID). A cancelled competition stays in its list with status `cancelled`
-     *     (BR-CMP-002). The calendar asks for 10 and pages through the rest with `cursor` (BR-CMP-003).
+     *     `when=upcoming` (the default) lists the competitions that end today or later in Finnish time,
+     *     sorted by start date, then name. `when=past` lists the others, newest first. A cancelled
+     *     competition stays in its list with the status `cancelled`.
      *
-     *     Filters combine with AND. `month` keeps competitions whose dates overlap the month; `q`
-     *     matches the name or the city, ignoring case and accents. A malformed or unknown parameter
-     *     value, or a cursor from another `when` or older than 24 hours, gets 400 `malformed_request`.
+     *     Filters combine with AND. The list is paged: ask for the next page with `cursor` and the same
+     *     filters. The example is shortened.
      */
     get: operations["listCompetitions"];
     put?: never;
@@ -345,7 +344,7 @@ export interface paths {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -371,7 +370,7 @@ export interface paths {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -399,10 +398,12 @@ export interface paths {
     };
     /**
      * The medal table of a competition, by club
-     * @description Places 1, 2 and 3 of the shown results counted per club, both of two shared thirds included
-     *     (BR-RES-028). Clubs are in the order of gold, then silver, then bronze, then name; equal
-     *     clubs share a `rank`. 404 as in `listCompetitionResults`. The same for every caller
-     *     (BR-API-007).
+     * @description First, second and third places of the published results counted for each club, including both of
+     *     two shared third places. Clubs are in the order of gold, silver, bronze and then name, and equal
+     *     clubs share a `rank`.
+     *
+     *     A competition without published results gets 404. The answer is the same for every caller. The
+     *     example is shortened.
      */
     get: operations["getClubMedals"];
     put?: never;
@@ -418,7 +419,7 @@ export interface paths {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -444,7 +445,7 @@ export interface paths {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -504,7 +505,7 @@ export interface paths {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -552,7 +553,7 @@ export interface paths {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -578,7 +579,7 @@ export interface paths {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -603,7 +604,7 @@ export interface paths {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -636,7 +637,7 @@ export interface paths {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -662,7 +663,7 @@ export interface paths {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -687,7 +688,7 @@ export interface paths {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -726,13 +727,14 @@ export interface paths {
     };
     /**
      * The results of a competition, every class with its competitors and placements
-     * @description Every class of the shown results with all placements received (BR-RES-002), in the order of
-     *     the competition's categories and weight classes; classes that match none are last, in the
-     *     order received. Shared places have the same `position`. A class that isn't finished usually
-     *     has no placements. `competitors` holds everyone in the class, also without a placement; no
-     *     match is in the answer. One document, not paginated: the Tulokset tab searches in the whole of it.
-     *     A competition that is not published or completed, or has no published results, gets 404
-     *     (BR-RES-001). The same for every caller (BR-API-007).
+     * @description Every class of a competition's published results, with everyone in it and all placements. Classes
+     *     are in the order of the competition's categories and weight classes; classes that match none are
+     *     last. Shared places have the same `position`, and a class that isn't finished usually has no
+     *     placements. Matches are in `getClassResults`.
+     *
+     *     Everything is in one answer, without paging. A competition that is not published or completed, or
+     *     has no published results, gets 404. The answer is the same for every caller. The example is
+     *     shortened.
      */
     get: operations["listCompetitionResults"];
     put?: never;
@@ -748,7 +750,7 @@ export interface paths {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -809,13 +811,13 @@ export interface paths {
     };
     /**
      * The results of one class, with its matches and their structure
-     * @description What the class page draws (features/results-interface.md §3.2): competitors, placements,
-     *     matches in number order, and how the matches hang together. Matches may be limited to some age
-     *     groups later (BR-RES-003, Q159): `matches` is then empty and the structure `unknown`.
+     * @description One class of a competition's published results: its competitors, placements, matches in number
+     *     order, and how the matches hang together (knockout, pools or best of three). The federation may
+     *     limit some age groups to placements: `matches` is then empty and the structure is `unknown`.
      *
-     *     Not offered to outside apps, and pages of other sites can't read it (Q159). Not to be indexed
-     *     by search engines (BR-RES-007). 404 as in `listCompetitionResults`, and for an unknown class.
-     *     The same for every caller (BR-API-007).
+     *     Don't publish the answer where search engines can index it. Web pages of other sites can't read
+     *     it. A competition without published results, and an unknown class, get 404. The answer is the
+     *     same for every caller.
      */
     get: operations["getClassResults"];
     put?: never;
@@ -831,7 +833,7 @@ export interface paths {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -862,7 +864,7 @@ export interface paths {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -894,7 +896,7 @@ export interface paths {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -924,10 +926,9 @@ export interface paths {
     };
     /**
      * The competition overview
-     * @description What the competition page's overview shows (BR-CMP-004) and which tabs the page has
-     *     (BR-CMP-005). `competitionKey` is the competition ID or its slug. A competition that is not
-     *     public (BR-CMP-001), and an unknown key, get the same 404. The same for every caller
-     *     (BR-API-007).
+     * @description The basic facts of one competition, and the tabs that its page on the site has. A competition
+     *     that is not public, such as a draft, gets the same 404 as an unknown one. The answer is the same
+     *     for every caller.
      */
     get: operations["getCompetition"];
     put?: never;
@@ -947,10 +948,9 @@ export interface paths {
     };
     /**
      * List a competition's categories and weight classes
-     * @description The categories of a public competition (BR-CMP-001) in display order, each with its weight
-     *     classes, registered count and capacity (BR-CMP-016). All of them on one page, so
-     *     `nextCursor` is null. A competition that is not public, or does not exist, gets 404. The
-     *     same for every caller (BR-API-007).
+     * @description The categories of a public competition in display order, each with its weight classes, number of
+     *     registered entries and capacity. All of them are on one page, so `nextCursor` is null. The
+     *     answer is the same for every caller. The example is shortened.
      */
     get: operations["listCompetitionCategories"];
     put?: never;
@@ -976,15 +976,13 @@ export interface paths {
     };
     /**
      * The public competitor list
-     * @description Registered entries of a public competition by category and weight class (BR-REG-024):
-     *     names, club, nationality, grade and year of birth (Q130, working assumption), never the full
-     *     date of birth, contact details or account IDs. The only person ID is `publicPageId`, of a
-     *     participant of an individual category who has a public page (BR-REC-012).
-     *     Waitlisted entries are counted, not named (BR-REG-016). The counts are those of the
-     *     competition and its categories. Categories are in display order, weight classes in the
-     *     category's order, competitors by last and first name. One document, not paginated: the
-     *     Competitors tab shows every category at once. A competition that is not public, is
-     *     cancelled, or does not exist, gets 404 (BR-CMP-005). The same for every caller (BR-API-007).
+     * @description Who is registered to a public competition, by category and weight class: name, club,
+     *     nationality, grade and year of birth. A person's full date of birth and contact details are never
+     *     included. `publicPageId` is there only in an individual category, for a person who has a public
+     *     page; use it with `getCompetitorPage`. Entries on the waiting list are counted but not named.
+     *
+     *     Everything is in one answer, without paging. A cancelled competition gets 404. The answer is the
+     *     same for every caller. The example is shortened.
      */
     get: operations["listPublicCompetitors"];
     put?: never;
@@ -1004,12 +1002,11 @@ export interface paths {
     };
     /**
      * Get a competition's video page
-     * @description The video page of a public competition (BR-CMP-001): its layout, one stream per tatami that
-     *     has one, in tatami order, and the blocks shown next to the streams (BR-CMP-026, BR-CMP-027).
-     *     Each stream carries the player address Judokisa derived from the stored URL; YouTube
-     *     players use youtube-nocookie.com and Vimeo players `dnt=1`. Clients load a player only
-     *     after the viewer starts it (BR-PRV-013). A competition that is not public, is cancelled
-     *     (BR-CMP-005), or does not exist, gets 404. The same for every caller (BR-API-007).
+     * @description The video page of a public competition: its layout and one stream for each tatami (mat) that has
+     *     one, in tatami order. Each stream has the address of its player (YouTube without cookies, or
+     *     Vimeo with do-not-track). Load a player only after the viewer starts the video.
+     *
+     *     A cancelled competition has no video page and gets 404. The answer is the same for every caller.
      */
     get: operations["getCompetitionVideo"];
     /**
@@ -1080,10 +1077,12 @@ export interface paths {
     };
     /**
      * A competitor's public page
-     * @description A person's name, clubs, avatar and achievements (BR-REC-001). Only a competitor has a page;
-     *     a hidden page, an erased person, a person who has never competed and an unknown ID all get
-     *     the same 404, also for the person and those who act for them (BR-REC-003, BR-REC-009). The
-     *     same for every caller (BR-API-007).
+     * @description A competitor's name, clubs, picture and results over the years: placements and wins. Losses,
+     *     matches and the date of birth are never included.
+     *
+     *     Only a person who has competed has a page. A hidden page, a removed person and an unknown ID all
+     *     get the same 404. The answer is the same for every caller. The example is shortened: `summary`
+     *     counts more competitions than `history` shows here.
      */
     get: operations["getCompetitorPage"];
     put?: never;
@@ -1105,10 +1104,13 @@ export interface paths {
     put?: never;
     /**
      * Find competitors
-     * @description Persons with a public page (BR-REC-003) whose names have a part starting with every word of
-     *     `q`, ignoring case and accents. The words have at least 3 characters together (422
-     *     otherwise). At most 20, in alphabetical order by last and first name (BR-REC-011). The text
-     *     is in the body, not the URL (conventions §8), and never logged.
+     * @description Finds people who have a public page by name. Every word of `q` must start a part of the first or
+     *     last name; case and accents don't matter, and a hyphen separates words. The words need at least
+     *     3 characters together. At most 20 people are returned, ordered by last and then first name, and
+     *     `hasMore` says whether there were more.
+     *
+     *     The text is sent in the body, so that names don't end up in addresses. Searches have a lower
+     *     limit of their own than other requests.
      */
     post: operations["searchCompetitors"];
     delete?: never;
@@ -1355,7 +1357,7 @@ export interface paths {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -1533,8 +1535,8 @@ export interface paths {
     /**
      * The description of this API
      * @description This document: OpenAPI 3.1 as JSON, made from the version of the API that answers. It lists
-     *     the operations that outside apps can use, and says for each whether it needs a key. The
-     *     answer is the same for every caller.
+     *     the operations that outside apps can use, and says for each whether it needs a key.
+     *     The answer is the same for every caller.
      */
     get: operations["getApiDescription"];
     put?: never;
@@ -1714,12 +1716,12 @@ export interface components {
       tags?: Record<string, never>[];
     };
     /**
-     * @description Geographic area (requirements §5 Geographic Areas).
+     * @description A part of Finland.
      * @enum {string}
      */
     Area: "southwest" | "west" | "north" | "east" | "southeast" | "south";
     /**
-     * @description A ready-made avatar (BR-REC-007).
+     * @description A ready-made picture.
      * @enum {string}
      */
     AvatarName: "gi" | "short-hair" | "ponytail" | "fox" | "bear";
@@ -1734,7 +1736,7 @@ export interface components {
       warnings?: components["schemas"]["Warning"][];
     };
     /**
-     * @description The belt colour of a grade, worked out by the backend (BR-REC-022).
+     * @description The belt colour of a grade.
      * @enum {string}
      */
     BeltColour: "white" | "yellow" | "orange" | "green" | "blue" | "brown" | "black";
@@ -1743,10 +1745,10 @@ export interface components {
       reason: components["schemas"]["LText"];
     };
     /**
-     * @description A category of a competition (domain-model.md §4). Ages are by birth year: the year of the
-     *     competition's `startsOn` minus the birth year (BR-CMP-019); null is no limit.
-     *     `weightClasses` are labels such as `-66`, `+100` or `open`, lightest first, and empty for
-     *     kata and team categories. `maxEntries` is null when the category has no capacity.
+     * @description A category of a competition. Ages are by year of birth: the year of the competition's `startsOn`
+     *     minus the birth year; null is no limit. `weightClasses` are labels such as `-66`, `+100` or
+     *     `open`, lightest first, and empty for kata and team categories. `maxEntries` is null when the
+     *     category has no capacity.
      */
     Category: {
       /** @example P15 */
@@ -1822,7 +1824,7 @@ export interface components {
       claimInvitationToken: string;
     };
     ClassResults: {
-      /** @description Null when the class matches no category of the competition (BR-RES-022). */
+      /** @description Null when the class matches no category of the competition. */
       category: components["schemas"]["ResultsCategory"] | null;
       /** @description Everyone in the class; the placed ones first, by position. */
       competitors: components["schemas"]["ResultsCompetitor"][];
@@ -1866,7 +1868,7 @@ export interface components {
       id: components["schemas"]["Uuid"];
       name: string;
     };
-    /** @description A club in the public list. Never carries representatives or members (BR-CLB-001). */
+    /** @description A club in the public list. Never has representatives or members. */
     ClubSummary: {
       /** @description ISO 3166-1 alpha-2 country code. */
       country: string;
@@ -1955,7 +1957,7 @@ export interface components {
       weightClass: string | null;
     };
     /**
-     * @description Competition level (requirements §5 Competition Levels).
+     * @description The level of a competition.
      * @enum {string}
      */
     CompetitionLevel: "SM" | "NSM" | "SC" | "FJO" | "KV" | "StarttiCup" | "Kata" | "Team" | "Muu";
@@ -1974,10 +1976,9 @@ export interface components {
       venueName?: string | null;
     };
     /**
-     * @description The competition overview (features/competitions.md §5 "Overview", BR-CMP-004). Times are UTC;
-     *     the client shows them in Finnish time. `referees` is null when no referee target is set.
-     *     `cancellationReason` is set only for a cancelled competition. `previousEdition` is set only
-     *     when the previous edition is public. `tabs` lists the tabs to show (BR-CMP-005).
+     * @description The facts of a competition. `referees` is null when no referee target is set.
+     *     `cancellationReason` is set only for a cancelled competition, and `previousEdition` only when the
+     *     previous year's competition is public. `tabs` lists what the competition's page shows.
      */
     CompetitionOverview: {
       area: components["schemas"]["Area"] | null;
@@ -1989,7 +1990,7 @@ export interface components {
       id: components["schemas"]["Uuid"];
       level: components["schemas"]["CompetitionLevel"];
       maxEntries: number | null;
-      /** @description Not translated (domain-model.md §4). */
+      /** @description Not translated. */
       name: string;
       paymentInstructions: components["schemas"]["LText"] | null;
       previousEdition: {
@@ -2009,12 +2010,12 @@ export interface components {
       slug: string;
       startsOn: components["schemas"]["Date"];
       /**
-       * @description Public statuses only (BR-CMP-001).
+       * @description Drafts are never shown.
        * @enum {string}
        */
       status: "published" | "cancelled" | "completed";
       streetAddress: string | null;
-      /** @description In the order to show them (BR-CMP-005). */
+      /** @description In the order the site shows them. */
       tabs: components["schemas"]["CompetitionTab"][];
       tatamiCount: number | null;
       venueName: string | null;
@@ -2063,42 +2064,39 @@ export interface components {
      * @enum {string}
      */
     CompetitionStatus: "draft" | "published" | "cancelled" | "completed";
-    /** @description A competition in the calendar list (features/competitions.md §5 "Competition list"). */
+    /** @description A competition in the calendar list. */
     CompetitionSummary: {
       area: components["schemas"]["Area"] | null;
       city: string | null;
       endsOn: components["schemas"]["Date"];
       id: components["schemas"]["Uuid"];
       level: components["schemas"]["CompetitionLevel"];
-      /** @description Not translated (domain-model.md §4). */
+      /** @description Not translated. */
       name: string;
       registrationClosesAt: components["schemas"]["Timestamp"] | null;
       registrationOpensAt: components["schemas"]["Timestamp"] | null;
       registrationState: components["schemas"]["RegistrationState"];
-      /** @description The competition's address, `/kilpailut/<slug>` (BR-CMP-015). */
+      /** @description The last part of the competition's address on the site, `/kilpailut/<slug>`. */
       slug: string;
       startsOn: components["schemas"]["Date"];
       /**
-       * @description Public statuses only (BR-CMP-001).
+       * @description Drafts are never listed.
        * @enum {string}
        */
       status: "published" | "cancelled" | "completed";
     };
     /**
-     * @description A tab of the competition page (BR-CMP-005), in the order the page shows them.
+     * @description A tab of the competition's page on the site.
      * @enum {string}
      */
     CompetitionTab:
       "overview" | "info" | "competitors" | "registration" | "match_list" | "results" | "video";
-    /** @description A competition's video page (features/competitions.md §4 getCompetitionVideo). */
+    /** @description A competition's video page. */
     CompetitionVideo: {
-      /**
-       * @description Info page blocks shown next to the streams (BR-CMP-027; features/info-pages.md). Always
-       *     empty until info pages are built.
-       */
+      /** @description Reserved for content next to the streams. Empty for now. */
       blocks: Record<string, never>[];
       competitionId: components["schemas"]["Uuid"];
-      /** @description Not translated (domain-model.md §4). */
+      /** @description Not translated. */
       competitionName: string;
       layout: components["schemas"]["VideoLayout"];
       /** @description In tatami order. Empty when no stream is set. */
@@ -2109,7 +2107,7 @@ export interface components {
       firstPlaces: number;
       secondPlaces: number;
       thirdPlaces: number;
-      /** @description Wins over the whole career by winning score (BR-REC-015, BR-REC-016). */
+      /** @description Wins over the whole career by the winning score. */
       winsByScore: {
         ippon: number;
         /** @description Wins received without score data. */
@@ -2162,7 +2160,7 @@ export interface components {
        *     initials for one you don't know.
        */
       avatar: components["schemas"]["AvatarName"] | null;
-      /** @description The belt to draw on the avatar (BR-REC-022). Null without an avatar. */
+      /** @description The belt to draw on the picture. Null without a picture. */
       avatarBelt: components["schemas"]["BeltColour"] | null;
       /** @description Clubs with a confirmed membership, in alphabetical order. */
       clubs: components["schemas"]["ClubRef"][];
@@ -2225,7 +2223,7 @@ export interface components {
        *     initials for one you don't know.
        */
       avatar: components["schemas"]["AvatarName"] | null;
-      /** @description The belt to draw on the avatar (BR-REC-022). Null without an avatar. */
+      /** @description The belt to draw on the picture. Null without a picture. */
       avatarBelt: components["schemas"]["BeltColour"] | null;
       /** @description Clubs with a confirmed membership, in alphabetical order. */
       clubs: components["schemas"]["ClubRef"][];
@@ -2543,7 +2541,7 @@ export interface components {
     FieldIssue: {
       code: string;
       params?: components["schemas"]["MessageParams"];
-      /** @description JSON Pointer (RFC 6901) into the request body, e.g. `/weightClass`. */
+      /** @description JSON Pointer (RFC 6901) to the field of the request body, e.g. `/q`. */
       pointer: string;
     };
     FieldRight: {
@@ -2619,7 +2617,7 @@ export interface components {
     /** @enum {string} */
     Language: "fi" | "en";
     ListedClassResults: {
-      /** @description Null when the class matches no category of the competition (BR-RES-022). */
+      /** @description Null when the class matches no category of the competition. */
       category: components["schemas"]["ResultsCategory"] | null;
       /** @description Everyone in the class. */
       competitorCount: number;
@@ -2669,10 +2667,7 @@ export interface components {
         lastName: string;
       }[];
     };
-    /**
-     * @description Text in both UI languages. `en` may be null; the client then shows Finnish with a notice (§4.12).
-     *     Responses always carry both, so one cached copy serves everyone (conventions §3).
-     */
+    /** @description Text in Finnish and English. `en` may be null; then show the Finnish text. */
     LText: {
       en: string | null;
       fi: string;
@@ -2775,7 +2770,7 @@ export interface components {
       startsOn: components["schemas"]["Date"];
       status: components["schemas"]["CompetitionStatus"];
     };
-    /** @description Values the frontend puts into the translated message. Codes, IDs, numbers and allowed values only; never personal data. */
+    /** @description Values that go with a code, such as IDs, numbers and allowed values. Never personal data. */
     MessageParams: {
       [key: string]: string | number | boolean | unknown[] | null;
     };
@@ -2919,10 +2914,7 @@ export interface components {
       role: components["schemas"]["StaffRole"];
     };
     NullableLText: components["schemas"]["LText"] | null;
-    /**
-     * @description Envelope fields of every list response. A list schema is
-     *     `allOf: [PageInfo, {properties: {items: {type: array, items: <Item>}}}]`.
-     */
+    /** @description What every paged list has. */
     PageInfo: {
       /** @description Cursor for the next page; null on the last page. */
       nextCursor: string | null;
@@ -3104,9 +3096,9 @@ export interface components {
       lastName: string;
     };
     /**
-     * @description RFC 9457 Problem Details, sent as `application/problem+json`. `detail` is for developers and
-     *     never shown to users; the frontend translates `code` and `params`. No field ever contains
-     *     personal data, stack traces or internal paths (BR-API-002).
+     * @description RFC 9457 Problem Details, sent as `application/problem+json`. `code` and `params` are for your
+     *     app; `detail` is for developers and not meant to be shown to users. No field contains personal
+     *     data.
      */
     Problem: {
       code: components["schemas"]["ProblemCode"];
@@ -3116,7 +3108,7 @@ export interface components {
       params?: components["schemas"]["MessageParams"];
       status: number;
       title: string;
-      /** @description Links the response to server logs, which hold IDs only. */
+      /** @description Identifies the request. Quote it when you report a problem. */
       traceId?: string;
       /**
        * Format: uri
@@ -3125,8 +3117,7 @@ export interface components {
       type: string;
     };
     /**
-     * @description Stable machine-readable code. Shared codes are listed here; each feature spec adds its own
-     *     (e.g. `registration_closed`). Clients must tolerate codes they do not know.
+     * @description Stable machine-readable code. Each operation lists its codes; accept codes you do not know.
      * @example malformed_request
      * @example multiple_credentials
      * @example if_match_required
@@ -3160,7 +3151,7 @@ export interface components {
           /** @description One item per registered entry. */
           competitors: {
             participants: {
-              /** @description Year only. Public for everyone, minors included, as a working assumption (Q130). */
+              /** @description The year only. */
               birthYear: number | null;
               /** @description The club at registration. */
               club: components["schemas"]["ClubRef"] | null;
@@ -3170,7 +3161,7 @@ export interface components {
               lastName: string;
               /** @description IOC code. */
               nationality: string;
-              /** @description The person ID, for linking the name to the public page. Only in an individual category and only when the person has one; otherwise the field is left out, without a reason (BR-REC-012). */
+              /** @description The person's ID, for `getCompetitorPage`. Only in an individual category and only when the person has a public page; otherwise the field is left out, without a reason. */
               publicPageId?: components["schemas"]["Uuid"];
             }[];
           }[];
@@ -3263,10 +3254,9 @@ export interface components {
         "self" | "guardian" | "trusted_helper" | "coach" | "club_representative" | "staff";
     };
     /**
-     * @description Derived (features/competitions.md §3): `open` while registration is open and places are left,
-     *     `full` while open with `max_entries` reached (new entries go to the waiting list),
-     *     `not_open_yet` before `registrationOpensAt`, otherwise `closed`. Cancelled and completed
-     *     competitions are `closed`.
+     * @description `open` while registration is open and places are left, `full` while open with no places left (new
+     *     entries go to a waiting list), `not_open_yet` before `registrationOpensAt`, otherwise `closed`.
+     *     Cancelled and completed competitions are `closed`.
      * @enum {string}
      */
     RegistrationState: "not_open_yet" | "open" | "full" | "closed";
@@ -3278,9 +3268,9 @@ export interface components {
     ResultsCompetitor: {
       /** @description As received. */
       club: string | null;
-      /** @description Readable, not in capitals (BR-RES-006). Null when no source has the name. */
+      /** @description Null when the name is not known. */
       name: string | null;
-      /** @description The person ID, for linking the name to the public page. Otherwise left out, without a reason (BR-RES-004, BR-RES-005). */
+      /** @description The person's ID, for `getCompetitorPage`. Otherwise left out, without a reason. */
       publicPageId?: components["schemas"]["Uuid"];
       ref: components["schemas"]["ResultsRef"];
     };
@@ -3301,7 +3291,7 @@ export interface components {
       isBye: boolean;
       /** @description Unique in the class. */
       number: number;
-      /** @description With the winning score `other`, why, or why neither won: a win reason of domain-model.md §7, such as walkover or hansoku_make. Null when not known. */
+      /** @description With the winning score `other`, why, or why neither won, such as `walkover` or `hansoku_make`. Null when not known. */
       otherReason: string | null;
       /** @description Null without score data. */
       score: {
@@ -3314,7 +3304,7 @@ export interface components {
       /** @enum {string|null} */
       winner: "blue" | "white" | null;
       /**
-       * @description How the match was won (BR-REC-015). not_available: received without score data. Null when neither won.
+       * @description How the match was won. `not_available`: there is no score data. Null when neither won.
        * @enum {string|null}
        */
       winningScore: "ippon" | "waza_ari" | "yuko" | "other" | "not_available" | null;
@@ -3329,13 +3319,13 @@ export interface components {
       name: string;
       /** @description In the order to show them. */
       rows: {
-        /** @description Standings points (BR-RES-034). Null when a won match has no known winning score. */
+        /** @description Standings points. Null when a won match has no known winning score. */
         points: number | null;
-        /** @description The received place, or in two pools the calculated one (BR-RES-009, BR-RES-010). Null without one. */
+        /** @description The place in the pool. Null without one. */
         rank: number | null;
         ref: components["schemas"]["ResultsRef"];
         wins: number;
-        /** @description None of their matches in the pool count (BR-RES-035). */
+        /** @description None of their matches in the pool count. */
         withdrew: boolean;
       }[];
     };
@@ -3498,11 +3488,11 @@ export interface components {
     Timestamp: string;
     /**
      * Format: uuid
-     * @description Time-ordered UUID (UUIDv7, ADR-0003).
+     * @description A UUID that grows with time (version 7).
      */
     Uuid: string;
     /**
-     * @description `grid` shows every stream; `single_with_selector` one large stream and a tatami selector (BR-CMP-027).
+     * @description `grid` shows every stream; `single_with_selector` shows one large stream and a selector for the tatami (mat).
      * @enum {string}
      */
     VideoLayout: "grid" | "single_with_selector";
@@ -3516,12 +3506,12 @@ export interface components {
         url: string;
       }[];
     };
-    /** @description One tatami's stream (BR-CMP-026). */
+    /** @description One tatami's (mat's) stream. */
     VideoStream: {
       /**
        * Format: uri
        * @description The player address, on www.youtube-nocookie.com or player.vimeo.com. Load it only after the
-       *     viewer starts the video (BR-PRV-013).
+       *     viewer starts the video.
        */
       embedUrl: string;
       /** @enum {string} */
@@ -3548,6 +3538,47 @@ export interface components {
     };
   };
   responses: {
+    /**
+     * @description The request was not accepted. Codes:
+     *
+     *     - `malformed_request`: the body is not valid JSON.
+     *     - `multiple_credentials`: both an app key and an `Authorization` header were sent.
+     */
+    BadBody: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/problem+json": components["schemas"]["Problem"];
+      };
+    };
+    /**
+     * @description The request was not accepted. Codes:
+     *
+     *     - `multiple_credentials`: both an app key and an `Authorization` header were sent.
+     */
+    BadCredentials: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/problem+json": components["schemas"]["Problem"];
+      };
+    };
+    /**
+     * @description The request was not accepted. Codes:
+     *
+     *     - `malformed_request`: a query parameter has a value that isn't allowed or is given twice, or the `cursor` is from another list or too old.
+     *     - `multiple_credentials`: both an app key and an `Authorization` header were sent.
+     */
+    BadQuery: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/problem+json": components["schemas"]["Problem"];
+      };
+    };
     /** @description Malformed request, missing If-Match or more than one credential. */
     BadRequest: {
       headers: {
@@ -3557,7 +3588,7 @@ export interface components {
         "application/problem+json": components["schemas"]["Problem"];
       };
     };
-    /** @description This former public slug redirects to the competition's current address (BR-CMP-015). */
+    /** @description The competition's address has changed. `Location` has the current one. */
     CompetitionRedirect: {
       headers: {
         Location: string;
@@ -3583,7 +3614,11 @@ export interface components {
         "application/problem+json": components["schemas"]["Problem"];
       };
     };
-    /** @description Server error. Carries a `traceId`, never internals. */
+    /**
+     * @description The server failed. Try again later. Codes:
+     *
+     *     - `internal_error`: an unexpected error. Quote the `traceId` when you report it.
+     */
     InternalError: {
       headers: {
         [name: string]: unknown;
@@ -3592,7 +3627,11 @@ export interface components {
         "application/problem+json": components["schemas"]["Problem"];
       };
     };
-    /** @description The resource does not exist or the caller may not see it; the two are indistinguishable. */
+    /**
+     * @description Nothing to show. Codes:
+     *
+     *     - `not_found`: it doesn't exist or isn't visible to you. The two look the same.
+     */
     NotFound: {
       headers: {
         [name: string]: unknown;
@@ -3601,7 +3640,11 @@ export interface components {
         "application/problem+json": components["schemas"]["Problem"];
       };
     };
-    /** @description Request body over 1 MB. */
+    /**
+     * @description The body is too large. Codes:
+     *
+     *     - `payload_too_large`: the body is over the size limit.
+     */
     PayloadTooLarge: {
       headers: {
         [name: string]: unknown;
@@ -3620,7 +3663,11 @@ export interface components {
         "application/problem+json": components["schemas"]["Problem"];
       };
     };
-    /** @description Temporarily unavailable. */
+    /**
+     * @description Temporarily unavailable. Codes:
+     *
+     *     - `service_unavailable`: the request couldn't be handled just now, and nothing was changed. Try again after a few seconds, or as long as `Retry-After` says.
+     */
     ServiceUnavailable: {
       headers: {
         "Retry-After": components["headers"]["RetryAfter"];
@@ -3630,7 +3677,11 @@ export interface components {
         "application/problem+json": components["schemas"]["Problem"];
       };
     };
-    /** @description Rate limit exceeded (operations.md §10). */
+    /**
+     * @description Too many requests. Codes:
+     *
+     *     - `rate_limited`: a limit was passed. Wait as long as `Retry-After` says.
+     */
     TooManyRequests: {
       headers: {
         "Retry-After": components["headers"]["RetryAfter"];
@@ -3640,7 +3691,11 @@ export interface components {
         "application/problem+json": components["schemas"]["Problem"];
       };
     };
-    /** @description No valid credential where one is needed. */
+    /**
+     * @description No valid credential. Codes:
+     *
+     *     - `unauthenticated`: the key is unknown, expired or revoked, or a key is required and none was sent. The answer doesn't say which.
+     */
     Unauthorized: {
       headers: {
         [name: string]: unknown;
@@ -3658,7 +3713,11 @@ export interface components {
         "application/problem+json": components["schemas"]["Problem"];
       };
     };
-    /** @description Request body is not `application/json`, or of the type that the operation names. */
+    /**
+     * @description The body has the wrong type. Codes:
+     *
+     *     - `unsupported_media_type`: the body is not the type that the operation takes.
+     */
     UnsupportedMediaType: {
       headers: {
         [name: string]: unknown;
@@ -3670,11 +3729,11 @@ export interface components {
   };
   parameters: {
     CategoryId: components["schemas"]["Uuid"];
-    /** @description The competition's ID. Management operations take the ID only, never the slug. */
+    /** @description The competition's ID, not its slug. */
     CompetitionId: components["schemas"]["Uuid"];
-    /** @description The competition's ID or its slug (features/competitions.md §4). */
+    /** @description The competition's ID or its slug. */
     CompetitionKey: string;
-    /** @description Opaque cursor from a previous page's `nextCursor`. Expires after 24 hours. */
+    /** @description The `nextCursor` of the previous page. Expires after 24 hours. */
     Cursor: string;
     /**
      * @description Validate and report warnings and the outcome without saving anything (conventions §6).
@@ -3689,7 +3748,7 @@ export interface components {
     IdempotencyKey: components["schemas"]["Uuid"];
     /** @description The `ETag` of the version being changed. A stale value gets 412 (conventions §7, BR-API-004). */
     IfMatch: string;
-    /** @description Maximum items per page (conventions §8). */
+    /** @description Maximum items in one page. */
     Limit: number;
     /** @description A staff row's ID. */
     StaffId: components["schemas"]["Uuid"];
@@ -4039,15 +4098,15 @@ export interface operations {
   listClubs: {
     parameters: {
       query?: {
-        /** @description ISO 3166-1 alpha-2 country code. */
+        /** @description Two-letter country code (ISO 3166-1 alpha-2). */
         country?: string;
-        /** @description Opaque cursor from a previous page's `nextCursor`. Expires after 24 hours. */
+        /** @description The `nextCursor` of the previous page. Expires after 24 hours. */
         cursor?: components["parameters"]["Cursor"];
-        /** @description Also list clubs the federation has not approved yet. */
+        /** @description Also list clubs that the federation has not approved yet. */
         includePending?: boolean;
-        /** @description Maximum items per page (conventions §8). */
+        /** @description Maximum items in one page. */
         limit?: components["parameters"]["Limit"];
-        /** @description Text to find in the display name, ignoring case and accents (not personal data, conventions §8). */
+        /** @description Text to find in the club's name, ignoring case and accents. */
         q?: string;
       };
       header?: never;
@@ -4056,16 +4115,35 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description The clubs. */
+      /** @description A page of clubs. */
       200: {
         headers: {
           [name: string]: unknown;
         };
         content: {
+          /**
+           * @example {
+           *       "items": [
+           *         {
+           *           "id": "0193a5c0-0000-7000-8000-000000001014",
+           *           "name": "Gladiator Turku Judo-Samboseura",
+           *           "country": "FI",
+           *           "status": "approved"
+           *         },
+           *         {
+           *           "id": "0193a5c0-0000-7000-8000-000000001019",
+           *           "name": "Heinolan Judo",
+           *           "country": "FI",
+           *           "status": "approved"
+           *         }
+           *       ],
+           *       "nextCursor": "WyJjbHVicyIsImhlbHNpbmdpbiBqdWRvc3BvcnQiLCIwMTkzYTVjMC0wMDAwLTcwMDAtODAwMC0wMDAwMDAwMDEwMjAiLDE3OTUzMzQ0MDAwMDBd"
+           *     }
+           */
           "application/json": components["schemas"]["ClubList"];
         };
       };
-      400: components["responses"]["BadRequest"];
+      400: components["responses"]["BadQuery"];
       401: components["responses"]["Unauthorized"];
       429: components["responses"]["TooManyRequests"];
       500: components["responses"]["InternalError"];
@@ -4133,16 +4211,19 @@ export interface operations {
   listCompetitions: {
     parameters: {
       query?: {
+        /** @description Only competitions in this part of Finland. */
         area?: components["schemas"]["Area"];
-        /** @description Opaque cursor from a previous page's `nextCursor`. Expires after 24 hours. */
+        /** @description The `nextCursor` of the previous page. Expires after 24 hours. */
         cursor?: components["parameters"]["Cursor"];
+        /** @description Only competitions of this level. */
         level?: components["schemas"]["CompetitionLevel"];
-        /** @description Maximum items per page (conventions §8). */
+        /** @description Maximum items in one page. */
         limit?: components["parameters"]["Limit"];
-        /** @description A month, YYYY-MM. */
+        /** @description Only competitions whose dates overlap this month, as YYYY-MM. */
         month?: string;
-        /** @description Text to find in the name or the city (not personal data, conventions §8). */
+        /** @description Text to find in the name or the city, ignoring case and accents. */
         q?: string;
+        /** @description Which competitions to list. */
         when?: "upcoming" | "past";
       };
       header?: never;
@@ -4151,16 +4232,51 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description The competitions. */
+      /** @description A page of competitions. */
       200: {
         headers: {
           [name: string]: unknown;
         };
         content: {
+          /**
+           * @example {
+           *       "items": [
+           *         {
+           *           "id": "0193a5c0-0000-7000-8000-000000000202",
+           *           "slug": "tampereen-talvijudo-2026",
+           *           "name": "Tampereen Talvijudo 2026",
+           *           "status": "published",
+           *           "level": "SC",
+           *           "area": "west",
+           *           "city": "Tampere",
+           *           "startsOn": "2026-12-12",
+           *           "endsOn": "2026-12-12",
+           *           "registrationState": "open",
+           *           "registrationOpensAt": null,
+           *           "registrationClosesAt": "2026-12-01T21:59:00.000Z"
+           *         },
+           *         {
+           *           "id": "0193a5c0-0000-7000-8000-000000000203",
+           *           "slug": "rovaniemen-joulujudo-2026",
+           *           "name": "Rovaniemen Joulujudo 2026",
+           *           "status": "cancelled",
+           *           "level": "Muu",
+           *           "area": "north",
+           *           "city": "Rovaniemi",
+           *           "startsOn": "2026-12-19",
+           *           "endsOn": "2026-12-19",
+           *           "registrationState": "closed",
+           *           "registrationOpensAt": null,
+           *           "registrationClosesAt": null
+           *         }
+           *       ],
+           *       "nextCursor": "WyJ1cGNvbWluZyIsIjIwMjYtMTItMTkiLCJSb3ZhbmllbWVuIEpvdWx1anVkbyAyMDI2IiwiMDE5M2E1YzAtMDAwMC03MDAwLTgwMDAtMDAwMDAwMDAwMjAzIiwxNzk1MzM0NDAwMDAwXQ"
+           *     }
+           */
           "application/json": components["schemas"]["CompetitionList"];
         };
       };
-      400: components["responses"]["BadRequest"];
+      400: components["responses"]["BadQuery"];
       401: components["responses"]["Unauthorized"];
       429: components["responses"]["TooManyRequests"];
       500: components["responses"]["InternalError"];
@@ -4216,7 +4332,7 @@ export interface operations {
         "If-Match": components["parameters"]["IfMatch"];
       };
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -4257,7 +4373,7 @@ export interface operations {
         "If-Match": components["parameters"]["IfMatch"];
       };
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -4294,22 +4410,50 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
     };
     requestBody?: never;
     responses: {
-      /** @description The table. */
+      /** @description The medal table. */
       200: {
         headers: {
           [name: string]: unknown;
         };
         content: {
+          /**
+           * @example {
+           *       "clubs": [
+           *         {
+           *           "rank": 1,
+           *           "name": "Chikara, H:ki",
+           *           "gold": 1,
+           *           "silver": 1,
+           *           "bronze": 0
+           *         },
+           *         {
+           *           "rank": 1,
+           *           "name": "JS Sakura, Kuopio",
+           *           "gold": 1,
+           *           "silver": 1,
+           *           "bronze": 0
+           *         },
+           *         {
+           *           "rank": 3,
+           *           "name": "Lahden JS",
+           *           "gold": 1,
+           *           "silver": 0,
+           *           "bronze": 1
+           *         }
+           *       ]
+           *     }
+           */
           "application/json": components["schemas"]["ClubMedalTable"];
         };
       };
+      400: components["responses"]["BadCredentials"];
       401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
@@ -4325,7 +4469,7 @@ export interface operations {
         "If-Match": components["parameters"]["IfMatch"];
       };
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -4361,16 +4505,16 @@ export interface operations {
         category?: components["schemas"]["Uuid"];
         /** @description Club ID. Entries for the club, or with a participant from it at registration. */
         club?: components["schemas"]["Uuid"];
-        /** @description Opaque cursor from a previous page's `nextCursor`. Expires after 24 hours. */
+        /** @description The `nextCursor` of the previous page. Expires after 24 hours. */
         cursor?: components["parameters"]["Cursor"];
         flag?: components["schemas"]["EntryFlag"];
-        /** @description Maximum items per page (conventions §8). */
+        /** @description Maximum items in one page. */
         limit?: components["parameters"]["Limit"];
         status?: components["schemas"]["EntryStatus"];
       };
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -4412,7 +4556,7 @@ export interface operations {
         "Idempotency-Key": components["schemas"]["Uuid"];
       };
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -4455,7 +4599,7 @@ export interface operations {
       };
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -4497,7 +4641,7 @@ export interface operations {
         "If-Match": components["parameters"]["IfMatch"];
       };
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -4535,7 +4679,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -4564,7 +4708,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -4598,7 +4742,7 @@ export interface operations {
         "If-Match": components["parameters"]["IfMatch"];
       };
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -4639,7 +4783,7 @@ export interface operations {
         "If-Match": components["parameters"]["IfMatch"];
       };
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -4672,15 +4816,15 @@ export interface operations {
     parameters: {
       query?: {
         clubId?: components["schemas"]["Uuid"];
-        /** @description Opaque cursor from a previous page's `nextCursor`. Expires after 24 hours. */
+        /** @description The `nextCursor` of the previous page. Expires after 24 hours. */
         cursor?: components["parameters"]["Cursor"];
-        /** @description Maximum items per page (conventions §8). */
+        /** @description Maximum items in one page. */
         limit?: components["parameters"]["Limit"];
         personId?: components["schemas"]["Uuid"];
       };
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -4710,7 +4854,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -4723,9 +4867,55 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
+          /**
+           * @example {
+           *       "publishedAt": "2026-11-22T08:00:00.000Z",
+           *       "classes": [
+           *         {
+           *           "key": "t13-40",
+           *           "name": "T13-40",
+           *           "category": {
+           *             "code": "T13",
+           *             "name": {
+           *               "fi": "U13 tytöt",
+           *               "en": "U13 girls"
+           *             }
+           *           },
+           *           "weightClass": "-40",
+           *           "status": "finished",
+           *           "competitorCount": 2,
+           *           "competitors": [
+           *             {
+           *               "ref": "c1",
+           *               "name": "Eeva Tervaoja",
+           *               "club": "Chikara, H:ki",
+           *               "publicPageId": "0193a5c0-0000-7000-8000-000000100751"
+           *             },
+           *             {
+           *               "ref": "c2",
+           *               "name": "Lotta Vesakoski",
+           *               "club": "Judo-Kan, Espoo",
+           *               "publicPageId": "0193a5c0-0000-7000-8000-000000100759"
+           *             }
+           *           ],
+           *           "placements": [
+           *             {
+           *               "position": 1,
+           *               "ref": "c1"
+           *             },
+           *             {
+           *               "position": 2,
+           *               "ref": "c2"
+           *             }
+           *           ]
+           *         }
+           *       ]
+           *     }
+           */
           "application/json": components["schemas"]["CompetitionResults"];
         };
       };
+      400: components["responses"]["BadCredentials"];
       401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
@@ -4736,14 +4926,14 @@ export interface operations {
   listResultsUploads: {
     parameters: {
       query?: {
-        /** @description Opaque cursor from a previous page's `nextCursor`. Expires after 24 hours. */
+        /** @description The `nextCursor` of the previous page. Expires after 24 hours. */
         cursor?: components["parameters"]["Cursor"];
-        /** @description Maximum items per page (conventions §8). */
+        /** @description Maximum items in one page. */
         limit?: components["parameters"]["Limit"];
       };
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -4781,7 +4971,7 @@ export interface operations {
         "If-Match"?: string;
       };
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -4840,7 +5030,7 @@ export interface operations {
       path: {
         /** @description The `key` of a class in `listCompetitionResults`. */
         classKey: string;
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -4855,9 +5045,286 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
+          /**
+           * @example {
+           *       "key": "t15-36",
+           *       "name": "T15-36",
+           *       "category": {
+           *         "code": "T15",
+           *         "name": {
+           *           "fi": "U15 tytöt",
+           *           "en": "U15 girls"
+           *         }
+           *       },
+           *       "weightClass": "-36",
+           *       "status": "finished",
+           *       "updatedAt": "2026-11-22T08:00:00.000Z",
+           *       "competitors": [
+           *         {
+           *           "ref": "c1",
+           *           "name": "Oona Vuorensola",
+           *           "club": "Lahden JS",
+           *           "publicPageId": "0193a5c0-0000-7000-8000-000000100739"
+           *         },
+           *         {
+           *           "ref": "c2",
+           *           "name": "Vilma Kaislaranta",
+           *           "club": "Joen Yawara, Joensuu",
+           *           "publicPageId": "0193a5c0-0000-7000-8000-000000100745"
+           *         },
+           *         {
+           *           "ref": "c3",
+           *           "name": "Enni Kuusimäki",
+           *           "club": "Hämeenlinnan JS",
+           *           "publicPageId": "0193a5c0-0000-7000-8000-000000100748"
+           *         },
+           *         {
+           *           "ref": "c4",
+           *           "name": "Unna Koivuranta",
+           *           "club": "Jyväskylä Jigotai",
+           *           "publicPageId": "0193a5c0-0000-7000-8000-000000100742"
+           *         }
+           *       ],
+           *       "placements": [
+           *         {
+           *           "position": 1,
+           *           "ref": "c1"
+           *         },
+           *         {
+           *           "position": 2,
+           *           "ref": "c2"
+           *         },
+           *         {
+           *           "position": 3,
+           *           "ref": "c3"
+           *         },
+           *         {
+           *           "position": 4,
+           *           "ref": "c4"
+           *         }
+           *       ],
+           *       "matches": [
+           *         {
+           *           "number": 1,
+           *           "status": "finished",
+           *           "blue": "c4",
+           *           "white": "c1",
+           *           "isBye": false,
+           *           "winner": "white",
+           *           "winningScore": "ippon",
+           *           "otherReason": null,
+           *           "goldenScore": false,
+           *           "durationSeconds": 48,
+           *           "score": {
+           *             "blue": {
+           *               "ippon": 0,
+           *               "wazaAri": 0,
+           *               "yuko": 0,
+           *               "shido": 0,
+           *               "hansokuMake": false
+           *             },
+           *             "white": {
+           *               "ippon": 1,
+           *               "wazaAri": 0,
+           *               "yuko": 0,
+           *               "shido": 0,
+           *               "hansokuMake": false
+           *             }
+           *           }
+           *         },
+           *         {
+           *           "number": 2,
+           *           "status": "finished",
+           *           "blue": "c3",
+           *           "white": "c2",
+           *           "isBye": false,
+           *           "winner": "white",
+           *           "winningScore": "waza_ari",
+           *           "otherReason": null,
+           *           "goldenScore": false,
+           *           "durationSeconds": 180,
+           *           "score": {
+           *             "blue": {
+           *               "ippon": 0,
+           *               "wazaAri": 0,
+           *               "yuko": 0,
+           *               "shido": 0,
+           *               "hansokuMake": false
+           *             },
+           *             "white": {
+           *               "ippon": 0,
+           *               "wazaAri": 1,
+           *               "yuko": 0,
+           *               "shido": 0,
+           *               "hansokuMake": false
+           *             }
+           *           }
+           *         },
+           *         {
+           *           "number": 3,
+           *           "status": "finished",
+           *           "blue": "c2",
+           *           "white": "c1",
+           *           "isBye": false,
+           *           "winner": "white",
+           *           "winningScore": "other",
+           *           "otherReason": "decision",
+           *           "goldenScore": true,
+           *           "durationSeconds": 60,
+           *           "score": {
+           *             "blue": {
+           *               "ippon": 0,
+           *               "wazaAri": 0,
+           *               "yuko": 0,
+           *               "shido": 0,
+           *               "hansokuMake": false
+           *             },
+           *             "white": {
+           *               "ippon": 0,
+           *               "wazaAri": 0,
+           *               "yuko": 0,
+           *               "shido": 0,
+           *               "hansokuMake": false
+           *             }
+           *           }
+           *         },
+           *         {
+           *           "number": 4,
+           *           "status": "finished",
+           *           "blue": "c3",
+           *           "white": "c4",
+           *           "isBye": false,
+           *           "winner": "blue",
+           *           "winningScore": "yuko",
+           *           "otherReason": null,
+           *           "goldenScore": false,
+           *           "durationSeconds": 180,
+           *           "score": {
+           *             "blue": {
+           *               "ippon": 0,
+           *               "wazaAri": 0,
+           *               "yuko": 1,
+           *               "shido": 0,
+           *               "hansokuMake": false
+           *             },
+           *             "white": {
+           *               "ippon": 0,
+           *               "wazaAri": 0,
+           *               "yuko": 0,
+           *               "shido": 1,
+           *               "hansokuMake": false
+           *             }
+           *           }
+           *         },
+           *         {
+           *           "number": 5,
+           *           "status": "finished",
+           *           "blue": "c3",
+           *           "white": "c1",
+           *           "isBye": false,
+           *           "winner": "white",
+           *           "winningScore": "ippon",
+           *           "otherReason": null,
+           *           "goldenScore": false,
+           *           "durationSeconds": 133,
+           *           "score": {
+           *             "blue": {
+           *               "ippon": 0,
+           *               "wazaAri": 0,
+           *               "yuko": 0,
+           *               "shido": 1,
+           *               "hansokuMake": false
+           *             },
+           *             "white": {
+           *               "ippon": 1,
+           *               "wazaAri": 0,
+           *               "yuko": 0,
+           *               "shido": 0,
+           *               "hansokuMake": false
+           *             }
+           *           }
+           *         },
+           *         {
+           *           "number": 6,
+           *           "status": "finished",
+           *           "blue": "c2",
+           *           "white": "c4",
+           *           "isBye": false,
+           *           "winner": "blue",
+           *           "winningScore": "waza_ari",
+           *           "otherReason": null,
+           *           "goldenScore": false,
+           *           "durationSeconds": 180,
+           *           "score": {
+           *             "blue": {
+           *               "ippon": 0,
+           *               "wazaAri": 1,
+           *               "yuko": 1,
+           *               "shido": 0,
+           *               "hansokuMake": false
+           *             },
+           *             "white": {
+           *               "ippon": 0,
+           *               "wazaAri": 0,
+           *               "yuko": 1,
+           *               "shido": 1,
+           *               "hansokuMake": false
+           *             }
+           *           }
+           *         }
+           *       ],
+           *       "structure": {
+           *         "kind": "pool",
+           *         "pools": [
+           *           {
+           *             "name": "A",
+           *             "matches": [
+           *               1,
+           *               2,
+           *               3,
+           *               4,
+           *               5,
+           *               6
+           *             ],
+           *             "rows": [
+           *               {
+           *                 "ref": "c1",
+           *                 "wins": 3,
+           *                 "points": 200,
+           *                 "rank": 1,
+           *                 "withdrew": false
+           *               },
+           *               {
+           *                 "ref": "c2",
+           *                 "wins": 2,
+           *                 "points": 20,
+           *                 "rank": 2,
+           *                 "withdrew": false
+           *               },
+           *               {
+           *                 "ref": "c3",
+           *                 "wins": 1,
+           *                 "points": 1,
+           *                 "rank": 3,
+           *                 "withdrew": false
+           *               },
+           *               {
+           *                 "ref": "c4",
+           *                 "wins": 0,
+           *                 "points": 0,
+           *                 "rank": 4,
+           *                 "withdrew": false
+           *               }
+           *             ]
+           *           }
+           *         ]
+           *       }
+           *     }
+           */
           "application/json": components["schemas"]["ClassResults"];
         };
       };
+      400: components["responses"]["BadCredentials"];
       401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
@@ -4873,7 +5340,7 @@ export interface operations {
         "If-Match": components["parameters"]["IfMatch"];
       };
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -4910,7 +5377,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -4946,7 +5413,7 @@ export interface operations {
         "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
       };
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -4983,7 +5450,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -5018,7 +5485,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID or its slug (features/competitions.md §4). */
+        /** @description The competition's ID or its slug. */
         competitionKey: components["parameters"]["CompetitionKey"];
       };
       cookie?: never;
@@ -5031,10 +5498,53 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
+          /**
+           * @example {
+           *       "id": "0193a5c0-0000-7000-8000-000000000202",
+           *       "slug": "tampereen-talvijudo-2026",
+           *       "name": "Tampereen Talvijudo 2026",
+           *       "status": "published",
+           *       "level": "SC",
+           *       "area": "west",
+           *       "venueName": "Hervannan liikuntahalli",
+           *       "streetAddress": null,
+           *       "city": "Tampere",
+           *       "startsOn": "2026-12-12",
+           *       "endsOn": "2026-12-12",
+           *       "registrationState": "open",
+           *       "registrationOpensAt": null,
+           *       "registrationClosesAt": "2026-12-01T21:59:00.000Z",
+           *       "changesAllowedUntil": "2026-12-05T21:59:00.000Z",
+           *       "registeredCount": 231,
+           *       "maxEntries": 250,
+           *       "referees": null,
+           *       "tatamiCount": 4,
+           *       "weighIn": {
+           *         "fi": "pe 11.12.2026 klo 18.00–20.00 ja la 12.12.2026 klo 7.30–8.30",
+           *         "en": "Fri 11.12.2026 18:00–20:00 and Sat 12.12.2026 7:30–8:30"
+           *       },
+           *       "entryFee": {
+           *         "fi": "35 € kilpailijalta",
+           *         "en": "35 € per competitor"
+           *       },
+           *       "paymentInstructions": {
+           *         "fi": "Tilisiirto: Tampereen Judo, tili FI00 0000 0000 0000 00 (esimerkki), viite: kilpailijan nimi. Maksa viimeistään 1.12.2026.",
+           *         "en": "Bank transfer to Tampereen Judo, account FI00 0000 0000 0000 00 (example), reference: competitor's name. Pay by 1.12.2026."
+           *       },
+           *       "cancellationReason": null,
+           *       "previousEdition": null,
+           *       "tabs": [
+           *         "overview",
+           *         "competitors",
+           *         "registration"
+           *       ]
+           *     }
+           */
           "application/json": components["schemas"]["CompetitionOverview"];
         };
       };
       308: components["responses"]["CompetitionRedirect"];
+      400: components["responses"]["BadCredentials"];
       401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
@@ -5047,7 +5557,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID or its slug (features/competitions.md §4). */
+        /** @description The competition's ID or its slug. */
         competitionKey: components["parameters"]["CompetitionKey"];
       };
       cookie?: never;
@@ -5060,10 +5570,64 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
+          /**
+           * @example {
+           *       "items": [
+           *         {
+           *           "id": "0193a5c0-0000-7000-8000-000000040201",
+           *           "entryType": "individual",
+           *           "code": "M",
+           *           "name": {
+           *             "fi": "Miehet",
+           *             "en": "Men"
+           *           },
+           *           "minAge": 18,
+           *           "maxAge": null,
+           *           "gender": "men",
+           *           "weightClasses": [
+           *             "-60",
+           *             "-66",
+           *             "-73",
+           *             "-81",
+           *             "-90",
+           *             "-100",
+           *             "+100"
+           *           ],
+           *           "registeredCount": 22,
+           *           "maxEntries": null
+           *         },
+           *         {
+           *           "id": "0193a5c0-0000-7000-8000-000000040202",
+           *           "entryType": "individual",
+           *           "code": "M21",
+           *           "name": {
+           *             "fi": "U21 miehet",
+           *             "en": "U21 men"
+           *           },
+           *           "minAge": 18,
+           *           "maxAge": 21,
+           *           "gender": "men",
+           *           "weightClasses": [
+           *             "-55",
+           *             "-60",
+           *             "-66",
+           *             "-73",
+           *             "-81",
+           *             "-90",
+           *             "+90"
+           *           ],
+           *           "registeredCount": 18,
+           *           "maxEntries": null
+           *         }
+           *       ],
+           *       "nextCursor": null
+           *     }
+           */
           "application/json": components["schemas"]["CategoryList"];
         };
       };
       308: components["responses"]["CompetitionRedirect"];
+      400: components["responses"]["BadCredentials"];
       401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
@@ -5081,7 +5645,7 @@ export interface operations {
         "If-Match": components["parameters"]["IfMatch"];
       };
       path: {
-        /** @description The competition's ID or its slug (features/competitions.md §4). */
+        /** @description The competition's ID or its slug. */
         competitionKey: components["parameters"]["CompetitionKey"];
       };
       cookie?: never;
@@ -5120,7 +5684,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID or its slug (features/competitions.md §4). */
+        /** @description The competition's ID or its slug. */
         competitionKey: components["parameters"]["CompetitionKey"];
       };
       cookie?: never;
@@ -5133,10 +5697,69 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
+          /**
+           * @example {
+           *       "registeredCount": 231,
+           *       "waitlistedCount": 0,
+           *       "categories": [
+           *         {
+           *           "categoryId": "0193a5c0-0000-7000-8000-000000040201",
+           *           "entryType": "individual",
+           *           "code": "M",
+           *           "name": {
+           *             "fi": "Miehet",
+           *             "en": "Men"
+           *           },
+           *           "registeredCount": 22,
+           *           "waitlistedCount": 0,
+           *           "weightClasses": [
+           *             {
+           *               "weightClass": "-60",
+           *               "competitors": [
+           *                 {
+           *                   "participants": [
+           *                     {
+           *                       "firstName": "Iivari",
+           *                       "lastName": "Haapakoski",
+           *                       "nationality": "FIN",
+           *                       "grade": "kyu2",
+           *                       "birthYear": 1993,
+           *                       "club": {
+           *                         "id": "0193a5c0-0000-7000-8000-000000001060",
+           *                         "name": "Kouvolan JS"
+           *                       },
+           *                       "publicPageId": "0193a5c0-0000-7000-8000-000000100180"
+           *                     }
+           *                   ]
+           *                 },
+           *                 {
+           *                   "participants": [
+           *                     {
+           *                       "firstName": "Rasmus",
+           *                       "lastName": "Hallamaa",
+           *                       "nationality": "FIN",
+           *                       "grade": "dan2",
+           *                       "birthYear": 1994,
+           *                       "club": {
+           *                         "id": "0193a5c0-0000-7000-8000-000000001039",
+           *                         "name": "Jyväskylä Jigotai"
+           *                       },
+           *                       "publicPageId": "0193a5c0-0000-7000-8000-000000100166"
+           *                     }
+           *                   ]
+           *                 }
+           *               ]
+           *             }
+           *           ]
+           *         }
+           *       ]
+           *     }
+           */
           "application/json": components["schemas"]["PublicCompetitorList"];
         };
       };
       308: components["responses"]["CompetitionRedirect"];
+      400: components["responses"]["BadCredentials"];
       401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
@@ -5149,7 +5772,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID or its slug (features/competitions.md §4). */
+        /** @description The competition's ID or its slug. */
         competitionKey: components["parameters"]["CompetitionKey"];
       };
       cookie?: never;
@@ -5162,11 +5785,26 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
+          /**
+           * @example {
+           *       "competitionId": "0193a5c0-0000-7000-8000-000000000201",
+           *       "competitionName": "Lahden Marraskuun Judo 2026",
+           *       "layout": "grid",
+           *       "streams": [
+           *         {
+           *           "tatamiNumber": 1,
+           *           "provider": "youtube",
+           *           "embedUrl": "https://www.youtube-nocookie.com/embed/P2Rsiwl2RYE"
+           *         }
+           *       ],
+           *       "blocks": []
+           *     }
+           */
           "application/json": components["schemas"]["CompetitionVideo"];
         };
       };
       308: components["responses"]["CompetitionRedirect"];
-      400: components["responses"]["BadRequest"];
+      400: components["responses"]["BadCredentials"];
       401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
@@ -5182,7 +5820,7 @@ export interface operations {
         "If-Match": components["parameters"]["IfMatch"];
       };
       path: {
-        /** @description The competition's ID or its slug (features/competitions.md §4). */
+        /** @description The competition's ID or its slug. */
         competitionKey: components["parameters"]["CompetitionKey"];
       };
       cookie?: never;
@@ -5289,6 +5927,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
+        /** @description The person's ID, from a search result or a `publicPageId`. */
         personId: components["schemas"]["Uuid"];
       };
       cookie?: never;
@@ -5301,9 +5940,75 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
+          /**
+           * @example {
+           *       "firstName": "Aino",
+           *       "lastName": "Koskinen",
+           *       "avatar": null,
+           *       "avatarBelt": null,
+           *       "clubs": [
+           *         {
+           *           "id": "0193a5c0-0000-7000-8000-000000001109",
+           *           "name": "Seinäjoen JS"
+           *         }
+           *       ],
+           *       "summary": {
+           *         "competitions": 7,
+           *         "firstPlaces": 2,
+           *         "secondPlaces": 2,
+           *         "thirdPlaces": 2,
+           *         "winsByScore": {
+           *           "ippon": 9,
+           *           "wazaAri": 7,
+           *           "yuko": 0,
+           *           "other": 1,
+           *           "notAvailable": 0
+           *         }
+           *       },
+           *       "history": [
+           *         {
+           *           "date": "2026-10-17",
+           *           "competition": {
+           *             "id": "0193a5c0-0000-7000-8000-000000000207",
+           *             "slug": "savon-judo-2026",
+           *             "name": "Savon Judo 2026"
+           *           },
+           *           "category": {
+           *             "code": "T18",
+           *             "name": {
+           *               "fi": "U18 tytöt",
+           *               "en": "U18 girls"
+           *             }
+           *           },
+           *           "weightClass": "-57",
+           *           "club": "Seinäjoen JS",
+           *           "placement": 1
+           *         },
+           *         {
+           *           "date": "2026-03-14",
+           *           "competition": {
+           *             "id": "0193a5c0-0000-7000-8000-000000000211",
+           *             "slug": "espoon-kevatjudo-2026",
+           *             "name": "Espoon Kevätjudo 2026"
+           *           },
+           *           "category": {
+           *             "code": "T18",
+           *             "name": {
+           *               "fi": "U18 tytöt",
+           *               "en": "U18 girls"
+           *             }
+           *           },
+           *           "weightClass": "-52",
+           *           "club": "Seinäjoen JS",
+           *           "placement": 3
+           *         }
+           *       ]
+           *     }
+           */
           "application/json": components["schemas"]["CompetitorPage"];
         };
       };
+      400: components["responses"]["BadCredentials"];
       401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
@@ -5320,21 +6025,64 @@ export interface operations {
     };
     requestBody: {
       content: {
+        /**
+         * @example {
+         *       "q": "koskinen"
+         *     }
+         */
         "application/json": components["schemas"]["CompetitorSearch"];
       };
     };
     responses: {
-      /** @description The competitors found. */
+      /** @description The people found. */
       200: {
         headers: {
           [name: string]: unknown;
         };
         content: {
+          /**
+           * @example {
+           *       "items": [
+           *         {
+           *           "personId": "0193a5c0-0000-7000-8000-000000004004",
+           *           "firstName": "Aino",
+           *           "lastName": "Koskinen",
+           *           "avatar": null,
+           *           "avatarBelt": null,
+           *           "clubs": [
+           *             {
+           *               "id": "0193a5c0-0000-7000-8000-000000001109",
+           *               "name": "Seinäjoen JS"
+           *             }
+           *           ]
+           *         }
+           *       ],
+           *       "hasMore": false
+           *     }
+           */
           "application/json": components["schemas"]["CompetitorSearchResult"];
         };
       };
-      400: components["responses"]["BadRequest"];
-      422: components["responses"]["UnprocessableContent"];
+      400: components["responses"]["BadBody"];
+      401: components["responses"]["Unauthorized"];
+      413: components["responses"]["PayloadTooLarge"];
+      415: components["responses"]["UnsupportedMediaType"];
+      /**
+       * @description The body is not a search. Codes:
+       *
+       *     - `validation_failed`: the body is missing, is not an object or is empty, or `q` is not
+       *       usable. For `q`, `errors` points to `/q` with the code `required`, `invalid_value`,
+       *       `too_short` or `too_long`.
+       *     - `unknown_field`: the body has another field than `q`.
+       */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
       429: components["responses"]["TooManyRequests"];
       500: components["responses"]["InternalError"];
       503: components["responses"]["ServiceUnavailable"];
@@ -5598,10 +6346,10 @@ export interface operations {
     parameters: {
       query?: {
         area?: components["schemas"]["Area"];
-        /** @description Opaque cursor from a previous page's `nextCursor`. Expires after 24 hours. */
+        /** @description The `nextCursor` of the previous page. Expires after 24 hours. */
         cursor?: components["parameters"]["Cursor"];
         level?: components["schemas"]["CompetitionLevel"];
-        /** @description Maximum items per page (conventions §8). */
+        /** @description Maximum items in one page. */
         limit?: components["parameters"]["Limit"];
         /** @description A month, YYYY-MM. */
         month?: string;
@@ -5640,7 +6388,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description The competition's ID. Management operations take the ID only, never the slug. */
+        /** @description The competition's ID, not its slug. */
         competitionId: components["parameters"]["CompetitionId"];
       };
       cookie?: never;
@@ -5714,9 +6462,9 @@ export interface operations {
   listMyEntries: {
     parameters: {
       query?: {
-        /** @description Opaque cursor from a previous page's `nextCursor`. Expires after 24 hours. */
+        /** @description The `nextCursor` of the previous page. Expires after 24 hours. */
         cursor?: components["parameters"]["Cursor"];
-        /** @description Maximum items per page (conventions §8). */
+        /** @description Maximum items in one page. */
         limit?: components["parameters"]["Limit"];
         when?: "upcoming" | "past";
       };
@@ -5868,6 +6616,7 @@ export interface operations {
           "application/json": components["schemas"]["ApiDescription"];
         };
       };
+      400: components["responses"]["BadCredentials"];
       401: components["responses"]["Unauthorized"];
       429: components["responses"]["TooManyRequests"];
       500: components["responses"]["InternalError"];

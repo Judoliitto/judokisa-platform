@@ -244,8 +244,11 @@ describe("limits of each app key", () => {
       write: () => Promise.reject(new Error("the database refused")),
     });
     const { id, key } = await makeKey("tester-1");
-    const { status, code } = await send(key);
-    assert.deepEqual([status, code], [503, "service_unavailable"]);
+    assert.deepEqual(await send(key), {
+      status: 503,
+      code: "service_unavailable",
+      retry: "5",
+    });
     assert.equal(handled, 0);
     assert.equal((await send(null)).status, 200, "a visitor isn't affected");
     const log = logs.join("\n");
