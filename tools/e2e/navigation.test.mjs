@@ -6,7 +6,8 @@ import { readFileSync } from "node:fs";
 import { after, before, describe, it } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import { chromium } from "playwright";
-import { localEnv, port } from "../dev/lib.mjs";
+import { derivedUrls, localEnv, port } from "../dev/lib.mjs";
+import { createPool } from "../../packages/db/src/pool.ts";
 import { layoutProblems } from "./checks.mjs";
 
 const origin = `http://localhost:${String(port(localEnv(), "JUDOKISA_WEB_PORT"))}`;
@@ -273,6 +274,16 @@ describe("Tehtävät (ux-brief.md §3b)", () => {
   }
 
   it("lists no competitions for an Administrator who is staff of none", async () => {
+    // Earlier test files create drafts as Kaisa, which makes her their manager; the sample
+    // data gives her no staff role.
+    const db = createPool({ DATABASE_URL: derivedUrls(localEnv()).DATABASE_URL }, 1);
+    try {
+      await db.query(
+        "DELETE FROM competition_staff WHERE account_id = '0193a5c0-0000-7000-8000-000000004108'",
+      );
+    } finally {
+      await db.end();
+    }
     await withPage(phone, async (page) => {
       await open(page, "/kirjaudu");
       await page.getByRole("button", { name: "Kaisa Nieminen" }).click();
