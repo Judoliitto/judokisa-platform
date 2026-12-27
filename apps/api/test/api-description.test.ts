@@ -81,6 +81,8 @@ describe("GET /openapi.json", () => {
     assert.ok(listed.includes("get /openapi.json"));
     assert.ok(listed.includes("get /competitions"));
     assert.ok(!listed.includes("post /competitions"), "first-party");
+    assert.ok(!listed.includes("post /competitions/search"), "first-party");
+    assert.ok(!listed.includes("get /persons/{personId}/record"), "first-party");
 
     // No shared part that no listed operation uses, and no reference to a missing one.
     const used = new Set([...refs(description.paths), ...refs(description.components)]);
@@ -95,10 +97,14 @@ describe("GET /openapi.json", () => {
     assert.deepEqual(Object.keys(description.components?.["securitySchemes"] ?? {}), ["appKey"]);
   });
 
-  it("BR-API-014: shows the key as optional by default", async () => {
+  it("BR-API-014: shows the key as optional by default, but not where only a key gives access", async () => {
     const { description } = await get();
     for (const [operation, security] of Object.entries(operations(description))) {
-      assert.deepEqual(security, OPTIONAL, operation);
+      const keyOnly = [
+        "get /competitions/{competitionId}/results/{classKey}",
+        "post /competitors/search",
+      ].includes(operation);
+      assert.deepEqual(security, keyOnly ? REQUIRED : OPTIONAL, operation);
     }
   });
 });

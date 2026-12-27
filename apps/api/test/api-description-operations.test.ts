@@ -9,12 +9,6 @@ import { API_BASE, createApp } from "../src/app.ts";
 import { routes } from "../src/routes/index.ts";
 import { testServices } from "./services.ts";
 
-/**
- * Offered with a key from issue #774 on, and described already. Until openapi.yaml marks them
- * `app-key` they are added to the description here.
- */
-const OFFERED_NEXT = ["getClassResults", "searchCompetitors"];
-
 /** Status and codes of each error that an operation can answer. */
 const KEY = {
   401: ["unauthenticated"],
@@ -74,16 +68,7 @@ interface Described {
 }
 
 const contract = readContract();
-const withNext = structuredClone(contract);
-for (const item of Object.values(withNext.paths)) {
-  for (const operation of Object.values(item) as Described[]) {
-    if (OFFERED_NEXT.includes(operation.operationId)) {
-      Object.assign(operation, { "x-public-api": "app-key" });
-    }
-  }
-}
-
-const description = describeApi(withNext, routes);
+const description = describeApi(contract, routes);
 const operations = Object.values(description.paths).flatMap((item) =>
   Object.entries(item)
     .filter(([method]) => method !== "parameters")
@@ -186,7 +171,7 @@ describe("AC-API-007: every offered operation is fully described", () => {
 
   it("has no ID or file name of the specs in any text, open or closed", async () => {
     assertNoInternalTexts(description);
-    assertNoInternalTexts(describeApi(withNext, routes, { keyRequired: true }));
+    assertNoInternalTexts(describeApi(contract, routes, { keyRequired: true }));
 
     // And in what is really served.
     const app = createApp({

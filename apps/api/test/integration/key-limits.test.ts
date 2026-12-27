@@ -40,7 +40,7 @@ const read = defineRoute({
     return Promise.resolve({ body: {} });
   },
 });
-/** Offered to apps, as searchCompetitors will be once #774 marks it. */
+/** Counted as a competitor search, like searchCompetitors (app-reads.test.ts has the real one). */
 const search: Route = {
   ...read,
   operationId: "searchSomething",

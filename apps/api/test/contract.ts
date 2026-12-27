@@ -23,7 +23,7 @@ export function readContract(): OpenApiDocument {
 }
 
 /** The `x-public-api` values that a caller with an app key may use (BR-API-017). */
-export const OFFERED_TO_APPS: ReadonlySet<string | undefined> = new Set(["public-read"]);
+export const OFFERED_TO_APPS: ReadonlySet<string | undefined> = new Set(["public-read", "app-key"]);
 
 /** One line per difference; empty when the routes match the contract. */
 export function contractMismatches(routes: readonly Route[], contract: OpenApiDocument): string[] {
@@ -58,8 +58,8 @@ export function contractMismatches(routes: readonly Route[], contract: OpenApiDo
     if (isOpenToOtherSites(route) && publicApi !== "public-read") {
       problems.push(`${where} is open to other sites, but not public-read in openapi.yaml`);
     }
-    if (route.firstParty && publicApi !== "first-party") {
-      problems.push(`${where} is first-party, but not in openapi.yaml`);
+    if (route.publicApi && publicApi !== route.publicApi) {
+      problems.push(`${where} is ${route.publicApi}, but not in openapi.yaml`);
     }
   }
   return problems;

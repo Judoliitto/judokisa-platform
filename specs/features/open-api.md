@@ -59,12 +59,12 @@ Uses the tables of domain-model.md §8.
 |---|---|---|
 | Calendar and upcoming competitions | `listCompetitions`, `getCompetition`, `listCompetitionCategories`, `listPublicCompetitors` | Yes |
 | Results | `listCompetitionResults`, `getClubMedals` | Yes |
-| Matches, brackets and pools | `getClassResults` | No. Slice 8a changes it to `app-key` (Q159) |
+| Matches, brackets and pools | `getClassResults` | Yes, only with a key: `app-key` (Q159) |
 | Videos and clubs | `getCompetitionVideo`, `listClubs` | Yes |
 | Competitor history | `getCompetitorPage` | Yes |
-| Finding a competitor | `searchCompetitors` | No. Slice 8a changes it to `app-key` (Q175) |
+| Finding a competitor | `searchCompetitors` | Yes, only with a key: `app-key` (Q175) |
 
-**Offered operations** are those marked `public-read` and those with the new value `app-key`. `app-key` means: offered to outside apps, but only with a key. Without one, only Judokisa's own site uses it, and pages of other sites can't read it.
+**Offered operations** are those marked `public-read` and those marked `app-key`. `app-key` means: offered to outside apps, but only with a key. Without one, only Judokisa's own site uses it, and pages of other sites can't read it.
 
 This is all public competition data that is built. `searchCompetitions` stays `first-party`, because `listCompetitions` finds the same competitions.
 
