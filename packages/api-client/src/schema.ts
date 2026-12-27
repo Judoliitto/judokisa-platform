@@ -1523,6 +1523,28 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/openapi.json": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The description of this API
+     * @description This document: OpenAPI 3.1 as JSON, made from the version of the API that answers. It lists
+     *     the operations that outside apps can use, and says for each whether it needs a key. The
+     *     answer is the same for every caller.
+     */
+    get: operations["getApiDescription"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/persons/{personId}": {
     parameters: {
       query?: never;
@@ -1682,6 +1704,15 @@ export interface components {
   schemas: {
     AddChildResult:
       components["schemas"]["ChildCreated"] | components["schemas"]["GuardianRequested"];
+    /** @description An OpenAPI 3.1 document. */
+    ApiDescription: {
+      components?: Record<string, never>;
+      info: Record<string, never>;
+      openapi: string;
+      paths: Record<string, never>;
+      servers?: Record<string, never>[];
+      tags?: Record<string, never>[];
+    };
     /**
      * @description Geographic area (requirements §5 Geographic Areas).
      * @enum {string}
@@ -5794,6 +5825,52 @@ export interface operations {
       };
       400: components["responses"]["BadRequest"];
       401: components["responses"]["Unauthorized"];
+    };
+  };
+  getApiDescription: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The description. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "openapi": "3.1.0",
+           *       "info": {
+           *         "title": "Judokisa API",
+           *         "version": "1.0.0-draft"
+           *       },
+           *       "paths": {
+           *         "/clubs": {
+           *           "get": {
+           *             "operationId": "listClubs",
+           *             "summary": "List and search clubs",
+           *             "responses": {
+           *               "200": {
+           *                 "description": "The clubs."
+           *               }
+           *             }
+           *           }
+           *         }
+           *       }
+           *     }
+           */
+          "application/json": components["schemas"]["ApiDescription"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
     };
   };
   getPerson: {

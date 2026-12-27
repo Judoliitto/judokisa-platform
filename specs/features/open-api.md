@@ -46,9 +46,11 @@ Uses the tables of domain-model.md §8.
 
 ## 4. API
 
-**One new operation, `getApiDescription`:** `GET /openapi.json`, marked `x-public-api: public-read` with the cache class `public-slow`. A caller with a key may therefore read it, and the description lists it too. It answers OpenAPI 3.1 as JSON.
+| operationId | Method and path | Permission action | `x-public-api` | Cache |
+|---|---|---|---|---|
+| `getApiDescription` | `GET /openapi.json` | `api_description.view` | `public-read` | `public-slow` |
 
-It needs a new action, `api_description.view`, granted to `public`. That grant is Markus's decision (#737) and gets a PR of its own. The operation is then added to `openapi.yaml` and to a table here.
+`getApiDescription` answers OpenAPI 3.1 as JSON. A caller with a key may read it, and the description lists it too. In the description each operation's `security` has only the app key: optional, or required where the API is closed or the operation is `app-key` (`BR-API-014`). Signing in isn't offered to outside apps.
 
 **What the pilot's app uses**
 

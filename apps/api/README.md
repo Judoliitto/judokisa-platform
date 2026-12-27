@@ -55,6 +55,14 @@ authorized (`uploadResults`).
 Files are kept through `services.files` (`src/storage/`), never in a public place. Locally they are in
 `local-files/` in the checkout, which git ignores. To start over, delete the folder.
 
+## The API description
+
+`GET /api/v1/openapi.json` is made from `specs/api/openapi.yaml` by `src/api-description.ts`: the
+operations that have a route and are `public-read` or `app-key`, with the shared parts they use.
+The YAML is read at start-up, and `pnpm dev` restarts when it changes. Whatever packages the API for
+deployment must include that file, at the same path relative to `src/`: without it the API doesn't
+start.
+
 ## Adding a scheduled job
 
 [ADR-0011](../../specs/adr/0011-scheduled-jobs.md) has the rules. The runner in `src/jobs/` applies
