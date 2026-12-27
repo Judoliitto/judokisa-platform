@@ -270,9 +270,9 @@ Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL s
 
 The API becomes a product in steps. The first user is one pilot: an Android app that shows the calendar, upcoming competitions, results and competitor history. It only reads.
 
-**Agreed for build:** none of the five yet. Their acceptance criteria are written first, in `features/open-api.md` (8a, 8b, 8d and 8e) and `features/migration.md` (8c).
+**Agreed for build:** none of the five yet. The acceptance criteria of 8a and 8b are in [features/open-api.md](features/open-api.md). Those of 8d and 8e are added there, and those of 8c go to `features/migration.md`.
 
-**Order:** 8a and 8b don't depend on each other or on AWS. 8c waits for the export and a place for it in the cloud. 8d needs 8a and 8b. 8e needs 8c and 8d.
+**Order:** 8a and 8b need no AWS. Two criteria of 8a, `AC-API-008` and `AC-API-009`, use a key, so they pass once 8b is built. 8c waits for the export and a place for it in the cloud. 8d needs 8a and 8b. 8e needs 8c and 8d.
 
 **Decided** (Markus, 27.12.2026):
 - The pilot is an Android app.
@@ -286,6 +286,8 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 
 **Outcome:** an outside developer can build against the API from its own description.
 
+**Acceptance criteria:** `AC-API-006`, `AC-API-007`, `AC-API-008`, `AC-API-009` ([open-api.md](features/open-api.md))
+
 **Builds**
 - `GET /api/v1/openapi.json` (#737).
 - Checked descriptions, examples and error codes for the operations the pilot uses.
@@ -295,12 +297,14 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 **Decide first**
 - The new grant for reading the description (#737).
 - Which operations the description lists. *Recommended:* only the built `public-read` ones, because the others aren't offered to outside apps.
-- Opening competitor search to outside apps, and its limit (#642).
+- Opening competitor search to outside apps, and its limit (Q175, #642).
 - Whether the app gets more than placements. Matches and brackets (`getClassResults`) aren't offered to outside apps (Q159), and wins and losses (`getCompetitorRecord`) are private to the person. *Recommended:* leave both out of the pilot.
 
 #### Slice 8b — Pilot access
 
 **Outcome:** the pilot API answers only callers with a valid key.
+
+**Acceptance criteria:** `AC-API-010`, `AC-API-011`, `AC-API-012`, `AC-API-013`, `AC-API-014`, `AC-API-015`, `AC-API-016`, `AC-API-017`, `AC-API-018`, `AC-API-019` ([open-api.md](features/open-api.md))
 
 **Builds**
 - The app key of [api/conventions.md §9](api/conventions.md#9-credentials), checked where every credential is resolved. It gives the role `public` and nothing more. Only a hash of a key is stored.
@@ -312,10 +316,10 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 | Option | Protects the key? | |
 |---|---|---|
 | One fixed key built into the app | No. Anyone with the app file can take it out. Android Keystore doesn't help, because the key has to be in the file before Keystore can hold it | Not with real data |
-| A fixed key for each tester, entered or scanned once and stored encrypted with a Keystore key | Yes, against copying the app file or its stored data. Not against a tester who takes it from their own phone; that key is then revoked | **Chosen** |
+| A fixed key for each tester, pasted in once and stored encrypted with a Keystore key | Yes, against copying the app file or its stored data. Not against a tester who takes it from their own phone; that key is then revoked | **Chosen** |
 | A key pair made in Keystore on each phone, which signs the requests | Better: the private key can't be copied. Needs device registration and signature checks on both sides | Later, if the pilot grows |
 
-**Decided** (Markus, 27.12.2026, Q172): a key for each tester, and an API closed to everyone else. Closed mode is a temporary exception to `BR-AUTH-022` (public data needs no key), and it ends with the pilot.
+**Decided** (Markus, 27.12.2026, Q172): a key for each tester, and an API closed to everyone else. Closed mode is a temporary exception to `BR-AUTH-022` (public data needs no key), and it ends with the pilot. The first 10 to 20 testers get their key as text. How it is done for more is open (Q177).
 
 #### Slice 8c — Import from the current system
 

@@ -169,6 +169,7 @@ Starting values, tuned after the beta from level 0 metrics. Limits answer 429 wi
 |---|---|---|
 | Public reads without an app key | 600 requests per 5 minutes per IP | AWS WAF rate rule |
 | Public reads with an app key | 6,000 requests per 5 minutes per key | Backend (API Gateway HTTP APIs have no usage plans) |
+| The API pilot's keys | 600 requests per 5 minutes per key, of which at most 30 competitor searches (`BR-API-022`, Q175, Q176) | Backend |
 | Sign-in code requests | 5 per 15 minutes per email address, 20 per hour per IP | Backend, plus the identity service's own limits |
 | One-click referee links | 20 per hour per token, 60 per hour per IP | Backend |
 | Profile picture reports | 10 per day per IP or account | Backend |

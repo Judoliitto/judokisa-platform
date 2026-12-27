@@ -120,7 +120,7 @@ Validation issues that must not block (eligibility, unchecked licence, possible 
 | Session cookie | `__Secure-` cookie, `HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth`, holding the refresh token. Accepted only by the refresh and sign-out operations (features/identity-accounts.md) |
 | Action token (email link) | The link opens a site page; the page sends the token in the **body** of a `POST` (e.g. `/action-tokens/redeem`), never as an API query parameter |
 
-Public operations accept requests with no credential at all (authorization.md §3, `BR-AUTH-022`). Without an app key the caller gets the anonymous per-IP rate limit; with one, the higher per-key limit (operations.md §10). A request with more than one credential gets 400.
+Public operations accept requests with no credential at all (authorization.md §3, `BR-AUTH-022`). Without an app key the caller gets the anonymous per-IP rate limit; with one, the per-key limit (operations.md §10). During the API pilot, an environment in closed mode refuses requests without a key ([features/open-api.md](../features/open-api.md)). A request with more than one credential gets 400.
 
 ## 10. Caching
 
@@ -130,7 +130,7 @@ Public operations accept requests with no credential at all (authorization.md §
 | Public, live (match list, results of a running competition, competitor pages) | `public, max-age=5` | The match list and results are polled by pages (ADR-0006); a hidden competitor page is gone within 10 seconds (BR-REC-008) |
 | Anything that depends on who asks, and every error | `private, no-store` | Never cached by CloudFront |
 
-Public responses never depend on who is asking, so they are identical for all visitors and safe to cache: a signed-in user or app reading a public operation gets the same body and headers as a visitor. A response never sets a cookie or `Vary` when it is public. Each operation's cache class is set with `x-cache: public-slow | public-live | private` in openapi.yaml.
+Public responses never depend on who is asking, so they are identical for all visitors and safe to cache: a signed-in user or app reading a public operation gets the same body and headers as a visitor. The exception is a request with an app key: its key and limit are checked every time, so its answer is `private` with the same `max-age`, and it may be 401, 403 or 429 (`BR-API-016`, `BR-API-017`, `BR-API-026`). A response never sets a cookie or `Vary` when it is public. Each operation's cache class is set with `x-cache: public-slow | public-live | private` in openapi.yaml.
 
 ## 11. Rate limits
 
