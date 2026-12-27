@@ -1,5 +1,6 @@
 import type { Principal, FederationRoleId, CompetitionRoleId } from "@judokisa/authz";
 import type { Services } from "./route.ts";
+import { findValidKey } from "./app-keys/repository.ts";
 import { problem } from "./problem.ts";
 import { isNewIdentity } from "./local-identity.ts";
 import { loadGuardedChildren } from "./delegations/effective.ts";
@@ -29,9 +30,14 @@ export function credentialResolver({
 }: Pick<Services, "identity" | "db" | "clock">): PrincipalResolver {
   return async (request) => {
     const authorization = request.headers.get("authorization");
-    if (request.headers.get("judokisa-app-key")) {
+    const appKey = request.headers.get("judokisa-app-key");
+    if (appKey !== null) {
       if (authorization) throw problem(400, "multiple_credentials");
-      throw problem(401, "unauthenticated");
+      // Read on every request, so revoking and expiry apply from the next one (BR-API-021). The
+      // answer never tells an unknown key from an expired or revoked one (BR-API-016).
+      const valid = await findValidKey(db, appKey, clock.now());
+      if (!valid) throw problem(401, "unauthenticated");
+      return { kind: "public_read_app", ...valid };
     }
     if (!authorization) return { kind: "visitor" };
     const token = /^Bearer (\S+)$/i.exec(authorization)?.[1];

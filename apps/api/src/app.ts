@@ -1,6 +1,7 @@
 // The API router: one place where every operation is authorized (AGENTS.md hard rule 1,
 // specs/authorization.md §11). For each request, in this order:
-//   1. resolve the principal from the credential;
+//   1. resolve the principal from the credential, and refuse with 403 `operation_not_offered` a
+//      caller with an app key when the operation isn't offered to outside apps (BR-API-017);
 //   2. read the JSON body, if any (conventions §13); an `upload` route's handler reads its own;
 //   3. refuse with 409 `date_of_birth_required` a signed-in caller whose Person has no date of
 //      birth, except on the routes marked `beforeDateOfBirth` (BR-ID-023, AC-ID-011);
@@ -17,6 +18,7 @@
 import {
   authorize,
   authorizeList,
+  authorizeOperation,
   isPublicAction,
   type Decision,
   type ListDecision,
@@ -29,13 +31,16 @@ import { getCookie } from "hono/cookie";
 import { Hono, type Context } from "hono";
 import { credentialResolver, type PrincipalResolver } from "./principal.ts";
 import { ApiProblem, problem, problemBody } from "./problem.ts";
-import type {
-  ApiResult,
-  CacheClass,
-  RequestContext,
-  Route,
-  Services,
-  UploadBody,
+import {
+  isOfferedToApps,
+  isOpenToOtherSites,
+  isPublicRead,
+  type ApiResult,
+  type CacheClass,
+  type RequestContext,
+  type Route,
+  type Services,
+  type UploadBody,
 } from "./route.ts";
 
 export const API_BASE = "/api/v1";
@@ -93,16 +98,25 @@ export function createApp(options: AppOptions): Hono {
     app.on(route.method.toUpperCase(), honoPath(route.path), async (c) => {
       matchedRoutes.set(c.req.raw, route);
       const principal = await resolve(c.req.raw);
-      // Every later line of a signed-in request names the account by its ID only (BR-DEV-006).
-      const log =
-        principal.kind === "account"
-          ? loggerFor(c).child({ accountId: logId(principal.accountId) })
-          : loggerFor(c);
+      const log = callerLogger(loggerFor(c), principal);
       loggers.set(c.req.raw, log);
-      const body = route.upload ? undefined : await readJsonBody(c.req.raw);
       const usesCookie = route.operationId === "refreshSession" || route.operationId === "signOut";
       const sessionCookie = usesCookie ? getCookie(c, "__Secure-judokisa") : undefined;
       if (sessionCookie && principal.kind !== "visitor") throw problem(400, "multiple_credentials");
+      const refuse = (decision: Extract<Decision, { allowed: false }>, answer: ApiProblem) => {
+        log.info("authz.denied", {
+          action: code(route.permission),
+          principalKind: code(principal.kind),
+          reason: code(decision.reason),
+        });
+        return answer;
+      };
+      const offered = authorizeOperation(principal, { offeredToApps: isOfferedToApps(route) });
+      if (!offered.allowed) {
+        onDecision?.(route, principal, offered);
+        throw refuse(offered, problem(403, "operation_not_offered"));
+      }
+      const body = route.upload ? undefined : await readJsonBody(c.req.raw);
       const context: RequestContext = {
         ...(sessionCookie ? { sessionCookie } : {}),
         principal: isPublicRead(route) ? EVERY_CALLER : principal,
@@ -132,14 +146,7 @@ export function createApp(options: AppOptions): Hono {
         ? listDecision(listed)
         : authorize(principal, route.permission, facts ?? {});
       onDecision?.(route, principal, decision);
-      if (!decision.allowed) {
-        log.info("authz.denied", {
-          action: code(route.permission),
-          principalKind: code(principal.kind),
-          reason: code(decision.reason),
-        });
-        throw deniedProblem(route, principal, facts);
-      }
+      if (!decision.allowed) throw refuse(decision, deniedProblem(route, principal, facts));
       // Only a caller allowed without any facts (scope `all`) learns that the record is missing.
       if (facts === null) throw problem(404, "not_found");
 
@@ -171,6 +178,18 @@ export function createApp(options: AppOptions): Hono {
   });
 
   return app;
+}
+
+/**
+ * Every later line of the request names a signed-in account (BR-DEV-006) or an app's key (BR-API-020)
+ * by its ID only.
+ */
+function callerLogger(log: Logger, principal: Principal): Logger {
+  if (principal.kind === "account") return log.child({ accountId: logId(principal.accountId) });
+  if (principal.kind === "public_read_app") {
+    return log.child({ appCredentialId: logId(principal.credentialId) });
+  }
+  return log;
 }
 
 /** Fail at startup if a runtime caller supplies incomplete wiring. */
@@ -210,16 +229,6 @@ function isAnonymous(principal: Principal): boolean {
     principal.kind === "public_read_app" ||
     principal.kind === "new_identity"
   );
-}
-
-/** A GET whose response CloudFront may cache and give to anyone (conventions §10). */
-function isPublicRead(route: Route): boolean {
-  return route.method === "get" && route.cache !== "private";
-}
-
-/** A public read that pages of any origin may call (conventions §12). */
-function isOpenToOtherSites(route: Route): boolean {
-  return isPublicRead(route) && !route.firstParty;
 }
 
 /** 401 before any operation-specific denial, otherwise default to 404 (authorization.md §10). */

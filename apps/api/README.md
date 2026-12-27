@@ -8,9 +8,9 @@ The Judokisa API at `/api/v1` (ADR-0005), a plain Node HTTP server on [Hono](htt
 ## How a request is handled
 
 `src/app.ts` is the only place routes are registered. For every request it resolves the
-principal, reads the JSON body, loads the route's scope facts (not for an anonymous caller of
-an action that needs sign-in), asks `@judokisa/authz` about
-the route's `x-permission`, and only then runs the handler (hard rule 1). Errors are Problem
+principal, refuses a caller with an app key if the operation isn't offered to outside apps
+(`isOfferedToApps` in `src/route.ts`), reads the JSON body, loads the route's scope facts (not for
+an anonymous caller of an action that needs sign-in), asks `@judokisa/authz` about the route's `x-permission`, and only then runs the handler (hard rule 1). Errors are Problem
 Details built in `src/problem.ts`, which accepts only codes, IDs and literal values
 (BR-API-002).
 

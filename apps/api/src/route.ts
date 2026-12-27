@@ -128,6 +128,21 @@ export type Route =
       readonly firstParty?: never;
     });
 
+/** A GET whose response CloudFront may cache and give to anyone (conventions §10). */
+export function isPublicRead(route: Route): boolean {
+  return route.method === "get" && route.cache !== "private";
+}
+
+/** A public read that pages of any origin may call: `x-public-api: public-read` (conventions §12). */
+export function isOpenToOtherSites(route: Route): boolean {
+  return isPublicRead(route) && !route.firstParty;
+}
+
+/** What a caller with an app key may use (features/open-api.md §4, BR-API-017). */
+export function isOfferedToApps(route: Route): boolean {
+  return isOpenToOtherSites(route);
+}
+
 /** Declares a route with its types checked. */
 export function defineRoute<const R extends Route>(route: R): R {
   return route;
