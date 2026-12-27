@@ -67,12 +67,12 @@ Status: **Planned** (not started) · **Draft** (being written) · **Review** (re
 | [features/results-interface.md](features/results-interface.md) | §4.7 upload and results view, §3 Match History | F2, F8 | Draft |
 | [features/results-judoshiai-files.md](features/results-judoshiai-files.md) | §4.7, §6 JudoShiai: reading JudoShiai's result files into Judokisa's own results | F8 | Draft |
 | [features/competitor-record.md](features/competitor-record.md) | §4.17 public page, private record, visibility; §3 avatars. Later: §4.18 (following, match list) | F9 | Draft |
-| features/open-api.md | §4.19 (public read, app register) | — | Planned |
+| features/open-api.md | §4.19 (public read, app register); first the API pilot, slices 8a, 8b, 8d and 8e | — | Planned |
 | features/referees.md | §4.2, §5 Referee Invitation States | F7, F8 | Planned |
 | features/info-pages.md | §4.12, §4.13 | F1, F8 | Planned |
 | [features/notifications.md](features/notifications.md) | The notification service and catalog of emails, push messages and calendar files — §6 Email, §6 Web Push | — | Draft |
 | features/admin.md | User and role management, clubs, duplicate merge, result reports, picture moderation | F10 | Planned |
-| features/migration.md | §7 Data Integrity (persons, results, pages, redirects) — **not needed for the beta**; written before production | — | Planned |
+| features/migration.md | §7 Data Integrity (persons, results, pages, redirects) — **not needed for the beta**; first the competitions, results and people of slice 8c, the rest before production | — | Planned |
 
 The scope is iterated as we go. A beta ships before any real competition; the order above is the current plan, not a commitment.
 

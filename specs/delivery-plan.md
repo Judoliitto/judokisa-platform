@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **Requirements** | [§1](requirements/1-overview.md), [§7](requirements/7-non-functional.md) |
 | **Depends on** | Every feature spec it lists; developer-experience.md; ADR-0003, ADR-0004, ADR-0007, ADR-0008 |
-| **Last updated** | 25.12.2026 |
+| **Last updated** | 27.12.2026 |
 
 This file says **what** is built and in which order: slices, the acceptance criteria that define each one, and what is left out. GitHub says **who and when**: issues, assignments and the project board. Tests say **what is done**. See AGENTS.md "Picking up work".
 
@@ -42,6 +42,11 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 0b | Cloud foundation | Offline infrastructure checks, on-demand PR sandboxes, staging and real email-code sign-in with Cognito | Not yet | Offline work can start once agreed; cloud work waits for AWS access |
 | 6 | F9 Competitor pages | Everyone who has competed has a public page and a private record with wins and losses, and an avatar | 25.12.2026 | Delivered |
 | 7 | F8, F2 Results after the event | Anyone can see a past competition's placements, matches, brackets and pools. Results are uploaded from JudoShiai after the event and link to competitor pages, and the JudoShiai file carries the entry IDs | 26.12.2026 | Delivered |
+| 8a | API description | The API describes the operations it offers to outside apps, and a pilot guide explains how to use them | Not yet | Can start once agreed; needs no AWS |
+| 8b | Pilot access | Only the pilot's keys can read the API, and each key can be revoked | Not yet | Can start once agreed; needs no AWS |
+| 8c | Import from the current system | Competitions, results and competitor history come from the current system with a repeatable import | Not yet | Needs the export, the result files and answers to Q173 and Q174 |
+| 8d | Pilot on sample data | The pilot's Android app reads a deployed API with sample data | Not yet | Needs 8a, 8b and part of 0b |
+| 8e | Pilot on real data | The same app reads real competitions, results and competitor histories | Not yet | Needs 8c, 8d, the production account and the privacy decisions |
 
 **Later**, in an order still to be decided. IDs are the acceptance criteria already written; the rest need a spec first.
 
@@ -49,6 +54,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
   - email delivery on AWS with SES, dead letters and bounces (#212), and the notices that wait for it: `AC-REG-021`, `AC-REG-022`, `AC-REG-023`, `AC-CMP-023`. Until then no screen says that an email was sent. Needs slice 0b;
   - identity claims (#560): `AC-ID-004`, `AC-ID-005`, `AC-ID-006`;
   - erasing contact details 3 months after a competition: `AC-PRV-001`. The job runner exists.
+- **The API as a product, after the pilot (8a to 8e):** API documentation on the site (#762), registering apps and getting keys without us, terms of use, "Sign in with Judokisa" and write access (§4.19).
 - **Following** in two tiers (§4.18), with its Omat blocks and "Show only followed". Needs a feature spec.
 - **Live results and match list** (F2, needs ADR-0006), including `AC-CMP-021` and "match coming up" notifications.
 - **Organizer tools:** the Excel export (`AC-REG-121`), moving an entry into a full category (`AC-REG-015`), registering and promoting over capacity (`AC-REG-106`), licence checks (`AC-REG-108`), late entries, adding and removing entries, closing registration by hand, Analyze.
@@ -148,6 +154,8 @@ The offline infrastructure harness can be tested before AWS access is available.
 
 **Agreed for build:** not yet.
 
+**First for the API pilot:** slice 8d needs only part of this slice. Its section lists that part in order.
+
 **Builds**
 - Pulumi stacks for preview and staging (ADR-0008); the OIDC deploy roles; the CI deploy jobs; the infrastructure policy check.
 - Cognito with email one-time codes and SES (ADR-0004). The sign-in screens get the email and code steps from identity-accounts.md, and mock sign-in is refused there (BR-DEV-005).
@@ -224,6 +232,114 @@ Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL s
 **Ready for live results later:** the tables, the import service, the linking, the API and the components. New then: the real-time API and its adapter, the sender, its credentials and automatic updating (Q61, ADR-0006).
 
 **Left out:** live results, a real-time API, the Excel export (`AC-REG-121`), the match list, several JudoShiai databases for one competition (Q63), taking results down, results from the current system, the review queue for unlinked results, following.
+
+### Slices 8a to 8e — API pilot
+
+The API becomes a product in steps. The first user is one pilot: an Android app that shows the calendar, upcoming competitions, results and competitor history. It only reads.
+
+**Agreed for build:** none of the five yet. Their acceptance criteria are written first, in `features/open-api.md` (8a, 8b, 8d and 8e) and `features/migration.md` (8c).
+
+**Order:** 8a, 8b and 8c don't depend on each other or on AWS. 8d needs 8a and 8b. 8e needs 8c and 8d.
+
+**Decided** (Markus, 27.12.2026):
+- The pilot is an Android app.
+- It gets the calendar, upcoming competitions, results and competitor history.
+- We get a full export of the current system's database, with its whole history. How much of it is imported depends on how clean the data is.
+- The import is repeatable on the real pilot.
+- The privacy questions are settled before real data goes live.
+
+#### Slice 8a — API description
+
+**Outcome:** an outside developer can build against the API from its own description.
+
+**Builds**
+- `GET /api/v1/openapi.json` (#737).
+- Checked descriptions, examples and error codes for the operations the pilot uses.
+- A short pilot guide: address, key, paging, caching, errors, limits, and that anything may still change.
+- Competitor search for outside apps. `searchCompetitors` is `first-party` today, so the app could reach a competitor's history only through a result.
+
+**Decide first**
+- The new grant for reading the description (#737).
+- Which operations the description lists. *Recommended:* only the built `public-read` ones, because the others aren't offered to outside apps.
+- Opening competitor search to outside apps, and its limit (#642).
+
+#### Slice 8b — Pilot access
+
+**Outcome:** the pilot API answers only callers with a valid key.
+
+**Builds**
+- The app key of [api/conventions.md §9](api/conventions.md#9-credentials), checked where every credential is resolved. It gives the role `public` and nothing more. Only a hash of a key is stored.
+- Closed mode, a setting of the environment: a request without a valid key gets 401, also for public data. No shared cache may answer in front of that check.
+- Several keys at a time, each with its own limit. A command makes and revokes them; there is no screen. Logs name a key by its ID.
+
+**The key in an Android app** (Q172)
+
+| Option | Protects the key? | |
+|---|---|---|
+| One fixed key built into the app | No. Anyone with the app file can take it out. Android Keystore doesn't help, because the key has to be in the file before Keystore can hold it | Not with real data |
+| A fixed key for each tester, entered or scanned once and stored encrypted with a Keystore key | Yes, against copying the app file or its stored data. Not against a tester who takes it from their own phone; that key is then revoked | **Recommended** |
+| A key pair made in Keystore on each phone, which signs the requests | Better: the private key can't be copied. Needs device registration and signature checks on both sides | Later, if the pilot grows |
+
+**Decide first:** closed mode is a temporary exception to `BR-AUTH-022` (public data needs no key), and it ends with the pilot (Q172).
+
+#### Slice 8c — Import from the current system
+
+**Outcome:** one command brings competitions, results and competitors in from the current system, and can be run again with a newer export.
+
+**What the source has** (from its code, 27.12.2026):
+- **The result files aren't in the database.** JudoShiai's files are in folders on the server, so we need a copy of them besides the export.
+- Nothing identifies a person across competitions. Each entry is a row of its own with name, club, birth year, gender and grade.
+- The oldest results are web pages only. JudoShiai writes `matches.json` only with a certain setting on, and the importer needs it (`BR-RES-017`).
+
+**Steps**
+1. **Look at the data:** a report with counts only: competitions per year, which have complete result files, and how many people look the same, unclear or different. It decides how far back we go.
+2. **Competitions and results:** past and upcoming competitions, and results through the import service of slice 7. This is enough for the calendar and results.
+3. **People:** results are linked to persons, which gives the competitor history.
+
+**Rules to specify**
+- **Repeatable:** the source's IDs are stored with ours, so a new run updates the same records and their IDs stay the same in the app. A dry run shows the changes first. What a person hid or had erased in Judokisa stays so.
+- **Only what is needed:** the import reads a fixed list of tables and columns. Passwords, contact details and addresses are never read.
+- **No invented dates:** only a birth year is known, so the date of birth stays empty. The person then counts as a minor (authorization.md §7).
+- **Upcoming competitions** are shown, but nobody can register in the pilot. The current system stays the place to register.
+- Tests use invented data in the source's format (hard rule 3). The report and logs contain counts and IDs only.
+
+**Decide first**
+- Where the export is kept and opened (Q173).
+- How people are matched without a wrong link (Q174). Until then only steps 1 and 2 can be built.
+- Results without `matches.json`: placements only, or left out. History needs only placements, but wins by score need matches.
+- How often the import is run. Between runs, upcoming competitions in the app are out of date.
+
+#### Slice 8d — Pilot on sample data
+
+**Outcome:** the Android app reads the staging API, with sample data only.
+
+**Needs from slice 0b, in this order**
+1. AWS access, the Pulumi state backend and the deploy roles.
+2. The database: the DSQL spike and the connection with IAM tokens, or the fallback of ADR-0003.
+3. The API on Lambda behind API Gateway, with throttling.
+4. Migrations and the seed as deploy steps.
+5. Log retention and a cost alert.
+
+**Doesn't need:** Cognito, SES, CloudFront, WAF, the web app, nightly jobs or file storage. Without an identity service the API refuses every sign-in, which suits a pilot that only reads.
+
+**Done when** the pilot's app shows all four kinds of data, a revoked key stops working, and the pilot's feedback is in issues.
+
+#### Slice 8e — Pilot on real data
+
+**Outcome:** the same app reads real data from the production account.
+
+**Needs**
+- The production account, and a safe way to run the import there. Today's command refuses anything but a local database (`BR-RES-031`).
+- Erasing or hiding a person on request, also after a new import.
+
+**Blockers to settle first.** Several need the federation, so they should be started early:
+- The federation's permission to use the data in the pilot.
+- The legal basis (Q11) and the impact assessment (DPIA, §7).
+- Whether birth years and competitor pages of minors are shown (Q130).
+- The pilot's role in data protection and the terms it accepts, including what the app may store on a phone (Q39).
+- Names of people who asked to be removed (Q13).
+
+This is still before production in the sense of AGENTS.md "Compatibility": the API may change and the data may be wiped and imported again.
 
 ### Parked slices — Clubs and SuomiSport
 
