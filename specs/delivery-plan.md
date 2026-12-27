@@ -272,11 +272,11 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 
 **Agreed for build:** 8a and 8b on 27.12.2026; 8c, 8d and 8e not yet. The acceptance criteria of 8a and 8b are in [features/open-api.md](features/open-api.md). Those of 8d and 8e are added there, and those of 8c go to `features/migration.md`.
 
-**Order:** 8a and 8b need no AWS. Two criteria of 8a, `AC-API-008` and `AC-API-009`, use a key, so they pass once 8b is built. 8c waits for the export and a place for it in the cloud. 8d needs 8a and 8b. 8e needs 8c and 8d.
+**Order:** 8a and 8b need no AWS. Four criteria of 8a, `AC-API-008`, `AC-API-009`, `AC-API-020` and `AC-API-021`, use a key, so they pass once 8b's keys and closed mode are built. 8c waits for the export and a place for it in the cloud. 8d needs 8a and 8b. 8e needs 8c and 8d.
 
 **Decided** (Markus, 27.12.2026):
 - The pilot is an Android app.
-- It gets the calendar, upcoming competitions, results and competitor history.
+- It gets the calendar, upcoming competitions, results with matches and brackets, and competitor history from public profiles.
 - We get a full export of the current system's database, with its whole history. How much of it is imported depends on how clean the data is.
 - The import is repeatable on the real pilot.
 - The export is loaded into a new database in the cloud, and the import scripts run there, so the data never leaves the cloud. The details are planned when we have the export.
@@ -287,7 +287,7 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 
 **Outcome:** an outside developer can build against the API from its own description.
 
-**Acceptance criteria:** `AC-API-006`, `AC-API-007`, `AC-API-008`, `AC-API-009` ([open-api.md](features/open-api.md))
+**Acceptance criteria:** `AC-API-006`, `AC-API-007`, `AC-API-008`, `AC-API-009`, `AC-API-020`, `AC-API-021` ([open-api.md](features/open-api.md))
 
 **Builds**
 - `GET /api/v1/openapi.json` (#737).
@@ -298,7 +298,8 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 **Decided** (Markus, 27.12.2026)
 - `public` gets a new permission for reading the description (#737).
 - Outside apps may search competitors, with a limit for each key (Q175). The site's own search limit is still open (#642).
-- The description lists only the built `public-read` operations. Matches and brackets (`getClassResults`, Q159) and private records (`getCompetitorRecord`) aren't part of the pilot.
+- The pilot gets all public competition data, also matches and brackets (`getClassResults`, Q159), and competitors' public profiles unless the person has hidden theirs. Private records with losses (`getCompetitorRecord`) aren't public, so the pilot doesn't get them.
+- The description lists only built operations that are offered to outside apps.
 
 #### Slice 8b — Pilot access
 

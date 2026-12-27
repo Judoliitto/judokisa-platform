@@ -94,7 +94,7 @@ Matches in `rounds` are listed from the top of the bracket down, byes included. 
 | operationId | Method and path | Permission action | Public API (§4.19)? | Notes |
 |---|---|---|---|---|
 | `listCompetitionResults` | `GET /competitions/{competitionId}/results` | `competition.view_public` | Public read | Every class with its competitors and placements. `x-cache: public-live` |
-| `getClassResults` | `GET /competitions/{competitionId}/results/{classKey}` | `competition.view_public` | No | Section 3.2. `x-cache: public-live`. Not offered to outside apps (Q159): without `Access-Control-Allow-Origin`, so pages of other sites can't read it. `X-Robots-Tag: noindex` |
+| `getClassResults` | `GET /competitions/{competitionId}/results/{classKey}` | `competition.view_public` | With a key | Section 3.2. `x-cache: public-live`. Offered to outside apps with a key once slice 8a is built (`BR-API-029`, Q159). Without `Access-Control-Allow-Origin`, so pages of other sites can't read it. `X-Robots-Tag: noindex` |
 | `getClubMedals` | `GET /competitions/{competitionId}/club-medals` | `competition.view_public` | Public read | Optional. `x-cache: public-live` |
 | `uploadResults` | `POST /competitions/{competitionId}/results-uploads` | `results.upload` | No | `multipart/form-data` with the files. `?dryRun=true` checks without publishing, and gives the `version` of the shown results, also when there are none. `acceptedWarnings` lists the warning codes the user accepted. `If-Match` is that `version`: the results being replaced |
 | `listResultsUploads` | `GET /competitions/{competitionId}/results-uploads` | `results.view_upload_status` | No | Uploads newest first: when, by whom, counts, warnings, which one is shown; and whether the caller can upload now. `x-cache: private` |
@@ -513,7 +513,7 @@ Assumptions about JudoShiai's files (A1 to A11): [results-judoshiai-files.md](re
 
 | Question | Built | Affects |
 |---|---|---|
-| Q159 — Are matches and brackets public? (answered) | Yes, on class pages that aren't indexed or offered to outside apps, with one place to limit them | BR-RES-003, BR-RES-007 |
+| Q159 — Are matches and brackets public? (answered) | Yes, on class pages that aren't indexed, and to outside apps with a key (features/open-api.md), with one place to limit them | BR-RES-003, BR-RES-007 |
 | Q160 — Medal table by club (answered) | Yes, as the last and optional step | BR-RES-028 |
 | Q161 — Who uploads and corrects (answered) | Operator until completion, then Administrators | BR-RES-015 |
 | Q162 — Which draw systems are drawn (answered) | Pool, two pools, best of three, and knock-out up to 32. Others as a list | BR-RES-014 |
