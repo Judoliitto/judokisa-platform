@@ -3694,7 +3694,7 @@ export interface components {
     /**
      * @description No valid credential. Codes:
      *
-     *     - `unauthenticated`: the key is unknown, expired or revoked, or a key is required and none was sent. The answer doesn't say which.
+     *     - `unauthenticated`: the key or sign-in is unknown, expired or revoked, or one is required and none was sent. The answer doesn't say which.
      */
     Unauthorized: {
       headers: {
