@@ -1,5 +1,6 @@
 import type { Principal, FederationRoleId, CompetitionRoleId } from "@judokisa/authz";
 import { DESCRIPTION_PATH } from "./api-description.ts";
+import { API_BASE } from "./app.ts";
 import type { ApiAccess } from "./config.ts";
 import type { Services } from "./route.ts";
 import { findValidKey } from "./app-keys/repository.ts";
@@ -30,7 +31,7 @@ export function ageOn(birth: string | null, today: string) {
  * this method and address (BR-API-024). It is then treated as in open mode.
  */
 export function needsNoKey(request: Request): boolean {
-  return request.method === "GET" && new URL(request.url).pathname === `/api/v1${DESCRIPTION_PATH}`;
+  return request.method === "GET" && new URL(request.url).pathname === API_BASE + DESCRIPTION_PATH;
 }
 
 export function credentialResolver(
