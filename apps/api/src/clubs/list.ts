@@ -1,7 +1,8 @@
 // The public club list (features/clubs.md §4 listClubs, BR-CLB-001): approved clubs, pending
 // ones only when asked for, merged ones never. Search, paging and the query. It reads the clubs
 // table only, so representatives and members can't reach the response.
-import { finnishOrderSql, fold, foldSql } from "../search.ts";
+import { isUuidV7 } from "@judokisa/db";
+import { finnishOrderSql, fold, foldSql, isStorableText } from "../search.ts";
 import { problem } from "../problem.ts";
 
 export type ListedClubStatus = "approved" | "pending";
@@ -48,8 +49,9 @@ function decodeClubCursor(cursor: string, now: Date): ClubCursorKey {
   if (
     list !== "clubs" ||
     typeof sortName !== "string" ||
+    !isStorableText(sortName) ||
     typeof id !== "string" ||
-    !/^[0-9a-f-]{36}$/.test(id) ||
+    !isUuidV7(id) ||
     typeof issuedAt !== "number" ||
     issuedAt > now.getTime() ||
     now.getTime() - issuedAt > CURSOR_LIFETIME_MS
@@ -76,7 +78,7 @@ export function parseClubQuery(query: URLSearchParams, now: Date): ClubQuery {
   }
 
   const qText = single("q")?.trim() ?? "";
-  if (qText.length > 100) throw badRequest();
+  if (qText.length > 100 || !isStorableText(qText)) throw badRequest();
   const country = single("country");
   if (country !== null && !/^[A-Z]{2}$/.test(country)) throw badRequest();
   const pending = single("includePending");

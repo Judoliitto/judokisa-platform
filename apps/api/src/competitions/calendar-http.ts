@@ -1,7 +1,7 @@
 // HTTP filters and opaque cursors for GET /competitions and GET /manage/competitions.
 import { isUuidV7 } from "@judokisa/db";
 import { problem } from "../problem.ts";
-import { fold } from "../search.ts";
+import { fold, isStorableText } from "../search.ts";
 import {
   COMPETITION_STATUSES,
   LEVELS,
@@ -31,6 +31,8 @@ function monthRange(value: string): { first: string; last: string } {
   const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(value);
   if (!match) throw badRequest();
   const year = Number(match[1]);
+  // PostgreSQL has no year 0.
+  if (year === 0) throw badRequest();
   const month = Number(match[2]);
   const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
   return { first: `${value}-01`, last: `${value}-${String(lastDay).padStart(2, "0")}` };
@@ -54,7 +56,7 @@ function decodeCursor(cursor: string, when: When, now: Date): CursorKey {
     cursorWhen !== when ||
     !isDate(startsOn) ||
     typeof name !== "string" ||
-    name.includes("\u0000") ||
+    !isStorableText(name) ||
     typeof id !== "string" ||
     !isUuidV7(id) ||
     typeof issuedAt !== "number" ||
@@ -98,7 +100,7 @@ export function parseCalendarQuery(query: URLSearchParams, now: Date): CalendarQ
 
   const monthText = single("month");
   const qText = single("q")?.trim() ?? "";
-  if (qText.length > 100) throw badRequest();
+  if (qText.length > 100 || !isStorableText(qText)) throw badRequest();
   const cursor = single("cursor");
   if (cursor !== null && cursor.length > 512) throw badRequest();
 

@@ -54,7 +54,6 @@ import {
 import { API_BASE } from "../app.ts";
 import { defineRoute, type Database } from "../route.ts";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 interface VideoStreamRow {
   id: string;
   tatami_number: number;
@@ -311,7 +310,8 @@ export const competitionRoutes = [
     permission: "competition.view_public",
     cache: "public-slow",
     handler: async ({ params, services, log }) => {
-      const key = params.competitionKey ?? "";
+      const key = competitionKey(params["competitionKey"] ?? "");
+      if (key === null) throw problem(404, "not_found");
       // The key is the competition's ID or its slug (features/competitions.md §4). A cancelled
       // competition has no video page and gets the same 404 as an unknown one (BR-CMP-005).
       const { rows: competitions } = await services.db.query<{
@@ -320,11 +320,11 @@ export const competitionRoutes = [
         video_layout: string;
       }>(
         `SELECT id, name, video_layout FROM competitions
-          WHERE ${UUID.test(key) ? "id = $1::uuid" : "slug = $1"} AND status IN ('published', 'completed')`,
-        [key],
+          WHERE ${key.column} = $1 AND status IN ('published', 'completed')`,
+        [key.value],
       );
       const competition = competitions[0];
-      if (!competition) return oldAddress(services.db, key, "/video");
+      if (!competition) return oldAddress(services.db, key.value, "/video");
 
       const { rows } = await services.db.query<VideoStreamRow>(
         `SELECT id, tatami_number, url FROM competition_video_streams
