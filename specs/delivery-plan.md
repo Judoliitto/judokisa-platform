@@ -39,7 +39,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 4d | F8 Merging classes | The manager moves entries from classes with too few competitors to another class in one action | 25.12.2026 | Delivered |
 | 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets their own login, and guardian rights end at 18. The job runner and local email | 23.12.2026 | Delivered |
 | 5b | Omat navigation | Omat is the hub of the personal pages, with a shorter menu and a way back from every subpage (Q144) | 25.12.2026 | Delivered |
-| 0b | Cloud foundation | Pulumi stacks, CI deploys, preview and staging; the AWS verifications; real email-code sign-in with Cognito | Not yet | Waits for the AWS account |
+| 0b | Cloud foundation | Offline infrastructure checks, on-demand PR sandboxes, staging and real email-code sign-in with Cognito | Not yet | Offline work can start once agreed; cloud work waits for AWS access |
 | 6 | F9 Competitor pages | Everyone who has competed has a public page and a private record with wins and losses, and an avatar | 25.12.2026 | Delivered |
 | 7 | F8, F2 Results after the event | Anyone can see a past competition's placements, matches, brackets and pools. Results are uploaded from JudoShiai after the event and link to competitor pages, and the JudoShiai file carries the entry IDs | 26.12.2026 | Delivered |
 
@@ -142,9 +142,9 @@ Sections of delivered slices keep only their acceptance criteria and what still 
 
 ### Slice 0b — Cloud foundation
 
-Waits for the AWS account (Markus, 20.12.2026). Slice 0b adds Cognito email-code sign-in to the account flow built in slice 2 (AC-ID-001) and verifies that the preview API rejects a token from the slice 2 local issuer (AC-DEV-003).
+The offline infrastructure harness can be tested before AWS access is available. The cloud work adds Cognito email-code sign-in to the account flow built in slice 2 (AC-ID-001) and verifies that the preview API rejects a token from the slice 2 local issuer (AC-DEV-003).
 
-**Outcome:** pull requests get a preview stack, merges deploy to staging, and sign-in in deployed environments uses email codes through Cognito. The slices built so far run on AWS.
+**Outcome:** infrastructure checks run offline. A selected PR revision can be deployed to its sandbox by explicit request after checks and a Pulumi preview pass. Merges deploy to staging, and sign-in in deployed environments uses email codes through Cognito. The slices built so far run on AWS.
 
 **Agreed for build:** not yet.
 
@@ -154,6 +154,19 @@ Waits for the AWS account (Markus, 20.12.2026). Slice 0b adds Cognito email-code
 - CloudFront, WAF and rate limits in front of the web and API Lambdas.
 
 **Acceptance criteria:** `AC-DEV-003`, `AC-ID-001`, `AC-PRV-007`, `AC-OPS-008`
+
+#### First PR — Offline Pulumi harness
+
+Foundation for `AC-PRV-007`. No AWS access is needed. The criterion is complete when the CI harness checks the full infrastructure program.
+
+- Add `infra/` as a private pnpm workspace package and the TypeScript Pulumi project from ADR-0008. Use the root lockfile, pin the Pulumi SDK and AWS provider, and use the repo's `node:test` runner. Give the project a thin entry point and one real resource module for a CloudWatch log group.
+- Add `pnpm infra:check` for the package's type check, lint and tests. Run the stack code with `pulumi.runtime.setMocks`, using fixture configuration and recording resources registered by the program. Check that the log group declares retention of at most 30 days. Add the retention rule to the local policy pack and exercise the real rule with allowed, missing and over-limit retention. Keep assertions on resource properties and failure messages.
+- Document the fresh-checkout command (`pnpm install --frozen-lockfile`, then `pnpm infra:check`), the expected failure for a missing retention value, and the difference between offline tests, a Pulumi preview and a sandbox deployment.
+- Verify a clean run without AWS credentials, a Pulumi CLI, state access or a running app. Temporarily remove retention from the resource and verify that the same command fails with a resource-specific error. Run the repository checks before review.
+
+Follow with a separate CI PR that uses `tools/ci/scope.mjs` to select the infra and app suites independently. Keep the existing status checks, run both suites when shared inputs change or scope is unclear, and test the skip cases. Update operations §6 and BR-OPS-013 in that PR. Changes to merge-gating checks require Markus's approval and merge under AGENTS.md.
+
+Once AWS access is ready, provision the S3 state backend and OIDC roles, pin the Pulumi CLI, and exercise the policy pack in a real Pulumi preview. Then deploy one selected PR revision to its sandbox, run a smoke check, and verify cleanup. Keep IAM, application packaging, Cognito, DSQL, CloudFront and WAF work out of the offline PR.
 
 **Verifications** (results go into the named ADR or spec; ADR-0007 and ADR-0008 call them slice 0):
 
@@ -211,8 +224,6 @@ Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL s
 **Ready for live results later:** the tables, the import service, the linking, the API and the components. New then: the real-time API and its adapter, the sender, its credentials and automatic updating (Q61, ADR-0006).
 
 **Left out:** live results, a real-time API, the Excel export (`AC-REG-121`), the match list, several JudoShiai databases for one competition (Q63), taking results down, results from the current system, the review queue for unlinked results, following.
-
-When the AWS account is ready, slice 0b can start.
 
 ### Parked slices — Clubs and SuomiSport
 

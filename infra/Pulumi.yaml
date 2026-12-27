@@ -1,0 +1,8 @@
+name: judokisa
+description: AWS infrastructure for Judokisa
+main: src/index.ts
+runtime:
+  name: nodejs
+  options:
+    packagemanager: pnpm
+    typescript: false

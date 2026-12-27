@@ -48,14 +48,14 @@ There is no automated deploy freeze. Developers decide when to release and use j
 
 ## 5. Environments and delivery
 
-Environments are as in [architecture.md §5](architecture.md#5-environments): local, preview (one per pull request), staging, production — each its own AWS account, created from the same infrastructure code. Non-production data comes only from sample-data.md (privacy-and-data.md §12).
+Environments are as in [architecture.md §5](architecture.md#5-environments): local, on-demand PR sandboxes, staging and production. The cloud environments use the same infrastructure code and are isolated by AWS account as described there. Non-production data comes only from sample-data.md (privacy-and-data.md §12).
 
 ### 5.1 Pipeline
 
 | Step | Trigger | What happens |
 |---|---|---|
 | 1. Checks | Every push to a pull request | The CI harness (section 6); a failing check blocks merge |
-| 2. Preview | Pull request opened or updated | A preview stack is deployed and seeded; the link is posted on the PR; deleted when the PR closes |
+| 2. PR sandbox | Explicit request for a selected PR revision after its checks and a Pulumi preview for the target stack pass | Deploy the selected revision, seed the sandbox and post its link and deployed revision on the PR. Delete the sandbox when the PR closes |
 | 3. Review | Pull request ready | A review agent, separate from the author and on a model of the same grade or higher, finds no open P0 or P1 bug. P2 and P3 findings become GitHub issues (AGENTS.md Review) |
 | 4. Staging | Merge to the main branch | Automatic deploy, migrations, smoke tests |
 | 5. Production | A release tag, approved by a Maintainer | Migrations, deploy, smoke tests; automatic rollback of the code if smoke tests fail |

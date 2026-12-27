@@ -9,7 +9,7 @@
 
 ## Context
 
-Every environment must be fully defined in code (§7, architecture.md §5): a preview per pull request, staging and production, each in its own AWS account. Because development runs locally (developer-experience.md), the IaC tool's local development features do not matter. What matters is safe, readable deploys, quick preview environments and little to look after.
+Every environment must be fully defined in code (§7, architecture.md §5): on-demand PR sandboxes, staging and production. Application development runs locally (developer-experience.md). Infrastructure development also needs a fast offline test loop, followed by readable previews and repeatable cloud deploys.
 
 ## Decision drivers
 
@@ -58,7 +58,7 @@ Pulumi was preferred to CDK for its faster deploys, clearer change previews and 
 | Step (operations.md §5.1) | Workflow job |
 |---|---|
 | 1. Checks | Lint, type check, tests and spec check on every push. `pulumi preview` for staging is posted to the job summary when `infra/` changes |
-| 2. Preview | `pulumi up` on stack `pr-<number>`, seed from sample-data.md, post the link on the PR. On close: `pulumi destroy` and `pulumi stack rm`. A nightly job removes preview stacks whose PR is closed |
+| 2. PR sandbox | On explicit request, pin the PR revision and verify that checks and a `pulumi preview` for that revision and target stack pass. Run `pulumi up` on `pr-<number>`, seed from sample-data.md, and post the link and deployed revision on the PR. On close: `pulumi destroy` and `pulumi stack rm`. A nightly job removes preview stacks whose PR is closed |
 | 4. Staging | On merge to `main`: migrations, `pulumi up`, smoke tests |
 | 5. Production | On a release tag, after a Maintainer's approval in a GitHub *environment*: migrations, `pulumi up`, smoke tests, automatic rollback of the code on failure |
 
