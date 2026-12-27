@@ -36,6 +36,7 @@ export const searchRoutes = [
     method: "post",
     path: "/competitors/search",
     permission: "competitor_page.view_public",
+    publicApi: "app-key",
     competitorSearch: true,
     handler: async ({ body, services }) => {
       const words = searchWords(searchText(body));

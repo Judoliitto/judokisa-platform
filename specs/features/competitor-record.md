@@ -61,7 +61,7 @@ Match, Placement and Person are defined in domain-model.md. This feature only re
 | operationId | Method and path | Permission action | Public API (§4.19)? | Notes |
 |---|---|---|---|---|
 | `getCompetitorPage` | `GET /competitors/{personId}` | `competitor_page.view_public` | Public read | The public page. `x-cache: public-live` (`BR-REC-008`) |
-| `searchCompetitors` | `POST /competitors/search` | `competitor_page.view_public` | With a key, once slice 8a is built (`BR-API-015`) | Body `q`. No sign-in needed. At most 20 results |
+| `searchCompetitors` | `POST /competitors/search` | `competitor_page.view_public` | With a key (`BR-API-015`) | Body `q`. No sign-in needed. At most 20 results |
 | `searchCompetitions` | `POST /competitions/search` | `competition.view_public` | No | Body `q`. For Haku, in place of `listCompetitions` with `q` in the address (`BR-REC-011`) |
 | `getCompetitorRecord` | `GET /persons/{personId}/record` | `competitor_record.view_full` | No | The private record in one document: summary, competitions, matches, and whether the public page is visible (`publicPage`: `visible`, `hidden`, or `none` for someone who isn't a competitor, who gets no link). `x-cache: private` |
 

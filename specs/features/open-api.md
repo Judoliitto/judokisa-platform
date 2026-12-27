@@ -59,12 +59,12 @@ Uses the tables of domain-model.md §8.
 |---|---|---|
 | Calendar and upcoming competitions | `listCompetitions`, `getCompetition`, `listCompetitionCategories`, `listPublicCompetitors` | Yes |
 | Results | `listCompetitionResults`, `getClubMedals` | Yes |
-| Matches, brackets and pools | `getClassResults` | No. Slice 8a changes it to `app-key` (Q159) |
+| Matches, brackets and pools | `getClassResults` | Yes, only with a key: `app-key` (Q159) |
 | Videos and clubs | `getCompetitionVideo`, `listClubs` | Yes |
 | Competitor history | `getCompetitorPage` | Yes |
-| Finding a competitor | `searchCompetitors` | No. Slice 8a changes it to `app-key` (Q175) |
+| Finding a competitor | `searchCompetitors` | Yes, only with a key: `app-key` (Q175) |
 
-**Offered operations** are those marked `public-read` and those with the new value `app-key`. `app-key` means: offered to outside apps, but only with a key. Without one, only Judokisa's own site uses it, and pages of other sites can't read it.
+**Offered operations** are those marked `public-read` and those marked `app-key`. `app-key` means: offered to outside apps, but only with a key. Without one, only Judokisa's own site uses it, and pages of other sites can't read it.
 
 This is all public competition data that is built. `searchCompetitions` stays `first-party`, because `listCompetitions` finds the same competitions.
 
@@ -361,6 +361,7 @@ Slice 8a writes a short guide in English for the pilot's developer, next to the 
 |---|---|---|
 | Q38 — Which operations outside apps get | Reading public data only, marked operation by operation | `BR-API-011`, `BR-API-017` |
 | Q130 — Years of birth of minors in the public list | Shown. Settled before real data | Section 9, slice 8e |
+| Q180 — `AC-API-008` and operations that need a key also in open mode | The description shows the key as required for them | `BR-API-014` |
 | Q179 — Addresses outside `/api/v1` in closed mode | The same 401 | `BR-API-024` |
 | Q178 — A request that can't be counted | Refused with 503 | `BR-API-022` |
 | Q177 — Handing out keys to more than 10 to 20 testers | Not decided. The first testers get their key as text | `BR-API-028` |
