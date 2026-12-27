@@ -50,6 +50,8 @@ Stop `pnpm dev` with Ctrl+C. Change ports in `.env.local`.
 | `pnpm install` | Installs dependencies |
 | `pnpm check` | Everything CI's first job runs: type check, lint, format check, spec check, SQL subset lint, secret scanning, licence check and translations check. A change that fails it is not done |
 | `pnpm format` | Formats the code with Prettier |
+| `pnpm context AC-RES-001` | Print an AC and its verified rules or look up a rule directly with `pnpm context BR-RES-001`. Use `pnpm context --issue 657` to collect explicit AC and BR IDs from a GitHub issue body via authenticated `gh`. Literal references in delivery steps, operations and test files are navigation hints. Ranges and indirect links are not inferred. |
+| `pnpm context --operation listCompetitionResults` | Read the path, method and permission. Add `--refs` for recursive local OpenAPI references. Run the offline lookup tests with `python3 -B scripts/test_context.py`. |
 | `pnpm specs` | Spec check only (`python3 scripts/check-specs.py`): links, IDs, questions, permissions, API tables, index. Run it after every change under `specs/` |
 | `pnpm licence-check` | Lists any dependency whose licence the policy in developer-experience.md §5.7 doesn't allow; agreed exceptions live in `tools/licence-exceptions.json` |
 | `pnpm translations` | Translations check: every UI text key has Finnish and English, with the same placeholders, and every key the code uses exists |
