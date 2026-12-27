@@ -78,7 +78,7 @@ None. Keys are handled with a command (`BR-API-023`).
 | `BR-API-012` | Every listed operation has a summary, a description, every error status it can return with its codes, and an example answer that fits its schema. Examples use only sample-data.md | §4.19, hard rule 3 |
 | `BR-API-013` | The texts in the description make sense without Judokisa's specs: no rule, criterion or question IDs and no file names. In `openapi.yaml` those are in YAML comments | §4.19 |
 | `BR-API-014` | The description shows how to send the key, and whether one is required in this environment | §4.19, Q172 |
-| `BR-API-015` | `searchCompetitors` is offered to outside apps with the same rules as on the site (`BR-REC-011`), and with a lower limit of its own (`BR-API-022`) | Q175 (working assumption) |
+| `BR-API-015` | `searchCompetitors` is offered to outside apps with the same rules as on the site (`BR-REC-011`), and with a lower limit of its own (`BR-API-022`) | Q175 |
 
 ### Keys (slice 8b)
 
@@ -89,8 +89,8 @@ None. Keys are handled with a command (`BR-API-023`).
 | `BR-API-018` | Each tester has a key of their own. One app can have many valid keys at a time, and revoking one doesn't affect the others | Q172 |
 | `BR-API-019` | A key has at least 128 random bits, made by a cryptographic random generator. It contains only characters that are easy to tell apart, so it can be typed. It starts with a fixed prefix, so that secret scanning recognises it | Hard rule 5 |
 | `BR-API-020` | Only a hash of a key is stored. The key is shown once, when it is made. Logs, errors and traces name a key only by its ID | Hard rules 2 and 5 |
-| `BR-API-021` | Every key has an end date, at most 90 days after it was made. Revoking and expiry apply from the next request | Q176 (working assumption) |
-| `BR-API-022` | Limits are counted for each key: 600 requests in 5 minutes, of which at most 30 are competitor searches. Over a limit the answer is 429 with `Retry-After`. The count is shared by all running copies of the API | operations.md §10, Q175 and Q176 (working assumptions) |
+| `BR-API-021` | Every key has an end date, at most 90 days after it was made. Revoking and expiry apply from the next request | Q176 |
+| `BR-API-022` | Limits are counted for each key: 600 requests in 5 minutes, of which at most 30 are competitor searches. Over a limit the answer is 429 with `Retry-After`. The count is shared by all running copies of the API | operations.md §10, Q175, Q176 |
 | `BR-API-023` | Keys are made, listed and revoked with a command, by someone with access to that environment's database. The list shows ID, label, dates and whether the key is valid. The command isn't run in CI, because the new key would be in its log. A key works only in the environment where it was made | Q172 |
 
 ### Handing out a key (slice 8b)
@@ -322,6 +322,4 @@ Slice 8a writes a short guide in English for the pilot's developer, next to the 
 |---|---|---|
 | Q38 — Which operations outside apps get | Public reads only, marked operation by operation | `BR-API-011`, `BR-API-017` |
 | Q130 — Years of birth of minors in the public list | Shown. Settled before real data | Section 9, slice 8e |
-| Q175 — Competitor search for outside apps | Offered, with 30 searches in 5 minutes for each key | `BR-API-015`, `BR-API-022`, `AC-API-009` |
 | Q177 — Handing out keys to more than 10 to 20 testers | Not decided. The first testers get their key as text | `BR-API-028` |
-| Q176 — Limit and lifetime of a pilot key | 600 requests in 5 minutes, at most 90 days | `BR-API-021`, `BR-API-022`, `AC-API-014`, `AC-API-016` |
