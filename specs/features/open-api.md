@@ -200,7 +200,7 @@ And the results of Savon Judo 2026 have her name without a link to a page
 
 ### Slice 8b
 
-### `AC-API-010` — Closed mode refuses everyone without a key
+### `AC-API-010` — Closed mode refuses everyone without a key, except for the description
 
 Verifies: `BR-API-016`, `BR-API-024`
 
