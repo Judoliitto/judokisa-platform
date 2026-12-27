@@ -266,6 +266,20 @@ describe("updateCompetitionVideo", () => {
     assert.equal((await admin.video(slug, version, body)).status, 404);
   });
 
+  it("answers a NUL in the competition key like an unknown competition", async () => {
+    const unknown = "0193a5c0-0000-7000-8000-000000000999";
+    const body = { layout: "grid", streams: [] };
+    for (const [actor, status, code] of [
+      [ADMIN, 404, "not_found"],
+      [OPERATOR, 403, "forbidden"],
+    ] as const) {
+      const caller = await client(actor);
+      for (const key of ["%00", "a%00", LAHTI + "%00", unknown]) {
+        await problem(await caller.video(key, '"1"', body), status, code);
+      }
+    }
+  });
+
   it("BR-CMP-023: completed and cancelled competitions keep editable streams", async () => {
     const replacement = [{ tatamiNumber: 1, url: VIMEO }];
     const body = { layout: "grid", streams: replacement };
