@@ -312,10 +312,10 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 | Option | Protects the key? | |
 |---|---|---|
 | One fixed key built into the app | No. Anyone with the app file can take it out. Android Keystore doesn't help, because the key has to be in the file before Keystore can hold it | Not with real data |
-| A fixed key for each tester, entered or scanned once and stored encrypted with a Keystore key | Yes, against copying the app file or its stored data. Not against a tester who takes it from their own phone; that key is then revoked | **Recommended** |
+| A fixed key for each tester, entered or scanned once and stored encrypted with a Keystore key | Yes, against copying the app file or its stored data. Not against a tester who takes it from their own phone; that key is then revoked | **Chosen** |
 | A key pair made in Keystore on each phone, which signs the requests | Better: the private key can't be copied. Needs device registration and signature checks on both sides | Later, if the pilot grows |
 
-**Decide first:** closed mode is a temporary exception to `BR-AUTH-022` (public data needs no key), and it ends with the pilot (Q172).
+**Decided** (Markus, 27.12.2026, Q172): a key for each tester, and an API closed to everyone else. Closed mode is a temporary exception to `BR-AUTH-022` (public data needs no key), and it ends with the pilot.
 
 #### Slice 8c — Import from the current system
 
