@@ -42,10 +42,10 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 0b | Cloud foundation | Offline infrastructure checks, on-demand PR sandboxes, staging and real email-code sign-in with Cognito | Not yet | To be replanned with the API pilot first. Cloud work waits for AWS access |
 | 6 | F9 Competitor pages | Everyone who has competed has a public page and a private record with wins and losses, and an avatar | 25.12.2026 | Delivered |
 | 7 | F8, F2 Results after the event | Anyone can see a past competition's placements, matches, brackets and pools. Results are uploaded from JudoShiai after the event and link to competitor pages, and the JudoShiai file carries the entry IDs | 26.12.2026 | Delivered |
-| 8a | API description | The API describes the operations it offers to outside apps, and a pilot guide explains how to use them | 27.12.2026 | Needs no AWS. Its new permission (#737) is merged first |
-| 8b | Pilot access | Only the pilot's keys can read the API, and each key can be revoked | 27.12.2026 | Can start; needs no AWS |
+| 8a | API description | The API describes the operations it offers to outside apps, and a pilot guide explains how to use them | 27.12.2026 | Delivered |
+| 8b | Pilot access | Only the pilot's keys can read the API, and each key can be revoked | 27.12.2026 | Delivered |
 | 8c | Import from the current system | Competitions, results and competitor history come from the current system with a repeatable import | Not yet | Planned in detail when the export arrives. Needs a place for it in the cloud (0b), the result files, Q173 and Q174 |
-| 8d | Pilot on sample data | The pilot's Android app reads a deployed API with sample data | Not yet | Needs 8a, 8b and stage A of 0b |
+| 8d | Pilot on sample data | The pilot's Android app reads a deployed API with sample data | Not yet | Needs stage A of 0b |
 | 8e | Pilot on real data | The same app reads real competitions, results and competitor histories | Not yet | Needs 8c, 8d, stage B of 0b and the privacy decisions |
 
 **Later**, in an order still to be decided. IDs are the acceptance criteria already written; the rest need a spec first.
@@ -272,7 +272,7 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 
 **Agreed for build:** 8a and 8b on 27.12.2026; 8c, 8d and 8e not yet. The acceptance criteria of 8a and 8b are in [features/open-api.md](features/open-api.md). Those of 8d and 8e are added there, and those of 8c go to `features/migration.md`.
 
-**Order:** 8a and 8b need no AWS. Four criteria of 8a, `AC-API-008`, `AC-API-009`, `AC-API-020` and `AC-API-021`, use a key, so they pass once 8b's keys and closed mode are built. 8c waits for the export and a place for it in the cloud. 8d needs 8a and 8b. 8e needs 8c and 8d.
+**Order:** 8a and 8b are delivered. 8c waits for the export and a place for it in the cloud. 8d waits for stage A of slice 0b. 8e needs 8c and 8d.
 
 **Decided** (Markus, 27.12.2026):
 - The pilot is an Android app.
@@ -285,42 +285,27 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 
 #### Slice 8a — API description
 
-**Outcome:** an outside developer can build against the API from its own description.
-
 **Acceptance criteria:** `AC-API-006`, `AC-API-007`, `AC-API-008`, `AC-API-009`, `AC-API-020`, `AC-API-021` ([open-api.md](features/open-api.md))
 
-**Builds**
-- `GET /api/v1/openapi.json` (#737).
-- Checked descriptions, examples and error codes for the operations the pilot uses.
-- A short pilot guide: address, key, paging, caching, errors, limits, and that anything may still change.
-- Competitor search for outside apps. `searchCompetitors` is `first-party` today, so the app could reach a competitor's page only through a result or a competition's competitor list.
+**Still applies:**
+- Whatever packages the API for deployment must include `specs/api/openapi.yaml`. Without it the API doesn't start.
+- The address in the [pilot guide](../apps/api/PILOT-GUIDE.md) is filled in with slice 8d.
+- The site's own competitor search has no limit yet (#642).
 
-**Decided** (Markus, 27.12.2026)
-- `public` gets a new permission for reading the description (#737).
-- Outside apps may search competitors, with a limit for each key (Q175). The site's own search limit is still open (#642).
-- The pilot gets all public competition data, also matches and brackets (`getClassResults`, Q159), and competitors' public profiles unless the person has hidden theirs. Private records with losses (`getCompetitorRecord`) aren't public, so the pilot doesn't get them.
-- The description lists only built operations that are offered to outside apps.
+**Decided** (Markus, 27.12.2026): the pilot gets all public competition data, also matches and brackets (Q159), and competitors' public profiles unless the person has hidden theirs. Private records with losses aren't public, so the pilot doesn't get them.
 
 #### Slice 8b — Pilot access
 
-**Outcome:** the pilot API answers only callers with a valid key.
-
 **Acceptance criteria:** `AC-API-010`, `AC-API-011`, `AC-API-012`, `AC-API-013`, `AC-API-014`, `AC-API-015`, `AC-API-016`, `AC-API-017`, `AC-API-018`, `AC-API-019` ([open-api.md](features/open-api.md))
 
-**Builds**
-- The app key of [api/conventions.md §9](api/conventions.md#9-credentials), checked where every credential is resolved. It gives the role `public` and nothing more. Only a hash of a key is stored.
-- Closed mode, a setting of the environment: a request without a valid key gets 401, also for public data. No shared cache may answer in front of that check.
-- Several keys at a time, each with its own limit. A command makes and revokes them; there is no screen. Logs name a key by its ID.
+**Still applies:**
+- Closed mode is a temporary exception to `BR-AUTH-022` (public data needs no key), and it ends with the pilot (Q172).
+- Each tester has a key of their own, pasted into the app once and stored encrypted with an Android Keystore key. A key built into the app could be taken out of the app file. If the pilot grows, a key pair made on each phone would protect better.
+- The first 10 to 20 testers get their key as text. How it is done for more is open (Q177).
 
-**The key in an Android app** (Q172)
-
-| Option | Protects the key? | |
-|---|---|---|
-| One fixed key built into the app | No. Anyone with the app file can take it out. Android Keystore doesn't help, because the key has to be in the file before Keystore can hold it | Not with real data |
-| A fixed key for each tester, pasted in once and stored encrypted with a Keystore key | Yes, against copying the app file or its stored data. Not against a tester who takes it from their own phone; that key is then revoked | **Chosen** |
-| A key pair made in Keystore on each phone, which signs the requests | Better: the private key can't be copied. Needs device registration and signature checks on both sides | Later, if the pilot grows |
-
-**Decided** (Markus, 27.12.2026, Q172): a key for each tester, and an API closed to everyone else. Closed mode is a temporary exception to `BR-AUTH-022` (public data needs no key), and it ends with the pilot. The first 10 to 20 testers get their key as text. How it is done for more is open (Q177).
+**For the cloud (slices 0b and 8d):**
+- Counting requests for the limits hasn't been tested on Aurora DSQL. Do it in slice 0b, when there is a cluster.
+- The nightly `retention` job deletes old `app_requests` rows. The pilot's environment has no nightly jobs yet (#214), so there the rows stay. The count never reads them.
 
 #### Slice 8c — Import from the current system
 
