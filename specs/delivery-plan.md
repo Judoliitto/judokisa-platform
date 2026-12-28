@@ -203,7 +203,7 @@ Phase 1 of the pilot. A1 to A5 also block slice 8d. In this order:
 
 #### Stage B — Production, the place for real data
 
-Starts when we prepare to go live, possibly with the API first. Blocks the data work of slice 8c, and slice 8e. If the export arrives before that, it waits outside the cloud account: staging never holds it, not even for a trial import.
+Starts when we prepare to go live, possibly with the API first. Blocks the data work of slice 8c, and slice 8e. If the export is ready before that, it stays on the current system's server: staging never holds it, not even for a trial import.
 
 | # | Need | Notes |
 |---|---|---|
