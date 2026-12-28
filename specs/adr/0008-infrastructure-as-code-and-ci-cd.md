@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted (19.12.2026): Pulumi in TypeScript, with state kept in an S3 bucket in each AWS account; GitHub Actions with OpenID Connect sign-in to AWS. Updated 28.12.2026: the test loop, staging before PR sandboxes, and the deploy guardrails. State locking is verified in slice 0b |
+| **Status** | Accepted (19.12.2026): Pulumi in TypeScript, with state kept in an S3 bucket in each AWS account; GitHub Actions with OpenID Connect sign-in to AWS. Updated 28.12.2026: the test loop, staging before PR sandboxes, and the deploy guardrails. State locking and the policy pack are verified against S3 |
 | **Date** | 19.12.2026 |
 | **Decider** | Markus Paasovaara |
 | **Affects** | architecture.md §4–§5, operations.md §5–§6, developer-experience.md |
@@ -50,7 +50,7 @@ Pulumi was preferred to CDK for its faster deploys, clearer change previews and 
 - **One Pulumi project** in `infra/`, with one stack per environment: `staging` first, then `production`, and `pr-<number>` after the API pilot (delivery-plan.md, slice 0b).
 - **State in S3, inside the account it describes.** Each AWS account has its own state bucket, with versioning and encryption on, no public access, and access only for that account's deploy role and, for reading, its preview role. Production's state never leaves the production account.
 - **No Pulumi Cloud.** It is a paid service for teams, and keeping state in our own EU accounts avoids another processor.
-- **Two deploys of one stack never run at once.** A GitHub Actions `concurrency` group per stack queues them, whatever the backend does. Slice 0 verifies the S3 backend's own stack locking. If it is missing or unreliable, the concurrency group is the guard, and manual deploys outside CI are not allowed for staging and production.
+- **Two deploys of one stack never run at once.** A GitHub Actions `concurrency` group per stack queues them, whatever the backend does. The state in S3 also has a lock of its own, which refuses a second deploy from anywhere else (verified below). Manual deploys outside CI are not allowed for staging and production.
 - **No secrets in Pulumi config.** Application secrets live in SSM Parameter Store and are read at run time (hard rule 5). The stack's secrets provider is AWS KMS, used only for values Pulumi generates itself (one key per account, a small fixed cost to add to architecture.md §7). The stack's data key, encrypted with that KMS key, stays in the S3 state and is not committed to this public repository.
 
 ### Test loop
@@ -90,7 +90,7 @@ Cheapest first. Each step proves something the one before it can't, and infrastr
 
 ## Consequences
 
-- Maintainers must know two recovery commands: `pulumi refresh` (read what is actually in AWS) and `pulumi stack export` / `import` (repair the state by hand). A short runbook is added to operations.md when the first stack exists.
+- Maintainers must know two recovery commands: `pulumi refresh` (read what is actually in AWS) and `pulumi stack export` / `import` (repair the state by hand). What to do in practice is in [infra/README.md](../../infra/README.md#when-something-is-wrong).
 - A personal stack `dev-<name>` for trying AWS-only behaviour is an exception to "only CI deploys". It needs an account without staging or production in it, and it is never required for everyday work (developer-experience.md).
 - The CDK vs Pulumi trial proposed earlier is not needed.
 
@@ -104,14 +104,14 @@ Cheapest first. Each step proves something the one before it can't, and infrastr
 
 | Item | Pass when | Result |
 |---|---|---|
-| S3 backend stack locking | A second `pulumi up` on the same stack, started while one runs, is refused or waits; otherwise the CI concurrency group is the documented guard | Open |
-| Offline preview | `pulumi preview` with the policy pack runs with local state, no AWS credentials and no network calls to AWS | Partly: works in CI with made-up credentials for the probe stack. The policy pack and the absence of network calls are open |
-| Preview role | A preview against the S3 backend works with read-only access, including the stack lock and the KMS key | Passed, 28.12.2026, without `--refresh`. The weekly drift check needs a refresh, which may need more read rights |
+| S3 backend stack locking | A second `pulumi up` on the same stack, started while one runs, is refused or waits; otherwise the CI concurrency group is the documented guard | Passed, 28.12.2026 ([run](https://github.com/Judoliitto/judokisa-platform/actions/runs/52381235222)): the second one was refused at once with "the stack is currently locked", and the first finished normally. The AWS probe repeats the test |
+| Offline preview | `pulumi preview` with the policy pack runs with local state, no AWS credentials and no network calls to AWS | Partly: works in CI with made-up credentials for the probe stack, with the policy pack. The absence of network calls is open |
+| Preview role | A preview against the S3 backend works with read-only access, including the stack lock and the KMS key | Passed, 28.12.2026. `--refresh` also works for a log group: it found a retention changed by hand from 30 to 14 days, which a normal preview had reported as unchanged, and the deploy put it back ([run](https://github.com/Judoliitto/judokisa-platform/actions/runs/52385449283)). Other resource types may need more read rights for the weekly drift check |
 | Preview stack time | Create plus seed, and destroy, each within about 10 minutes | Partly: 47 seconds to create and 2 min 51 s to delete the probe stack, without a seed |
 | Aurora DSQL | The cluster can be created in eu-north-1 through `@pulumi/aws` | Passed, 28.12.2026 |
 | Cognito | Can be configured through `@pulumi/aws`: an Essentials user pool with email one-time codes and choice-based sign-in, SES as the sender, and the Lambda triggers (ADR-0004) | Open |
 | Lambda Web Adapter | Available and working for both functions in eu-north-1 (ADR-0007) | Open |
-| Policy pack | Runs with a self-managed S3 backend in CI | Open |
+| Policy pack | Runs with a self-managed S3 backend in CI | Passed, 28.12.2026 ([run](https://github.com/Judoliitto/judokisa-platform/actions/runs/52381235222)): it stopped a log retention of 60 days, and the unchanged stack passed. The pack needs a JavaScript entry point and its own `package.json` (`infra/policy`) |
 
 ## Sources (not yet re-checked; to verify in slice 0b)
 
