@@ -9,6 +9,7 @@ import { MyTasksContext, useMyTasks } from "../lib/my-tasks";
 import {
   accountPath,
   homePath,
+  mayAdminister,
   navigationLinks,
   omatPath,
   pageHandle,
@@ -76,6 +77,7 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
       ? {
           state: "signedIn",
           name: `${person.firstName} ${person.lastName}`,
+          mayAdminister: mayAdminister(account.session?.account.roles ?? []),
           tasks:
             tasks.state === "ready"
               ? tasks.items.map((item) =>

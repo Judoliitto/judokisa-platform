@@ -105,7 +105,69 @@
     "unexpectedText": "Yritä hetken päästä uudelleen.",
     "backHome": "Etusivulle"
   },
+  "admin": {
+    "loading": "Ladataan",
+    "roles": {
+      "administrator": "Pääkäyttäjä",
+      "commission": "Komissio",
+      "coordinator": "Koordinaattori",
+      "course_instructor": "Tuomarikouluttaja",
+      "content_editor": "Sisältötoimittaja",
+      "maintainer": "Tekninen ylläpitäjä"
+    },
+    "loginStatus": {
+      "active": "Käytössä",
+      "deactivated": "Poissa käytöstä",
+      "blacklisted": "Estetty",
+      "none": "Ei omaa tunnusta"
+    },
+    "users": {
+      "title": "Käyttäjät",
+      "lead": "Kaikki Judokisan henkilöt, myös ne, joilla ei ole omaa tunnusta.",
+      "searchLabel": "Hae henkilöitä",
+      "query": "Nimi tai sähköposti",
+      "queryHint": "Sähköpostilla haku löytää vain täsmälleen saman osoitteen.",
+      "account": "Tunnus",
+      "accountFilter": {
+        "all": "Kaikki",
+        "any": "On oma tunnus",
+        "active": "Käytössä",
+        "deactivated": "Poissa käytöstä",
+        "blacklisted": "Estetty",
+        "none": "Ei omaa tunnusta"
+      },
+      "role": "Rooli",
+      "allRoles": "Kaikki",
+      "submit": "Hae",
+      "tooWide": "Kirjoita vähintään 2 merkkiä tai valitse rooli.",
+      "introTitle": "Hae henkilöä nimellä tai sähköpostiosoitteella.",
+      "introText": "Voit myös hakea pelkällä roolilla tai käytöstä poistetut ja estetyt tunnukset.",
+      "searching": "Haetaan…",
+      "failed": "Haku ei onnistunut.",
+      "retry": "Yritä uudelleen",
+      "noneTitle": "Henkilöitä ei löytynyt.",
+      "noneText": "Tarkista kirjoitusasu tai poista suodattimia. Sähköpostiosoite on kirjoitettava kokonaan.",
+      "clear": "Tyhjennä haku",
+      "count": "{count, plural, one {# henkilö} other {# henkilöä}}",
+      "firstCount": "Näytetään {count} ensimmäistä henkilöä",
+      "more": "Näytä lisää",
+      "results": "Hakutulokset",
+      "columns": {
+        "name": "Nimi",
+        "birthYear": "Syntymävuosi",
+        "club": "Seura",
+        "login": "Tunnus",
+        "roles": "Roolit"
+      },
+      "missing": "Puuttuu",
+      "noClub": "Ei seuraa",
+      "noBirthYear": "syntymäaika puuttuu",
+      "noClubShort": "ei seuraa",
+      "born": "s. {year}"
+    }
+  },
   "nav": {
+    "admin": "Ylläpito",
     "competitions": "Kilpailut",
     "clubs": "Seurat",
     "search": "Haku",
@@ -148,7 +210,6 @@
       "frameLong": "Sama pitkällä nimellä",
       "heading": "Ylläpidon komponentit",
       "materials": "Materiaalit",
-      "admin": "Ylläpito",
       "roles": "Liiton roolit",
       "history": "Muutoshistoria",
       "change": "Vanha ja uusi arvo",
