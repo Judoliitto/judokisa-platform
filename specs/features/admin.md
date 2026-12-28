@@ -200,12 +200,12 @@ And Iida's upcoming entries are unchanged, and those whose category no longer fi
 ### `AC-ADM-008` — A role works from the next request
 Verifies: `BR-ADM-008`
 ```gherkin
-Given Heidi Laine is signed in and has no federation role
-When Kaisa gives her the role Commission
-Then Heidi can create a competition without signing in again
+Given Jari Mäkelä is signed in, and has no federation role and no role in any competition
+When Kaisa gives him the role Commission
+Then Jari can create a competition without signing in again
 And the audit entry says who gave which role to whom
 When Kaisa removes the role
-Then Heidi's next attempt to create a competition is refused
+Then Jari's next attempt to create a competition is refused
 ```
 
 ### `AC-ADM-009` — Roles for anyone with a login, within the age rules

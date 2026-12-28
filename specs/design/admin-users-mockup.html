@@ -257,7 +257,7 @@ function users(){const all=S.searched?found():[],rows=all.slice(0,S.shown),opt=(
  const result=!S.searched?`<div class="empty"><p class="b">Hae henkilöä nimellä tai sähköpostiosoitteella.</p><p class="meta">Voit myös hakea pelkällä roolilla tai käytöstä poistetut ja estetyt tunnukset.</p></div>`
  :!all.length?`<div class="empty" role="status"><p class="b">Henkilöitä ei löytynyt.</p><p class="meta">Tarkista kirjoitusasu tai poista suodattimia. Sähköpostiosoite on kirjoitettava kokonaan.</p>${`<button type="button" class="txt" data-a="clear">Tyhjennä haku</button>`}</div>`
  :`<div class="btns" style="justify-content:space-between"><p role="status" class="b">${all.length>rows.length?`Näytetään ${rows.length} ensimmäistä henkilöä`:rows.length===1?"1 henkilö":`${rows.length} henkilöä`}</p><button type="button" class="txt" data-a="clear">Tyhjennä haku</button></div>
- <table class="webt"><caption class="sr">Hakutulokset</caption><thead><tr><th scope="col">Nimi</th><th scope="col">Syntymävuosi</th><th scope="col">Seura</th><th scope="col">Tunnus</th><th scope="col">Liiton roolit</th></tr></thead><tbody>
+ <table class="webt"><caption class="sr">Hakutulokset</caption><thead><tr><th scope="col">Nimi</th><th scope="col">Syntymävuosi</th><th scope="col">Seura</th><th scope="col">Tunnus</th><th scope="col">Roolit</th></tr></thead><tbody>
  ${rows.map(p=>`<tr><th scope="row">${a("open:"+p.id,`${esc(p.last)} ${esc(p.first)}`)}</th><td>${p.dob?p.dob.split(".")[2]:'<span class="meta">Puuttuu</span>'}</td><td>${p.club||'<span class="meta">Ei seuraa</span>'}</td><td>${st(p)}</td><td>${roles(p)||'<span class="meta">–</span>'}</td></tr>`).join("")}</tbody></table>
  <ul class="ulist phone" style="margin-top:-1rem">${rows.map(p=>`<li><div>${a("open:"+p.id,`${esc(p.last)} ${esc(p.first)}`)}<span class="meta">${year(p)} · ${p.club||"ei seuraa"}</span>${st(p)}${roles(p)?`<span class="meta b">${roles(p)}</span>`:""}</div>${i("chev")}</li>`).join("")}</ul>
  ${all.length>rows.length?`<div>${b("more","Näytä lisää")}</div>`:""}`;
@@ -265,7 +265,7 @@ function users(){const all=S.searched?found():[],rows=all.slice(0,S.shown),opt=(
  <form class="search" data-form="search" role="search" aria-label="Hae henkilöitä">
  <div class="f"><label for="q">Nimi tai sähköposti</label><input id="q" name="q" type="search" autocomplete="off" value="${esc(S.q)}" aria-describedby="${S.err.q?"qe ":""}qh" ${S.err.q?'aria-invalid="true"':""}>${S.err.q?`<span class="errt" id="qe" role="alert">${S.err.q}</span>`:""}<span class="meta" id="qh">Sähköpostilla haku löytää vain täsmälleen saman osoitteen.</span></div>
  <div class="f"><label for="fl">Tunnus</label><select id="fl" name="login">${[["","Kaikki"],["any","On oma tunnus"],["active","– Käytössä"],["deactivated","– Poissa käytöstä"],["blacklisted","– Estetty"],["none","Ei omaa tunnusta"]].map(([v,l])=>opt(v,l,S.login)).join("")}</select></div>
- <div class="f"><label for="fr">Liiton rooli</label><select id="fr" name="role">${opt("","Kaikki",S.role)}${opt("any","Jokin rooli",S.role)}${ROLES.map(([v,l])=>opt(v,l,S.role)).join("")}</select></div>
+ <div class="f"><label for="fr">Rooli</label><select id="fr" name="role">${opt("","Kaikki",S.role)}${opt("any","Jokin rooli",S.role)}${ROLES.map(([v,l])=>opt(v,l,S.role)).join("")}</select></div>
  <button class="btn p go">${i("search")}Hae</button></form>${result}`}
 
 function details(p){const e=S.edit,d=S.draft||p,own=p.status!=="none";
