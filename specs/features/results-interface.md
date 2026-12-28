@@ -192,7 +192,7 @@ Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots]
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-RES-028` | The medal table counts places 1, 2 and 3 per club, both of two shared thirds included. Clubs are ordered by gold, then silver, then bronze; equal clubs share a rank. A linked competitor counts for the club of their entry, others for the club name received. Names that differ only in case or spacing are one club; an entry without a club gives the received name, and a placement with no club name at all counts for none | Q160, [Q182](../open-questions.md) |
+| `BR-RES-028` | The medal table counts places 1, 2 and 3 per club, both of two shared thirds included. Clubs are ordered by gold, then silver, then bronze; equal clubs share a rank. A linked competitor counts for the club of their entry, others for the club name received. Names that differ only in case or spacing are one club; an entry without a club gives the received name, and a placement with no club name at all counts for none | Q160, Q182 |
 
 ### 6.1 Working out the structure
 
@@ -515,7 +515,7 @@ Assumptions about JudoShiai's files (A1 to A11): [results-judoshiai-files.md](re
 |---|---|---|
 | Q159 — Are matches and brackets public? (answered) | Yes, on class pages that aren't indexed, and to outside apps with a key (features/open-api.md), with one place to limit them | BR-RES-003, BR-RES-007 |
 | Q160 — Medal table by club (answered) | Yes, as the last and optional step | BR-RES-028 |
-| [Q182](../open-questions.md) — Which club a placement counts for when information is missing | The received name; with no club name at all, none | BR-RES-028 |
+| Q182 — Which club a placement counts for when information is missing (answered) | The received name; with no club name at all, none | BR-RES-028 |
 | Q161 — Who uploads and corrects (answered) | Operator until completion, then Administrators | BR-RES-015 |
 | Q162 — Which draw systems are drawn (answered) | Pool, two pools, best of three, and knock-out up to 32. Others as a list | BR-RES-014 |
 | Q163 — Classes made or joined in JudoShiai (answered) | Shown under the name received after a warning, and counted in records | BR-RES-022 |
