@@ -6,3 +6,5 @@ packages:
 allowBuilds:
   # The protobufjs postinstall only warns about dependency version ranges.
   protobufjs: false
+  # The postinstall only replaces a launcher script; the binary comes from an optional dependency.
+  esbuild: false

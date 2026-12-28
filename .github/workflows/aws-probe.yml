@@ -1,0 +1,209 @@
+# Shows whether our approach works in the AWS account (delivery-plan.md, slice 0b):
+#   - on a pull request: the Pulumi engine previews the test stack without an AWS account;
+#   - started by hand on main: deploys the test stack, checks it and the CI roles' limits, and
+#     deletes it. Needs the one-time setup in infra/bootstrap/README.md.
+# The logs are public. AWS_ACCOUNT_ID is a secret only so that GitHub masks it.
+name: AWS probe
+
+on:
+  pull_request:
+    paths:
+      - infra/**
+      - .github/workflows/aws-probe.yml
+  workflow_dispatch:
+
+concurrency:
+  group: aws-probe-${{ github.event.pull_request.number || 'account' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: eu-north-1
+  PULUMI_VERSION: 3.283.0
+  PULUMI_SKIP_UPDATE_CHECK: "true"
+
+defaults:
+  run:
+    working-directory: infra/probe
+    shell: bash
+
+jobs:
+  offline:
+    name: Offline preview
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Not real: the preview must not need an account.
+      AWS_ACCOUNT_ID: "000000000000"
+      AWS_ACCESS_KEY_ID: offline
+      AWS_SECRET_ACCESS_KEY: offline
+      PULUMI_CONFIG_PASSPHRASE: offline
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - &install
+        run: pnpm install --frozen-lockfile
+        working-directory: .
+      - &pulumi
+        uses: pulumi/actions@0ce33695f880624d4f27bd6db25e680c7df4d551 # v7.2.0
+        with:
+          pulumi-version: ${{ env.PULUMI_VERSION }}
+      - name: Check the account template
+        run: pipx run cfn-lint==1.64.0 --regions eu-north-1 -- ../bootstrap/account.yaml
+      - name: Preview without AWS
+        run: |
+          mkdir -p "$RUNNER_TEMP/state"
+          pulumi login "file://$RUNNER_TEMP/state"
+          pulumi stack init probe-offline
+          pulumi config set aws:region "$AWS_REGION"
+          pulumi config set aws:skipCredentialsValidation true
+          pulumi config set aws:skipRequestingAccountId true
+          pulumi config set aws:skipMetadataApiCheck true
+          pulumi preview --non-interactive --suppress-outputs
+
+  deploy:
+    name: Deploy and check
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: staging
+    permissions: &aws
+      contents: read
+      id-token: write
+    env: &account
+      AWS_ACCOUNT_ID: ${{ secrets.AWS_STAGING_ACCOUNT_ID }}
+      STACK: probe-${{ github.run_id }}
+    outputs:
+      config: ${{ steps.init.outputs.config }}
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
+      - *pulumi
+      - &deploy-role
+        name: Sign in with the deploy role
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_STAGING_ACCOUNT_ID }}:role/judokisa-deploy
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
+      - name: Create the stack in the S3 state
+        id: init
+        run: |
+          pulumi login "s3://judokisa-pulumi-state-$AWS_ACCOUNT_ID?region=$AWS_REGION"
+          pulumi stack init "$STACK" --secrets-provider="awskms://alias/judokisa-pulumi?region=$AWS_REGION"
+          pulumi config set aws:region "$AWS_REGION"
+          # The other jobs need the stack's settings; they hold no readable secret.
+          echo "config=$(base64 -w0 "Pulumi.$STACK.yaml")" >> "$GITHUB_OUTPUT"
+      - name: Deploy
+        run: pulumi up --yes --skip-preview --non-interactive --suppress-outputs
+      - name: Check the services
+        run: ./smoke.sh
+      - name: Check the deploy role's limits
+        run: |
+          trust='{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"lambda.amazonaws.com"},"Action":"sts:AssumeRole"}]}'
+          harmless='{"Version":"2012-10-17","Statement":[{"Effect":"Deny","Action":"s3:CreateBucket","Resource":"*"}]}'
+          ./expect-denied.sh "deploy creates a role without the boundary" \
+            aws iam create-role --role-name "judokisa-app-$STACK-unbounded" --assume-role-policy-document "$trust"
+          ./expect-denied.sh "deploy changes its own role" \
+            aws iam put-role-policy --role-name judokisa-deploy --policy-name probe --policy-document "$harmless"
+          ./expect-denied.sh "deploy removes a boundary" \
+            aws iam delete-role-permissions-boundary --role-name "judokisa-app-$STACK-api"
+          ./expect-denied.sh "deploy creates a resource in another region" \
+            aws sqs create-queue --region eu-west-1 --queue-name "judokisa-$STACK-region"
+
+  preview:
+    name: Preview role
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: staging-preview
+    permissions: *aws
+    env: *account
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
+      - *pulumi
+      - name: Sign in with the preview role
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_STAGING_ACCOUNT_ID }}:role/judokisa-preview
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
+      - &select
+        name: Select the stack
+        env:
+          CONFIG: ${{ needs.deploy.outputs.config }}
+        run: |
+          base64 -d <<<"$CONFIG" > "Pulumi.$STACK.yaml"
+          pulumi login "s3://judokisa-pulumi-state-$AWS_ACCOUNT_ID?region=$AWS_REGION"
+          pulumi stack select "$STACK"
+      # Without --refresh, which would read the parameter's value and so need a right that this
+      # role must not have.
+      - name: Preview against the deployed state
+        run: pulumi preview --expect-no-changes --non-interactive --suppress-outputs
+      - name: Check the preview role's limits
+        run: |
+          ./expect-denied.sh "preview reads a value from Parameter Store" \
+            aws ssm get-parameter --name "/judokisa/$STACK/value"
+          ./expect-denied.sh "preview creates a resource" \
+            aws sqs create-queue --queue-name "judokisa-$STACK-preview"
+          ./expect-denied.sh "preview overwrites the state" \
+            aws s3api put-object --bucket "judokisa-pulumi-state-$AWS_ACCOUNT_ID" --key probe-preview
+
+  refused:
+    name: No environment, no access
+    # After a successful sign-in in "deploy", so a refusal here is about the environment.
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: *aws
+    steps:
+      - name: Try to sign in outside the staging environment
+        id: attempt
+        continue-on-error: true
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_STAGING_ACCOUNT_ID }}:role/judokisa-deploy
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
+          disable-retry: true
+      - name: It must have been refused
+        working-directory: .
+        run: |
+          [ "${{ steps.attempt.outcome }}" = failure ] || { echo "::error::Signed in without the environment"; exit 1; }
+
+  cleanup:
+    name: Delete the test stack
+    needs: [deploy, preview]
+    if: always() && needs.deploy.outputs.config != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: staging
+    permissions: *aws
+    env: *account
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
+      - *pulumi
+      - *deploy-role
+      - *select
+      - name: Delete everything
+        run: |
+          pulumi destroy --yes --skip-preview --non-interactive --suppress-outputs
+          pulumi stack rm "$STACK" --yes

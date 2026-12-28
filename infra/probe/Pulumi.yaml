@@ -1,0 +1,8 @@
+name: judokisa-probe
+description: Throwaway stack that tests whether our approach works in the AWS account
+main: index.ts
+runtime:
+  name: nodejs
+  options:
+    packagemanager: pnpm
+    typescript: false
