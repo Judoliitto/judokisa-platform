@@ -54,14 +54,16 @@ export function AccountMenu({ links, currentHref, session, labels }: AccountMenu
 
   return (
     <MenuTrigger>
-      <AriaButton className="flex min-h-11 w-full cursor-pointer items-center gap-2 border-b-4 border-transparent font-bold text-on-navy data-hovered:border-sky-300 data-pressed:border-sky-500 aria-expanded:border-sky-500">
+      <AriaButton className="flex min-h-11 w-full cursor-pointer items-center justify-end gap-2 border-b-4 border-transparent font-bold text-on-navy data-hovered:border-sky-300 data-pressed:border-sky-500 aria-expanded:border-sky-500">
         <Avatar
           name={session.name}
           {...(session.picture ? { src: session.picture } : {})}
           size="sm"
           tone="on-navy"
         />
-        <span className="min-w-0 flex-1 text-left wrap-break-word hyphens-auto">
+        {/* Only the picture where the header has no room for the name, which is still the
+            button's accessible name. */}
+        <span className="min-w-0 flex-1 text-left wrap-break-word hyphens-auto @max-account-name:sr-only">
           {session.name}
         </span>
         <ChevronDown aria-hidden="true" className="size-5 shrink-0" />

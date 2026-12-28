@@ -10,6 +10,8 @@ import { myCompetitionsPath, type CompetitionStatus, type StaffRole } from "./ma
 /** A route module's `handle`: the page's section (Q110) and how the frame shows it. */
 export interface PageHandle {
   section?: NavigationSection;
+  /** A catalogue page that draws the page frame itself: AppShell draws none around it. */
+  ownFrame?: boolean;
   /** False on the video page and where a task has its own action bar (BR-UI-011). */
   bottomNav?: boolean;
   /** On subpages: the page above, where Back goes (BR-UI-014). Nothing where there is none. */

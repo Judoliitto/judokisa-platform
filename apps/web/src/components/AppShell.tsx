@@ -93,6 +93,14 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
           createAccountHref: accountPath(locale),
         };
 
+  if (page.ownFrame) {
+    return (
+      <RouterProvider navigate={(path, options) => void navigate(path, options)} useHref={useHref}>
+        {children}
+      </RouterProvider>
+    );
+  }
+
   return (
     <RouterProvider navigate={(path, options) => void navigate(path, options)} useHref={useHref}>
       <PageShell

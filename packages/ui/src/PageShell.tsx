@@ -92,20 +92,24 @@ function Logo({ className }: { className: string }) {
 }
 
 const CONTAINER =
-  "mx-auto flex min-h-14 max-w-page flex-wrap items-center gap-x-6 px-4 lg:min-h-18 lg:px-10";
+  "mx-auto flex min-h-14 max-w-page flex-wrap items-center gap-x-6 px-4 lg:min-h-18 lg:px-10 lg:max-xl:gap-x-4";
 
 /** The web header's links, Haku, language and account (§5.3). The same signed in and out. */
 function WebNavigation(props: NavigationProps & { navLabel: string }) {
   const { links, section, currentHref, session, language, labels, navLabel } = props;
-  // The header is the same for every visitor, so the cached page is right for all.
+  // The header is the same for every visitor, so the cached page is right for all. Only the
+  // administration is added once the session is known, last, so that no other link moves.
   const everyone = visibleLinks(links, undefined);
-  const inHeader = everyone.filter((link) => link.section !== "search");
+  const inHeader = [
+    ...everyone.filter((link) => link.section !== "search" && link.section !== "admin"),
+    ...visibleLinks(links, session).filter((link) => link.section === "admin"),
+  ];
   const search = everyone.find((link) => link.section === "search" && link.main);
   const exact = inHeader.some((link) => link.href === currentHref);
   const current = (link: NavigationLink) => {
     if (link.href === currentHref) return { "aria-current": "page" as const };
     // A page below the section's own page, e.g. a competition under Kilpailut.
-    if (!exact && link.main && link.section === section) {
+    if (!exact && (link.main || link.section === "admin") && link.section === section) {
       return { "aria-current": "true" as const };
     }
     return {};
@@ -120,7 +124,7 @@ function WebNavigation(props: NavigationProps & { navLabel: string }) {
           </Link>
         ))}
       </nav>
-      <div className="ml-auto hidden items-center gap-2 lg:flex">
+      <div className="ml-auto hidden flex-1 items-center justify-end gap-2 lg:flex">
         {search && (
           <Link
             variant="headerAction"
@@ -142,9 +146,10 @@ function WebNavigation(props: NavigationProps & { navLabel: string }) {
             <span className="sr-only"> – {language.other.switchLabel}</span>
           </Link>
         )}
-        {/* One width signed in or out, so nothing moves when the session is restored. */}
+        {/* The width doesn't depend on what is in it, so nothing moves when the session is
+            restored: the account button's full width, or the room the tabs leave. */}
         {session && (
-          <div className="flex w-account justify-end">
+          <div className="@container flex max-w-account min-w-20 flex-1 justify-end">
             {session.state === "signedIn" ? (
               <AccountMenu
                 links={links}
@@ -270,6 +275,7 @@ export function PageShell(props: PageShellProps) {
         }}
         links={props.links}
         currentHref={props.currentHref}
+        section={props.section}
         session={props.session}
         language={props.language}
         labels={props.labels}
