@@ -567,9 +567,13 @@ paths:
         A person the caller is not covered for gets the same 404 as an unknown ID (BR-AUTH-015): so does
         the requester of a guardian request that is pending, rejected or expired (BR-ID-034), and a
         former guardian from the child's 18th birthday, 00:00 Finnish time (BR-AUTH-008).
+
+        When the caller sees the contact view only as an Administrator, the opening is recorded as
+        `person_viewed`; if that can't be written, no details are returned (BR-ADM-004).
       x-permission: person.view
       x-public-api: first-party
       x-cache: private
+      x-audit: person_viewed
       security: [{ accountToken: [] }]
       responses:
         '200':
@@ -611,6 +615,10 @@ paths:
         and `invalid_value` (also an avatar that doesn't exist or names a belt). The order of checks is 404, 400 `if_match_required`, 422, 403, 412. A
         caller who may see the person but has no `profile.edit` right for them at all gets 403
         first, whatever the request holds.
+
+        An Administrator's change of somebody else's contact fields is audited by field, without the
+        values (BR-ADM-007). An Administrator's request that changes nothing is recorded as
+        `person_viewed`, because the answer has the person's details (BR-ADM-004).
 
         This operation is served to a caller whose own date of birth is missing; every other operation
         answers them 409 `date_of_birth_required`.
@@ -800,9 +808,13 @@ paths:
         needs no age or role rules. A coach or trusted helper is listed by name, but the link gives no
         rights and has no actions yet (Q135). A guardian link stops being listed on the person's 18th
         birthday, and a request 30 days after it was made, also when no job has ended them yet.
+
+        An Administrator who isn't the person's guardian is recorded as in `getPerson`
+        (`person_viewed`, BR-ADM-004).
       x-permission: delegation.manage
       x-public-api: first-party
       x-cache: private
+      x-audit: person_viewed
       security: [{ accountToken: [] }]
       responses:
         '200':
@@ -2081,6 +2093,89 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
+  /users/{personId}:
+    parameters:
+      - name: personId
+        in: path
+        required: true
+        description: The person's ID, also of one without an account.
+        schema: { $ref: '#/components/schemas/Uuid' }
+    get:
+      operationId: getUser
+      tags: [identity-accounts]
+      summary: A person's page for Administrators
+      description: |
+        Everything about one person (features/admin.md §4): their details, account, roles and family
+        links. `updatePerson` changes the details, with this answer's `ETag` as `If-Match`.
+
+        Opening another person is recorded in the audit log as `person_viewed`, also when the caller
+        is their guardian (BR-ADM-004). If that can't be written, the answer is an error without any
+        details. Opening oneself isn't recorded.
+
+        A caller who isn't an Administrator gets 403, the same for an unknown ID.
+      x-permission: user.manage
+      x-public-api: first-party
+      x-cache: private
+      x-audit: person_viewed
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: The person.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /users/{personId}/history:
+    parameters:
+      - name: personId
+        in: path
+        required: true
+        description: The person's ID.
+        schema: { $ref: '#/components/schemas/Uuid' }
+    get:
+      operationId: listUserHistory
+      tags: [identity-accounts]
+      summary: A person's change history
+      description: |
+        The audit entries about the person, their account with its federation roles, and the
+        delegations in which they are the subject, newest first (BR-ADM-014). What the person has
+        done to others is not listed.
+
+        The history holds the person's details, so reading another person's is recorded as
+        `person_viewed`, unless the caller has a `person_viewed` entry for them from the last hour.
+        Call `getUser` first and wait for its answer: then opening the page makes one entry.
+
+        A caller who isn't an Administrator gets 403, the same for an unknown ID.
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      x-permission: audit_log.view
+      x-public-api: first-party
+      x-cache: private
+      x-audit: person_viewed
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: One page of entries.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserHistory' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
   /competitions/{competitionId}/staff-candidates/search:
     parameters:
       - $ref: '#/components/parameters/CompetitionId'
@@ -2453,7 +2548,8 @@ paths:
         document. For the person, those who act for them, Club Representatives of a club where they
         have a confirmed membership and that they haven't blocked, and Administrators (BR-REC-006).
         Everyone else who is signed in gets the same 404 as for an unknown ID; so does a former
-        guardian from the child's 18th birthday, 00:00 Finnish time (BR-AUTH-008).
+        guardian from the child's 18th birthday, 00:00 Finnish time (BR-AUTH-008). A caller who gets
+        it only as an Administrator is recorded (`person_viewed`, BR-ADM-004).
       parameters:
         - name: personId
           in: path
@@ -2462,6 +2558,7 @@ paths:
       x-permission: competitor_record.view_full
       x-public-api: first-party
       x-cache: private
+      x-audit: person_viewed
       security: [{ accountToken: [] }]
       responses:
         '200':
@@ -2495,7 +2592,8 @@ paths:
         entry needs the same choices after it closes; `createEntries` enforces the window. A draft
         or unknown competition gets 404. Contact details follow
         authorization.md §8: a caller who may not see a minor's gets their own instead, whether or
-        not the minor's exist (Q121).
+        not the minor's exist (Q121). With `personId`, an Administrator who isn't the person or their
+        guardian is recorded (`person_viewed`, BR-ADM-004).
       parameters:
         - name: personId
           in: query
@@ -2508,6 +2606,7 @@ paths:
       x-permission: registration.create
       x-public-api: first-party
       x-cache: private
+      x-audit: person_viewed
       security: [{ accountToken: [] }]
       responses:
         '200':
@@ -5451,6 +5550,217 @@ components:
             items:
               type: array
               items: { $ref: '#/components/schemas/UserSearchResult' }
+    UserPage:
+      type: object
+      description: |
+        A person for an Administrator (features/admin.md §4). The roles and links are those that count
+        now, whether or not a job has ended the others yet.
+      required:
+        [person, isMe, erasedAt, account, federationRoles, competitionRoles, representedClubs,
+         delegates, actsFor, clubRepresentatives, childrenLeftAlone]
+      additionalProperties: false
+      properties:
+        person:
+          $ref: '#/components/schemas/Person'
+          description: As `getPerson` gives it to the caller.
+        isMe: { type: boolean, description: The caller is the person. }
+        erasedAt:
+          description: When the person was erased; null for everyone else. Nothing can be changed then.
+          oneOf:
+            - $ref: '#/components/schemas/Timestamp'
+            - type: 'null'
+        account:
+          description: Null for a person without a login.
+          oneOf:
+            - $ref: '#/components/schemas/UserAccount'
+            - type: 'null'
+        federationRoles:
+          type: array
+          description: Empty without an account. They give no rights unless the account is active.
+          items:
+            type: object
+            required: [role, grantedAt, grantedBy]
+            additionalProperties: false
+            properties:
+              role: { $ref: '#/components/schemas/FederationRole' }
+              grantedAt:
+                description: Null when it isn't known, as for a role from the seed.
+                oneOf:
+                  - $ref: '#/components/schemas/Timestamp'
+                  - type: 'null'
+              grantedBy:
+                description: Null when nobody gave it, as for the first Administrator.
+                oneOf:
+                  - $ref: '#/components/schemas/PersonSummary'
+                  - type: 'null'
+        competitionRoles:
+          type: array
+          description: The latest competition first, in any status.
+          items:
+            type: object
+            required: [role, competition]
+            additionalProperties: false
+            properties:
+              role: { $ref: '#/components/schemas/StaffRole' }
+              competition:
+                type: object
+                required: [id, slug, name, status, startsOn]
+                additionalProperties: false
+                properties:
+                  id: { $ref: '#/components/schemas/Uuid' }
+                  slug: { type: string }
+                  name: { type: string }
+                  status: { $ref: '#/components/schemas/CompetitionStatus' }
+                  startsOn: { $ref: '#/components/schemas/Date' }
+        representedClubs:
+          type: array
+          description: The clubs whose Club Representative the person is, by name.
+          items: { $ref: '#/components/schemas/ClubRef' }
+        delegates:
+          type: array
+          description: Who can act for the person, and who asks to. Active links first.
+          items: { $ref: '#/components/schemas/UserLink' }
+        actsFor:
+          type: array
+          description: For whom the person can act, and for whom they ask to. Active links first.
+          items: { $ref: '#/components/schemas/UserLink' }
+        clubRepresentatives:
+          type: array
+          description: |
+            Others who can act for the person as a representative of their club: the membership is
+            confirmed and the person hasn't blocked the club.
+          items:
+            type: object
+            required: [person, club]
+            additionalProperties: false
+            properties:
+              person: { $ref: '#/components/schemas/PersonSummary' }
+              club: { $ref: '#/components/schemas/ClubRef' }
+        childrenLeftAlone:
+          type: array
+          # BR-ADM-016
+          description: |
+            The children for whom nobody could sign in if this account were deactivated or
+            blacklisted: the child has no active account, and no other guardian of theirs has one.
+            For the warning before the action. By name.
+          items: { $ref: '#/components/schemas/PersonSummary' }
+    UserAccount:
+      type: object
+      description: The sign-in address is `email` of the person.
+      required: [id, status, lastSignInAt, deactivatedAt, blacklistedAt, blacklistReason]
+      additionalProperties: false
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        status: { type: string, enum: [active, deactivated, blacklisted] }
+        lastSignInAt:
+          description: Null when they have not signed in since this was first kept.
+          oneOf:
+            - $ref: '#/components/schemas/Timestamp'
+            - type: 'null'
+        deactivatedAt:
+          description: Set only while the account is deactivated.
+          oneOf:
+            - $ref: '#/components/schemas/Timestamp'
+            - type: 'null'
+        blacklistedAt:
+          description: Set only while the account is blacklisted.
+          oneOf:
+            - $ref: '#/components/schemas/Timestamp'
+            - type: 'null'
+        blacklistReason:
+          type: [string, 'null']
+          description: Set only while the account is blacklisted. For Administrators only.
+    UserLink:
+      type: object
+      required: [id, type, status, person, requestedAt, endsOn]
+      additionalProperties: false
+      properties:
+        id: { $ref: '#/components/schemas/Uuid', description: The delegation's ID. }
+        type: { $ref: '#/components/schemas/DelegationType' }
+        status:
+          type: string
+          description: '`requested` is an open guardian request, which gives no access.'
+          enum: [requested, active]
+        person:
+          $ref: '#/components/schemas/PersonSummary'
+          description: The other person.
+        requestedAt: { $ref: '#/components/schemas/Timestamp' }
+        endsOn:
+          type: [string, 'null']
+          format: date
+          description: |
+            The child's 18th birthday, from which an active guardian link gives no access. Null for
+            other links and requests, and when the date of birth is missing.
+    UserHistoryEntry:
+      type: object
+      required:
+        [id, occurredAt, action, actor, via, before, after, fieldsWithoutValues, delegation]
+      additionalProperties: false
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        occurredAt: { $ref: '#/components/schemas/Timestamp' }
+        action:
+          type: string
+          description: |
+            What happened: `person_viewed`, `person_changed`, `federation_role_granted`,
+            `federation_role_removed`, `account_deactivated`, `account_blacklisted`,
+            `account_reactivated`, `delegation_created`, `delegation_approved`,
+            `delegation_rejected`, `delegation_revoked`, `delegation_expired` or
+            `delegation_request_expired`. More can be added; show an unknown one as it is.
+          examples: [person_changed]
+        actor:
+          description: Who did it. Null when it was nobody's account; `via` then tells what it was.
+          oneOf:
+            - $ref: '#/components/schemas/PersonSummary'
+            - type: 'null'
+        via:
+          type: [string, 'null']
+          description: |
+            As whom: `self`, `guardian` or `administrator`; or `job:<name>` or `command:<name>`
+            without an actor.
+        before:
+          description: The earlier values of what changed; null when there were none.
+          oneOf:
+            - $ref: '#/components/schemas/UserHistoryValues'
+            - type: 'null'
+        after:
+          description: The new values of what changed; null when there are none.
+          oneOf:
+            - $ref: '#/components/schemas/UserHistoryValues'
+            - type: 'null'
+        fieldsWithoutValues:
+          type: array
+          # BR-ADM-007
+          description: |
+            Contact fields that an Administrator changed. Only the fields are recorded, not what
+            they were or are.
+          items: { $ref: '#/components/schemas/PersonField' }
+        delegation:
+          description: The delegation that the entry is about; null for other entries.
+          oneOf:
+            - type: object
+              required: [type, delegate]
+              additionalProperties: false
+              properties:
+                type: { $ref: '#/components/schemas/DelegationType' }
+                delegate: { $ref: '#/components/schemas/PersonSummary' }
+            - type: 'null'
+    UserHistoryValues:
+      type: object
+      description: |
+        By field. `person_changed`: fields of the person. Roles: `role`. Account statuses: `status`
+        and, while blacklisted, `blacklistReason`. Delegations: `status` and, when ended,
+        `endReason`.
+      additionalProperties: { type: [string, boolean, 'null'] }
+    UserHistory:
+      allOf:
+        - $ref: '#/components/schemas/PageInfo'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/UserHistoryEntry' }
     ClubSummary:
       type: object
       # BR-CLB-001

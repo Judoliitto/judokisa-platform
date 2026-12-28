@@ -46,8 +46,8 @@ Let the federation's Administrators find a person, correct their details, decide
 | operationId | Method and path | Permission action | Public API (§4.19)? | Notes |
 |---|---|---|---|---|
 | `searchUsers` | `POST /users/search` | `user.manage` | No | Body: `q`, `role`, `accountStatus`, `hasLogin`, `cursor` (BR-ADM-001, BR-ADM-002). 50 to a page, by last name, first name and ID. The search text is never in the URL or in logs, and a cursor is bound to its search |
-| `getUser` | `GET /users/{personId}` | `user.manage` | No | The person, the account, all their roles and their family links. Has the person's `ETag` for `updatePerson`. Writes the audit entry of BR-ADM-004 |
-| `listUserHistory` | `GET /users/{personId}/history` | `audit_log.view` | No | BR-ADM-014. Newest first, cursor pagination |
+| `getUser` | `GET /users/{personId}` | `user.manage` | No | The person, the account, all their roles and their family links, and the children of BR-ADM-016. Has the person's `ETag` for `updatePerson`. Writes the audit entry of BR-ADM-004 |
+| `listUserHistory` | `GET /users/{personId}/history` | `audit_log.view` | No | BR-ADM-014. Newest first, cursor pagination. Counts as opening the person, unless the same Administrator's opening was recorded within the last hour (Q196) |
 | `grantFederationRole` | `POST /accounts/{accountId}/federation-roles` | `user.manage` | No | Body: `role`. A role already held changes nothing. 409 `account_not_active` (BR-ADM-009) |
 | `removeFederationRole` | `POST /accounts/{accountId}/federation-roles/{role}/remove` | `user.manage` | No | A role that isn't held changes nothing. 409 `own_administrator_role`, 409 `last_administrator` |
 | `deactivateAccount` | `POST /accounts/{accountId}/deactivate` | `user.manage` | No | 409 `own_account`, 409 `last_administrator` |
@@ -308,6 +308,8 @@ None in slice 9a. Whether Administrators are told about a new Administrator is Q
 ## 9. Audit, privacy and logging
 
 - **Audit entries** (§2.8): a person's details opened, a person changed, a role granted or removed, an account deactivated, blacklisted or reactivated. Each names the Administrator's account and is written in the same transaction as what it records.
+- **`person_viewed`** is written after the details are read and before they are answered. Besides `getUser`, `listUserHistory` and `getPerson` it is written by the other operations that return one person's details only because the caller is an Administrator: `listPersonDelegations`, `getCompetitorRecord`, `getRegistrationOptions` with `personId`, and an `updatePerson` that changes nothing. Reading registrations isn't recorded yet, neither a competition's list nor a single one, as `getEntry` returns it (Q195).
+- **Contact fields** are `phone`, `email`, `defaultCategoryCode` and `defaultWeightClass`, those that need `edit_contact`. The entry `person_changed` keeps their names in `after.contactFields`.
 - **`person_viewed`** has no personal values, only the two IDs. It is kept for 2 years like the rest (Q9), and is part of the person's own data export with the Administrator's name left out (privacy-and-data.md §5.1).
 - **The blacklist reason** is free text about a person. The dialog asks for facts only. Erasure clears it from the account and from the audit entries (privacy-and-data.md §5.2).
 - **Never logged:** search texts, reasons and changed values (hard rule 2).
@@ -335,3 +337,5 @@ None in slice 9a. Whether Administrators are told about a new Administrator is Q
 | Q188 — Are the other Administrators told about a new Administrator | No, it shows only in the history | Section 8 |
 | Q192 — Is each search recorded too | No, only the opening of a person | `searchUsers`, BR-ADM-004 |
 | Q193 — Details of changing roles and account statuses | As in sections 4 and 10 | Sections 4 and 10 |
+| Q195 — Is an Administrator's reading of registrations recorded for each person | Not yet, neither for lists nor for a single registration; one person's registration options are | BR-ADM-004 |
+| Q196 — Details of recording openings and contact changes | As in sections 4 and 9 | BR-ADM-004, BR-ADM-007 |
