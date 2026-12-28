@@ -25,4 +25,18 @@ The logs are public, so they show each resource and the kind of change, but no p
 
 `Pulumi.staging.yaml` has plain settings only. The key that encrypts secret values in the state is itself encrypted with KMS and kept in the state, not in this public repository. `PULUMI_FALLBACK_TO_STATE_SECRETS_MANAGER` tells Pulumi to read it from there.
 
+### What is deployed
+
+- **The log of the last run** of Deploy staging shows what changed, and which resources are unchanged.
+- **The state** lists every resource with its settings: `.pulumi/stacks/judokisa/staging.json` in the account's state bucket. It needs access to the AWS account.
+
+Both show what Pulumi remembers, not what is in AWS at the moment.
+
+### When something is wrong
+
+- **Someone changed a setting by hand (drift).** A normal run doesn't notice, because it compares the code only with the state. First decide which value is right. If it's the manual one, put it in the code before the next step. Then run Deploy staging with **Read the real settings from AWS first** ticked. It reads AWS, shows the difference and puts back what the code says.
+- **A deploy failed halfway.** Fix the cause and run it again. If Pulumi and AWS disagree about what was made, tick the same box.
+- **"The stack is currently locked".** Another run is working on the stack, or a run was stopped before it could remove its lock. Check that no Deploy staging run is in progress. Then a person with access to the account deletes the file under `.pulumi/locks/` for `judokisa/staging` in the state bucket, and runs the workflow again with the refresh box ticked.
+- **The state file is damaged or lost.** The bucket keeps old versions, so a person with access restores the newest good one, and then runs the workflow with the refresh box ticked. Don't create the stack again.
+
 A Pulumi preview uses the target stack's configuration and state to show the proposed changes. It exercises provider and policy-pack integration and requires access to the state backend and AWS. A sandbox deployment then verifies runtime behavior in AWS. See [slice 0b](../specs/delivery-plan.md#slice-0b--cloud-foundation) for the rollout.

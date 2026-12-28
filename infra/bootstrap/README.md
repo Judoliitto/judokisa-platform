@@ -39,8 +39,8 @@ In **Actions → AWS probe → Run workflow**, run it on `main`. It deploys a sm
 
 | Job | Shows that |
 |---|---|
-| Deploy and check | CI can sign in without stored keys and deploy with Pulumi and the S3 state. API Gateway, Lambda, Aurora DSQL, Parameter Store, EventBridge Scheduler and SQS work together. The deploy role can't change its own role, create a role without the boundary or work in another region |
-| Preview role | A preview works against the S3 state without the right to change resources, overwrite the state or read values from Parameter Store. It can read the secret values that Pulumi keeps in the state |
+| Deploy and check | CI can sign in without stored keys and deploy with Pulumi and the S3 state. API Gateway, Lambda, Aurora DSQL, Parameter Store, EventBridge Scheduler and SQS work together. A second deploy of the same stack at the same time is refused. The deploy role can't change its own role, create a role without the boundary or work in another region |
+| Preview role | A preview works against the S3 state without the right to change resources, overwrite the state or read values from Parameter Store. It can read the secret values that Pulumi keeps in the state. A change that breaks a policy is stopped |
 | No environment, no access | A job outside the `staging` environment can't sign in |
 | Delete the test stack | Nothing is left behind |
 
