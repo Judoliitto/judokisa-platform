@@ -15,6 +15,7 @@ import { personRoutes } from "./persons.ts";
 import { delegationRoutes } from "./delegations.ts";
 import { resultRoutes } from "./results.ts";
 import { searchRoutes } from "./search.ts";
+import { userSearchRoutes } from "./user-search.ts";
 import { apiDescriptionRoutes } from "./api-description.ts";
 export const routes: readonly Route[] = [
   ...identityRoutes,
@@ -28,5 +29,6 @@ export const routes: readonly Route[] = [
   ...competitorRoutes,
   ...resultRoutes,
   ...searchRoutes,
+  ...userSearchRoutes,
   ...apiDescriptionRoutes(() => routes),
 ];
