@@ -13,10 +13,11 @@ The account setup for CI and a test of it are in [bootstrap/](bootstrap/README.m
 
 ## Deploying to staging
 
-Only CI deploys, with the workflow [Deploy staging](../.github/workflows/deploy-staging.yml). In **Actions → Deploy staging → Run workflow**, run it on `main`. It has two jobs, and one run at a time:
+Only CI deploys, with the workflow [Deploy staging](../.github/workflows/deploy-staging.yml). It starts by itself after a merge to `main`. To deploy the newest `main` again by hand, use **Actions → Deploy staging → Run workflow**. It has three jobs, and one run at a time:
 
-1. **Preview** signs in with the preview role, compares the code with the state in S3 and runs the [policy pack](policy/index.ts). It fails if a policy is broken, and nothing is deployed.
-2. **Deploy** signs in with the deploy role and runs `pulumi up`, with the same policies.
+1. **Ready to deploy?** lets a commit through when its checks on `main` have passed, `main` has nothing newer, and something other than documentation has changed since the last deploy ([deploy-gate.mjs](../tools/ci/deploy-gate.mjs)). Its log says why it did or didn't. Checks and Local stack each start a run when they finish, so the first of the two normally ends here. A run started by hand skips only the last condition.
+2. **Preview** signs in with the preview role, compares the code with the state in S3 and runs the [policy pack](policy/index.ts). It fails if a policy is broken, and nothing is deployed.
+3. **Deploy** signs in with the deploy role and runs `pulumi up`, with the same policies.
 
 The logs are public, so they show each resource and the kind of change, but no property values.
 
