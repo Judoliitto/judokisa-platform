@@ -11,6 +11,7 @@ import { registrationState } from "../competitions/calendar.ts";
 import { categoryItems } from "../competitions/categories.ts";
 import { loadExtraFieldRows } from "../competitions/extra-field-repository.ts";
 import { personEtag } from "../persons/date-of-birth.ts";
+import { recordPersonViewed, seesAsAdministrator } from "../persons/person-viewed.ts";
 import { loadGuardianLinks } from "../delegations/effective.ts";
 import { finnishToday } from "../principal.ts";
 import { problem, problemCode } from "../problem.ts";
@@ -134,8 +135,9 @@ export async function registrationOptions({
   params,
   query: search,
   principal,
-  services: { db, clock },
+  services,
 }: RequestContext): Promise<ApiResult> {
+  const { db, clock } = services;
   const now = clock.now();
   const query = parseQuery(search, now);
   const competitionId = params["competitionId"]?.toLowerCase() ?? "";
@@ -228,6 +230,10 @@ export async function registrationOptions({
       },
     ];
   };
+
+  // One person's details, with their contact details (BR-ADM-004). A club's list isn't recorded (Q195).
+  if (query.personId !== null && seesAsAdministrator(principal, query.personId))
+    await recordPersonViewed(services, principal, query.personId);
 
   return {
     body: {

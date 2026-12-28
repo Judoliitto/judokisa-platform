@@ -105,7 +105,69 @@
     "unexpectedText": "Yritä hetken päästä uudelleen.",
     "backHome": "Etusivulle"
   },
+  "admin": {
+    "loading": "Ladataan",
+    "roles": {
+      "administrator": "Pääkäyttäjä",
+      "commission": "Komissio",
+      "coordinator": "Koordinaattori",
+      "course_instructor": "Tuomarikouluttaja",
+      "content_editor": "Sisältötoimittaja",
+      "maintainer": "Tekninen ylläpitäjä"
+    },
+    "loginStatus": {
+      "active": "Käytössä",
+      "deactivated": "Poissa käytöstä",
+      "blacklisted": "Estetty",
+      "none": "Ei omaa tunnusta"
+    },
+    "users": {
+      "title": "Käyttäjät",
+      "lead": "Kaikki Judokisan henkilöt, myös ne, joilla ei ole omaa tunnusta.",
+      "searchLabel": "Hae henkilöitä",
+      "query": "Nimi tai sähköposti",
+      "queryHint": "Sähköpostilla haku löytää vain täsmälleen saman osoitteen.",
+      "account": "Tunnus",
+      "accountFilter": {
+        "all": "Kaikki",
+        "any": "On oma tunnus",
+        "active": "Käytössä",
+        "deactivated": "Poissa käytöstä",
+        "blacklisted": "Estetty",
+        "none": "Ei omaa tunnusta"
+      },
+      "role": "Rooli",
+      "allRoles": "Kaikki",
+      "submit": "Hae",
+      "tooWide": "Kirjoita vähintään 2 merkkiä tai valitse rooli.",
+      "introTitle": "Hae henkilöä nimellä tai sähköpostiosoitteella.",
+      "introText": "Voit myös hakea pelkällä roolilla tai käytöstä poistetut ja estetyt tunnukset.",
+      "searching": "Haetaan…",
+      "failed": "Haku ei onnistunut.",
+      "retry": "Yritä uudelleen",
+      "noneTitle": "Henkilöitä ei löytynyt.",
+      "noneText": "Tarkista kirjoitusasu tai poista suodattimia. Sähköpostiosoite on kirjoitettava kokonaan.",
+      "clear": "Tyhjennä haku",
+      "count": "{count, plural, one {# henkilö} other {# henkilöä}}",
+      "firstCount": "Näytetään {count} ensimmäistä henkilöä",
+      "more": "Näytä lisää",
+      "results": "Hakutulokset",
+      "columns": {
+        "name": "Nimi",
+        "birthYear": "Syntymävuosi",
+        "club": "Seura",
+        "login": "Tunnus",
+        "roles": "Roolit"
+      },
+      "missing": "Puuttuu",
+      "noClub": "Ei seuraa",
+      "noBirthYear": "syntymäaika puuttuu",
+      "noClubShort": "ei seuraa",
+      "born": "s. {year}"
+    }
+  },
   "nav": {
+    "admin": "Ylläpito",
     "competitions": "Kilpailut",
     "clubs": "Seurat",
     "search": "Haku",
@@ -141,6 +203,81 @@
     }
   },
   "devUi": {
+    "admin": {
+      "title": "Ylläpidon osat",
+      "intro": "Ylläpidon sivujen rakennuspalikat, henkilöt näyttöaineistosta.",
+      "frame": "Koko sivu: Ylläpito-välilehti ja Valikon ryhmä",
+      "frameLong": "Sama pitkällä nimellä",
+      "heading": "Ylläpidon komponentit",
+      "materials": "Materiaalit",
+      "roles": "Liiton roolit",
+      "history": "Muutoshistoria",
+      "change": "Vanha ja uusi arvo",
+      "dialogs": "Valintaikkunat",
+      "granted": "Myönnetty {date}",
+      "grant": "Myönnä",
+      "remove": "Poista",
+      "grantName": "Myönnä rooli: {role}",
+      "removeName": "Poista rooli: {role}",
+      "ownRole": "Et voi poistaa omaa pääkäyttäjän rooliasi. Pyydä toista pääkäyttäjää.",
+      "inactive": "Tunnus ei ole käytössä, joten uusia rooleja ei voi myöntää.",
+      "roleNames": {
+        "administrator": "Pääkäyttäjä",
+        "commission": "Komissio",
+        "coordinator": "Koordinaattori"
+      },
+      "roleTexts": {
+        "administrator": "Pääsee kaikkeen: henkilöt, roolit, kilpailut, tulokset, seurat ja järjestelmän asetukset.",
+        "commission": "Luo kaikentasoisia kilpailuja, valvoo kansainvälisiä kilpailuja, lisää tuomareita ja valitsee kilpailujen henkilöstön.",
+        "coordinator": "Hoitaa kilpailukalenteria sekä tuomareita: lisää heitä, ylläpitää lisenssejä ja näkee tuomarihakemiston ja tilastot."
+      },
+      "columns": {
+        "time": "Aika",
+        "actor": "Kuka",
+        "what": "Mitä",
+        "before": "Ennen",
+        "after": "Jälkeen"
+      },
+      "noHistory": "Ei muutoksia.",
+      "viewed": "Avasi henkilön sivun",
+      "phone": "Puhelin",
+      "firstName": "Etunimi",
+      "created": "Tunnus luotu",
+      "notStored": "Ei tallenneta",
+      "active": "Käytössä",
+      "at": "{date} klo {time}",
+      "now": "Nyt",
+      "new": "Uusi",
+      "years": "{years} vuotta",
+      "close": "Sulje",
+      "cancel": "Peruuta",
+      "grantAdmin": {
+        "open": "Myönnä pääkäyttäjän oikeudet…",
+        "title": "Annetaanko täydet pääkäyttäjän oikeudet?",
+        "confirm": "Myönnä pääkäyttäjän oikeudet",
+        "warning": "Pääkäyttäjä pääsee kaikkeen Judokisassa.",
+        "text": "Jos henkilö tarvitsee vain osan oikeuksista, myönnä muu rooli.",
+        "typedLabel": "Vahvista kirjoittamalla henkilön nimi",
+        "typedHint": "Kirjoita täsmälleen: {name}",
+        "matches": "Täsmää"
+      },
+      "blacklist": {
+        "open": "Estä tunnus…",
+        "title": "Estetäänkö tunnus?",
+        "confirm": "Estä tunnus",
+        "text": "Henkilö kirjataan heti ulos kaikilta laitteilta, eikä hän voi kirjautua.",
+        "reason": "Eston syy (pakollinen)",
+        "hint": "Kirjoita vain tosiasiat. Syy näkyy vain pääkäyttäjille ja tallentuu muutoshistoriaan.",
+        "missing": "Kirjoita eston syy."
+      },
+      "birth": {
+        "open": "Tallenna syntymäaika…",
+        "title": "Henkilöstä tulee täysi-ikäinen",
+        "confirm": "Tallenna syntymäaika",
+        "back": "Palaa muokkaamaan",
+        "text": "Huoltajuus päättyy heti. Tulevat ilmoittautumiset pysyvät ennallaan."
+      }
+    },
     "title": "Komponenttikirjasto – Judokisa",
     "heading": "Komponenttikirjasto",
     "intro": "Kehityskäyttöön: suunnittelujärjestelmän tokenit ja komponentit kaikissa tiloissa. Ei käytössä testi- eikä tuotantoympäristössä.",

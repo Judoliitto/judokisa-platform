@@ -28,7 +28,7 @@ Nesting goes at most one level (`/competitions/{id}/registrations`); a record wi
 
 | Method | Use | Success |
 |---|---|---|
-| `GET` | Read; never changes anything | 200 |
+| `GET` | Read; never changes anything. Only an audit entry may be written about who read (features/admin.md BR-ADM-004) | 200 |
 | `POST` (collection) | Create | 201 with the created resource and a `Location` header |
 | `POST` (action) | State change (withdraw, publish, approve…) | 200 with the updated resource |
 | `PATCH` | Partial update, JSON Merge Patch (RFC 7396) | 200 with the updated resource |

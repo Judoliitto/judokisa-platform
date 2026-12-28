@@ -54,6 +54,9 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   { foreground: "navy-600", background: "sky-50", kind: "text", use: "current menu row" },
   { foreground: "muted", background: "sky-50", kind: "text", use: "current task's detail" },
   { foreground: "on-navy", background: "navy-800", kind: "text", use: "header Valikko hover" },
+  // RoleRow: a held role's row
+  { foreground: "ink", background: "sky-50", kind: "text", use: "held role's name" },
+  { foreground: "success-fg", background: "sky-50", kind: "text", use: "held role's granted" },
   // Link variant card: the competition name
   { foreground: "ink", background: "bg", kind: "large-text", use: "CompetitionCard name" },
   {

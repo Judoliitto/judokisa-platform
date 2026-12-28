@@ -60,7 +60,10 @@ export default [
       route("tulokset", "routes/manage-results.tsx"),
       route("tulokset/asetukset", "routes/manage-results-checklist.tsx"),
     ]),
+    // The administration (features/admin.md §5).
+    route("yllapito", "routes/admin-users.tsx"),
     // Component catalogue, local and preview only (design-system.md §5.1, BR-UI-010).
     route("_dev/ui", "routes/dev-ui.tsx"),
+    route("_dev/ui/yllapito", "routes/dev-ui-admin.tsx"),
   ]),
 ] satisfies RouteConfig;

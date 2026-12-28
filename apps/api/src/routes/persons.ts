@@ -1,6 +1,7 @@
 import type { ResourceFacts } from "@judokisa/authz";
 import { isUuidV7 } from "@judokisa/db";
 import { logId } from "@judokisa/log";
+import { recordPersonViewed, seesAsAdministrator } from "../persons/person-viewed.ts";
 import { parsePersonPatch } from "../persons/profile-input.ts";
 import { loadPersonResource } from "../persons/profile-repository.ts";
 import { updatePerson, viewPerson } from "../persons/update-person.ts";
@@ -29,8 +30,11 @@ export const personRoutes = [
     scope: personScope,
     handler: async (context) => {
       const { principal, services } = context;
-      const person = await viewPerson(services.db, principal, personIdOf(context));
+      const personId = personIdOf(context);
+      const person = await viewPerson(services.db, principal, personId);
       if (!person) throw problem(404, "not_found");
+      if (seesAsAdministrator(principal, personId))
+        await recordPersonViewed(services, principal, personId);
       return { body: person, headers: { etag: person.version } };
     },
   }),

@@ -13,6 +13,7 @@ import { listMyPeople } from "../delegations/list-my-people.ts";
 import { listPersonDelegations } from "../delegations/list-person-delegations.ts";
 import { listRequestsToDecide } from "../delegations/list-requests-to-decide.ts";
 import { parseNewChild } from "../delegations/new-child-input.ts";
+import { recordPersonViewed, seesAsAdministrator } from "../persons/person-viewed.ts";
 import { finnishToday } from "../principal.ts";
 import { problem, problemCode } from "../problem.ts";
 import { requestHash } from "../request-hash.ts";
@@ -140,14 +141,16 @@ export const delegationRoutes = [
       const { rows } = await services.db.query("SELECT 1 FROM persons WHERE id = $1", [personId]);
       return rows.length ? { personIds: [personId] } : null;
     },
-    handler: async ({ principal, params, services }) => ({
-      body: await listPersonDelegations(
-        services.db,
-        account(principal),
-        params["personId"] ?? "",
-        services.clock.now(),
-      ),
-    }),
+    handler: async ({ principal, params, services }) => {
+      const caller = account(principal);
+      const personId = params["personId"] ?? "";
+      const now = services.clock.now();
+      const body = await listPersonDelegations(services.db, caller, personId, now);
+      // Who a child's guardians are is among the details of the person's page (BR-ADM-004).
+      if (seesAsAdministrator(caller, personId))
+        await recordPersonViewed(services, caller, personId);
+      return { body };
+    },
   }),
   defineRoute({
     operationId: "approveDelegationRequest",

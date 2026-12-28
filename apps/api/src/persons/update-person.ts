@@ -1,14 +1,21 @@
-// updatePerson (features/identity-accounts.md BR-ID-022 to BR-ID-025, BR-REC-010, BR-AUTH-020): everything
-// that is sent is saved in one transaction, or nothing.
-import { authorize, type AccountPrincipal, type Principal } from "@judokisa/authz";
+// updatePerson (features/identity-accounts.md BR-ID-022 to BR-ID-025, BR-REC-010, BR-AUTH-020,
+// features/admin.md BR-ADM-007): everything that is sent is saved in one transaction, or nothing.
+import {
+  authorize,
+  isAdministratorOver,
+  type AccountPrincipal,
+  type Principal,
+} from "@judokisa/authz";
 import type { Clock, TransactionRunner, Tx } from "@judokisa/db";
 import { appendAudit } from "../audit.ts";
 import { nextUpdatedAt } from "../competitions/version.ts";
 import { finnishToday } from "../principal.ts";
 import { problemCode, type FieldIssue } from "../problem.ts";
 import { personEtag } from "./date-of-birth.ts";
+import { appendPersonViewed, seesAsAdministrator } from "./person-viewed.ts";
 import {
   AUDITED_FIELDS,
+  CONTACT_FIELDS,
   fieldRefusal,
   needsAdministrator,
   PERSON_FIELDS,
@@ -79,7 +86,11 @@ export function updatePerson(
       const changes = pick(patch, changed);
       await saveProfile(tx, personId, changes, nextUpdatedAt(person.updatedAt ?? new Date(0), now));
       const audited = AUDITED_FIELDS.filter((field) => changed.includes(field));
-      if (audited.length > 0) {
+      // An Administrator's change of contact details: which fields, never the values (BR-ADM-007).
+      const contactFields = isAdministratorOver(caller, personId)
+        ? CONTACT_FIELDS.filter((field) => changed.includes(field))
+        : [];
+      if (audited.length > 0 || contactFields.length > 0) {
         const via = relationship(caller, personId);
         await appendAudit(tx, {
           occurredAt: now,
@@ -89,10 +100,16 @@ export function updatePerson(
           action: "person_changed",
           entityType: "person",
           entityId: personId,
-          before: pick(person, audited),
-          after: pick(patch, audited),
+          before: audited.length > 0 ? pick(person, audited) : null,
+          after: {
+            ...pick(patch, audited),
+            ...(contactFields.length > 0 ? { contactFields } : {}),
+          },
         });
       }
+    } else if (seesAsAdministrator(caller, personId)) {
+      // Nothing to save, but the answer has the person's details (BR-ADM-004).
+      await appendPersonViewed(tx, caller, personId, now);
     }
     // The change itself can end or give rights: a date of birth decides both.
     const callerNow = await reloadCaller(tx, principal, personId, today);

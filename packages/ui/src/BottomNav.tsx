@@ -18,7 +18,10 @@ export interface BottomNavProps {
   onMenuPress: () => void;
 }
 
-const ICONS: Record<NavigationSection, LucideIcon> = {
+// The administration is never in the bar (BR-UI-011): on its pages no item is current.
+type BarSection = Exclude<NavigationSection, "admin">;
+
+const ICONS: Record<BarSection, LucideIcon> = {
   competitions: CalendarDays,
   search: Search,
   personal: User,
@@ -46,8 +49,8 @@ export function BottomNav({
       <ul className="flex min-h-16">
         {links
           .filter(
-            (link): link is NavigationLink & { section: NavigationSection } =>
-              link.main === true && link.section !== "tasks",
+            (link): link is NavigationLink & { section: BarSection } =>
+              link.main === true && link.section !== "tasks" && link.section !== "admin",
           )
           .map((link) => {
             const Icon = ICONS[link.section];
