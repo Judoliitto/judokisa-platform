@@ -56,7 +56,12 @@ describe("blacklist and deactivation (S2-5)", () => {
   const bearer = (token: string) => ({ authorization: "Bearer " + token });
   const setStatus = (accountId: string, status: AccountStatus) =>
     transactions.write("account.status", (tx) =>
-      setAccountStatus(tx, accountId, status, clock.now()),
+      setAccountStatus(
+        tx,
+        accountId,
+        status === "blacklisted" ? { status, reason: "Test" } : { status },
+        clock.now(),
+      ),
     );
   async function emailSignIn(email: string) {
     const response = await app().request("/api/v1/auth/local/email", {

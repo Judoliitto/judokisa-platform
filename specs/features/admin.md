@@ -7,7 +7,7 @@
 | **Requirements** | [§2.2](../requirements/2-roles-and-permissions.md#22-federation-roles), [§2.7](../requirements/2-roles-and-permissions.md#27-permission-matrix) user rows, [§2.8](../requirements/2-roles-and-permissions.md#28-audit-log), [§4.14](../requirements/4.14-accounts-and-sign-in.md), [§8](../requirements/8-screens.md) User management |
 | **UX flows** | F10 (users and roles) |
 | **Depends on** | [authorization.md](../authorization.md) §6–§10, [domain-model.md](../domain-model.md) §3 and §8, [features/identity-accounts.md](identity-accounts.md) (profile, blacklist, deactivation), [features/delegations.md](delegations.md), [privacy-and-data.md](../privacy-and-data.md) §7, [design-system.md](../design-system.md) §5.3 |
-| **Last updated** | 28.12.2026 |
+| **Last updated** | 29.12.2026 |
 
 ## 1. Goal
 
@@ -48,13 +48,15 @@ Let the federation's Administrators find a person, correct their details, decide
 | `searchUsers` | `POST /users/search` | `user.manage` | No | Body: `q`, `role`, `accountStatus`, `hasLogin`, `cursor` (BR-ADM-001, BR-ADM-002). The search text is never in the URL or in logs |
 | `getUser` | `GET /users/{personId}` | `user.manage` | No | The person, the account, all their roles and their family links. Has the person's `ETag` for `updatePerson`. Writes the audit entry of BR-ADM-004 |
 | `listUserHistory` | `GET /users/{personId}/history` | `audit_log.view` | No | BR-ADM-014. Newest first, cursor pagination |
-| `grantFederationRole` | `POST /accounts/{accountId}/federation-roles` | `user.manage` | No | Body: `role`. A role already held changes nothing |
-| `removeFederationRole` | `POST /accounts/{accountId}/federation-roles/{role}/remove` | `user.manage` | No | 409 `own_administrator_role`, 409 `last_administrator` |
+| `grantFederationRole` | `POST /accounts/{accountId}/federation-roles` | `user.manage` | No | Body: `role`. A role already held changes nothing. 409 `account_not_active` (BR-ADM-009) |
+| `removeFederationRole` | `POST /accounts/{accountId}/federation-roles/{role}/remove` | `user.manage` | No | A role that isn't held changes nothing. 409 `own_administrator_role`, 409 `last_administrator` |
 | `deactivateAccount` | `POST /accounts/{accountId}/deactivate` | `user.manage` | No | 409 `own_account`, 409 `last_administrator` |
-| `blacklistAccount` | `POST /accounts/{accountId}/blacklist` | `user.manage` | No | Body: `reason`. The same refusals as `deactivateAccount` |
+| `blacklistAccount` | `POST /accounts/{accountId}/blacklist` | `user.manage` | No | Body: `reason`, at most 1,000 characters. The same refusals as `deactivateAccount` |
 | `reactivateAccount` | `POST /accounts/{accountId}/reactivate` | `user.manage` | No | Also takes an account off the blacklist |
 
 A person's details are changed with the existing `updatePerson` (identity-accounts.md §4). No new permission action is needed. `GET` caching: `private`. The operations are added to `api/openapi.yaml` when they are built.
+
+The five operations that change an account answer its ID, status and federation roles, without personal data. They take no `If-Match`: the later choice wins (section 10), and repeating one changes nothing and writes no audit entry.
 
 ## 5. UI states
 
@@ -318,8 +320,10 @@ None in slice 9a. Whether Administrators are told about a new Administrator is Q
 - **Two Administrators edit the same person:** the later save is refused with 412 (`If-Match`), and the page offers the new details.
 - **The role is removed while the Administrator has a page open:** the next request answers 403, and the page changes to "not found".
 - **A minor with the Administrator role:** may change other people's records like any Administrator, but the age rules hold for their own (BR-ADM-009). Another Administrator or a guardian makes those changes.
-- **A blacklisted account is deactivated, or the other way round:** the later choice replaces the earlier one. Reactivating ends both.
+- **A blacklisted account is deactivated, or the other way round:** the later choice replaces the earlier one. Reactivating ends both. Blacklisting again with another reason replaces the reason and the time.
 - **An account with competition or club roles is shut out:** the roles stay but can't be used. The page lists the competitions, so that somebody else can be made responsible.
+- **Two last Administrators act on each other at the same moment:** every change of a role or an account's status first updates one shared row (`administration_locks`), so the second one runs again and finds what the first one saved. It gets 409 `last_administrator`.
+- **Somebody who created a competition loses the role Commission:** they are still its Competition Manager, and so may create more competitions (BR-CMP-006) until that place is removed too.
 - **All Administrators have lost their access:** they are still active, so the command refuses. One of their accounts is recovered through its email or, if that is lost, by somebody with approved access to production (operations.md §11).
 
 ## 11. Open questions
@@ -329,3 +333,4 @@ None in slice 9a. Whether Administrators are told about a new Administrator is Q
 | Q9 — How long audit entries are kept | 2 years, also for `person_viewed` | Section 9 |
 | Q40 — A second sign-in factor for federation roles | Not required | Out of scope of 9a |
 | Q188 — Are the other Administrators told about a new Administrator | No, it shows only in the history | Section 8 |
+| Q193 — Details of changing roles and account statuses | As in sections 4 and 10 | Sections 4 and 10 |
