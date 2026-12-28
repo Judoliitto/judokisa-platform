@@ -76,7 +76,9 @@ Decided by Markus on 22.12.2026 (decision Q109). Prototype: [design/navigation-p
 
 **Omat is the hub of the personal pages** (Q144, mockup [design/omat-navigation-mockup.html](design/omat-navigation-mockup.html)). It has four groups: Ilmoittautumiset, Tehtävät, Henkilöt and Tili. There is no sub navigation: people come for one page and leave, and competition management already has tabs. The menus are shortcuts to the pages used most (Ilmoittautumiset, Henkilöt, Omat tiedot and the tasks), not a list of every page.
 
-**Why the bar is the same signed in and out:** public pages are cached and are the same for every visitor (ADR-0007), so anything that depends on the session is added in the browser after the page loads. A bar that never changes is right in the cached page and never jumps. Only the web account button changes after load, and it keeps its width.
+**Ylläpito is a section of its own** (Q190), for the federation's Administrators and apart from Omat: the last tab in the web header, and its own group at the top of Valikko on the phone. Unlike Omat, it gets a sub navigation once it has more than one view.
+
+**Why the bar is the same signed in and out:** public pages are cached and are the same for every visitor (ADR-0007), so anything that depends on the session is added in the browser after the page loads. A bar that never changes is right in the cached page and never jumps. Only the web header changes after load: the account button, which keeps its width, and for Administrators the Ylläpito tab, which comes last.
 
 **Still open:** whether the bar hides while scrolling down (Q112).
 
