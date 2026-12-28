@@ -20,6 +20,8 @@ Unauthenticated visitors (**Public**) can view all public pages: competition lis
 
 Assigned by an Administrator. Apply to all competitions and data. Whether federation roles require a second sign-in factor is an open question (Q40).
 
+There is always at least one active Administrator. An Administrator can't remove their own Administrator role, or deactivate or blacklist themselves; another Administrator does it (Q184). The first Administrator of an environment is made with a command, by a person with approved access to it (Q185).
+
 | Role | Purpose |
 |---|---|
 | **Administrator** | Full access to everything, including user management, role assignment, GDPR operations, identity merge review, clubs, SuomiSport sync *(on hold)* and system configuration |
@@ -136,6 +138,8 @@ Legend: ✓ = allowed · **own** = records the user created, records about thems
 
 The system records an audit entry (who, what, when, before/after values) for:
 - Federation role, competition staff and Club Representative assignments and removals
+- Deactivating, blacklisting and reactivating an account
+- An Administrator opening a person's details, when only the Administrator role lets them see the person (Q186)
 - Delegation requests, approvals (including the verification method), rejections, revocations, blocks and automatic expiry at 18
 - Sign-in email changes, sign-in method links and removals, and changes to identity fields (name, date of birth, gender)
 - Person merges and identity claims, including guardian invites to claim an account (§4.16)
