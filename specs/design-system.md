@@ -7,7 +7,7 @@
 | **Requirements** | [§7](requirements/7-non-functional.md) Accessibility, Performance, Maintainability; [§4.15](requirements/4.15-language-support.md) |
 | **UX flows** | F1–F10 |
 | **Depends on** | ux-brief.md §3, §3a, §6; the prototype in design/; ADR-0007 (React Router v8); developer-experience.md |
-| **Last updated** | 26.12.2026 |
+| **Last updated** | 29.12.2026 |
 
 ## 1. Goal
 
@@ -126,7 +126,7 @@ Where the prototype gives a range, slice 0a fixes one value per token and record
 
 | Token group | Value | Class |
 |---|---|---|
-| Breakpoints | `md` 768 px; `lg` 1024 px, where the web layout starts | `md:`, `lg:` |
+| Breakpoints | `md` 768 px; `lg` 1024 px, where the web layout starts; `xl` 1152 px, below which the web header is tighter (slice 9a) | `md:`, `lg:`, `max-xl:` |
 | Skew | −8°, −10°, −12° | `skew-control` and `unskew-control` (counter-skew) in packages/ui; `skew-block` and `unskew-block` for date blocks (slice 1) |
 | Radius | 3 px buttons, panels, search; 12 px inputs and cards on phone; 999 px chips | `rounded-sm`, `rounded-lg`, `rounded-full` |
 | Borders | 1.5 px outline buttons | `border-outline` in packages/ui |
@@ -156,7 +156,7 @@ Where the prototype gives a range, slice 0a fixes one value per token and record
 |---|---|---|
 | Low window | Under 30rem high, or at least that | `short:`, `tall:` in packages/ui |
 | Bottom bar | 64 px plus the device's safe area; the same room left under the page | `min-h-16`, `pb-safe`, `pb-bottom-nav` in packages/ui |
-| Account button | 216 px (13.5 rem), signed in or out; a longer name wraps | `w-account` |
+| Account button | 216 px (13.5 rem), signed in or out; a longer name wraps. Slice 9a: narrower where the tabs need the room (§5.3) | `w-account` |
 | Current row | 4 px `sky-500` edge inside, on `sky-50` | `shadow-current` |
 
 **Fixed in slice 4b** (competitor list mockup):
@@ -184,6 +184,13 @@ Where the prototype gives a range, slice 0a fixes one value per token and record
 | Table | 256 px (16 rem) of its own space: narrower, as with very large text on a phone, a pool table is shown as a list | `@table:` |
 | Bracket column | 13 to 17 rem, what lets all rounds fit between those | `bracket`, `w-bracket-column`, `grid-cols-bracket` in packages/ui |
 | Pool table | At least 2 rem for each competitor's column and 11.5 rem for the rest | `min-w-pool` in packages/ui |
+
+**Fixed in slice 9a** (F10 mockup):
+
+| Token group | Value | Class |
+|---|---|---|
+| Header, 1024–1151 px | 16 px between the logo, the tabs and the rest; 8 px at each side of a tab | `lg:max-xl:` in `PageShell` and `Link` (`nav`) |
+| Account button's name | Shown while the button has 176 px (11 rem) | `@max-account-name:` in `AccountMenu` |
 
 ### 4.4 Logo
 
@@ -245,11 +252,16 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | File chooser with a drop area, and numbered instructions: `FileChooser`, `InstructionList` | Base | — | 7 |
 | Live indicator, match row, score badge | Domain | Match row | Later |
 | Info page blocks | Domain | Info page blocks | Later |
+| Administration: `RoleList` and `RoleRow`, `ChangeHistory`, `ValueChange`, `DialogSubject` | Domain | — | 9a |
 
 **Built so far** (`packages/ui`; every one up to slice 2 is in the catalogue, §5.1, the slice 3 components join it with the screens that use them, and the slice 4 and 5 ones are in it from the start):
 
 | Component | Slice | Notes |
 |---|---|---|
+| `RoleList`, `RoleRow` | 9a | The federation roles of a person: a row has the role's name, what it allows and one button, "Grant" or "Remove", named for the role (`actionName` starts with the button's text). A held role has a tint, a `sky-500` edge and the words of `granted` as a `success` `StatusBadge` (BR-UI-009). `lockedReason` disables the button and says why under the row; `disabledBy` disables it for a reason shown elsewhere, e.g. a `Notice` over the list. The button stays the same element when the role changes, so focus returns to it from the dialog |
+| `ChangeHistory` | 9a | A change history, newest first as given: from `lg` a `Table` of time, actor, what, before and after; below it a list with what first, then the time and actor, then before and after. An entry without `values`, such as opening a page, is quieter and has no before and after. `isNotStored` mutes values that aren't kept. `emptyText` without entries |
+| `ValueChange` | 9a | A value as it is and as it would be, side by side with an arrow, each with a label and a `detail`, e.g. a date of birth and the age |
+| `DialogSubject` | 9a | Whom a dialog is about to act on: initials, the name and a `details` line that tells two people of one name apart |
 | `PageShell` | 0a, 3b | The page frame and, when given `links`, the site's navigation (§5.3, props in §5.3.1). Until `apps/web` passes `links` (#311) it draws the app's own `nav` and `actions`, and the footer carries "Omat kilpailut" and "Seurat" (#190) |
 | `BottomNav`, `ValikkoSheet`, `AccountMenu` | 3b | The parts of the navigation (§5.3.1). `PageShell` draws them; screens don't place them |
 | `Button` | 0a, 2, 4b | `primary`, `secondary`, `accent`; slice 4b adds `text`, underlined and without a box, for a small action such as "Clear filters"; slice 2 adds an optional `description`, a `meta` line under the label that is the button's accessible description (the sign-in persona shortcuts). Slice 3 adds `danger` and `danger-outline`, and `disabledReason`: the button is disabled and the reason is shown under it as its description; slice 4d adds `secondary-on-navy`, the outlined button on a navy surface |
@@ -275,8 +287,8 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | `BilingualField` | 3 | A Finnish and an optional English value of one text, side by side from `md`, as `TextField` or `TextArea`. Each input has its `lang`; the English one says it is optional and, while empty, what readers see instead. Only the Finnish one can be required |
 | `TabNav` | 1, 3, 6 | Tabs that don't fit wrap to a new row, and a name wider than the window (large text) breaks inside its tab. `overflow="scroll"` (slice 3, the management pages) keeps one row that scrolls sideways and shows the current tab; public pages keep wrapping, so no tab is off screen (BR-UI-008). The bar is sticky in a window at least 30rem high (`tall:`) and scrolls away with the page in a lower one, such as 320 × 640 with 200 % text, where it would cover much of the window (WCAG 1.4.10). While it sticks, what takes focus scrolls clear of it (WCAG 2.4.11); a `FilterTable`'s sticky headings stick under it, however tall it is Slice 6 adds `isInContent`, for tabs that switch a part of a page, as on the private competitor record: they line up with that part, and opening one keeps the scroll position |
 | `Notice` | 1, 3 | `info`, `warning`, `error`; `banner` or `block`. Slice 3 adds `size="compact"` (body-size title, an icon and a 4 px left edge, for forms, panels and dialogs), `actions`, and `isLive` for a notice that appears later: its live region is in the page first and the text follows 100 ms after, so that screen readers announce it (a server-rendered notice has its text at once) |
-| `Dialog`, `ConfirmDialog` | 3 | React Aria's modal dialog: a bottom sheet on the phone, a centred panel on the web with a navy top edge (red for `danger`). Focus is trapped and returns on close; Escape and the close button close it, a click outside does not. In a window at least 30rem high (`tall:`) the content scrolls between the heading and the actions; in a lower one the whole dialog scrolls, so that they don't leave the content without room (WCAG 1.4.10). A long word in an action breaks inside its button. `ConfirmDialog` is an `alertdialog` with Cancel and confirm buttons, and can require a name to be typed first (`typed`). Slice 3b adds `uppercaseTitle` (Valikko) |
-| `Table` | 3 | A table with a caption and row headers from `md`; on the phone the same rows as a list. Sorting is added with the first screen that sorts. Slice 6 adds `phone` on a row: its own content on the phone, in place of the cells under one another |
+| `Dialog`, `ConfirmDialog` | 3 | React Aria's modal dialog: a bottom sheet on the phone, a centred panel on the web with a navy top edge (red for `danger`). Focus is trapped and returns on close; Escape and the close button close it, a click outside does not. In a window at least 30rem high (`tall:`) the content scrolls between the heading and the actions; in a lower one the whole dialog scrolls, so that they don't leave the content without room (WCAG 1.4.10). A long word in an action breaks inside its button. `ConfirmDialog` is an `alertdialog` with Cancel and confirm buttons, and can require a name to be typed first (`typed`). Slice 9a adds `reason`, a required `TextArea`: confirming without it shows `missingText` on the field and moves the focus there, and `onConfirm` gets the trimmed text; and `confirmVariant`, e.g. a navy button in a red-edged dialog. Slice 3b adds `uppercaseTitle` (Valikko) |
+| `Table` | 3 | A table with a caption and row headers from `md`; on the phone the same rows as a list. Slice 9a adds `from="lg"`, for a table of long columns, and `isTopAligned`. Sorting is added with the first screen that sorts. Slice 6 adds `phone` on a row: its own content on the phone, in place of the cells under one another |
 | `FilterTable` | 4b | Rows that the reader filters, searches and sorts in the browser; all of them are in the server-rendered page. From `lg` a table: every column with `compare` sorts from its heading (a button; `aria-sort` on the sorted column), headings stick under the tab bar, following its height (at the top of the window when the bar scrolls away), a focused control in a row scrolls clear of the bar and the headings (WCAG 2.4.11), and the filters and the search are one row. Below `lg` a list of two lines per row (`item`: `title` and `titleEnd` in `text-athlete`, `detail` and `detailEnd` in `text-body`, `extra` for chips and row actions), and the search and one button that opens the filters and a sort choice. Parts that don't fit wrap; nothing is cut off. Each filter is a `Select`, and its choices may depend on the filters before it. The `summary` line is announced when it changes, has "Clear filters" while something is filtered, and no matches is said in the rows' place. A column without `compare` and with `isHeaderHidden` holds row actions. A `view` is the choice of which rows the table is about, e.g. a status: first among the filters, on the phone above the search; choosing clears the filters and takes that view's order; with a view the filters are three to a row. `isDense` narrows the cells of a table with many columns. Slice 4d: `givenChoices` sets the filters at first and again whenever it changes, e.g. from the page's address on Back, keeping the typed search and the order; a value that isn't offered is ignored. `initialState` and `onStateChange` let the screen put back the filters, search and order, e.g. on Back from a row's page. `selection` adds a checkbox to each selectable row and one that selects every row shown (indeterminate when some are), in the heading from `lg` and above the list below it; chosen rows are on `sky-50`. The screen holds the chosen keys and drops the ones that are gone or no longer selectable. The selection stays through filtering, searching and sorting, and a `SelectionBar` under the rows says how many are chosen and hidden, with the screen's `actions` on them. Without a selectable row there are no boxes |
 | `SectionNav` | 3 | The sections of a long page as links, each with an optional warning mark and word, e.g. "puuttuu" |
 | `ReadOnlyField`, `ReadOnlyNote` | 3 | A value on a surface box with its label, or "Ei asetettu"; the lock note of a section the reader may not change. Slice 5 adds `reason` on the field: the lock note under one value |
@@ -320,7 +332,7 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 
 ### 5.1 Component catalogue
 
-A local-only page, `/_dev/ui`, shows every component in every state, in Finnish and English, on phone and web widths. Agents and reviewers check it before building something new. It is refused in staging and production, like the other development features (BR-DEV-005). Its class results are the made-up ones of the package's tests, exported as `@judokisa/ui/results-fixtures`: an entry point for the catalogue and tests only, never for a product page.
+A local-only page, `/_dev/ui`, shows every component in every state, in Finnish and English, on phone and web widths. `/_dev/ui/yllapito` is its page of the administration (slice 9a): a `PageShell` of its own as an Administrator sees it, with all five header tabs; `?nimi=pitka` gives the account a long name. Its route's `handle.ownFrame` makes the app draw no frame around it. Agents and reviewers check it before building something new. It is refused in staging and production, like the other development features (BR-DEV-005). Its class results are the made-up ones of the package's tests, exported as `@judokisa/ui/results-fixtures`: an entry point for the catalogue and tests only, never for a product page.
 
 The web server reads `JUDOKISA_ENV` (`local`, `preview`, `staging`, `production`; a built server without it counts as `production`) and `JUDOKISA_DEV_UI_CATALOGUE` (`on` or `off`; on by default locally and in preview stacks). With the catalogue `on` in staging or production the server does not start, and the error names the setting (AC-UI-007).
 
@@ -377,7 +389,9 @@ On the phone Henkilöt and Tili appear once the tasks have loaded or failed, so 
 
 **Signed in or out, the bar and the web header links are the same,** so the server-rendered, cached page is right for every visitor (ADR-0007). Only the web account button changes once the session is restored in the browser, and it keeps its width so nothing moves. For those who may open the administration, Ylläpito then appears too, last in the row, so the other links stay in place.
 
-**Ylläpito** (Q190, slice 9a, not built) is the section of the administration pages (features/admin.md BR-ADM-017). The bottom bar keeps its four items for everyone, and on admin pages none of them is the current one. On the phone Ylläpito is a group of its own at the top of Valikko. Its views get a sub navigation under the header when there is more than one, unlike Omat, which has none (Q144).
+**Ylläpito** (Q190, slice 9a) is the section of the administration pages (features/admin.md BR-ADM-017). The bottom bar keeps its four items for everyone, and on admin pages none of them is the current one. On the phone Ylläpito is a group of its own at the top of Valikko; its row is the current one on every admin page, as the header's tab is. The account menu doesn't list it. Its views get a sub navigation (`TabNav`, `overflow="scroll"`) under the header when there is more than one, unlike Omat, which has none (Q144). `PageShell` and its parts draw it; `apps/web` adds the link with the first admin page (#856).
+
+**Five tabs on the web:** from 1024 to 1151 px the gaps are narrower. The account button is 216 px wide where there is room, and otherwise takes what the tabs leave; under 176 px it shows the avatar and chevron only, and the name stays its accessible name (Q194). Its width never depends on its content, so nothing moves when the session is restored.
 
 #### 5.3.1 Components and their props
 
@@ -385,10 +399,10 @@ On the phone Henkilöt and Tili appear once the tasks have loaded or failed, so 
 
 | Prop | What it is |
 |---|---|
-| `links` | The one list: `{ label, href, section, who, main? }`, in the order shown. `section` is `competitions` (public: Valikko's first group and the web header), `search` (Haku), `personal` (the person's own group of Valikko and the account menu; with `who: "everyone"`, Omat, also in the web header) or `tasks` (under Tehtävät, after the competitions: "Kaikki tehtävät"). `who` is `everyone` or `signedIn`. `main` marks Kilpailut, Haku and Omat, the bar's three links: Valikko lists them only when opened from the header, the account menu never |
+| `links` | The one list: `{ label, href, section, who, main? }`, in the order shown. `section` is `competitions` (public: Valikko's first group and the web header), `search` (Haku), `personal` (the person's own group of Valikko and the account menu; with `who: "everyone"`, Omat, also in the web header), `tasks` (under Tehtävät, after the competitions: "Kaikki tehtävät") or `admin` (Ylläpito, at most one link: last in the web header and Valikko's first group). `who` is `everyone`, `signedIn` or `administrators` (those whose session has `mayAdminister`). `main` marks Kilpailut, Haku and Omat, the bar's three links: Valikko lists them only when opened from the header, the account menu never |
 | `section` | The page's section, which marks the active item |
 | `currentHref` | The page's address as the links give it. It marks the header link, Valikko row or menu item of the page itself; without a match the header marks the section's page |
-| `session` | `{ state: "signedOut", signInHref, createAccountHref? }` or `{ state: "signedIn", name, role?, picture?, tasks?, onSignOut }`; `tasks` are `{ label, href, detail }`. Left out where nobody can sign in. A server-rendered page passes `signedOut` |
+| `session` | `{ state: "signedOut", signInHref, createAccountHref? }` or `{ state: "signedIn", name, role?, picture?, tasks?, mayAdminister?, onSignOut }`; `tasks` are `{ label, href, detail }`. Left out where nobody can sign in. A server-rendered page passes `signedOut` |
 | `language` | `{ current: { lang, label }, other: { lang, label, short, switchLabel, href } }` |
 | `labels` | `menu`, `closeMenu`, `tasks`, `language`, `signIn`, `createAccount`, `signOut`, from the message catalogue |
 | `navLabel` | The accessible name of the bar and the header's links |

@@ -92,7 +92,7 @@ const VARIANTS: Record<LinkVariant, string> = {
     "font-semibold text-navy-600 no-underline data-hovered:text-navy-800 data-hovered:underline",
   header:
     "inline-flex min-h-11 min-w-11 items-center justify-center px-2 font-display text-tab font-bold text-on-navy uppercase data-hovered:underline",
-  nav: "inline-flex h-full items-center border-b-4 border-transparent px-4 font-display text-tab font-bold tracking-wide text-on-navy uppercase data-current:border-sky-500 data-hovered:border-sky-300",
+  nav: "inline-flex h-full items-center border-b-4 border-transparent px-4 font-display text-tab font-bold tracking-wide text-on-navy uppercase data-current:border-sky-500 data-hovered:border-sky-300 lg:max-xl:px-2",
   footer: "text-on-navy underline underline-offset-2 data-hovered:text-sky-200",
   button:
     "inline-flex min-h-11 items-center justify-center rounded-sm border-outline border-navy-600 bg-bg px-5 py-2 font-body text-body font-semibold text-navy-600 no-underline data-current:bg-navy-600 data-current:text-on-navy data-hovered:bg-surface data-pressed:bg-surface data-current:data-hovered:bg-navy-800",

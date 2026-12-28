@@ -2,7 +2,7 @@
 // and PageShell draws it as the bottom bar, Valikko, the web header and the account menu.
 
 /** The part of the site a page belongs to. It decides the active item (Q110). */
-export type NavigationSection = "competitions" | "search" | "personal";
+export type NavigationSection = "competitions" | "search" | "personal" | "admin";
 
 export interface NavigationLink {
   /** From the message catalogue. */
@@ -12,11 +12,16 @@ export interface NavigationLink {
    * competitions: a public link. In Valikko's first group and, for `who: "everyone"`, the web
    * header. search: Haku. personal: in the signed-in person's group of Valikko and the account
    * menu; with `who: "everyone"` (Omat) also in the web header. tasks: under "Tehtävät", after
-   * the competitions themselves ("Kaikki tehtävät").
+   * the competitions themselves ("Kaikki tehtävät"). admin: the administration (Ylläpito), at most
+   * one link, with `who: "administrators"`: the last link of the web header and its own group at
+   * the top of Valikko.
    */
   section: NavigationSection | "tasks";
-  /** signedIn: left out until somebody is signed in. */
-  who: "everyone" | "signedIn";
+  /**
+   * signedIn: left out until somebody is signed in. administrators: left out unless the session
+   * says `mayAdminister`. Hiding is for clarity only; the backend decides who may do what.
+   */
+  who: "everyone" | "signedIn" | "administrators";
   /**
    * The section's own page: one of the bottom bar's three links, Kilpailut, Haku and Omat. At
    * most one per section, always `who: "everyone"`, so the bar is the same for every visitor.
@@ -53,6 +58,8 @@ export type NavigationSession =
       /** The profile picture's address on our own origin. */
       picture?: string;
       tasks?: readonly NavigationTask[];
+      /** The person may open at least one page of the administration (BR-ADM-017). */
+      mayAdminister?: boolean;
       onSignOut: () => void;
     };
 
@@ -94,5 +101,10 @@ export function visibleLinks(
   links: readonly NavigationLink[],
   session: NavigationSession | undefined,
 ): NavigationLink[] {
-  return links.filter((link) => link.who === "everyone" || session?.state === "signedIn");
+  const signedIn = session?.state === "signedIn" ? session : undefined;
+  return links.filter(
+    (link) =>
+      link.who === "everyone" ||
+      (signedIn && (link.who === "signedIn" || signedIn.mayAdminister === true)),
+  );
 }

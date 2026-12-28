@@ -9,6 +9,7 @@ import {
   type NavigationLabels,
   type NavigationLanguage,
   type NavigationLink,
+  type NavigationSection,
   type NavigationSession,
 } from "./navigation.ts";
 
@@ -18,6 +19,8 @@ export interface ValikkoSheetProps {
   links: readonly NavigationLink[];
   /** The address of the page shown now, marked with aria-current="page". */
   currentHref?: string | undefined;
+  /** The page's section: on any page of the administration its row is the current one. */
+  section?: NavigationSection | undefined;
   session?: NavigationSession | undefined;
   language?: NavigationLanguage | undefined;
   labels: NavigationLabels;
@@ -30,16 +33,17 @@ export interface ValikkoSheetProps {
 
 function Row({
   href,
-  isCurrent,
+  current,
   children,
 }: {
   href: string;
-  isCurrent: boolean;
+  /** page: the row's own page. true: a page below it. */
+  current?: "page" | "true" | undefined;
   children: ReactNode;
 }) {
   return (
     <li>
-      <Link variant="row" href={href} {...(isCurrent ? { "aria-current": "page" as const } : {})}>
+      <Link variant="row" href={href} {...(current && { "aria-current": current })}>
         <span className="min-w-0 wrap-break-word hyphens-auto">{children}</span>
         <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-navy-600" />
       </Link>
@@ -104,6 +108,7 @@ export function ValikkoSheet({
   onOpenChange,
   links,
   currentHref,
+  section,
   session,
   language,
   labels,
@@ -124,9 +129,11 @@ export function ValikkoSheet({
   ];
   const tasks = signedIn?.tasks ?? [];
   const taskLinks = visible.filter((link) => link.section === "tasks");
+  const adminLinks = visible.filter((link) => link.section === "admin");
+  const currentPage = (href: string) => (href === currentHref ? ("page" as const) : undefined);
   const rows = (group: readonly NavigationLink[]) =>
     group.map((link) => (
-      <Row key={link.href} href={link.href} isCurrent={link.href === currentHref}>
+      <Row key={link.href} href={link.href} current={currentPage(link.href)}>
         {link.label}
       </Row>
     ));
@@ -146,12 +153,28 @@ export function ValikkoSheet({
           if ((event.target as Element).closest("a")) onOpenChange(false);
         }}
       >
-        <ul>{rows(general)}</ul>
+        {/* The administration is a group of its own, first (design-system.md §5.3). */}
+        {adminLinks.length > 0 && (
+          <ul className="mb-3 border-b border-line">
+            {adminLinks.map((link) => (
+              <Row
+                key={link.href}
+                href={link.href}
+                current={currentPage(link.href) ?? (section === "admin" ? "true" : undefined)}
+              >
+                {link.label}
+              </Row>
+            ))}
+          </ul>
+        )}
+        <ul className={cx(adminLinks.length > 0 && general.length > 0 && "border-t border-line")}>
+          {rows(general)}
+        </ul>
         {signedIn && <Group title={signedIn.name}>{rows(personal)}</Group>}
         {tasks.length || taskLinks.length ? (
           <Group title={labels.tasks}>
             {tasks.map((task) => (
-              <Row key={task.href} href={task.href} isCurrent={task.href === currentHref}>
+              <Row key={task.href} href={task.href} current={currentPage(task.href)}>
                 <span className="block">{task.label}</span>
                 <span className="block text-meta font-regular text-muted">{task.detail}</span>
               </Row>

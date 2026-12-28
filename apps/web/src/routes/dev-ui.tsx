@@ -21,6 +21,7 @@ import {
 } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
 import { pathInLocale } from "../i18n/locale";
+import { DevUiAdmin } from "../components/DevUiAdmin";
 import { DevUiF2 } from "../components/DevUiF2";
 import { DevUiF4 } from "../components/DevUiF4";
 import { DevUiF8 } from "../components/DevUiF8";
@@ -413,6 +414,19 @@ export default function DevUi({ loaderData }: Route.ComponentProps) {
 
       <Section title={t("devUi.results")}>
         <DevUiResults pathname={pathname} />
+      </Section>
+
+      <Section title={t("devUi.admin.title")}>
+        <p className="text-muted">{t("devUi.admin.intro")}</p>
+        <p className="flex flex-wrap gap-x-6">
+          <Link variant="action" href={pathInLocale("/_dev/ui/yllapito", locale)}>
+            {t("devUi.admin.frame")}
+          </Link>
+          <Link variant="action" href={`${pathInLocale("/_dev/ui/yllapito", locale)}?nimi=pitka`}>
+            {t("devUi.admin.frameLong")}
+          </Link>
+        </p>
+        <DevUiAdmin />
       </Section>
 
       <Section title={t("devUi.pageShell")}>

@@ -1,3 +1,4 @@
+import type { Ref } from "react";
 import {
   FieldError,
   Label,
@@ -21,6 +22,8 @@ export interface TextAreaProps
   description?: string | undefined;
   /** Why the value is not accepted. Shown below the field and marks it invalid. */
   errorMessage?: string | undefined;
+  /** The text box itself, e.g. to move the focus to it. */
+  textAreaRef?: Ref<HTMLTextAreaElement>;
 }
 
 /** A multi-line TextField with the same label, hint and error (design-system.md §5). */
@@ -34,6 +37,7 @@ export function TextArea({
   description,
   errorMessage,
   lang,
+  textAreaRef,
   ...props
 }: TextAreaProps) {
   return (
@@ -46,6 +50,7 @@ export function TextArea({
         <LabelText label={label} note={note} flag={flag} tone={labelTone ?? "muted"} />
       </Label>
       <AriaTextArea
+        {...(textAreaRef && { ref: textAreaRef })}
         {...(lang && { lang })}
         rows={rows}
         {...(placeholder && { placeholder })}

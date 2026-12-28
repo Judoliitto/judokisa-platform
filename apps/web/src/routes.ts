@@ -62,5 +62,6 @@ export default [
     ]),
     // Component catalogue, local and preview only (design-system.md §5.1, BR-UI-010).
     route("_dev/ui", "routes/dev-ui.tsx"),
+    route("_dev/ui/yllapito", "routes/dev-ui-admin.tsx"),
   ]),
 ] satisfies RouteConfig;
