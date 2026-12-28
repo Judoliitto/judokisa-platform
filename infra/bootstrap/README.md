@@ -1,0 +1,47 @@
+# Setting up an AWS account for CI
+
+[account.yaml](account.yaml) creates what CI needs before it can deploy: the trust in this repository's GitHub Actions, the deploy and preview roles, the limit on the roles CI may create, and the bucket and key for the Pulumi state. A person with admin access to the account runs it. CI can't change any of it, and agents don't get credentials for this step.
+
+The KMS key costs about one dollar a month. The rest costs close to nothing.
+
+## 1. GitHub
+
+1. In **Settings → Environments**, create `staging` and `staging-preview`. In both, set **Deployment branches and tags** to **Selected branches and tags** and add only `main`.
+2. In **Settings → Secrets and variables → Actions**, add the repository secret `AWS_STAGING_ACCOUNT_ID` with the 12-digit account number. It isn't a password, but as a secret it is masked in the public logs.
+
+Do this before step 2. An environment without a branch rule would let any branch deploy.
+
+## 2. AWS
+
+Sign in with your own login, not the owner's:
+
+```sh
+aws login --region eu-north-1
+```
+
+Check that the account number is the staging account's:
+
+```sh
+aws sts get-caller-identity
+```
+
+Create the resources from an up-to-date `main`:
+
+```sh
+aws cloudformation deploy --region eu-north-1 --stack-name judokisa-bootstrap --template-file infra/bootstrap/account.yaml --capabilities CAPABILITY_NAMED_IAM
+```
+
+The same command applies later changes to the file. Sign out with `aws logout` when you are done, so that nothing else on your computer can use the admin session.
+
+## 3. Test it
+
+In **Actions → AWS probe → Run workflow**, run it on `main`. It deploys a small test stack, checks it and deletes it:
+
+| Job | Shows that |
+|---|---|
+| Deploy and check | CI can sign in without stored keys and deploy with Pulumi and the S3 state. API Gateway, Lambda, Aurora DSQL, Parameter Store, EventBridge Scheduler and SQS work together. The deploy role can't raise its own rights or work in another region |
+| Preview role | A preview works with read access only, and can't read stored values or change anything |
+| No environment, no access | A job outside the `staging` environment can't sign in |
+| Delete the test stack | Nothing is left behind |
+
+If the last job fails, the test resources stay. Run the failed job again. All of them have `judokisa-probe-` in their names, except the database cluster, which has it in its `Name` tag.

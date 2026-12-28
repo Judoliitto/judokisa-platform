@@ -179,7 +179,7 @@ Blocks slice 8d. In this order:
 
 | # | Need | Notes |
 |---|---|---|
-| A1 | AWS access, the Pulumi state backend and the deploy roles | Blocks everything below. Getting the accounts isn't development work, so start it first. Done when CI has deployed only the API's log group to staging |
+| A1 | AWS access, the Pulumi state backend and the deploy roles | Blocks everything below. The staging account exists since 28.12.2026. Done when the AWS probe (`infra/bootstrap/README.md`) has passed, and CI has deployed only the API's log group to staging |
 | A2 | The database: the DSQL spike and the connection with IAM tokens, or the fallback of ADR-0003 | The largest technical risk. #288, and migration 0067 on DSQL (#698) |
 | A3 | The API on Lambda behind API Gateway | At an address that stays the same, because the app contains it |
 | A4 | Migrations, the sample-data seed and a smoke test as deploy steps | Also the command that makes and revokes pilot keys (slice 8b) must work against staging |
@@ -207,6 +207,7 @@ Blocks the data work of slice 8c, and slice 8e. Plan it alongside stage A, becau
 
 #### To settle before the stage that needs it
 
+- **The account type (A1, B1):** staging is an AWS *project*, owned by the federation. Everybody invited to it is an admin, so "only CI deploys" is an agreement there. AWS WAF with CloudFront and copies to a second region don't work in a project. All three are solved by activating AWS's advanced features, which creates the organization and can't be undone. *Recommended:* do it before the production account is created. If the AWS probe shows that GitHub can't sign in to a project, decide the account type again before building more.
 - **Production before beta (B1):** architecture.md §5 has production only from beta onward. Stage B needs the account earlier.
 - **The network rule (B3, B4):** no Lambda may be in a VPC (architecture.md §4), but a private MySQL database is in one. *Recommended:* run the import as a one-off container task and keep the rule for Lambdas.
 - **New services (B3, B4):** the temporary database and the import task need a row in architecture.md §4 and a cost estimate.
