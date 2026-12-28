@@ -183,7 +183,7 @@ When Kaisa changes Jari Mäkelä's phone number
 Then it is saved, and Jari sees it in his profile
 And the audit entry says that Kaisa changed the field "phone", without the old or the new number
 When she tries to change Jari's sign-in email with updatePerson
-Then the answer is 403 "account_email"
+Then the answer is 403 "forbidden", with an issue "account_email" for the field "email"
 ```
 
 ### `AC-ADM-007` — A date of birth that ends guardian rights
