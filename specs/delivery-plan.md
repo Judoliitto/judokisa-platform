@@ -39,13 +39,13 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 4d | F8 Merging classes | The manager moves entries from classes with too few competitors to another class in one action | 25.12.2026 | Delivered |
 | 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets their own login, and guardian rights end at 18. The job runner and local email | 23.12.2026 | Delivered |
 | 5b | Omat navigation | Omat is the hub of the personal pages, with a shorter menu and a way back from every subpage (Q144) | 25.12.2026 | Delivered |
-| 0b | Cloud foundation | Offline infrastructure checks, then the API on staging for the pilot, a place for real data, and last Cognito sign-in, the web app and PR sandboxes | Not yet | Offline harness delivered. Stages A and B wait for AWS access |
+| 0b | Cloud foundation | Offline infrastructure checks, then the website and the API on staging with sample data, a place for real data, and last PR sandboxes and nightly jobs | Not yet | Offline harness delivered, and CI can deploy to the staging account. Stage B waits for the review of the account plan |
 | 6 | F9 Competitor pages | Everyone who has competed has a public page and a private record with wins and losses, and an avatar | 25.12.2026 | Delivered |
 | 7 | F8, F2 Results after the event | Anyone can see a past competition's placements, matches, brackets and pools. Results are uploaded from JudoShiai after the event and link to competitor pages, and the JudoShiai file carries the entry IDs | 26.12.2026 | Delivered |
 | 8a | API description | The API describes the operations it offers to outside apps, and a pilot guide explains how to use them | 27.12.2026 | Delivered |
 | 8b | Pilot access | Only the pilot's keys can read the API, and each key can be revoked | 27.12.2026 | Delivered |
 | 8c | Import from the current system | Competitions, results and competitor history come from the current system with a repeatable import | Not yet | Planned in detail when the export arrives. Needs a place for it in the cloud (0b), the result files, Q173 and Q174 |
-| 8d | Pilot on sample data | The pilot's Android app reads a deployed API with sample data | Not yet | Needs stage A of 0b |
+| 8d | Pilot on sample data | The pilot's Android app reads the staging API with sample data | Not yet | Phase 2 of the pilot. Needs A1 to A5 of 0b and the decision of the app's author to join |
 | 8e | Pilot on real data | The same app reads real competitions, results and competitor histories | Not yet | Needs 8c, 8d, stage B of 0b and the privacy decisions |
 
 **Later**, in an order still to be decided. IDs are the acceptance criteria already written; the rest need a spec first.
@@ -148,7 +148,20 @@ Sections of delivered slices keep only their acceptance criteria and what still 
 
 ### Slice 0b — Cloud foundation
 
-The API pilot (slices 8a to 8e) is the first user of the cloud, before the website. The work is therefore in stages: first what needs no AWS access, then staging for the pilot, then a place for real data, and the rest of the site after that. Progress is in #751.
+The pilot has two phases, both on staging with sample data only (Markus, 28.12.2026):
+
+1. **Judokisa itself:** the website and the API built so far run in the staging account.
+2. **The API for one outside app:** an Android app reads the same API (slice 8d). It gives the app early access, and starts only if its author decides to join. Phase 1 doesn't wait for that decision.
+
+**Which data is where** (Markus, 28.12.2026; [architecture.md §5](architecture.md#5-environments)):
+
+| Environment | Data | Used for | Exists |
+|---|---|---|---|
+| Local and CI | Made-up, from `sample-data.md` | Development and tests | Now |
+| Staging | Made-up, from `sample-data.md`. Always, also after we go live | The first beta: both phases of the pilot. Later, trying out each release | Now |
+| Production | Real. The only place for it, including the export from the current system | Real use, possibly the API before the website | Created when we prepare to go live |
+
+The work is in stages: first what needs no AWS access, then staging (stage A, phase 1), then a place for real data (stage B), and the rest after that. Progress is in #751.
 
 **Outcome:** infrastructure changes are checked offline before they reach AWS, and only CI deploys. Merges deploy to staging. The slices built so far run on AWS, and sign-in there uses email codes through Cognito.
 
@@ -159,8 +172,9 @@ The API pilot (slices 8a to 8e) is the first user of the cloud, before the websi
 | Stage | Criteria |
 |---|---|
 | Before AWS access | `AC-PRV-007` |
-| A and B | None of their own yet. Those of the pilot are written with slices 8d and 8e |
-| After the pilot | `AC-DEV-003`, `AC-ID-001`, `AC-OPS-008`, `AC-OPS-009` |
+| A | `AC-ID-001` with A7. The others have none of their own yet |
+| B | None of their own yet. Those of the pilot are written with slices 8d and 8e |
+| After the pilot | `AC-DEV-003`, `AC-OPS-008`, `AC-OPS-009` |
 
 #### Before AWS access
 
@@ -173,9 +187,9 @@ The offline harness (`pnpm infra:check`) and the CI scope selection are delivere
 | P3 | Offline preview: a short trial, then `pnpm infra:plan` and a CI step ([ADR-0008](adr/0008-infrastructure-as-code-and-ci-cd.md#test-loop)) | The Pulumi engine runs the program and the policy pack without AWS credentials, or the ADR says why it can't |
 | P4 | API package: a build for Lambda and `pnpm infra:package` | The built package starts in a Lambda-like container against the local database and answers a health check. It includes `specs/api/openapi.yaml` |
 
-#### Stage A — The API on staging with sample data
+#### Stage A — Judokisa on staging with sample data
 
-Blocks slice 8d. In this order:
+Phase 1 of the pilot. A1 to A5 also block slice 8d. In this order:
 
 | # | Need | Notes |
 |---|---|---|
@@ -184,10 +198,12 @@ Blocks slice 8d. In this order:
 | A3 | The API on Lambda behind API Gateway | At an address that stays the same, because the app contains it |
 | A4 | Migrations, the sample-data seed and a smoke test as deploy steps | Also the command that makes and revokes pilot keys (slice 8b) must work against staging |
 | A5 | Limits, log retention and a cost alert | A limit for each key and API Gateway throttling. Logs contain no keys, search texts or other personal data |
+| A6 | The website: server rendering on Lambda, static files on S3, and CloudFront in front of both the site and `/api` | Public pages first, without sign-in. The site says that it is a test site with made-up data, and search engines are told not to index it. The deploy role needs rights to CloudFront and S3, so a person runs the account setup again |
+| A7 | Sign-in with Cognito's email one-time codes (ADR-0004) | Without it, registration, Omat and the organizer's tools can't be used on staging, because mock sign-in is refused there (BR-DEV-005). The sign-in screens get the email and code steps from identity-accounts.md |
 
-#### Stage B — A place for real data
+#### Stage B — Production, the place for real data
 
-Blocks the data work of slice 8c, and slice 8e. Plan it alongside stage A, because the export may arrive first:
+Starts when we prepare to go live, possibly with the API first. Blocks the data work of slice 8c, and slice 8e. If the export is ready before that, it stays on the current system's server: staging never holds it, not even for a trial import.
 
 | # | Need | Notes |
 |---|---|---|
@@ -200,19 +216,20 @@ Blocks the data work of slice 8c, and slice 8e. Plan it alongside stage A, becau
 
 #### After the pilot
 
-- Cognito with email one-time codes and SES (ADR-0004, #212). The sign-in screens get the email and code steps from identity-accounts.md, and mock sign-in is refused there (BR-DEV-005).
-- CloudFront, WAF and the web app. `AC-OPS-008` limits callers without a key by IP address in WAF; the pilot refuses those callers, except when they read the API description (Q181).
+- Email delivery with SES (#212).
+- WAF. `AC-OPS-008` limits callers without a key by IP address there. It isn't available in an AWS project, so until then API Gateway throttling protects staging.
 - Nightly jobs (#214) and storage for uploaded files.
 - PR sandboxes, deployed on explicit request (ADR-0008). `AC-DEV-003` needs one.
 
 #### To settle before the stage that needs it
 
 - **The account type (A1, B1):** staging is an AWS *project*, owned by the federation. Everybody invited to it is an admin, so "only CI deploys" is an agreement there. AWS WAF with CloudFront and copies to a second region don't work in a project. All three are solved by activating AWS's advanced features, which creates the organization and can't be undone. *Recommended:* do it before the production account is created. The AWS probe showed that a project works for our deploys, so staging stays in it.
-- **Production before beta (B1):** architecture.md §5 has production only from beta onward. Stage B needs the account earlier.
 - **The network rule (B3, B4):** no Lambda may be in a VPC (architecture.md §4), but a private MySQL database is in one. *Recommended:* run the import as a one-off container task and keep the rule for Lambdas.
 - **New services (B3, B4):** the temporary database and the import task need a row in architecture.md §4 and a cost estimate.
-- **No shared cache in the pilot:** if CloudFront comes during it, it must not answer before the key check.
-- **The address (A3):** `judokisa.fi/api/v1` goes through CloudFront (ADR-0005). The pilot needs a temporary name, and somebody who can change the DNS records.
+- **Sign-in on staging (A7):** *Recommended:* show the public pages first and add Cognito as the last need of phase 1. Allowing mock sign-in there instead would let anybody on the internet act as any sample person, and would change BR-DEV-005.
+- **Open or closed API on staging (A6, 8d):** in closed mode the website doesn't work, because its visitors have no key (features/open-api.md). *Recommended:* staging is open, since it has only made-up data, and the outside app still uses its key, which is checked and counted. Closed mode is kept for the pilot on real data. This narrows Q172, so Markus decides.
+- **No shared cache for requests with a key:** CloudFront (A6) must not answer them before the key check (BR-API-026).
+- **The address (A3, A6):** `judokisa.fi/api/v1` goes through CloudFront (ADR-0005). Phase 1 can use the address that CloudFront gives. Before the outside app gets it, choose a name that stays the same, and somebody who can change the DNS records.
 
 **Verifications** (results go into the named ADR or spec; ADR-0007 calls them slice 0):
 
@@ -277,7 +294,7 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 
 **Agreed for build:** 8a and 8b on 27.12.2026; 8c, 8d and 8e not yet. The acceptance criteria of 8a and 8b are in [features/open-api.md](features/open-api.md). Those of 8d and 8e are added there, and those of 8c go to `features/migration.md`.
 
-**Order:** 8a and 8b are delivered. 8c waits for the export and a place for it in the cloud. 8d waits for stage A of slice 0b. 8e needs 8c and 8d.
+**Order:** 8a and 8b are delivered. 8c waits for the export and a place for it in the cloud. 8d is phase 2 of the pilot: it waits for A1 to A5 of slice 0b and for the author of the app to join. 8e needs 8c and 8d.
 
 **Decided** (Markus, 27.12.2026):
 - The pilot is an Android app.
@@ -322,7 +339,7 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 - Nothing identifies a person across competitions. Each entry is a row of its own with name, club, birth year, gender and grade.
 - The oldest results are web pages only. JudoShiai writes `matches.json` only with a certain setting on, and the importer needs it (`BR-RES-017`).
 
-**Where it runs:** in the cloud only, in [stage B of slice 0b](#stage-b--a-place-for-real-data). The export is loaded into a temporary MySQL database, the scripts read it there and write to Judokisa's database in the same account.
+**Where it runs:** in the cloud only, in [stage B of slice 0b](#stage-b--production-the-place-for-real-data). The export is loaded into a temporary MySQL database, the scripts read it there and write to Judokisa's database in the same account.
 
 **When the export arrives,** this slice is planned in detail. Until then the steps and rules below are a starting point, and nothing is built.
 
@@ -348,7 +365,9 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 
 **Outcome:** the Android app reads the staging API, with sample data only.
 
-**Needs from slice 0b:** [stage A](#stage-a--the-api-on-staging-with-sample-data). Without an identity service the API refuses every sign-in, which suits a pilot that only reads.
+**Needs**
+- A1 to A5 of [stage A](#stage-a--judokisa-on-staging-with-sample-data) in slice 0b. The app only reads and doesn't sign in, so it doesn't need A7.
+- The decision of the app's author to join. It is an offer of early access: they get a key and can affect the API while it may still change, and in return give feedback. Until they decide, nothing else waits for this slice.
 
 **Done when** the pilot's app shows all four kinds of data, a revoked key stops working, and the pilot's feedback is in issues.
 
@@ -357,7 +376,7 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 **Outcome:** the same app reads real data from the production account.
 
 **Needs**
-- [Stage B of slice 0b](#stage-b--a-place-for-real-data): the production account and a safe way to run the import there. Today's command refuses anything but a local database (`BR-RES-031`).
+- [Stage B of slice 0b](#stage-b--production-the-place-for-real-data): the production account and a safe way to run the import there. Today's command refuses anything but a local database (`BR-RES-031`).
 - Erasing or hiding a person on request, also after a new import.
 
 **Blockers to settle first.** Several need the federation, so they should be started early:
