@@ -356,6 +356,177 @@ paths:
         '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/UnprocessableContent' }
 
+  /accounts/{accountId}/federation-roles:
+    parameters:
+      - $ref: '#/components/parameters/AccountId'
+    post:
+      operationId: grantFederationRole
+      tags: [admin]
+      summary: Give an account a federation role
+      description: |
+        For Administrators (BR-ADM-008). Works from the account's next request. A role already held
+        changes nothing. There is no age limit (BR-ADM-009). 409 `account_not_active` when the account
+        is deactivated or blacklisted.
+      x-permission: user.manage
+      x-public-api: first-party
+      x-audit: federation_role_granted
+      security: [{ accountToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FederationRoleGrant' }
+      responses:
+        '200':
+          description: The account after the change.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdministeredAccount' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /accounts/{accountId}/federation-roles/{role}/remove:
+    parameters:
+      - $ref: '#/components/parameters/AccountId'
+      - name: role
+        in: path
+        required: true
+        description: The role to remove. An unknown role gets 404.
+        schema: { $ref: '#/components/schemas/FederationRole' }
+    post:
+      operationId: removeFederationRole
+      tags: [admin]
+      summary: Remove a federation role from an account
+      description: |
+        For Administrators (BR-ADM-008). Ends at the account's next request. A role that isn't held
+        changes nothing. Also for an account that is shut out. 409 `own_administrator_role` for the
+        caller's own Administrator role (BR-ADM-011). 409 `last_administrator` when no active
+        Administrator would be left, also when two act on each other at the same moment (BR-ADM-010).
+      x-permission: user.manage
+      x-public-api: first-party
+      x-audit: federation_role_removed
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: The account after the change.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdministeredAccount' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /accounts/{accountId}/deactivate:
+    parameters:
+      - $ref: '#/components/parameters/AccountId'
+    post:
+      operationId: deactivateAccount
+      tags: [admin]
+      summary: Deactivate an account
+      description: |
+        For Administrators. Blocks sign-in and ends the account's sessions; its next request gets 401
+        (BR-ID-029). The account keeps its roles (BR-ADM-013). Replaces a blacklisting. 409
+        `own_account` for the caller's own account (BR-ADM-011). 409 `last_administrator` as in
+        `removeFederationRole`.
+      x-permission: user.manage
+      x-public-api: first-party
+      x-audit: account_deactivated
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: The account after the change.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdministeredAccount' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /accounts/{accountId}/blacklist:
+    parameters:
+      - $ref: '#/components/parameters/AccountId'
+    post:
+      operationId: blacklistAccount
+      tags: [admin]
+      summary: Blacklist an account
+      description: |
+        For Administrators. As `deactivateAccount`, with the same refusals, and blocks a new sign-up
+        with the account's email (BR-ID-028). Needs a reason (BR-ADM-013), which only Administrators
+        see. Replaces a deactivation. For a blacklisted account, another reason replaces the earlier
+        one and the time.
+      x-permission: user.manage
+      x-public-api: first-party
+      x-audit: account_blacklisted
+      security: [{ accountToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AccountBlacklisting' }
+      responses:
+        '200':
+          description: The account after the change.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdministeredAccount' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /accounts/{accountId}/reactivate:
+    parameters:
+      - $ref: '#/components/parameters/AccountId'
+    post:
+      operationId: reactivateAccount
+      tags: [admin]
+      summary: Let an account sign in again
+      description: |
+        For Administrators. Ends a deactivation or a blacklisting and clears its reason. The account has
+        the roles it had (BR-ADM-013). Ended sessions stay ended. An active account isn't changed.
+      x-permission: user.manage
+      x-public-api: first-party
+      x-audit: account_reactivated
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: The account after the change.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdministeredAccount' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
   /me:
     get:
       operationId: getMyAccount
@@ -3336,6 +3507,12 @@ components:
       required: true
       description: 'The competition''s ID, not its slug.'
       schema: { $ref: '#/components/schemas/Uuid' }
+    AccountId:
+      name: accountId
+      in: path
+      required: true
+      description: 'The account''s ID, not its person''s.'
+      schema: { $ref: '#/components/schemas/Uuid' }
     CategoryId:
       name: categoryId
       in: path
@@ -3491,6 +3668,38 @@ components:
           type: string
           description: The own Person's `ETag`, for `If-Match` on `updatePerson`.
         roles: { type: array, items: { type: string } }
+    # --- Administration (features/admin.md) --------------------------------
+
+    FederationRole:
+      type: string
+      # permissions.yaml, the roles of kind `federation`
+      enum: [administrator, commission, coordinator, course_instructor, content_editor, maintainer]
+    FederationRoleGrant:
+      type: object
+      additionalProperties: false
+      required: [role]
+      properties:
+        role: { $ref: '#/components/schemas/FederationRole' }
+    AccountBlacklisting:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          description: Facts only. Never shown to the person on the site.
+    AdministeredAccount:
+      type: object
+      description: An account's status and federation roles. No personal data.
+      required: [accountId, status, federationRoles]
+      properties:
+        accountId: { $ref: '#/components/schemas/Uuid' }
+        status: { type: string, enum: [active, deactivated, blacklisted] }
+        federationRoles:
+          type: array
+          items: { $ref: '#/components/schemas/FederationRole' }
     # --- Family (features/delegations.md, features/identity-accounts.md) ----
 
     Gender:

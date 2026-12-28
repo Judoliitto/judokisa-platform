@@ -112,9 +112,10 @@ A way to sign in; exactly one Person (§3 Account, ADR-0004).
 | notification_email | text | ✓ | PD. Verified; one verified email belongs to one account. Also the person's contact email; `Person.email` is used only for persons without an account (features/identity-accounts.md BR-ID-024) |
 | language | enum(fi, en) | ✓ | Default `fi` |
 | created_by | enum(self, guardian, administrator, claim_invitation) | ✓ | |
-| blacklisted_at, blacklist_reason | timestamp, text | | Blocks sign-in (§4.14) |
-| deactivated_at | timestamp | | Admin deactivation |
-| last_sign_in_at | timestamp | | |
+| status | enum(active, blacklisted, deactivated) | ✓ | Only an `active` account can sign in |
+| blacklisted_at, blacklist_reason | timestamp, text | | The reason is PD. Set exactly while `status` is `blacklisted` (§4.14) |
+| deactivated_at | timestamp | | Admin deactivation. Set exactly while `status` is `deactivated` |
+| last_sign_in_at | timestamp | | Each new session; not a refresh |
 | privacy_notice_version | text | ✓ | Version of the privacy notice shown at sign-up (privacy-and-data.md §6) |
 
 ### IdentityLink
@@ -136,6 +137,9 @@ Federation roles (§2.2). One row per role held.
 | account_id | id | ✓ | |
 | role | enum(administrator, commission, coordinator, course_instructor, content_editor, maintainer) | ✓ | Unique with account_id; names match `permissions.yaml` |
 | granted_by_account_id | id | | Audit-logged. Null for the first Administrator, made by a command (features/admin.md BR-ADM-012), and for seeded roles |
+| created_at | timestamp | | When the role was given. Null for seeded roles |
+
+`administration_locks` (`name` as the key, `created_at`, `updated_at`) has one row, `accounts`. Every change of a federation role or an account's status updates it first, so that two at the same moment cannot leave Judokisa without an active Administrator (features/admin.md BR-ADM-010). It has no `id` column.
 
 ### Delegation
 

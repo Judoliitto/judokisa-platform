@@ -10,6 +10,7 @@ import { entryRoutes } from "./entries.ts";
 
 import { identityRoutes } from "./identity.ts";
 import { accountRoutes } from "./accounts.ts";
+import { accountAdministrationRoutes } from "./account-administration.ts";
 import { claimInvitationRoutes } from "./claim-invitations.ts";
 import { personRoutes } from "./persons.ts";
 import { delegationRoutes } from "./delegations.ts";
@@ -20,6 +21,7 @@ import { apiDescriptionRoutes } from "./api-description.ts";
 export const routes: readonly Route[] = [
   ...identityRoutes,
   ...accountRoutes,
+  ...accountAdministrationRoutes,
   ...claimInvitationRoutes,
   ...personRoutes,
   ...delegationRoutes,

@@ -78,10 +78,13 @@ export async function localIdentity(clock: Clock, transactions: TransactionRunne
       const {
         rows: [account],
       } = await tx.query<{ local_subject: string }>(
+        // Writing the account also makes a sign-in conflict with shutting the account out at the
+        // same moment, so no session is left that a reactivation would bring back.
         `
-        SELECT local_subject FROM accounts
-        WHERE id = $1 AND status = 'active' AND (persona_shortcut OR NOT $2)`,
-        [accountId, persona],
+        UPDATE accounts SET last_sign_in_at = $3
+        WHERE id = $1 AND status = 'active' AND (persona_shortcut OR NOT $2)
+        RETURNING local_subject`,
+        [accountId, persona, now],
       );
       if (!account) return null;
       await tx.query(

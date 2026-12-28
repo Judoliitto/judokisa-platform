@@ -39,6 +39,135 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/accounts/{accountId}/blacklist": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The account's ID, not its person's. */
+        accountId: components["parameters"]["AccountId"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Blacklist an account
+     * @description For Administrators. As `deactivateAccount`, with the same refusals, and blocks a new sign-up
+     *     with the account's email (BR-ID-028). Needs a reason (BR-ADM-013), which only Administrators
+     *     see. Replaces a deactivation. For a blacklisted account, another reason replaces the earlier
+     *     one and the time.
+     */
+    post: operations["blacklistAccount"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/accounts/{accountId}/deactivate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The account's ID, not its person's. */
+        accountId: components["parameters"]["AccountId"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Deactivate an account
+     * @description For Administrators. Blocks sign-in and ends the account's sessions; its next request gets 401
+     *     (BR-ID-029). The account keeps its roles (BR-ADM-013). Replaces a blacklisting. 409
+     *     `own_account` for the caller's own account (BR-ADM-011). 409 `last_administrator` as in
+     *     `removeFederationRole`.
+     */
+    post: operations["deactivateAccount"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/accounts/{accountId}/federation-roles": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The account's ID, not its person's. */
+        accountId: components["parameters"]["AccountId"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Give an account a federation role
+     * @description For Administrators (BR-ADM-008). Works from the account's next request. A role already held
+     *     changes nothing. There is no age limit (BR-ADM-009). 409 `account_not_active` when the account
+     *     is deactivated or blacklisted.
+     */
+    post: operations["grantFederationRole"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/accounts/{accountId}/federation-roles/{role}/remove": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The account's ID, not its person's. */
+        accountId: components["parameters"]["AccountId"];
+        /** @description The role to remove. An unknown role gets 404. */
+        role: components["schemas"]["FederationRole"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Remove a federation role from an account
+     * @description For Administrators (BR-ADM-008). Ends at the account's next request. A role that isn't held
+     *     changes nothing. Also for an account that is shut out. 409 `own_administrator_role` for the
+     *     caller's own Administrator role (BR-ADM-011). 409 `last_administrator` when no active
+     *     Administrator would be left, also when two act on each other at the same moment (BR-ADM-010).
+     */
+    post: operations["removeFederationRole"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/accounts/{accountId}/reactivate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The account's ID, not its person's. */
+        accountId: components["parameters"]["AccountId"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Let an account sign in again
+     * @description For Administrators. Ends a deactivation or a blacklisting and clears its reason. The account has
+     *     the roles it had (BR-ADM-013). Ended sessions stay ended. An active account isn't changed.
+     */
+    post: operations["reactivateAccount"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/auth/local": {
     parameters: {
       query?: never;
@@ -1732,8 +1861,19 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    AccountBlacklisting: {
+      /** @description Facts only. Never shown to the person on the site. */
+      reason: string;
+    };
     AddChildResult:
       components["schemas"]["ChildCreated"] | components["schemas"]["GuardianRequested"];
+    /** @description An account's status and federation roles. No personal data. */
+    AdministeredAccount: {
+      accountId: components["schemas"]["Uuid"];
+      federationRoles: components["schemas"]["FederationRole"][];
+      /** @enum {string} */
+      status: "active" | "deactivated" | "blacklisted";
+    };
     /** @description An OpenAPI 3.1 document. */
     ApiDescription: {
       components?: Record<string, never>;
@@ -2568,6 +2708,17 @@ export interface components {
       id: components["schemas"]["Uuid"];
       judoGrade: components["schemas"]["JudoGrade"] | null;
       lastName: string;
+    };
+    /** @enum {string} */
+    FederationRole:
+      | "administrator"
+      | "commission"
+      | "coordinator"
+      | "course_instructor"
+      | "content_editor"
+      | "maintainer";
+    FederationRoleGrant: {
+      role: components["schemas"]["FederationRole"];
     };
     FieldIssue: {
       code: string;
@@ -3796,6 +3947,8 @@ export interface components {
     };
   };
   parameters: {
+    /** @description The account's ID, not its person's. */
+    AccountId: components["schemas"]["Uuid"];
     CategoryId: components["schemas"]["Uuid"];
     /** @description The competition's ID, not its slug. */
     CompetitionId: components["schemas"]["Uuid"];
@@ -3872,6 +4025,175 @@ export interface operations {
       404: components["responses"]["NotFound"];
       409: components["responses"]["Conflict"];
       422: components["responses"]["UnprocessableContent"];
+    };
+  };
+  blacklistAccount: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The account's ID, not its person's. */
+        accountId: components["parameters"]["AccountId"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AccountBlacklisting"];
+      };
+    };
+    responses: {
+      /** @description The account after the change. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdministeredAccount"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      422: components["responses"]["UnprocessableContent"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  deactivateAccount: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The account's ID, not its person's. */
+        accountId: components["parameters"]["AccountId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The account after the change. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdministeredAccount"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      422: components["responses"]["UnprocessableContent"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  grantFederationRole: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The account's ID, not its person's. */
+        accountId: components["parameters"]["AccountId"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FederationRoleGrant"];
+      };
+    };
+    responses: {
+      /** @description The account after the change. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdministeredAccount"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      422: components["responses"]["UnprocessableContent"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  removeFederationRole: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The account's ID, not its person's. */
+        accountId: components["parameters"]["AccountId"];
+        /** @description The role to remove. An unknown role gets 404. */
+        role: components["schemas"]["FederationRole"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The account after the change. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdministeredAccount"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      409: components["responses"]["Conflict"];
+      422: components["responses"]["UnprocessableContent"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  reactivateAccount: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The account's ID, not its person's. */
+        accountId: components["parameters"]["AccountId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The account after the change. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdministeredAccount"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      422: components["responses"]["UnprocessableContent"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
     };
   };
   signInLocalPersona: {
