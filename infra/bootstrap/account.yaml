@@ -87,7 +87,9 @@ Resources:
       AliasName: alias/judokisa-pulumi
       TargetKeyId: { Ref: StateKey }
 
-  # The most that any role made by CI can do, whatever its own policy says.
+  # The most that any role made by CI can do, whatever its own policy says. This is also the
+  # real limit of the deploy role: it chooses who may use the roles it makes, so it can reach
+  # everything listed here. Fine for sample data; narrow it before real data (#820).
   AppBoundary:
     Type: AWS::IAM::ManagedPolicy
     Properties:
@@ -216,7 +218,7 @@ Resources:
                   - ssm:RemoveTagsFromResource
                 Resource:
                   Fn::Sub: arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/judokisa/*
-              # Manages clusters but can't connect to a database.
+              # No direct right to connect to a database. It isn't a hard limit: see AppBoundary.
               - Sid: DatabaseClusters
                 Effect: Allow
                 Action:
@@ -280,7 +282,8 @@ Resources:
                   StringEquals:
                     iam:PassedToService: [lambda.amazonaws.com, scheduler.amazonaws.com]
 
-  # Reads settings, never stored data: no parameter values, log lines, messages or rows.
+  # Reads settings and the Pulumi state, including the secret values Pulumi keeps in it. Has no
+  # right to read parameter values, log lines, messages or rows from the services themselves.
   PreviewRole:
     Type: AWS::IAM::Role
     Properties:

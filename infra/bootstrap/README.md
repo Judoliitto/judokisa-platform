@@ -39,9 +39,11 @@ In **Actions → AWS probe → Run workflow**, run it on `main`. It deploys a sm
 
 | Job | Shows that |
 |---|---|
-| Deploy and check | CI can sign in without stored keys and deploy with Pulumi and the S3 state. API Gateway, Lambda, Aurora DSQL, Parameter Store, EventBridge Scheduler and SQS work together. The deploy role can't raise its own rights or work in another region |
-| Preview role | A preview works with read access only, and can't read stored values or change anything |
+| Deploy and check | CI can sign in without stored keys and deploy with Pulumi and the S3 state. API Gateway, Lambda, Aurora DSQL, Parameter Store, EventBridge Scheduler and SQS work together. The deploy role can't change its own role, create a role without the boundary or work in another region |
+| Preview role | A preview works against the S3 state without the right to change resources, overwrite the state or read values from Parameter Store. It can read the secret values that Pulumi keeps in the state |
 | No environment, no access | A job outside the `staging` environment can't sign in |
 | Delete the test stack | Nothing is left behind |
+
+If a job reports "Allowed, but must be refused", the refused action went through and may have left a role or a queue with `judokisa-` and `probe-` in its name. Delete it by hand.
 
 If the last job fails, the test resources stay. Run the failed job again. All of them have `judokisa-probe-` in their names, except the database cluster, which has it in its `Name` tag.
