@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { navigationLinks, pageHandle, staffTask } from "./navigation.ts";
+import { mayAdminister, navigationLinks, pageHandle, staffTask } from "./navigation.ts";
 
 const label = (key: string) => key;
 
@@ -40,6 +40,26 @@ describe("navigationLinks", () => {
         .map((link) => [link.href, link.who]);
     assert.deepEqual(tasks(true), [["/en/hallinta/kilpailut", "signedIn"]]);
     assert.deepEqual(tasks(false), []);
+  });
+});
+
+describe("the administration", () => {
+  it("AC-ADM-017: has one link, for Administrators only, not in the bottom bar", () => {
+    const admin = navigationLinks("en", label, { manages: false }).filter(
+      (link) => link.section === "admin",
+    );
+    assert.deepEqual(
+      admin.map(({ href, who, main }) => ({ href, who, main })),
+      [{ href: "/en/yllapito", who: "administrators", main: undefined }],
+    );
+  });
+
+  it("AC-ADM-003: is for the Administrator role only", () => {
+    assert.equal(mayAdminister(["coordinator", "administrator"]), true);
+    for (const role of ["coordinator", "commission", "maintainer", "content_editor"]) {
+      assert.equal(mayAdminister([role]), false, role);
+    }
+    assert.equal(mayAdminister([]), false);
   });
 });
 
