@@ -101,13 +101,13 @@ export function decide(event, repo) {
   return both("no passed run covers this code");
 }
 
-const run = (command, args) =>
+export const run = (command, args) =>
   execFileSync(command, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 
 const github = (path) =>
   JSON.parse(run("gh", ["api", `repos/${process.env.GITHUB_REPOSITORY}/actions/${path}`]));
 
-const repository = {
+export const repository = {
   // Without rename detection, so that a moved file counts at its old path too.
   changed: (from, to) =>
     run("git", ["diff", "--name-only", "--no-renames", "-z", from, to]).split("\0").filter(Boolean),

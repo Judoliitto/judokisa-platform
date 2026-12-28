@@ -3,6 +3,11 @@
 name: Deploy staging
 
 on:
+  # After a merge. Each of the two starts a run when it finishes, also when it failed; the gate decides.
+  workflow_run:
+    workflows: [Checks, Local stack]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       create_stack:
@@ -26,6 +31,8 @@ env:
   # Pulumi.staging.yaml has no encrypted key, so Pulumi reads it from the state.
   PULUMI_FALLBACK_TO_STATE_SECRETS_MANAGER: "true"
   STACK: staging
+  # The commit whose checks finished. Without this, GitHub would give us the newest one on main.
+  COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
 
 defaults:
   run:
@@ -33,9 +40,37 @@ defaults:
     shell: bash
 
 jobs:
+  # Nothing red is deployed, an old commit never replaces a newer one, and documentation alone
+  # deploys nothing. A run that starts too early ends here: the workflow that finishes last
+  # starts another one.
+  gate:
+    name: Ready to deploy?
+    if: ${{ !inputs.create_stack }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+    outputs:
+      ready: ${{ steps.ready.outputs.ready }}
+    steps:
+      # Our own main, not COMMIT: the gate hasn't yet decided that COMMIT can be trusted.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Commits and file lists of the whole history, without old file contents.
+          fetch-depth: 0
+          filter: blob:none
+      - id: ready
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/ci/deploy-gate.mjs
+
   preview:
     name: Preview
-    if: ${{ !inputs.create_stack}}
+    needs: gate
+    if: needs.gate.outputs.ready == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: staging-preview
@@ -45,6 +80,8 @@ jobs:
     steps:
       - &checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.COMMIT }}
       - &pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - &node
