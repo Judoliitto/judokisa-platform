@@ -44,7 +44,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 7 | F8, F2 Results after the event | Anyone can see a past competition's placements, matches, brackets and pools. Results are uploaded from JudoShiai after the event and link to competitor pages, and the JudoShiai file carries the entry IDs | 26.12.2026 | Delivered |
 | 8a | API description | The API describes the operations it offers to outside apps, and a pilot guide explains how to use them | 27.12.2026 | Delivered |
 | 8b | Pilot access | Only the pilot's keys can read the API, and each key can be revoked | 27.12.2026 | Delivered |
-| 9a | F10 Users and roles | Administrators find people, correct their details, give federation roles and shut accounts out | Not yet | Drafted, with a mockup to review |
+| 9a | F10 Users and roles | Administrators find people, correct their details, give federation roles and shut accounts out | 28.12.2026 | Not started |
 | 9b | F10 Family and access help | Administrators decide guardian requests, remove a guardian, invite people to their own login and change a lost sign-in email | Not yet | Needs 9a |
 | 9c | F10 Duplicates and claims | A sign-up is connected to an existing record, and Administrators merge duplicates | Not yet | Needs 9a. Before real users (#560) |
 | 9d | F10 GDPR requests and audit log | People ask for their data or its deletion, Administrators handle the requests, and the whole audit log can be searched | Not yet | Needs 9a. Before real users |
@@ -397,7 +397,7 @@ This is still before production in the sense of AGENTS.md "Compatibility": the A
 
 Today an Administrator's work needs a developer or the API. These slices give Administrators their own pages under "Ylläpito". The rules are in [features/admin.md](features/admin.md), which covers 9a. The rest is added there when each slice is planned.
 
-**Agreed for build:** none yet.
+**Agreed for build:** 9a on 28.12.2026, with the screens of [design/admin-users-mockup.html](design/admin-users-mockup.html). 9b, 9c and 9d not yet.
 
 **Order:** 9a first, because the others use its search and person page. 9c and 9d must be done before real users sign up.
 
@@ -415,9 +415,6 @@ Today an Administrator's work needs a developer or the API. These slices give Ad
 #### Slice 9a — Users and roles
 
 **Acceptance criteria:** `AC-ADM-001`, `AC-ADM-002`, `AC-ADM-003`, `AC-ADM-004`, `AC-ADM-005`, `AC-ADM-006`, `AC-ADM-007`, `AC-ADM-008`, `AC-ADM-009`, `AC-ADM-010`, `AC-ADM-011`, `AC-ADM-012`, `AC-ADM-013`, `AC-ADM-014`, `AC-ADM-015`, `AC-ADM-016`, `AC-ADM-017`
-
-**Decide first**
-- The screens: Markus reviews [design/admin-users-mockup.html](design/admin-users-mockup.html).
 
 **Notes for building**
 - The header's links are the same for every visitor today, so that cached pages fit everybody. "Ylläpito" appears once the session is restored, last in the row, so nothing else moves.
