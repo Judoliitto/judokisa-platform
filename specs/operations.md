@@ -182,7 +182,7 @@ Cached public pages served by CloudFront do not count against the API limits.
 ## 11. Access to production
 
 - **Day-to-day maintainers** get read-only access to production logs, metrics and dashboards, which contain no personal data (§2.2: no access to personal data through the Maintainer role).
-- **Production data access** (database, S3, identity service) is limited to at most two named operators (Q18), through single sign-on with a second factor, and every session is recorded by AWS CloudTrail.
+- **Production data access** (database, S3, identity service) is limited to people approved for it (Q18), through single sign-on with a second factor, and every session is recorded by AWS CloudTrail.
 - A **break-glass** root account has a hardware second factor kept by the federation; its use alerts (section 7).
 - Nobody reads personal data in production outside an incident or a GDPR request; when it happens, the reason is recorded in the incident review.
 
@@ -207,7 +207,7 @@ Cached public pages served by CloudFront do not count against the API limits.
 | `BR-OPS-008` | After losing the identity user pool, users regain their accounts by signing in with their verified email | ADR-0004 |
 | `BR-OPS-009` | Requests over a rate limit get 429 with a retry time | §7 Security |
 | `BR-OPS-010` | CI and deploys use short-lived federated credentials only | Hard rule 5, architecture.md §6 |
-| `BR-OPS-011` | Only named operators can access production personal data, with a second factor and recorded sessions | §2.2, §7 Privacy |
+| `BR-OPS-011` | Only approved people can access production personal data, with a second factor and recorded sessions | §2.2, §7 Privacy |
 | `BR-OPS-012` | Results uploads replayed after an outage are stored once each, and the match list ends up the same as without the outage | Section 8 |
 | `BR-OPS-013` | A pull request can skip a test suite if none of its inputs changed. A push to main can skip integration and browser tests only if both passed with the same inputs. Missing or ambiguous evidence runs the tests (section 6) | §7 Maintainability |
 | `BR-OPS-014` | Competitor searches without an app key have a lower limit of their own for each visitor's IP address, signed in or not: the number is in section 10. It counts `searchCompetitors` and searches posted to the search page, which works without JavaScript. Other public reads keep their limit. A search with a key counts against the key's limit instead (`BR-API-022`) | §7 Security, Q183 |
@@ -291,7 +291,7 @@ None to users. Alerts to the operator are listed in section 7.
 
 | Question | Working assumption built | Affects |
 |---|---|---|
-| Q18 — Who operates the system and receives alerts | A configurable operator contact; at most two named operators with production data access | Sections 7, 11 |
+| Q18 — Who operates the system and receives alerts | A configurable operator contact; only approved people have access to production data | Sections 7, 11 |
 | Q41 — Public status message on competition days | Not in the first version | Section 7 |
 | Q53 — Deploy freeze | Answered: no automated freeze; developers time releases by judgment | Section 4 |
 | ADR-0008 — IaC tool, CI service, alert push channel, repository hosting | — | Sections 5, 6, 7 |
