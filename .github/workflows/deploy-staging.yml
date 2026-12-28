@@ -1,0 +1,123 @@
+# Previews and deploys the infrastructure in infra/ to staging (ADR-0008).
+# The logs are public. AWS_ACCOUNT_ID is a secret only so that GitHub masks it.
+name: Deploy staging
+
+on:
+  workflow_dispatch:
+    inputs:
+      create_stack:
+        description: Only create the empty stack (once per account)
+        type: boolean
+        default: false
+
+# The preview belongs to the deploy after it, so the whole run waits for its turn.
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: eu-north-1
+  AWS_ACCOUNT_ID: ${{ secrets.AWS_STAGING_ACCOUNT_ID }}
+  PULUMI_VERSION: 3.283.0
+  PULUMI_SKIP_UPDATE_CHECK: "true"
+  # Pulumi.staging.yaml has no encrypted key, so Pulumi reads it from the state.
+  PULUMI_FALLBACK_TO_STATE_SECRETS_MANAGER: "true"
+  STACK: staging
+
+defaults:
+  run:
+    working-directory: infra
+    shell: bash
+
+jobs:
+  preview:
+    name: Preview
+    if: ${{ !inputs.create_stack}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: staging-preview
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - &install
+        run: pnpm install --frozen-lockfile
+        working-directory: .
+      - &pulumi
+        uses: pulumi/actions@0ce33695f880624d4f27bd6db25e680c7df4d551 # v7.2.0
+        with:
+          pulumi-version: ${{ env.PULUMI_VERSION }}
+      - name: Sign in with the preview role
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/judokisa-preview
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
+      - name: Preview
+        run: |
+          pulumi login "s3://judokisa-pulumi-state-$AWS_ACCOUNT_ID?region=$AWS_REGION"
+          pulumi stack select "$STACK"
+          pulumi preview --non-interactive --policy-pack policy --suppress-outputs
+
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: preview
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
+      - *pulumi
+      - &deploy-role
+        name: Sign in with the deploy role
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/judokisa-deploy
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
+      - name: Deploy
+        run: |
+          pulumi login "s3://judokisa-pulumi-state-$AWS_ACCOUNT_ID?region=$AWS_REGION"
+          pulumi stack select "$STACK"
+          pulumi up --non-interactive --policy-pack policy --suppress-outputs --yes
+
+  # A run of its own, started by hand: the jobs above are skipped. If the state is ever lost, a deploy must stop instead of
+  # starting from an empty stack and creating everything again.
+  create-stack:
+    name: Create the stack
+    if: inputs.create_stack
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
+      - *pulumi
+      - *deploy-role
+      - name: Create the stack in the S3 state
+        run: |
+          pulumi login "s3://judokisa-pulumi-state-$AWS_ACCOUNT_ID?region=$AWS_REGION"
+          pulumi stack init "$STACK" --secrets-provider="awskms://alias/judokisa-pulumi?region=$AWS_REGION"

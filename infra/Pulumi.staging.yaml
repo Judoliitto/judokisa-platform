@@ -1,0 +1,3 @@
+# Plain settings only. The stack's encrypted key stays in the S3 state (ADR-0008).
+config:
+  aws:region: eu-north-1

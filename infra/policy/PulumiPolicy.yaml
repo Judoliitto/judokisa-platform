@@ -1,5 +1,5 @@
 description: Judokisa infrastructure policies
-main: index.ts
+main: main.mjs
 runtime:
   name: nodejs
   options:
