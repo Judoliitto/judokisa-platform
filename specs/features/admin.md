@@ -329,4 +329,4 @@ None in slice 9a. Whether Administrators are told about a new Administrator is Q
 | Q9 — How long audit entries are kept | 2 years, also for `person_viewed` | Section 9 |
 | Q40 — A second sign-in factor for federation roles | Not required | Out of scope of 9a |
 | Q188 — Are the other Administrators told about a new Administrator | No, it shows only in the history | Section 8 |
-| Q191 — Is each search recorded too | No, only the opening of a person | `searchUsers`, BR-ADM-004 |
+| Q192 — Is each search recorded too | No, only the opening of a person | `searchUsers`, BR-ADM-004 |
