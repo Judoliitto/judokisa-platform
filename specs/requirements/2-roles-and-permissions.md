@@ -148,7 +148,7 @@ The system records an audit entry (who, what, when, before/after values) for:
 - Creation, edits and removals of registrations (competitors, kata pairs, teams), including on whose behalf they were made
 - Referee invitation status changes, including who made the change (referee via link, or manager/admin on their behalf)
 - Registration opened/closed, Analyze runs
-- GDPR operations (sync opt-out, data export, data deletion) and blacklist changes
+- GDPR operations (sync opt-out, data export, data deletion)
 - Competition status changes (published, cancelled, completed)
 - Granting and revoking results upload access (JudoShiai Operator assignments and their credentials)
 - Viewing system logs on the system status page (§4.20, on hold)
