@@ -35,7 +35,7 @@ export const PERSON_FIELDS = [
   ...CONTACT_FIELDS,
   ...PUBLIC_PROFILE_FIELDS,
 ] as const;
-/** Fields whose changes are audited. */
+/** Fields whose changes are audited with their values, whoever makes them. */
 export const AUDITED_FIELDS = [...IDENTITY_FIELDS, ...PUBLIC_PROFILE_FIELDS] as const;
 export type PersonField = (typeof PERSON_FIELDS)[number];
 

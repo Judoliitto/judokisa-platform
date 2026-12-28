@@ -836,7 +836,8 @@ export interface paths {
      *     entry needs the same choices after it closes; `createEntries` enforces the window. A draft
      *     or unknown competition gets 404. Contact details follow
      *     authorization.md §8: a caller who may not see a minor's gets their own instead, whether or
-     *     not the minor's exist (Q121).
+     *     not the minor's exist (Q121). With `personId`, an Administrator who isn't the person or their
+     *     guardian is recorded (`person_viewed`, BR-ADM-004).
      */
     get: operations["getRegistrationOptions"];
     put?: never;
@@ -1699,6 +1700,9 @@ export interface paths {
      *     A person the caller is not covered for gets the same 404 as an unknown ID (BR-AUTH-015): so does
      *     the requester of a guardian request that is pending, rejected or expired (BR-ID-034), and a
      *     former guardian from the child's 18th birthday, 00:00 Finnish time (BR-AUTH-008).
+     *
+     *     When the caller sees the contact view only as an Administrator, the opening is recorded as
+     *     `person_viewed`; if that can't be written, no details are returned (BR-ADM-004).
      */
     get: operations["getPerson"];
     put?: never;
@@ -1730,6 +1734,10 @@ export interface paths {
      *     and `invalid_value` (also an avatar that doesn't exist or names a belt). The order of checks is 404, 400 `if_match_required`, 422, 403, 412. A
      *     caller who may see the person but has no `profile.edit` right for them at all gets 403
      *     first, whatever the request holds.
+     *
+     *     An Administrator's change of somebody else's contact fields is audited by field, without the
+     *     values (BR-ADM-007). An Administrator's request that changes nothing is recorded as
+     *     `person_viewed`, because the answer has the person's details (BR-ADM-004).
      *
      *     This operation is served to a caller whose own date of birth is missing; every other operation
      *     answers them 409 `date_of_birth_required`.
@@ -1796,6 +1804,9 @@ export interface paths {
      *     needs no age or role rules. A coach or trusted helper is listed by name, but the link gives no
      *     rights and has no actions yet (Q135). A guardian link stops being listed on the person's 18th
      *     birthday, and a request 30 days after it was made, also when no job has ended them yet.
+     *
+     *     An Administrator who isn't the person's guardian is recorded as in `getPerson`
+     *     (`person_viewed`, BR-ADM-004).
      */
     get: operations["listPersonDelegations"];
     put?: never;
@@ -1819,9 +1830,71 @@ export interface paths {
      *     document. For the person, those who act for them, Club Representatives of a club where they
      *     have a confirmed membership and that they haven't blocked, and Administrators (BR-REC-006).
      *     Everyone else who is signed in gets the same 404 as for an unknown ID; so does a former
-     *     guardian from the child's 18th birthday, 00:00 Finnish time (BR-AUTH-008).
+     *     guardian from the child's 18th birthday, 00:00 Finnish time (BR-AUTH-008). A caller who gets
+     *     it only as an Administrator is recorded (`person_viewed`, BR-ADM-004).
      */
     get: operations["getCompetitorRecord"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/users/{personId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The person's ID, also of one without an account. */
+        personId: components["schemas"]["Uuid"];
+      };
+      cookie?: never;
+    };
+    /**
+     * A person's page for Administrators
+     * @description Everything about one person (features/admin.md §4): their details, account, roles and family
+     *     links. `updatePerson` changes the details, with this answer's `ETag` as `If-Match`.
+     *
+     *     Opening another person is recorded in the audit log as `person_viewed`, also when the caller
+     *     is their guardian (BR-ADM-004). If that can't be written, the answer is an error without any
+     *     details. Opening oneself isn't recorded.
+     *
+     *     A caller who isn't an Administrator gets 403, the same for an unknown ID.
+     */
+    get: operations["getUser"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/users/{personId}/history": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The person's ID. */
+        personId: components["schemas"]["Uuid"];
+      };
+      cookie?: never;
+    };
+    /**
+     * A person's change history
+     * @description The audit entries about the person, their account with its federation roles, and the
+     *     delegations in which they are the subject, newest first (BR-ADM-014). What the person has
+     *     done to others is not listed.
+     *
+     *     The history holds the person's details, so reading another person's is recorded as
+     *     `person_viewed`, unless the caller has a `person_viewed` entry for them from the last hour.
+     *     Call `getUser` first and wait for its answer: then opening the page makes one entry.
+     *
+     *     A caller who isn't an Administrator gets 403, the same for an unknown ID.
+     */
+    get: operations["listUserHistory"];
     put?: never;
     post?: never;
     delete?: never;
@@ -3670,6 +3743,137 @@ export interface components {
      * @example 2026-12-01T21:59:00Z
      */
     Timestamp: string;
+    /** @description The sign-in address is `email` of the person. */
+    UserAccount: {
+      /** @description Set only while the account is blacklisted. */
+      blacklistedAt: components["schemas"]["Timestamp"] | null;
+      /** @description Set only while the account is blacklisted. For Administrators only. */
+      blacklistReason: string | null;
+      /** @description Set only while the account is deactivated. */
+      deactivatedAt: components["schemas"]["Timestamp"] | null;
+      id: components["schemas"]["Uuid"];
+      /** @description Null when they have not signed in since this was first kept. */
+      lastSignInAt: components["schemas"]["Timestamp"] | null;
+      /** @enum {string} */
+      status: "active" | "deactivated" | "blacklisted";
+    };
+    UserHistory: components["schemas"]["PageInfo"] & {
+      items: components["schemas"]["UserHistoryEntry"][];
+    };
+    UserHistoryEntry: {
+      /**
+       * @description What happened: `person_viewed`, `person_changed`, `federation_role_granted`,
+       *     `federation_role_removed`, `account_deactivated`, `account_blacklisted`,
+       *     `account_reactivated`, `delegation_created`, `delegation_approved`,
+       *     `delegation_rejected`, `delegation_revoked`, `delegation_expired` or
+       *     `delegation_request_expired`. More can be added; show an unknown one as it is.
+       * @example person_changed
+       */
+      action: string;
+      /** @description Who did it. Null when it was nobody's account; `via` then tells what it was. */
+      actor: components["schemas"]["PersonSummary"] | null;
+      /** @description The new values of what changed; null when there are none. */
+      after: components["schemas"]["UserHistoryValues"] | null;
+      /** @description The earlier values of what changed; null when there were none. */
+      before: components["schemas"]["UserHistoryValues"] | null;
+      /** @description The delegation that the entry is about; null for other entries. */
+      delegation: {
+        delegate: components["schemas"]["PersonSummary"];
+        type: components["schemas"]["DelegationType"];
+      } | null;
+      /**
+       * @description Contact fields that an Administrator changed. Only the fields are recorded, not what
+       *     they were or are.
+       */
+      fieldsWithoutValues: components["schemas"]["PersonField"][];
+      id: components["schemas"]["Uuid"];
+      occurredAt: components["schemas"]["Timestamp"];
+      /**
+       * @description As whom: `self`, `guardian` or `administrator`; or `job:<name>` or `command:<name>`
+       *     without an actor.
+       */
+      via: string | null;
+    };
+    /**
+     * @description By field. `person_changed`: fields of the person. Roles: `role`. Account statuses: `status`
+     *     and, while blacklisted, `blacklistReason`. Delegations: `status` and, when ended,
+     *     `endReason`.
+     */
+    UserHistoryValues: {
+      [key: string]: string | boolean | null;
+    };
+    UserLink: {
+      /**
+       * Format: date
+       * @description The child's 18th birthday, from which an active guardian link gives no access. Null for
+       *     other links and requests, and when the date of birth is missing.
+       */
+      endsOn: string | null;
+      /** @description The delegation's ID. */
+      id: components["schemas"]["Uuid"];
+      /** @description The other person. */
+      person: components["schemas"]["PersonSummary"];
+      requestedAt: components["schemas"]["Timestamp"];
+      /**
+       * @description `requested` is an open guardian request, which gives no access.
+       * @enum {string}
+       */
+      status: "requested" | "active";
+      type: components["schemas"]["DelegationType"];
+    };
+    /**
+     * @description A person for an Administrator (features/admin.md §4). The roles and links are those that count
+     *     now, whether or not a job has ended the others yet.
+     */
+    UserPage: {
+      /** @description Null for a person without a login. */
+      account: components["schemas"]["UserAccount"] | null;
+      /** @description For whom the person can act, and for whom they ask to. Active links first. */
+      actsFor: components["schemas"]["UserLink"][];
+      /**
+       * @description The children for whom nobody could sign in if this account were deactivated or
+       *     blacklisted: the child has no active account, and no other guardian of theirs has one.
+       *     For the warning before the action. By name.
+       */
+      childrenLeftAlone: components["schemas"]["PersonSummary"][];
+      /**
+       * @description Others who can act for the person as a representative of their club: the membership is
+       *     confirmed and the person hasn't blocked the club.
+       */
+      clubRepresentatives: {
+        club: components["schemas"]["ClubRef"];
+        person: components["schemas"]["PersonSummary"];
+      }[];
+      /** @description The latest competition first, in any status. */
+      competitionRoles: {
+        competition: {
+          id: components["schemas"]["Uuid"];
+          name: string;
+          slug: string;
+          startsOn: components["schemas"]["Date"];
+          status: components["schemas"]["CompetitionStatus"];
+        };
+        role: components["schemas"]["StaffRole"];
+      }[];
+      /** @description Who can act for the person, and who asks to. Active links first. */
+      delegates: components["schemas"]["UserLink"][];
+      /** @description When the person was erased; null for everyone else. Nothing can be changed then. */
+      erasedAt: components["schemas"]["Timestamp"] | null;
+      /** @description Empty without an account. They give no rights unless the account is active. */
+      federationRoles: {
+        /** @description Null when it isn't known, as for a role from the seed. */
+        grantedAt: components["schemas"]["Timestamp"] | null;
+        /** @description Null when nobody gave it, as for the first Administrator. */
+        grantedBy: components["schemas"]["PersonSummary"] | null;
+        role: components["schemas"]["FederationRole"];
+      }[];
+      /** @description The caller is the person. */
+      isMe: boolean;
+      /** @description As `getPerson` gives it to the caller. */
+      person: components["schemas"]["Person"];
+      /** @description The clubs whose Club Representative the person is, by name. */
+      representedClubs: components["schemas"]["ClubRef"][];
+    };
     UserSearch: {
       /** @enum {string} */
       accountStatus?: "active" | "deactivated" | "blacklisted";
@@ -7190,6 +7394,71 @@ export interface operations {
         };
       };
       401: components["responses"]["Unauthorized"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  getUser: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The person's ID, also of one without an account. */
+        personId: components["schemas"]["Uuid"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The person. */
+      200: {
+        headers: {
+          ETag: components["headers"]["ETag"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UserPage"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  listUserHistory: {
+    parameters: {
+      query?: {
+        /** @description The `nextCursor` of the previous page. Expires after 24 hours. */
+        cursor?: components["parameters"]["Cursor"];
+        /** @description Maximum items in one page. */
+        limit?: components["parameters"]["Limit"];
+      };
+      header?: never;
+      path: {
+        /** @description The person's ID. */
+        personId: components["schemas"]["Uuid"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description One page of entries. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UserHistory"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
       429: components["responses"]["TooManyRequests"];
       500: components["responses"]["InternalError"];
