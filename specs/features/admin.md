@@ -35,7 +35,7 @@ Let the federation's Administrators find a person, correct their details, decide
 
 | Entity | Field / derived value | Notes |
 |---|---|---|
-| AccountRole | `granted_by_account_id`, `created_at` | Shown with the role. Empty when the command made the first Administrator, or the role came from the seed |
+| AccountRole | `granted_by_account_id`, `created_at` | Shown with the role. When the command made the first Administrator, `granted_by_account_id` is empty; for a role from the seed both are |
 | Account | `blacklisted_at`, `blacklist_reason`, `deactivated_at` | The reason is personal data and is shown to Administrators only. Cleared on reactivation; it stays in the audit entry |
 | Account | `last_sign_in_at` | Shown on the person's page |
 | Derived: **active Administrator** | An account with the role `administrator` that is neither blacklisted nor deactivated | BR-ADM-010 |
