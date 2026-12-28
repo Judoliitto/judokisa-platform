@@ -345,7 +345,7 @@ Decided in Q109; the model and its reasons are in [ux-brief.md §3b](ux-brief.md
 
 | Part | Phone and tablet (below 1024 px) | Web (1024 px and up) |
 |---|---|---|
-| Header | Logo; Back on subpages, an arrow whose accessible name says where it goes. While the bottom bar is hidden, a Valikko button at the right; otherwise no links and no language switch | Logo; Kilpailut, Seurat, Materiaalit and Omat, the same for every visitor; Haku; language; account button (signed in) or Kirjaudu |
+| Header | Logo; Back on subpages, an arrow whose accessible name says where it goes. While the bottom bar is hidden, a Valikko button at the right; otherwise no links and no language switch | Logo; Kilpailut, Seurat, Materiaalit and Omat, the same for every visitor; after them Ylläpito for those who may open it; Haku; language; account button (signed in) or Kirjaudu |
 | Back | In the header | On subpages, a link above the page title: a left chevron and the name of the page it goes to, e.g. "‹ Omat" (BR-UI-014) |
 | Bottom bar (`BottomNav`) | Fixed at the bottom: Kilpailut, Haku, Omat links and the Valikko button, icon above label (`label` size). Active item: `navy-600` text and a 4 px `sky-500` marker on top; others `muted`. 64 px plus `env(safe-area-inset-bottom)`; pages get the same bottom padding | Not shown |
 | Valikko | `Dialog`'s phone sheet titled "Valikko": public links that are not in the bar; the user's name and personal links; "Tehtävät" (competitions the user is staff of, then "Kaikki tehtävät"); the language switch; Kirjaudu ulos, or Kirjaudu and Luo tili | Not shown: its public links are in the header, its personal links and tasks in the account menu |
@@ -369,13 +369,15 @@ On Omat, a signed-in person's greeting has their chosen avatar and current belt 
 
 On the phone Henkilöt and Tili appear once the tasks have loaded or failed, so that no row moves under the user's finger. On the web they are in their own column and don't wait.
 
-**Which item is active** (Q110, confirmed): every page names its section. Public pages (the front page, a competition's public tabs, clubs, materials) are Kilpailut; search is Haku; personal and management pages are Omat. While Valikko is open, its button is the active one.
+**Which item is active** (Q110, confirmed): every page names its section. Public pages (the front page, a competition's public tabs, clubs, materials) are Kilpailut; search is Haku; personal and management pages are Omat; administration pages are Ylläpito. While Valikko is open, its button is the active one.
 
 **When the bar is hidden:** on the video page; while a task shows its own action bar at the bottom (a page passes `bottomNav={false}`); and when the viewport is under 30rem high (a phone on its side, a large zoom). Then the phone header shows the Valikko button, so every link, the language and sign-out stay reachable (WCAG 1.3.4 Orientation, 1.4.10 Reflow). Modal dialogs and sheets cover the bar.
 
 **Valikko opened from the header** also lists Kilpailut, Haku and Omat: the bar is hidden then, so Valikko is the only way there (BR-UI-011). Opened from the bar it lists none of them.
 
-**Signed in or out, the bar and the web header links are the same,** so the server-rendered, cached page is right for every visitor (ADR-0007). Only the web account button changes once the session is restored in the browser, and it keeps its width so nothing moves.
+**Signed in or out, the bar and the web header links are the same,** so the server-rendered, cached page is right for every visitor (ADR-0007). Only the web account button changes once the session is restored in the browser, and it keeps its width so nothing moves. For those who may open the administration, Ylläpito then appears too, last in the row, so the other links stay in place.
+
+**Ylläpito** (Q190, slice 9a, not built) is the section of the administration pages (features/admin.md BR-ADM-017). The bottom bar keeps its four items for everyone, and on admin pages none of them is the current one. On the phone Ylläpito is a group of its own at the top of Valikko. Its views get a sub navigation under the header when there is more than one, unlike Omat, which has none (Q144).
 
 #### 5.3.1 Components and their props
 
@@ -421,7 +423,7 @@ Valikko closes when a link in it is followed. The page leaves room under its foo
 | `BR-UI-009` | Status is never shown by colour alone: badges carry text, medals carry the place number, and the followed highlight carries a star | §7 Accessibility |
 | `BR-UI-010` | The component catalogue `/_dev/ui` exists only locally and in preview stacks | Section 5.1; BR-DEV-005 |
 | `BR-UI-011` | Below 1024 px every page shows the bottom bar with Kilpailut, Haku, Omat and Valikko, whether or not the visitor is signed in. It is hidden only on the video page, while a task shows its own action bar, and when the viewport is under 30rem high; then the header shows the Valikko button, so navigation is always reachable | Section 5.3; ux-brief §3b; Q109; §7 Accessibility |
-| `BR-UI-012` | The bottom bar holds only those four items. The menus are drawn from one list of links: the public pages, and the personal pages used most. Every other personal page is linked from Omat, or from a page that Omat links to | Section 5.3; Q109; Q144 |
+| `BR-UI-012` | The bottom bar holds only those four items. The menus are drawn from one list of links: the public pages, the personal pages used most, and the administration for those who may open it. Every other personal page is linked from Omat, or from a page that Omat links to | Section 5.3; Q109; Q144 |
 | `BR-UI-013` | The bottom bar is a `nav` landmark that marks the active item with `aria-current="page"`. Valikko and the account menu are reached and closed by keyboard; Valikko keeps focus inside while open and returns it to its button when closed | §7 Accessibility; section 5.3 |
 | `BR-UI-014` | Every subpage has a link to the page above it: an arrow in the phone header, and on the web a link above the title with that page's name. It goes to the page above, not to the previous page in the browser's history. A competitor's public page has several pages above it: opened from a list of this site (a competition's Tulokset tab, a class page, its competitor list or a private record), Back leads to that list, named after it, with what the reader had chosen there (category, search, filters, bracket or rounds view); opened in any other way, also from Haku, by its address or in a new tab, it leads to Haku | Section 5.3; Q144; Markus, 26.12.2026 |
 | `BR-UI-015` | Omat shows its links in the groups of section 5.3. A group that can't apply to the user is left out. Tehtävät includes Uusi kilpailu for active, signed-in accounts with `competition.create` or `competition.create_kv`, even when they have no competition tasks | Section 5.3; Q144, #742 |

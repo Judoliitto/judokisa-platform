@@ -173,6 +173,7 @@ Terms used in specs and code. Finnish terms are the federation's own vocabulary;
 | Registration | Ilmoittautuminen | One Person entered into one category (also *Competitor*); kata pairs and teams are registrations too |
 | Weigh-in | Punnitus | Official weighing before the competition |
 | Competition Manager | Kilpailunjohtaja | Competition role that runs the competition (§2.3) |
+| Administrator | Pääkäyttäjä | Federation role with full access (§2.2). The pages are under *Ylläpito* |
 | Guardian | Huoltaja | Delegation type for a minor's parent or legal guardian |
 | Club Representative | Seuran edustaja | Club role, typically a coach, acting for a club's members (§2.4) |
 | Person | — | Identity of an individual, with or without a login (§3) |

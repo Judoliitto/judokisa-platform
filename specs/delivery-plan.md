@@ -404,21 +404,27 @@ Today an Administrator's work needs a developer or the API. These slices give Ad
 **Decided** (Markus, 28.12.2026):
 - There is always an active Administrator, and nobody removes their own Administrator role (Q184).
 - The first Administrator is made with a command (Q185).
-- Each time an Administrator opens a person's details, it is recorded (Q186).
+- Each time an Administrator opens another person's page, it is recorded (Q186).
+- Federation roles have no age limit, but the age rules still hold for the holder's own record (Q187).
+- When a corrected date of birth no longer fits a category, the entries stay and are flagged for the Competition Manager (Q189).
+- The administration has its own tab, apart from Omat (Q190).
+- An Administrator is "Pääkäyttäjä" in Finnish. The other role names are those of the mockup.
+- Giving the Administrator role asks for the person's name, and shutting out an account warns if a child is left with nobody who can sign in for them.
 - Creating a person from scratch and a second sign-in factor (Q40) are left out for now.
 
 #### Slice 9a — Users and roles
 
-**Acceptance criteria:** `AC-ADM-001`, `AC-ADM-002`, `AC-ADM-003`, `AC-ADM-004`, `AC-ADM-005`, `AC-ADM-006`, `AC-ADM-007`, `AC-ADM-008`, `AC-ADM-009`, `AC-ADM-010`, `AC-ADM-011`, `AC-ADM-012`, `AC-ADM-013`, `AC-ADM-014`, `AC-ADM-015`
+**Acceptance criteria:** `AC-ADM-001`, `AC-ADM-002`, `AC-ADM-003`, `AC-ADM-004`, `AC-ADM-005`, `AC-ADM-006`, `AC-ADM-007`, `AC-ADM-008`, `AC-ADM-009`, `AC-ADM-010`, `AC-ADM-011`, `AC-ADM-012`, `AC-ADM-013`, `AC-ADM-014`, `AC-ADM-015`, `AC-ADM-016`, `AC-ADM-017`
 
 **Decide first**
 - The screens: Markus reviews [design/admin-users-mockup.html](design/admin-users-mockup.html).
-- Whether a person under 18 may hold a federation role (Q187). *Recommended:* no.
-- The Finnish role names. The site says "Ylläpitäjä" and "Komissio", but the seed says "Pääkäyttäjä" and "Kilpailuvaliokunta". The mockup proposes "Tuomarikouluttaja" (Course Instructor) and "Sisältötoimittaja" (Content Editor).
-- Two extras in the mockup that no rule asks for: typing the person's name before giving the Administrator role, and a warning when shutting out an account leaves a child with nobody who can sign in for them. *Recommended:* keep both, and add rules for them.
-- What happens to upcoming entries when a corrected date of birth no longer fits their category. *Recommended:* they stay as they are, and the dialog tells the Administrator to check them.
 
 **Notes for building**
+- The header's links are the same for every visitor today, so that cached pages fit everybody. "Ylläpito" appears once the session is restored, last in the row, so nothing else moves.
+- An Administrator's rights cover every record today, also their own. BR-ADM-009 needs a check in the authorization layer for a minor's own record.
+- The site's Finnish texts say "ylläpitäjä" on 17 lines of `fi.json`. Those that mean the Administrator change to "pääkäyttäjä".
+- With five tabs the header is tight at 1024 px, and the mockup narrows the gaps up to 1151 px. Check it also with a long name and in English.
+- New in packages/ui: a fourth navigation section, a link shown by role, and a count on a `TabNav` item (the last only from 9b).
 - Changing details already works in the API (`updatePerson`), and so does the change of account status, but without a reason or an audit entry.
 - `getPerson` starts to write an audit entry when an Administrator opens somebody's details. That is new for a `GET`.
 - The rule that one Administrator always stays must hold on Aurora DSQL too, when two changes happen at the same moment (ADR-0003).

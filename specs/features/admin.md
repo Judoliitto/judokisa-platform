@@ -6,7 +6,7 @@
 | **Area code** | `ADM` |
 | **Requirements** | [§2.2](../requirements/2-roles-and-permissions.md#22-federation-roles), [§2.7](../requirements/2-roles-and-permissions.md#27-permission-matrix) user rows, [§2.8](../requirements/2-roles-and-permissions.md#28-audit-log), [§4.14](../requirements/4.14-accounts-and-sign-in.md), [§8](../requirements/8-screens.md) User management |
 | **UX flows** | F10 (users and roles) |
-| **Depends on** | [authorization.md](../authorization.md) §6–§10, [domain-model.md](../domain-model.md) §3 and §8, [features/identity-accounts.md](identity-accounts.md) (profile, blacklist, deactivation), [features/delegations.md](delegations.md), [privacy-and-data.md](../privacy-and-data.md) §7 |
+| **Depends on** | [authorization.md](../authorization.md) §6–§10, [domain-model.md](../domain-model.md) §3 and §8, [features/identity-accounts.md](identity-accounts.md) (profile, blacklist, deactivation), [features/delegations.md](delegations.md), [privacy-and-data.md](../privacy-and-data.md) §7, [design-system.md](../design-system.md) §5.3 |
 | **Last updated** | 28.12.2026 |
 
 ## 1. Goal
@@ -62,7 +62,8 @@ The screens follow [design/admin-users-mockup.html](../design/admin-users-mockup
 
 | Screen | State | What the user sees | Flow |
 |---|---|---|---|
-| Menu | Administrator / anyone else | "Ylläpito" / no link | F10 |
+| Web header | Administrator / anyone else | A tab "Ylläpito" after Omat, active on every admin page / no tab (BR-ADM-017) | F10 |
+| Valikko (phone) | Administrator / anyone else | "Ylläpito" as a group of its own at the top / nothing | F10 |
 | Any admin page | Not an Administrator | The same "not found" page as for an unknown address | F10 |
 | Users | Before a search | The search field, the filters and a short instruction. No people are listed. One filter covers `accountStatus` and `hasLogin`, because a person without a login has no status | F10 |
 | Users | Results | Name, birth year, club, login (none, active, deactivated, blacklisted) and federation roles. "Show more" when there are more | F10 |
@@ -84,14 +85,14 @@ The screens follow [design/admin-users-mockup.html](../design/admin-users-mockup
 | `BR-ADM-001` | A search covers every Person, with or without an account, except those merged away or erased. The text matches a name (every word is found in the name, case and accents ignored) or is the exact sign-in or contact email | §4.14, §8 |
 | `BR-ADM-002` | A search needs a text of at least two characters, a federation role, or the account status deactivated or blacklisted. "Has a login" only narrows another choice. So the whole register is never listed by default | §7 Privacy by Design |
 | `BR-ADM-003` | A search result has only the name, birth year, club, login status and federation roles. Contact details, the full date of birth and the reason for a blacklist are only on the person's page | §7 Privacy by Design |
-| `BR-ADM-004` | Whenever a person's details are returned only because the caller is an Administrator, an audit entry records who opened whose details and when. This holds for `getPerson` too, so no other operation avoids it. If the entry can't be written, the details are not returned. Opening one's own details, or those of a person one is a guardian or trusted helper of, isn't recorded | §2.8, Q186 |
+| `BR-ADM-004` | An audit entry records each time an Administrator opens another person's page (`getUser`), and each other time that a person's details are returned only because the caller is an Administrator, for example with `getPerson`. It says who opened whose details and when. If the entry can't be written, the details are not returned. Opening one's own details isn't recorded, nor is a guardian opening their child's profile in Omat | §2.8, Q186 |
 
 ### Changing details
 
 | ID | Rule | Source |
 |---|---|---|
 | `BR-ADM-005` | An Administrator may change every field that `updatePerson` offers, for anybody. An account's sign-in email is not one of them (BR-ID-024) | §2.7, authorization.md §8 |
-| `BR-ADM-006` | Before an Administrator saves a date of birth that moves the person across 13 or 18 today, the page says what changes: at 18 guardians lose access at once; back under 18 their links count again if they are otherwise in force; under 13 the person can no longer manage their own helpers. Age rules follow the new date from the next request, with no way to keep the old rights | Hard rule 4, BR-ID-025, BR-AUTH-008 |
+| `BR-ADM-006` | Before an Administrator saves a date of birth that moves the person across 13 or 18 today, the page says what changes: at 18 guardians lose access at once; back under 18 their links count again if they are otherwise in force; under 13 the person can no longer manage their own helpers. Age rules follow the new date from the next request, with no way to keep the old rights. Upcoming entries stay as they are, and get the age flag if the category no longer fits (BR-REG-102); the page says so | Hard rule 4, BR-ID-025, BR-AUTH-008, Q189 |
 | `BR-ADM-007` | An Administrator's change to another person's contact details is audit-logged by field name, without the values. Identity fields are logged with their values, as for everyone | §2.8, §7 Privacy by Design |
 
 ### Federation roles
@@ -99,10 +100,10 @@ The screens follow [design/admin-users-mockup.html](../design/admin-users-mockup
 | ID | Rule | Source |
 |---|---|---|
 | `BR-ADM-008` | Only an Administrator grants and removes federation roles. A change takes effect from the account's next request | §2.2, BR-AUTH-003 |
-| `BR-ADM-009` | A federation role is granted only to an active account whose person is 18 or older by their exact date of birth. A missing date of birth counts as a minor | Q187 (working assumption), BR-AUTH-011 |
+| `BR-ADM-009` | A federation role is granted only to an active account. There is no age limit, but a role never changes the age and guardian rules for its holder's own record: a minor who is an Administrator still can't change their own identity fields, decide on their own guardians, or, under 13, manage their own helpers | §2.2, Q187, hard rule 4 |
 | `BR-ADM-010` | There is always at least one active Administrator. Removing the role, deactivating and blacklisting are refused if they would leave none, also when two Administrators act on each other at the same moment | §2.2, Q184 |
 | `BR-ADM-011` | An Administrator can't remove their own Administrator role, or deactivate or blacklist their own account | §2.2, Q184 |
-| `BR-ADM-012` | A command makes the first Administrator of an environment. It is run by hand by somebody with approved access (operations.md §11). It asks for the sign-in email of an existing account, which must meet BR-ADM-009, and never prints or logs it. It refuses while there is an active Administrator. Its audit entry has no actor, and `via` is `command:first-administrator` | §2.2, Q185 |
+| `BR-ADM-012` | A command makes the first Administrator of an environment. It is run by hand by somebody with approved access (operations.md §11). It asks for the sign-in email of an existing active account, and never prints or logs it. It refuses while there is an active Administrator. Its audit entry has no actor, and `via` is `command:first-administrator` | §2.2, Q185 |
 
 ### Account status and history
 
@@ -110,6 +111,14 @@ The screens follow [design/admin-users-mockup.html](../design/admin-users-mockup
 |---|---|---|
 | `BR-ADM-013` | Blacklisting needs a reason. What deactivating, blacklisting and reactivating do is in BR-ID-028 and BR-ID-029. The account keeps its roles, but they can't be used while it is shut out. The person is never shown the reason on the site | §4.14 |
 | `BR-ADM-014` | A person's change history has the audit entries about the Person, their Account and its federation roles, and the delegations in which they are the subject. It doesn't list what the person has done to others | §2.8 |
+
+### Extra care and navigation
+
+| ID | Rule | Source |
+|---|---|---|
+| `BR-ADM-015` | Before the Administrator role is granted, the Administrator types the person's name in the dialog. The other roles need only a confirmation | §2.2 (Markus, 28.12.2026) |
+| `BR-ADM-016` | Before an account is deactivated or blacklisted, the page names each child for whom nobody could then sign in: the child has no active account, and no other guardian of theirs has one. It warns and doesn't prevent | §4.16 (Markus, 28.12.2026) |
+| `BR-ADM-017` | The administration is a section of its own, "Ylläpito", apart from Omat. Every admin page belongs to it. The web header shows it as the last tab, and Valikko as its own group, to those who may open at least one page in it; in slice 9a that is Administrators. When it has more than one view, they are in a sub navigation under the header | §8, Q190, design-system.md §5.3 |
 
 ## 7. Acceptance criteria
 
@@ -119,7 +128,7 @@ People from sample-data.md. Kaisa Nieminen is the only Administrator, unless a c
 Verifies: `BR-ADM-001`, `BR-ADM-003`
 ```gherkin
 When Kaisa searches for "lehtinen"
-Then she finds Sanna, Iida, Eetu and Oona Lehtinen
+Then she finds Sanna, Iida and Eetu Lehtinen
 And Eetu is shown without a login
 And the answer has birth years, but no full date of birth, email or phone number
 When she searches for "sanna.lehtinen@example.com"
@@ -141,7 +150,7 @@ Verifies: `BR-ADM-008`
 Given Petri Honkanen (Coordinator), Antti Salo (Commission) and Ville Mattila (Maintainer)
 When each of them calls the operations of section 4
 Then every answer is 403, the same for an existing and an unknown ID
-And none of them sees "Ylläpito" in a menu
+And none of them sees "Ylläpito" in the header or in Valikko
 ```
 
 ### `AC-ADM-004` — Opening a person's details is recorded
@@ -155,14 +164,16 @@ When the audit entry can't be written
 Then the answer is an error without Eetu's details
 ```
 
-### `AC-ADM-005` — Family access is not recorded as an Administrator's
+### `AC-ADM-005` — An Administrator who is also a guardian
 Verifies: `BR-ADM-004`
 ```gherkin
 Given Sanna Lehtinen has also been made an Administrator
-When she opens the details of Eetu, whose guardian she is
+When she opens the profile of Eetu, whose guardian she is, in Omat
 Then no "person_viewed" entry is written
-When she opens Aino Koskinen's details
+When she opens Eetu's page in the administration
 Then one is written
+When she opens her own page there
+Then none is written
 ```
 
 ### `AC-ADM-006` — Correcting contact details
@@ -180,9 +191,10 @@ Verifies: `BR-ADM-006`
 ```gherkin
 Given Sanna is the guardian of Iida Lehtinen (14)
 When Kaisa enters a date of birth that makes Iida 18 today
-Then the page says that Iida's guardians lose access, and asks for confirmation
+Then the page says that Iida's guardians lose access and that her upcoming entries stay, and asks for confirmation
 When she confirms
 Then Sanna's next request for Iida's profile answers 404
+And Iida's upcoming entries are unchanged, and those whose category no longer fits have the flag "age"
 ```
 
 ### `AC-ADM-008` — A role works from the next request
@@ -196,12 +208,13 @@ When Kaisa removes the role
 Then Heidi's next attempt to create a competition is refused
 ```
 
-### `AC-ADM-009` — Roles only for adults with a login
+### `AC-ADM-009` — Roles for anyone with a login, within the age rules
 Verifies: `BR-ADM-009`
 ```gherkin
-When Kaisa tries to give a federation role to Iida Lehtinen (14)
-Then the answer is 409 "adult_required"
-And the same holds for Sami Vuorinen, whose date of birth is missing
+When Kaisa gives Iida Lehtinen (14) the role Administrator
+Then Iida can open the administration
+But when Iida tries to change her own date of birth, or to remove her guardian Sanna
+Then the answer is 403 and nothing changes
 And Eetu Lehtinen's page offers no roles, because he has no login
 ```
 
@@ -264,6 +277,28 @@ When the command is run again
 Then it refuses and changes nothing
 ```
 
+### `AC-ADM-016` — Extra care with the strongest actions
+Verifies: `BR-ADM-015`, `BR-ADM-016`
+```gherkin
+When Kaisa gives Heidi Laine the role Administrator
+Then she can confirm only after typing Heidi's name
+When she starts to deactivate Sanna Lehtinen's account
+Then the page warns that nobody could sign in for Eetu, and doesn't name Iida, who has her own login
+And she can still go on
+```
+
+### `AC-ADM-017` — The administration has its own tab
+Verifies: `BR-ADM-017`
+```gherkin
+When Kaisa opens the administration on a 1440 px wide screen
+Then "Ylläpito" is the last tab of the header and the current one, and Omat isn't
+When she opens a person's page
+Then "Ylläpito" is still the current tab, and a link leads back to Käyttäjät
+When she opens Valikko on a 390 px wide screen
+Then "Ylläpito" is a group of its own above her personal links
+And the bottom bar has the same four items as for everyone
+```
+
 ## 8. Notifications
 
 None in slice 9a. Whether Administrators are told about a new Administrator is Q188.
@@ -282,7 +317,7 @@ None in slice 9a. Whether Administrators are told about a new Administrator is Q
 - **An erased person:** isn't found by search. The page of an erased person shows the name and the history, and nothing can be changed.
 - **Two Administrators edit the same person:** the later save is refused with 412 (`If-Match`), and the page offers the new details.
 - **The role is removed while the Administrator has a page open:** the next request answers 403, and the page changes to "not found".
-- **A role holder's date of birth is corrected to under 18:** the role stays until an Administrator removes it. The page says so (Q187).
+- **A minor with the Administrator role:** may change other people's records like any Administrator, but the age rules hold for their own (BR-ADM-009). Another Administrator or a guardian makes those changes.
 - **A blacklisted account is deactivated, or the other way round:** the later choice replaces the earlier one. Reactivating ends both.
 - **An account with competition or club roles is shut out:** the roles stay but can't be used. The page lists the competitions, so that somebody else can be made responsible.
 - **All Administrators have lost their access:** they are still active, so the command refuses. One of their accounts is recovered through its email or, if that is lost, by somebody with approved access to production (operations.md §11).
@@ -293,5 +328,4 @@ None in slice 9a. Whether Administrators are told about a new Administrator is Q
 |---|---|---|
 | Q9 — How long audit entries are kept | 2 years, also for `person_viewed` | Section 9 |
 | Q40 — A second sign-in factor for federation roles | Not required | Out of scope of 9a |
-| Q187 — May a person under 18 hold a federation role | No | BR-ADM-009, AC-ADM-009 |
 | Q188 — Are the other Administrators told about a new Administrator | No, it shows only in the history | Section 8 |

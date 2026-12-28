@@ -65,6 +65,12 @@ main{max-width:77.5rem;margin:auto;padding:1.5rem 1rem 3rem;display:flex;flex-di
 .seg{display:inline-flex;border:1.5px solid var(--navy);transform:skewX(-8deg);font-weight:700;color:var(--navy)}.seg span{padding:.5rem 1rem}.seg span:first-child{background:var(--navy);color:#fff}
 .lang{display:flex;justify-content:space-between;align-items:center;padding:.75rem 1.25rem;border-bottom:1px solid var(--line)}.lang .cap{padding:0}
 
+/* The section's sub navigation (TabNav, overflow="scroll"), and Valikko's own group for it */
+.tabs{border-bottom:1px solid var(--line);background:#fff}.tabs ul{display:flex;max-width:77.5rem;margin:auto;padding-inline:.5rem;overflow-x:auto;scrollbar-width:none}.tabs li{flex:none;white-space:nowrap}
+.tabs a{position:relative;display:inline-flex;gap:.5rem;align-items:center;min-height:3rem;padding:0 1rem;border-block:4px solid transparent;font:700 var(--tab) var(--disp);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);text-decoration:none}.tabs a:focus-visible{outline-offset:-2px}.tabs [aria-current]{color:var(--navy);border-bottom-color:var(--navy)}
+.count{display:grid;place-content:center;min-width:1.5rem;height:1.5rem;padding:0 .25rem;border:2px solid var(--navy);border-radius:99px;color:var(--navy);font:700 var(--meta)/1 var(--body);letter-spacing:0}
+.own{border-block:1px solid var(--line);margin-bottom:.75rem}.own .item{border-bottom:0}.own+.item{border-top:1px solid var(--line)}
+
 /* Buttons (Button): primary and danger skewed, the text upright */
 .btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:2.75rem;padding:.5rem 1.25rem;border:1.5px solid var(--navy);border-radius:3px;background:#fff;color:var(--navy);font-weight:600;cursor:pointer;text-align:center}
 .btn:hover{background:var(--surface)}
@@ -133,7 +139,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;vertical-align:t
 @media(min-width:48rem){.fields{grid-template-columns:1fr 1fr}.f.wide{grid-column:1/-1}}
 @media(min-width:64rem){
 .phone{display:none!important}.web{display:flex!important}.webt{display:table!important}
-.hdr>div{min-height:4.5rem;padding:0 2.5rem;gap:1.5rem}.hdr img{height:2rem}
+.tabs ul{padding-inline:2rem}.tabs a{min-height:3.5rem}.hdr>div{min-height:4.5rem;padding:0 2.5rem;gap:1.5rem}.hdr img{height:2rem}
 .hdr nav a{display:flex;align-items:center;height:4.5rem;padding:0 1rem;border:solid transparent;border-width:4px 0;font:700 var(--tab) var(--disp);text-transform:uppercase}.hdr nav .on{border-bottom-color:var(--sky)}
 .acts{margin-left:auto;align-items:center;gap:1.5rem;font-weight:700;position:relative}
 .acct{display:flex;align-items:center;gap:.5rem;width:13.5rem;min-height:2.75rem;padding:0;border:0;background:none;color:#fff;font-weight:700;cursor:pointer}.acct svg{margin-left:auto}
@@ -144,6 +150,9 @@ main{padding:2rem 2.5rem 4rem}.ftr div{padding-inline:2.5rem}.has-bar{padding-bo
 .cols{flex-direction:row;gap:3rem;align-items:flex-start}.col:first-child{flex:1}.col:last-child{flex:none;width:26.25rem}
 .veil{align-items:center}.dlg{width:35rem;border-radius:3px}.dlg>header{padding:1.5rem 1.5rem 0}.dlg .c{padding-inline:1.5rem}.dlg footer{flex-direction:row;justify-content:flex-end;padding-inline:1.5rem}}
 .webt{display:none}@media(min-width:64rem){.webt{display:table}}
+
+/* Five header items at 1024 px: tighter, so that the account button stays inside the gutter */
+@media(min-width:64rem) and (max-width:71.99rem){.hdr>div,.acts{gap:1rem}.hdr nav a{padding-inline:.6rem}}
 
 /* The board that shows every screen */
 .board{background:var(--surface);padding:2.5rem;min-width:76rem}.board h1{text-transform:none;font-size:2.5rem}.board h1::before{display:none}.board h2{text-transform:none;font-size:1.75rem}
@@ -162,7 +171,7 @@ const plain=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 /* ---- Sample data ---- */
 const ME="kaisa",TODAY=[2026,11,22];
 const ROLES=[
-["administrator","Ylläpitäjä","Pääsee kaikkeen: henkilöt, roolit, kilpailut, tulokset, seurat ja järjestelmän asetukset."],
+["administrator","Pääkäyttäjä","Pääsee kaikkeen: henkilöt, roolit, kilpailut, tulokset, seurat ja järjestelmän asetukset."],
 ["commission","Komissio","Luo kaikentasoisia kilpailuja, valvoo kansainvälisiä kilpailuja, lisää tuomareita ja valitsee kilpailujen henkilöstön."],
 ["coordinator","Koordinaattori","Hoitaa kilpailukalenteria sekä tuomareita: lisää heitä, ylläpitää lisenssejä ja näkee tuomarihakemiston ja tilastot."],
 ["course_instructor","Tuomarikouluttaja","Hoitaa tuomarikursseja ja niiden osallistujalistoja."],
@@ -174,7 +183,6 @@ const P={};
 [["sanna","Sanna","Lehtinen","14.6.1985","woman","","",1,{phone:"040 000 0001",seen:"22.11.2026 klo 9.12"}],
 ["eetu","Eetu","Lehtinen","14.3.2017","man","6. kyu","Vantaan Jukara",0,{guardians:["sanna"],weight:"-30"}],
 ["iida","Iida","Lehtinen","2.8.2012","woman","3. kyu","Vantaan Jukara",1,{guardians:["sanna"],weight:"-44"}],
-["oona","Oona","Lehtinen","9.5.2019","woman","6. kyu","Vantaan Jukara",0,{}],
 ["mikko","Mikko","Rantanen","3.11.1979","man","2. dan","Tampereen Judo",1,{rep:"Tampereen Judo"}],
 ["aino","Aino","Koskinen","21.5.2011","woman","1. kyu","Seinäjoen JS",1,{asked:["tiina"],weight:"-57"}],
 ["jari","Jari","Mäkelä","9.9.1972","man","","Turun Judoseura",1,{}],
@@ -232,7 +240,9 @@ const lock=(t,id="")=>`<span class="lock" ${id&&`id="${id}"`}>${i("lock")}<span>
 const EMAIL_LOCK="Tunnuksen kirjautumisosoite. Sitä ei voi muuttaa tällä sivulla.",CLUB_LOCK="Seuran vaihtaminen ei ole vielä mahdollista Judokisassa.";
 
 function menuItems(){const it=(l,act,cur)=>a(act,`<span>${l}</span>${i("chev")}`,"item",cur?'aria-current="page"':"");
- return it("Ilmoittautumiset","x")+it("Henkilöt","x")+it("Omat tiedot","x")+(S.me===ME?it("Ylläpito","users",S.view==="users"):"")}
+ return it("Ilmoittautumiset","x")+it("Henkilöt","x")+it("Omat tiedot","x")}
+const inAdmin=()=>S.view!=="omat";
+const adminRow=()=>S.me===ME?`<div class="own">${a("users",`<span>Ylläpito</span>${i("chev")}`,"item",inAdmin()?`aria-current="${S.view==="users"?"page":"true"}"`:"")}</div>`:"";
 const signOut=()=>`<button type="button" class="item out" data-a="x">${i("out")}Kirjaudu ulos</button>`;
 
 function omat(){const me=P[S.me];const row=(l,d)=>`<li><span class="g">${a("x",l)}<span class="meta">${d}</span></span>${i("chev")}</li>`;
@@ -241,6 +251,7 @@ function omat(){const me=P[S.me];const row=(l,d)=>`<li><span class="g">${a("x",l
 
 function found(){const q=plain(S.q.trim());return Object.values(P).filter(p=>(!q||(q.includes("@")?p.email===q:q.split(/\s+/).every(w=>plain(full(p)).split(" ").some(n=>n.includes(w)))))
  &&(!S.login||(S.login==="any"?p.status!=="none":p.status===S.login))&&(!S.role||(S.role==="any"?Object.keys(p.roles).length:p.roles[S.role]))).sort((x,y)=>(x.last+x.first).localeCompare(y.last+y.first,"fi"))}
+const later=()=>`<div class="mock" lang="en"><b>Preview of later slices, not part of 9a</b></div><nav class="tabs" aria-label="Ylläpidon sivut"><ul>${[["Käyttäjät","users"],["Pyynnöt","x",3],["Tietosuoja","x"],["Tapahtumaloki","x"]].map(([l,act,n])=>`<li>${a(act,l+(n?`<span class="count" aria-hidden="true">${n}</span><span class="sr">, ${n} odottaa päätöstä</span>`:""),"",act==="users"?'aria-current="page"':"")}</li>`).join("")}</ul></nav>`;
 function users(){const all=S.searched?found():[],rows=all.slice(0,S.shown),opt=(v,l,cur)=>`<option value="${v}" ${v===cur?"selected":""}>${l}</option>`;
  const roles=p=>Object.keys(p.roles).map(roleName).join(", ");
  const result=!S.searched?`<div class="empty"><p class="b">Hae henkilöä nimellä tai sähköpostiosoitteella.</p><p class="meta">Voit myös hakea pelkällä roolilla tai käytöstä poistetut ja estetyt tunnukset.</p></div>`
@@ -270,7 +281,7 @@ function details(p){const e=S.edit,d=S.draft||p,own=p.status!=="none";
  return `<section class="sec" aria-labelledby="h-d"><header><h2 id="h-d">Tiedot</h2>${e?"":b("edit",i("pen")+"Muokkaa",""," id='edit'")}</header>${conflict}${e&&Object.keys(S.err).length?note("e","<p class='b'>Tietoja ei tallennettu</p><p>Tarkista merkityt kentät.</p>","warn",'role="alert"'):""}
  ${e?`<form class="sec" data-form="save" novalidate>${body}<div class="btns"><button class="btn p">Tallenna</button>${b("cancel","Peruuta")}</div></form>`:body}</section>`}
 
-function login(p){const self=p.id===S.me,why=self?lock("Et voi poistaa käytöstä tai estää omaa tunnustasi. Pyydä toista ylläpitäjää.","why-login"):"",dis=self?'disabled aria-describedby="why-login"':"";
+function login(p){const self=p.id===S.me,why=self?lock("Et voi poistaa käytöstä tai estää omaa tunnustasi. Pyydä toista pääkäyttäjää.","why-login"):"",dis=self?'disabled aria-describedby="why-login"':"";
  const head=`<header><h2 id="h-l">Tunnus</h2></header>`;
  if(p.status==="none")return `<section class="sec" aria-labelledby="h-l">${head}<div class="empty"><p class="b">Ei omaa tunnusta</p><p class="meta">${esc(p.first)} ei voi kirjautua Judokisaan. ${p.guardians.length?`Huoltaja ${p.guardians.map(g=>full(P[g])).join(", ")} hoitaa hänen asioitaan.`:""} Liiton rooleja voi antaa vain henkilölle, jolla on tunnus.</p></div></section>`;
  const kv=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
@@ -280,10 +291,10 @@ function login(p){const self=p.id===S.me,why=self?lock("Et voi poistaa käytöst
  :p.status==="deactivated"?act(b("dlg:reactivate","Ota tunnus käyttöön","p"),"Henkilö voi taas kirjautua. Roolit ja oikeudet palautuvat.")+act(b("dlg:blacklist","Estä tunnus","o"),"Väärinkäytöksiä varten. Estää myös uuden tunnuksen samalla sähköpostiosoitteella.")
  :act(b("dlg:unblock","Poista esto","p"),"Henkilö voi taas kirjautua. Roolit ja oikeudet palautuvat.")}</section>`}
 
-function roles(p){if(p.status==="none")return "";const self=p.id===S.me,young=!(age(p.dob)>=18)||!p.dob,no=young||p.status!=="active";
- return `<section class="sec" aria-labelledby="h-r"><header><h2 id="h-r">Liiton roolit</h2></header><p class="meta">Roolit koskevat koko Judokisaa. Yhden kilpailun roolit annetaan kilpailun Henkilöstö-sivulla.</p>${p.status!=="active"?note("w","<p>Tunnus ei ole käytössä, joten roolit eivät nyt anna oikeuksia eikä uusia voi myöntää.</p>","warn",'id="why-grant"'):young?`<div id="why-grant">${lock(p.dob?"Roolin voi myöntää vain täysi-ikäiselle.":"Roolin voi myöntää vain täysi-ikäiselle, ja syntymäaika puuttuu. Lisää se ensin tietoihin.")}</div>`:""}
+function roles(p){if(p.status==="none")return "";const self=p.id===S.me,no=p.status!=="active";
+ return `<section class="sec" aria-labelledby="h-r"><header><h2 id="h-r">Liiton roolit</h2></header><p class="meta">Roolit koskevat koko Judokisaa. Yhden kilpailun roolit annetaan kilpailun Henkilöstö-sivulla.</p>${p.status!=="active"?note("w","<p>Tunnus ei ole käytössä, joten roolit eivät nyt anna oikeuksia eikä uusia voi myöntää.</p>","warn",'id="why-grant"'):""}
  <ul class="rows roles" style="border-top:1px solid var(--line)">${ROLES.map(([r,n,t])=>{const h=p.roles[r],stop=h&&self&&r==="administrator";
- return `<li class="${h?"held":""}"><div class="g"><span class="b">${n}</span><span class="meta">${t}</span>${h?`<span class="st ok">Myönnetty ${h}</span>`:""}</div><div class="e">${h?b("dlg:remove:"+r,"Poista","",`aria-label="Poista rooli: ${n}" ${stop?'disabled aria-describedby="why-role"':""}`):b("dlg:grant:"+r,"Myönnä","",`aria-label="Myönnä rooli: ${n}" ${no?'disabled aria-describedby="why-grant"':""}`)}</div>${stop?`<div style="flex-basis:100%">${lock("Et voi poistaa omaa ylläpitäjän rooliasi. Pyydä toista ylläpitäjää.","why-role")}</div>`:""}</li>`}).join("")}</ul></section>`}
+ return `<li class="${h?"held":""}"><div class="g"><span class="b">${n}</span><span class="meta">${t}</span>${h?`<span class="st ok">Myönnetty ${h}</span>`:""}</div><div class="e">${h?b("dlg:remove:"+r,"Poista","",`aria-label="Poista rooli: ${n}" ${stop?'disabled aria-describedby="why-role"':""}`):b("dlg:grant:"+r,"Myönnä","",`aria-label="Myönnä rooli: ${n}" ${no?'disabled aria-describedby="why-grant"':""}`)}</div>${stop?`<div style="flex-basis:100%">${lock("Et voi poistaa omaa pääkäyttäjän rooliasi. Pyydä toista pääkäyttäjää.","why-role")}</div>`:""}</li>`}).join("")}</ul></section>`}
 
 function other(p){const s=STAFF[p.id]||[],none=t=>`<p class="meta">${t}</p>`,adult=age(p.dob)>=18;
  const person=(x,d,badge="")=>`<li><div class="g">${a("open:"+x.id,full(x))}<span class="meta">${d}</span></div>${badge}</li>`;
@@ -302,27 +313,28 @@ function history(p){const h=(HIST[p.id]||[]).filter(x=>S.views||!x[5]);const hid
 function person(){const p=P[S.pid],n=age(p.dob);
  return `<h1 id="top" tabindex="-1">${esc(full(p))}</h1><div class="who"><span class="av xl" aria-hidden="true">${initials(p)}</span><div><span>${p.dob?`s. ${p.dob} (${n} v.)`:"Syntymäaika puuttuu"} · ${p.club||"ei seuraa"}</span>${st(p)}${p.id===S.me?'<span class="st i">Oma sivusi</span>':""}</div></div>
  ${S.msg?note("i",`<p class="b">${esc(S.msg)}</p>`,"check",'role="status"'):""}
- ${p.id===S.me?"":note("i",`<p><b>Sivun avaaminen kirjataan.</b> Avaa henkilön tiedot vain, kun tarvitset niitä tehtävässäsi. Avaaminen näkyy muutoshistoriassa.</p>`)}
+ ${p.id===S.me?"":note("i",`<p><b>Sivun avaaminen kirjataan.</b> Avaa henkilön tiedot vain, kun tarvitset niitä tehtävässäsi. Avaaminen näkyy muutoshistoriassa, myös oman lapsen.</p>`)}
  <div class="cols"><div class="col">${details(p)}${login(p)}${roles(p)}</div><div class="col">${other(p)}</div></div>${history(p)}`}
 
 /* ---- Dialogs ---- */
 const target=p=>`<div class="target"><span class="av" aria-hidden="true">${initials(p)}</span><div><b>${esc(full(p))}</b><br><span class="meta">${year(p)} · ${p.club||"ei seuraa"}${p.email?`<br>${p.email}`:""}</span></div></div>`;
 /* Children who would be left with nobody able to act for them. */
-const alone=p=>{const w=wards(p.id).filter(c=>c.guardians.filter(g=>P[g].status==="active").length===1&&c.status!=="active");return w.length?note("w",`<p><b>${w.map(full).join(" ja ")}</b> jää ilman huoltajaa, joka voi kirjautua: hänellä ei ole muuta huoltajaa eikä omaa tunnusta.</p>`):""};
+const alone=p=>{const w=wards(p.id).filter(c=>c.status!=="active"&&!c.guardians.some(g=>g!==p.id&&P[g].status==="active"));return w.length?note("w",`<p><b>${w.map(full).join(" ja ")}</b> jää ilman huoltajaa, joka voi kirjautua: hänellä ei ole muuta huoltajaa eikä omaa tunnusta.</p>`):""};
 const family=p=>wards(p.id).length?`<li>Huoltajuudet pysyvät voimassa, mutta ${esc(p.first)} ei voi käyttää niitä ennen kuin pääsee taas kirjautumaan.</li>`:"";
 function dialog(){const [k,r]=S.dlg.split(":"),p=P[S.pid],n=r&&roleName(r);
  const D={
- grant:()=>r==="administrator"?{t:"Annetaanko täydet ylläpitäjän oikeudet?",red:1,ok:"Myönnä ylläpitäjän oikeudet",dis:1,c:target(p)+note("w",`<p class="b">Ylläpitäjä pääsee kaikkeen Judokisassa.</p><ul><li>Näkee ja muuttaa kaikkien henkilöiden tietoja, myös lasten.</li><li>Myöntää ja poistaa rooleja, myös sinulta.</li><li>Muuttaa kaikkia kilpailuja, tuloksia ja seuroja.</li></ul>`)+`<p>Jos henkilö tarvitsee vain osan oikeuksista, myönnä muu rooli.</p><div class="f"><label for="typed">Vahvista kirjoittamalla henkilön nimi: ${esc(full(p))}</label><input id="typed" autocomplete="off" data-typed="${esc(full(p))}"></div>`}
- :{t:`Myönnetäänkö rooli ${n}?`,ok:"Myönnä rooli",c:target(p)+`<div><p class="b">Mitä rooli sallii</p><p>${roleText(r)}</p></div><p>Rooli koskee koko Judokisaa ja on voimassa, kunnes ylläpitäjä poistaa sen.</p>`},
+ grant:()=>r==="administrator"?{t:"Annetaanko täydet pääkäyttäjän oikeudet?",red:1,ok:"Myönnä pääkäyttäjän oikeudet",dis:1,c:target(p)+note("w",`<p class="b">Pääkäyttäjä pääsee kaikkeen Judokisassa.</p><ul><li>Näkee ja muuttaa kaikkien henkilöiden tietoja, myös lasten.</li><li>Myöntää ja poistaa rooleja, myös sinulta.</li><li>Muuttaa kaikkia kilpailuja, tuloksia ja seuroja.</li></ul>`)+`<p>Jos henkilö tarvitsee vain osan oikeuksista, myönnä muu rooli.</p><div class="f"><label for="typed">Vahvista kirjoittamalla henkilön nimi: ${esc(full(p))}</label><input id="typed" autocomplete="off" data-typed="${esc(full(p))}"></div>`}
+ :{t:`Myönnetäänkö rooli ${n}?`,ok:"Myönnä rooli",c:target(p)+`<div><p class="b">Mitä rooli sallii</p><p>${roleText(r)}</p></div><p>Rooli koskee koko Judokisaa ja on voimassa, kunnes pääkäyttäjä poistaa sen.</p>`},
  remove:()=>({t:`Poistetaanko rooli ${n}?`,red:1,ok:"Poista rooli",c:target(p)+`<ul class="dots"><li>Roolin antamat oikeudet päättyvät heti.</li><li>Kilpailu- ja seuraroolit eivät muutu.</li><li>Voit myöntää roolin myöhemmin uudelleen.</li></ul>`}),
  deactivate:()=>({t:"Poistetaanko tunnus käytöstä?",ok:"Poista käytöstä",red:1,c:target(p)+`<ul class="dots"><li>${esc(p.first)} kirjataan heti ulos kaikilta laitteilta, eikä hän voi kirjautua.</li><li>Henkilön tiedot, ilmoittautumiset ja tulokset eivät muutu.</li><li>Roolit säilyvät, mutta eivät anna oikeuksia.</li>${family(p)}</ul>${alone(p)}<p><b>Voit perua tämän.</b> Kun otat tunnuksen taas käyttöön, kaikki palautuu ennalleen.</p>`}),
- blacklist:()=>({t:"Estetäänkö tunnus?",ok:"Estä tunnus",red:1,c:target(p)+`<ul class="dots"><li>${esc(p.first)} kirjataan heti ulos kaikilta laitteilta, eikä hän voi kirjautua.</li><li>Uutta tunnusta ei voi luoda osoitteella ${p.email}.</li><li>Henkilön tiedot, ilmoittautumiset ja tulokset eivät muutu.</li>${family(p)}</ul>${alone(p)}<div class="f"><label for="reason">Eston syy (pakollinen)</label><textarea id="reason" rows="3" aria-required="true" aria-describedby="rh${S.err.reason?" re":""}" ${S.err.reason?'aria-invalid="true"':""}></textarea>${S.err.reason?`<span class="errt" id="re" role="alert">${S.err.reason}</span>`:""}<span class="meta" id="rh">Kirjoita vain tosiasiat. Syy näkyy vain ylläpitäjille ja tallentuu muutoshistoriaan. Henkilölle sitä ei näytetä, kun hän yrittää kirjautua.</span></div>`}),
+ blacklist:()=>({t:"Estetäänkö tunnus?",ok:"Estä tunnus",red:1,c:target(p)+`<ul class="dots"><li>${esc(p.first)} kirjataan heti ulos kaikilta laitteilta, eikä hän voi kirjautua.</li><li>Uutta tunnusta ei voi luoda osoitteella ${p.email}.</li><li>Henkilön tiedot, ilmoittautumiset ja tulokset eivät muutu.</li>${family(p)}</ul>${alone(p)}<div class="f"><label for="reason">Eston syy (pakollinen)</label><textarea id="reason" rows="3" aria-required="true" aria-describedby="rh${S.err.reason?" re":""}" ${S.err.reason?'aria-invalid="true"':""}></textarea>${S.err.reason?`<span class="errt" id="re" role="alert">${S.err.reason}</span>`:""}<span class="meta" id="rh">Kirjoita vain tosiasiat. Syy näkyy vain pääkäyttäjille ja tallentuu muutoshistoriaan. Henkilölle sitä ei näytetä, kun hän yrittää kirjautua.</span></div>`}),
  reactivate:()=>({t:"Otetaanko tunnus käyttöön?",ok:"Ota käyttöön",c:target(p)+`<ul class="dots"><li>${esc(p.first)} voi taas kirjautua osoitteella ${p.email}.</li><li>Roolit ja oikeudet palautuvat sellaisina kuin ne olivat.${Object.keys(p.roles).length?` Liiton roolit: ${Object.keys(p.roles).map(roleName).join(", ")}.`:""}</li></ul>`}),
  unblock:()=>({t:"Poistetaanko esto?",ok:"Poista esto",c:target(p)+`<p>Eston syy: ${esc(p.reason)}</p><ul class="dots"><li>${esc(p.first)} voi taas kirjautua osoitteella ${p.email}.</li><li>Roolit ja oikeudet palautuvat sellaisina kuin ne olivat.</li><li>Eston syy jää muutoshistoriaan.</li></ul>`}),
  dob:()=>{const o=age(p.dob),w=age(S.draft.dob),B=band(w),g=p.guardians.map(x=>full(P[x])),li=[];
   if(B===2){li.push(g.length?`Huoltajuus päättyy heti: <b>${g.join(", ")}</b> ei enää näe henkilön tietoja eikä voi toimia hänen puolestaan.`:"Henkilöllä ei voi enää olla huoltajaa.");li.push("Henkilö päättää itse, kuka voi toimia hänen puolestaan.");if(p.status==="none")li.push("Hänellä ei ole omaa tunnusta, joten hän ei pääse tietoihinsa ennen kuin tekee tunnuksen.")}
   if(B===1){if(band(o)===2)li.push("Henkilö on taas alaikäinen. Huoltajuudet, jotka ovat muuten voimassa, antavat taas oikeudet.");else{li.push("Henkilö voi luoda oman tunnuksen ilman huoltajan kutsua.");li.push("Omalla tunnuksella hän voi hyväksyä huoltajapyyntöjä ja valita valmentajansa itse.")}if(g.length)li.push(`Huoltaja <b>${g.join(", ")}</b> pysyy mukana 18 vuoden ikään asti.`)}
   if(B===0)li.push("Huoltaja hoitaa henkilön asiat. Henkilö ei voi itse hyväksyä pyyntöjä eikä valita valmentajia.");
+  li.push("Tulevat ilmoittautumiset pysyvät ennallaan. Kilpailunjohtaja näkee merkinnän, jos ikä ei enää sovi sarjaan.");
   return {t:B===2?"Henkilöstä tulee täysi-ikäinen":B===1?(band(o)===2?"Henkilöstä tulee alaikäinen":"Henkilö ylittää 13 vuoden rajan"):"Henkilöstä tulee alle 13-vuotias",red:1,back:"Palaa muokkaamaan",ok:"Tallenna syntymäaika",c:`<p><b>${esc(full(p))}</b>: tarkista syntymäaika ennen tallentamista.</p><div class="change"><div><span class="meta">Nyt</span><br><b>${p.dob}</b><br><span class="meta">${o} vuotta</span></div>${i("arrow")}<div><span class="meta">Uusi</span><br><b>${S.draft.dob}</b><br><span class="meta">${w} vuotta</span></div></div><div><p class="b">Mitä tapahtuu</p><ul class="dots">${li.map(x=>`<li>${x}</li>`).join("")}</ul></div>`}}};
  const d=D[k]();
  return `<div class="veil"><form class="dlg ${d.red?"r":""}" data-form="confirm" novalidate role="${d.red?"alertdialog":"dialog"}" aria-modal="true" aria-labelledby="dt"><header><h2 id="dt" tabindex="-1">${d.t}</h2><button type="button" class="x" data-a="close" aria-label="Sulje">${i("x")}</button></header><div class="c">${d.c}</div><footer>${b("close",d.back||"Peruuta")}<button class="btn ${d.red&&k!=="grant"&&k!=="dob"?"d":"p"}" id="ok" ${d.dis?"disabled":""}>${d.ok}</button></footer></form></div>`}
@@ -342,15 +354,15 @@ function store(){const p=P[S.pid],d=S.draft;for(const k in FIELDS)if(k in d&&d[k
 
 /* ---- Page ---- */
 const inFrame=window!==window.top,app=document.createElement("div");
-function render(focus){const me=P[S.me],back=S.view==="person"?["Käyttäjät","users"]:S.view==="users"?["Omat","omat"]:null,keep=document.activeElement?.id;
+function render(focus){const me=P[S.me],back=S.view==="person"?["Käyttäjät","users"]:null,keep=document.activeElement?.id;
  document.body.classList.add("has-bar");
  app.innerHTML=`<div id="page" ${S.dlg?"inert":""}><header class="hdr navy"><div>${back?a(back[1],i("left"),"hback phone",`aria-label="Takaisin: ${back[0]}"`):""}<img src="../../packages/ui/assets/brand/judoliitto-logo-white.svg" alt="Judokisa">
- <nav class="web" aria-label="Päävalikko">${a("x","Kilpailut")}${a("x","Seurat")}${a("x","Materiaalit")}${a("omat","Omat","on")}</nav>
- <div class="acts web">${a("x","Haku")}${a("x","EN")}<button type="button" class="acct" id="acct" data-a="menu" aria-expanded="${S.menu}"><span class="av" aria-hidden="true">${initials(me)}</span>${full(me)}${i("down")}</button>${S.menu?`<div class="pop"><p class="me"><b>${full(me)}</b>${S.me===ME?'<br><span class="meta">Ylläpitäjä</span>':""}</p>${menuItems()}${signOut()}</div>`:""}</div></div></header>
+ <nav class="web" aria-label="Päävalikko">${a("x","Kilpailut")}${a("x","Seurat")}${a("x","Materiaalit")}${a("omat","Omat",inAdmin()?"":"on")}${S.me===ME?a("users","Ylläpito",inAdmin()?"on":"",inAdmin()?`aria-current="${S.view==="users"?"page":"true"}"`:""):""}</nav>
+ <div class="acts web">${a("x","Haku")}${a("x","EN")}<button type="button" class="acct" id="acct" data-a="menu" aria-expanded="${S.menu}"><span class="av" aria-hidden="true">${initials(me)}</span>${full(me)}${i("down")}</button>${S.menu?`<div class="pop"><p class="me"><b>${full(me)}</b>${S.me===ME?'<br><span class="meta">Pääkäyttäjä</span>':""}</p>${menuItems()}${signOut()}</div>`:""}</div></div></header>${S.later?later():""}
  <main>${back?a(back[1],i("left")+back[0],"crumb web"):""}${S.view==="users"?users():S.view==="person"?person():omat()}</main>
  <footer class="ftr"><div>Judokisa · Suomen Judoliitto</div></footer>
- <nav class="bar phone" aria-label="Päävalikko">${a("x",i("cal")+"Kilpailut")}${a("x",i("search")+"Haku")}${a("omat",i("user")+"Omat",S.menu?"":"on")}<button type="button" id="mb" data-a="menu" class="${S.menu?"on":""}">${i("menu")}Valikko</button></nav></div>
- ${S.menu?`<div class="veil phone"><div class="dlg menu" role="dialog" aria-modal="true" aria-label="Valikko"><header><h2>Valikko</h2><button type="button" class="x" data-a="menu" aria-label="Sulje valikko">${i("x")}</button></header>${a("x",`Seurat${i("chev")}`,"item")}<p class="cap">${full(me)}</p>${menuItems()}<div class="lang"><span class="cap">Kieli</span><span class="seg"><span>Suomi</span><span>English</span></span></div>${signOut()}</div></div>`:""}
+ <nav class="bar phone" aria-label="Päävalikko">${a("x",i("cal")+"Kilpailut")}${a("x",i("search")+"Haku")}${a("omat",i("user")+"Omat",S.menu||inAdmin()?"":"on")}<button type="button" id="mb" data-a="menu" class="${S.menu?"on":""}">${i("menu")}Valikko</button></nav></div>
+ ${S.menu?`<div class="veil phone"><div class="dlg menu" role="dialog" aria-modal="true" aria-label="Valikko"><header><h2>Valikko</h2><button type="button" class="x" data-a="menu" aria-label="Sulje valikko">${i("x")}</button></header>${adminRow()}${a("x",`Seurat${i("chev")}`,"item")}<p class="cap">${full(me)}</p>${menuItems()}<div class="lang"><span class="cap">Kieli</span><span class="seg"><span>Suomi</span><span>English</span></span></div>${signOut()}</div></div>`:""}
  ${S.dlg?dialog():""}`;
  if(!inFrame){const el=document.getElementById(focus||keep);el?.focus({preventScroll:!focus})}
  else parent.postMessage({h:Math.ceil(document.documentElement.scrollHeight),s:location.search},"*")}
@@ -387,31 +399,33 @@ const go=(id,x={})=>()=>{open(id);Object.assign(S,x)},edit=(id,d={},x={})=>()=>{
 const list=x=>()=>Object.assign(S,{searched:true},x);
 /* name: [title, notes, setup, isDialog] */
 const SCREENS={
-"menu":["Entry: account menu and Valikko","Only an Administrator sees Ylläpito, the last of the personal links. It opens the users list directly, because that is the only admin page so far. The bottom bar keeps its four items (BR-UI-011, BR-UI-012).",()=>Object.assign(S,{view:"omat",menu:true}),1],
-"menu-other":["Entry: everyone else","Sanna is not an Administrator, so the link is missing. Hiding the link is only for clarity; the backend refuses the pages and requests (hard rule 1).",()=>Object.assign(S,{view:"omat",menu:true,me:"sanna"}),1],
-"users":["Users: before any search","Nothing is listed until the admin searches, so personal data isn't shown without a reason. An email must match exactly, as when adding competition staff.",()=>{}],
+"menu":["Entry: tab and Valikko","The administration is a section of its own, apart from Omat (BR-ADM-017). On the web it is the last tab, so the others don't move when it appears after the session is restored. The account menu doesn't list it. In Valikko it is a group of its own at the top. The bottom bar keeps its four items (BR-UI-011, BR-UI-012).",()=>Object.assign(S,{view:"omat",menu:true}),1],
+"menu-admin":["Entry: menus on an admin page","Ylläpito is the active tab and the current row of Valikko. No item of the bottom bar is active while Valikko is closed; the other admin screens show that.",()=>Object.assign(S,{menu:true}),1],
+"menu-other":["Entry: everyone else","Sanna is not an Administrator, so there is no tab and no group. Hiding them is only for clarity; the backend refuses the requests (hard rule 1).",()=>Object.assign(S,{view:"omat",menu:true,me:"sanna"}),1],
+"users":["Users: before any search","Nothing is listed until the admin searches, so personal data isn't shown without a reason. An email must match exactly, as when adding competition staff. The front page of the section, so it has no Back link.",()=>{}],
 "users-results":["Users: results by name","Searching “lehtinen”. Eetu has no login and is still found. The rows show year of birth, not the full date.",list({q:"lehtinen"})],
 "users-filter":["Users: filter only","Everyone with a federation role. Account status and “has a login” are one filter, Tunnus, because a person without a login has no status and the two would contradict each other.",list({role:"any"})],
 "users-more":["Users: load more","Searching “nen”. The API pages by cursor and gives no total, so the count says how many are shown. 10 a page here; the API's default is 50.",list({q:"nen"})],
 "users-short":["Users: search too wide","A search needs two characters, a role, or a deactivated or blacklisted status, so the whole register can’t be listed (BR-ADM-002). “Has a login” alone isn’t enough.",()=>Object.assign(S,{login:"none",err:{q:"Kirjoita vähintään 2 merkkiä tai valitse rooli."}})],
 "users-none":["Users: no hits","Says what to try next.",list({q:"virtaanen"})],
-"person":["Person: adult with a login","Sections in the order a–f on the phone. On the web, competition roles and family are in the side column and history is full width. The access notice is above the details. Rights that are decided elsewhere (competitions, clubs, family) are read-only.",go("sanna")],
+"later-slices":["PREVIEW, not part of 9a: sub navigation of later slices","How the section grows: Käyttäjät, Pyynnöt with the number waiting, Tietosuoja and Tapahtumaloki, under the header. The look of the competition tabs (TabNav, overflow scroll): on the phone the row scrolls sideways. In 9a there is one view, so no sub navigation is shown. The number is made up.",list({q:"lehtinen",later:true})],
+"person":["Person: adult with a login","Sections in the order a–f on the phone. On the web, competition roles and family are in the side column and history is full width. The access notice is above the details: opening another person’s page is always recorded, also one’s own child’s (BR-ADM-004). Rights that are decided elsewhere (competitions, clubs, family) are read-only.",go("sanna")],
 "person-roles":["Person: holds a federation role","A granted role has a tint, a bar and the word “Myönnetty”, never colour alone.",go("petri")],
 "person-edit":["Person: edit details","One form for all details. The sign-in email and the club are read-only and say why.",edit("sanna")],
 "person-child":["Person: child without a login","Says why there is no login, and that roles need one. The roles section is left out. The guardian is shown and links to their page. The contact email can be edited here, because it isn't a sign-in address.",go("eetu")],
-"person-teen":["Person: under 18 with a login","A federation role needs an adult (BR-ADM-009, Q187 working assumption). The reason stands above the disabled buttons.",go("iida")],
+"person-teen":["Person: under 18 with a login","Federation roles have no age limit, so Iida (14) can be given one like anyone else (BR-ADM-009). The guardian is shown too.",go("iida")],
 "person-deactivated":["Person: deactivated","The roles section says that roles give no rights now.",go("riku")],
 "person-blacklisted":["Person: blacklisted","The reason, who and when are shown to Administrators only.",go("tero")],
 "dialog-grant":["Dialog: grant a role","Year of birth, club and email help to tell apart two people with the same name.",go("sanna",{dlg:"grant:coordinator"}),1],
-"dialog-grant-admin":["Dialog: grant Administrator","Lists what it opens and asks for the person's name to be typed (ConfirmDialog's typed). The button is disabled until the name matches.",go("petri",{dlg:"grant:administrator"}),1],
+"dialog-grant-admin":["Dialog: grant Administrator","Lists what it opens and asks for the person's name to be typed (ConfirmDialog's typed). The button is disabled until the name matches (BR-ADM-015).",go("petri",{dlg:"grant:administrator"}),1],
 "dialog-remove":["Dialog: remove a role","",go("petri",{dlg:"remove:coordinator"}),1],
-"dialog-deactivate":["Dialog: deactivate","Guardian links stay (BR-ID-029). Warns when a child would be left with nobody who can sign in: Eetu, but not Iida, who has her own login.",go("sanna",{dlg:"deactivate"}),1],
+"dialog-deactivate":["Dialog: deactivate","Guardian links stay (BR-ID-029). Warns when a child would be left with nobody who can sign in: Eetu, but not Iida, who has her own login (BR-ADM-016).",go("sanna",{dlg:"deactivate"}),1],
 "dialog-blacklist":["Dialog: blacklist","A reason is required. Shown with the error for an empty reason.",go("sanna",{dlg:"blacklist",err:{reason:"Kirjoita eston syy."}}),1],
 "dialog-reactivate":["Dialog: reactivate","",go("riku",{dlg:"reactivate"}),1],
 "dialog-unblock":["Dialog: lift a blacklist","A separate action from reactivating, because the reason matters.",go("tero",{dlg:"unblock"}),1],
-"dialog-dob-18":["Dialog: date of birth crosses 18","Opens on saving. Kasper is 17; the new date makes him 18, so his guardian's rights end at once.",edit("kasper",{dob:"9.3.2008"},{dlg:"dob"}),1],
+"dialog-dob-18":["Dialog: date of birth crosses 18","Opens on saving. Kasper is 17; the new date makes him 18, so his guardian's rights end at once. Entries stay; the competition manager sees the usual flag.",edit("kasper",{dob:"9.3.2008"},{dlg:"dob"}),1],
 "dialog-dob-13":["Dialog: date of birth crosses 13","Topias is 12; the new date makes him 13. The guardian stays.",edit("topias",{dob:"19.1.2013"},{dlg:"dob"}),1],
-"guard-self":["Guard: Kaisa's own page","Kaisa can't remove their own Administrator role, or deactivate or blacklist themself. The buttons stay visible, disabled, with the reason beside them. The backend refuses the requests too.",go("kaisa")],
+"guard-self":["Guard: Kaisa's own page","Kaisa can't remove their own Administrator role, or deactivate or blacklist themself. The buttons stay visible, disabled, with the reason beside them. The backend refuses the requests too. Opening one's own page isn't recorded, so there is no notice.",go("kaisa")],
 "guard-conflict":["Guard: somebody else saved first","Kaisa changed Mikko's grade while someone else saved the record. Same texts as in competition management. What was typed stays until the saved details are loaded.",edit("mikko",{grade:"3. dan"},{conflict:true})]};
 
 const wanted=new URLSearchParams(location.search).get("s");
@@ -422,7 +436,7 @@ if(SCREENS[wanted]){
  document.documentElement.lang="en";
  const frame=(k,w,h,s)=>`<div class="frame" data-k="?s=${k}" data-w="${w}" data-s="${s}" style="width:${w*s}px;height:${h*s}px"><iframe title="${SCREENS[k][0]}, ${w} px" src="?s=${k}" style="width:${w}px;height:${h}px;transform:scale(${s})"></iframe></div>`;
  document.body.innerHTML=`<div class="board"><h1>Admin: users and roles</h1><p>Draft mockup. Web at 1440 px, phone at 390 px. “Open” shows one screen at full size, where the search, links, dialogs and saving work until the page is reloaded.</p>
- <section><h2>Screens</h2><ul>${Object.entries(SCREENS).map(([k,[t]])=>`<li><a href="#${k}">${t}</a></li>`).join("")}</ul></section><section><h2>Finnish terms to confirm</h2><ul><li>Existing: Ylläpitäjä and Komissio (web texts), Koordinaattori and Tekninen ylläpitäjä (seed data).</li><li>Proposed: Tuomarikouluttaja (Course Instructor), Sisältötoimittaja (Content Editor).</li><li>The seed data calls the Commission “Kilpailuvaliokunta” and the Administrator “Pääkäyttäjä”. One name each is needed.</li></ul></section>
+ <section><h2>Screens</h2><ul>${Object.entries(SCREENS).map(([k,[t]])=>`<li><a href="#${k}">${t}</a></li>`).join("")}</ul></section><section><h2>Finnish terms</h2><ul><li>Role names, settled unless Markus says otherwise: Pääkäyttäjä, Komissio, Koordinaattori, Tuomarikouluttaja, Sisältötoimittaja, Tekninen ylläpitäjä. The section is Ylläpito.</li><li>To confirm, account states and actions: Käytössä, Poissa käytöstä, Estetty; Poista tunnus käytöstä, Estä tunnus, Ota tunnus käyttöön, Poista esto.</li></ul></section>
  ${Object.entries(SCREENS).map(([k,[t,d,,dlg]],n)=>`<section id="${k}"><h2>${n+1}. ${t}</h2>${d?`<p>${d}</p>`:""}<a href="?s=${k}">Open: ${k}</a><div class="frames" ${dlg?"":"data-fit"}>${frame(k,1440,900,.55)}${frame(k,390,844,.8)}</div></section>`).join("")}</div>`;
  /* Full-page screens tell their height, so that nothing is cut off. */
  addEventListener("message",e=>{if(!e.data?.h)return;for(const f of document.querySelectorAll("[data-fit] .frame"))if(f.firstChild.contentWindow===e.source){const h=Math.max(e.data.h,f.dataset.w>1000?700:844);f.firstChild.style.height=h+"px";f.style.height=h*f.dataset.s+"px"}});
