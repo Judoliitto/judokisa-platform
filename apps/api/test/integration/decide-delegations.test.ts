@@ -356,6 +356,25 @@ describe("deciding and ending guardian links (S5-A5)", () => {
     assert.deepEqual(await myPeople("sanna"), [person("eetu")]);
   });
 
+  it("AC-ADM-009: a 14-year-old Administrator can't remove her guardian, only others'", async () => {
+    await makeAdministrator("iida");
+    await assertRefused("403 forbidden", "iida", "revoke", iidaLink);
+    assert.equal((await saved(await call("iida", "revoke", eetuLink))).endReason, "revoked");
+  });
+
+  it("BR-ADM-009: an Administrator decides on their own guardians only as their age allows", async () => {
+    await makeAdministrator("aino");
+    await born("aino", "2013-11-23");
+    for (const operation of ["approve", "reject", "revoke"] as const)
+      await assertRefused("403 forbidden", "aino", operation, ainoRequest);
+    // From 13 as the athlete, not as an Administrator.
+    await born("aino", "2013-11-22");
+    await assertRefused("403 forbidden", "aino", "revoke", ainoRequest);
+    await saved(await call("aino", "approve", ainoRequest));
+    assert.equal((await stored(ainoRequest))["verification_method"], "athlete_approval");
+    assert.equal((await audits())[0]?.["via"], "self");
+  });
+
   it("BR-ID-039: an Administrator who is the guardian steps down", async () => {
     await makeAdministrator("sanna");
     assert.equal((await saved(await call("sanna", "revoke", eetuLink))).endReason, "stepped_down");

@@ -80,6 +80,7 @@ export function authorizeList(
     granted = true;
     switch (scope) {
       case "all":
+        // No list has an action that the age rules deny to a minor on their own record (BR-ADM-009).
         return { allowed: true, filter: { all: true } };
       case "competition":
         for (const id of held.competitionIds?.get(role) ?? []) competitionIds.add(id);

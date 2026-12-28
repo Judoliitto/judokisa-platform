@@ -132,6 +132,15 @@ export const OWN_CAPABILITY: Partial<Record<ActionId, Capability>> = {
   ...PERSON_CAPABILITY,
   "club_membership.manage": "manage_helpers",
 };
+/**
+ * What a minor needs as themselves on their own record, also when a role covers every record
+ * (BR-ADM-009). The last two have no `own` grant, so only a role with the scope `all` reaches them.
+ */
+const MINOR_OWN_CAPABILITY: Partial<Record<ActionId, Capability>> = {
+  ...OWN_CAPABILITY,
+  "guardian_link.vouch": "add_guardian",
+  "profile_picture.remove": "edit_public_profile",
+};
 
 /** §6.2, Club Representative column. */
 export const CLUB_CAPABILITIES: ReadonlySet<Capability> = new Set(["register", "view_full_record"]);
@@ -156,11 +165,42 @@ export function selfHasCapability(capability: Capability, age: number | null): b
 }
 
 /**
+ * Whether the caller acts for the person as an Administrator. Never on their own record: there the
+ * role adds nothing to what they may do as themselves at their age (BR-ADM-009, hard rule 4). Ask
+ * this, not the role, wherever an Administrator may do more to a person than others.
+ */
+export function isAdministratorOver(principal: Principal, personId: string): boolean {
+  return (
+    principal.kind === "account" &&
+    principal.personId !== personId &&
+    principal.federationRoles.includes("administrator")
+  );
+}
+
+/**
+ * Whether the age rules keep a minor from the action on a resource that is about them, whatever
+ * their roles (BR-ADM-009). Unknown age counts as a minor (BR-AUTH-011).
+ */
+function isDeniedToMinor(
+  action: ActionId,
+  { personIds }: ResourceFacts,
+  { personId, age }: AccountPrincipal,
+): boolean {
+  const needs = MINOR_OWN_CAPABILITY[action];
+  return (
+    needs !== undefined &&
+    (age ?? 0) < 18 &&
+    (personIds?.includes(personId) ?? false) &&
+    !selfHasCapability(needs, age)
+  );
+}
+
+/**
  * Whether the caller has the capability over the person as themselves (with the age limits of §7),
- * as their guardian, who has every one, or as an Administrator. Only for which fields of a profile
- * the caller sees or may change (§6.3, §8). It doesn't decide who may invite a delegate or block a
- * club: §6.3 gives those to fewer callers. A Club Representative's or competition staff's rights
- * are not counted: `authorize` decides those.
+ * as their guardian, who has every one, or as an Administrator over somebody else's record. Only for
+ * which fields of a profile the caller sees or may change (§6.3, §8). It doesn't decide who may
+ * invite a delegate or block a club: §6.3 gives those to fewer callers. A Club Representative's or
+ * competition staff's rights are not counted: `authorize` decides those.
  */
 export function hasPersonCapability(
   principal: Principal,
@@ -171,7 +211,7 @@ export function hasPersonCapability(
   return (
     (personId === principal.personId && selfHasCapability(capability, principal.age)) ||
     (principal.guardianFor?.includes(personId) ?? false) ||
-    principal.federationRoles.includes("administrator")
+    isAdministratorOver(principal, personId)
   );
 }
 
@@ -384,7 +424,11 @@ function decideByRoles(
     granted = true;
     switch (scope) {
       case "all":
-        return { allowed: true, scope };
+        if (!account || !isDeniedToMinor(action, resource, account)) {
+          return { allowed: true, scope };
+        }
+        capabilityMissing = true;
+        break;
       case "competition": {
         const ids = held.competitionIds?.get(role);
         if (resource.competitionId !== undefined && ids?.has(resource.competitionId)) {

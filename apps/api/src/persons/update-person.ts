@@ -66,7 +66,7 @@ export function updatePerson(
     }
     const errors = refusals(caller, person, patch);
     if (errors.length > 0) return { outcome: "forbidden", errors };
-    if (needsAdministrator(caller, person.dateOfBirth, patch, today)) {
+    if (needsAdministrator(caller, person, patch, today)) {
       return { outcome: "admin_required" };
     }
     const etag = personEtag(person.updatedAt);
