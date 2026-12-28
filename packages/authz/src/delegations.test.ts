@@ -6,6 +6,7 @@ import {
   delegationResource,
   guardianApprovalMethod,
   hasPersonCapability,
+  isAdministratorOver,
   type AccountPrincipal,
   type Capability,
   type OpenDelegation,
@@ -109,6 +110,86 @@ describe("one delegation (authorization.md §6.3)", () => {
           assert.deepEqual(delegationActions(principal, delegation), [], `${name}: ${type}`);
           assert.equal(guardianApprovalMethod(principal, delegation), null, `${name}: ${type}`);
         }
+  });
+});
+
+describe("BR-ADM-009: an Administrator's own record follows the age rules", () => {
+  const capabilities: Capability[] = [
+    "register",
+    "view_contact",
+    "edit_contact",
+    "edit_public_profile",
+    "edit_identity",
+    "manage_helpers",
+    "add_guardian",
+    "view_full_record",
+  ];
+  const personActions = [
+    "profile.edit",
+    "person.view",
+    "delegation.manage",
+    "club_membership.manage",
+    "guardian_link.vouch",
+    "profile_picture.remove",
+    "claim_invitation.create",
+  ];
+  const teenActions = personActions.filter(
+    (action) => !["guardian_link.vouch", "claim_invitation.create"].includes(action),
+  );
+  const childActions = ["profile.edit", "person.view", "delegation.manage"];
+  const may = (principal: Principal, personIds: string[]) =>
+    personActions.filter((action) => authorize(principal, action, { personIds }).allowed);
+
+  for (const [age, ownActions, onOwnRequest] of [
+    [null, childActions, []],
+    [12, childActions, []],
+    [13, teenActions, DECIDE],
+    [14, teenActions, DECIDE],
+    [17, teenActions, DECIDE],
+    [18, personActions, DECIDE],
+  ] as const) {
+    const plain = account(CHILD, { age });
+    const holder = account(CHILD, { age, ...administrator });
+
+    it(`age ${String(age)}: on their own record`, () => {
+      assert.equal(isAdministratorOver(holder, CHILD), false);
+      for (const capability of capabilities)
+        assert.equal(
+          hasPersonCapability(holder, capability, CHILD),
+          hasPersonCapability(plain, capability, CHILD),
+          capability,
+        );
+      assert.deepEqual(may(holder, [CHILD]), ownActions);
+      assert.deepEqual(delegationActions(holder, request), onOwnRequest);
+      assert.equal(
+        guardianApprovalMethod(holder, request),
+        onOwnRequest.length > 0 ? "athlete_approval" : null,
+      );
+      assert.deepEqual(delegationActions(holder, link), []);
+    });
+
+    it(`age ${String(age)}: on another person's record, every right of an Administrator`, () => {
+      const others = { subjectPersonId: OTHER };
+      assert.equal(isAdministratorOver(holder, OTHER), true);
+      assert.deepEqual(
+        capabilities.filter((capability) => hasPersonCapability(holder, capability, OTHER)),
+        capabilities,
+      );
+      assert.deepEqual(may(holder, [OTHER]), personActions);
+      assert.deepEqual(delegationActions(holder, open(others)), DECIDE);
+      assert.equal(guardianApprovalMethod(holder, open(others)), "administrator");
+      assert.deepEqual(delegationActions(holder, open({ ...others, status: "active" })), [
+        "revoke",
+      ]);
+    });
+  }
+
+  it("a record about the holder and somebody else follows the holder's age", () => {
+    const holder = account(CHILD, { age: 12, ...administrator });
+    assert.deepEqual(authorize(holder, "club_membership.manage", { personIds: [OTHER, CHILD] }), {
+      allowed: false,
+      reason: "missing_capability",
+    });
   });
 });
 

@@ -7,6 +7,7 @@ import {
   delegationActions,
   delegationResource,
   guardianApprovalMethod,
+  isAdministratorOver,
   type AccountPrincipal,
   type ApprovalMethod,
   type DelegationAction,
@@ -133,7 +134,7 @@ function chosenAction(
   const ends = actions.find((action) => action !== "approve" && action !== "reject");
   if (ends) return ends;
   // An Administrator ends a request by rejecting it.
-  return open.status === "requested" && caller.federationRoles.includes("administrator")
+  return open.status === "requested" && isAdministratorOver(caller, open.subjectPersonId)
     ? "request_pending"
     : "forbidden";
 }
