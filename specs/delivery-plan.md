@@ -211,7 +211,7 @@ Starts when we prepare to go live, possibly with the API first. Blocks the data 
 | B2 | A private, encrypted bucket for the export and the result files | Files go there straight from the current system's server, not through a laptop |
 | B3 | A temporary MySQL database that the export is loaded into | Reachable only from inside the account. Deleted when the import no longer needs it |
 | B4 | A way to run the import scripts inside the account | The code comes from the repository through a deploy. Only counts and IDs come out |
-| B5 | Access for at most two named operators, with every session recorded | operations.md §11 |
+| B5 | Access only for people whom the federation has approved, with a second factor and every session recorded | operations.md §11 |
 | B6 | The API and its database in production | Same code as A2 to A5. Only this need waits for stage A |
 
 #### After the pilot
