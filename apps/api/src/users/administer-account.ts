@@ -30,7 +30,12 @@ export type Refusal =
   "last_administrator" | "account_not_active" | "own_administrator_role" | "own_account";
 
 export type AdministerResult =
-  | { readonly outcome: "done"; readonly account: AdministeredAccount }
+  | {
+      readonly outcome: "done";
+      /** False when the account already was as asked. */
+      readonly changed: boolean;
+      readonly account: AdministeredAccount;
+    }
   | { readonly outcome: "unauthenticated" | "forbidden" | "not_found" | Refusal };
 
 export type AdministerDeps = Pick<Services, "transactions" | "clock">;
@@ -129,7 +134,7 @@ export function administerAccount(
 
     const entry = await change.apply(tx, account, now);
     if (typeof entry === "string") return { outcome: entry };
-    if (entry === null) return { outcome: "done", account };
+    if (entry === null) return { outcome: "done", changed: false, account };
     await appendAudit(tx, {
       occurredAt: now,
       actorAccountId: principal.accountId,
@@ -138,8 +143,8 @@ export function administerAccount(
       entityId: accountId,
       ...entry,
     });
-    const changed = await loadAccount(tx, accountId);
-    if (!changed) throw new Error("The changed account is missing");
-    return { outcome: "done", account: changed };
+    const saved = await loadAccount(tx, accountId);
+    if (!saved) throw new Error("The changed account is missing");
+    return { outcome: "done", changed: true, account: saved };
   });
 }

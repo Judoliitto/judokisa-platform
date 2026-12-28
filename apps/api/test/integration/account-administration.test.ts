@@ -214,6 +214,11 @@ describe("federation roles and account status", () => {
     const earlier = await everything();
     await done(await post(kaisa, operations.grant(account("jari"), "commission")));
     assert.deepEqual(await everything(), earlier);
+    assert.equal(
+      logs.filter((line) => line.includes("federation_role.granted")).length,
+      1,
+      "logged only when something changed",
+    );
 
     const removed = await done(await post(kaisa, operations.remove(account("jari"), "commission")));
     assert.deepEqual(removed.federationRoles, []);

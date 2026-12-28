@@ -22,7 +22,8 @@ function accountIdOf({ params }: RequestContext): string {
   return accountId;
 }
 
-function answer(result: AdministerResult): ApiResult {
+/** `logChange` runs only when something was changed: the events say what happened. */
+function answer(result: AdministerResult, logChange: () => void): ApiResult {
   switch (result.outcome) {
     case "unauthenticated":
       throw problem(401, "unauthenticated");
@@ -39,6 +40,7 @@ function answer(result: AdministerResult): ApiResult {
     case "own_account":
       throw problem(409, "own_account");
     case "done":
+      if (result.changed) logChange();
       return { body: result.account };
   }
 }
@@ -54,9 +56,10 @@ export const accountAdministrationRoutes = [
       const accountId = accountIdOf(context);
       const role = parseRole(context.body);
       const caller = callerOf(context);
-      const answered = answer(await grantFederationRole(context.services, caller, accountId, role));
-      context.log.info("federation_role.granted", { accountId: logId(accountId) });
-      return answered;
+      const result = await grantFederationRole(context.services, caller, accountId, role);
+      return answer(result, () => {
+        context.log.info("federation_role.granted", { accountId: logId(accountId) });
+      });
     },
   }),
   defineRoute({
@@ -71,11 +74,10 @@ export const accountAdministrationRoutes = [
       if (!role) throw problem(404, "not_found");
       parseNoBody(context.body);
       const caller = callerOf(context);
-      const answered = answer(
-        await removeFederationRole(context.services, caller, accountId, role),
-      );
-      context.log.info("federation_role.removed", { accountId: logId(accountId) });
-      return answered;
+      const result = await removeFederationRole(context.services, caller, accountId, role);
+      return answer(result, () => {
+        context.log.info("federation_role.removed", { accountId: logId(accountId) });
+      });
     },
   }),
   defineRoute({
@@ -88,11 +90,15 @@ export const accountAdministrationRoutes = [
       const accountId = accountIdOf(context);
       parseNoBody(context.body);
       const change = { status: "deactivated" } as const;
-      const answered = answer(
-        await changeAccountStatus(context.services, callerOf(context), accountId, change),
+      const result = await changeAccountStatus(
+        context.services,
+        callerOf(context),
+        accountId,
+        change,
       );
-      context.log.info("account.deactivated", { accountId: logId(accountId) });
-      return answered;
+      return answer(result, () => {
+        context.log.info("account.deactivated", { accountId: logId(accountId) });
+      });
     },
   }),
   defineRoute({
@@ -104,12 +110,16 @@ export const accountAdministrationRoutes = [
     handler: async (context) => {
       const accountId = accountIdOf(context);
       const change = { status: "blacklisted", reason: parseReason(context.body) } as const;
-      const answered = answer(
-        await changeAccountStatus(context.services, callerOf(context), accountId, change),
+      const result = await changeAccountStatus(
+        context.services,
+        callerOf(context),
+        accountId,
+        change,
       );
       // Never the reason (hard rule 2).
-      context.log.info("account.blacklisted", { accountId: logId(accountId) });
-      return answered;
+      return answer(result, () => {
+        context.log.info("account.blacklisted", { accountId: logId(accountId) });
+      });
     },
   }),
   defineRoute({
@@ -122,11 +132,15 @@ export const accountAdministrationRoutes = [
       const accountId = accountIdOf(context);
       parseNoBody(context.body);
       const change = { status: "active" } as const;
-      const answered = answer(
-        await changeAccountStatus(context.services, callerOf(context), accountId, change),
+      const result = await changeAccountStatus(
+        context.services,
+        callerOf(context),
+        accountId,
+        change,
       );
-      context.log.info("account.reactivated", { accountId: logId(accountId) });
-      return answered;
+      return answer(result, () => {
+        context.log.info("account.reactivated", { accountId: logId(accountId) });
+      });
     },
   }),
 ];

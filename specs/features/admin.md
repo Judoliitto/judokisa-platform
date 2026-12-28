@@ -45,7 +45,7 @@ Let the federation's Administrators find a person, correct their details, decide
 
 | operationId | Method and path | Permission action | Public API (§4.19)? | Notes |
 |---|---|---|---|---|
-| `searchUsers` | `POST /users/search` | `user.manage` | No | Body: `q`, `role`, `accountStatus`, `hasLogin`, `cursor` (BR-ADM-001, BR-ADM-002). The search text is never in the URL or in logs |
+| `searchUsers` | `POST /users/search` | `user.manage` | No | Body: `q`, `role`, `accountStatus`, `hasLogin`, `cursor` (BR-ADM-001, BR-ADM-002). 50 to a page, by last name, first name and ID. The search text is never in the URL or in logs, and a cursor is bound to its search |
 | `getUser` | `GET /users/{personId}` | `user.manage` | No | The person, the account, all their roles and their family links. Has the person's `ETag` for `updatePerson`. Writes the audit entry of BR-ADM-004 |
 | `listUserHistory` | `GET /users/{personId}/history` | `audit_log.view` | No | BR-ADM-014. Newest first, cursor pagination |
 | `grantFederationRole` | `POST /accounts/{accountId}/federation-roles` | `user.manage` | No | Body: `role`. A role already held changes nothing. 409 `account_not_active` (BR-ADM-009) |
@@ -333,4 +333,5 @@ None in slice 9a. Whether Administrators are told about a new Administrator is Q
 | Q9 — How long audit entries are kept | 2 years, also for `person_viewed` | Section 9 |
 | Q40 — A second sign-in factor for federation roles | Not required | Out of scope of 9a |
 | Q188 — Are the other Administrators told about a new Administrator | No, it shows only in the history | Section 8 |
+| Q192 — Is each search recorded too | No, only the opening of a person | `searchUsers`, BR-ADM-004 |
 | Q193 — Details of changing roles and account statuses | As in sections 4 and 10 | Sections 4 and 10 |

@@ -1830,6 +1830,33 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/users/search": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Find people to administer
+     * @description Every person, with or without an account, except the erased (features/admin.md BR-ADM-001).
+     *     `q` is the exact sign-in or contact email, or a name (every word found in the name, case and
+     *     accents ignored). A search needs a `q` of at least two characters, a `role`, or the
+     *     `accountStatus` `deactivated` or `blacklisted` (422 otherwise), so the register is never
+     *     listed by default (BR-ADM-002). A result has no contact details, full date of birth or
+     *     blacklist reason (BR-ADM-003). Ordered by last name, first name and ID, 50 to a page. The
+     *     search text is personal data: it is sent in the body, not the URL (conventions §8), and never
+     *     logged.
+     */
+    post: operations["searchUsers"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3643,6 +3670,41 @@ export interface components {
      * @example 2026-12-01T21:59:00Z
      */
     Timestamp: string;
+    UserSearch: {
+      /** @enum {string} */
+      accountStatus?: "active" | "deactivated" | "blacklisted";
+      /** @description The `nextCursor` of the previous page of the same search. */
+      cursor?: string | null;
+      hasLogin?: boolean;
+      q?: string;
+      /** @enum {string} */
+      role?:
+        | "administrator"
+        | "commission"
+        | "coordinator"
+        | "course_instructor"
+        | "content_editor"
+        | "maintainer";
+    };
+    UserSearchList: components["schemas"]["PageInfo"] & {
+      items: components["schemas"]["UserSearchResult"][];
+    };
+    UserSearchResult: {
+      birthYear: number | null;
+      clubName: string | null;
+      federationRoles: (
+        | "administrator"
+        | "commission"
+        | "coordinator"
+        | "course_instructor"
+        | "content_editor"
+        | "maintainer"
+      )[];
+      /** @enum {string} */
+      loginStatus: "none" | "active" | "deactivated" | "blacklisted";
+      name: string;
+      personId: components["schemas"]["Uuid"];
+    };
     /**
      * Format: uuid
      * @description A UUID that grows with time (version 7).
@@ -7129,6 +7191,37 @@ export interface operations {
       };
       401: components["responses"]["Unauthorized"];
       404: components["responses"]["NotFound"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  searchUsers: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UserSearch"];
+      };
+    };
+    responses: {
+      /** @description Matching people. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UserSearchList"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      422: components["responses"]["UnprocessableContent"];
       429: components["responses"]["TooManyRequests"];
       500: components["responses"]["InternalError"];
       503: components["responses"]["ServiceUnavailable"];

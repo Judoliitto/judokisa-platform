@@ -2045,6 +2045,42 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
+  /users/search:
+    post:
+      operationId: searchUsers
+      tags: [identity-accounts]
+      summary: Find people to administer
+      description: |
+        Every person, with or without an account, except the erased (features/admin.md BR-ADM-001).
+        `q` is the exact sign-in or contact email, or a name (every word found in the name, case and
+        accents ignored). A search needs a `q` of at least two characters, a `role`, or the
+        `accountStatus` `deactivated` or `blacklisted` (422 otherwise), so the register is never
+        listed by default (BR-ADM-002). A result has no contact details, full date of birth or
+        blacklist reason (BR-ADM-003). Ordered by last name, first name and ID, 50 to a page. The
+        search text is personal data: it is sent in the body, not the URL (conventions §8), and never
+        logged.
+      x-permission: user.manage
+      x-public-api: first-party
+      security: [{ accountToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UserSearch' }
+      responses:
+        '200':
+          description: Matching people.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserSearchList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
   /competitions/{competitionId}/staff-candidates/search:
     parameters:
       - $ref: '#/components/parameters/CompetitionId'
@@ -5379,6 +5415,42 @@ components:
             items:
               type: array
               items: { $ref: '#/components/schemas/StaffCandidate' }
+    UserSearch:
+      type: object
+      additionalProperties: false
+      properties:
+        q: { type: string, maxLength: 200 }
+        role:
+          type: string
+          enum: [administrator, commission, coordinator, course_instructor, content_editor, maintainer]
+        accountStatus: { type: string, enum: [active, deactivated, blacklisted] }
+        hasLogin: { type: boolean }
+        cursor:
+          type: [string, 'null']
+          description: The `nextCursor` of the previous page of the same search.
+    UserSearchResult:
+      type: object
+      required: [personId, name, birthYear, clubName, loginStatus, federationRoles]
+      properties:
+        personId: { $ref: '#/components/schemas/Uuid' }
+        name: { type: string }
+        birthYear: { type: [integer, 'null'] }
+        clubName: { type: [string, 'null'] }
+        loginStatus: { type: string, enum: [none, active, deactivated, blacklisted] }
+        federationRoles:
+          type: array
+          items:
+            type: string
+            enum: [administrator, commission, coordinator, course_instructor, content_editor, maintainer]
+    UserSearchList:
+      allOf:
+        - $ref: '#/components/schemas/PageInfo'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/UserSearchResult' }
     ClubSummary:
       type: object
       # BR-CLB-001
