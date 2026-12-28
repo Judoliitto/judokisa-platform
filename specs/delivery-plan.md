@@ -39,7 +39,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 4d | F8 Merging classes | The manager moves entries from classes with too few competitors to another class in one action | 25.12.2026 | Delivered |
 | 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets their own login, and guardian rights end at 18. The job runner and local email | 23.12.2026 | Delivered |
 | 5b | Omat navigation | Omat is the hub of the personal pages, with a shorter menu and a way back from every subpage (Q144) | 25.12.2026 | Delivered |
-| 0b | Cloud foundation | Offline infrastructure checks, then the API on staging for the pilot, a place for real data, and last Cognito sign-in, the web app and PR sandboxes | Not yet | Offline harness delivered. Stages A and B wait for AWS access |
+| 0b | Cloud foundation | Offline infrastructure checks, then the API on staging for the pilot, a place for real data, and last Cognito sign-in, the web app and PR sandboxes | 28.12.2026 (P1 to P4 and stage A) | Offline harness delivered, and CI can deploy to the staging account. Stage B waits for the review of the account plan |
 | 6 | F9 Competitor pages | Everyone who has competed has a public page and a private record with wins and losses, and an avatar | 25.12.2026 | Delivered |
 | 7 | F8, F2 Results after the event | Anyone can see a past competition's placements, matches, brackets and pools. Results are uploaded from JudoShiai after the event and link to competitor pages, and the JudoShiai file carries the entry IDs | 26.12.2026 | Delivered |
 | 8a | API description | The API describes the operations it offers to outside apps, and a pilot guide explains how to use them | 27.12.2026 | Delivered |
@@ -152,7 +152,7 @@ The API pilot (slices 8a to 8e) is the first user of the cloud, before the websi
 
 **Outcome:** infrastructure changes are checked offline before they reach AWS, and only CI deploys. Merges deploy to staging. The slices built so far run on AWS, and sign-in there uses email codes through Cognito.
 
-**Agreed for build:** not yet.
+**Agreed for build:** P1 to P4 and stage A on 28.12.2026, with sample data only. Stage A has no acceptance criteria of its own, so the agreement covers the needs A1 to A5 as listed. Stage B waits for the review of the AWS account plan, and the work after the pilot is not agreed yet.
 
 **Acceptance criteria**
 
