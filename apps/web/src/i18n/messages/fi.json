@@ -302,7 +302,7 @@
       "noClubs": "Ei seuroja.",
       "noRepresentative": "Seuralla ei ole nyt edustajaa.",
       "birthDate": "Syntymäaika",
-      "onlyAdmin": "Vain ylläpitäjä voi muuttaa tätä."
+      "onlyAdmin": "Vain pääkäyttäjä voi muuttaa tätä."
     },
     "f4": {
       "title": "Ilmoittautumisen komponentit",
@@ -1007,7 +1007,7 @@
     },
     "staff": {
       "title": "Henkilöstö",
-      "intro": "Lista näkyy vain kilpailun henkilöstölle ja ylläpitäjille. Julkiset yhteystiedot kuuluvat Yhteystiedot-infosivulle.",
+      "intro": "Lista näkyy vain kilpailun henkilöstölle ja pääkäyttäjille. Julkiset yhteystiedot kuuluvat Yhteystiedot-infosivulle.",
       "loading": "Ladataan henkilöstöä",
       "loadFailed": "Henkilöstön lataaminen ei onnistunut. Yritä uudelleen.",
       "retry": "Yritä uudelleen",
@@ -1030,7 +1030,7 @@
         "video_operator": "videovastaavaksi"
       },
       "roleHelp": {
-        "competition_manager": "Muokkaavat kaikkia asetuksia, julkaisevat, peruvat ja päättävät kilpailun. Ensisijainen yhteyshenkilö saa vastaukset kilpailun sähköposteihin. Kilpailunjohtajat ja yhteyshenkilön valitsevat ylläpitäjät ja komissio.",
+        "competition_manager": "Muokkaavat kaikkia asetuksia, julkaisevat, peruvat ja päättävät kilpailun. Ensisijainen yhteyshenkilö saa vastaukset kilpailun sähköposteihin. Kilpailunjohtajat ja yhteyshenkilön valitsevat pääkäyttäjät ja komissio.",
         "competition_responsible": "Muokkaavat logistiikkaa ja tuomaritarvetta.",
         "judoshiai_operator": "Lähettävät tulokset JudoShiaista kilpailupäivänä.",
         "video_operator": "Asettavat videolinkit ja videosivun."
@@ -1047,7 +1047,7 @@
       "list": "{role}",
       "noManager": {
         "title": "Kilpailulla ei ole kilpailunjohtajaa",
-        "text": "Kukaan ei vastaa kilpailun asetuksista eikä saa sen sähköpostien vastauksia. Ylläpitäjät voivat toimia sillä välin. Lisää kilpailunjohtaja ja valitse ensisijainen yhteyshenkilö.",
+        "text": "Kukaan ei vastaa kilpailun asetuksista eikä saa sen sähköpostien vastauksia. Pääkäyttäjät voivat toimia sillä välin. Lisää kilpailunjohtaja ja valitse ensisijainen yhteyshenkilö.",
         "add": "Lisää kilpailunjohtaja"
       },
       "dialog": {
@@ -1384,7 +1384,7 @@
     "results": {
       "loading": "Ladataan julkaisuja",
       "loadFailed": "Julkaisujen lataaminen ei onnistunut. Tarkista yhteys ja yritä uudelleen.",
-      "denied": "Et näe tämän kilpailun tulosten julkaisuja. Niitä näkevät JudoShiai-operaattori, kilpailunjohtaja, kilpailuvastaava ja ylläpitäjä. Pyydä tarvittaessa tulokset heiltä.",
+      "denied": "Et näe tämän kilpailun tulosten julkaisuja. Niitä näkevät JudoShiai-operaattori, kilpailunjohtaja, kilpailuvastaava ja pääkäyttäjä. Pyydä tarvittaessa tulokset heiltä.",
       "retry": "Yritä uudelleen",
       "refresh": "Päivitä sivu",
       "startAgain": "Valitse tiedostot uudelleen",
@@ -1433,7 +1433,7 @@
       "publishing": "Julkaistaan tuloksia.",
       "completed": {
         "title": "Kilpailu on päättynyt",
-        "text": "Vain ylläpitäjä voi enää korjata tuloksia. Uudet tulokset korvaavat kaikki julkaistut."
+        "text": "Vain pääkäyttäjä voi enää korjata tuloksia. Uudet tulokset korvaavat kaikki julkaistut."
       },
       "confirm": {
         "title": "Julkaistaanko tulokset?",
@@ -1467,7 +1467,7 @@
       "closed": {
         "notAllowed": {
           "title": "Et voi julkaista tuloksia",
-          "text": "{hasOperators, select, yes {Tulokset julkaisee JudoShiai-operaattori {operators} tai ylläpitäjä. Pyydä jompaakumpaa.} other {Tulokset julkaisee kilpailun JudoShiai-operaattori tai ylläpitäjä. Pyydä jompaakumpaa.}}"
+          "text": "{hasOperators, select, yes {Tulokset julkaisee JudoShiai-operaattori {operators} tai pääkäyttäjä. Pyydä jompaakumpaa.} other {Tulokset julkaisee kilpailun JudoShiai-operaattori tai pääkäyttäjä. Pyydä jompaakumpaa.}}"
         },
         "notYet": {
           "title": "Ei vielä",
@@ -1479,11 +1479,11 @@
         },
         "ended": {
           "title": "Kilpailu on päättynyt",
-          "text": "Et voi enää julkaista tuloksia. Jos niissä on virhe, pyydä Judoliiton ylläpitäjää korjaamaan."
+          "text": "Et voi enää julkaista tuloksia. Jos niissä on virhe, pyydä Judoliiton pääkäyttäjää korjaamaan."
         },
         "cancelled": {
           "title": "Kilpailu on peruttu",
-          "text": "Perutun kilpailun tuloksia ei voi julkaista. Jos peruutus on virhe, ota yhteyttä Judoliiton ylläpitäjään."
+          "text": "Perutun kilpailun tuloksia ei voi julkaista. Jos peruutus on virhe, ota yhteyttä Judoliiton pääkäyttäjään."
         }
       },
       "failures": {
@@ -1501,7 +1501,7 @@
         },
         "forbidden": {
           "title": "Et voi enää julkaista tuloksia",
-          "text": "Mitään ei julkaistu. Oikeutesi on päättynyt, esimerkiksi koska kilpailu merkittiin päättyneeksi. Pyydä Judoliiton ylläpitäjää julkaisemaan tulokset."
+          "text": "Mitään ei julkaistu. Oikeutesi on päättynyt, esimerkiksi koska kilpailu merkittiin päättyneeksi. Pyydä Judoliiton pääkäyttäjää julkaisemaan tulokset."
         },
         "not_found": {
           "title": "Kilpailua ei löytynyt",
@@ -2075,8 +2075,8 @@
     "signInFirst": "Kirjaudu ensin sisään.",
     "toSignIn": "Siirry kirjautumiseen",
     "actingFor": "Toimit henkilön puolesta",
-    "whoSees": "Tämän näkevät vain sinä ja ne, jotka voivat toimia puolestasi, sekä seurasi edustajat ja ylläpitäjät. Tappioita ja otteluita ei näytetä julkisella sivulla, mutta kilpailun tuloksissa jokainen ottelu näkyy kaikille.",
-    "whoSeesOther": "Tämän näkevät vain {name} ja ne, jotka voivat toimia hänen puolestaan, sekä hänen seuransa edustajat ja ylläpitäjät. Tappioita ja otteluita ei näytetä julkisella sivulla, mutta kilpailun tuloksissa jokainen ottelu näkyy kaikille.",
+    "whoSees": "Tämän näkevät vain sinä ja ne, jotka voivat toimia puolestasi, sekä seurasi edustajat ja pääkäyttäjät. Tappioita ja otteluita ei näytetä julkisella sivulla, mutta kilpailun tuloksissa jokainen ottelu näkyy kaikille.",
+    "whoSeesOther": "Tämän näkevät vain {name} ja ne, jotka voivat toimia hänen puolestaan, sekä hänen seuransa edustajat ja pääkäyttäjät. Tappioita ja otteluita ei näytetä julkisella sivulla, mutta kilpailun tuloksissa jokainen ottelu näkyy kaikille.",
     "summary": "Yhteenveto",
     "wins": "Voitot",
     "losses": "Tappiot",
@@ -2269,10 +2269,10 @@
       "invalid": "Tarkista merkityt kentät.",
       "stale": "Tiedot muuttuivat muualla juuri äsken. Kirjoittamasi arvot säilyivät: tarkista ne ja tallenna uudelleen.",
       "forbidden": "Kaikkia muutoksia et voi tehdä. Vain luku -kentissä näkyy syy. Muut kirjoittamasi arvot säilyivät.",
-      "adminRequired": "Tämä syntymäajan muutos siirtäisi henkilön 13 tai 18 vuoden ikärajan yli. Vain ylläpitäjä voi tehdä sen. Ota yhteyttä Judoliittoon.",
+      "adminRequired": "Tämä syntymäajan muutos siirtäisi henkilön 13 tai 18 vuoden ikärajan yli. Vain pääkäyttäjä voi tehdä sen. Ota yhteyttä Judoliittoon.",
       "other": "Tallentaminen epäonnistui. Yritä uudelleen."
     },
-    "adminRequiredField": "Vain ylläpitäjä voi tehdä tämän muutoksen.",
+    "adminRequiredField": "Vain pääkäyttäjä voi tehdä tämän muutoksen.",
     "clubReason": "Seuran vaihtaminen ei ole vielä mahdollista Judokisassa.",
     "whoCanActOwn": "Kuka voi toimia puolestani",
     "whoCanAct": "Kuka voi toimia hänen puolestaan"
@@ -2376,7 +2376,7 @@
       "coach": "Valmentaja",
       "trusted_helper": "Luotettu apulainen"
     },
-    "administratorOnly": "Vain ylläpitäjä voi poistaa huoltajan.",
+    "administratorOnly": "Vain pääkäyttäjä voi poistaa huoltajan.",
     "under13": {
       "title": "Huoltajasi hoitaa nämä asiat.",
       "text": "Voit katsoa tiedot, mutta et muuttaa niitä."
@@ -2436,11 +2436,11 @@
       "confirm": "Hyväksy huoltajaksi",
       "mine": {
         "may": "{name} voi huoltajana ilmoittaa sinut kilpailuihin, nähdä ja muuttaa tietojasi (myös yhteystietoja) sekä päättää, kuka muu voi toimia puolestasi.",
-        "stays": "Et voi poistaa huoltajaa ennen kuin täytät 18 vuotta. Sen voi tehdä vain ylläpitäjä."
+        "stays": "Et voi poistaa huoltajaa ennen kuin täytät 18 vuotta. Sen voi tehdä vain pääkäyttäjä."
       },
       "child": {
         "may": "{name} voi huoltajana ilmoittaa lapsen ({child}) kilpailuihin, nähdä ja muuttaa lapsen tietoja (myös yhteystietoja) sekä päättää, kuka muu voi toimia lapsen puolesta.",
-        "stays": "Et voi poistaa toista huoltajaa, ja lapsi voi poistaa huoltajan vasta, kun on täyttänyt 18 vuotta. Sitä ennen sen voi tehdä vain ylläpitäjä."
+        "stays": "Et voi poistaa toista huoltajaa, ja lapsi voi poistaa huoltajan vasta, kun on täyttänyt 18 vuotta. Sitä ennen sen voi tehdä vain pääkäyttäjä."
       }
     },
     "results": {

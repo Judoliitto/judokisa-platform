@@ -319,7 +319,7 @@ describe("a competition's results from end to end", () => {
       await assertUsable(page);
     });
     await managing("Kaisa Nieminen", "tulokset", async (page) => {
-      await page.getByText("Vain ylläpitäjä voi enää korjata tuloksia.").waitFor();
+      await page.getByText("Vain pääkäyttäjä voi enää korjata tuloksia.").waitFor();
       await check(page, "trial-run-own-export");
       await publish(page, "Korvaa tulokset");
     });
