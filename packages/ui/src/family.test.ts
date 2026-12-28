@@ -114,10 +114,10 @@ describe("ReadOnlyField reason", () => {
         label: "Syntymäaika",
         value: "14.3.2017",
         emptyText: "Ei asetettu",
-        reason: "Vain ylläpitäjä voi muuttaa tätä.",
+        reason: "Vain pääkäyttäjä voi muuttaa tätä.",
       }),
     );
-    assert.ok(screen.getByText("Vain ylläpitäjä voi muuttaa tätä."));
+    assert.ok(screen.getByText("Vain pääkäyttäjä voi muuttaa tätä."));
     await assertAccessible();
   });
 });
