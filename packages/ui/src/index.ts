@@ -25,6 +25,7 @@ export {
 export {
   ConfirmDialog,
   type ConfirmDialogProps,
+  type RequiredReason,
   type TypedConfirmation,
 } from "./ConfirmDialog.tsx";
 export { Dialog, type DialogProps, type DialogTone } from "./Dialog.tsx";
@@ -133,3 +134,11 @@ export {
   type ClassTilesProps,
 } from "./ClassTiles.tsx";
 export * from "./results/index.ts";
+export { DialogSubject, type DialogSubjectProps } from "./DialogSubject.tsx";
+export { RoleList, RoleRow, type RoleRowProps } from "./RoleList.tsx";
+export {
+  ChangeHistory,
+  type ChangeHistoryEntry,
+  type ChangeHistoryProps,
+} from "./ChangeHistory.tsx";
+export { ValueChange, type ValueChangeProps, type ValueChangeSide } from "./ValueChange.tsx";

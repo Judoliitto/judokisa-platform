@@ -2,6 +2,7 @@
 // Add an icon here when a screen needs it.
 export type { LucideIcon } from "lucide-react";
 export {
+  ArrowRight,
   CalendarDays,
   ChevronDown,
   ChevronLeft,
