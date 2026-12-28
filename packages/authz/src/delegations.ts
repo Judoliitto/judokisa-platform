@@ -4,7 +4,7 @@
 //   1. `delegationResource` gives the scope facts for `authorize`: who has anything to do with it.
 //      Everyone else gets 404.
 //   2. `delegationActions` gives what the caller may do to it. Anything else is 403.
-import type { AccountPrincipal, Principal, ResourceFacts } from "./authorize.ts";
+import { isAdministratorOver, type Principal, type ResourceFacts } from "./authorize.ts";
 
 export type DelegationType = "guardian" | "coach" | "trusted_helper";
 
@@ -42,7 +42,8 @@ export function delegationResource(
  * As whom the caller may approve or reject a guardian request (BR-ID-033), or null when they may
  * not. The first that fits, in the order of the contract. Never the one who made it or would
  * become the guardian, whatever their roles (BR-AUTH-012), and never a child under 13
- * (BR-AUTH-010). A vouching club has an action of its own, `guardian_link.vouch`.
+ * (BR-AUTH-010), also when they are an Administrator (BR-ADM-009). A vouching club has an action of
+ * its own, `guardian_link.vouch`.
  */
 export function guardianApprovalMethod(
   principal: Principal,
@@ -54,13 +55,13 @@ export function guardianApprovalMethod(
   if (principal.personId === subjectPersonId && (principal.age ?? 0) >= 13)
     return "athlete_approval";
   if (principal.guardianFor?.includes(subjectPersonId)) return "existing_guardian_invite";
-  return isAdministrator(principal) ? "administrator" : null;
+  return isAdministratorOver(principal, subjectPersonId) ? "administrator" : null;
 }
 
 /**
  * What the caller may do to a delegation that is open now (BR-ID-039, BR-ID-040). A guardian is
- * removed only by an Administrator: never by another guardian or by the child. Coach and trusted
- * helper links have no actions until they are built (Q135).
+ * removed only by an Administrator: never by another guardian or by the child, whatever the child's
+ * roles (BR-ADM-009). Coach and trusted helper links have no actions until they are built (Q135).
  */
 export function delegationActions(
   principal: Principal,
@@ -72,9 +73,5 @@ export function delegationActions(
     return guardianApprovalMethod(principal, delegation) ? ["approve", "reject"] : [];
   }
   if (principal.personId === delegation.delegatePersonId) return ["step_down"];
-  return isAdministrator(principal) ? ["revoke"] : [];
-}
-
-function isAdministrator(principal: AccountPrincipal): boolean {
-  return principal.federationRoles.includes("administrator");
+  return isAdministratorOver(principal, delegation.subjectPersonId) ? ["revoke"] : [];
 }

@@ -1,10 +1,12 @@
 // The rules of a person's profile without a database (BR-ID-022 to BR-ID-025).
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import type { AccountPrincipal } from "@judokisa/authz";
 import { avatarOf } from "../src/persons/avatar.ts";
 import { beltOf } from "../src/persons/belt.ts";
 import { crossesAgeLimit } from "../src/persons/date-of-birth.ts";
 import { parsePersonPatch } from "../src/persons/profile-input.ts";
+import { fieldRefusal, needsAdministrator, PERSON_FIELDS } from "../src/persons/profile.ts";
 import { ApiProblem } from "../src/problem.ts";
 
 const TODAY = "2026-11-22";
@@ -32,6 +34,57 @@ describe("BR-ID-025: crossing 13 or 18 today", () => {
     it(title, () => {
       assert.equal(crossesAgeLimit(from, to, today), crosses);
     });
+});
+
+describe("BR-ADM-009: an Administrator's own profile follows the age rules", () => {
+  const own = "0193b6e2-0000-7000-8000-0000000000e1";
+  const other = "0193b6e2-0000-7000-8000-0000000000e2";
+  const identity = [
+    "firstName",
+    "lastName",
+    "dateOfBirth",
+    "gender",
+    "nationality",
+    "judoGrade",
+  ] as const;
+  const publicProfile = ["avatar", "publicPageVisible"] as const;
+  const administrator = (age: number | null): AccountPrincipal => ({
+    kind: "account",
+    accountId: "0193b6e2-0000-7000-8000-0000000000a1",
+    personId: own,
+    federationRoles: ["administrator"],
+    competitionRoles: [],
+    clubRoles: [],
+    referee: false,
+    age,
+  });
+  const cases: [number | null, string | null, readonly string[]][] = [
+    // An empty date of birth is entered by the person at any age (BR-ID-023).
+    [null, null, [...identity.filter((field) => field !== "dateOfBirth"), ...publicProfile]],
+    [12, "2013-12-13", [...identity, ...publicProfile]],
+    [14, "2012-08-02", identity],
+    [18, "2008-11-22", []],
+  ];
+  for (const [age, dateOfBirth, refused] of cases)
+    it(`age ${String(age)}`, () => {
+      const refusedOn = (id: string) =>
+        PERSON_FIELDS.filter(
+          (field) =>
+            fieldRefusal(administrator(age), { id, dateOfBirth, hasAccount: false }, field) !==
+            null,
+        );
+      assert.deepEqual(refusedOn(own), refused);
+      assert.deepEqual(refusedOn(other), []);
+    });
+
+  it("moves others across 13 or 18, never themselves (BR-ID-025)", () => {
+    const needs = (id: string, from: string | null, to: string) =>
+      needsAdministrator(administrator(18), { id, dateOfBirth: from }, { dateOfBirth: to }, TODAY);
+    assert.equal(needs(own, "2008-11-22", "2008-11-23"), true);
+    assert.equal(needs(own, "2008-11-22", "2008-11-21"), false);
+    assert.equal(needs(own, null, "2000-01-01"), false);
+    assert.equal(needs(other, "2008-11-22", "2008-11-23"), false);
+  });
 });
 
 describe("BR-REC-022: the belt of a grade", () => {

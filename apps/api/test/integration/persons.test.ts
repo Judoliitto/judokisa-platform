@@ -147,6 +147,22 @@ const audits = async () =>
 const setBirth = (personId: string, birth: string | null) =>
   db.pool().query("UPDATE persons SET date_of_birth = $2 WHERE id = $1", [personId, birth]);
 
+/** Runs with the Administrator role given to the account, and takes it away again. */
+async function asAdministrator(caller: Caller, run: () => Promise<void>) {
+  const role = id(4691);
+  await db
+    .pool()
+    .query("INSERT INTO federation_roles (id, account_id, role) VALUES ($1, $2, 'administrator')", [
+      role,
+      accounts[caller],
+    ]);
+  try {
+    await run();
+  } finally {
+    await db.pool().query("DELETE FROM federation_roles WHERE id = $1", [role]);
+  }
+}
+
 async function assertProblem(response: Response, status: number, code: string, errors?: string[]) {
   assert.equal(response.status, status);
   const problem = (await response.json()) as ProblemAnswer;
@@ -506,6 +522,37 @@ describe("getPerson and updatePerson (S5-A2)", () => {
       assert.equal((await audits())[0]?.["person"], null);
     });
 
+    it("BR-ADM-009: an Administrator can't move themselves across 18, another one can", async () => {
+      await asAdministrator("ville", async () => {
+        const body = { dateOfBirth: "2008-11-23" };
+        await assertRefused(ville, () => patch("ville", ville, body), 403, "admin_required");
+        assert.equal((await patch("ville", ville, { dateOfBirth: "1990-10-18" })).status, 200);
+        assert.equal((await patch("ville", kasper, { dateOfBirth: "2008-11-22" })).status, 200);
+        assert.equal((await patch("kaisa", ville, body)).status, 200);
+      });
+    });
+
+    it("AC-ADM-009: a 14-year-old Administrator can't change her own date of birth", async () => {
+      await asAdministrator("iida", async () => {
+        // Neither across a limit nor within the same age group.
+        for (const dateOfBirth of ["2000-08-02", "2012-08-03"])
+          await assertRefused(iida, () => patch("iida", iida, { dateOfBirth }), 403, "forbidden", [
+            "/dateOfBirth guardian_only",
+          ]);
+        const { fieldRights } = await get("iida", iida);
+        assert.deepEqual(
+          fieldRights
+            .filter(({ canEdit }) => !canEdit)
+            .map(({ field }) => field)
+            .sort(),
+          [...IDENTITY, "email"].sort(),
+        );
+        // Another person's record, as any Administrator.
+        assert.equal((await patch("iida", kasper, { dateOfBirth: "2008-11-22" })).status, 200);
+        assert.equal((await audits())[0]?.["via"], "administrator");
+      });
+    });
+
     it("born on 29 February: 18 from 28 February in a common year (Q42)", async () => {
       await insertDelegation(db.pool(), link, ville, aatu);
       await setBirth(aatu, "2008-03-01");
@@ -734,6 +781,21 @@ describe("getPerson and updatePerson (S5-A2)", () => {
           refusedAsChild,
         );
       });
+    });
+
+    it("BR-ADM-009: nor can a child under 13 who is an Administrator, on his own record", async () => {
+      await withEetusLogin(() =>
+        asAdministrator("eetu", async () => {
+          await assertRefused(
+            eetu,
+            () => patch("eetu", eetu, both),
+            403,
+            "forbidden",
+            refusedAsChild,
+          );
+          assert.equal((await patch("eetu", iida, both)).status, 200);
+        }),
+      );
     });
 
     it("AC-REC-008: a Club Representative can change neither", async () => {

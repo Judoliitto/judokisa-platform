@@ -4,6 +4,7 @@
 import {
   canViewContact,
   hasPersonCapability,
+  isAdministratorOver,
   type Capability,
   type Principal,
 } from "@judokisa/authz";
@@ -90,18 +91,19 @@ export function fieldRefusal(
   return field === "dateOfBirth" && person.dateOfBirth === null ? null : "guardian_only";
 }
 
-/** Whether only an Administrator may make the change of the date of birth (BR-ID-025). */
+/**
+ * Whether only another Administrator may make the change of the date of birth (BR-ID-025). Nobody
+ * moves themselves across 13 or 18, whatever their role (BR-ADM-009).
+ */
 export function needsAdministrator(
   principal: Principal,
-  current: string | null,
+  { id, dateOfBirth: current }: Pick<PersonProfile, "id" | "dateOfBirth">,
   patch: PersonPatch,
   today: string,
 ): boolean {
   const { dateOfBirth } = patch;
   if (current === null || !dateOfBirth) return false;
-  const administrator =
-    principal.kind === "account" && principal.federationRoles.includes("administrator");
-  return !administrator && crossesAgeLimit(current, dateOfBirth, today);
+  return !isAdministratorOver(principal, id) && crossesAgeLimit(current, dateOfBirth, today);
 }
 
 /** The person as the caller may see them: a field outside their view is left out, never null. */
