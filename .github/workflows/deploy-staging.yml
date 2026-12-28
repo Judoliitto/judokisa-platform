@@ -14,6 +14,10 @@ on:
         description: Only create the empty stack (once per account)
         type: boolean
         default: false
+      refresh:
+        description: Read the real settings from AWS first, to find and repair manual changes
+        type: boolean
+        default: false
 
 # The preview belongs to the deploy after it, so the whole run waits for its turn.
 concurrency:
@@ -33,6 +37,8 @@ env:
   STACK: staging
   # The commit whose checks finished. Without this, GitHub would give us the newest one on main.
   COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+  # "true" or "false". A run after a merge has no inputs, so it gets "false".
+  REFRESH: ${{ inputs.refresh || false }}
 
 defaults:
   run:
@@ -106,7 +112,7 @@ jobs:
         run: |
           pulumi login "s3://judokisa-pulumi-state-$AWS_ACCOUNT_ID?region=$AWS_REGION"
           pulumi stack select "$STACK"
-          pulumi preview --non-interactive --policy-pack policy --suppress-outputs
+          pulumi preview --non-interactive --policy-pack policy --suppress-outputs --refresh="$REFRESH"
 
   deploy:
     name: Deploy
@@ -134,7 +140,7 @@ jobs:
         run: |
           pulumi login "s3://judokisa-pulumi-state-$AWS_ACCOUNT_ID?region=$AWS_REGION"
           pulumi stack select "$STACK"
-          pulumi up --non-interactive --policy-pack policy --suppress-outputs --yes
+          pulumi up --non-interactive --policy-pack policy --suppress-outputs --yes --refresh="$REFRESH"
 
   # A run of its own, started by hand: the jobs above are skipped. If the state is ever lost, a deploy must stop instead of
   # starting from an empty stack and creating everything again.

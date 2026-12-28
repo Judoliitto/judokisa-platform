@@ -30,7 +30,8 @@ const allow = (action: string, resource: pulumi.Input<string>) => ({
 
 const logs = new aws.cloudwatch.LogGroup("logs", {
   name: `/judokisa/${stack}/api`,
-  retentionInDays: 1,
+  // The probe sets a forbidden value to see that the policy pack stops it.
+  retentionInDays: Number(process.env["LOG_RETENTION_DAYS"] ?? 1),
 });
 
 const database = new aws.dsql.Cluster("database", {

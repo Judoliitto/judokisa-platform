@@ -69,7 +69,9 @@ jobs:
           pulumi config set aws:skipCredentialsValidation true
           pulumi config set aws:skipRequestingAccountId true
           pulumi config set aws:skipMetadataApiCheck true
-          pulumi preview --non-interactive --suppress-outputs
+          pulumi preview --policy-pack ../policy --non-interactive --suppress-outputs
+          LOG_RETENTION_DAYS=60 ./expect-failure.sh "log retention of 60 days" "logs must declare a log retention" \
+            pulumi preview --policy-pack ../policy --non-interactive --suppress-outputs
 
   deploy:
     name: Deploy and check
@@ -106,8 +108,8 @@ jobs:
           pulumi config set aws:region "$AWS_REGION"
           # The other jobs need the stack's settings; they hold no readable secret.
           echo "config=$(base64 -w0 "Pulumi.$STACK.yaml")" >> "$GITHUB_OUTPUT"
-      - name: Deploy
-        run: pulumi up --yes --skip-preview --non-interactive --suppress-outputs
+      - name: Deploy, and check that a second deploy at the same time is refused
+        run: ./deploy-twice.sh
       - name: Check the services
         run: ./smoke.sh
       - name: Check the deploy role's limits
@@ -153,8 +155,14 @@ jobs:
           pulumi stack select "$STACK"
       # Without --refresh, which would read the parameter's value and so need a right that this
       # role must not have.
-      - name: Preview against the deployed state
-        run: pulumi preview --expect-no-changes --non-interactive --suppress-outputs
+      - name: Preview against the deployed state, with our policies
+        run: pulumi preview --policy-pack ../policy --expect-no-changes --non-interactive --suppress-outputs
+      - name: Check that a policy stops a forbidden change
+        env:
+          LOG_RETENTION_DAYS: 60
+        run: |
+          ./expect-failure.sh "log retention of 60 days" "logs must declare a log retention" \
+            pulumi preview --policy-pack ../policy --non-interactive --suppress-outputs
       - name: Check the preview role's limits
         run: |
           ./expect-denied.sh "preview reads a value from Parameter Store" \
