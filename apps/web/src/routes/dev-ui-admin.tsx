@@ -7,7 +7,7 @@ import { webConfig } from "../lib/config.server";
 import { homePath, navigationLinks, type PageHandle } from "../lib/navigation";
 
 // The catalogue's page of the administration (design-system.md §5.1, §5.3): PageShell as an
-// Administrator will see it, before the app's own list of links has the administration (#856).
+// Administrator sees it, with all five header tabs.
 // Only locally and in preview stacks (BR-UI-010).
 export function loader() {
   if (!webConfig.devUiCatalogue) throw data(null, { status: 404 });
@@ -37,7 +37,8 @@ export default function DevUiAdminPage() {
           : t(`nav.${key}`),
     { manages: false },
   );
-  // Materiaalit, which the site doesn't have yet, makes the five tabs of the widest header.
+  // Materiaalit, which the site doesn't have yet, makes the five tabs of the widest header. The
+  // administration's link leads here, so that its tab is the current one.
   const clubs = site.findIndex((link) => link.href.endsWith("/seurat")) + 1;
   const links: NavigationLink[] = [
     ...site.slice(0, clubs),
@@ -47,8 +48,9 @@ export default function DevUiAdminPage() {
       section: "competitions",
       who: "everyone",
     },
-    ...site.slice(clubs),
-    { label: t("devUi.admin.admin"), href: pathname, section: "admin", who: "administrators" },
+    ...site
+      .slice(clubs)
+      .map((link) => (link.section === "admin" ? { ...link, href: pathname } : link)),
   ];
 
   return (

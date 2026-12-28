@@ -105,7 +105,69 @@
     "unexpectedText": "Please try again in a moment.",
     "backHome": "To the front page"
   },
+  "admin": {
+    "loading": "Loading",
+    "roles": {
+      "administrator": "Administrator",
+      "commission": "Commission",
+      "coordinator": "Coordinator",
+      "course_instructor": "Course instructor",
+      "content_editor": "Content editor",
+      "maintainer": "Maintainer"
+    },
+    "loginStatus": {
+      "active": "Active",
+      "deactivated": "Deactivated",
+      "blacklisted": "Blacklisted",
+      "none": "No login"
+    },
+    "users": {
+      "title": "Users",
+      "lead": "Everyone in Judokisa, also people without a login of their own.",
+      "searchLabel": "Search for people",
+      "query": "Name or email",
+      "queryHint": "An email finds only exactly the same address.",
+      "account": "Login",
+      "accountFilter": {
+        "all": "All",
+        "any": "Has a login",
+        "active": "Active",
+        "deactivated": "Deactivated",
+        "blacklisted": "Blacklisted",
+        "none": "No login"
+      },
+      "role": "Role",
+      "allRoles": "All",
+      "submit": "Search",
+      "tooWide": "Type at least 2 characters or choose a role.",
+      "introTitle": "Search for a person by name or email address.",
+      "introText": "You can also search by role alone, or for deactivated and blacklisted accounts.",
+      "searching": "Searching…",
+      "failed": "The search failed.",
+      "retry": "Try again",
+      "noneTitle": "No users found.",
+      "noneText": "Check the spelling or remove filters. An email address must be typed in full.",
+      "clear": "Clear search",
+      "count": "{count, plural, one {# person} other {# people}}",
+      "firstCount": "Showing the first {count} people",
+      "more": "Show more",
+      "results": "Search results",
+      "columns": {
+        "name": "Name",
+        "birthYear": "Year of birth",
+        "club": "Club",
+        "login": "Login",
+        "roles": "Roles"
+      },
+      "missing": "Missing",
+      "noClub": "No club",
+      "noBirthYear": "date of birth missing",
+      "noClubShort": "no club",
+      "born": "b. {year}"
+    }
+  },
   "nav": {
+    "admin": "Administration",
     "competitions": "Competitions",
     "clubs": "Clubs",
     "search": "Search",
@@ -148,7 +210,6 @@
       "frameLong": "The same with a long name",
       "heading": "Administration components",
       "materials": "Materials",
-      "admin": "Administration",
       "roles": "Federation roles",
       "history": "Change history",
       "change": "Old and new value",

@@ -111,6 +111,21 @@ export function recordPath(locale: Locale, personId?: string): string {
 export function competitorPath(locale: Locale, personId: string): string {
   return pathInLocale(`/kilpailijat/${personId}`, locale);
 }
+/** The administration's front page, the people (features/admin.md §5). */
+export function adminPath(locale: Locale): string {
+  return pathInLocale("/yllapito", locale);
+}
+/** A person's page for Administrators. */
+export function adminPersonPath(locale: Locale, personId: string): string {
+  return `${adminPath(locale)}/henkilot/${personId}`;
+}
+/**
+ * Whether the user may open a page of the administration (BR-ADM-017), by the roles of `/me`. In
+ * slice 9a that is Administrators. It only hides what would be refused: the backend decides.
+ */
+export function mayAdminister(roles: readonly string[]): boolean {
+  return roles.includes("administrator");
+}
 export function accountPath(locale: Locale): string {
   return pathInLocale("/kirjaudu", locale);
 }
@@ -123,7 +138,8 @@ export type NavigationLabel =
   | "registrations"
   | "people"
   | "profile"
-  | "allTasks";
+  | "allTasks"
+  | "admin";
 
 /** The links in the order shown. `manages`: the user may manage some competition (Q101). */
 export function navigationLinks(
@@ -154,6 +170,7 @@ export function navigationLinks(
     link("registrations", myRegistrationsPath(locale), "personal", "signedIn"),
     link("people", myPeoplePath(locale), "personal", "signedIn"),
     link("profile", profilePath(locale), "personal", "signedIn"),
+    link("admin", adminPath(locale), "admin", "administrators"),
     ...(manages ? [link("allTasks", myCompetitionsPath(locale), "tasks", "signedIn")] : []),
   ];
 }
