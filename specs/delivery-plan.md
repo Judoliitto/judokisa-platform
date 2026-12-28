@@ -39,7 +39,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 4d | F8 Merging classes | The manager moves entries from classes with too few competitors to another class in one action | 25.12.2026 | Delivered |
 | 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets their own login, and guardian rights end at 18. The job runner and local email | 23.12.2026 | Delivered |
 | 5b | Omat navigation | Omat is the hub of the personal pages, with a shorter menu and a way back from every subpage (Q144) | 25.12.2026 | Delivered |
-| 0b | Cloud foundation | Offline infrastructure checks, then the website and the API on staging with sample data, a place for real data, and last PR sandboxes and nightly jobs | 28.12.2026 (P1 to P4, A1 to A6) | Offline harness delivered, and CI can deploy to the staging account. Stage B waits for the review of the account plan |
+| 0b | Cloud foundation | Offline infrastructure checks, then the website and the API on staging with sample data, a place for real data, and last PR sandboxes and nightly jobs | 28.12.2026 (P1 to P4, A1 to A6) | Offline harness and A1 delivered: merges to `main` deploy to staging, so far only the API's log group. Stage B waits for the review of the account plan |
 | 6 | F9 Competitor pages | Everyone who has competed has a public page and a private record with wins and losses, and an avatar | 25.12.2026 | Delivered |
 | 7 | F8, F2 Results after the event | Anyone can see a past competition's placements, matches, brackets and pools. Results are uploaded from JudoShiai after the event and link to competitor pages, and the JudoShiai file carries the entry IDs | 26.12.2026 | Delivered |
 | 8a | API description | The API describes the operations it offers to outside apps, and a pilot guide explains how to use them | 27.12.2026 | Delivered |
@@ -193,7 +193,7 @@ Phase 1 of the pilot. A1 to A5 also block slice 8d. In this order:
 
 | # | Need | Notes |
 |---|---|---|
-| A1 | AWS access, the Pulumi state backend and the deploy roles | Blocks everything below. The staging account exists since 28.12.2026. The AWS probe passed on 28.12.2026 (ADR-0008). Done when CI has deployed only the API's log group to staging |
+| A1 | AWS access, the Pulumi state backend and the deploy roles | Blocks everything below. The staging account exists since 28.12.2026. The AWS probe passed on 28.12.2026 (ADR-0008). Delivered on 28.12.2026 (#834): CI deployed the API's log group to staging ([run](https://github.com/Judoliitto/judokisa-platform/actions/runs/52359694473)), and merges to `main` now deploy by themselves |
 | A2 | The database: the DSQL spike and the connection with IAM tokens, or the fallback of ADR-0003 | The largest technical risk. #288, and migration 0067 on DSQL (#698) |
 | A3 | The API on Lambda behind API Gateway | At an address that stays the same, because the app contains it |
 | A4 | Migrations, the sample-data seed and a smoke test as deploy steps | Also the command that makes and revokes pilot keys (slice 8b) must work against staging |
