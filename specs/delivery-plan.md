@@ -153,6 +153,14 @@ The pilot has two phases, both on staging with sample data only (Markus, 28.12.2
 1. **Judokisa itself:** the website and the API built so far run in the staging account.
 2. **The API for one outside app:** an Android app reads the same API (slice 8d). It gives the app early access, and starts only if its author decides to join. Phase 1 doesn't wait for that decision.
 
+**Which data is where** (Markus, 28.12.2026; [architecture.md §5](architecture.md#5-environments)):
+
+| Environment | Data | Used for | Exists |
+|---|---|---|---|
+| Local and CI | Made-up, from `sample-data.md` | Development and tests | Now |
+| Staging | Made-up, from `sample-data.md`. Always, also after we go live | The first beta: both phases of the pilot. Later, trying out each release | Now |
+| Production | Real. The only place for it, including the export from the current system | Real use, possibly the API before the website | Created when we prepare to go live |
+
 The work is in stages: first what needs no AWS access, then staging (stage A, phase 1), then a place for real data (stage B), and the rest after that. Progress is in #751.
 
 **Outcome:** infrastructure changes are checked offline before they reach AWS, and only CI deploys. Merges deploy to staging. The slices built so far run on AWS, and sign-in there uses email codes through Cognito.
@@ -193,9 +201,9 @@ Phase 1 of the pilot. A1 to A5 also block slice 8d. In this order:
 | A6 | The website: server rendering on Lambda, static files on S3, and CloudFront in front of both the site and `/api` | Public pages first, without sign-in. The site says that it is a test site with made-up data, and search engines are told not to index it. The deploy role needs rights to CloudFront and S3, so a person runs the account setup again |
 | A7 | Sign-in with Cognito's email one-time codes (ADR-0004) | Without it, registration, Omat and the organizer's tools can't be used on staging, because mock sign-in is refused there (BR-DEV-005). The sign-in screens get the email and code steps from identity-accounts.md |
 
-#### Stage B — A place for real data
+#### Stage B — Production, the place for real data
 
-Blocks the data work of slice 8c, and slice 8e. Plan it alongside stage A, because the export may arrive first:
+Starts when we prepare to go live, possibly with the API first. Blocks the data work of slice 8c, and slice 8e. If the export arrives before that, it waits outside the cloud account: staging never holds it, not even for a trial import.
 
 | # | Need | Notes |
 |---|---|---|
@@ -216,7 +224,6 @@ Blocks the data work of slice 8c, and slice 8e. Plan it alongside stage A, becau
 #### To settle before the stage that needs it
 
 - **The account type (A1, B1):** staging is an AWS *project*, owned by the federation. Everybody invited to it is an admin, so "only CI deploys" is an agreement there. AWS WAF with CloudFront and copies to a second region don't work in a project. All three are solved by activating AWS's advanced features, which creates the organization and can't be undone. *Recommended:* do it before the production account is created. The AWS probe showed that a project works for our deploys, so staging stays in it.
-- **Production before beta (B1):** architecture.md §5 has production only from beta onward. Stage B needs the account earlier.
 - **The network rule (B3, B4):** no Lambda may be in a VPC (architecture.md §4), but a private MySQL database is in one. *Recommended:* run the import as a one-off container task and keep the rule for Lambdas.
 - **New services (B3, B4):** the temporary database and the import task need a row in architecture.md §4 and a cost estimate.
 - **Sign-in on staging (A7):** *Recommended:* show the public pages first and add Cognito as the last need of phase 1. Allowing mock sign-in there instead would let anybody on the internet act as any sample person, and would change BR-DEV-005.
@@ -332,7 +339,7 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 - Nothing identifies a person across competitions. Each entry is a row of its own with name, club, birth year, gender and grade.
 - The oldest results are web pages only. JudoShiai writes `matches.json` only with a certain setting on, and the importer needs it (`BR-RES-017`).
 
-**Where it runs:** in the cloud only, in [stage B of slice 0b](#stage-b--a-place-for-real-data). The export is loaded into a temporary MySQL database, the scripts read it there and write to Judokisa's database in the same account.
+**Where it runs:** in the cloud only, in [stage B of slice 0b](#stage-b--production-the-place-for-real-data). The export is loaded into a temporary MySQL database, the scripts read it there and write to Judokisa's database in the same account.
 
 **When the export arrives,** this slice is planned in detail. Until then the steps and rules below are a starting point, and nothing is built.
 
@@ -369,7 +376,7 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 **Outcome:** the same app reads real data from the production account.
 
 **Needs**
-- [Stage B of slice 0b](#stage-b--a-place-for-real-data): the production account and a safe way to run the import there. Today's command refuses anything but a local database (`BR-RES-031`).
+- [Stage B of slice 0b](#stage-b--production-the-place-for-real-data): the production account and a safe way to run the import there. Today's command refuses anything but a local database (`BR-RES-031`).
 - Erasing or hiding a person on request, also after a new import.
 
 **Blockers to settle first.** Several need the federation, so they should be started early:
