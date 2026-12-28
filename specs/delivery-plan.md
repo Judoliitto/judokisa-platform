@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **Requirements** | [§1](requirements/1-overview.md), [§7](requirements/7-non-functional.md) |
 | **Depends on** | Every feature spec it lists; developer-experience.md; ADR-0003, ADR-0004, ADR-0007, ADR-0008 |
-| **Last updated** | 27.12.2026 |
+| **Last updated** | 28.12.2026 |
 
 This file says **what** is built and in which order: slices, the acceptance criteria that define each one, and what is left out. GitHub says **who and when**: issues, assignments and the project board. Tests say **what is done**. See AGENTS.md "Picking up work".
 
@@ -44,6 +44,10 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 7 | F8, F2 Results after the event | Anyone can see a past competition's placements, matches, brackets and pools. Results are uploaded from JudoShiai after the event and link to competitor pages, and the JudoShiai file carries the entry IDs | 26.12.2026 | Delivered |
 | 8a | API description | The API describes the operations it offers to outside apps, and a pilot guide explains how to use them | 27.12.2026 | Delivered |
 | 8b | Pilot access | Only the pilot's keys can read the API, and each key can be revoked | 27.12.2026 | Delivered |
+| 9a | F10 Users and roles | Administrators find people, correct their details, give federation roles and shut accounts out | Not yet | Drafted, with a mockup to review |
+| 9b | F10 Family and access help | Administrators decide guardian requests, remove a guardian, invite people to their own login and change a lost sign-in email | Not yet | Needs 9a |
+| 9c | F10 Duplicates and claims | A sign-up is connected to an existing record, and Administrators merge duplicates | Not yet | Needs 9a. Before real users (#560) |
+| 9d | F10 GDPR requests and audit log | People ask for their data or its deletion, Administrators handle the requests, and the whole audit log can be searched | Not yet | Needs 9a. Before real users |
 | 8c | Import from the current system | Competitions, results and competitor history come from the current system with a repeatable import | Not yet | Planned in detail when the export arrives. Needs a place for it in the cloud (0b), the result files, Q173 and Q174 |
 | 8d | Pilot on sample data | The pilot's Android app reads the staging API with sample data | Not yet | Phase 2 of the pilot. Needs A1 to A5 of 0b and the decision of the app's author to join |
 | 8e | Pilot on real data | The same app reads real competitions, results and competitor histories | Not yet | Needs 8c, 8d, stage B of 0b and the privacy decisions |
@@ -52,7 +56,8 @@ This file says **what** is built and in which order: slices, the acceptance crit
 
 - **Before real users:**
   - email delivery on AWS with SES, dead letters and bounces (#212), and the notices that wait for it: `AC-REG-021`, `AC-REG-022`, `AC-REG-023`, `AC-CMP-023`. Until then no screen says that an email was sent. Needs slice 0b;
-  - identity claims (#560): `AC-ID-004`, `AC-ID-005`, `AC-ID-006`;
+  - identity claims (#560), slice 9c: `AC-ID-004`, `AC-ID-005`, `AC-ID-006`;
+  - GDPR requests, slice 9d;
   - erasing contact details 3 months after a competition: `AC-PRV-001`. The job runner exists.
 - **The API as a product, after the pilot (8a to 8e):** API documentation on the site (#762), registering apps and getting keys without us, terms of use, "Sign in with Judokisa" and write access (§4.19).
 - **Following** in two tiers (§4.18), with its Omat blocks and "Show only followed". Needs a feature spec.
@@ -63,7 +68,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 - **Coaches and trusted helpers:** `AC-ID-023`, `AC-ID-024`, `AC-ID-026`, `AC-ID-028`, `AC-AUTH-008`, `AC-AUTH-009`, `AC-AUTH-016`; the notification fix #372 belongs here. Until then coaches and trusted helpers get neither a person's private competitor record nor its settings (avatar and public page visibility) (Q135).
 - **Clubs:** the slices in [Parked slices](#parked-slices--clubs-and-suomisport), and the public club page with its members-only list (#316), which needs a requirements change first.
 - **Sign-in:** Google, Apple and Microsoft (`AC-ID-002`), passkeys, changing the sign-in email.
-- **Referees** (F7), including `AC-CMP-020`, and **administration** (F10).
+- **Referees** (F7), including `AC-CMP-020`, and the parts of **administration** (F10) outside slices 9a to 9d: clubs, result and picture reports, referee licences and the materials library. Each comes with its own feature.
 
 ## 3. Slices
 
@@ -387,6 +392,52 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 - Names of people who asked to be removed (Q13).
 
 This is still before production in the sense of AGENTS.md "Compatibility": the API may change and the data may be wiped and imported again.
+
+### Slices 9a to 9d — Administration
+
+Today an Administrator's work needs a developer or the API. These slices give Administrators their own pages under "Ylläpito". The rules are in [features/admin.md](features/admin.md), which covers 9a. The rest is added there when each slice is planned.
+
+**Agreed for build:** none yet.
+
+**Order:** 9a first, because the others use its search and person page. 9c and 9d must be done before real users sign up.
+
+**Decided** (Markus, 28.12.2026):
+- There is always an active Administrator, and nobody removes their own Administrator role (Q184).
+- The first Administrator is made with a command (Q185).
+- Each time an Administrator opens a person's details, it is recorded (Q186).
+- Creating a person from scratch and a second sign-in factor (Q40) are left out for now.
+
+#### Slice 9a — Users and roles
+
+**Acceptance criteria:** `AC-ADM-001`, `AC-ADM-002`, `AC-ADM-003`, `AC-ADM-004`, `AC-ADM-005`, `AC-ADM-006`, `AC-ADM-007`, `AC-ADM-008`, `AC-ADM-009`, `AC-ADM-010`, `AC-ADM-011`, `AC-ADM-012`, `AC-ADM-013`, `AC-ADM-014`, `AC-ADM-015`
+
+**Decide first**
+- The screens: Markus reviews [design/admin-users-mockup.html](design/admin-users-mockup.html).
+- Whether a person under 18 may hold a federation role (Q187). *Recommended:* no.
+- The Finnish role names. The site says "Ylläpitäjä" and "Komissio", but the seed says "Pääkäyttäjä" and "Kilpailuvaliokunta". The mockup proposes "Tuomarikouluttaja" (Course Instructor) and "Sisältötoimittaja" (Content Editor).
+- Two extras in the mockup that no rule asks for: typing the person's name before giving the Administrator role, and a warning when shutting out an account leaves a child with nobody who can sign in for them. *Recommended:* keep both, and add rules for them.
+- What happens to upcoming entries when a corrected date of birth no longer fits their category. *Recommended:* they stay as they are, and the dialog tells the Administrator to check them.
+
+**Notes for building**
+- Changing details already works in the API (`updatePerson`), and so does the change of account status, but without a reason or an audit entry.
+- `getPerson` starts to write an audit entry when an Administrator opens somebody's details. That is new for a `GET`.
+- The rule that one Administrator always stays must hold on Aurora DSQL too, when two changes happen at the same moment (ADR-0003).
+- It can be built and shown on the local stack. On staging it needs sign-in (A7 of slice 0b).
+
+#### Slice 9b — Family and access help
+
+- A list of the guardian requests that only an Administrator can decide. It closes the known gap of slice 5 (Q134).
+- Removing a guardian, and inviting a person to their own login. Both work in the API today.
+- Changing a lost sign-in email (BR-ID-030). It needs Cognito sign-in (A7), and its notices need email delivery (#212).
+
+#### Slice 9c — Duplicates and claims
+
+Issue #560: `AC-ID-004`, `AC-ID-005`, `AC-ID-006`, the missing history request, and the queue in which Administrators merge records.
+
+#### Slice 9d — GDPR requests and the audit log
+
+- Asking for one's data or its deletion, and the Administrator's list of requests ([privacy-and-data.md §5](privacy-and-data.md)). The federation's answers to Q11 and Q13 affect it.
+- The audit log of the whole system, with search by person, action and time.
 
 ### Parked slices — Clubs and SuomiSport
 
