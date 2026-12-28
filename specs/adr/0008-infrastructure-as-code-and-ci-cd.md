@@ -51,7 +51,7 @@ Pulumi was preferred to CDK for its faster deploys, clearer change previews and 
 - **State in S3, inside the account it describes.** Each AWS account has its own state bucket, with versioning and encryption on, no public access, and access only for that account's deploy role and, for reading, its preview role. Production's state never leaves the production account.
 - **No Pulumi Cloud.** It is a paid service for teams, and keeping state in our own EU accounts avoids another processor.
 - **Two deploys of one stack never run at once.** A GitHub Actions `concurrency` group per stack queues them, whatever the backend does. Slice 0 verifies the S3 backend's own stack locking. If it is missing or unreliable, the concurrency group is the guard, and manual deploys outside CI are not allowed for staging and production.
-- **No secrets in Pulumi config.** Application secrets live in SSM Parameter Store and are read at run time (hard rule 5). The stack's secrets provider is AWS KMS, used only for values Pulumi generates itself (one key per account, a small fixed cost to add to architecture.md §7).
+- **No secrets in Pulumi config.** Application secrets live in SSM Parameter Store and are read at run time (hard rule 5). The stack's secrets provider is AWS KMS, used only for values Pulumi generates itself (one key per account, a small fixed cost to add to architecture.md §7). The stack's data key, encrypted with that KMS key, stays in the S3 state and is not committed to this public repository.
 
 ### Test loop
 
