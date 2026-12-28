@@ -20,7 +20,9 @@ Unauthenticated visitors (**Public**) can view all public pages: competition lis
 
 Assigned by an Administrator. Apply to all competitions and data. Whether federation roles require a second sign-in factor is an open question (Q40).
 
-There is always at least one active Administrator. An Administrator can't remove their own Administrator role, or deactivate or blacklist themselves; another Administrator does it (Q184). The first Administrator of an environment is made with a command, by a person with approved access to it (Q185).
+There is always at least one active Administrator. An Administrator can't remove their own Administrator role, or deactivate or blacklist themselves; another Administrator does it (Q184). The first Administrator of an environment is made with a command, by a person with approved access to it. The command works only while there is no active Administrator (Q185).
+
+A federation role has no age limit. It never changes the age and guardian rules for its holder: a minor with a role has the same rights over their own record, helpers and guardians as any other minor (Q187, [§5 Age Rules](5-business-rules.md#age-rules)).
 
 | Role | Purpose |
 |---|---|
@@ -137,9 +139,9 @@ Legend: ✓ = allowed · **own** = records the user created, records about thems
 ## 2.8 Audit log
 
 The system records an audit entry (who, what, when, before/after values) for:
-- Federation role, competition staff and Club Representative assignments and removals
+- Federation role, competition staff and Club Representative assignments and removals, including the first Administrator made with the command
 - Deactivating, blacklisting and reactivating an account
-- An Administrator opening a person's details, when only the Administrator role lets them see the person (Q186)
+- An Administrator opening another person's page in the administration, and any other time a person's details are given to them only because they are an Administrator (Q186)
 - Delegation requests, approvals (including the verification method), rejections, revocations, blocks and automatic expiry at 18
 - Sign-in email changes, sign-in method links and removals, and changes to identity fields (name, date of birth, gender)
 - Person merges and identity claims, including guardian invites to claim an account (§4.16)
