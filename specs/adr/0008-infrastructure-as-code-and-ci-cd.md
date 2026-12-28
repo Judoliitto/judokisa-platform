@@ -96,16 +96,22 @@ Cheapest first. Each step proves something the one before it can't, and infrastr
 
 ## To verify in slice 0b
 
-| Item | Pass when |
-|---|---|
-| S3 backend stack locking | A second `pulumi up` on the same stack, started while one runs, is refused or waits; otherwise the CI concurrency group is the documented guard |
-| Offline preview | `pulumi preview` with the policy pack runs with local state, no AWS credentials and no network calls to AWS |
-| Preview role | A preview against the S3 backend works with read-only access, including the stack lock and the KMS key |
-| Preview stack time | Create plus seed, and destroy, each within about 10 minutes |
-| Aurora DSQL | The cluster can be created in eu-north-1 through `@pulumi/aws` |
-| Cognito | Can be configured through `@pulumi/aws`: an Essentials user pool with email one-time codes and choice-based sign-in, SES as the sender, and the Lambda triggers (ADR-0004) |
-| Lambda Web Adapter | Available and working for both functions in eu-north-1 (ADR-0007) |
-| Policy pack | Runs with a self-managed S3 backend in CI |
+**The AWS probe passed on 28.12.2026** ([run](https://github.com/Judoliitto/judokisa-platform/actions/runs/52297678165)), in the staging account. It deploys a throwaway stack and deletes it (`infra/bootstrap/README.md`). It showed that:
+
+- GitHub Actions signs in with OpenID Connect to an AWS *project*, the account type of staging. A job outside the protected environment is refused.
+- API Gateway, Lambda, Aurora DSQL, Parameter Store, EventBridge Scheduler and SQS work together there, created through `@pulumi/aws` with state in S3.
+- The deploy role can't change its own role, create a role without the permissions boundary, remove a boundary, or create a queue in another region. The preview role can't create a queue, overwrite the state or read a value from Parameter Store.
+
+| Item | Pass when | Result |
+|---|---|---|
+| S3 backend stack locking | A second `pulumi up` on the same stack, started while one runs, is refused or waits; otherwise the CI concurrency group is the documented guard | Open |
+| Offline preview | `pulumi preview` with the policy pack runs with local state, no AWS credentials and no network calls to AWS | Partly: works in CI with made-up credentials for the probe stack. The policy pack and the absence of network calls are open |
+| Preview role | A preview against the S3 backend works with read-only access, including the stack lock and the KMS key | Passed, 28.12.2026, without `--refresh`. The weekly drift check needs a refresh, which may need more read rights |
+| Preview stack time | Create plus seed, and destroy, each within about 10 minutes | Partly: 47 seconds to create and 2 min 51 s to delete the probe stack, without a seed |
+| Aurora DSQL | The cluster can be created in eu-north-1 through `@pulumi/aws` | Passed, 28.12.2026 |
+| Cognito | Can be configured through `@pulumi/aws`: an Essentials user pool with email one-time codes and choice-based sign-in, SES as the sender, and the Lambda triggers (ADR-0004) | Open |
+| Lambda Web Adapter | Available and working for both functions in eu-north-1 (ADR-0007) | Open |
+| Policy pack | Runs with a self-managed S3 backend in CI | Open |
 
 ## Sources (not yet re-checked; to verify in slice 0b)
 

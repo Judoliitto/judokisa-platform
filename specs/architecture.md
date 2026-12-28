@@ -164,7 +164,8 @@ OWASP ASVS level 2 (§7). Architecture-level controls:
 
 | Fixed cost | Reason | Estimate |
 |---|---|---|
-| *(filled in after ADR-0002–0004)* | | |
+| One KMS key per account | Encrypts the secret values in the Pulumi state (ADR-0008) | About $1 a month |
+| *(more after ADR-0002–0004)* | | |
 
 ## 8. Decisions
 
