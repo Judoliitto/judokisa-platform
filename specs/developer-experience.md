@@ -79,7 +79,9 @@ The setup command is `pnpm bootstrap`, not `pnpm setup`: `setup` is a built-in p
 | `pnpm check` | Type check, lint, format, spec check and SQL subset lint: the same checks CI runs first |
 | `pnpm judoshiai-mock` | Starts the JudoShiai mock against the local API |
 | `pnpm infra:check` | Type-check, lint and test the Pulumi package without AWS credentials or a Pulumi CLI (delivery-plan.md, slice 0b) |
-| `pnpm infra:preview -- --stack dev-<name>` | Show proposed infrastructure changes to a personal stack in the development account (ADR-0008); requires AWS and state access |
+| `pnpm infra:plan` | Preview the infrastructure with the real Pulumi engine against an empty local state, without AWS credentials (ADR-0008, test loop) |
+| `pnpm infra:package` | Build the API for Lambda, start it in a container and check that it answers |
+| `pnpm infra:preview -- --stack <name>` | Show the changes to a deployed stack (ADR-0008); requires the read-only preview role |
 
 ### 5.2 Debugging
 

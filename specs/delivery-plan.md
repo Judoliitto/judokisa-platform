@@ -39,7 +39,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 4d | F8 Merging classes | The manager moves entries from classes with too few competitors to another class in one action | 25.12.2026 | Delivered |
 | 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets their own login, and guardian rights end at 18. The job runner and local email | 23.12.2026 | Delivered |
 | 5b | Omat navigation | Omat is the hub of the personal pages, with a shorter menu and a way back from every subpage (Q144) | 25.12.2026 | Delivered |
-| 0b | Cloud foundation | Offline infrastructure checks, on-demand PR sandboxes, staging and real email-code sign-in with Cognito | Not yet | To be replanned with the API pilot first. Cloud work waits for AWS access |
+| 0b | Cloud foundation | Offline infrastructure checks, then the API on staging for the pilot, a place for real data, and last Cognito sign-in, the web app and PR sandboxes | Not yet | Offline harness delivered. Stages A and B wait for AWS access |
 | 6 | F9 Competitor pages | Everyone who has competed has a public page and a private record with wins and losses, and an avatar | 25.12.2026 | Delivered |
 | 7 | F8, F2 Results after the event | Anyone can see a past competition's placements, matches, brackets and pools. Results are uploaded from JudoShiai after the event and link to competitor pages, and the JudoShiai file carries the entry IDs | 26.12.2026 | Delivered |
 | 8a | API description | The API describes the operations it offers to outside apps, and a pilot guide explains how to use them | 27.12.2026 | Delivered |
@@ -148,47 +148,46 @@ Sections of delivered slices keep only their acceptance criteria and what still 
 
 ### Slice 0b — Cloud foundation
 
-The offline infrastructure harness can be tested before AWS access is available. The cloud work adds Cognito email-code sign-in to the account flow built in slice 2 (AC-ID-001) and verifies that the preview API rejects a token from the slice 2 local issuer (AC-DEV-003).
+The API pilot (slices 8a to 8e) is the first user of the cloud, before the website. The work is therefore in stages: first what needs no AWS access, then staging for the pilot, then a place for real data, and the rest of the site after that. Progress is in #751.
 
-**Outcome:** infrastructure checks run offline. A selected PR revision can be deployed to its sandbox by explicit request after checks and a Pulumi preview pass. Merges deploy to staging, and sign-in in deployed environments uses email codes through Cognito. The slices built so far run on AWS.
+**Outcome:** infrastructure changes are checked offline before they reach AWS, and only CI deploys. Merges deploy to staging. The slices built so far run on AWS, and sign-in there uses email codes through Cognito.
 
 **Agreed for build:** not yet.
 
-**Builds**
-- Pulumi stacks for preview and staging (ADR-0008); the OIDC deploy roles; the CI deploy jobs; the infrastructure policy check.
-- Cognito with email one-time codes and SES (ADR-0004). The sign-in screens get the email and code steps from identity-accounts.md, and mock sign-in is refused there (BR-DEV-005).
-- CloudFront, WAF and rate limits in front of the web and API Lambdas.
+**Acceptance criteria**
 
-**Acceptance criteria:** `AC-DEV-003`, `AC-ID-001`, `AC-PRV-007`, `AC-OPS-008`, `AC-OPS-009`
+| Stage | Criteria |
+|---|---|
+| Before AWS access | `AC-PRV-007` |
+| A and B | None of their own yet. Those of the pilot are written with slices 8d and 8e |
+| After the pilot | `AC-DEV-003`, `AC-ID-001`, `AC-OPS-008`, `AC-OPS-009` |
 
-#### First PR — Offline Pulumi harness
+#### Before AWS access
 
-Foundation for `AC-PRV-007`. No AWS access is needed. The criterion is complete when the CI harness checks the full infrastructure program.
+The offline harness (`pnpm infra:check`) and the CI scope selection are delivered (#752, #753). Each row below is one PR, in this order:
 
-- Add `infra/` as a private pnpm workspace package and the TypeScript Pulumi project from ADR-0008. Use the root lockfile, pin the Pulumi SDK and AWS provider, and use the repo's `node:test` runner. Give the project a thin entry point and one real resource module for a CloudWatch log group.
-- Add `pnpm infra:check` for the package's type check, lint and tests. Run the stack code with `pulumi.runtime.setMocks`, using fixture configuration and recording resources registered by the program. Check that the log group declares retention of at most 30 days. Add the retention rule to the local policy pack and exercise the real rule with allowed, missing and over-limit retention. Keep assertions on resource properties and failure messages.
-- Document the fresh-checkout command (`pnpm install --frozen-lockfile`, then `pnpm infra:check`), the expected failure for a missing retention value, and the difference between offline tests, a Pulumi preview and a sandbox deployment.
-- Verify a clean run without AWS credentials, a Pulumi CLI, state access or a running app. Temporarily remove retention from the resource and verify that the same command fails with a resource-specific error. Run the repository checks before review.
+| # | What | Done when |
+|---|---|---|
+| P1 | Guardrails: the boundaries in AGENTS.md and an infrastructure section in REVIEW.md. The ruleset on `main` is active since 28.12.2026 | Markus has approved and merged it |
+| P2 | Policies: every infrastructure rule of operations.md §6, and one against IAM permissions for every action or resource. Each Lambda has a declared log group, because AWS otherwise makes one that never expires | The tests run the whole policy pack against the stack of every environment. Breaking any rule fails `pnpm infra:check` with the resource's name |
+| P3 | Offline preview: a short trial, then `pnpm infra:plan` and a CI step ([ADR-0008](adr/0008-infrastructure-as-code-and-ci-cd.md#test-loop)) | The Pulumi engine runs the program and the policy pack without AWS credentials, or the ADR says why it can't |
+| P4 | API package: a build for Lambda and `pnpm infra:package` | The built package starts in a Lambda-like container against the local database and answers a health check. It includes `specs/api/openapi.yaml` |
 
-Follow with a separate CI PR that uses `tools/ci/scope.mjs` to select the infra and app suites independently. Keep the existing status checks, run both suites when shared inputs change or scope is unclear, and test the skip cases. Update operations §6 and BR-OPS-013 in that PR. Changes to merge-gating checks require Markus's approval and merge under AGENTS.md.
+#### Stage A — The API on staging with sample data
 
-Once AWS access is ready, provision the S3 state backend and OIDC roles, pin the Pulumi CLI, and exercise the policy pack in a real Pulumi preview. Then deploy one selected PR revision to its sandbox, run a smoke check, and verify cleanup. Keep IAM, application packaging, Cognito, DSQL, CloudFront and WAF work out of the offline PR.
-
-#### Replanning brief — API pilot first
-
-The API pilot (slices 8a to 8e) is the first user of the cloud, before the website. This slice is to be replanned in that order. The brief says what the pilot needs; how the slice is split is open. The offline harness and the CI scope selection are done (#752, #753); progress is in #751.
-
-**Stage A — the API on staging with sample data. Blocks slice 8d.** In this order:
+Blocks slice 8d. In this order:
 
 | # | Need | Notes |
 |---|---|---|
-| A1 | AWS access, the Pulumi state backend and the deploy roles | Blocks everything below. Getting the accounts isn't development work, so start it first |
+| A1 | AWS access, the Pulumi state backend and the deploy roles | Blocks everything below. Getting the accounts isn't development work, so start it first. Done when CI has deployed only the API's log group to staging |
 | A2 | The database: the DSQL spike and the connection with IAM tokens, or the fallback of ADR-0003 | The largest technical risk. #288, and migration 0067 on DSQL (#698) |
 | A3 | The API on Lambda behind API Gateway | At an address that stays the same, because the app contains it |
 | A4 | Migrations, the sample-data seed and a smoke test as deploy steps | Also the command that makes and revokes pilot keys (slice 8b) must work against staging |
 | A5 | Limits, log retention and a cost alert | A limit for each key and API Gateway throttling. Logs contain no keys, search texts or other personal data |
 
-**Stage B — a place for real data. Blocks the data work of slice 8c, and slice 8e.** Plan it alongside stage A, because the export may arrive first:
+#### Stage B — A place for real data
+
+Blocks the data work of slice 8c, and slice 8e. Plan it alongside stage A, because the export may arrive first:
 
 | # | Need | Notes |
 |---|---|---|
@@ -199,17 +198,22 @@ The API pilot (slices 8a to 8e) is the first user of the cloud, before the websi
 | B5 | Access for at most two named operators, with every session recorded | operations.md §11 |
 | B6 | The API and its database in production | Same code as A2 to A5. Only this need waits for stage A |
 
-**Can wait until after the pilot:** Cognito and the sign-in screens, SES (#212), CloudFront and WAF, the web app, nightly jobs (#214), storage for uploaded files and PR sandboxes. `AC-DEV-003` and `AC-ID-001` therefore move to a later part. So does `AC-OPS-008`, which limits callers without a key by IP address in WAF; the pilot refuses those callers, except when they read the API description (Q181).
+#### After the pilot
 
-**To settle in the replanning**
-- **Order of environments:** ADR-0008 and the plan above start with a PR sandbox. *Recommended:* staging first, because the pilot needs a permanent address.
-- **Production before beta:** architecture.md §5 has production only from beta onward. Stage B needs the account earlier.
-- **The network rule:** no Lambda may be in a VPC (architecture.md §4), but a private MySQL database is in one. *Recommended:* run the import as a one-off container task and keep the rule for Lambdas.
-- **New services:** the temporary database and the import task need a row in architecture.md §4 and a cost estimate.
+- Cognito with email one-time codes and SES (ADR-0004, #212). The sign-in screens get the email and code steps from identity-accounts.md, and mock sign-in is refused there (BR-DEV-005).
+- CloudFront, WAF and the web app. `AC-OPS-008` limits callers without a key by IP address in WAF; the pilot refuses those callers, except when they read the API description (Q181).
+- Nightly jobs (#214) and storage for uploaded files.
+- PR sandboxes, deployed on explicit request (ADR-0008). `AC-DEV-003` needs one.
+
+#### To settle before the stage that needs it
+
+- **Production before beta (B1):** architecture.md §5 has production only from beta onward. Stage B needs the account earlier.
+- **The network rule (B3, B4):** no Lambda may be in a VPC (architecture.md §4), but a private MySQL database is in one. *Recommended:* run the import as a one-off container task and keep the rule for Lambdas.
+- **New services (B3, B4):** the temporary database and the import task need a row in architecture.md §4 and a cost estimate.
 - **No shared cache in the pilot:** if CloudFront comes during it, it must not answer before the key check.
-- **The address:** `judokisa.fi/api/v1` goes through CloudFront (ADR-0005). The pilot needs a temporary name, and somebody who can change the DNS records.
+- **The address (A3):** `judokisa.fi/api/v1` goes through CloudFront (ADR-0005). The pilot needs a temporary name, and somebody who can change the DNS records.
 
-**Verifications** (results go into the named ADR or spec; ADR-0007 and ADR-0008 call them slice 0):
+**Verifications** (results go into the named ADR or spec; ADR-0007 calls them slice 0):
 
 | Item | Where it is recorded |
 |---|---|
@@ -317,7 +321,7 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 - Nothing identifies a person across competitions. Each entry is a row of its own with name, club, birth year, gender and grade.
 - The oldest results are web pages only. JudoShiai writes `matches.json` only with a certain setting on, and the importer needs it (`BR-RES-017`).
 
-**Where it runs:** in the cloud only, in stage B of slice 0b's [replanning brief](#replanning-brief--api-pilot-first). The export is loaded into a temporary MySQL database, the scripts read it there and write to Judokisa's database in the same account.
+**Where it runs:** in the cloud only, in [stage B of slice 0b](#stage-b--a-place-for-real-data). The export is loaded into a temporary MySQL database, the scripts read it there and write to Judokisa's database in the same account.
 
 **When the export arrives,** this slice is planned in detail. Until then the steps and rules below are a starting point, and nothing is built.
 
@@ -343,7 +347,7 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 
 **Outcome:** the Android app reads the staging API, with sample data only.
 
-**Needs from slice 0b:** stage A of its [replanning brief](#replanning-brief--api-pilot-first). Without an identity service the API refuses every sign-in, which suits a pilot that only reads.
+**Needs from slice 0b:** [stage A](#stage-a--the-api-on-staging-with-sample-data). Without an identity service the API refuses every sign-in, which suits a pilot that only reads.
 
 **Done when** the pilot's app shows all four kinds of data, a revoked key stops working, and the pilot's feedback is in issues.
 
@@ -352,7 +356,7 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 **Outcome:** the same app reads real data from the production account.
 
 **Needs**
-- Stage B of slice 0b's [replanning brief](#replanning-brief--api-pilot-first): the production account and a safe way to run the import there. Today's command refuses anything but a local database (`BR-RES-031`).
+- [Stage B of slice 0b](#stage-b--a-place-for-real-data): the production account and a safe way to run the import there. Today's command refuses anything but a local database (`BR-RES-031`).
 - Erasing or hiding a person on request, also after a new import.
 
 **Blockers to settle first.** Several need the federation, so they should be started early:
