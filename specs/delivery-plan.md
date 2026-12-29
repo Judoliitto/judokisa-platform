@@ -45,9 +45,10 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 8a | API description | The API describes the operations it offers to outside apps, and a pilot guide explains how to use them | 27.12.2026 | Delivered |
 | 8b | Pilot access | Only the pilot's keys can read the API, and each key can be revoked | 27.12.2026 | Delivered |
 | 9a | F10 Users and roles | Administrators find people, correct their details, give federation roles and shut accounts out | 28.12.2026 | Delivered. Open: #870, #881 (recording an Administrator's openings) |
-| 9b | F10 Family and access help | Administrators decide guardian requests, remove a guardian, invite people to their own login and change a lost sign-in email | Not yet | Not started |
+| 9b | F10 Waiting tasks and family help | Every Administrator sees what waits for them, decides guardian requests, removes a guardian and invites people to their own login | Not yet | Not started |
 | 9c | F10 Duplicates and claims | A sign-up is connected to an existing record, and Administrators merge duplicates | Not yet | Before real users (#560) |
 | 9d | F10 GDPR requests and audit log | People ask for their data or its deletion, Administrators handle the requests, and the whole audit log can be searched | Not yet | Before real users |
+| 9e | F10 Lost sign-in email | An Administrator changes the sign-in email of somebody who has lost access to it | Not yet | Needs sign-in (A7 of 0b) and email delivery (#212) |
 | 8c | Import from the current system | Competitions, results and competitor history come from the current system with a repeatable import | Not yet | Planned in detail when the export arrives. Needs a place for it in the cloud (0b), the result files, Q173 and Q174 |
 | 8d | Pilot on sample data | The pilot's Android app reads the staging API with sample data | Not yet | Phase 2 of the pilot. Needs A1 to A5 of 0b and the decision of the app's author to join |
 | 8e | Pilot on real data | The same app reads real competitions, results and competitor histories | Not yet | Needs 8c, 8d, stage B of 0b and the privacy decisions |
@@ -393,13 +394,13 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 
 This is still before production in the sense of AGENTS.md "Compatibility": the API may change and the data may be wiped and imported again.
 
-### Slices 9a to 9d — Administration
+### Slices 9a to 9e — Administration
 
-Today an Administrator's work needs a developer or the API. These slices give Administrators their own pages under "Ylläpito". The rules are in [features/admin.md](features/admin.md), which covers 9a. The rest is added there when each slice is planned.
+Today an Administrator's work needs a developer or the API. These slices give Administrators their own pages under "Ylläpito". The rules of 9a are in [features/admin.md](features/admin.md) and those of 9b in [features/admin-tasks.md](features/admin-tasks.md). The rest are written when each slice is planned.
 
-**Agreed for build:** 9a on 28.12.2026, with the screens of [design/admin-users-mockup.html](design/admin-users-mockup.html). 9b, 9c and 9d not yet.
+**Agreed for build:** 9a on 28.12.2026, with the screens of [design/admin-users-mockup.html](design/admin-users-mockup.html). 9b to 9e not yet.
 
-**Order:** 9a first, because the others use its search and person page. 9c and 9d must be done before real users sign up.
+**Order:** 9a first, because the others use its search and person page. 9b next, because 9c and 9d add their tasks to its highlight. 9c and 9d must be done before real users sign up. 9e waits for sign-in.
 
 **Decided** (Markus, 28.12.2026):
 - There is always an active Administrator, and nobody removes their own Administrator role (Q184).
@@ -429,9 +430,23 @@ Today an Administrator's work needs a developer or the API. These slices give Ad
 
 #### Slice 9b — Family and access help
 
+**Acceptance criteria:** `AC-ADM-019`, `AC-ADM-020`, `AC-ADM-021`, `AC-ADM-022`, `AC-ADM-023`, `AC-ADM-024`, `AC-ADM-025`, `AC-ADM-026`, `AC-ADM-027`, `AC-ADM-028`, `AC-ADM-029`
+
+**Screens:** [design/admin-tasks-mockup.html](design/admin-tasks-mockup.html), not yet approved.
+
+- The highlight: every Administrator sees on any page how many tasks wait for them, and Omat links to them (Markus, 29.12.2026). 9c and 9d add their own kinds.
 - A list of the guardian requests that only an Administrator can decide. It closes the known gap of slice 5 (Q134).
-- Removing a guardian, and inviting a person to their own login. Both work in the API today.
-- Changing a lost sign-in email (BR-ID-030). It needs Cognito sign-in (A7), and its notices need email delivery (#212).
+- Removing a guardian, and inviting a person to their own login.
+
+**Notes for building**
+- Deciding, removing and inviting work in the API today. New are the number, the list, how a guardianship or an address was checked, the refusal of BR-ADM-025, and what `getUser` tells of links and invitations.
+- `revokeDelegation` lets an Administrator remove the other guardian of their own child today. BR-ADM-025 needs a check in the authorization layer (authorization.md §6.3).
+- `listDelegationRequestsToDecide` is each person's own list. It stays as it is.
+- The cached, server-rendered pages are the same for everybody. The number appears once the session is restored, like "Ylläpito", and nothing else may move.
+- New in packages/ui: a number that can be read on the navy header, on Valikko's button and row, and on a `TabNav` item. `CountBadge` is navy and can't be seen there.
+- The seed has no request that waits for an Administrator, and only one Administrator. Add both requests of admin-tasks.md §7 and a second Administrator to sample-data.md and the seed, without breaking the tests that count on one.
+- The notes about checks are only in the audit entries. When exports and erasure are built (9d), they leave the notes out and clear them (privacy-and-data.md §5).
+- The number and Omat's notice are added to design-system.md §5.3 when they are built.
 
 #### Slice 9c — Duplicates and claims
 
@@ -441,6 +456,10 @@ Issue #560: `AC-ID-004`, `AC-ID-005`, `AC-ID-006`, the missing history request, 
 
 - Asking for one's data or its deletion, and the Administrator's list of requests ([privacy-and-data.md §5](privacy-and-data.md)). The federation's answers to Q11 and Q13 affect it.
 - The audit log of the whole system, with search by person, action and time.
+
+#### Slice 9e — Lost sign-in email
+
+Changing the sign-in email of somebody who can't use the old one any more (BR-ID-030). Moved out of 9b on 29.12.2026: it needs Cognito sign-in (A7), and its notices need email delivery (#212).
 
 ### Parked slices — Clubs and SuomiSport
 

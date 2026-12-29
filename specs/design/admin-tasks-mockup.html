@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Judokisa – ylläpito: odottavat pyynnöt ja perheen auttaminen, malli</title>
+<!--
+  Clickable mockup for slice 9b (features/admin-tasks.md, ux-brief.md F10): the highlight of waiting
+  tasks, the guardian requests that need an Administrator, removing a guardian and inviting a person to
+  their own login. Draft, not approved. It continues admin-users-mockup.html (slice 9a, approved) and
+  has the same look, shell and tooling. Open it from a checkout after `pnpm install` (fonts from
+  packages/ui's node_modules, the logo from packages/ui/assets).
+  Without a query it is a board of every screen at 1440 and 390 px with design notes. ?s=<name> opens
+  one screen; there the links, dialogs and decisions work, in memory only. What slice 9a built (editing
+  details, account status, roles) is drawn but doesn't respond. The dashed bars belong to the mockup.
+  "Today" is Sunday 22.11.2026. People, clubs and competitions come from specs/sample-data.md. The
+  requests, invitations, sign-in times and history entries are made up here.
+  Colours, fonts and sizes are the tokens of packages/ui/src/tokens.css. No text may say that an email
+  was sent (ADR-0012).
+-->
+<style>
+@font-face{font-family:"Barlow";font-weight:400;src:url("../../packages/ui/node_modules/@fontsource/barlow/files/barlow-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;src:url("../../packages/ui/node_modules/@fontsource/barlow/files/barlow-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-weight:700;src:url("../../packages/ui/node_modules/@fontsource/barlow/files/barlow-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url("../../packages/ui/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:800;src:url("../../packages/ui/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-italic.woff2") format("woff2")}
+:root{--navy:#16447e;--navy8:#0e2d55;--sky:#17ace4;--sky3:#7fd3f2;--sky50:#e3f5fc;--ink:#14202e;--muted:#4a5868;--disabled:#8794a3;--border:#c5cfda;--strong:#7a8796;--line:#dde3ea;--surface:#f3f6f9;
+--ok:#17643f;--okdot:#22b15e;--okbg:#e6f4ec;--warn:#6b3a00;--warnbar:#e09200;--warnbg:#fff1d6;--err:#b3261e;--errbg:#fde8e8;--neu:#44515f;--neubg:#eef1f5;
+--body:"Barlow",system-ui,sans-serif;--disp:"Barlow Condensed","Barlow",system-ui,sans-serif;
+--title:1.875rem;--section:1.625rem;--card:1.3125rem;--tab:1.0625rem;--text:1rem;--meta:.875rem;--label:.75rem}
+@media(min-width:64rem){:root{--title:3.375rem;--section:2rem;--card:1.6875rem;--tab:1.1875rem;--text:1.0625rem;--meta:.9375rem;--label:.8125rem}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:400 var(--text)/1.5 var(--body);color:var(--ink);background:#fff;overflow-wrap:break-word}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}ul{list-style:none}button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--disp);font-weight:800;font-style:italic;color:var(--navy)}
+h1{font-size:var(--title);line-height:1.05;text-transform:uppercase;display:flex;gap:.625rem}
+h1::before{content:"";flex:none;width:.375rem;background:var(--sky);transform:skewX(-12deg);margin-left:.125rem}
+h2{font-size:var(--section);line-height:1.1;text-transform:uppercase}
+h3{font-size:var(--card);line-height:1.15}
+a{color:var(--navy);font-weight:600}
+:focus-visible{outline:2px solid var(--navy);outline-offset:2px}.navy :focus-visible{outline-color:var(--sky3)}
+svg{width:1.25rem;height:1.25rem;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.meta{font-size:var(--meta);line-height:1.45;color:var(--muted)}.b{font-weight:700}
+.web{display:none!important}
+
+/* The mockup's own bar */
+.mock{display:flex;flex-wrap:wrap;gap:.25rem 1rem;align-items:center;padding:.25rem 1rem;border-bottom:2px dashed var(--strong);background:var(--warnbg);font-size:.875rem}
+.mock label{max-width:100%}.mock select{max-width:100%;min-height:2rem}
+
+/* Page shell (PageShell) */
+.hdr{background:var(--navy);color:#fff}.hdr a{color:#fff;text-decoration:none}
+.hdr>div{max-width:77.5rem;margin:auto;min-height:3.5rem;padding:0 1rem;display:flex;align-items:center;gap:.75rem}
+.hdr img{height:1.5rem;display:block}
+.hback{display:inline-flex;align-items:center;justify-content:center;width:2.75rem;height:2.75rem;margin:0 -.5rem 0 -.75rem}
+main{max-width:77.5rem;margin:auto;padding:1.5rem 1rem 3rem;display:flex;flex-direction:column;gap:1.5rem;min-height:30rem}
+.crumb{align-self:flex-start;display:inline-flex;align-items:center;gap:.25rem;min-height:2.75rem;margin:-.75rem 0 -1rem -.25rem;text-decoration:none}
+.ftr{background:var(--navy8);color:#c9d6e6;font-size:var(--meta)}.ftr div{max-width:77.5rem;margin:auto;padding:2rem 1rem}
+.has-bar{padding-bottom:4rem}
+.bar{position:fixed;inset:auto 0 0;z-index:5;display:flex;background:#fff;border-top:1px solid var(--line)}
+.bar>*{flex:1;min-height:4rem;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;font-size:var(--label);font-weight:600;color:var(--muted);text-decoration:none;position:relative;cursor:pointer}
+.bar svg{width:1.5rem;height:1.5rem}.bar .on{color:var(--navy);font-weight:700}.bar .on::before{content:"";position:absolute;inset:0 1.25rem auto;height:4px;background:var(--sky)}
+.item{display:flex;align-items:center;justify-content:space-between;gap:.75rem;width:100%;min-height:3rem;padding:.5rem 1.25rem;border:0;border-bottom:1px solid var(--line);background:none;font-weight:600;text-align:left;color:var(--ink);text-decoration:none;cursor:pointer}
+.item[aria-current]{background:var(--sky50);color:var(--navy);box-shadow:inset 4px 0 0 var(--sky)}
+.item svg{color:var(--navy)}.out{justify-content:flex-start;border:0}
+.cap{padding:1rem 1.25rem .25rem;font-size:var(--label);font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.seg{display:inline-flex;border:1.5px solid var(--navy);transform:skewX(-8deg);font-weight:700;color:var(--navy)}.seg span{padding:.5rem 1rem}.seg span:first-child{background:var(--navy);color:#fff}
+.lang{display:flex;justify-content:space-between;align-items:center;padding:.75rem 1.25rem;border-bottom:1px solid var(--line)}.lang .cap{padding:0}
+
+/* The section's sub navigation (TabNav, overflow="scroll"), and Valikko's own group for it */
+.tabs{border-bottom:1px solid var(--line);background:#fff}.tabs ul{display:flex;max-width:77.5rem;margin:auto;padding-inline:.5rem;overflow-x:auto;scrollbar-width:none}.tabs li{flex:none;white-space:nowrap}
+.tabs a{position:relative;display:inline-flex;gap:.5rem;align-items:center;min-height:3rem;padding:0 1rem;border-block:4px solid transparent;font:700 var(--tab) var(--disp);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);text-decoration:none}.tabs a:focus-visible{outline-offset:-2px}.tabs [aria-current]{color:var(--navy);border-bottom-color:var(--navy)}
+.count{display:grid;place-content:center;min-width:1.5rem;height:1.5rem;padding:0 .25rem;border:2px solid var(--navy);border-radius:99px;color:var(--navy);font:700 var(--meta)/1 var(--body);letter-spacing:0}
+.own{border-block:1px solid var(--line);margin-bottom:.75rem}.own .item{border-bottom:0}.own+.item{border-top:1px solid var(--line)}
+
+/* The number of waiting tasks. On navy (new): navy-800 on sky-500, as the accent button. On white: white on navy-600.
+   In the web header it is out of the flow, in the room the tab already has, so nothing moves when it appears. */
+.wait{display:grid;place-content:center;min-width:1.5rem;height:1.5rem;padding:0 .3125rem;border-radius:99px;background:var(--navy);color:#fff;font:700 var(--meta)/1 var(--disp);letter-spacing:0;font-variant-numeric:tabular-nums}
+.hdr .wait{background:var(--sky);color:var(--navy8)}
+.hdr nav .wait{position:absolute;left:calc(100% - .625rem);top:50%;translate:0 -50%}.hdr nav .on:has(.wait)::after{content:"";position:absolute;left:100%;bottom:-4px;width:1.25rem;height:4px;background:var(--sky)}
+.ic{position:relative;display:block;height:1.5rem}.ic .wait{position:absolute;left:1.125rem;top:-.4375rem;min-width:1.375rem;height:1.375rem;outline:2px solid #fff}
+.item .g{flex:1;min-width:0;display:flex;flex-direction:column}.item .g .meta{font-weight:600}
+/* The bottom bar is hidden on the video page and in a low window: then the phone header has Valikko (BR-UI-011) */
+.hm{display:none;align-items:center;gap:.5rem;min-height:2.75rem;margin-left:auto;padding:0;border:0;background:none;color:#fff;font-weight:700;cursor:pointer}.hm svg{width:1.5rem;height:1.5rem}
+.nobar .hm{display:flex}.nobar .bar{display:none}.nobar.has-bar{padding-bottom:0}
+@media(max-height:29.99rem){.hm{display:flex}.bar{display:none}.has-bar{padding-bottom:0}}
+.vid{display:grid;place-content:center;justify-items:center;gap:.5rem;aspect-ratio:16/9;background:#1b2836;color:#fff;border-radius:3px}.vids{display:grid;gap:1rem}
+
+/* Buttons (Button): primary and danger skewed, the text upright */
+.btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:2.75rem;padding:.5rem 1.25rem;border:1.5px solid var(--navy);border-radius:3px;background:#fff;color:var(--navy);font-weight:600;cursor:pointer;text-align:center}
+.btn:hover{background:var(--surface)}
+.btn.p,.btn.d{border-color:transparent;background:none;color:#fff}.btn.p::before,.btn.d::before{content:"";position:absolute;inset:-1.5px;transform:skewX(-8deg);background:var(--navy);z-index:-1}
+.btn.p:hover::before{background:var(--navy8)}.btn.d::before{background:var(--err)}
+.btn.o{border-color:var(--err);color:var(--err)}.btn.o:hover{background:var(--errbg)}
+.btn:disabled{cursor:not-allowed;border-color:var(--line);background:var(--neubg);color:var(--disabled)}.btn:disabled::before{display:none}
+.txt{border:0;background:none;padding:0;min-height:2.75rem;color:var(--navy);font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.btns{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+
+/* Fields */
+.f{display:flex;flex-direction:column;gap:.25rem;min-width:0}.f label,.f .lb{font-weight:600}
+.f input,.f select,.f textarea{width:100%;min-height:2.75rem;padding:.5rem .75rem;border:1.5px solid var(--strong);border-radius:3px;background:#fff;font-size:max(1rem,var(--text))}
+.f [aria-invalid]{border:2px solid var(--err)}
+.ro{display:flex;align-items:center;min-height:2.75rem;padding:.5rem .75rem;border-radius:3px;background:var(--surface);overflow-wrap:anywhere}.ro.none{color:var(--muted)}
+.lock{display:flex;gap:.375rem;align-items:flex-start;font-size:var(--meta);color:var(--muted);line-height:1.45}.lock svg{width:1rem;height:1rem;margin-top:.15rem}
+.errt{color:var(--err);font-weight:600;font-size:var(--meta)}
+.fields{display:grid;gap:1rem;align-items:start}
+.sub{border:0;border-top:1px solid var(--line);margin:0;padding:.75rem 0 0;display:flex;flex-direction:column;gap:.75rem;min-width:0}
+.subh{font:700 var(--label)/1.5 var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:0}
+legend.subh{float:left;width:100%}legend.subh+*{clear:both}
+
+header+.sub,header+form>.sub:first-child{border-top:0;padding-top:0}
+
+/* Status, notice, avatar */
+.st{display:inline-flex;align-items:baseline;gap:.5rem;font-size:var(--meta);font-weight:600;color:var(--neu)}.st::before{content:"";flex:none;align-self:center;width:.5rem;height:.5rem;border-radius:50%;background:var(--disabled)}
+.st.ok{color:var(--ok)}.st.ok::before{background:var(--okdot)}.st.w{color:#8a4b00}.st.w::before{background:var(--warnbar)}.st.e{color:var(--err)}.st.e::before{background:var(--err)}.st.i{color:var(--navy8)}.st.i::before{background:var(--sky)}
+.note{display:flex;gap:.75rem;padding:.75rem 1rem;border-left:4px solid var(--sky);border-radius:3px;background:var(--sky50)}.note>svg{margin-top:.15rem;color:var(--navy)}.note>div{min-width:0;display:flex;flex-direction:column;gap:.5rem;align-items:flex-start}
+.note.w{background:var(--warnbg);border-color:var(--warnbar);color:var(--warn)}.note.w>svg{color:inherit}.note.e{background:var(--errbg);border-color:var(--err)}.note.e>svg{color:var(--err)}
+.note ul,.dlg ul.dots{list-style:disc;padding-left:1.25rem}
+.av{display:grid;place-content:center;flex:none;width:2.75rem;height:2.75rem;border-radius:50%;background:var(--navy);color:#fff;font-size:var(--meta);font-weight:700}
+.hdr .av{width:2.5rem;height:2.5rem;background:#fff;color:var(--navy)}.av.xl{width:4.5rem;height:4.5rem;font-size:1.5rem}
+
+/* Users list */
+.search{display:grid;gap:1rem;padding:1rem;background:var(--surface);border-radius:3px}
+.empty{padding:1.5rem 1rem;background:var(--surface);border-radius:3px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;vertical-align:top;padding:.75rem .75rem .75rem 0;border-bottom:1px solid var(--line)}thead th{font-size:var(--meta);color:var(--muted);border-bottom:2px solid var(--line)}
+.ulist li{position:relative;display:flex;gap:.75rem;align-items:center;padding:.75rem 0;border-bottom:1px solid var(--line)}.ulist li>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:.125rem}.ulist a::after{content:"";position:absolute;inset:0}.ulist svg{color:var(--navy)}
+.ulist a{font-size:1.1875rem;font-family:var(--disp);font-weight:700;text-decoration:none}
+
+/* Person page */
+.who{display:flex;gap:1rem;align-items:center}.who>div{min-width:0;display:flex;flex-direction:column;gap:.25rem}
+.sec{display:flex;flex-direction:column;gap:1rem;min-width:0}.sec>header{display:flex;flex-wrap:wrap;gap:.5rem 1rem;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--navy);padding-bottom:.5rem}
+.cols,.col{display:flex;flex-direction:column;gap:2.5rem;min-width:0}
+.cols+.sec{margin-top:1rem}.kv{display:grid;gap:.75rem}.kv dt{font-size:var(--meta);color:var(--muted)}.kv dd{overflow-wrap:anywhere}
+.act{display:flex;flex-direction:column;gap:.375rem;align-items:flex-start;border-top:1px solid var(--line);padding-top:1rem}
+.rows>li{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between;padding:.875rem 0;border-bottom:1px solid var(--line)}.rows>li>.g{flex:1 1 15rem;min-width:0;display:flex;flex-direction:column;gap:.125rem;align-items:flex-start}
+.rows .g>a,.sec>a{display:inline-flex;align-items:center;min-height:2.75rem}.sec>a{align-self:flex-start}
+.rows>li.held{background:var(--sky50);box-shadow:inset 4px 0 0 var(--sky);padding-inline:1rem .75rem}
+.roles>li>.e{display:flex;flex-direction:column;gap:.25rem;align-items:flex-start;max-width:16rem}
+.hist td.v{overflow-wrap:anywhere}.old{color:var(--muted)}
+.hlist li{padding:.75rem 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:.25rem}
+.ba{display:grid;grid-template-columns:auto 1fr;gap:0 .75rem;font-size:var(--meta)}.ba dt{color:var(--muted)}.ba dd{overflow-wrap:anywhere;min-width:0}
+.chk{display:inline-flex;gap:.625rem;align-items:center;min-height:2.75rem;font-weight:600;cursor:pointer}.chk input{width:1.25rem;height:1.25rem;margin:0;accent-color:var(--navy)}
+
+/* Waiting tasks on Omat */
+.tasks h2{font:700 var(--text)/1.5 var(--body);text-transform:none;color:inherit}.tasks>div{gap:0!important;flex:1}.tasks ul{list-style:none;padding:0}.tasks a{display:inline-flex;align-items:center;gap:.25rem;min-height:2.75rem}
+
+/* Requests */
+.reqs{border-top:1px solid var(--line)}.reqs>li{display:grid;gap:1rem;padding:1.25rem 0;border-bottom:1px solid var(--line)}.reqs .g{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.reqs a{display:inline-flex;align-items:center;min-height:2.75rem;font:700 1.25rem/1.15 var(--disp)}.reqs .btn{flex:1}.reqs .st::before{align-self:flex-start;margin-top:.45em}
+.radios{border:0;margin:0;padding:0;min-width:0}.radios legend{font-weight:600;padding:0}.radios .meta{display:block}.radio{display:flex;gap:.625rem;align-items:center;min-height:2.75rem;cursor:pointer}.radio input{flex:none;width:1.25rem;height:1.25rem;margin:0;accent-color:var(--navy)}.radios.bad .opts{margin-top:.25rem;padding-left:.75rem;border-left:4px solid var(--err)}
+.pair{display:grid;gap:.75rem;padding:.75rem;background:var(--surface);border-radius:3px}.pair dt{font-size:var(--meta);color:var(--muted)}.pair dd{overflow-wrap:anywhere}
+
+/* The calendar behind the highlight, simplified */
+.live{display:flex;flex-direction:column;gap:.25rem;padding:1.25rem;border-radius:3px;background:var(--navy8);color:#fff}.live .cap{padding:0;color:var(--sky3)}.live h2{color:#fff}.live .meta{color:#c9d6e6}
+.cal li{display:flex;gap:1.25rem;align-items:center;padding:1rem 0;border-bottom:1px solid var(--line)}.cal li>.g{flex:1;min-width:0}.cal h3 a{color:inherit;text-decoration:none;font-weight:inherit}.cal>li>svg{color:var(--navy)}.date{flex:none;display:grid;place-content:center;width:4.5rem;height:4rem;margin-left:.375rem;background:var(--navy);color:#fff;transform:skewX(-10deg);text-align:center;font:700 1.5rem/1 var(--disp)}.date small{font-size:var(--label);text-transform:uppercase}.date>*{transform:skewX(10deg)}
+
+/* Dialog: a sheet at the bottom on the phone, 560 px in the middle on the web */
+.veil{position:fixed;inset:0;z-index:10;background:rgba(14,45,85,.6);display:flex;align-items:flex-end;justify-content:center}
+.dlg{background:#fff;width:100%;max-height:92%;border-top:4px solid var(--navy);border-radius:12px 12px 0 0;display:flex;flex-direction:column}
+.dlg.r{border-color:var(--err)}.dlg>header{display:flex;gap:.75rem;justify-content:space-between;align-items:flex-start;padding:1.25rem 1.25rem 0}.dlg h2{font-size:var(--card);text-transform:none;line-height:1.15;padding-top:.5rem}
+.x{border:0;background:none;width:2.75rem;height:2.75rem;display:grid;place-items:center;color:var(--navy);cursor:pointer;margin:-.25rem -.5rem 0 0;flex:none}
+.dlg .c{overflow:auto;padding:1rem 1.25rem;display:flex;flex-direction:column;gap:1rem}
+.dlg footer{display:flex;flex-direction:column-reverse;gap:.75rem;border-top:1px solid var(--line);padding:1rem 1.25rem 1.5rem}
+.target{display:flex;gap:.75rem;align-items:center;padding:.75rem;background:var(--surface);border-radius:3px}.target>div{min-width:0;overflow-wrap:anywhere}
+.menu{border-top:0;overflow:auto;display:block;max-height:92%}.menu header h2{font-size:var(--section);text-transform:uppercase}.menu header{padding-bottom:.5rem}
+
+@media(min-width:40rem){.reqs>li{grid-template-columns:1fr 1fr}.reqs .btn{flex:none}.reqs .why,.reqs .btns{grid-column:1/-1}.pair{grid-template-columns:1fr 1fr}}
+@media(min-width:48rem){.vids{grid-template-columns:1fr 1fr}.fields{grid-template-columns:1fr 1fr}.f.wide{grid-column:1/-1}}
+@media(min-width:64rem){
+.phone{display:none!important}.web{display:flex!important}.webt{display:table!important}
+.tabs ul{padding-inline:2rem}.tabs a{min-height:3.5rem}.hdr>div{min-height:4.5rem;padding:0 2.5rem;gap:1.5rem}.hdr img{height:2rem}
+.hdr nav a{position:relative;display:flex;align-items:center;height:4.5rem;padding:0 1rem;border:solid transparent;border-width:4px 0;font:700 var(--tab) var(--disp);text-transform:uppercase}.hdr nav .on{border-bottom-color:var(--sky)}
+.acts{margin-left:auto;align-items:center;gap:1.5rem;font-weight:700;position:relative}
+.acct{display:flex;align-items:center;gap:.5rem;width:13.5rem;min-height:2.75rem;padding:0;border:0;background:none;color:#fff;font-weight:700;cursor:pointer}.acct svg{margin-left:auto}
+.pop{position:absolute;z-index:20;right:0;top:calc(100% + .5rem);width:24.375rem;background:#fff;color:var(--ink);border-radius:3px;box-shadow:0 12px 32px rgba(14,45,85,.18)}.pop :focus-visible{outline-color:var(--navy);outline-offset:-2px}
+.pop .me{padding:1rem 1.25rem;border-bottom:1px solid var(--line)}.pop a.item{color:var(--ink)}.pop .item>svg{display:none}.pop .out>svg{display:block}
+main{padding:2rem 2.5rem 4rem}.ftr div{padding-inline:2.5rem}.has-bar{padding-bottom:0}
+.kv{grid-template-columns:repeat(3,1fr)}.acct{text-align:left}.search{grid-template-columns:minmax(0,1fr) 15rem 15rem auto;padding:1.25rem;align-items:start}.search .go{margin-top:1.8rem}
+.cols{flex-direction:row;gap:3rem;align-items:flex-start}.col:first-child{flex:1}.col:last-child{flex:none;width:26.25rem}
+.hm{display:none!important}.reqs>li{grid-template-columns:1fr 1fr 13rem auto;gap:.25rem 2rem;align-items:start}.reqs .why{grid-row:2}.reqs .btns{grid-column:4;grid-row:1;padding-top:.75rem;flex-wrap:nowrap}
+.veil{align-items:center}.dlg{width:35rem;border-radius:3px}.dlg>header{padding:1.5rem 1.5rem 0}.dlg .c{padding-inline:1.5rem}.dlg footer{flex-direction:row;justify-content:flex-end;padding-inline:1.5rem}}
+.webt{display:none}@media(min-width:64rem){.webt{display:table}}
+
+/* Five header items at 1024 px: tighter, so that the account button stays inside the gutter */
+@media(min-width:64rem) and (max-width:71.99rem){.hdr>div,.acts{gap:1rem}.hdr nav a{padding-inline:.6rem}
+.hdr nav .wait{left:calc(100% - .8125rem);top:1.0625rem;height:1.25rem;min-width:1.25rem;padding-inline:.25rem;font-size:.875rem}.hdr nav .on:has(.wait)::after{display:none}}
+
+/* The board that shows every screen */
+.board{background:var(--surface);padding:2.5rem;min-width:76rem}.board h1{text-transform:none;font-size:2.5rem}.board h1::before{display:none}.board h2{text-transform:none;font-size:1.75rem}
+.board section{margin-top:3rem}.board p,.board li{max-width:50rem;color:var(--muted)}.board ul{list-style:disc;padding-left:1.25rem}
+.frames{display:flex;gap:1.5rem;margin-top:1rem;align-items:flex-start}.frame{flex:none;overflow:hidden;background:#fff;border:1px solid var(--border);border-radius:6px}.frame iframe{border:0;transform-origin:0 0;display:block}
+</style>
+</head>
+<body>
+<script>
+"use strict";
+const ICONS={play:'<circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/>',chev:'<path d="m9 18 6-6-6-6"/>',left:'<path d="m15 18-6-6 6-6"/>',down:'<path d="m6 9 6 6 6-6"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M5 21v-1a6 6 0 0 1 14 0v1"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',warn:'<path d="M12 3 2 20h20L12 3zM12 10v4M12 17h.01"/>',pen:'<path d="M17 3a2.8 2.8 0 0 1 4 4L7.500 20.500 2 22l1.500-5.500z"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',check:'<path d="M20 6 9 17l-5-5"/>'};
+const i=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const plain=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+
+/* ---- Sample data ---- */
+const ME="kaisa",TODAY=[2026,11,22];
+const ROLES=[
+["administrator","Pääkäyttäjä","Pääsee kaikkeen: henkilöt, roolit, kilpailut, tulokset, seurat ja järjestelmän asetukset."],
+["commission","Komissio","Luo kaikentasoisia kilpailuja, valvoo kansainvälisiä kilpailuja, lisää tuomareita ja valitsee kilpailujen henkilöstön."],
+["coordinator","Koordinaattori","Hoitaa kilpailukalenteria sekä tuomareita: lisää heitä, ylläpitää lisenssejä ja näkee tuomarihakemiston ja tilastot."],
+["course_instructor","Tuomarikouluttaja","Hoitaa tuomarikursseja ja niiden osallistujalistoja."],
+["content_editor","Sisältötoimittaja","Muokkaa liiton yhteisiä materiaaleja. Ei muita ylläpidon oikeuksia."],
+["maintainer","Tekninen ylläpitäjä","Näkee järjestelmän tilan ja saa tekniset hälytykset. Ei näe henkilötietoja, kilpailuja eikä ilmoittautumisia."]];
+const roleName=r=>ROLES.find(x=>x[0]===r)[1],roleText=r=>ROLES.find(x=>x[0]===r)[2];
+const P={};
+/* id, first, last, born, gender, grade, club, has a login, more */
+[["sanna","Sanna","Lehtinen","14.6.1985","woman","","",1,{phone:"040 000 0001",seen:"22.11.2026 klo 9.12"}],
+["eetu","Eetu","Lehtinen","14.3.2017","man","6. kyu","Vantaan Jukara",0,{guardians:["sanna"],weight:"-30"}],
+["iida","Iida","Lehtinen","2.8.2012","woman","3. kyu","Vantaan Jukara",1,{guardians:["sanna"],weight:"-44"}],
+["mikko","Mikko","Rantanen","3.11.1979","man","2. dan","Tampereen Judo",1,{rep:"Tampereen Judo"}],
+["aino","Aino","Koskinen","21.5.2011","woman","1. kyu","Seinäjoen JS",1,{weight:"-57"}],
+["jari","Jari","Mäkelä","9.9.1972","man","","Turun Judoseura",1,{}],
+["leena","Leena","Virtanen","27.1.1981","woman","","Espoon JK",1,{}],
+["petri","Petri","Honkanen","12.4.1968","man","","Helsingin Judosport",1,{roles:{coordinator:1},seen:"20.11.2026 klo 16.40"}],
+["kaisa","Kaisa","Nieminen","8.8.1976","woman","","",1,{roles:{administrator:1},seen:"22.11.2026 klo 13.58"}],
+["antti","Antti","Salo","30.1.1970","man","","Oulun JK",1,{roles:{commission:1}}],
+["heidi","Heidi","Laine","5.5.1988","woman","","Espoon JK",1,{}],["sofia","Sofia","Lindqvist","11.10.2011","woman","3. kyu","Tampereen Judo",0,{weight:"-48"}],
+["ville","Ville","Mattila","19.10.1990","man","","",1,{roles:{maintainer:1}}],
+["sami","Sami","Vuorinen","","man","","",1,{}],["tiina","Tiina","Koskinen","","woman","","",1,{}],
+["juha","Juha","Räsänen","6.2.1983","man","","",1,{}],["katja","Katja","Salonen","19.8.1984","woman","","",1,{}],["nina","Nina","Berg","27.10.1986","woman","","",1,{}],["marjut","Marjut","Sorsa","14.5.1978","woman","","",1,{}],
+["veeti","Veeti","Laine","7.6.2015","man","5. kyu","Tampereen Judo",0,{}],["leevi","Leevi","Järvinen","13.12.2013","man","4. kyu","Tampereen Judo",0,{}],
+["elias","Elias","Salonen","23.4.2012","man","3. kyu","Tampereen Judo",0,{guardians:["katja"]}],["aatu","Aatu","Mattila","12.12.2008","man","1. kyu","Tampereen Judo",0,{}],
+["kasper","Kasper","Ojala","9.3.2009","man","1. kyu","Tampereen Judo",0,{guardians:["marjut"],weight:"-73"}],["lauri","Lauri","Peltonen","15.1.2000","man","1. dan","Tampereen Judo",0,{}],
+["emma","Emma","Nieminen","26.5.2014","woman","5. kyu","Tampereen Judo",0,{}],["topias","Topias","Räsänen","19.1.2014","man","6. kyu","Tampereen Judo",0,{guardians:["juha"],requested:1}],
+["saga","Saga","Berg","8.4.2013","woman","4. kyu","Tampereen Judo",0,{guardians:["nina"],blocks:1}],
+["tero","Tero","Määttä","14.5.1992","man","","Oulun JK",1,{status:"blacklisted",reason:"Teki ilmoittautumisia toisten nimissä.",since:"12.11.2026"}],
+["riku","Riku","Haapala","22.1.2001","man","","Oulun JK",1,{status:"deactivated",since:"2.11.2026"}]
+].forEach(([id,first,last,dob,gender,grade,club,login,x])=>{P[id]={id,first,last,dob,gender,grade,club,nationality:"FIN",phone:"",email:login?plain(`${first}.${last}@example.com`):"",street:"",zip:"",city:"",country:"",category:"",weight:"",visible:"1",roles:{},guardians:[],status:login?"active":"none",seen:"18.11.2026 klo 19.30",created:"1.9.2026",...x};
+ for(const r in P[id].roles)P[id].roles[r]="1.9.2026"});
+const STAFF={sanna:[["Lahden Marraskuun Judo 2026","22.11.2026","Videovastaava"]],mikko:[["Lahden Marraskuun Judo 2026","22.11.2026","JudoShiai-operaattori"]],heidi:[["Espoon Kevätjudo 2027","13.3.2027","Kilpailuvastaava","Luonnos"],["Lahden Marraskuun Judo 2026","22.11.2026","Kilpailuvastaava"]],
+leena:[["Espoon Kevätjudo 2027","13.3.2027","Kilpailunjohtaja","Luonnos"],["Lahden Marraskuun Judo 2026","22.11.2026","Kilpailunjohtaja"]],antti:[["Aurajoen Judo Open 2027 (testi: jonosta käsin)","","Kilpailunjohtaja"]]};
+const full=p=>`${p.first} ${p.last}`,initials=p=>p.first[0]+p.last[0],year=p=>p.dob?`s. ${p.dob.split(".")[2]}`:"syntymäaika puuttuu";
+const GENDER={woman:"Nainen",man:"Mies",unspecified:"Ei määritelty"};
+const STATUS={active:["ok","Käytössä"],deactivated:["w","Poissa käytöstä"],blacklisted:["e","Estetty"],none:["","Ei omaa tunnusta"]};
+const st=p=>`<span class="st ${STATUS[p.status][0]}">${STATUS[p.status][1]}</span>`;
+const parse=s=>{const m=/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(s);return m&&[+m[3],+m[2],+m[1]]};
+const left=s=>{const [y,m,d]=parse(s);return Math.round((Date.UTC(y,m-1,d)-Date.UTC(TODAY[0],TODAY[1]-1,TODAY[2]))/864e5)};
+const age=s=>{const d=parse(s);if(!d)return null;return TODAY[0]-d[0]-((TODAY[1]*100+TODAY[2])<(d[1]*100+d[2])?1:0)};
+const at18=p=>p.dob.replace(/\d{4}$/,y=>+y+18);
+const wards=id=>Object.values(P).filter(p=>p.guardians.includes(id));
+
+/* History: newest first. {at, who, what, before, after, view} */
+const HIST={
+sanna:[["16.9.2026 klo 13.20","Kaisa Nieminen","Puhelin",null,null],["14.9.2026 klo 10.02","Sanna Lehtinen","Etunimi","Sana","Sanna"],["1.9.2026 klo 12.15","Sanna Lehtinen","Tunnus luotu","–","Käytössä"]],
+eetu:[["1.9.2026 klo 12.24","Sanna Lehtinen","Huoltajuus alkoi: Sanna Lehtinen","–","Voimassa 14.3.2035 asti"]],
+petri:[["1.9.2026 klo 9.10","Kaisa Nieminen","Rooli myönnetty","–","Koordinaattori"]],
+tero:[["12.11.2026 klo 15.45","Kaisa Nieminen","Tunnus estetty. Syy: Teki ilmoittautumisia toisten nimissä.","Käytössä","Estetty"]],
+riku:[["2.11.2026 klo 11.05","Kaisa Nieminen","Tunnus poistettu käytöstä","Käytössä","Poissa käytöstä"]]};
+let minute=5;const now=()=>`22.11.2026 klo 14.${String(minute).padStart(2,"0")}`;
+const log=(id,what,before,after,who="Kaisa Nieminen",view=false)=>{(HIST[id]??=[]).unshift([now(),who,what,before===null?null:before||"–",after===null?null:after||"–",view])};
+
+/* ---- Waiting tasks ---- */
+let REQ=[{id:"r1",child:"veeti",by:"heidi",made:"26.10.2026",ends:"25.11.2026"},{id:"r2",child:"sofia",by:"petri",made:"18.11.2026",ends:"18.12.2026"},{id:"r3",child:"aino",by:"tiina",made:"18.11.2026",ends:"18.12.2026"}];
+/* BR-ADM-021: nobody in the family could approve it now. */
+const canDecide=c=>c.status==="active"&&age(c.dob)>=13,hasGuardian=(c,not)=>c.guardians.some(g=>g!==not&&P[g].status==="active");
+const waits=r=>!canDecide(P[r.child])&&!hasGuardian(P[r.child]);
+const mine=()=>REQ.filter(r=>waits(r)&&r.by!==S.me&&r.child!==S.me).sort((x,y)=>left(x.ends)-left(y.ends));
+const isAdmin=()=>!!P[S.me].roles.administrator;
+const waiting=()=>isAdmin()?mine().length+S.extra+S.later.reduce((n,x)=>n+x[0],0):0;
+const HOW=[["club","Seuran kautta"],["phone","Puhelimitse"],["in_person","Tavattu henkilökohtaisesti"],["other","Muulla tavalla"]];
+
+/* ---- State ---- */
+const S={view:"home",pid:null,q:"",login:"",role:"",searched:false,shown:10,err:{},dlg:null,how:"",text:"",mail:"",stale:false,failed:false,extra:0,later:[],msg:"",menu:false,views:true,me:ME};
+const open=id=>{Object.assign(S,{view:"person",pid:id,err:{},msg:"",menu:false,dlg:null});minute++;if(id!==S.me)log(id,"Avasi henkilön tiedot","","",full(P[S.me]),true)};
+const FIELDS={first:"Etunimi",last:"Sukunimi",dob:"Syntymäaika",gender:"Sukupuoli",nationality:"Kansalaisuus",phone:"Puhelin",email:"Sähköposti",street:"Lähiosoite",zip:"Postinumero",city:"Postitoimipaikka",country:"Maa",grade:"Vyöarvo",category:"Oletussarja",weight:"Oletuspainoluokka",visible:"Julkinen kilpailijasivu",club:"Seura"};
+
+const show=(k,v)=>k==="gender"?GENDER[v]:k==="visible"?(v?"Näkyy":"Piilotettu"):k==="weight"&&v?v+" kg":v;
+
+/* ---- Parts ---- */
+const note=(tone,body,icon=tone==="i"?"info":"warn",attr="")=>`<div class="note ${tone}" ${attr}>${i(icon)}<div>${body}</div></div>`;
+const a=(act,label,cls="",extra="")=>`<a href="#" data-a="${act}" class="${cls}" ${extra}>${label}</a>`;
+const b=(act,label,cls="",extra="")=>`<button type="button" data-a="${act}" class="btn ${cls}" ${extra}>${label}</button>`;
+const lock=(t,id="")=>`<span class="lock" ${id&&`id="${id}"`}>${i("lock")}<span>${t}</span></span>`;
+const EMAIL_LOCK="Tunnuksen kirjautumisosoite. Sitä ei voi muuttaa tällä sivulla.";
+
+function menuItems(){const it=(l,act,cur)=>a(act,`<span>${l}</span>${i("chev")}`,"item",cur?'aria-current="page"':"");
+ return it("Ilmoittautumiset","x")+it("Henkilöt","x")+it("Omat tiedot","x")}
+const inAdmin=()=>["users","requests","person"].includes(S.view);
+/* The number: a mark for the eyes, words for a screen reader. The words have the real number. */
+const mark=(cls="wait")=>waiting()?`<span class="${cls}" aria-hidden="true">${waiting()>99?"99+":waiting()}</span>`:"";
+const words=(lead=", ")=>waiting()?`<span class="sr">${lead}${waiting()} odottaa päätöstä</span>`:"";
+const adminCur=v=>inAdmin()?`aria-current="${S.view===v?"page":"true"}"`:"";
+const adminRow=()=>isAdmin()?`<div class="own">${a("users",`<span class="g">Ylläpito${waiting()?`<span class="meta">${waiting()} odottaa päätöstä</span>`:""}</span>${mark()}${i("chev")}`,"item",adminCur("users"))}</div>`:"";
+const subNav=()=>`<nav class="tabs" aria-label="Ylläpidon sivut"><ul><li>${a("users","Käyttäjät","",S.view==="requests"?"":adminCur("users"))}</li><li>${a("requests","Pyynnöt"+mark("count")+words(),"",S.view==="requests"?'aria-current="page"':"")}</li></ul></nav>`;
+const signOut=()=>`<button type="button" class="item out" data-a="x">${i("out")}Kirjaudu ulos</button>`;
+
+function omat(){const me=P[S.me];const row=(l,d)=>`<li><span class="g">${a("x",l)}<span class="meta">${d}</span></span>${i("chev")}</li>`;
+ const n=mine().length,kinds=[...(n?[[n,n===1?"huoltajapyyntö":"huoltajapyyntöä","requests"]]:[]),...S.later];
+ return `<h1 id="top" tabindex="-1">Hei ${me.first}</h1>${isAdmin()&&kinds.length?`<section class="note tasks" aria-labelledby="h-t">${i("info")}<div><h2 id="h-t">Pääkäyttäjän päätöstä odottaa</h2><ul>${kinds.map(([n,l,act])=>`<li>${a(act||"x",`${n} ${l}${i("chev")}`)}</li>`).join("")}</ul></div></section>`:""}<div class="cols"><div class="col"><section class="sec"><header><h2>Ilmoittautumiset</h2></header><p class="meta">Ei tulevia ilmoittautumisia.</p>${a("x","Kaikki ilmoittautumiset")}</section></div>
+ <div class="col"><section class="sec"><header><h2>Tili</h2></header><ul class="rows">${row("Omat tiedot","Henkilö-, yhteys- ja judotiedot")}${row("Kirjautuminen","Kirjaudu ulos tältä tai kaikilta laitteilta")}</ul></section></div></div>`}
+
+function found(){const q=plain(S.q.trim());return Object.values(P).filter(p=>(!q||(q.includes("@")?p.email===q:q.split(/\s+/).every(w=>plain(full(p)).split(" ").some(n=>n.includes(w)))))
+ &&(!S.login||(S.login==="any"?p.status!=="none":p.status===S.login))&&(!S.role||(S.role==="any"?Object.keys(p.roles).length:p.roles[S.role]))).sort((x,y)=>(x.last+x.first).localeCompare(y.last+y.first,"fi"))}
+function home(){const row=([d,m,n,t,k,s])=>`<li><div class="date" aria-hidden="true"><span>${d}</span><small>${m}</small></div><div class="g"><h3>${a("x",n)}</h3><p class="meta">${t}</p><span class="st ${k}">${s}</span></div>${i("chev")}</li>`;
+ return `<h1 id="top" tabindex="-1">Judokilpailut</h1><section class="live navy"><p class="cap">Käynnissä nyt</p><h2>Lahden Marraskuun Judo 2026</h2><p class="meta">su 22.11.2026 · Lahti</p></section>
+ <section class="sec"><header><h2>Tulevat kilpailut</h2></header><ul class="cal" style="margin-top:-1rem">${[["12","joulu","Tampereen Talvijudo 2026","la 12.12.2026 · Tampere · SC","ok","Ilmoittautuminen auki 1.12.2026 asti"],["19","joulu","Rovaniemen Joulujudo 2026","la 19.12.2026 · Rovaniemi · Muu","e","Peruttu"],["30","tammi","Pohjoisen Judokisat 2027","la 30.1.2027 · Oulu · Muu","w","Täynnä · jonotuslista käytössä"],["17–18","huhti","Judon SM-kilpailut 2027","la–su 17.–18.4.2027 · Seinäjoki · SM","","Ilmoittautuminen avautuu 1.2.2027"]].map(row).join("")}</ul></section>`}
+const video=()=>`<h1 id="top" tabindex="-1">Video</h1><p class="meta" style="margin-top:-.75rem">Lahden Marraskuun Judo 2026</p><div class="vids navy">${[1,2,3].map(n=>`<div class="vid">${i("play")}<span class="b">Tatami ${n}</span></div>`).join("")}</div>`;
+
+function requests(){const rows=mine(),head=`<h1 id="top" tabindex="-1">Pyynnöt</h1>${S.msg?note("i",`<p class="b">${esc(S.msg)}</p>`,"check"):""}`;
+ if(S.failed)return head+note("e",`<p class="b">Pyyntöjen lataaminen ei onnistunut.</p>${b("retry","Yritä uudelleen")}`,"warn",'role="alert"');
+ if(!rows.length)return head+`<div class="empty"><p class="b">Ei odottavia pyyntöjä</p><p class="meta">Tähän tulevat huoltajapyynnöt, joista vain pääkäyttäjä voi päättää.</p></div>`;
+ const card=r=>{const c=P[r.child],g=P[r.by],n=left(r.ends),who=`${full(g)}, lapsi ${full(c)}`;
+  return `<li><div class="g"><span class="meta">Lapsi</span>${a("open:"+c.id,full(c))}<span class="meta">${year(c)} · ${c.club||"ei seuraa"}</span></div>
+  <div class="g"><span class="meta">Pyytää huoltajaksi</span>${a("open:"+g.id,full(g))}</div>
+  <div class="g"><span class="meta">Pyydetty ${r.made}</span>${n<=7?`<span class="st w"><span>Päättyy ${r.ends}<br>${n===0?"Viimeinen päivä":n===1?"1 päivä jäljellä":n+" päivää jäljellä"}</span></span>`:`<span class="meta">Päättyy ${r.ends}</span>`}</div>
+  <p class="meta why">Lapsella ei ole ${c.guardians.length?"huoltajaa, joka voi kirjautua,":"huoltajaa"} eikä ${c.status==="none"?"omaa tunnusta":"tunnusta, jolla voi päättää itse"}.</p>
+  <div class="btns">${b("dlg:approve:"+r.id,"Hyväksy","p",`aria-label="Hyväksy: ${who}"`)}${b("dlg:reject:"+r.id,"Hylkää","",`aria-label="Hylkää: ${who}"`)}</div></li>`};
+ return `${head}<p>Näistä huoltajapyynnöistä voi päättää vain pääkäyttäjä. Pyyntö raukeaa, jos kukaan ei päätä siitä ajoissa.</p><ul class="reqs" aria-label="Huoltajapyynnöt">${rows.map(card).join("")}</ul>`}
+function users(){const all=S.searched?found():[],rows=all.slice(0,S.shown),opt=(v,l,cur)=>`<option value="${v}" ${v===cur?"selected":""}>${l}</option>`;
+ const roles=p=>Object.keys(p.roles).map(roleName).join(", ");
+ const result=!S.searched?`<div class="empty"><p class="b">Hae henkilöä nimellä tai sähköpostiosoitteella.</p><p class="meta">Voit myös hakea pelkällä roolilla tai käytöstä poistetut ja estetyt tunnukset.</p></div>`
+ :!all.length?`<div class="empty" role="status"><p class="b">Henkilöitä ei löytynyt.</p><p class="meta">Tarkista kirjoitusasu tai poista suodattimia. Sähköpostiosoite on kirjoitettava kokonaan.</p>${`<button type="button" class="txt" data-a="clear">Tyhjennä haku</button>`}</div>`
+ :`<div class="btns" style="justify-content:space-between"><p role="status" class="b">${all.length>rows.length?`Näytetään ${rows.length} ensimmäistä henkilöä`:rows.length===1?"1 henkilö":`${rows.length} henkilöä`}</p><button type="button" class="txt" data-a="clear">Tyhjennä haku</button></div>
+ <table class="webt"><caption class="sr">Hakutulokset</caption><thead><tr><th scope="col">Nimi</th><th scope="col">Syntymävuosi</th><th scope="col">Seura</th><th scope="col">Tunnus</th><th scope="col">Roolit</th></tr></thead><tbody>
+ ${rows.map(p=>`<tr><th scope="row">${a("open:"+p.id,`${esc(p.last)} ${esc(p.first)}`)}</th><td>${p.dob?p.dob.split(".")[2]:'<span class="meta">Puuttuu</span>'}</td><td>${p.club||'<span class="meta">Ei seuraa</span>'}</td><td>${st(p)}</td><td>${roles(p)||'<span class="meta">–</span>'}</td></tr>`).join("")}</tbody></table>
+ <ul class="ulist phone" style="margin-top:-1rem">${rows.map(p=>`<li><div>${a("open:"+p.id,`${esc(p.last)} ${esc(p.first)}`)}<span class="meta">${year(p)} · ${p.club||"ei seuraa"}</span>${st(p)}${roles(p)?`<span class="meta b">${roles(p)}</span>`:""}</div>${i("chev")}</li>`).join("")}</ul>
+ ${all.length>rows.length?`<div>${b("more","Näytä lisää")}</div>`:""}`;
+ return `<h1>Käyttäjät</h1><p class="meta" style="margin-top:-.75rem">Kaikki Judokisan henkilöt, myös ne, joilla ei ole omaa tunnusta.</p>
+ <form class="search" data-form="search" role="search" aria-label="Hae henkilöitä">
+ <div class="f"><label for="q">Nimi tai sähköposti</label><input id="q" name="q" type="search" autocomplete="off" value="${esc(S.q)}" aria-describedby="${S.err.q?"qe ":""}qh" ${S.err.q?'aria-invalid="true"':""}>${S.err.q?`<span class="errt" id="qe" role="alert">${S.err.q}</span>`:""}<span class="meta" id="qh">Sähköpostilla haku löytää vain täsmälleen saman osoitteen.</span></div>
+ <div class="f"><label for="fl">Tunnus</label><select id="fl" name="login">${[["","Kaikki"],["any","On oma tunnus"],["active","– Käytössä"],["deactivated","– Poissa käytöstä"],["blacklisted","– Estetty"],["none","Ei omaa tunnusta"]].map(([v,l])=>opt(v,l,S.login)).join("")}</select></div>
+ <div class="f"><label for="fr">Rooli</label><select id="fr" name="role">${opt("","Kaikki",S.role)}${opt("any","Jokin rooli",S.role)}${ROLES.map(([v,l])=>opt(v,l,S.role)).join("")}</select></div>
+ <button class="btn p go">${i("search")}Hae</button></form>${result}`}
+
+function details(p){const own=p.status!=="none",f=(k,why,label)=>`<div class="f"><span class="lb">${label||FIELDS[k]}</span><span class="ro ${show(k,p[k])?"":"none"}">${esc(show(k,p[k]))||"Ei asetettu"}</span>${why?lock(why):""}</div>`;
+ const group=(t,body)=>`<div class="sub"><h3 class="subh" style="font-style:normal">${t}</h3><div class="fields">${body}</div></div>`;
+ return `<section class="sec" aria-labelledby="h-d"><header><h2 id="h-d">Tiedot</h2>${b("x",i("pen")+"Muokkaa")}</header>${group("Henkilötiedot",f("first")+f("last")+f("dob")+f("gender")+f("nationality"))}${group("Yhteystiedot",f("phone")+(own?f("email",EMAIL_LOCK,"Kirjautumissähköposti"):f("email"))+f("street")+f("zip")+f("city")+f("country"))}${group("Judo",f("grade")+f("club")+f("category")+f("weight")+f("visible"))}</section>`}
+
+function login(p){const self=p.id===S.me,why=self?lock("Et voi poistaa käytöstä tai estää omaa tunnustasi. Pyydä toista pääkäyttäjää.","why-login"):"",dis=self?'disabled aria-describedby="why-login"':"";
+ const head=`<header><h2 id="h-l">Tunnus</h2></header>`;
+ if(p.status==="none")return `<section class="sec" aria-labelledby="h-l">${head}<div class="empty"><p class="b">Ei omaa tunnusta</p><p class="meta">${esc(p.first)} ei voi kirjautua Judokisaan. ${p.guardians.length?`Huoltaja ${p.guardians.map(g=>full(P[g])).join(", ")} hoitaa hänen asioitaan.`:""} Liiton rooleja voi antaa vain henkilölle, jolla on tunnus.</p></div>${p.invited
+ ?`<div class="act"><span class="st w">Kutsu odottaa</span><dl class="kv" style="grid-template-columns:repeat(2,auto);gap:.25rem 2rem;margin-block:.5rem"><div><dt>Kutsu tehty</dt><dd>${p.invited[0]}</dd></div><div><dt>Voimassa</dt><dd>${p.invited[1]} asti</dd></div></dl><div class="btns">${b("dlg:invite","Uusi kutsu")}${b("dlg:uninvite","Peru kutsu","o")}</div><span class="meta">Kutsun osoitetta ei näytetä. Jos se oli väärä, tee uusi kutsu.</span></div>`
+ :`<div class="act">${b("dlg:invite","Kutsu omiin tunnuksiin")}<span class="meta">Kutsun saanut voi tehdä itselleen tunnuksen ja näkee sen jälkeen omat tietonsa.</span></div>`}</section>`;
+ const kv=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
+ const act=(btn,text)=>`<div class="act">${btn}<span class="meta">${text}</span></div>`;
+ return `<section class="sec" aria-labelledby="h-l">${head}<dl class="kv">${kv("Tila",st(p)+(p.since?`<br><span class="meta">${p.since} alkaen · Kaisa Nieminen</span>`:""))}${p.status==="blacklisted"?kv("Eston syy",esc(p.reason)):""}${kv("Viimeksi kirjautunut",p.seen)}${kv("Tunnus luotu",p.created)}</dl>${why}
+ ${p.status==="active"?act(b("x","Poista tunnus käytöstä","",dis),"Esimerkiksi jos tunnus on joutunut vääriin käsiin. Voit palauttaa tunnuksen milloin tahansa.")+act(b("x","Estä tunnus","o",dis),"Väärinkäytöksiä varten. Estää myös uuden tunnuksen samalla sähköpostiosoitteella.")
+ :p.status==="deactivated"?act(b("x","Ota tunnus käyttöön","p"),"Henkilö voi taas kirjautua. Roolit ja oikeudet palautuvat.")+act(b("x","Estä tunnus","o"),"Väärinkäytöksiä varten. Estää myös uuden tunnuksen samalla sähköpostiosoitteella.")
+ :act(b("x","Poista esto","p"),"Henkilö voi taas kirjautua. Roolit ja oikeudet palautuvat.")}</section>`}
+
+function roles(p){if(p.status==="none")return "";const self=p.id===S.me,no=p.status!=="active";
+ return `<section class="sec" aria-labelledby="h-r"><header><h2 id="h-r">Liiton roolit</h2></header><p class="meta">Roolit koskevat koko Judokisaa. Yhden kilpailun roolit annetaan kilpailun Henkilöstö-sivulla.</p>${p.status!=="active"?note("w","<p>Tunnus ei ole käytössä, joten roolit eivät nyt anna oikeuksia eikä uusia voi myöntää.</p>","warn",'id="why-grant"'):""}
+ <ul class="rows roles" style="border-top:1px solid var(--line)">${ROLES.map(([r,n,t])=>{const h=p.roles[r],stop=h&&self&&r==="administrator";
+ return `<li class="${h?"held":""}"><div class="g"><span class="b">${n}</span><span class="meta">${t}</span>${h?`<span class="st ok">Myönnetty ${h}</span>`:""}</div><div class="e">${h?b("x","Poista","",`aria-label="Poista rooli: ${n}" ${stop?'disabled aria-describedby="why-role"':""}`):b("x","Myönnä","",`aria-label="Myönnä rooli: ${n}" ${no?'disabled aria-describedby="why-grant"':""}`)}</div>${stop?`<div style="flex-basis:100%">${lock("Et voi poistaa omaa pääkäyttäjän rooliasi. Pyydä toista pääkäyttäjää.","why-role")}</div>`:""}</li>`}).join("")}</ul></section>`}
+
+function other(p){const s=STAFF[p.id]||[],none=t=>`<p class="meta">${t}</p>`,adult=age(p.dob)>=18;
+ const person=(x,d,badge="")=>`<li><div class="g">${a("open:"+x.id,full(x))}<span class="meta">${d}</span></div>${badge}</li>`;
+ const reps=Object.values(P).filter(x=>x.rep&&x.rep===p.club&&x.id!==p.id&&!p.requested&&!p.blocks);
+ const own=p.guardians.includes(S.me),kept=own||REQ.some(r=>r.child===p.id&&r.by===S.me);
+ const asks=REQ.filter(r=>r.child===p.id).map(r=>`<li><div class="g">${a("open:"+r.by,full(P[r.by]))}<span class="meta">Huoltajapyyntö ${r.made} · voimassa ${r.ends} asti</span><span class="st w">Odottaa vahvistusta</span>${waits(r)?`<span class="meta">Vain pääkäyttäjä voi päättää tästä.</span>${a("requests",`Siirry pyyntöihin${i("chev")}`,"",'style="display:inline-flex;align-items:center;gap:.25rem;min-height:2.75rem"')}`:`<span class="meta">${canDecide(p)?`${full(p)} päättää pyynnöstä itse.`:"Lapsen huoltaja päättää pyynnöstä."}</span>`}</div></li>`).join("");
+ const can=p.guardians.map(g=>person(P[g],`Huoltaja ${at18(p)} asti`,kept?"":b("dlg:unguard:"+g,"Poista huoltaja","",`aria-label="Poista huoltaja: ${full(P[g])}"`))).join("")+(kept&&p.guardians.length?`<li>${lock(`Et voi poistaa tämän lapsen huoltajia, koska olet tai olet ollut itse hänen huoltajansa tai olet pyytänyt huoltajuutta. Pyydä toista pääkäyttäjää.${own?" Oman huoltajuutesi voit lopettaa Omat-sivun kautta.":""}`)}</li>`:"")+asks+reps.map(x=>person(x,`Seuran edustaja, ${x.rep}`)).join("");
+ const w=wards(p.id);
+ return `<section class="sec" aria-labelledby="h-c"><header><h2 id="h-c">Kilpailu- ja seuraroolit</h2></header>${s.length||p.rep?`<ul class="rows" style="margin-top:-1rem">${s.map(([n,d,r,x])=>`<li><div class="g">${a("x",n,"",`aria-label="${n}, henkilöstö"`)}<span class="meta">${[r,d,x].filter(Boolean).join(" · ")}</span></div>${i("chev")}</li>`).join("")}${p.rep?`<li><div class="g"><span class="b">${p.rep}</span><span class="meta">Seuran edustaja</span></div></li>`:""}</ul>${s.length?none("Kilpailun roolit muutetaan kilpailun Henkilöstö-sivulla."):""}`:none("Ei kilpailu- eikä seurarooleja.")}</section>
+ <section class="sec" aria-labelledby="h-f"><header><h2 id="h-f">Perhe ja edustajat</h2></header><div><h3>Voi toimia hänen puolestaan</h3>${can?`<ul class="rows">${can}</ul>`:none(adult?"Ei ketään.":"Ei ketään. Alaikäisellä ei ole huoltajaa Judokisassa.")}</div>
+ <div><h3>Hän voi toimia näiden puolesta</h3>${w.length?`<ul class="rows">${w.map(x=>person(x,`Huoltajana ${at18(x)} asti`)).join("")}</ul>`:none("Ei ketään henkilökohtaisesti.")}${p.rep?none(`Seuran edustajana kaikkien jäsenten puolesta: ${p.rep}.`):""}</div></section>`}
+
+function history(p){const h=(HIST[p.id]||[]).filter(x=>S.views||!x[5]);const hid=x=>x[3]===null,v=x=>x[5]?["",""]:hid(x)?["Ei tallenneta","Ei tallenneta"]:[x[3],x[4]];
+ return `<section class="sec" aria-labelledby="h-h"><header><h2 id="h-h">Muutoshistoria</h2></header><div><label class="chk"><input type="checkbox" id="views" data-a="views" ${S.views?"checked":""}>Näytä myös sivun avaamiset</label><p class="meta">Uusin ensin. Yhteystietojen muutoksista näkyy vain, mikä tieto muuttui. Historia säilyy 2 vuotta.</p></div>
+ ${h.length?`<table class="webt hist"><caption class="sr">Muutoshistoria</caption><thead><tr><th scope="col" style="width:13rem">Aika</th><th scope="col" style="width:12rem">Kuka</th><th scope="col">Mitä</th><th scope="col" style="width:15rem">Ennen</th><th scope="col" style="width:15rem">Jälkeen</th></tr></thead><tbody>${h.map(x=>`<tr><td>${x[0]}</td><td>${esc(x[1])}</td><td class="v ${x[5]?"old":"b"}">${esc(x[2])}</td><td class="v old">${esc(v(x)[0])}</td><td class="v ${hid(x)?"old":""}">${esc(v(x)[1])}</td></tr>`).join("")}</tbody></table>
+ <ul class="hlist phone" style="margin-top:-1rem">${h.map(x=>`<li><span class="${x[5]?"":"b"}">${esc(x[2])}</span><span class="meta">${x[0]} · ${esc(x[1])}</span>${x[5]?"":`<dl class="ba"><dt>Ennen</dt><dd>${esc(v(x)[0])}</dd><dt>Jälkeen</dt><dd>${esc(v(x)[1])}</dd></dl>`}</li>`).join("")}</ul>`:`<p class="meta">Ei muutoksia.</p>`}</section>`}
+
+function person(){const p=P[S.pid],n=age(p.dob);
+ return `<h1 id="top" tabindex="-1">${esc(full(p))}</h1><div class="who"><span class="av xl" aria-hidden="true">${initials(p)}</span><div><span>${p.dob?`s. ${p.dob} (${n} v.)`:"Syntymäaika puuttuu"} · ${p.club||"ei seuraa"}</span>${st(p)}${p.id===S.me?'<span class="st i">Oma sivusi</span>':""}</div></div>
+ ${S.msg?note("i",`<p class="b">${esc(S.msg)}</p>`,"check"):""}
+ ${p.id===S.me?"":note("i",`<p><b>Sivun avaaminen kirjataan.</b> Avaa henkilön tiedot vain, kun tarvitset niitä tehtävässäsi. Avaaminen näkyy muutoshistoriassa, myös oman lapsen.</p>`)}
+ <div class="cols"><div class="col">${details(p)}${login(p)}${roles(p)}</div><div class="col">${other(p)}</div></div>${history(p)}`}
+
+/* ---- Dialogs ---- */
+const target=p=>`<div class="target"><span class="av" aria-hidden="true">${initials(p)}</span><div><b>${esc(full(p))}</b><br><span class="meta">${year(p)} · ${p.club||"ei seuraa"}${p.email?`<br>${p.email}`:""}</span></div></div>`;
+const pair=(g,c,l="Pyytää huoltajaksi")=>`<dl class="pair"><div><dt>${l}</dt><dd><b>${full(g)}</b></dd></div><div><dt>Lapsi</dt><dd><b>${full(c)}</b><br><span class="meta">${year(c)} · ${c.club||"ei seuraa"}</span></dd></div></dl>`;
+const field=(id,label,control,hint)=>`<div class="f"><label for="${id}">${label}</label>${control(`id="${id}" ${S.err[id]?'aria-invalid="true"':""} aria-describedby="${S.err[id]?id+"-e ":""}${id}-h"`)}${S.err[id]?`<span class="errt" id="${id}-e">${S.err[id]}</span>`:""}<span class="meta" id="${id}-h">${hint}</span></div>`;
+const noteLabel=()=>`Lisätiedot (${S.how==="other"?"pakollinen":"valinnainen"})`;
+/* How it was checked: the same question for a guardianship and for an invited address (BR-ADM-023, BR-ADM-027) */
+const checked=(legend,hint,example)=>`<fieldset class="radios ${S.err.how?"bad":""}" role="radiogroup" ${S.err.how?'aria-invalid="true"':""} aria-required="true" aria-describedby="${S.err.how?"how-e ":""}how-h"><legend>${legend} (pakollinen)</legend><span class="meta" id="how-h">${hint}</span>${S.err.how?`<span class="errt" id="how-e">${S.err.how}</span>`:""}<div class="opts">${HOW.map(([v,l])=>`<label class="radio"><input type="radio" name="how" id="how-${v}" value="${v}" ${S.how===v?"checked":""}>${l}</label>`).join("")}</div></fieldset>
+ ${field("text",`<span id="text-l">${noteLabel()}</span>`,at=>`<textarea ${at} rows="2" maxlength="1000">${esc(S.text)}</textarea>`,`Kirjoita vain tosiasiat, esimerkiksi ”${example}”. Teksti näkyy vain pääkäyttäjille ja tallentuu muutoshistoriaan.`)}`;
+const ERR={how:"Valitse, miten tarkistit asian.",text:"Kirjoita, miten tarkistit asian.",used:"Tällä osoitteella on jo tunnus. Anna osoite, jolla ei ole tunnusta."};
+function dialog(){const [k,id]=S.dlg.split(":"),p=P[S.pid],r=REQ.find(x=>x.id===id),g=r&&P[r.by],c=r&&P[r.child],n=p&&age(p.dob);
+ const D={
+ approve:()=>({t:`Hyväksytäänkö ${full(g)} huoltajaksi?`,ok:"Hyväksy huoltajaksi",c:pair(g,c)+`<p>${full(g)} voi huoltajana ilmoittaa lapsen kilpailuihin, nähdä ja muuttaa lapsen tietoja (myös yhteystietoja) sekä päättää, kuka muu voi toimia lapsen puolesta.</p>${checked("Miten tarkistit huoltajuuden?","Varmista Judokisan ulkopuolella, että pyytäjä on lapsen huoltaja.","Seuran puheenjohtaja vahvisti")}`}),
+ reject:()=>({t:"Hylätäänkö huoltajapyyntö?",red:1,ok:"Hylkää pyyntö",c:pair(g,c)+`<ul class="dots"><li>Pyytäjä saa tiedon, että pyyntöä ei hyväksytty. Syytä tai päätöksen tekijää ei kerrota.</li><li>Pyytäjä ei saa oikeuksia lapsen tietoihin.</li><li>Hän voi tehdä pyynnön uudelleen.</li></ul>`}),
+ unguard:()=>{const x=P[id],alone=!canDecide(p)&&!hasGuardian(p,id),told=["poistetulle huoltajalle",...(p.guardians.length>1?["lapsen muille huoltajille"]:[]),...(p.status==="active"?["lapselle itselleen"]:[])];
+  return {t:"Poistetaanko huoltaja?",red:1,ok:"Poista huoltaja",c:pair(x,p,"Huoltaja")+(alone?note("w",`<p><b>${full(p)} jää ilman huoltajaa, joka voi kirjautua.</b> Sen jälkeen kukaan perheestä ei voi hoitaa lapsen asioita Judokisassa.</p>`):"")+`<ul class="dots"><li>Huoltajuus päättyy heti: ${full(x)} ei enää näe lapsen tietoja eikä voi toimia hänen puolestaan.</li><li>Lapsen ilmoittautumiset pysyvät ennallaan.</li>${p.invited?.[2]===id?"<li>Huoltajan tekemä kutsu lapsen omiin tunnuksiin lakkaa toimimasta.</li>":""}<li>Tieto poistosta menee ${told.join(" ja ")}.</li><li>Jos huoltajuus halutaan takaisin, siitä täytyy tehdä uusi pyyntö.</li></ul>`}},
+ invite:()=>({t:`Kutsu ${full(p)} omiin tunnuksiin`,ok:"Tee kutsu",c:`<p>Omilla tunnuksilla ${full(p)} näkee omat ilmoittautumisensa.${n<18&&p.guardians.length?" Huoltajien oikeudet säilyvät.":""}</p>${n>=13&&n<18?note("w","<p>Omilla tunnuksilla hän voi myös päättää itse, kenet hyväksyy huoltajakseen. Siksi osoitteen täytyy olla hänen omansa.</p>"):""}${p.invited?note("i","<p>Aiemman kutsun linkki lakkaa toimimasta, kun teet uuden kutsun.</p>"):""}${field("mail","Kutsuttavan sähköpostiosoite",at=>`<input ${at} type="email" autocomplete="off" aria-required="true" value="${esc(S.mail)}">`,"Kutsun linkki on voimassa 14 päivää ja toimii vain kerran.")}${n<13?checked("Miten tarkistit kutsun?","Varmista Judokisan ulkopuolella, että huoltaja on pyytänyt lapselle omaa tunnusta.","Huoltaja pyysi puhelimessa"):checked("Miten tarkistit osoitteen?","Varmista Judokisan ulkopuolella, että osoite on kutsuttavan oma.","Seuran puheenjohtaja vahvisti")}`}),
+ uninvite:()=>({t:"Peru kutsu?",red:1,ok:"Peru kutsu",back:"Älä peru",c:"<p>Kutsun linkki lakkaa toimimasta. Voit tehdä uuden kutsun milloin tahansa.</p>"})};
+ const d=S.stale?{t:"Pyyntöä ei voi enää käsitellä",c:pair(g,c)+note("w","<p><b>Pyyntö on jo ratkaistu tai päättynyt.</b> Toinen pääkäyttäjä ehti päättää siitä, tai sen voimassaolo päättyi. Valintaasi ei tallennettu.</p>","warn",'role="alert"')+"<p>Lista päivitetään, kun suljet tämän.</p>"}:D[k]();
+ return `<div class="veil"><form class="dlg ${d.red?"r":""}" data-form="confirm" novalidate role="${d.red?"alertdialog":"dialog"}" aria-modal="true" aria-labelledby="dt"><header><h2 id="dt" tabindex="-1">${d.t}</h2><button type="button" class="x" data-a="close" aria-label="Sulje">${i("x")}</button></header><div class="c">${d.c}</div><footer>${d.ok?b("close",d.back||"Peruuta")+`<button class="btn ${d.red?"d":"p"}">${d.ok}</button>`:b("close","Sulje","p")}</footer></form></div>`}
+
+/* Returns what takes the focus: the first wrong field, or the top of the page. */
+function confirmDialog(form){const [k,id]=S.dlg.split(":"),p=P[S.pid],r=REQ.find(x=>x.id===id),val=q=>(form.querySelector(q)?.value||"").trim();S.err={};S.text=val("#text");S.mail=val("#mail");
+ if(k==="invite"){if(!S.mail)S.err.mail="Anna sähköpostiosoite.";else if(!/^\S+@\S+\.\S+$/.test(S.mail))S.err.mail="Anna sähköpostiosoite muodossa nimi@esimerkki.fi.";else if(Object.values(P).some(x=>x.email===S.mail.toLowerCase()))S.err.mail=ERR.used}
+ if(k==="invite"||k==="approve"){if(!S.how)S.err.how=ERR.how;else if(S.how==="other"&&!S.text)S.err.text=ERR.text}
+ const bad=["mail","how","text"].find(x=>S.err[x]);if(bad)return bad==="how"?"how-club":bad;
+ minute++;const how=S.how&&` Tarkistettu: ${HOW.find(x=>x[0]===S.how)[1].toLowerCase()}.${S.text?" "+S.text:""}`,me=full(P[S.me]);
+ if(r){const c=P[r.child],g=full(P[r.by]);REQ=REQ.filter(x=>x!==r);
+  if(k==="approve"){c.guardians.push(r.by);log(c.id,`Huoltajuus alkoi: ${g}.${how}`,"Odottaa vahvistusta",`Voimassa ${at18(c)} asti`,me);S.msg=`Pyyntö hyväksyttiin. Huoltaja: ${g}, lapsi: ${full(c)}.`}
+  else{log(c.id,`Huoltajapyyntö päättyi: ${g}`,"Odottaa vahvistusta","Hylätty",me);S.msg=`Pyyntö hylättiin. Pyytäjä: ${g}, lapsi: ${full(c)}.`}}
+ if(k==="unguard"){if(p.invited?.[2]===id)p.invited=null;p.guardians=p.guardians.filter(x=>x!==id);log(p.id,`Huoltajuus päättyi: ${full(P[id])}`,"Voimassa","Poistettu",me);S.msg=`Huoltaja poistettiin: ${full(P[id])}`}
+ if(k==="invite"){S.msg=p.invited?"Uusi kutsu on tehty. Aiempi linkki ei enää toimi.":"Kutsu on tehty.";if(p.invited)log(p.id,"Kutsu omiin tunnuksiin",`Voimassa ${p.invited[1]} asti`,"Peruttu, uusi kutsu tehtiin",me);p.invited=["22.11.2026","6.12.2026",S.me];log(p.id,`Kutsu omiin tunnuksiin.${how}`,"","Voimassa 6.12.2026 asti",me)}
+ if(k==="uninvite"){log(p.id,"Kutsu omiin tunnuksiin",`Voimassa ${p.invited[1]} asti`,"Peruttu",me);p.invited=null;S.msg="Kutsu on peruttu. Linkki ei enää toimi."}
+ Object.assign(S,{dlg:null,how:"",text:"",mail:""});return "top"}
+/* ---- Page ---- */
+const inFrame=window!==window.top,app=document.createElement("div"),live=document.createElement("p");live.className="sr";live.setAttribute("role","status");
+/* The bottom bar is not on the video page or in a low window. */
+const noBar=()=>S.view==="video"||innerHeight<480,menuButton=()=>innerWidth>=1024?"acct":noBar()?"hb":"mb";
+const pub=()=>["home","video"].includes(S.view);
+function render(focus){const me=P[S.me],back=S.view==="person"?["Käyttäjät","users"]:null,keep=document.activeElement?.id;
+ document.body.classList.add("has-bar");document.body.classList.toggle("nobar",S.view==="video");
+ app.innerHTML=`<div id="page" ${S.dlg||(S.menu&&innerWidth<1024)?"inert":""}><header class="hdr navy"><div>${back?a(back[1],i("left"),"hback phone",`aria-label="Takaisin: ${back[0]}"`):""}<img src="../../packages/ui/assets/brand/judoliitto-logo-white.svg" alt="Judokisa"><button type="button" class="hm" id="hb" data-a="menu" aria-expanded="${S.menu}">${mark()}${i("menu")}<span>Valikko${words(", ylläpidossa ")}</span></button>
+ <nav class="web" aria-label="Päävalikko">${a("home","Kilpailut",pub()?"on":"",pub()?`aria-current="${S.view==="home"?"page":"true"}"`:"")}${a("x","Seurat")}${a("x","Materiaalit")}${a("omat","Omat",S.view==="omat"?"on":"",S.view==="omat"?'aria-current="page"':"")}${isAdmin()?a("users","Ylläpito"+mark()+words(),inAdmin()?"on":"",adminCur("users")):""}</nav>
+ <div class="acts web">${a("x","Haku")}${a("x","EN")}<button type="button" class="acct" id="acct" data-a="menu" aria-expanded="${S.menu}"><span class="av" aria-hidden="true">${initials(me)}</span>${full(me)}${i("down")}</button>${S.menu?`<div class="pop"><p class="me"><b>${full(me)}</b>${isAdmin()?'<br><span class="meta">Pääkäyttäjä</span>':""}</p>${menuItems()}${signOut()}</div>`:""}</div></div></header>${inAdmin()?subNav():""}${S.later.length||S.extra?`<div class="mock" lang="en"><b>${S.later.length?"Preview of later slices, not part of 9b":"The number is made up, and only two of the rows are drawn"}</b></div>`:""}
+ <main>${back?a(back[1],i("left")+back[0],"crumb web"):""}${{home,video,omat,users,requests,person}[S.view]()}</main>
+ <footer class="ftr"><div>Judokisa · Suomen Judoliitto</div></footer>
+ <nav class="bar phone" aria-label="Päävalikko">${a("home",i("cal")+"Kilpailut",pub()&&!S.menu?"on":"",S.view==="home"?'aria-current="page"':"")}${a("x",i("search")+"Haku")}${a("omat",i("user")+"Omat",S.view==="omat"&&!S.menu?"on":"",S.view==="omat"?'aria-current="page"':"")}<button type="button" id="mb" data-a="menu" class="${S.menu?"on":""}" aria-expanded="${S.menu}"><span class="ic">${i("menu")}${mark()}</span><span>Valikko${words(", ylläpidossa ")}</span></button></nav></div>
+ ${S.menu?`<div class="veil phone"><div class="dlg menu" role="dialog" aria-modal="true" aria-label="Valikko"><header><h2 id="mt" tabindex="-1">Valikko</h2><button type="button" class="x" data-a="menu" aria-label="Sulje valikko">${i("x")}</button></header>${adminRow()}${noBar()?a("home",`Kilpailut${i("chev")}`,"item")+a("x",`Haku${i("chev")}`,"item")+a("omat",`Omat${i("chev")}`,"item"):""}${a("x",`Seurat${i("chev")}`,"item")}<p class="cap">${full(me)}</p>${menuItems()}<div class="lang"><span class="cap">Kieli</span><span class="seg"><span>Suomi</span><span>English</span></span></div>${signOut()}</div></div>`:""}
+ ${S.dlg?dialog():""}`;
+ if(live.textContent!==S.msg)live.textContent=S.msg;
+ if(!inFrame){const el=document.getElementById(focus||keep);el?.focus({preventScroll:!focus})}
+ else parent.postMessage({h:Math.ceil(document.documentElement.scrollHeight),s:location.search},"*")}
+
+app.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el||el.disabled)return;const [act,...rest]=el.dataset.a.split(":"),arg=rest.join(":");if(el.id!=="views")e.preventDefault();
+ let focus;
+ if(act==="x")return;
+ if(["home","omat","users","requests"].includes(act)){Object.assign(S,{view:act,menu:false,msg:"",err:{}});scrollTo(0,0);focus="top"}
+ if(act==="menu"){S.menu=!S.menu;focus=S.menu&&innerWidth<1024?"mt":menuButton()}
+ if(act==="open"){open(arg);scrollTo(0,0);focus="top"}
+ if(act==="retry"){S.failed=false;focus="top"}
+ if(act==="more")S.shown+=10;
+ if(act==="clear"){Object.assign(S,{q:"",login:"",role:"",searched:false,shown:10,err:{}});focus="q"}
+ if(act==="views")S.views=!S.views;
+ if(act==="dlg"){Object.assign(S,{dlg:arg,err:{},msg:"",how:"",text:"",mail:""});focus="dt"}
+ if(act==="close"){closeDialog();return}
+ render(focus)});
+/* Focus returns to the button that opened the dialog. A request that is gone reads the list again. */
+function closeDialog(){const from=S.dlg;S.dlg=null;S.err={};
+ if(S.stale){S.stale=false;REQ=REQ.filter(r=>r.id!==from.split(":")[1]);render("top");return}
+ render();app.querySelector(`[data-a="dlg:${from}"]`)?.focus()}
+addEventListener("keydown",e=>{if(e.key==="Escape"){if(S.dlg)closeDialog();else if(S.menu){S.menu=false;render(menuButton())}}});
+app.addEventListener("change",e=>{if(e.target.name==="how"){S.how=e.target.value;document.getElementById("text-l").textContent=noteLabel()}});
+app.addEventListener("submit",e=>{e.preventDefault();let focus;
+ if(e.target.dataset.form==="search"){Object.assign(S,Object.fromEntries(new FormData(e.target)),{shown:10});const ok=S.q.trim().length>1||S.role||["deactivated","blacklisted"].includes(S.login);S.searched=!!ok;S.err=ok?{}:{q:"Kirjoita vähintään 2 merkkiä tai valitse rooli."};if(!ok)focus="q"}
+ if(e.target.dataset.form==="confirm")focus=confirmDialog(e.target);
+ render(focus);if(focus==="top")scrollTo(0,0)});
+
+/* ---- Screens ---- */
+const at=x=>()=>Object.assign(S,x),go=(id,x={})=>()=>{open(id);Object.assign(S,x)};
+/* name: [title, notes, setup, isDialog] */
+const SCREENS={
+"home-tasks":["Highlight: any page, tasks wait","What Kaisa sees right after signing in, here on the calendar. On the web the number is on “Ylläpito”; on the phone it is on the Valikko button, because the bottom bar keeps its four items (BR-UI-012). The badge on navy is new: navy-800 on sky-500, the colours of the accent button. It stands in the room that the tab already has, so nothing moves when it appears. A screen reader hears “Ylläpito, 2 odottaa päätöstä”.",at({}),1],
+"menu-tasks":["Highlight: Valikko","On the phone the number leads from the Valikko button to the row “Ylläpito”, which says in words what it means. On the web the account menu doesn't list the administration, so the number stays on the tab.",at({menu:true}),1],
+"header-menu-tasks":["Highlight: the bottom bar is hidden","On the video page, in a task with its own action bar and in a low window the phone header has the Valikko button, so the number is there (BR-UI-011). The page is simplified. On the web nothing differs.",at({view:"video"}),1],
+"omat-tasks":["Highlight: Omat","The person's own start page also says what waits, with a link to each kind. It can't be dismissed. Its place is settled before the content under it is shown: on Omat that content waits until the number has been read or has failed, so nothing is pushed down (BR-ADM-020).",at({view:"omat"})],
+"home-none":["Highlight: nothing waits","Exactly as in slice 9a. A failed or unfinished reading looks the same.",()=>{REQ=[]},1],
+"omat-later":["PREVIEW, not part of 9b: later kinds","How later slices join: each adds one link to the notice and its count to the sum, here 2 + 3 + 1 = 6. Duplicates come with slice 9c and data requests with 9d. Their names and numbers are made up.",at({view:"omat",later:[[3,"mahdollista kaksoiskappaletta"],[1,"tietopyyntö"]]})],
+"requests":["Requests: two wait","The one that ends first is first. At most 7 days left is told with a mark, a colour and words. Only the birth year and the club, no contact details (BR-ADM-022). The names lead to the persons' pages, and opening one is recorded. The sub navigation is the approved preview of slice 9a, with the views that exist now.",at({view:"requests"})],
+"requests-empty":["Requests: nothing waits","No number anywhere.",()=>{REQ=[];S.view="requests"}],
+"requests-error":["Requests: loading failed","The number is read separately, so it can still show.",at({view:"requests",failed:true})],
+"requests-many":["Requests: more than 99","The badges say 99+; a screen reader hears the real number, 112.",at({view:"requests",extra:110})],
+"approve":["Dialog: approve","Says who becomes whose guardian and what it allows, and asks how it was checked (BR-ADM-023). The button works from the start.",at({view:"requests",dlg:"approve:r1"}),1],
+"approve-missing":["Dialog: approve, no choice made","The missing choice is pointed out and gets the focus. “Muulla tavalla” without a note is pointed out the same way.",at({view:"requests",dlg:"approve:r1",err:{how:ERR.how}}),1],
+"reject":["Dialog: reject","No reason is asked (BR-ADM-024).",at({view:"requests",dlg:"reject:r2"}),1],
+"decided-elsewhere":["Dialog: somebody else decided","The same text when the request has expired. Closing reads the list again.",at({view:"requests",dlg:"approve:r1",stale:true}),1],
+"requests-done":["Requests: one decided","The decision is confirmed on the page and to a screen reader, and every number is now 1.",()=>{Object.assign(S,{view:"requests",dlg:"approve:r1",how:"phone"});confirmDialog(app)}],
+"family-remove":["Person: remove a guardian","In the family section, beside the guardian. On the phone the section comes after the person's details, login and roles, as in slice 9a.",go("eetu")],
+"dialog-remove-warn":["Dialog: remove the only guardian","Eetu (9) has no login and no other guardian. It warns and doesn't prevent (BR-ADM-026). If the guardian had made an invitation to the child's own login, one more line would say that it stops working.",go("eetu",{dlg:"unguard:sanna"}),1],
+"dialog-remove":["Dialog: remove, no warning","Iida (14) has her own login, so she can decide herself.",go("iida",{dlg:"unguard:sanna"}),1],
+"family-own-child":["Person: one's own child","Sanna is here an Administrator too, and Katja is Eetu's second guardian. No buttons, and the reason, which also covers a former guardian and one who has asked to be a guardian (BR-ADM-025).",()=>{P.sanna.roles.administrator="1.11.2026";P.eetu.guardians.push("katja");S.me="sanna";open("eetu")}],
+"family-request-waits":["Person: a request that waits for an Administrator","It is decided on Pyynnöt only, so that there is one place for it.",go("veeti")],
+"family-request-family":["Person: a request that the family decides","Aino (15) has her own login and decides herself. It isn't a task, so it isn't in the number.",go("aino")],
+"login-none":["Person: invite to an own login","At any age (BR-ADM-027).",go("lauri")],
+"dialog-invite":["Dialog: invite","The texts of the guardians' own invitation, and how the address was checked: the same question as when approving a guardian.",go("lauri",{dlg:"invite"}),1],
+"dialog-invite-child":["Dialog: invite, 13 to 17 years","Sofia (15) could approve her own guardians with the login, so the dialog says why the address must be hers. For a child under 13 it asks instead whether a guardian has asked for the login; try Eetu. With guardians it also says that they keep their rights.",go("sofia",{dlg:"invite"}),1],
+"dialog-invite-in-use":["Dialog: invite, address in use","Nothing is sent.",go("lauri",{dlg:"invite",mail:"heidi.laine@example.com",how:"phone",err:{mail:ERR.used}}),1],
+"login-invited":["Person: invited","The dates but never the address. A new invitation replaces the earlier one. “Peru kutsu” asks first, as in the guardians' own view.",()=>{P.lauri.invited=["20.11.2026","4.12.2026","kaisa"];HIST.lauri=[["20.11.2026 klo 10.15","Kaisa Nieminen","Kutsu omiin tunnuksiin. Tarkistettu: puhelimitse.","–","Voimassa 4.12.2026 asti"]];open("lauri")}]};
+
+const wanted=new URLSearchParams(location.search).get("s");
+if(SCREENS[wanted]){
+ if(!inFrame){document.body.insertAdjacentHTML("beforeend",`<div class="mock"><b>Malli</b><a href="?">Kaikki näkymät</a><label>Näkymä <select>${Object.entries(SCREENS).map(([k,[t]])=>`<option value="${k}" ${k===wanted?"selected":""} lang="en">${t}</option>`).join("")}</select></label></div>`);document.querySelector(".mock select").onchange=e=>location.search="?s="+e.target.value}
+ document.body.append(app,live);SCREENS[wanted][2]();render();document.fonts?.ready.then(()=>inFrame&&render());
+}else{
+ document.documentElement.lang="en";
+ const frame=(k,w,h,s)=>`<div class="frame" data-k="?s=${k}" data-w="${w}" data-s="${s}" style="width:${w*s}px;height:${h*s}px"><iframe title="${SCREENS[k][0]}, ${w} px" src="?s=${k}" style="width:${w}px;height:${h}px;transform:scale(${s})"></iframe></div>`;
+ document.body.innerHTML=`<div class="board"><h1>Admin: waiting tasks and family help</h1><p>Draft mockup of slice 9b. Web at 1440 px, phone at 390 px. “Open” shows one screen at full size, where the links, dialogs and decisions work until the page is reloaded.</p>
+ <section><h2>Screens</h2><ul>${Object.entries(SCREENS).map(([k,[t]])=>`<li><a href="#${k}">${t}</a></li>`).join("")}</ul></section><section><h2>Finnish terms</h2><ul><li>To confirm: Pyynnöt; “2 odottaa päätöstä”; Pääkäyttäjän päätöstä odottaa; Seuran kautta, Puhelimitse, Tavattu henkilökohtaisesti, Muulla tavalla.</li><li>As in slice 9a and the family pages: Pääkäyttäjä, Huoltajapyyntö, Hyväksy, Hylkää, Kutsu omiin tunnuksiin, Uusi kutsu, Peru kutsu.</li></ul></section>
+ ${Object.entries(SCREENS).map(([k,[t,d,,dlg]],n)=>`<section id="${k}"><h2>${n+1}. ${t}</h2>${d?`<p>${d}</p>`:""}<a href="?s=${k}">Open: ${k}</a><div class="frames" ${dlg?"":"data-fit"}>${frame(k,1440,900,.55)}${frame(k,390,844,.8)}</div></section>`).join("")}</div>`;
+ /* Full-page screens tell their height, so that nothing is cut off. */
+ addEventListener("message",e=>{if(!e.data?.h)return;for(const f of document.querySelectorAll("[data-fit] .frame"))if(f.firstChild.contentWindow===e.source){const h=Math.max(e.data.h,f.dataset.w>1000?700:844);f.firstChild.style.height=h+"px";f.style.height=h*f.dataset.s+"px"}});
+}
+</script>
+</body>
+</html>
