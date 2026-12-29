@@ -1,9 +1,10 @@
 // listCompetitionEntries (features/registration-organizers.md BR-REG-101, BR-REG-102): every entry
 // of a competition, in every status, for the holders of `registration.view_all`. The answer is
 // built field by field: a new column can't reach it (authorization.md §8).
+import { authorize } from "@judokisa/authz";
 import { isUuidV7 } from "@judokisa/db";
 import { badRequest, cursorParam, encodeCursor, limitParam, singleParam } from "../paging.ts";
-import { recordOpenings } from "../persons/person-viewed.ts";
+import { recordOpenings, withoutAdministrator } from "../persons/person-viewed.ts";
 import { problem } from "../problem.ts";
 import type { ApiResult, Database, RequestContext } from "../route.ts";
 import { loadEntryViews, type EntryView } from "./entry-view.ts";
@@ -183,17 +184,17 @@ export async function listCompetitionEntries({
   const ids = await loadIds(db, competitionId, page, flag === null ? limit + 1 : null);
   const details = await loadParticipantDetails(db, ids);
   const found = (await loadEntryViews(db, principal, ids, now))
-    .map(({ view, opening }) => ({
-      item: competitionEntry(view, details.get(view.id) ?? []),
-      opening,
-    }))
-    .filter(({ item }) => flag === null || item.flags.includes(flag));
-  const answered = found.slice(0, limit);
-  const items = answered.map(({ item }) => item);
+    .map(({ view }) => competitionEntry(view, details.get(view.id) ?? []))
+    .filter(({ flags }) => flag === null || flags.includes(flag));
+  const items = found.slice(0, limit);
   const last = found.length > limit ? items.at(-1) : undefined;
   const nextCursor = last ? encodeCursor(filtersOf(page), [last.id], now) : null;
-  // One entry for the whole list, however many people and pages it has (BR-ADM-018).
-  if (answered.some(({ opening }) => opening.personIds.length > 0))
+  // One entry for the whole list, however many people and pages it has (BR-ADM-018). It shows more
+  // than one's own or a member's entry does, so only a role in the competition gives all of it.
+  const others = authorize(withoutAdministrator(principal), "registration.view_all", {
+    competitionId,
+  });
+  if (items.length > 0 && !others.allowed)
     await recordOpenings(services, principal, "competition", [competitionId]);
   return { body: { items, nextCursor } };
 }

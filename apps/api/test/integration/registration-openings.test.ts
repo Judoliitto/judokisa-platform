@@ -232,6 +232,7 @@ describe("BR-ADM-018: an Administrator's reading of registrations", () => {
       await read();
       assert.equal((await openings()).length, 2);
       // Another competition is another list.
+      later(61);
       await answer("kaisa", list(TALVIJUDO));
       assert.deepEqual((await openings()).at(-1), [account("kaisa"), "competition", TALVIJUDO]);
     });
@@ -242,10 +243,19 @@ describe("BR-ADM-018: an Administrator's reading of registrations", () => {
       assert.deepEqual(await openings(), []);
     });
 
+    it("a list with only the Administrator's own child is still the organizers' list", async () => {
+      await makeAdministrator("sanna");
+      await query("UPDATE entries SET status = 'withdrawn' WHERE id = $1", [entries.iida]);
+      const { items } = await answer<Page>("sanna", list(LAHTI, "?status=withdrawn"));
+      assert.equal(items.length, 1);
+      assert.deepEqual(await openings(), [[account("sanna"), "competition", LAHTI]]);
+    });
+
     it("AC-ADM-018: a club's members make one entry about the club", async () => {
       assert.ok(
         (await readAll("kaisa", (search) => members(club.tampere, `&limit=5${search}`))) > 1,
       );
+      later(1);
       await answer("kaisa", members(club.jukara));
       await answer("kaisa", members(club.jukara));
       assert.deepEqual(await openings(), [
