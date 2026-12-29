@@ -166,7 +166,7 @@ Missing date of birth (migrated persons): the person is treated as a **minor** f
 **An Administrator's own record (`BR-ADM-009`).** On a role holder's own record, the Administrator role adds nothing that the age rules deny. The layer decides it in one place (`packages/authz/src/authorize.ts`), and a missing date of birth counts as a minor here too:
 
 - A minor who is an Administrator can't change their own identity fields or remove their own guardian. They approve or reject a guardian request only as the athlete, from 13. Under 13 they also can't manage their own helpers or club memberships, or change their own picture or page visibility.
-- No Administrator moves their own date of birth across 13 or 18 (`BR-ID-025`), at any age. Another Administrator does it (Q191, working assumption).
+- No Administrator moves their own date of birth across 13 or 18 (`BR-ID-025`), at any age. Another Administrator does it (Q191).
 - What they may do to other people's records doesn't depend on their age.
 
 A denied action answers 403, because the person sees their own record.
@@ -427,5 +427,4 @@ Answered while writing this spec: Q46 (section 5.1, BR-AUTH-021), Q47 (permissio
 | Q93 — Missing ID on a 403 operation (answered) | Answered like an existing record the caller is not covered for | Section 10 |
 | Q25 | Every kata/team participant must be covered, otherwise the other side confirms | BR-AUTH-013 |
 | Q40 — Second factor for federation roles | Not required in the first version | Section 3 |
-| Q191 — An Administrator's own date of birth across 13 or 18 | Another Administrator makes the change | Section 7, BR-ID-025, BR-ADM-009 |
 | Q132 — 403 or 404 on the organizers' entry list (answered) | 403 for every signed-in caller without `registration.view_all` there, also for a competition that does not exist | `AC-AUTH-006`, `AC-REG-101` |

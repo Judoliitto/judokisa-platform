@@ -11,7 +11,7 @@
 
 ## 1. Goal
 
-Let the federation's Administrators find a person, correct their details, decide who has a federation role, and shut an account out when needed. Today this needs a developer. Because an Administrator can open anybody's details, also children's, each opening and each change leaves a record.
+Let the federation's Administrators find a person, correct their details, decide who has a federation role, and shut an account out when needed. Today this needs a developer. Because an Administrator can open anybody's details, also children's, openings and changes leave a record.
 
 ## 2. Scope
 
@@ -39,7 +39,7 @@ Let the federation's Administrators find a person, correct their details, decide
 | Account | `blacklisted_at`, `blacklist_reason`, `deactivated_at` | The reason is personal data and is shown to Administrators only. Cleared on reactivation; it stays in the audit entry |
 | Account | `last_sign_in_at` | Shown on the person's page |
 | Derived: **active Administrator** | An account with the role `administrator` that is neither blacklisted nor deactivated | BR-ADM-010 |
-| AuditEntry | New actions: `person_viewed`, `federation_role_granted`, `federation_role_removed`, `account_deactivated`, `account_blacklisted`, `account_reactivated` | Section 9 |
+| AuditEntry | New actions: `person_viewed`, `person_list_viewed`, `federation_role_granted`, `federation_role_removed`, `account_deactivated`, `account_blacklisted`, `account_reactivated` | Section 9 |
 
 ## 4. API
 
@@ -47,7 +47,7 @@ Let the federation's Administrators find a person, correct their details, decide
 |---|---|---|---|---|
 | `searchUsers` | `POST /users/search` | `user.manage` | No | Body: `q`, `role`, `accountStatus`, `hasLogin`, `cursor` (BR-ADM-001, BR-ADM-002). 50 to a page, by last name, first name and ID. The search text is never in the URL or in logs, and a cursor is bound to its search |
 | `getUser` | `GET /users/{personId}` | `user.manage` | No | The person, the account, all their roles and their family links, and the children of BR-ADM-016. Has the person's `ETag` for `updatePerson`. Writes the audit entry of BR-ADM-004 |
-| `listUserHistory` | `GET /users/{personId}/history` | `audit_log.view` | No | BR-ADM-014. Newest first, cursor pagination. Counts as opening the person, unless the same Administrator's opening was recorded within the last hour (Q196) |
+| `listUserHistory` | `GET /users/{personId}/history` | `audit_log.view` | No | BR-ADM-014. Newest first, cursor pagination. Counts as opening the person (BR-ADM-004) |
 | `grantFederationRole` | `POST /accounts/{accountId}/federation-roles` | `user.manage` | No | Body: `role`. A role already held changes nothing. 409 `account_not_active` (BR-ADM-009) |
 | `removeFederationRole` | `POST /accounts/{accountId}/federation-roles/{role}/remove` | `user.manage` | No | A role that isn't held changes nothing. 409 `own_administrator_role`, 409 `last_administrator` |
 | `deactivateAccount` | `POST /accounts/{accountId}/deactivate` | `user.manage` | No | 409 `own_account`, 409 `last_administrator` |
@@ -89,7 +89,8 @@ The screens follow [design/admin-users-mockup.html](../design/admin-users-mockup
 | `BR-ADM-001` | A search covers every Person, with or without an account, except those merged away or erased. The text matches a name (every word is found in the name, case and accents ignored) or is the exact sign-in or contact email | §4.14, §8 |
 | `BR-ADM-002` | A search needs a text of at least two characters, a federation role, or the account status deactivated or blacklisted. "Has a login" only narrows another choice. So the whole register is never listed by default | §7 Privacy by Design |
 | `BR-ADM-003` | A search result has only the name, birth year, club, login status and federation roles. Contact details, the full date of birth and the reason for a blacklist are only on the person's page | §7 Privacy by Design |
-| `BR-ADM-004` | An audit entry records each time an Administrator opens another person's page (`getUser`), and each other time that a person's details are returned only because the caller is an Administrator, for example with `getPerson`. It says who opened whose details and when. If the entry can't be written, the details are not returned. Opening one's own details isn't recorded, nor is a guardian opening their child's profile in Omat | §2.8, Q186 |
+| `BR-ADM-004` | An audit entry records that an Administrator opened another person's page (`getUser`), or got a person's details in another way only because of the Administrator role, for example with `getPerson`. It says who opened whose details and when. No new entry is written when one by the same Administrator about the same person is less than an hour old. The hour counts from that entry, so repeated openings don't extend it. The API decides this, for every operation that returns the details (section 9). If a needed entry can't be written, the details are not returned. The limit never applies to changes: each one is recorded. Opening one's own details isn't recorded, nor is a guardian opening their child's profile in Omat | §2.8, Q186, Q196, Q206 |
+| `BR-ADM-018` | Registrations follow BR-ADM-004, with the same one-hour limit. A single registration (`getEntry`, `updateEntry`, `withdrawEntry`, `promoteEntry`, `createEntries`) is recorded about each participant. A list is recorded once, not for each person: a competition's registrations (`listCompetitionEntries`) about the competition, and a club's members (`getRegistrationOptions` with `clubId`) or their registrations (`listMyEntries`) about the club. Only details that the caller gets solely through the Administrator role count. So nothing is recorded for the competition's Competition Managers and Competition Responsibles, or for Club Representatives, guardians and people reading their own registrations, when that relationship already gives them everything returned. Public lists and browsing competitions aren't recorded | §2.8, Q195, authorization.md §8 |
 
 ### Changing details
 
@@ -163,9 +164,15 @@ Verifies: `BR-ADM-004`
 When Kaisa opens Eetu Lehtinen's page
 Then an audit entry says that Kaisa's account opened Eetu's details, and when
 When she reads the same person with getPerson
+Then no new entry is written
+When she corrects Eetu's date of birth 50 minutes after the first opening, and the page reads him again
+Then the change is recorded, but no new opening
+When she opens the page an hour after the first opening
+Then a second opening is recorded
+When another Administrator opens Eetu's page, or Kaisa opens Iida's
 Then that is recorded too
-When the audit entry can't be written
-Then the answer is an error without Eetu's details
+When a needed audit entry can't be written
+Then the answer is an error without the person's details
 ```
 
 ### `AC-ADM-005` — An Administrator who is also a guardian
@@ -303,16 +310,35 @@ Then "Ylläpito" is a group of its own above her personal links
 And the bottom bar has the same four items as for everyone
 ```
 
+### `AC-ADM-018` — An Administrator's reading of registrations is recorded
+Verifies: `BR-ADM-018`
+```gherkin
+When Kaisa reads all the pages of the registrations of Lahden Marraskuun Judo 2026, twice within an hour
+Then one audit entry says that she read that competition's registrations
+When she opens Iida Lehtinen's registration there and changes its weight class
+Then one opening of Iida's details is recorded, and the change
+When she reads the registration options of the members of Vantaan Jukara
+Then one audit entry says that she read that club's people
+When Leena Virtanen, the competition's Competition Manager, has also been made an Administrator and reads the same registrations
+Then no opening is recorded
+When a Club Representative of Vantaan Jukara has also been made an Administrator and lists the club's registrations, with contact details that only the Administrator role shows
+Then one audit entry says that they read that club's people
+When Sanna Lehtinen, also made an Administrator, opens the registration of her child Iida
+Then no opening is recorded
+```
+
 ## 8. Notifications
 
 None in slice 9a. Whether Administrators are told about a new Administrator is Q188.
 
 ## 9. Audit, privacy and logging
 
-- **Audit entries** (§2.8): a person's details opened, a person changed, a role granted or removed, an account deactivated, blacklisted or reactivated. Each names the Administrator's account and is written in the same transaction as what it records.
-- **`person_viewed`** is written after the details are read and before they are answered. Besides `getUser`, `listUserHistory` and `getPerson` it is written by the other operations that return one person's details only because the caller is an Administrator: `listPersonDelegations`, `getCompetitorRecord`, `getRegistrationOptions` with `personId`, and an `updatePerson` that changes nothing. Reading registrations isn't recorded yet, neither a competition's list nor a single one, as `getEntry` returns it (Q195).
+- **Audit entries** (§2.8): a person's details opened, a person changed, a role granted or removed, an account deactivated, blacklisted or reactivated. Each names the Administrator's account. A change and its entry are written in the same transaction.
+- **`person_viewed`** is written after the details are read and before they are answered. Besides `getUser`, `listUserHistory` and `getPerson` it is written by the other operations that return one person's details only because the caller is an Administrator: `listPersonDelegations`, `getCompetitorRecord`, `getRegistrationOptions` with `personId`, an `updatePerson` that changes nothing, and the operations on a single registration (BR-ADM-018). `createEntries` counts for each person whose entry it makes, or checks in a dry run.
+- **`person_list_viewed`** is written in the same way for the lists of BR-ADM-018. It is about the competition or the club, so it isn't in anyone's change history. An empty list isn't recorded. The download for JudoShiai keeps its own entry, `judoshiai_file_downloaded`, each time.
+- **The one-hour limit** (BR-ADM-004) is checked in the transaction that writes the entry, separately for each Administrator and each person, competition or club. All the operations share it, so the pages of a list, or a page that reads a person again, make one entry. Two requests at the same moment may both be recorded. An entry exactly an hour old no longer counts.
 - **Contact fields** are `phone`, `email`, `defaultCategoryCode` and `defaultWeightClass`, those that need `edit_contact`. The entry `person_changed` keeps their names in `after.contactFields`.
-- **`person_viewed`** has no personal values, only the two IDs. It is kept for 2 years like the rest (Q9), and is part of the person's own data export with the Administrator's name left out (privacy-and-data.md §5.1).
+- **Both** have no personal values, only the two IDs, and are kept for 2 years like the rest (Q9). `person_viewed` is part of the person's own data export with the Administrator's name left out (privacy-and-data.md §5.1).
 - **The blacklist reason** is free text about a person. The dialog asks for facts only. Erasure clears it from the account and from the audit entries (privacy-and-data.md §5.2).
 - **Never logged:** search texts, reasons and changed values (hard rule 2).
 - **Analytics:** page views only, without events or IDs (BR-PRV-017).
@@ -322,7 +348,7 @@ None in slice 9a. Whether Administrators are told about a new Administrator is Q
 - **A merged person's address:** the page of the kept person opens.
 - **An erased person:** isn't found by search. The page of an erased person shows the name and the history, and nothing can be changed.
 - **Two Administrators edit the same person:** the later save is refused with 412 (`If-Match`), and the page offers the new details.
-- **After a role or a status is changed**, the page follows the operation's answer and reads only the history again: reading the person again would record another opening. The answer has no times, so the page shows today's date for the change.
+- **After a role or a status is changed**, the page follows the operation's answer and reads only the history again: the person's details haven't changed. The answer has no times, so the page shows today's date for the change.
 - **The role is removed while the Administrator has a page open:** the next request answers 403, and the page changes to "not found".
 - **A minor with the Administrator role:** may change other people's records like any Administrator, but the age rules hold for their own (BR-ADM-009). Another Administrator or a guardian makes those changes.
 - **A blacklisted account is deactivated, or the other way round:** the later choice replaces the earlier one. Reactivating ends both. Blacklisting again with another reason replaces the reason and the time.
@@ -338,9 +364,6 @@ None in slice 9a. Whether Administrators are told about a new Administrator is Q
 | Q9 — How long audit entries are kept | 2 years, also for `person_viewed` | Section 9 |
 | Q40 — A second sign-in factor for federation roles | Not required | Out of scope of 9a |
 | Q188 — Are the other Administrators told about a new Administrator | No, it shows only in the history | Section 8 |
-| Q192 — Is each search recorded too | No, only the opening of a person | `searchUsers`, BR-ADM-004 |
-| Q193 — Details of changing roles and account statuses | As in sections 4 and 10 | Sections 4 and 10 |
-| Q195 — Is an Administrator's reading of registrations recorded for each person | Not yet, neither for lists nor for a single registration; one person's registration options are | BR-ADM-004 |
-| Q196 — Details of recording openings and contact changes | As in sections 4 and 9 | BR-ADM-004, BR-ADM-007 |
-| Q206 — Details of a person's page | As in open-questions.md: a saved date of birth reads the person again | BR-ADM-004, BR-ADM-006 |
+| Q196 — Remaining details of recording openings and contact changes | As in open-questions.md and section 9 | BR-ADM-004, BR-ADM-007 |
+| Q206 — Remaining details of a person's page | As in open-questions.md | BR-ADM-006, section 10 |
 | Q207 — Changing a blacklist | As in open-questions.md: only taking it off is offered | Section 5 |
