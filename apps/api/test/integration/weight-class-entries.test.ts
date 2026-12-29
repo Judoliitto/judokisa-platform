@@ -18,6 +18,7 @@ import { createApp } from "../../src/app.ts";
 import type { ManagedCompetition } from "../../src/competitions/management.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
 import { routes } from "../../src/routes/index.ts";
+import { snapshotTables } from "../seeded-tables.ts";
 import { testIntegrations } from "../services.ts";
 
 const db = throwAwayDatabase();
@@ -123,8 +124,7 @@ describe("the entries of each weight class", () => {
         "INSERT INTO competition_staff (id, account_id, competition_id, role) VALUES ($1, $2, $3, 'competition_manager')",
         [id(4512), LEENA, TALVIJUDO],
       );
-    for (const table of ["category_weight_classes", "entries"])
-      await query(`CREATE TABLE seeded_${table} AS SELECT * FROM ${table}`);
+    await snapshotTables(db.pool(), ["category_weight_classes", "entries"]);
   });
   beforeEach(async () => {
     for (const table of ["category_weight_classes", "entries"]) {

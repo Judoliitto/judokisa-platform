@@ -19,6 +19,7 @@ import type { ManagedCompetition } from "../../src/competitions/management.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
 import type { EntryView } from "../../src/registration/entry-view.ts";
 import { routes } from "../../src/routes/index.ts";
+import { snapshotTables } from "../seeded-tables.ts";
 import { testIntegrations } from "../services.ts";
 
 const db = throwAwayDatabase();
@@ -152,8 +153,7 @@ describe("editing a competition that has entries", () => {
       "INSERT INTO competition_staff (id, account_id, competition_id, role) VALUES ($1, $2, $3, 'competition_manager')",
       [id(4511), account.heidi, TALVIJUDO],
     );
-    for (const table of ["competitions", "categories"])
-      await query(`CREATE TABLE seeded_${table} AS SELECT * FROM ${table}`);
+    await snapshotTables(db.pool(), ["competitions", "categories"]);
   });
   beforeEach(async () => {
     for (const table of ["entry_extra_values", "extra_field_definitions"])

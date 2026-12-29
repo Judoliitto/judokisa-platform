@@ -32,7 +32,7 @@ async function command(...args: string[]): Promise<string> {
   const env = {
     JUDOKISA_ENV: "local",
     JUDOKISA_CLOCK: clock.now().toISOString(),
-    DATABASE_URL: db.url(),
+    ...db.env(),
   };
   const code = await runAppKeyCli({ args, env, print: (line) => lines.push(line) });
   assert.equal(code, 0);

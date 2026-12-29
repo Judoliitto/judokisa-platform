@@ -359,7 +359,7 @@ describe("complete-competitions job", () => {
           PATH: process.env["PATH"] ?? "",
           JUDOKISA_ENV: "local",
           JUDOKISA_CLOCK: "2026-11-30T10:00:00+02:00",
-          DATABASE_URL: db.url(),
+          ...db.env(),
         },
         encoding: "utf8",
         timeout: 20_000,

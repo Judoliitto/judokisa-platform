@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { createTransactionRunner, type RetryInfo } from "../../src/transaction.ts";
-import { throwAwayDatabase } from "./helpers.ts";
+import { onDsql, throwAwayDatabase } from "./helpers.ts";
 
 const db = throwAwayDatabase();
 
@@ -58,7 +58,8 @@ describe("retry wrapper against PostgreSQL", () => {
   });
 });
 
-describe("test database", () => {
+// DSQL has only REPEATABLE READ.
+describe("test database", { skip: onDsql }, () => {
   it("defaults to READ COMMITTED, so the wrapper's REPEATABLE READ is what makes conflicts", async () => {
     const { rows } = await db
       .pool()

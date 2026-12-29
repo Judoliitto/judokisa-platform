@@ -9,6 +9,7 @@ import { createApp } from "../../src/app.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
 import type { CompetitionEntry } from "../../src/registration/competition-entries.ts";
 import { routes } from "../../src/routes/index.ts";
+import { snapshotTables } from "../seeded-tables.ts";
 import { testIntegrations } from "../services.ts";
 
 const db = throwAwayDatabase();
@@ -118,8 +119,7 @@ describe("listCompetitionEntries", () => {
     await migrate(transactions(), clock, join(root, "packages/db/migrations"));
     await seed(transactions(), join(root, "packages/db/seed"), await readSeedSources(root));
     identity = await localIdentity(clock, transactions());
-    for (const table of RESTORED)
-      await query(`CREATE TABLE seeded_${table} AS SELECT * FROM ${table}`);
+    await snapshotTables(db.pool(), RESTORED);
   });
   beforeEach(async () => {
     clock.set(TODAY);

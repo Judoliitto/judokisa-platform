@@ -394,7 +394,9 @@ describe("family job", () => {
     });
 
     it("the end is not saved without its audit entry", async () => {
-      await query("ALTER TABLE audit_entries ADD CONSTRAINT test_refuse CHECK (action = 'none')");
+      await query(
+        "ALTER TABLE audit_entries ADD CONSTRAINT test_refuse CHECK (action = 'none') NOT VALID",
+      );
       try {
         assert.equal((await run()).ok, false);
       } finally {

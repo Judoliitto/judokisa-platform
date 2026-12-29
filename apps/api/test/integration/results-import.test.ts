@@ -16,7 +16,7 @@ import {
   type TransactionRunner,
   type Tx,
 } from "@judokisa/db";
-import { throwAwayDatabase } from "@judokisa/db/testing";
+import { onDsql, throwAwayDatabase } from "@judokisa/db/testing";
 import { encodeEntryId } from "@judokisa/format";
 import { createLogger } from "@judokisa/log";
 import type { CompetitionResults, ResultClass, ResultMatch } from "@judokisa/results";
@@ -855,12 +855,13 @@ describe("results import", () => {
     assert.equal(await readResultFiles(db.pool(), id(299), new Map()), null);
   });
 
-  describe("AC-RES-025: importing a folder locally", () => {
+  // The command refuses every database that isn't on this computer.
+  describe("AC-RES-025: importing a folder locally", { skip: onDsql }, () => {
     const run = async (folder: string, ...more: string[]) => {
       const lines: string[] = [];
       const code = await runLocalImport({
         args: ["savon-judo-2026", folder, ...more],
-        env: { JUDOKISA_ENV: "local", DATABASE_URL: db.url() },
+        env: { JUDOKISA_ENV: "local", ...db.env() },
         workingFolder: fixtures,
         print: (line) => lines.push(line),
       });
@@ -895,7 +896,7 @@ describe("results import", () => {
       const lines: string[] = [];
       const code = await runLocalImport({
         args: [demoCompetition, "demo", "--accept-warnings"],
-        env: { JUDOKISA_ENV: "local", DATABASE_URL: db.url() },
+        env: { JUDOKISA_ENV: "local", ...db.env() },
         workingFolder: fixtures,
         print: (line) => lines.push(line),
       });

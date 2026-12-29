@@ -4,8 +4,15 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
-import { before, beforeEach, describe, it } from "node:test";
-import { createTransactionRunner, migrate, readSeedSources, seed, type Clock } from "@judokisa/db";
+import { before, beforeEach, describe, it, type TestContext } from "node:test";
+import {
+  createTransactionRunner,
+  migrate,
+  readSeedSources,
+  seed,
+  type Clock,
+  type RetryInfo,
+} from "@judokisa/db";
 import { throwAwayDatabase } from "@judokisa/db/testing";
 import { createApp } from "../../src/app.ts";
 import { localIdentity } from "../../src/local-identity.ts";
@@ -23,7 +30,8 @@ const KAISA = id(4108);
 const TALVIJUDO = id(202);
 const MEN = id(40201);
 const REGISTERED = 231;
-const BURST = 40;
+/** 200 is ADR-0003's burst, for a run against DSQL (tools/dev/dsql-tests.mjs). */
+const BURST = Number(process.env["JUDOKISA_TEST_BURST"] ?? 40);
 
 interface Result {
   outcome: string;
@@ -36,9 +44,12 @@ describe("a burst of registrations for one competition", () => {
   let app: ReturnType<typeof createApp>;
   let accessToken: string;
   let personIds: string[];
+  let retries: RetryInfo[] = [];
 
   before(async () => {
-    const transactions = createTransactionRunner(db.pool());
+    const transactions = createTransactionRunner(db.pool(), {
+      onRetry: (info) => retries.push(info),
+    });
     await migrate(transactions, clock, join(root, "packages/db/migrations"));
     await seed(transactions, join(root, "packages/db/seed"), await readSeedSources(root));
     const identity = await localIdentity(clock, transactions);
@@ -68,7 +79,7 @@ describe("a burst of registrations for one competition", () => {
   });
 
   /** One request per person, all at once, with the competition limited to `maxEntries`. */
-  async function burst(maxEntries: number | null): Promise<Result[]> {
+  async function burst(maxEntries: number | null, t: TestContext): Promise<Result[]> {
     await db
       .pool()
       .query("UPDATE competitions SET registered_count = $2, max_entries = $3 WHERE id = $1", [
@@ -76,7 +87,9 @@ describe("a burst of registrations for one competition", () => {
         REGISTERED,
         maxEntries,
       ]);
-    return Promise.all(
+    retries = [];
+    const start = performance.now();
+    const answers = await Promise.all(
       personIds.map(async (personId) => {
         const response = await app.request(`/api/v1/competitions/${TALVIJUDO}/entries`, {
           method: "POST",
@@ -99,13 +112,24 @@ describe("a burst of registrations for one competition", () => {
           }),
         });
         const text = await response.text();
-        assert.equal(response.status, 200, text);
-        const [result] = (JSON.parse(text) as { results: Result[] }).results;
-        assert.ok(result);
-        assert.equal(result.outcome, "succeeded", text);
-        return result;
+        return { status: response.status, text, ms: performance.now() - start };
       }),
     );
+    const times = answers.map(({ ms }) => ms).sort((a, b) => a - b);
+    const at = (part: number) => Math.round(times[Math.ceil(times.length * part) - 1] ?? 0);
+    t.diagnostic(
+      `${String(BURST)} requests: ${String(retries.length)} retries, most for one write ` +
+        `${String(Math.max(0, ...retries.map(({ attempt }) => attempt)))}; ` +
+        `median ${String(at(0.5))} ms, 95 % ${String(at(0.95))} ms, slowest ${String(at(1))} ms; ` +
+        `refused ${String(answers.filter(({ status }) => status !== 200).length)}`,
+    );
+    return answers.map(({ status, text }) => {
+      assert.equal(status, 200, text);
+      const [result] = (JSON.parse(text) as { results: Result[] }).results;
+      assert.ok(result);
+      assert.equal(result.outcome, "succeeded", text);
+      return result;
+    });
   }
 
   async function counts() {
@@ -120,8 +144,8 @@ describe("a burst of registrations for one competition", () => {
     return rows[0];
   }
 
-  it("BR-REG-014: with free places, every request succeeds", async () => {
-    const results = await burst(null);
+  it("BR-REG-014: with free places, every request succeeds", async (t) => {
+    const results = await burst(null, t);
     assert.ok(results.every(({ status }) => status === "registered"));
     assert.deepEqual(await counts(), {
       competition: REGISTERED + BURST,
@@ -130,8 +154,8 @@ describe("a burst of registrations for one competition", () => {
     });
   });
 
-  it("AC-REG-012: for the last 5 places, 5 are registered and the rest wait in order", async () => {
-    const results = await burst(REGISTERED + 5);
+  it("AC-REG-012: for the last 5 places, 5 are registered and the rest wait in order", async (t) => {
+    const results = await burst(REGISTERED + 5, t);
     assert.equal(results.filter(({ status }) => status === "registered").length, 5);
     assert.deepEqual(await counts(), { competition: REGISTERED + 5, category: 5, added: 5 });
     // Each waiting request was told a place of its own, without gaps.
