@@ -91,6 +91,10 @@ const makeAdministrator = (name: Name) =>
     account(name),
   ]);
 
+const later = (minutes: number) => {
+  clock.set(new Date(start.getTime() + minutes * 60_000));
+};
+
 /** Every transaction that writes an audit entry fails. */
 const withoutAudit = (): TransactionRunner => ({
   write: (name, fn) =>
@@ -165,7 +169,7 @@ const name = ({ firstName, lastName }: { firstName: string; lastName: string }) 
 describe("a person's page and history for Administrators", () => {
   before(async () => {
     transactions = createTransactionRunner(db.pool(), {
-      forcedConflicts: ["person.view", "person.view_history", "person.update"],
+      forcedConflicts: ["person.view", "person.update"],
     });
     await migrate(transactions, clock, join(root, "packages/db/migrations"));
     await seed(transactions, join(root, "packages/db/seed"), await readSeedSources(root));
@@ -381,13 +385,65 @@ describe("a person's page and history for Administrators", () => {
   });
 
   describe("recording who opened whose details", () => {
-    it("AC-ADM-004: opening a person's details is recorded, also with getPerson", async () => {
+    it("AC-ADM-004: opening a person's details is recorded, and getPerson after it adds nothing", async () => {
       await open("eetu");
       assert.deepEqual(await audits(), [viewed("kaisa", "eetu")]);
       const [entry] = await query("SELECT occurred_at AS at FROM audit_entries");
       assert.deepEqual(entry?.["at"], start);
       assert.equal((await send("kaisa", "GET", `/persons/${person("eetu")}`)).status, 200);
+      assert.deepEqual(await audits(), [viewed("kaisa", "eetu")]);
+    });
+
+    it("AC-ADM-004: saving a date of birth and reading again give one opening and the change", async () => {
+      await open("eetu");
+      later(50);
+      assert.equal((await change("eetu", "kaisa", { dateOfBirth: "2017-03-15" })).status, 200);
+      await open("eetu");
+      await history("eetu");
+      assert.deepEqual(
+        (await audits()).map(({ action }) => action),
+        ["person_viewed", "person_changed"],
+      );
+      // Each change is recorded, whatever the limit.
+      assert.equal((await change("eetu", "kaisa", { dateOfBirth: "2017-03-14" })).status, 200);
+      assert.equal((await audits()).length, 3);
+    });
+
+    it("AC-ADM-004: the hour counts from the recorded opening, and repeats don't extend it", async () => {
+      await open("eetu");
+      later(59);
+      await open("eetu");
+      assert.equal((await audits()).length, 1);
+      later(60);
+      await open("eetu");
       assert.deepEqual(await audits(), [viewed("kaisa", "eetu"), viewed("kaisa", "eetu")]);
+      later(119);
+      await open("eetu");
+      assert.equal((await audits()).length, 2);
+    });
+
+    it("AC-ADM-004: another Administrator and another person each give a new opening", async () => {
+      await makeAdministrator("leena");
+      await open("eetu");
+      later(1);
+      await open("eetu", "leena");
+      later(2);
+      await open("iida");
+      later(3);
+      await open("eetu");
+      assert.deepEqual(await audits(), [
+        viewed("kaisa", "eetu"),
+        viewed("leena", "eetu"),
+        viewed("kaisa", "iida"),
+      ]);
+    });
+
+    it("AC-ADM-004: when no new entry is needed, the details are returned without writing one", async () => {
+      await open("eetu");
+      const again = await send("kaisa", "GET", `/users/${person("eetu")}`, {
+        runner: withoutAudit(),
+      });
+      assert.equal(again.status, 200);
     });
 
     /** Every operation that returns one person's details to somebody only as an Administrator. */
@@ -423,6 +479,13 @@ describe("a person's page and history for Administrators", () => {
         assert.deepEqual(await audits(), [viewed("kaisa", "eetu")], path);
         await query("DELETE FROM audit_entries");
       }
+    });
+
+    it("BR-ADM-004: all those operations within an hour make one entry", async () => {
+      for (const path of [...reads("eetu"), await options("eetu")])
+        assert.equal((await send("kaisa", "GET", path)).status, 200, path);
+      assert.equal((await change("eetu", "kaisa", { firstName: "Eetu" })).status, 200);
+      assert.deepEqual(await audits(), [viewed("kaisa", "eetu")]);
     });
 
     it("BR-ADM-004: a save that changes nothing returns the details, so it is recorded", async () => {
@@ -540,10 +603,6 @@ describe("a person's page and history for Administrators", () => {
   });
 
   describe("listUserHistory", () => {
-    const later = (minutes: number) => {
-      clock.set(new Date(start.getTime() + minutes * 60_000));
-    };
-
     it("AC-ADM-014: the changes and openings, newest first, and nothing done to others", async () => {
       assert.equal((await change("iida", "sanna", { firstName: "Iida Maria" })).status, 200);
       later(1);
@@ -635,7 +694,10 @@ describe("a person's page and history for Administrators", () => {
     });
 
     it("pages by the entry's time and ID, also when the times are the same", async () => {
-      for (let index = 0; index < 5; index += 1) await open("eetu");
+      // Opened first, so that reading the history below adds no entry between the pages.
+      await open("eetu");
+      for (const minor of ["1", "2", "3", "4", "5"])
+        assert.equal((await change("eetu", "sanna", { firstName: `Eetu ${minor}` })).status, 200);
       const seen = [];
       let cursor: string | null = null;
       do {
@@ -653,6 +715,7 @@ describe("a person's page and history for Administrators", () => {
 
     it("a cursor works only for the person it was made for", async () => {
       await open("eetu");
+      later(60);
       await open("eetu");
       const { nextCursor } = await history("eetu", "?limit=1");
       const path = `/users/${person("iida")}/history?cursor=${String(nextCursor)}`;
@@ -663,7 +726,7 @@ describe("a person's page and history for Administrators", () => {
       );
     });
 
-    it("Q196: reading it is part of an opening within the last hour, otherwise an opening", async () => {
+    it("BR-ADM-004: reading it is part of an opening within the last hour, otherwise an opening", async () => {
       await open("eetu");
       later(59);
       await history("eetu");

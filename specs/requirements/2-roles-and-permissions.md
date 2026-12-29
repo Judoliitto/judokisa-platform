@@ -141,7 +141,7 @@ Legend: ✓ = allowed · **own** = records the user created, records about thems
 The system records an audit entry (who, what, when, before/after values) for:
 - Federation role, competition staff and Club Representative assignments and removals, including the first Administrator made with the command
 - Deactivating, blacklisting and reactivating an account
-- An Administrator opening another person's page in the administration, and any other time a person's details are given to them only because they are an Administrator (Q186)
+- An Administrator opening another person's page in the administration, and any other time a person's details are given to them only because they are an Administrator (Q186). Repeated openings of the same person or list by the same Administrator are recorded at most once an hour (Q195, Q196)
 - Delegation requests, approvals (including the verification method), rejections, revocations, blocks and automatic expiry at 18
 - Sign-in email changes, sign-in method links and removals, and changes to identity fields (name, date of birth, gender)
 - Person merges and identity claims, including guardian invites to claim an account (§4.16)

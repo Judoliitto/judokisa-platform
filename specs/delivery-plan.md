@@ -44,7 +44,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 7 | F8, F2 Results after the event | Anyone can see a past competition's placements, matches, brackets and pools. Results are uploaded from JudoShiai after the event and link to competitor pages, and the JudoShiai file carries the entry IDs | 26.12.2026 | Delivered |
 | 8a | API description | The API describes the operations it offers to outside apps, and a pilot guide explains how to use them | 27.12.2026 | Delivered |
 | 8b | Pilot access | Each tester has a key that can be revoked, and an environment can be closed to everyone without one | 27.12.2026 | Delivered |
-| 9a | F10 Users and roles | Administrators find people, correct their details, give federation roles and shut accounts out | 28.12.2026 | Delivered. Open: #870 (Q195) |
+| 9a | F10 Users and roles | Administrators find people, correct their details, give federation roles and shut accounts out | 28.12.2026 | Delivered. Open: #870, #881 (recording an Administrator's openings) |
 | 9b | F10 Family and access help | Administrators decide guardian requests, remove a guardian, invite people to their own login and change a lost sign-in email | Not yet | Not started |
 | 9c | F10 Duplicates and claims | A sign-up is connected to an existing record, and Administrators merge duplicates | Not yet | Before real users (#560) |
 | 9d | F10 GDPR requests and audit log | People ask for their data or its deletion, Administrators handle the requests, and the whole audit log can be searched | Not yet | Before real users |
@@ -404,7 +404,7 @@ Today an Administrator's work needs a developer or the API. These slices give Ad
 **Decided** (Markus, 28.12.2026):
 - There is always an active Administrator, and nobody removes their own Administrator role (Q184).
 - The first Administrator is made with a command (Q185).
-- Each time an Administrator opens another person's page, it is recorded (Q186).
+- An Administrator opening another person's page is recorded (Q186), at most once an hour for the same person (Q196).
 - Federation roles have no age limit, but the age rules still hold for the holder's own record (Q187).
 - When a corrected date of birth no longer fits a category, the entries stay and are flagged for the Competition Manager (Q189).
 - The administration has its own tab, apart from Omat (Q190).
@@ -414,7 +414,7 @@ Today an Administrator's work needs a developer or the API. These slices give Ad
 
 #### Slice 9a — Users and roles
 
-**Acceptance criteria:** `AC-ADM-001`, `AC-ADM-002`, `AC-ADM-003`, `AC-ADM-004`, `AC-ADM-005`, `AC-ADM-006`, `AC-ADM-007`, `AC-ADM-008`, `AC-ADM-009`, `AC-ADM-010`, `AC-ADM-011`, `AC-ADM-012`, `AC-ADM-013`, `AC-ADM-014`, `AC-ADM-015`, `AC-ADM-016`, `AC-ADM-017`
+**Acceptance criteria:** `AC-ADM-001`, `AC-ADM-002`, `AC-ADM-003`, `AC-ADM-004`, `AC-ADM-005`, `AC-ADM-006`, `AC-ADM-007`, `AC-ADM-008`, `AC-ADM-009`, `AC-ADM-010`, `AC-ADM-011`, `AC-ADM-012`, `AC-ADM-013`, `AC-ADM-014`, `AC-ADM-015`, `AC-ADM-016`, `AC-ADM-017`, `AC-ADM-018`
 
 **Notes for building**
 - The header's links are the same for every visitor today, so that cached pages fit everybody. "Ylläpito" appears once the session is restored, last in the row, so nothing else moves.

@@ -1,6 +1,6 @@
 // AC-UI-013 (design-system.md §8): Omat's groups in a real browser, against the running local
 // stack started with the sample data's "today" (README.md).
-/* global fetch, AbortSignal, document, history -- Node.js 24 globals; the last two in the page */
+/* global fetch, AbortSignal, document, history, queueMicrotask -- Node.js 24 globals; the last three in the page */
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -197,6 +197,29 @@ describe("Omat's groups (design-system.md §5.3)", () => {
       await group(main, "Henkilöt").waitFor();
       assert.equal(await focused(), false);
     });
+  });
+
+  // The address changes a moment before Omat is drawn, and a link can be pressed in between.
+  it("keeps a link pressed before the greeting is drawn (#876)", async () => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    context.setDefaultTimeout(30_000);
+    try {
+      const page = await context.newPage();
+      await page.addInitScript(() => {
+        const replaceState = history.replaceState.bind(history);
+        history.replaceState = (state, ...rest) => {
+          replaceState(state, ...rest);
+          if (state?.usr !== "mock-sign-in") return;
+          queueMicrotask(() => document.querySelector('header a[href="/"]').click());
+        };
+      });
+      await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
+      await page.getByRole("button", { name: "Sanna Lehtinen" }).click();
+      await page.getByRole("heading", { name: "Tulevat kilpailut" }).waitFor();
+      assert.equal(page.url(), origin + "/");
+    } finally {
+      await context.close();
+    }
   });
 
   // A request gives no access (BR-ID-031), so whoever it names is no person in the list.
