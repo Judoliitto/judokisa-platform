@@ -34,6 +34,7 @@
     "db:reset": "node --env-file-if-exists=.env.local packages/db/bin/db.ts reset && node --env-file-if-exists=.env.local apps/api/bin/import-demo-results.ts",
     "job": "node --env-file-if-exists=.env.local apps/api/bin/job.ts",
     "app-key": "node --env-file-if-exists=.env.local apps/api/bin/app-key.ts",
+    "first-administrator": "node --env-file-if-exists=.env.local apps/api/bin/first-administrator.ts",
     "results:import": "node --env-file-if-exists=.env.local apps/api/bin/import-results.ts",
     "infra:check": "pnpm --filter @judokisa/infra --fail-if-no-match check"
   },

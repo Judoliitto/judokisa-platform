@@ -185,6 +185,7 @@ Cached public pages served by CloudFront do not count against the API limits.
 - **Production data access** (database, S3, identity service) is limited to approved people (Q18): the project team proposes each person and the federation approves them (Markus, 28.12.2026). Access is through single sign-on with a second factor, and every session is recorded by AWS CloudTrail.
 - A **break-glass** root account has a hardware second factor kept by the federation; its use alerts (section 7).
 - Nobody reads personal data in production outside an incident or a GDPR request; when it happens, the reason is recorded in the incident review.
+- **First Administrator** ([features/admin.md](features/admin.md) `BR-ADM-012`): once for a new environment, after the person has signed in and so has an account, somebody with approved access runs `pnpm first-administrator` with `DATABASE_URL` set to that environment's database. It asks for the person's sign-in email without showing it. It refuses while there is an active Administrator, and writes an audit entry with `via` `command:first-administrator`. Later Administrators are named on the site. It finds the account by the email of the local identity service, so it works on the local stack only until the lookup in Cognito is built (Q200).
 
 ## 12. Cost monitoring
 
