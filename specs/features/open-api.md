@@ -7,11 +7,11 @@
 | **Requirements** | [§4.19](../requirements/4.19-open-api.md) |
 | **UX flows** | None |
 | **Depends on** | [api/conventions.md](../api/conventions.md), [authorization.md](../authorization.md) §3 and §9, [operations.md](../operations.md) §10, [domain-model.md](../domain-model.md) §8, [competitor-record.md](competitor-record.md) |
-| **Last updated** | 27.12.2026 |
+| **Last updated** | 29.12.2026 |
 
 ## 1. Goal
 
-An outside developer can build an app on Judokisa's public data from the API's own description. The first user is one pilot, an Android app that only reads. During the pilot the API answers only callers with a key, except that anyone can read the description.
+An outside developer can build an app on Judokisa's public data from the API's own description. The first user is one pilot, an Android app that only reads. An environment can be closed during the pilot, so that its API answers only callers with a key, except that anyone can read the description. Staging has only made-up data and is open (Q208).
 
 This file covers slices 8a (description) and 8b (pilot access) of the [delivery plan](../delivery-plan.md#slices-8a-to-8e--api-pilot).
 
@@ -115,7 +115,7 @@ None. Keys are handled with a command (`BR-API-023`).
 | ID | Rule | Source |
 |---|---|---|
 | `BR-API-024` | In closed mode, every request without a valid key gets the same 401, whatever its address, also outside `/api/v1`, for public data, for unknown addresses and for signed-in users. There are two exceptions: the health check, which returns no data (operations.md §3), and `GET /api/v1/openapi.json`, only with that method and address, which is answered without a key as in open mode, also to a request with a sign-in token. With a key, it is checked and counted as everywhere | Q172, Q179, Q181, temporary exception to `BR-AUTH-022` |
-| `BR-API-025` | Closed or open is a setting of the environment, `JUDOKISA_API_ACCESS`: `open` or `closed`. The API doesn't start with any other value. In staging and production the API doesn't start if the setting is missing. Local and preview are open by default | Q172 |
+| `BR-API-025` | Closed or open is a setting of the environment, `JUDOKISA_API_ACCESS`: `open` or `closed`. The API doesn't start with any other value. In staging and production the API doesn't start if the setting is missing. Local and preview are open by default. Staging is set to `open`. The setting for production is decided when the pilot on real data is planned (slice 8e) | Q172, Q208 |
 | `BR-API-026` | In closed mode, and in open mode for a request with a key, no answer is stored in a shared cache or served from one: public reads answer `private` instead of `public`, and the rest of the header is the same as for a visitor. The app itself may cache them. So the key and its limit are checked on every request that reaches Judokisa. The one exception is the description read without a key (`BR-API-024`), which is cached as in open mode | conventions.md §10, Q181 |
 | `BR-API-027` | Open mode works as before: public data needs no key (`BR-AUTH-022`) | §4.19 |
 
@@ -362,8 +362,8 @@ Slice 8a writes a short guide in English for the pilot's developer, next to the 
 - **Old rows of counted requests** are never read by the count, so they don't slow it down. The nightly `retention` job deletes them. The pilot has no nightly jobs yet (delivery-plan.md), so there they stay until the pilot ends. A key at its limit all day makes about 170,000 rows.
 - **A request can't be counted** because of a database error: it gets 503 `service_unavailable`, and callers without a key aren't affected (`BR-API-022`).
 - **Many requests at once with one key:** counting must not make requests fail or wait for each other. Requests sent one at a time are counted exactly; a few over the limit are acceptable when many are sent at once.
-- **The website in a closed environment** doesn't work, because its visitors have no key. The website isn't deployed in the pilot's environment.
-- **The end of the pilot:** the environment is switched to open mode or taken down, and the keys are revoked.
+- **The website in a closed environment** doesn't work, because its visitors have no key. That is why staging, which has the website, is open (Q208).
+- **The end of the pilot:** a closed environment is switched to open mode or taken down, and the keys are revoked.
 
 ## 11. Open questions
 
