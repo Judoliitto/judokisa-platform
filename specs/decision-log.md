@@ -128,6 +128,7 @@ Confirmed answers retain their original question IDs. The [open questions](open-
 | Q187 | Roles | May a person under 18 hold a federation role, such as Content Editor? §2.4 requires 18 for Club Representatives, but §2.2 says nothing | §2.2 | Markus, 28.12.2026: yes, no age limit is needed. The age and guardian rules still hold for the person's own record (hard rule 4) |
 | Q189 | Registration, age rules | What happens to upcoming entries when a corrected date of birth no longer fits their category? | §4.3, §5 Age Rules, BR-REG-102 | Markus, 28.12.2026: they stay as they are. The entry gets the normal age flag, and the Competition Manager reviews it with the other flagged entries |
 | Q190 | Navigation | Where do Administrators find the administration pages? | §8 | Markus, 28.12.2026: under a tab of its own, clearly apart from Omat. Adds a section to Q110. How it looks, also on a phone, is specified with slice 9a |
+| Q208 | Open API, operations | Is the API on staging open or closed? Q172 closes the pilot's API to everyone without a key, but in closed mode the public website doesn't work, because its visitors have no key (A6 of slice 0b, #830) | §4.19, BR-API-024, BR-API-025 | Markus, 29.12.2026: open. The first version on staging has only made-up data, so there is no need to close it. A pilot on real data runs in production, with authentication and authorization, and how that is done is planned later. Narrows Q172: its closed API doesn't apply to staging |
 
 ## Partial decisions
 
