@@ -5,6 +5,7 @@ import { isUuidV7 } from "@judokisa/db";
 import { finnishDate, type When } from "../competitions/calendar.ts";
 import { isDate } from "../competitions/creation-http.ts";
 import { badRequest, cursorParam, encodeCursor, limitParam, singleParam } from "../paging.ts";
+import { recordOpenings } from "../persons/person-viewed.ts";
 import { problem } from "../problem.ts";
 import type { ApiResult, Database, RequestContext } from "../route.ts";
 import { IN_CLUB_SCOPE } from "./access.ts";
@@ -71,22 +72,30 @@ export async function listMyEntries({
   principal,
   query,
   listFilter,
-  services: { db, clock },
+  services,
 }: RequestContext): Promise<ApiResult> {
   // The route lists by `own` and `club` grants only, so the filter is never "everything".
   if (principal.kind !== "account" || !listFilter || listFilter.all)
     throw problem(404, "not_found");
+  const { db, clock } = services;
   const now = clock.now();
   const page = parseQuery(query, now);
   const rows = await loadPage(db, listFilter, page, finnishDate(now));
   const keys = rows.slice(0, page.limit);
   const last = rows.length > page.limit ? keys.at(-1) : undefined;
-  const items = await loadEntryViews(
+  const entries = await loadEntryViews(
     db,
     principal,
     keys.map(({ id }) => id),
     now,
   );
   const nextCursor = last ? encodeCursor([page.when], [last.startsOn, last.id], now) : null;
-  return { body: { items, nextCursor } };
+  // A member's contact details that a Club Representative gets only as an Administrator too.
+  await recordOpenings(
+    services,
+    principal,
+    "club",
+    entries.flatMap(({ opening }) => opening.clubIds),
+  );
+  return { body: { items: entries.map(({ view }) => view), nextCursor } };
 }

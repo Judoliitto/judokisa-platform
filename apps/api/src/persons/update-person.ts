@@ -12,7 +12,7 @@ import { nextUpdatedAt } from "../competitions/version.ts";
 import { finnishToday } from "../principal.ts";
 import { problemCode, type FieldIssue } from "../problem.ts";
 import { personEtag } from "./date-of-birth.ts";
-import { appendPersonViewed, seesAsAdministrator } from "./person-viewed.ts";
+import { appendOpenings, seesAsAdministrator } from "./person-viewed.ts";
 import {
   AUDITED_FIELDS,
   CONTACT_FIELDS,
@@ -109,7 +109,7 @@ export function updatePerson(
       }
     } else if (seesAsAdministrator(caller, personId)) {
       // Nothing to save, but the answer has the person's details (BR-ADM-004).
-      await appendPersonViewed(tx, caller, personId, now);
+      await appendOpenings(tx, caller, "person", [personId], now);
     }
     // The change itself can end or give rights: a date of birth decides both.
     const callerNow = await reloadCaller(tx, principal, personId, today);

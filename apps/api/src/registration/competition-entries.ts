@@ -1,8 +1,10 @@
 // listCompetitionEntries (features/registration-organizers.md BR-REG-101, BR-REG-102): every entry
 // of a competition, in every status, for the holders of `registration.view_all`. The answer is
 // built field by field: a new column can't reach it (authorization.md §8).
+import { authorize } from "@judokisa/authz";
 import { isUuidV7 } from "@judokisa/db";
 import { badRequest, cursorParam, encodeCursor, limitParam, singleParam } from "../paging.ts";
+import { recordOpenings, withoutAdministrator } from "../persons/person-viewed.ts";
 import { problem } from "../problem.ts";
 import type { ApiResult, Database, RequestContext } from "../route.ts";
 import { loadEntryViews, type EntryView } from "./entry-view.ts";
@@ -169,26 +171,30 @@ export async function listCompetitionEntries({
   principal,
   params,
   query,
-  services: { db, clock },
+  services,
 }: RequestContext): Promise<ApiResult> {
   if (principal.kind !== "account") throw problem(403, "forbidden");
+  const { db, clock } = services;
+  const competitionId = params["competitionId"] ?? "";
   const now = clock.now();
   const page = parseQuery(query, now);
   const { flag, limit } = page;
   // Flags are derived when read, by the rules that every other view uses, so a page of flagged
   // entries is cut only after deriving them. That reads one competition's entries at most.
-  const ids = await loadIds(
-    db,
-    params["competitionId"] ?? "",
-    page,
-    flag === null ? limit + 1 : null,
-  );
+  const ids = await loadIds(db, competitionId, page, flag === null ? limit + 1 : null);
   const details = await loadParticipantDetails(db, ids);
   const found = (await loadEntryViews(db, principal, ids, now))
-    .map((entry) => competitionEntry(entry, details.get(entry.id) ?? []))
+    .map(({ view }) => competitionEntry(view, details.get(view.id) ?? []))
     .filter(({ flags }) => flag === null || flags.includes(flag));
   const items = found.slice(0, limit);
   const last = found.length > limit ? items.at(-1) : undefined;
   const nextCursor = last ? encodeCursor(filtersOf(page), [last.id], now) : null;
+  // One entry for the whole list, however many people and pages it has (BR-ADM-018). It shows more
+  // than one's own or a member's entry does, so only a role in the competition gives all of it.
+  const others = authorize(withoutAdministrator(principal), "registration.view_all", {
+    competitionId,
+  });
+  if (items.length > 0 && !others.allowed)
+    await recordOpenings(services, principal, "competition", [competitionId]);
   return { body: { items, nextCursor } };
 }

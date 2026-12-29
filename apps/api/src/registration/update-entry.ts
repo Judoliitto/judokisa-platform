@@ -7,6 +7,7 @@ import { appendAudit } from "../audit.ts";
 import { loadExtraFieldRows } from "../competitions/extra-field-repository.ts";
 import { requireIfMatch } from "../competitions/managed-http.ts";
 import { nextUpdatedAt } from "../competitions/version.ts";
+import { appendOpenings, recordOpenings } from "../persons/person-viewed.ts";
 import { problem } from "../problem.ts";
 import type { ApiResult, RequestContext, Services } from "../route.ts";
 import { changeCounts } from "./counts.ts";
@@ -26,7 +27,7 @@ import {
   type EditableEntry,
 } from "./entry-access.ts";
 import { changeRefusal } from "./entry-rules.ts";
-import { loadEntryView, type EntryView } from "./entry-view.ts";
+import { loadEntryView, type LoadedEntry } from "./entry-view.ts";
 import { loadExistingEntries } from "./options-repository.ts";
 import { promoteWaitlisted } from "./promotion.ts";
 import { loadTargetClass } from "./target-class.ts";
@@ -41,10 +42,10 @@ interface Change {
 
 /** Carries the answer of a dry run out of the transaction, which it rolls back. */
 class DryRunResult extends Error {
-  readonly view: EntryView;
-  constructor(view: EntryView) {
+  readonly entry: LoadedEntry;
+  constructor(entry: LoadedEntry) {
     super("dry_run");
-    this.view = view;
+    this.entry = entry;
   }
 }
 
@@ -78,22 +79,22 @@ async function checkCategory(
   return needsAcceptance;
 }
 
-async function viewOf(
+async function loadChanged(
   tx: Tx,
   principal: AccountPrincipal,
   entryId: string,
   now: Date,
-): Promise<EntryView> {
-  const view = await loadEntryView(tx, principal, entryId, now);
-  if (!view) throw new Error("Changed entry missing");
-  return view;
+): Promise<LoadedEntry> {
+  const entry = await loadEntryView(tx, principal, entryId, now);
+  if (!entry) throw new Error("Changed entry missing");
+  return entry;
 }
 
 async function change(
   { clock, notifications }: Services,
   { principal, entryId, ifMatch, patch, dryRun }: Change,
   tx: Tx,
-): Promise<EntryView> {
+): Promise<LoadedEntry> {
   const now = clock.now();
   const { categoryId, weightClass, contactEmail, contactPhone, extraValues } = patch;
   const choosesClass = categoryId !== undefined || weightClass !== undefined;
@@ -105,7 +106,7 @@ async function change(
   const { competitionId } = entry;
   // Only `acceptWarnings` was sent: nothing changes, so nothing is saved, audited or told.
   if (contactOnly && contactEmail === undefined && contactPhone === undefined)
-    return viewOf(tx, principal, entryId, now);
+    return loadChanged(tx, principal, entryId, now);
 
   const warningsAccepted = choosesClass && (await checkCategory(tx, editable, patch, dryRun));
   const extraFields = extraValues === undefined ? [] : await loadExtraFieldRows(tx, competitionId);
@@ -175,9 +176,9 @@ async function change(
     });
   await notifications.notify(tx, { id: "NTF-REG-001", changed: [entryId] });
 
-  const view = await viewOf(tx, principal, entryId, now);
-  if (dryRun) throw new DryRunResult({ ...view, version: ifMatch });
-  return view;
+  const changed = await loadChanged(tx, principal, entryId, now);
+  if (dryRun) throw new DryRunResult({ ...changed, view: { ...changed.view, version: ifMatch } });
+  return changed;
 }
 
 export async function updateEntry(context: RequestContext): Promise<ApiResult> {
@@ -190,14 +191,20 @@ export async function updateEntry(context: RequestContext): Promise<ApiResult> {
     ifMatch: requireIfMatch(ifMatch),
     patch: parseEntryPatch(body),
   };
-  let entry: EntryView;
+  const answer = ({ view }: LoadedEntry) => ({ body: view, headers: { etag: view.version } });
   try {
-    entry = await services.transactions.write("entry.update", (tx) =>
-      change(services, request, tx),
-    );
+    const entry = await services.transactions.write("entry.update", async (tx) => {
+      const changed = await change(services, request, tx);
+      const { personIds } = changed.opening;
+      await appendOpenings(tx, principal, "person", personIds, services.clock.now());
+      return changed;
+    });
+    return answer(entry);
   } catch (error) {
     if (!(error instanceof DryRunResult)) throw refusalProblem(error);
-    entry = error.view;
+    // The dry run's transaction is undone, so its opening is recorded in one of its own.
+    const { entry } = error;
+    await recordOpenings(services, principal, "person", entry.opening.personIds);
+    return answer(entry);
   }
-  return { body: entry, headers: { etag: entry.version } };
 }

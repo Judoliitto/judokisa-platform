@@ -3,7 +3,7 @@
 // (BR-REC-006), on every request.
 import { authorize, isAdministratorOver, type ResourceFacts } from "@judokisa/authz";
 import { isUuidV7 } from "@judokisa/db";
-import { recordPersonViewed } from "../persons/person-viewed.ts";
+import { recordPersonViewed, withoutAdministrator } from "../persons/person-viewed.ts";
 import { problem } from "../problem.ts";
 import { loadRegistrants } from "../registration/access.ts";
 import type { ApiResult, Database, RequestContext } from "../route.ts";
@@ -107,9 +107,8 @@ function recordView(
 async function recordOpening(context: RequestContext, personId: string): Promise<void> {
   const { principal, services } = context;
   if (principal.kind !== "account" || !isAdministratorOver(principal, personId)) return;
-  const federationRoles = principal.federationRoles.filter((role) => role !== "administrator");
   const facts = (await recordScope(context)) ?? {};
-  const others = authorize({ ...principal, federationRoles }, "competitor_record.view_full", facts);
+  const others = authorize(withoutAdministrator(principal), "competitor_record.view_full", facts);
   if (!others.allowed) await recordPersonViewed(services, principal, personId);
 }
 

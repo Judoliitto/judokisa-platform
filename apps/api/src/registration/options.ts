@@ -11,9 +11,14 @@ import { registrationState } from "../competitions/calendar.ts";
 import { categoryItems } from "../competitions/categories.ts";
 import { loadExtraFieldRows } from "../competitions/extra-field-repository.ts";
 import { personEtag } from "../persons/date-of-birth.ts";
-import { recordPersonViewed, seesAsAdministrator } from "../persons/person-viewed.ts";
+import {
+  recordOpenings,
+  recordPersonViewed,
+  seesAsAdministrator,
+  withoutAdministrator,
+} from "../persons/person-viewed.ts";
 import { loadGuardianLinks } from "../delegations/effective.ts";
-import { finnishToday } from "../principal.ts";
+import { ageOn, finnishToday } from "../principal.ts";
 import { problem, problemCode } from "../problem.ts";
 import type { ApiResult, Database, RequestContext } from "../route.ts";
 import { loadRegistrants, registeredVia } from "./access.ts";
@@ -231,9 +236,11 @@ export async function registrationOptions({
     ];
   };
 
-  // One person's details, with their contact details (BR-ADM-004). A club's list isn't recorded (Q195).
+  // One person's details, with their contact details (BR-ADM-004).
   if (query.personId !== null && seesAsAdministrator(principal, query.personId))
     await recordPersonViewed(services, principal, query.personId);
+  if (query.clubId !== null && listsAsAdministrator(principal, query.clubId, page, now))
+    await recordOpenings(services, principal, "club", [query.clubId]);
 
   return {
     body: {
@@ -245,6 +252,26 @@ export async function registrationOptions({
       nextCursor: persons.length > page.length && last ? encodeCursor(query, last.id, now) : null,
     },
   };
+}
+
+/**
+ * Whether the caller gets something in the club's list only as an Administrator (BR-ADM-018). A
+ * representative of the club gets everything else, but no minor's contact details; an adult's
+ * aren't pre-filled for anyone (Q121).
+ */
+function listsAsAdministrator(
+  principal: AccountPrincipal,
+  clubId: string,
+  members: readonly PersonRow[],
+  now: Date,
+): boolean {
+  if (!principal.federationRoles.includes("administrator") || !members.length) return false;
+  const others = withoutAdministrator(principal);
+  if (!authorize(others, "registration.create", { clubIds: [clubId] }).allowed) return true;
+  return members.some(({ id, dateOfBirth }) => {
+    const age = ageOn(dateOfBirth, finnishToday(now));
+    return (age === null || age < 18) && !canViewContact(others, id);
+  });
 }
 
 /**

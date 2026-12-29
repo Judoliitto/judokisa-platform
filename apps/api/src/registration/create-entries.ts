@@ -11,6 +11,7 @@ import {
   replayWindow,
 } from "../competitions/creation-repository.ts";
 import { loadExtraFieldRows } from "../competitions/extra-field-repository.ts";
+import { appendOpenings, withoutAdministrator } from "../persons/person-viewed.ts";
 import { problem, problemBody, type FieldIssue, type ProblemBody } from "../problem.ts";
 import { requestHash as requestHashOf } from "../request-hash.ts";
 import type { ApiResult, RequestContext, Services } from "../route.ts";
@@ -61,7 +62,7 @@ interface Batch {
   readonly principal: AccountPrincipal;
   readonly competitionId: string;
   readonly items: readonly NewEntryItem[];
-  /** Null in a dry run: nothing is saved and nobody is notified. */
+  /** Null in a dry run: no entry is saved and nobody is notified. */
   readonly save: {
     readonly key: string;
     /** The request itself holds personal data and is not stored. */
@@ -175,6 +176,13 @@ function registerBatch(
       };
     };
     const results = items.map(register);
+    // Those whom the caller may register only as an Administrator, also in a dry run (BR-ADM-018).
+    const others = withoutAdministrator(principal);
+    const opened = accepted.flatMap(({ personId }) => {
+      const registrant = registrants.get(personId);
+      return registrant && !registeredVia(others, competitionId, registrant) ? [personId] : [];
+    });
+    await appendOpenings(tx, principal, "person", opened, now);
     if (!save || !key) return { outcome: "done", results };
 
     if (accepted.length) {

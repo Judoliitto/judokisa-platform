@@ -5,6 +5,7 @@ import type { AccountPrincipal } from "@judokisa/authz";
 import type { Tx } from "@judokisa/db";
 import { requireIfMatch } from "../competitions/managed-http.ts";
 import { version } from "../competitions/version.ts";
+import { appendOpenings } from "../persons/person-viewed.ts";
 import { problem } from "../problem.ts";
 import type { ApiResult, RequestContext, Services } from "../route.ts";
 import { EntryRefused, entryIdOf, loadEntryFacts, refusalProblem } from "./entry-access.ts";
@@ -49,9 +50,10 @@ function promote(
       now,
       via: "staff",
     });
-    const view = await loadEntryView(tx, principal, entryId, now);
-    if (!view) throw new Error("Promoted entry missing");
-    return view;
+    const changed = await loadEntryView(tx, principal, entryId, now);
+    if (!changed) throw new Error("Promoted entry missing");
+    await appendOpenings(tx, principal, "person", changed.opening.personIds, now);
+    return changed.view;
   });
 }
 
