@@ -51,62 +51,59 @@ export async function insertEntries(
   },
 ): Promise<void> {
   const { competitionId, accountId, nextId, now } = context;
-  // Sent together and run in this order, the entries first.
-  await Promise.all([
-    insertRows(
-      tx,
-      `INSERT INTO entries
+  await insertRows(
+    tx,
+    `INSERT INTO entries
        (id, competition_id, category_id, weight_class, status, club_id, waitlisted_at,
         contact_email, contact_phone, registered_by_account_id, registered_via, created_at,
         updated_at)`,
-      entries.map((entry) => [
-        entry.id,
-        competitionId,
-        entry.categoryId,
-        entry.weightClass,
-        entry.status,
-        entry.clubId,
-        entry.status === "waitlisted" ? now : null,
-        entry.contactEmail,
-        entry.contactPhone,
-        accountId,
-        entry.via,
-        now,
-        now,
-      ]),
-    ),
-    insertRows(
-      tx,
-      `INSERT INTO entry_participants
+    entries.map((entry) => [
+      entry.id,
+      competitionId,
+      entry.categoryId,
+      entry.weightClass,
+      entry.status,
+      entry.clubId,
+      entry.status === "waitlisted" ? now : null,
+      entry.contactEmail,
+      entry.contactPhone,
+      accountId,
+      entry.via,
+      now,
+      now,
+    ]),
+  );
+  await insertRows(
+    tx,
+    `INSERT INTO entry_participants
        (id, entry_id, person_id, position, club_id_snapshot, grade_snapshot, created_at, updated_at)`,
-      entries.map(({ id, personId, clubId, judoGrade }) => [
-        nextId(),
-        id,
-        personId,
-        1,
-        clubId,
-        judoGrade,
-        now,
-        now,
-      ]),
-    ),
-    insertExtraValues(tx, entries, context),
-    // IDs and codes only: no contact details or extra values.
-    appendAudits(
-      tx,
-      entries.map(({ id, personId, categoryId, weightClass, status, clubId, via }) => ({
-        occurredAt: now,
-        actorAccountId: accountId,
-        ...(via === "self" ? {} : { onBehalfOfPersonId: personId }),
-        via,
-        action: "entry_created",
-        entityType: "entry",
-        entityId: id,
-        before: null,
-        after: { competitionId, personId, categoryId, weightClass, status, clubId },
-      })),
-    ),
-  ]);
+    entries.map(({ id, personId, clubId, judoGrade }) => [
+      nextId(),
+      id,
+      personId,
+      1,
+      clubId,
+      judoGrade,
+      now,
+      now,
+    ]),
+  );
+  await insertExtraValues(tx, entries, context);
+  // IDs and codes only: no contact details or extra values.
+  await appendAudits(
+    tx,
+    entries.map(({ id, personId, categoryId, weightClass, status, clubId, via }) => ({
+      occurredAt: now,
+      actorAccountId: accountId,
+      ...(via === "self" ? {} : { onBehalfOfPersonId: personId }),
+      via,
+      action: "entry_created",
+      entityType: "entry",
+      entityId: id,
+      before: null,
+      after: { competitionId, personId, categoryId, weightClass, status, clubId },
+    })),
+  );
 }
 
 export async function insertExtraValues(

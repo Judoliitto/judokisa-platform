@@ -30,7 +30,8 @@ export async function clubExists(db: Database, clubId: string): Promise<boolean>
 
 /** The individual categories in display order, and their weight classes. */
 export async function loadIndividualCategories(db: Tx, competitionId: string) {
-  const categories = db.query<CategoryRow>(
+  // One at a time: a transaction has one connection.
+  const categories = await db.query<CategoryRow>(
     `SELECT id, entry_type, code, name_fi, name_en, min_age, max_age, gender, max_entries,
             registered_count
        FROM categories
@@ -38,15 +39,14 @@ export async function loadIndividualCategories(db: Tx, competitionId: string) {
       ORDER BY position, id`,
     [competitionId],
   );
-  const weightClasses = db.query<WeightClassRow>(
+  const weightClasses = await db.query<WeightClassRow>(
     `SELECT w.category_id, w.label
        FROM category_weight_classes w JOIN categories c ON c.id = w.category_id
       WHERE c.competition_id = $1
       ORDER BY w.position`,
     [competitionId],
   );
-  const [{ rows }, weights] = await Promise.all([categories, weightClasses]);
-  return { categories: rows, weightClasses: weights.rows };
+  return { categories: categories.rows, weightClasses: weightClasses.rows };
 }
 
 export interface PersonRow {

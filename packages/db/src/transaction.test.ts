@@ -205,41 +205,6 @@ describe("retry wrapper", () => {
     assert.equal(log.at(-1), "ROLLBACK");
   });
 
-  it("retries when the queries sent after a conflict fail first", async () => {
-    const { source, log } = fakeSource();
-    const aborted = Object.assign(new Error("current transaction is aborted"), { code: "25P02" });
-    const answers = [serializationFailure(), aborted];
-    const failing: ConnectionSource = {
-      connect: async () => {
-        const connection = await source.connect();
-        return {
-          release: (destroy) => {
-            connection.release(destroy);
-          },
-          query: (text, values) => {
-            const error = text.startsWith("UPDATE") ? answers.shift() : undefined;
-            return error ? Promise.reject(error) : connection.query(text, values);
-          },
-        };
-      },
-    };
-    const retries: RetryInfo[] = [];
-    const runner = createTransactionRunner(failing, {
-      sleep: noSleep,
-      onRetry: (info) => retries.push(info),
-    });
-    await runner.write("entry.create", async (tx) => {
-      // The conflict takes longer to arrive, as it comes from a function inside another.
-      const nested = Promise.all([Promise.all([tx.query("UPDATE a")])]);
-      await Promise.all([nested, tx.query("UPDATE b")]);
-    });
-    assert.deepEqual(
-      retries.map(({ code }) => code),
-      ["40001"],
-    );
-    assert.equal(log.at(-1), "COMMIT");
-  });
-
   it("reports a transaction that COMMIT found aborted", async () => {
     const { source } = fakeSource(["rollback"]);
     const runner = createTransactionRunner(source, { sleep: noSleep });

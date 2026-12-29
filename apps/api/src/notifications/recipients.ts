@@ -113,11 +113,7 @@ export async function registrantSideAndContacts(
   entryIds: readonly string[],
   today: string,
 ) {
-  const [registered, inEntries, theirGuardians] = await Promise.all([
-    registrants(tx, entryIds, today),
-    participants(tx, entryIds, today),
-    guardians(tx, entryIds, today),
-  ]);
+  const registered = await registrants(tx, entryIds, today);
   const ended = new Set(
     registered
       .filter((row) => !(row.self || row.guardian || row.represents || row.staff))
@@ -125,8 +121,8 @@ export async function registrantSideAndContacts(
   );
   return withContacts(tx, entryIds, [
     ...registered.filter((row) => !ended.has(row.entry_id)),
-    ...inEntries,
-    ...theirGuardians,
+    ...(await participants(tx, entryIds, today)),
+    ...(await guardians(tx, entryIds, today)),
   ]);
 }
 

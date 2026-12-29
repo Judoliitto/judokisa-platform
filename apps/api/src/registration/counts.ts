@@ -21,24 +21,20 @@ export async function changeCounts(
   competitionId: string,
   changes: readonly PlaceChange[],
 ): Promise<void> {
-  const total = tx.query(
-    "UPDATE competitions SET registered_count = registered_count + $2 WHERE id = $1",
-    [competitionId, sum(changes)],
-  );
+  await tx.query("UPDATE competitions SET registered_count = registered_count + $2 WHERE id = $1", [
+    competitionId,
+    sum(changes),
+  ]);
   const byCategory = [...Map.groupBy(changes, ({ categoryId }) => categoryId)];
-  if (!byCategory.length) {
-    await total;
-    return;
-  }
+  if (!byCategory.length) return;
   const values = byCategory.flatMap(([categoryId, changes]) => [categoryId, sum(changes)]);
   const tuples = byCategory.map(
     (_, index) => `($${String(index * 2 + 1)}::uuid, $${String(index * 2 + 2)}::integer)`,
   );
-  const inCategories = tx.query(
+  await tx.query(
     `UPDATE categories AS c SET registered_count = c.registered_count + changed.count
        FROM (VALUES ${tuples.join(", ")}) AS changed (id, count)
       WHERE c.id = changed.id`,
     values,
   );
-  await Promise.all([total, inCategories]);
 }

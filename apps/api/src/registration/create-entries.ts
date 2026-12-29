@@ -82,41 +82,26 @@ function registerBatch(
       operation: "entry.create" as const,
       key: save.key,
     };
-    const personIds = [
-      ...new Set(items.flatMap((item) => ("entry" in item ? [item.entry.personId] : []))),
-    ];
-    // Sent together: every entry of a competition writes its row, so a short transaction
-    // conflicts with fewer others.
-    const [
-      previous,
-      competition,
-      registrants,
-      persons,
-      memberships,
-      existing,
-      { categories, weightClasses },
-      extraFields,
-      alreadyWaiting,
-    ] = await Promise.all([
-      key ? previousCreation(tx, key) : undefined,
-      loadCompetition(tx, competitionId),
-      loadRegistrants(tx, personIds),
-      loadPersonFacts(tx, personIds),
-      loadMemberships(tx, personIds),
-      loadExistingEntries(tx, competitionId, personIds),
-      loadIndividualCategories(tx, competitionId),
-      loadExtraFieldRows(tx, competitionId),
-      countWaitlisted(tx, competitionId),
-    ]);
+    const previous = key ? await previousCreation(tx, key) : undefined;
     if (previous && now.getTime() - previous.updated_at.getTime() < replayWindow) {
       if (previous.request_body !== save?.requestHash) return { outcome: "idempotency_key_reused" };
       return { outcome: "done", results: JSON.parse(previous.response_body) as ItemResult[] };
     }
 
+    const competition = await loadCompetition(tx, competitionId);
     if (!competition) return { outcome: "not_found" };
     const state = registrationState(competition, now);
     if (state !== "open" && state !== "full") return { outcome: "registration_not_open" };
 
+    const personIds = [
+      ...new Set(items.flatMap((item) => ("entry" in item ? [item.entry.personId] : []))),
+    ];
+    const registrants = await loadRegistrants(tx, personIds);
+    const persons = await loadPersonFacts(tx, personIds);
+    const memberships = await loadMemberships(tx, personIds);
+    const existing = await loadExistingEntries(tx, competitionId, personIds);
+    const { categories, weightClasses } = await loadIndividualCategories(tx, competitionId);
+    const extraFields = await loadExtraFieldRows(tx, competitionId);
     const fields = extraFields.map(({ field }) => field);
 
     // What the earlier items of the batch change for the later ones.
@@ -128,7 +113,7 @@ function registerBatch(
       ]),
     );
     const entered = new Set(existing.map((entry) => `${entry.personId} ${entry.categoryId}`));
-    let waitlisted = alreadyWaiting;
+    let waitlisted = await countWaitlisted(tx, competitionId);
     const accepted: AcceptedEntry[] = [];
 
     const register = (item: NewEntryItem, index: number): ItemResult => {
@@ -200,39 +185,32 @@ function registerBatch(
     await appendOpenings(tx, principal, "person", opened, now);
     if (!save || !key) return { outcome: "done", results };
 
-    // Sent together too, and run in this order.
-    await Promise.all([
-      ...(accepted.length
-        ? [
-            changeCounts(
-              tx,
-              competitionId,
-              accepted
-                .filter(({ status }) => status === "registered")
-                .map(({ categoryId }) => ({ categoryId, change: 1 })),
-            ),
-            insertEntries(tx, accepted, {
-              competitionId,
-              accountId: principal.accountId,
-              fieldIds: new Map(extraFields.map(({ id, field }) => [field.key, id])),
-              nextId,
-              now,
-            }),
-          ]
-        : []),
-      rememberCreation(
+    if (accepted.length) {
+      await changeCounts(
         tx,
-        key,
+        competitionId,
+        accepted
+          .filter(({ status }) => status === "registered")
+          .map(({ categoryId }) => ({ categoryId, change: 1 })),
+      );
+      await insertEntries(tx, accepted, {
+        competitionId,
+        accountId: principal.accountId,
+        fieldIds: new Map(extraFields.map(({ id, field }) => [field.key, id])),
         nextId,
-        previous?.id,
-        save.requestHash,
-        JSON.stringify(results),
         now,
-      ),
-    ]);
-    // Reads the entries that were just written.
-    if (accepted.length)
+      });
       await notifications.notify(tx, { id: "NTF-REG-001", created: accepted.map(({ id }) => id) });
+    }
+    await rememberCreation(
+      tx,
+      key,
+      nextId,
+      previous?.id,
+      save.requestHash,
+      JSON.stringify(results),
+      now,
+    );
     return { outcome: "done", results };
   });
 }
