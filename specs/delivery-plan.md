@@ -44,8 +44,8 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 7 | F8, F2 Results after the event | Anyone can see a past competition's placements, matches, brackets and pools. Results are uploaded from JudoShiai after the event and link to competitor pages, and the JudoShiai file carries the entry IDs | 26.12.2026 | Delivered |
 | 8a | API description | The API describes the operations it offers to outside apps, and a pilot guide explains how to use them | 27.12.2026 | Delivered |
 | 8b | Pilot access | Only the pilot's keys can read the API, and each key can be revoked | 27.12.2026 | Delivered |
-| 9a | F10 Users and roles | Administrators find people, correct their details, give federation roles and shut accounts out | 28.12.2026 | Delivered. Open: #870, #881 (recording an Administrator's openings) |
-| 9b | F10 Waiting tasks and family help | Every Administrator sees what waits for them, decides guardian requests, removes a guardian and invites people to their own login | Not yet | Not started |
+| 9a | F10 Users and roles | Administrators find people, correct their details, give federation roles and shut accounts out | 28.12.2026 | Delivered |
+| 9b | F10 Waiting tasks and family help | Every Administrator sees what waits for them, decides guardian requests, removes a guardian and invites people to their own login | 29.12.2026 | Not started |
 | 9c | F10 Duplicates and claims | A sign-up is connected to an existing record, and Administrators merge duplicates | Not yet | Before real users (#560) |
 | 9d | F10 GDPR requests and audit log | People ask for their data or its deletion, Administrators handle the requests, and the whole audit log can be searched | Not yet | Before real users |
 | 9e | F10 Lost sign-in email | An Administrator changes the sign-in email of somebody who has lost access to it | Not yet | Needs sign-in (A7 of 0b) and email delivery (#212) |
@@ -398,7 +398,7 @@ This is still before production in the sense of AGENTS.md "Compatibility": the A
 
 Today an Administrator's work needs a developer or the API. These slices give Administrators their own pages under "Ylläpito". The rules of 9a are in [features/admin.md](features/admin.md) and those of 9b in [features/admin-tasks.md](features/admin-tasks.md). The rest are written when each slice is planned.
 
-**Agreed for build:** 9a on 28.12.2026, with the screens of [design/admin-users-mockup.html](design/admin-users-mockup.html). 9b to 9e not yet.
+**Agreed for build:** 9a on 28.12.2026, with the screens of [design/admin-users-mockup.html](design/admin-users-mockup.html). 9b on 29.12.2026, with the screens of [design/admin-tasks-mockup.html](design/admin-tasks-mockup.html). 9c, 9d and 9e not yet.
 
 **Order:** 9a first, because the others use its search and person page. 9b next, because 9c and 9d add their tasks to its highlight. 9c and 9d must be done before real users sign up. 9e waits for sign-in.
 
@@ -432,7 +432,7 @@ Today an Administrator's work needs a developer or the API. These slices give Ad
 
 **Acceptance criteria:** `AC-ADM-019`, `AC-ADM-020`, `AC-ADM-021`, `AC-ADM-022`, `AC-ADM-023`, `AC-ADM-024`, `AC-ADM-025`, `AC-ADM-026`, `AC-ADM-027`, `AC-ADM-028`, `AC-ADM-029`
 
-**Screens:** [design/admin-tasks-mockup.html](design/admin-tasks-mockup.html), not yet approved.
+**Screens:** [design/admin-tasks-mockup.html](design/admin-tasks-mockup.html)
 
 - The highlight: every Administrator sees on any page how many tasks wait for them, and Omat links to them (Markus, 29.12.2026). 9c and 9d add their own kinds.
 - A list of the guardian requests that only an Administrator can decide. It closes the known gap of slice 5 (Q134).
@@ -440,12 +440,12 @@ Today an Administrator's work needs a developer or the API. These slices give Ad
 
 **Notes for building**
 - Deciding, removing and inviting work in the API today. New are the number, the list, how a guardianship or an address was checked, the refusal of BR-ADM-025, and what `getUser` tells of links and invitations.
-- `revokeDelegation` lets an Administrator remove the other guardian of their own child today. BR-ADM-025 needs a check in the authorization layer (authorization.md §6.3).
+- An Administrator can remove the other guardian of their own child today, and decide another person's request about a child they have asked for themselves. BR-ADM-025 needs a check in the authorization layer (authorization.md §6.3).
 - `listDelegationRequestsToDecide` is each person's own list. It stays as it is.
 - The cached, server-rendered pages are the same for everybody. The number appears once the session is restored, like "Ylläpito", and nothing else may move.
 - New in packages/ui: a number that can be read on the navy header, on Valikko's button and row, and on a `TabNav` item. `CountBadge` is navy and can't be seen there.
 - The seed has no request that waits for an Administrator, and only one Administrator. Add both requests of admin-tasks.md §7 and a second Administrator to sample-data.md and the seed, without breaking the tests that count on one.
-- The notes about checks are only in the audit entries. When exports and erasure are built (9d), they leave the notes out and clear them (privacy-and-data.md §5).
+- The notes about checks are only in the audit entries. When exports and erasure are built (9d), exports leave the notes out (Q216) and erasure clears them (privacy-and-data.md §5).
 - The number and Omat's notice are added to design-system.md §5.3 when they are built.
 
 #### Slice 9c — Duplicates and claims

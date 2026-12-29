@@ -85,7 +85,7 @@ Every PD field is marked in domain-model.md. A new PD field must be added there,
 | | |
 |---|---|
 | **Who may request** | The person for themselves (if they have a login); a guardian for a person under 18 they are guardian of (§4.14). A guardian's export of a child is a separate export from their own |
-| **Contents** | The Person record; memberships; delegations in both directions (the other party's name only); entries with their contact details while not yet erased; results; referee data and invitations; follows; notification settings; GDPR requests; audit entries **about** the person, with other people's personal data and an Administrator's check notes (features/admin-tasks.md §9) removed |
+| **Contents** | The Person record; memberships; delegations in both directions (the other party's name only); entries with their contact details while not yet erased; results; referee data and invitations; follows; notification settings; GDPR requests; audit entries **about** the person, with other people's personal data and the text of an Administrator's check notes (Q216) removed |
 | **Not included** | Other people's contact details; internal review notes about duplicates; identity-service secrets (passkeys) |
 | **Format** | A zip with one JSON file per category and a README in Finnish and English describing the fields |
 | **Delivery** | Prepared in the background; the requester is notified and downloads it signed in; the file is deleted after 7 days |

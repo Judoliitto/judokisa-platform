@@ -49,10 +49,10 @@ Some families can't go on without an Administrator. When a child has no guardian
 Existing operations that change:
 - **Approving a request** (`approveDelegationRequest`, delegations.md §4): an Administrator who approves as one sends `check` and, when needed, `checkNote`; otherwise the answer is 422. From anybody else the fields are refused with 422.
 - **Inviting to an own login** (`createClaimInvitation`, identity-accounts.md §4): the same fields and answers (BR-ADM-027).
-- **Removing a guardian** (`revokeDelegation`, delegations.md §4): 403 for an Administrator who has a part in the child's family (BR-ADM-025).
+- **Removing a guardian** (`revokeDelegation`), and **approving or rejecting** in the Administrator role (delegations.md §4): 403 for an Administrator who has a part in the child's family (BR-ADM-025).
 - **Opening a person** (`getUser`, admin.md §4): each guardian link has its `version`, whether the caller may remove it, and whether removing it would leave the child as in BR-ADM-026. An invitation that still works has its ID and dates, without the address.
 
-Rejecting a request and cancelling an invitation stay as they are.
+Otherwise rejecting a request stays as it is, and so does cancelling an invitation.
 
 No new permission action is needed. `GET` caching: `private`. The operations are added to `api/openapi.yaml` when they are built.
 
@@ -93,7 +93,7 @@ The screens follow [design/admin-tasks-mockup.html](../design/admin-tasks-mockup
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-ADM-021` | A guardian request **waits for an Administrator** while it is pending, has not expired, and nobody in the family could approve it now: the child is under 13 or has no active account, and has no guardian in force with an active account. A missing date of birth counts as under 13. Clubs can't vouch yet (Q134), so a club's representatives don't count; the clubs slice decides whether such a request is still a task. The rule is worked out at each reading, so a request leaves the list when a child of 13 or older gets a login, or the child gets a guardian. The list leaves out requests that the caller may not decide: their own (BR-ID-040) and those about themselves (BR-ADM-009). The other Administrators see them. Requests that the family can decide aren't tasks | Q134, Q210, BR-ID-033 |
+| `BR-ADM-021` | A guardian request **waits for an Administrator** while it is pending, has not expired, and nobody in the family could approve it now: the child is under 13 or has no active account, and has no guardian in force with an active account. A missing date of birth counts as under 13. Clubs can't vouch yet (Q134), so a club's representatives don't count; the clubs slice decides whether such a request is still a task. The rule is worked out at each reading, so a request leaves the list when a child of 13 or older gets a login, or the child gets a guardian. The list leaves out requests that the caller may not decide: their own (BR-ID-040), those about themselves (BR-ADM-009) and those of a family that they have a part in (BR-ADM-025). The other Administrators see them. Requests that the family can decide aren't tasks | Q134, Q210, BR-ID-033 |
 | `BR-ADM-022` | The list shows the names of the child and the requester, the child's birth year and club, the dates and the reason for waiting. It has no contact details or full date of birth, so reading it isn't recorded as opening anybody's details. Opening either person's page is (BR-ADM-004) | §7 Privacy by Design, Q192 |
 | `BR-ADM-023` | Before approving, an Administrator checks outside Judokisa that the requester is the child's guardian, and records how: through the club, by phone, in person or in another way, which needs a note. It goes to the audit entry. An approval without it is refused. It is asked only when the approval rests on the Administrator role | Hard rule 4, §4.16, Q211, as in BR-ID-030 |
 | `BR-ADM-024` | Rejecting needs no reason. The requester is told only the outcome (BR-NTF-015) | §4.16 |
@@ -102,7 +102,7 @@ The screens follow [design/admin-tasks-mockup.html](../design/admin-tasks-mockup
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-ADM-025` | An Administrator removes a guardian on the child's page (BR-ID-039). One who is or has been a guardian of the child, or has a pending request to be one, can't remove the child's other guardians: another Administrator does it. Their own link they end in Omat | §5 Delegation Rules, Q212 |
+| `BR-ADM-025` | An Administrator removes a guardian on the child's page (BR-ID-039). One who is or has been a guardian of the child, or has a pending request to be one, can't use the Administrator role to remove the child's other guardians or to decide somebody else's request about the child: another Administrator does it. A guardian in force still decides requests as a guardian (BR-ID-033). Their own link they end in Omat | §5 Delegation Rules, Q212 |
 | `BR-ADM-026` | Before a guardian is removed, the page warns if the child would be left without anybody who can manage their matters: the child is under 13 or has no active account, and no other guardian in force has one. It warns and doesn't prevent. The registrations made for the child stay. An invitation to an own login that the guardian made stops working (BR-ID-019), and the page says so | §4.16; stricter than BR-ADM-016 for a child under 13 with a login |
 | `BR-ADM-027` | An Administrator can invite a person without an account to their own login, at any age (BR-ID-018, BR-ID-019). First they check outside Judokisa that the address belongs to the person, or for a child under 13 that a guardian has asked for the login, and record how, as in BR-ADM-023. Otherwise somebody else could get the child's login, and from 13 approve themselves as a guardian. The page shows the dates of an invitation that still works, but never its address. A new invitation replaces the earlier one | §4.16, hard rule 4, Q214 |
 | `BR-ADM-028` | A person's change history (BR-ADM-014) also has the making, cancelling, acceptance and expiry of an invitation to their own login, without the address, and how an Administrator checked a guardianship or an address | §2.8 |
@@ -166,12 +166,15 @@ Then the request about herself isn't on her own list
 ```
 
 ### `AC-ADM-022` — An Administrator's own request
-Verifies: `BR-ADM-021`
+Verifies: `BR-ADM-021`, `BR-ADM-025`
 ```gherkin
 Given Leena Virtanen is also an Administrator
 And Kaisa has asked to be the guardian of Emma Nieminen (12, no login, no guardian)
 Then Leena has the request on her list and in her number, and Kaisa doesn't
 And Kaisa's attempt to approve it is refused
+When Heidi Laine also asks to be Emma's guardian
+Then Leena has that request on her list too, and Kaisa doesn't
+And Kaisa's attempt to approve or reject it answers 403
 ```
 
 ### `AC-ADM-023` — The list has only what is needed
@@ -264,7 +267,7 @@ No new messages. `NTF-ID-009` already tells every Administrator by email about e
 ## 9. Audit, privacy and logging
 
 - **Audit entries:** `delegation_approved` and `claim_invitation_created` gain the check and the note. An overdue invitation that a new one replaces gets its `claim_invitation_expired` entry, which is missing today. The other entries are as today.
-- **The note** is free text about a family. The dialog asks for facts only, such as "Seuran puheenjohtaja vahvisti". It is shown to Administrators only, left out of data exports, and erased with either person (privacy-and-data.md §5).
+- **The note** is free text about a family. The dialog asks for facts only, such as "Seuran puheenjohtaja vahvisti". It is shown to Administrators only, and erased with either person (privacy-and-data.md §5.2). A person's data export tells how the matter was checked but leaves out the note, which may tell of other people (Q216).
 - **Reading the number or the list** writes no audit entry (BR-ADM-022).
 - **Never logged:** notes, invited addresses and names (hard rule 2).
 - **Analytics:** page views only (BR-PRV-017).
@@ -286,7 +289,8 @@ No new messages. `NTF-ID-009` already tells every Administrator by email about e
 |---|---|---|
 | Q210 — Is a request a task also when the family can't sign in | Yes: a guardian or a teen whose account is shut out can't decide | BR-ADM-021 |
 | Q211 — How an Administrator records that they checked a guardianship | A choice of four, and a note that is required only for "other" | BR-ADM-023 |
-| Q212 — An Administrator who has a part in the child's family | They can't remove the child's other guardians; another Administrator does | BR-ADM-025 |
+| Q212 — An Administrator who has a part in the child's family | They can't remove the child's other guardians or decide others' requests; another Administrator does | BR-ADM-025 |
 | Q213 — Emails to Administrators about requests that the family can decide | Sent as today | Section 8 |
 | Q214 — What an Administrator checks before inviting somebody to their own login, and whether a minor's guardians are told | The check of BR-ADM-027. The guardians aren't told separately | BR-ADM-027 |
 | Q215 — Which tasks are highlighted | Only those that nobody but an Administrator can take forward | BR-ADM-019 |
+| Q216 — Whether a person's data export has an Administrator's check note | No, only how the matter was checked | Section 9 |

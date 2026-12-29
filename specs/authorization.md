@@ -137,7 +137,7 @@ The §2.6 table as capabilities. A relationship gives only the capabilities tick
 |---|---|
 | Request to become a guardian of a person | Separate action `delegation.request`: any signed-in adult (it gives no access until verified) |
 | Accept an invitation to act for a person | Separate action `delegation_invitation.accept`: the holder of the invitation link, signed in, 18+ |
-| Approve a guardian request | The athlete if 13+; an existing guardian (`add_guardian`); a Club Representative of the athlete's club (vouch, `guardian_link.vouch`); an Administrator, for somebody else |
+| Approve a guardian request | The athlete if 13+; an existing guardian (`add_guardian`); a Club Representative of the athlete's club (vouch, `guardian_link.vouch`); an Administrator, for somebody else, and not in a family that they have a part in (features/admin-tasks.md `BR-ADM-025`, slice 9b) |
 | Revoke a guardian | Administrator only, and never one's own (section 7), nor in a family that they have a part in (features/admin-tasks.md `BR-ADM-025`, slice 9b) — a guardian cannot revoke another guardian, and the athlete cannot revoke a guardian before 18 |
 | Add or revoke a coach | A guardian; the athlete if 13+ |
 | Add or revoke a trusted helper | The athlete (18+; the subject of a trusted helper is always an adult) |
