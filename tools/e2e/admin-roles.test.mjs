@@ -13,6 +13,7 @@ import {
   historyTexts,
   id,
   openDatabase,
+  forgetOpenings,
   openings,
   openPerson,
   origin,
@@ -132,7 +133,7 @@ describe("AC-ADM-008 — A role works from the next request", () => {
       };
       assert.equal(await tryToCreate(), 403);
       await signedInAs(browser, "Kaisa Nieminen", web, async (page) => {
-        const count = await openings(db, JARI);
+        await forgetOpenings(db, JARI);
         await openPerson(page, JARI, "Jari Mäkelä");
         await press(roles(page), "Myönnä rooli: Komissio");
         const dialog = dialogOf(page, "Myönnetäänkö rooli Komissio?");
@@ -160,7 +161,7 @@ describe("AC-ADM-008 — A role works from the next request", () => {
         await told(page, "Rooli poistettiin: Komissio");
         assert.equal(await tryToCreate(), 403);
         // The page follows the operations' answers, so the visit is still one opening.
-        assert.equal(await openings(db, JARI), count + 1);
+        assert.equal(await openings(db, JARI), 1);
       });
     });
   });
@@ -455,6 +456,7 @@ describe("AC-ADM-016 — Extra care with the strongest actions", () => {
 
 describe("F10 — Users and roles", () => {
   it("F10: finds Jari, corrects his phone, gives a role, shuts him out and lets him back", async () => {
+    await forgetOpenings(db, JARI);
     await signedInAs(browser, "Kaisa Nieminen", web, async (page) => {
       await page.getByRole("banner").getByRole("link", { name: "Ylläpito" }).click();
       await page.getByRole("searchbox", { name: "Nimi tai sähköposti" }).fill("jari mäkelä");
