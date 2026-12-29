@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { createTransactionRunner, type RetryInfo } from "../../src/transaction.ts";
 import { onDsql, throwAwayDatabase } from "./helpers.ts";
 
-const db = throwAwayDatabase();
+const db = throwAwayDatabase({ ownTables: true });
 
 describe("retry wrapper against PostgreSQL", () => {
   it("retries a real serialization failure at REPEATABLE READ (BR-DEV-008)", async () => {

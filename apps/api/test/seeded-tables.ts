@@ -2,9 +2,9 @@
 import type { Database } from "../src/route.ts";
 
 export async function snapshotTables(db: Database, tables: readonly string[]) {
-  // Aurora DSQL has no CREATE TABLE … AS.
+  // Aurora DSQL has no CREATE TABLE … AS. There the copy can be left from another test file.
   for (const table of tables) {
-    await db.query(`CREATE TABLE seeded_${table} (LIKE ${table})`);
+    await db.query(`CREATE TABLE IF NOT EXISTS seeded_${table} (LIKE ${table})`);
     await db.query(`INSERT INTO seeded_${table} SELECT * FROM ${table}`);
   }
 }

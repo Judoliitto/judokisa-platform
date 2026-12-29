@@ -45,6 +45,8 @@ describe("a burst of registrations for one competition", () => {
   let accessToken: string;
   let personIds: string[];
   let retries: RetryInfo[] = [];
+  /** The answers other than 200. Checked last: the places must be right for the others too. */
+  let refused: string[] = [];
 
   before(async () => {
     const transactions = createTransactionRunner(db.pool(), {
@@ -123,12 +125,13 @@ describe("a burst of registrations for one competition", () => {
         `median ${String(at(0.5))} ms, 95 % ${String(at(0.95))} ms, slowest ${String(at(1))} ms; ` +
         `refused ${String(answers.filter(({ status }) => status !== 200).length)}`,
     );
-    return answers.map(({ status, text }) => {
-      assert.equal(status, 200, text);
+    refused = answers.filter(({ status }) => status !== 200).map(({ text }) => text);
+    return answers.flatMap(({ status, text }) => {
+      if (status !== 200) return [];
       const [result] = (JSON.parse(text) as { results: Result[] }).results;
       assert.ok(result);
       assert.equal(result.outcome, "succeeded", text);
-      return result;
+      return [result];
     });
   }
 
@@ -148,10 +151,11 @@ describe("a burst of registrations for one competition", () => {
     const results = await burst(null, t);
     assert.ok(results.every(({ status }) => status === "registered"));
     assert.deepEqual(await counts(), {
-      competition: REGISTERED + BURST,
-      category: BURST,
-      added: BURST,
+      competition: REGISTERED + results.length,
+      category: results.length,
+      added: results.length,
     });
+    assert.deepEqual(refused, []);
   });
 
   it("AC-REG-012: for the last 5 places, 5 are registered and the rest wait in order", async (t) => {
@@ -164,7 +168,7 @@ describe("a burst of registrations for one competition", () => {
       .sort((a, b) => Number(a.queuePosition) - Number(b.queuePosition));
     assert.deepEqual(
       waiting.map(({ queuePosition }) => queuePosition),
-      Array.from({ length: BURST - 5 }, (_, index) => index + 1),
+      Array.from({ length: results.length - 5 }, (_, index) => index + 1),
     );
     // Promotion takes them in the same order (BR-REG-015).
     const { rows } = await db.pool().query<{ id: string }>(
@@ -176,5 +180,6 @@ describe("a burst of registrations for one competition", () => {
       rows.map((row) => row.id),
       waiting.map((result) => result.id),
     );
+    assert.deepEqual(refused, []);
   });
 });

@@ -10,7 +10,7 @@ import { readSeedSources, seed, SeedError } from "../../src/seed.ts";
 import { createTransactionRunner } from "../../src/transaction.ts";
 import { throwAwayDatabase } from "./helpers.ts";
 
-const db = throwAwayDatabase();
+const db = throwAwayDatabase({ ownTables: true });
 const repositoryRoot = join(import.meta.dirname, "..", "..", "..", "..");
 const clock = testClock(new Date("2026-11-22T10:00:00Z"));
 let folder = "";
