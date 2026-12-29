@@ -12,15 +12,15 @@ What the logs of the current service say about who uses it, when, and what the n
 **Main findings**
 
 1. **Real use is small and mostly on phones:** about 820 likely visitors and 1,200 page requests a day, 77 % of the page requests from phones.
-2. **Programs make nearly all the traffic.** Likely people make 7 % of all requests and 3.5 % of the page requests.
+2. **Programs make nearly all the traffic.** Likely people make 8 % of all requests and 4 % of the page requests.
 3. **Crawlers mostly read old result pages.** Those are ready-made files today. On the new site they come from the database, unless they are cached.
 4. **The site is never quiet for long,** because crawlers and a monitor visit it all the time. People alone would leave it quiet for more than 10 minutes about 20 times a day.
-5. **Load is very low, with short bursts from single programs,** up to 322 page requests in one second.
+5. **Load is very low, with short bursts from single programs,** up to 320 page requests in one second.
 
 ## 1. The data and its limits
 
 - **Seven complete days, 22 to 28 December,** and the morning of the 29th. Means are of the complete days.
-- **The time before 22 December is left out,** because of known bot traffic (Markus, 29.12.2026). A burst of an AI crawler continued until about 5 in the morning of the 22nd: those five hours had 40,000 of that day's 67,700 page requests. So section 2 also has the means without the 22nd.
+- **Known bot traffic is left out** (Markus, 29.12.2026): everything before 22 December, and one burst of GPTBot, an AI crawler, on the 22nd from midnight to 5:13. That burst made 37,100 requests, 31,200 of them page requests. GPTBot's later requests are included, and so is everybody else's traffic in those hours. Such bursts can happen again, so the new site must stand them.
 - **One of each weekday, and three of the seven are holidays** (24 to 26 December). It says little about a normal week, and **nothing about registration openings or competition days**.
 - **"Page request"** means a page or a call to the application, not a style sheet, script, image, font or document. It includes result pages, which are files on the current site, and scans for weaknesses.
 - **"Likely people"** is an estimate. It leaves out programs that say what they are, scans, and visitors that look like a browser but behave like a program: a computer that never loads a style sheet or an image, activity in 18 or more hours of a day, or 30 pages within a minute.
@@ -30,19 +30,19 @@ What the logs of the current service say about who uses it, when, and what the n
 
 ## 2. Traffic a day
 
-| | Mean | Lowest to highest | Mean without the 22nd | A month (estimate) |
-|---|---|---|---|---|
-| All requests | 45,200 | 27,200 to 81,400 | 39,200 | 1.4 million |
-| Page requests | 33,900 | 18,200 to 67,700 | 28,300 | 1.03 million |
-| of which to the application, not to ready-made result pages | 6,800 | 5,400 to 11,300 | 6,100 | 208,000 |
-| Page requests by likely people | 1,200 | 720 to 1,930 | 1,240 | 37,000 |
-| Likely visitors | 820 | 420 to 1,440 | 870 | – |
-| Successful writes by likely people | 26 | 4 to 67 | 25 | 800 |
-| Data sent | 510 MB | 290 to 690 MB | 480 MB | 15 GB |
+| | Mean | Lowest to highest | A month (estimate) |
+|---|---|---|---|
+| All requests | 39,900 | 27,200 to 50,400 | 1.2 million |
+| Page requests | 29,400 | 18,200 to 36,500 | 895,000 |
+| of which to the application, not to ready-made result pages | 6,700 | 5,400 to 10,700 | 205,000 |
+| Page requests by likely people | 1,200 | 720 to 1,930 | 37,000 |
+| Likely visitors | 820 | 420 to 1,440 | – |
+| Successful writes by likely people | 26 | 4 to 67 | 800 |
+| Data sent | 470 MB | 290 to 690 MB | 14 GB |
 
 | Day | All requests | Page requests | by likely people | Likely visitors |
 |---|---|---|---|---|
-| Tue 22.12. | 81,392 | 67,689 | 972 | 539 |
+| Tue 22.12. (without the burst) | 44,299 | 36,484 | 972 | 539 |
 | Wed 23.12. | 38,830 | 31,246 | 715 | 682 |
 | Thu 24.12. (holiday) | 32,423 | 26,378 | 734 | 416 |
 | Fri 25.12. (holiday) | 27,191 | 18,219 | 1,079 | 513 |
@@ -59,12 +59,12 @@ Page requests in an hour, as mean / highest for likely people and as mean for ev
 
 | Hour | People, weekday | People, weekend and holidays | Everybody, weekday | Everybody, weekend and holidays |
 |---|---|---|---|---|
-| 00 | 43 / 61 | 57 / 93 | 3,815 | 1,168 |
-| 01 | 35 / 38 | 36 / 48 | 3,523 | 1,980 |
-| 02 | 16 / 27 | 30 / 63 | 4,456 | 1,371 |
-| 03 | 15 / 30 | 17 / 29 | 3,638 | 956 |
-| 04 | 10 / 21 | 14 / 19 | 3,351 | 841 |
-| 05 | 17 / 21 | 12 / 29 | 2,241 | 1,004 |
+| 00 | 43 / 61 | 57 / 93 | 1,799 | 1,168 |
+| 01 | 35 / 38 | 36 / 48 | 1,549 | 1,980 |
+| 02 | 16 / 27 | 30 / 63 | 2,355 | 1,371 |
+| 03 | 15 / 30 | 17 / 29 | 1,580 | 956 |
+| 04 | 10 / 21 | 14 / 19 | 1,395 | 841 |
+| 05 | 17 / 21 | 12 / 29 | 1,944 | 1,004 |
 | 06 | 9 / 17 | 13 / 29 | 1,315 | 978 |
 | 07 | 32 / 43 | 12 / 19 | 1,308 | 980 |
 | 08 | 31 / 35 | 28 / 43 | 1,404 | 822 |
@@ -86,7 +86,7 @@ Page requests in an hour, as mean / highest for likely people and as mean for ev
 
 - People: quiet from about 2 to 8, then fairly even until midnight.
 - Computers are used most from 9 to 15 on weekdays, phones in the afternoon and evening.
-- Programs don't follow the day. The high weekday figures from 0 to 5 come from the crawler burst of the 22nd.
+- Programs don't follow the day. They are as busy at night as in the daytime.
 
 ## 4. Who visits
 
@@ -108,31 +108,31 @@ Page requests in an hour, as mean / highest for likely people and as mean for ev
 
 | Kind | Requests | Share | Page requests | In bursts? |
 |---|---|---|---|---|
-| AI crawlers and AI search | 102,300 | 29.5 % | 71,500 | Yes |
-| SEO tools and other crawlers | 83,500 | 24.1 % | 81,900 | Somewhat |
-| Programs that look like a browser (estimate) | 74,300 | 21.5 % | 58,100 | Somewhat |
-| Search engines | 30,400 | 8.8 % | 18,400 | Yes |
-| **Likely people** | **25,600** | **7.4 %** | **9,200** | Somewhat |
-| Scans for weaknesses | 14,500 | 4.2 % | 11,800 | Yes |
-| Link previews | 3,800 | 1.1 % | 3,600 | No |
-| Monitor, about every 5 minutes | 2,100 | 0.6 % | 2,100 | No |
+| SEO tools and other crawlers | 83,500 | 27.0 % | 81,900 | Somewhat |
+| Programs that look like a browser (estimate) | 74,300 | 24.0 % | 58,100 | Somewhat |
+| AI crawlers and AI search | 65,200 | 21.1 % | 40,300 | Yes |
+| Search engines | 30,400 | 9.8 % | 18,400 | Yes |
+| **Likely people** | **25,600** | **8.3 %** | **9,200** | Somewhat |
+| Scans for weaknesses | 14,500 | 4.7 % | 11,800 | Yes |
+| Link previews | 3,800 | 1.2 % | 3,600 | No |
+| Monitor, about every 5 minutes | 2,100 | 0.7 % | 2,100 | No |
 | Judo apps and integrations | 700 | 0.2 % | 700 | Yes |
 | AI assistants that fetch a page for a person | 300 | 0.1 % | 300 | Yes |
-| Other | 8,800 | 2.5 % | 700 | – |
+| Other | 8,800 | 2.9 % | 700 | – |
 
-AI crawlers depend most on the 22nd: they made 28 % of all page requests, and 16 % without that day. The largest named programs are SemrushBot (72,400 requests), GPTBot (45,600) and Googlebot (20,500).
+The largest named programs are SemrushBot (72,400 requests), Googlebot (20,500), GPTBot (8,500 besides its burst) and ClaudeBot (5,300).
 
 ## 5. Peaks
 
 | Page requests | Everybody | Likely people |
 |---|---|---|
-| Busiest day | 67,689 | 1,926 |
-| Busiest hour | 10,150 | 176 |
+| Busiest day | 36,484 | 1,926 |
+| Busiest hour | 3,880 | 176 |
 | Busiest minute | 798 | 30 |
-| Busiest second | 322 | 10 |
-| 99 % of minutes are at or below | 144 | 8 |
+| Busiest second | 320 | 10 |
+| 99 % of minutes are at or below | 119 | 8 |
 
-The busiest day and hour were crawlers on result pages. The busiest minute and second were scans for weaknesses. The current site answered with no server errors.
+The busiest day and hour were mostly crawlers on result pages. GPTBot's burst, which is left out, was about 6,000 page requests an hour for five hours. The busiest minute and second were scans for weaknesses. The current site answered with no server errors.
 
 ## 6. Quiet periods
 
@@ -151,7 +151,7 @@ Counting result pages too, people's pauses of more than 10 minutes are 20 a day,
 ## 7. What this means for the new site
 
 - **Caching decides the load, more than the choice of database.** Our public answers are cached for 5 or 60 seconds. That helps when many people open one page. It hardly helps when a crawler opens thousands of different pages once each. Results of old competitions rarely change, so they are the first candidates for a long cache time. What must disappear from them, such as a page that a competitor hides, needs a way out of the cache. To decide in #909.
-- **Database cost:** if every page request reached Aurora DSQL, this traffic would cost about $0 to 14 a month. That is 0.05 to 1.5 processing units (DPU) a page, which is a guess that #907 will measure, at $9.50 per million in Stockholm (price list, December 2026), after 100,000 free units a month.
+- **Database cost:** if every page request reached Aurora DSQL, this traffic would cost about $0 to 12 a month. That is 0.05 to 1.5 processing units (DPU) a page, which is a guess that #907 will measure, at $9.50 per million in Stockholm (price list, December 2026), after 100,000 free units a month.
 - **Cold starts:** a check every 5 minutes, like today's monitor, may keep the database awake. #907 will show it. The better the cache works, the less other traffic does that. Staging will be much quieter than production.
 - **Limits are needed with any database,** because single programs send hundreds of requests a second. The limits per address in operations.md §10 use AWS WAF, which staging can't have in front of CloudFront for now.
 - **Phones first,** as the UX brief says, is right. At least half of the visits are to one page, so that page must be fast and complete by itself.
