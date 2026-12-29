@@ -8,7 +8,7 @@
 
 ## 1. Product in one paragraph
 
-Judokisa is the Finnish Judo Federation's (Judoliitto) web service for judo competitions: finding and following competitions, registering competitors (mostly children, often by parents or coaches), recruiting referees, and publishing competition info, results and video streams. Most visitors are on a phone ([71 % of page requests](research/current-site-usage.md) on the current site), often at a venue or on the go. The service is in Finnish (default) and English.
+Judokisa is the Finnish Judo Federation's (Judoliitto) web service for judo competitions: finding and following competitions, registering competitors (mostly children, often by parents or coaches), recruiting referees, and publishing competition info, results and video streams. Most visitors are on a phone ([77 % of page requests](research/current-site-usage.md) on the current site), often at a venue or on the go. The service is in Finnish (default) and English.
 
 ---
 
