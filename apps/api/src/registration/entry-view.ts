@@ -1,8 +1,14 @@
 // Entries as openapi `Entry`: what getEntry, listMyEntries, updateEntry and withdrawEntry answer.
-import { authorize, canViewContact, type AccountPrincipal } from "@judokisa/authz";
+import {
+  authorize,
+  canViewContact,
+  type AccountPrincipal,
+  type ResourceFacts,
+} from "@judokisa/authz";
 import type { Tx } from "@judokisa/db";
 import { ltext } from "../competitions/overview.ts";
 import { version } from "../competitions/version.ts";
+import { seesAsAdministrator, withoutAdministrator } from "../persons/person-viewed.ts";
 import { loadRegistrants } from "./access.ts";
 import { eligibility } from "./eligibility.ts";
 import { entryResource, isEntryStaff, loadEntriesFacts, type EntryFacts } from "./entry-access.ts";
@@ -63,6 +69,51 @@ interface StoredEntry {
 }
 
 /**
+ * What an Administrator's opening of an entry is about (features/admin.md BR-ADM-018). Empty when
+ * another relationship gives the caller everything in the entry, and for everyone else.
+ */
+export interface EntryOpening {
+  /** The participants, without the caller and their children. */
+  readonly personIds: readonly string[];
+  /** The clubs that the caller represents and a participant belongs to. */
+  readonly clubIds: readonly string[];
+}
+
+export interface LoadedEntry {
+  /** What is answered. */
+  readonly view: EntryView;
+  readonly opening: EntryOpening;
+}
+
+/** authorization.md §8, "Entry contact". */
+const seesEntryContact = (
+  principal: AccountPrincipal,
+  { registeredByAccountId, personIds, competitionId }: EntryFacts,
+) =>
+  registeredByAccountId === principal.accountId ||
+  personIds.some((personId) => canViewContact(principal, personId)) ||
+  authorize(principal, "registration.view_all", { competitionId }).allowed;
+
+const NO_OPENING: EntryOpening = { personIds: [], clubIds: [] };
+
+function openingOf(
+  principal: AccountPrincipal,
+  entry: EntryFacts,
+  resource: ResourceFacts,
+): EntryOpening {
+  if (!principal.federationRoles.includes("administrator")) return NO_OPENING;
+  const others = withoutAdministrator(principal);
+  if (authorize(others, "registration.view", resource).allowed && seesEntryContact(others, entry))
+    return NO_OPENING;
+  return {
+    personIds: entry.personIds.filter((personId) => seesAsAdministrator(principal, personId)),
+    clubIds: principal.clubRoles
+      .map(({ clubId }) => clubId)
+      .filter((clubId) => resource.clubIds?.includes(clubId)),
+  };
+}
+
+/**
  * The entries as this caller sees them, in the order of the IDs; one that doesn't exist is left
  * out. The caller must already be authorized to view or edit them. Takes the same few queries for
  * any number of entries, one at a time, so a transaction works as `db`.
@@ -72,7 +123,7 @@ export async function loadEntryViews(
   principal: AccountPrincipal,
   entryIds: readonly string[],
   now: Date,
-) {
+): Promise<LoadedEntry[]> {
   if (!entryIds.length) return [];
   const facts = await loadEntriesFacts(db, entryIds);
   const { rows: details } = await db.query<DetailRow>(
@@ -124,18 +175,20 @@ export async function loadEntryViews(
     if (!entry || !row) return [];
     // canChange* and canWithdraw are for those who may edit the entry at all: a Competition
     // Responsible only sees it (Q47).
-    const mayEdit = authorize(
-      principal,
-      "registration.edit",
-      entryResource(entry, registrants),
-    ).allowed;
+    const resource = entryResource(entry, registrants);
+    const mayEdit = authorize(principal, "registration.edit", resource).allowed;
     const stored: StoredEntry = {
       entry,
       details: row,
       participants: participantsById.get(entryId) ?? [],
       fields: fieldsById.get(entryId) ?? [],
     };
-    return [entryView(stored, principal, mayEdit, now)];
+    return [
+      {
+        view: entryView(stored, principal, mayEdit, now),
+        opening: openingOf(principal, entry, resource),
+      },
+    ];
   });
 }
 
@@ -145,7 +198,7 @@ export async function loadEntryView(
   principal: AccountPrincipal,
   entryId: string,
   now: Date,
-): Promise<EntryView | null> {
+): Promise<LoadedEntry | null> {
   return (await loadEntryViews(db, principal, [entryId], now))[0] ?? null;
 }
 
@@ -172,11 +225,7 @@ function entryView(
       params: { field },
     })),
   ];
-  // authorization.md §8, "Entry contact".
-  const seesContact =
-    entry.registeredByAccountId === principal.accountId ||
-    entry.personIds.some((personId) => canViewContact(principal, personId)) ||
-    authorize(principal, "registration.view_all", { competitionId }).allowed;
+  const seesContact = seesEntryContact(principal, entry);
   const staff = isEntryStaff(principal, competitionId);
 
   return {

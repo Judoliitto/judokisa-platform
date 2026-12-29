@@ -592,6 +592,9 @@ export interface paths {
      *     with the filters it was made with, otherwise 400. There is no search by name here: names
      *     are never sent in URLs (BR-API-006).
      *
+     *     A caller who gets the entries only as an Administrator is recorded about the competition, once
+     *     for the whole list and at most once an hour (`person_list_viewed`, BR-ADM-018).
+     *
      *     Any other signed-in caller gets 403, also for a competition that doesn't exist (Q93, Q132).
      */
     get: operations["listCompetitionEntries"];
@@ -621,6 +624,9 @@ export interface paths {
      *     With `dryRun=true` nothing is saved and nobody is notified. Results carry no `id`, `status`
      *     says where the entry would go, and warnings are returned without needing
      *     `acceptWarnings`. The `Idempotency-Key` is then ignored.
+     *
+     *     Each person whom the caller may register only as an Administrator is recorded as in
+     *     `getEntry`, when the entry is made and in a dry run.
      */
     post: operations["createEntries"];
     delete?: never;
@@ -837,7 +843,9 @@ export interface paths {
      *     or unknown competition gets 404. Contact details follow
      *     authorization.md §8: a caller who may not see a minor's gets their own instead, whether or
      *     not the minor's exist (Q121). With `personId`, an Administrator who isn't the person or their
-     *     guardian is recorded (`person_viewed`, BR-ADM-004).
+     *     guardian is recorded (`person_viewed`, BR-ADM-004). With `clubId`, an Administrator is recorded
+     *     about the club, once for the whole list and at most once an hour (`person_list_viewed`,
+     *     BR-ADM-018), also a representative of the club when a minor's contact details are given.
      */
     get: operations["getRegistrationOptions"];
     put?: never;
@@ -1365,6 +1373,10 @@ export interface paths {
      *     other caller, and an ID that does not exist or is not a UUID, gets the same 404
      *     (BR-AUTH-015). `contact` is left out for callers who may not see it (authorization.md §8,
      *     "Entry contact").
+     *
+     *     A caller who gets some of this only as an Administrator is recorded about each participant,
+     *     except themselves and their children (`person_viewed`, BR-ADM-018), at most once an hour as in
+     *     `getPerson`. If a needed entry can't be written, no details are returned.
      */
     get: operations["getEntry"];
     put?: never;
@@ -1390,7 +1402,8 @@ export interface paths {
      *     nothing is saved, no warning needs accepting, and the entry is returned as it would
      *     become, with its current version. A category change may promote from the waiting list
      *     (BR-REG-015), also the changed entry itself. A caller who sees the entry but may not change
-     *     it, such as a Competition Responsible, gets 403; one who may not see it gets 404.
+     *     it, such as a Competition Responsible, gets 403; one who may not see it gets 404. An
+     *     Administrator's opening of the entry is recorded as in `getEntry`, also in a dry run.
      */
     patch: operations["updateEntry"];
     trace?: never;
@@ -1414,7 +1427,8 @@ export interface paths {
      *     While the competition promotes automatically and changes are open, 409
      *     `automatic_promotion`: the list's order decides (BR-REG-015). An entry that isn't
      *     waitlisted gets 409 `invalid_status_change`, and one of a completed or cancelled
-     *     competition 409 `competition_ended`. The registrant side is told (NTF-REG-003).
+     *     competition 409 `competition_ended`. The registrant side is told (NTF-REG-003). An
+     *     Administrator's opening of the entry is recorded as in `getEntry`.
      */
     post: operations["promoteEntry"];
     delete?: never;
@@ -1442,7 +1456,8 @@ export interface paths {
      *     `competition_ended` once the competition is completed or cancelled (BR-REG-020). An entry already withdrawn or
      *     removed gets 409 `invalid_status_change`. Withdrawn is final. A freed place may promote
      *     the first of the waiting list (BR-REG-015). A caller who sees the entry but may not change
-     *     it gets 403; one who may not see it gets 404.
+     *     it gets 403; one who may not see it gets 404. An Administrator's opening of the entry is
+     *     recorded as in `getEntry`.
      */
     post: operations["withdrawEntry"];
     delete?: never;
@@ -1566,7 +1581,9 @@ export interface paths {
      *     `upcoming` (the competition has not ended, in Finnish time) is ordered by competition start
      *     date, earliest first; `past` latest first; ties by entry ID. Items are exactly what
      *     `getEntry` returns to the caller. Staff see a competition's entries in its own list, not
-     *     here.
+     *     here. A Club Representative who gets a member's contact details only because they are also an
+     *     Administrator is recorded about the club, at most once an hour (`person_list_viewed`,
+     *     BR-ADM-018).
      */
     get: operations["listMyEntries"];
     put?: never;

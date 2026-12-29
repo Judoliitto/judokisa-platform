@@ -5,6 +5,7 @@ import { deadlinePassed } from "@judokisa/format";
 import { appendAudit } from "../audit.ts";
 import { requireIfMatch } from "../competitions/managed-http.ts";
 import { nextUpdatedAt } from "../competitions/version.ts";
+import { appendOpenings } from "../persons/person-viewed.ts";
 import { problem } from "../problem.ts";
 import type { ApiResult, RequestContext, Services } from "../route.ts";
 import { changeCounts } from "./counts.ts";
@@ -57,9 +58,10 @@ function withdraw(
     if (freesPlace)
       await promoteWaitlisted(tx, notifications, { competitionId, actorAccountId, now });
 
-    const view = await loadEntryView(tx, principal, entryId, now);
-    if (!view) throw new Error("Withdrawn entry missing");
-    return view;
+    const changed = await loadEntryView(tx, principal, entryId, now);
+    if (!changed) throw new Error("Withdrawn entry missing");
+    await appendOpenings(tx, principal, "person", changed.opening.personIds, now);
+    return changed.view;
   });
 }
 
