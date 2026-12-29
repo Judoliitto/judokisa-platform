@@ -1,17 +1,11 @@
 // The people a search found (BR-ADM-003: name, birth year, club, login and federation roles,
 // nothing else). A table on the web, a list below it.
 import { useEffect, useRef } from "react";
-import { ChevronRight, Link, StatusBadge, Table, type StatusTone } from "@judokisa/ui";
+import { ChevronRight, Link, StatusBadge, Table } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
-import type { LoginStatus, UserSearchResult } from "../../lib/admin-users";
+import type { UserSearchResult } from "../../lib/admin-users";
 import { adminPersonPath } from "../../lib/navigation";
-
-const TONES: Record<LoginStatus, StatusTone> = {
-  active: "success",
-  deactivated: "warning",
-  blacklisted: "error",
-  none: "neutral",
-};
+import { LOGIN_TONES } from "./login-tones";
 
 export function UserList({
   people,
@@ -53,7 +47,9 @@ export function UserList({
           const href = adminPersonPath(locale, person.personId);
           const roles = person.federationRoles.map((role) => roleName(role)).join(", ");
           const badge = (
-            <StatusBadge tone={TONES[person.loginStatus]}>{status(person.loginStatus)}</StatusBadge>
+            <StatusBadge tone={LOGIN_TONES[person.loginStatus]}>
+              {status(person.loginStatus)}
+            </StatusBadge>
           );
           return {
             id: person.personId,

@@ -164,6 +164,137 @@
       "noBirthYear": "date of birth missing",
       "noClubShort": "no club",
       "born": "b. {year}"
+    },
+    "person": {
+      "title": "Person",
+      "loading": "Loading the person's details…",
+      "loadFailed": "The person's details could not be loaded.",
+      "savedNotRead": "The details were saved, but the page could not be updated.",
+      "retry": "Try again",
+      "recorded": {
+        "title": "Opening this page is recorded.",
+        "text": "Open a person's details only when you need them for your work. The change history shows it, also for your own child."
+      },
+      "erased": {
+        "title": "The person's details were erased on {date}",
+        "text": "Nothing can be changed. The change history is below."
+      },
+      "born": "b. {date} (age {age})",
+      "noBirthDate": "Date of birth missing",
+      "noClub": "no club",
+      "isMe": "Your own page",
+      "details": {
+        "title": "Details",
+        "edit": "Edit",
+        "saved": "The details were saved",
+        "signInEmail": "Sign-in email",
+        "dateHint": "If the change crosses the age limit of 13 or 18, you are asked to confirm it.",
+        "ownDate": "The change crosses the age limit of 13 or 18. Ask another Administrator to make it."
+      },
+      "ageChange": {
+        "title": {
+          "adult": "The person becomes an adult",
+          "teen": "The person passes the age of 13",
+          "minor": "The person becomes a minor",
+          "child": "The person becomes under 13"
+        },
+        "check": "{name}: check the date of birth before saving.",
+        "now": "Now",
+        "new": "New",
+        "missing": "Missing",
+        "years": "{count, plural, one {# year} other {# years}}",
+        "happens": "What happens",
+        "close": "Close",
+        "back": "Back to editing",
+        "confirm": "Save the date of birth",
+        "points": {
+          "guardiansEnd": "{count, plural, one {Guardianship ends at once: {names} no longer sees the person's details and can't act for them.} other {Guardianships end at once: {names} no longer see the person's details and can't act for them.}}",
+          "noGuardians": "The person can no longer have a guardian.",
+          "decidesAlone": "The person decides who can act for them.",
+          "coachesStay": "Coaches keep their rights, and the person decides about them.",
+          "needsLogin": "They have no login, so they can't see their details until they create one.",
+          "guardiansReturn": "The person is a minor again. Guardianships that are otherwise in force give rights again.",
+          "helpersEnd": "Trusted helpers can no longer act for them.",
+          "ownLogin": "The person can create a login without a guardian's invitation.",
+          "ownChoices": "With a login they can approve guardian requests and choose their coaches.",
+          "guardiansStay": "{count, plural, one {The guardian {names} stays} other {The guardians {names} stay}} involved until the person is 18.",
+          "guardianDecides": "A guardian looks after the person's affairs. The person can't approve requests or choose coaches.",
+          "entriesStay": "Upcoming entries stay as they are. The competition manager sees a flag if the age no longer fits the category."
+        }
+      },
+      "competitions": {
+        "title": "Competition and club roles",
+        "none": "No competition or club roles.",
+        "representative": "Club representative",
+        "changeThere": "A competition's roles are changed on its Staff page."
+      },
+      "family": {
+        "title": "Family and representatives",
+        "delegates": "Can act for them",
+        "actsFor": "They can act for",
+        "nobody": "Nobody.",
+        "noGuardian": "Nobody. This minor has no guardian in Judokisa.",
+        "nobodyOwn": "Nobody personally.",
+        "until": "{type} until {date}",
+        "requested": "Guardian request {date}",
+        "waiting": "Waiting for confirmation",
+        "representative": "Club representative, {club}",
+        "representsMembers": "As a club representative, for all members of: {clubs}."
+      },
+      "history": {
+        "title": "Change history",
+        "loading": "Loading the change history…",
+        "withViews": "Also show when details were opened",
+        "lead": "Newest first. For contact details changed by an Administrator, only the field is shown. The history is kept for 2 years.",
+        "columns": {
+          "time": "Time",
+          "actor": "Who",
+          "what": "What",
+          "before": "Before",
+          "after": "After"
+        },
+        "none": "No changes.",
+        "noneYet": "There are no changes among these events. Show more to see older ones.",
+        "count": "{count, plural, one {# event} other {# events}}",
+        "failed": "The change history could not be loaded.",
+        "retry": "Try again",
+        "more": "Show more",
+        "at": "{date} at {time}",
+        "system": "System",
+        "command": "Maintenance command",
+        "viewed": "Opened the person's details",
+        "notStored": "Not kept",
+        "dateOfBirth": "Date of birth",
+        "roleGranted": "Role granted",
+        "roleRemoved": "Role removed",
+        "account": {
+          "deactivated": "Account deactivated",
+          "blacklisted": "Account blacklisted",
+          "unblocked": "Taken off the blacklist",
+          "reactivated": "Account reactivated"
+        },
+        "accountReason": "{what}. Reason: {reason}",
+        "delegation": {
+          "started": "{type, select, guardian {Guardianship began} coach {Coach's rights began} other {Trusted helper's rights began}}: {name}",
+          "requested": "{type, select, guardian {Guardian request} coach {Coach request} other {Trusted helper request}}: {name}",
+          "ended": "{type, select, guardian {Guardianship ended} coach {Coach's rights ended} other {Trusted helper's rights ended}}: {name}",
+          "requestEnded": "{type, select, guardian {Guardian request ended} coach {Coach request ended} other {Trusted helper request ended}}: {name}"
+        },
+        "linkStatus": {
+          "requested": "Waiting for confirmation",
+          "active": "In force",
+          "rejected": "Rejected",
+          "revoked": "Ended",
+          "expired": "Ended"
+        },
+        "linkEnds": {
+          "rejected": "Rejected",
+          "request_expired": "Expired",
+          "turned_18": "Ended, turned 18",
+          "revoked": "Removed",
+          "stepped_down": "Ended at their own request"
+        }
+      }
     }
   },
   "nav": {

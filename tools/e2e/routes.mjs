@@ -30,6 +30,16 @@ export const publicRoutes = [
   // The administration, to anyone but an Administrator: the ordinary "not found" page.
   { path: "/yllapito", locale: "fi", shows: ["Sivua ei löytynyt"] },
   { path: "/en/yllapito", locale: "en", shows: ["Page not found"] },
+  {
+    path: "/yllapito/henkilot/0193a5c0-0000-7000-8000-000000004001",
+    locale: "fi",
+    shows: ["Sivua ei löytynyt"],
+  },
+  {
+    path: "/en/yllapito/henkilot/0193a5c0-0000-7000-8000-000000004001",
+    locale: "en",
+    shows: ["Page not found"],
+  },
   { path: "/", locale: "fi", shows: ["Judokilpailut", "Tampereen Talvijudo 2026"] },
   { path: "/en", locale: "en", shows: ["Tampereen Talvijudo 2026"] },
   { path: "/?menneet=1", locale: "fi", shows: ["Menneet kilpailut", "Savon Judo 2026"] },

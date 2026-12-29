@@ -164,6 +164,137 @@
       "noBirthYear": "syntymäaika puuttuu",
       "noClubShort": "ei seuraa",
       "born": "s. {year}"
+    },
+    "person": {
+      "title": "Henkilö",
+      "loading": "Ladataan henkilön tietoja…",
+      "loadFailed": "Henkilön tietojen lataaminen ei onnistunut.",
+      "savedNotRead": "Tiedot tallennettiin, mutta sivun päivittäminen ei onnistunut.",
+      "retry": "Yritä uudelleen",
+      "recorded": {
+        "title": "Sivun avaaminen kirjataan.",
+        "text": "Avaa henkilön tiedot vain, kun tarvitset niitä tehtävässäsi. Avaaminen näkyy muutoshistoriassa, myös oman lapsen."
+      },
+      "erased": {
+        "title": "Henkilön tiedot on poistettu {date}",
+        "text": "Tietoja ei voi muuttaa. Muutoshistoria näkyy alla."
+      },
+      "born": "s. {date} ({age} v.)",
+      "noBirthDate": "Syntymäaika puuttuu",
+      "noClub": "ei seuraa",
+      "isMe": "Oma sivusi",
+      "details": {
+        "title": "Tiedot",
+        "edit": "Muokkaa",
+        "saved": "Tiedot tallennettiin",
+        "signInEmail": "Kirjautumissähköposti",
+        "dateHint": "Jos muutos ylittää 13 tai 18 vuoden rajan, sinulta pyydetään vahvistus.",
+        "ownDate": "Muutos ylittää 13 tai 18 vuoden ikärajan. Pyydä toista pääkäyttäjää tekemään se."
+      },
+      "ageChange": {
+        "title": {
+          "adult": "Henkilöstä tulee täysi-ikäinen",
+          "teen": "Henkilö ylittää 13 vuoden rajan",
+          "minor": "Henkilöstä tulee alaikäinen",
+          "child": "Henkilöstä tulee alle 13-vuotias"
+        },
+        "check": "{name}: tarkista syntymäaika ennen tallentamista.",
+        "now": "Nyt",
+        "new": "Uusi",
+        "missing": "Puuttuu",
+        "years": "{count, plural, one {# vuosi} other {# vuotta}}",
+        "happens": "Mitä tapahtuu",
+        "close": "Sulje",
+        "back": "Palaa muokkaamaan",
+        "confirm": "Tallenna syntymäaika",
+        "points": {
+          "guardiansEnd": "{count, plural, one {Huoltajuus päättyy heti: {names} ei enää näe henkilön tietoja eikä voi toimia hänen puolestaan.} other {Huoltajuudet päättyvät heti: {names} eivät enää näe henkilön tietoja eivätkä voi toimia hänen puolestaan.}}",
+          "noGuardians": "Henkilöllä ei voi enää olla huoltajaa.",
+          "decidesAlone": "Henkilö päättää itse, kuka voi toimia hänen puolestaan.",
+          "coachesStay": "Valmentajien oikeudet säilyvät, ja henkilö päättää niistä itse.",
+          "needsLogin": "Hänellä ei ole omaa tunnusta, joten hän ei pääse tietoihinsa ennen kuin tekee tunnuksen.",
+          "guardiansReturn": "Henkilö on taas alaikäinen. Huoltajuudet, jotka ovat muuten voimassa, antavat taas oikeudet.",
+          "helpersEnd": "Luotetut apulaiset eivät voi enää toimia hänen puolestaan.",
+          "ownLogin": "Henkilö voi luoda oman tunnuksen ilman huoltajan kutsua.",
+          "ownChoices": "Omalla tunnuksella hän voi hyväksyä huoltajapyyntöjä ja valita valmentajansa itse.",
+          "guardiansStay": "{count, plural, one {Huoltaja {names} pysyy} other {Huoltajat {names} pysyvät}} mukana 18 vuoden ikään asti.",
+          "guardianDecides": "Huoltaja hoitaa henkilön asiat. Henkilö ei voi itse hyväksyä pyyntöjä eikä valita valmentajia.",
+          "entriesStay": "Tulevat ilmoittautumiset pysyvät ennallaan. Kilpailunjohtaja näkee merkinnän, jos ikä ei enää sovi sarjaan."
+        }
+      },
+      "competitions": {
+        "title": "Kilpailu- ja seuraroolit",
+        "none": "Ei kilpailu- eikä seurarooleja.",
+        "representative": "Seuran edustaja",
+        "changeThere": "Kilpailun roolit muutetaan kilpailun Henkilöstö-sivulla."
+      },
+      "family": {
+        "title": "Perhe ja edustajat",
+        "delegates": "Voi toimia hänen puolestaan",
+        "actsFor": "Hän voi toimia näiden puolesta",
+        "nobody": "Ei ketään.",
+        "noGuardian": "Ei ketään. Alaikäisellä ei ole huoltajaa Judokisassa.",
+        "nobodyOwn": "Ei ketään henkilökohtaisesti.",
+        "until": "{type} {date} asti",
+        "requested": "Huoltajapyyntö {date}",
+        "waiting": "Odottaa vahvistusta",
+        "representative": "Seuran edustaja, {club}",
+        "representsMembers": "Seuran edustajana kaikkien jäsenten puolesta: {clubs}."
+      },
+      "history": {
+        "title": "Muutoshistoria",
+        "loading": "Ladataan muutoshistoriaa…",
+        "withViews": "Näytä myös tietojen avaamiset",
+        "lead": "Uusin ensin. Pääkäyttäjän muuttamista yhteystiedoista näkyy vain, mikä tieto muuttui. Historia säilyy 2 vuotta.",
+        "columns": {
+          "time": "Aika",
+          "actor": "Kuka",
+          "what": "Mitä",
+          "before": "Ennen",
+          "after": "Jälkeen"
+        },
+        "none": "Ei muutoksia.",
+        "noneYet": "Näissä tapahtumissa ei ole muutoksia. Näytä lisää nähdäksesi vanhemmat.",
+        "count": "{count, plural, one {# tapahtuma} other {# tapahtumaa}}",
+        "failed": "Muutoshistorian lataaminen ei onnistunut.",
+        "retry": "Yritä uudelleen",
+        "more": "Näytä lisää",
+        "at": "{date} klo {time}",
+        "system": "Järjestelmä",
+        "command": "Ylläpitokomento",
+        "viewed": "Avasi henkilön tiedot",
+        "notStored": "Ei tallenneta",
+        "dateOfBirth": "Syntymäaika",
+        "roleGranted": "Rooli myönnetty",
+        "roleRemoved": "Rooli poistettu",
+        "account": {
+          "deactivated": "Tunnus poistettu käytöstä",
+          "blacklisted": "Tunnus estetty",
+          "unblocked": "Esto poistettu",
+          "reactivated": "Tunnus otettu käyttöön"
+        },
+        "accountReason": "{what}. Syy: {reason}",
+        "delegation": {
+          "started": "{type, select, guardian {Huoltajuus alkoi} coach {Valmentajan oikeudet alkoivat} other {Luotetun apulaisen oikeudet alkoivat}}: {name}",
+          "requested": "{type, select, guardian {Huoltajapyyntö} coach {Valmentajan pyyntö} other {Luotetun apulaisen pyyntö}}: {name}",
+          "ended": "{type, select, guardian {Huoltajuus päättyi} coach {Valmentajan oikeudet päättyivät} other {Luotetun apulaisen oikeudet päättyivät}}: {name}",
+          "requestEnded": "{type, select, guardian {Huoltajapyyntö päättyi} coach {Valmentajan pyyntö päättyi} other {Luotetun apulaisen pyyntö päättyi}}: {name}"
+        },
+        "linkStatus": {
+          "requested": "Odottaa vahvistusta",
+          "active": "Voimassa",
+          "rejected": "Hylätty",
+          "revoked": "Päättynyt",
+          "expired": "Päättynyt"
+        },
+        "linkEnds": {
+          "rejected": "Hylätty",
+          "request_expired": "Vanhentunut",
+          "turned_18": "Päättynyt, täytti 18 vuotta",
+          "revoked": "Poistettu",
+          "stepped_down": "Päättynyt omasta pyynnöstä"
+        }
+      }
     }
   },
   "nav": {

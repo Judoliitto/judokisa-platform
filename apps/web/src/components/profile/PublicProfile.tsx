@@ -14,6 +14,7 @@ export function PublicProfile({
   draft,
   gradeName,
   avatarError,
+  headingLevel = 2,
   onChange,
 }: {
   person: Person;
@@ -22,6 +23,7 @@ export function PublicProfile({
   /** The saved grade in words; "" without one. */
   gradeName: string;
   avatarError?: string | undefined;
+  headingLevel?: 2 | 3;
   onChange: (change: Partial<PublicDraft>) => void;
 }) {
   const t = useTranslations("profile");
@@ -38,7 +40,7 @@ export function PublicProfile({
 
   return (
     <>
-      <ProfileSection title={t("sections.avatar")}>
+      <ProfileSection headingLevel={headingLevel} title={t("sections.avatar")}>
         <p className="text-meta text-muted">
           {t(isOwn ? "avatarChoice.shownOwn" : "avatarChoice.shown")}
         </p>
@@ -85,7 +87,11 @@ export function PublicProfile({
         )}
       </ProfileSection>
 
-      <ProfileSection title={t("sections.visibility")} id={VISIBILITY_SECTION}>
+      <ProfileSection
+        headingLevel={headingLevel}
+        title={t("sections.visibility")}
+        id={VISIBILITY_SECTION}
+      >
         {mayEdit(person, "publicPageVisible") ? (
           <Switch
             label={t("publicPage.label")}
