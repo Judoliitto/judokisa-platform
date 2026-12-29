@@ -99,6 +99,10 @@ export function isConflict(error: unknown): boolean {
   return conflictCode(error) !== undefined;
 }
 
+/** in_failed_sql_transaction: an earlier query of the transaction failed. */
+const isAborted = (error: unknown) =>
+  typeof error === "object" && error !== null && "code" in error && error.code === "25P02";
+
 /** The conflict the test mode raises; looks like PostgreSQL's own serialization failure. */
 export class ForcedConflictError extends Error {
   readonly code = "40001";
@@ -158,11 +162,19 @@ export function createTransactionRunner(
   async function attempt<T>(name: string, number: number, fn: (tx: Tx) => Promise<T>) {
     const connection = await source.connect();
     let destroy = false;
+    /** The error that aborted the transaction. */
+    let cause: unknown;
     try {
       await connection.query("BEGIN ISOLATION LEVEL REPEATABLE READ");
       const tx: Tx = {
-        query: <Row extends Record<string, unknown>>(text: string, values?: unknown[]) =>
-          connection.query(text, values) as Promise<QueryResult<Row>>,
+        query: async <Row extends Record<string, unknown>>(text: string, values?: unknown[]) => {
+          try {
+            return (await connection.query(text, values)) as QueryResult<Row>;
+          } catch (error) {
+            if (!isAborted(error)) cause = error;
+            throw error;
+          }
+        },
       };
       const result = await fn(tx);
       if (number === 1 && forced.has(name)) throw new ForcedConflictError(name);
@@ -176,7 +188,9 @@ export function createTransactionRunner(
         // The connection is broken; don't return it to the pool.
         destroy = true;
       }
-      throw error;
+      // Of queries that were sent together, those after a conflict fail too, and theirs may be
+      // the error that arrives here first.
+      throw isAborted(error) && cause !== undefined ? cause : error;
     } finally {
       connection.release(destroy);
     }

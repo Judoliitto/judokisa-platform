@@ -15,6 +15,13 @@ const dsqlHostPattern = /^[a-z0-9]+\.dsql\.([a-z0-9-]+)\.on\.aws$/;
 /** DSQL ends a connection after 60 minutes, so the pool replaces it a little before that. */
 const dsqlMaxLifetimeSeconds = 55 * 60;
 
+/**
+ * Queries that are started together (`Promise.all`) in a transaction are sent together, and the
+ * database runs them in that order. It shortens a transaction, and on DSQL so the time in which
+ * another one can conflict with it.
+ */
+const pipeline = true;
+
 export function usesDsql(env: Env): boolean {
   return (env["DSQL_HOST"] ?? "") !== "";
 }
@@ -23,12 +30,12 @@ export function createPool(env: Env, max = 10): Pool {
   const connectionString = env["DATABASE_URL"] ?? "";
   if (usesDsql(env)) {
     if (connectionString !== "") throw new Error("Set DATABASE_URL or DSQL_HOST, not both");
-    return new pg.Pool({ ...dsqlConfig(env), max });
+    return new pg.Pool({ ...dsqlConfig(env), max, pipeline });
   }
   if (connectionString === "") {
     throw new Error("DATABASE_URL is not set. Run `pnpm bootstrap` to create .env.local");
   }
-  return new pg.Pool({ connectionString, max });
+  return new pg.Pool({ connectionString, max, pipeline });
 }
 
 export function dsqlConfig(env: Env): pg.PoolConfig {
