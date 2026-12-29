@@ -84,10 +84,10 @@ export interface TransactionRunner {
  * SQLSTATEs that mean "another transaction got there first; try again":
  * - 40001 serialization_failure (PostgreSQL at REPEATABLE READ; also used by DSQL)
  * - 40P01 deadlock_detected (PostgreSQL)
- * - OC000 and OC001: Aurora DSQL's optimistic concurrency conflicts on data and on schema
- *   (to verify against a real cluster in slice 0b).
+ * DSQL sends 40001 too, seen on a cluster (#907). Its own code is only in the message: OC000 for
+ * rows and OC001 for a table that changed.
  */
-export const conflictCodes: ReadonlySet<string> = new Set(["40001", "40P01", "OC000", "OC001"]);
+export const conflictCodes: ReadonlySet<string> = new Set(["40001", "40P01"]);
 
 export function conflictCode(error: unknown): string | undefined {
   if (typeof error !== "object" || error === null || !("code" in error)) return undefined;

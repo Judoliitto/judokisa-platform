@@ -234,7 +234,7 @@ describe("retry wrapper", () => {
   });
 
   it("treats PostgreSQL and DSQL conflict codes as conflicts", () => {
-    for (const code of ["40001", "40P01", "OC000", "OC001"]) assert.ok(isConflict({ code }));
+    for (const code of ["40001", "40P01"]) assert.ok(isConflict({ code }));
     for (const code of ["23505", "42P01", undefined]) assert.ok(!isConflict({ code }));
     assert.ok(!isConflict(null));
   });
