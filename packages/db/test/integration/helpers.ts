@@ -123,8 +123,16 @@ function dsqlSchema(name: string, shared: boolean): ThrowAwayDatabase {
 
   before(async () => {
     pool = createPool(env, Number(process.env["JUDOKISA_TEST_POOL"] ?? 10));
-    if (shared) await emptyTables(pool, name);
-    else {
+    if (shared) {
+      await emptyTables(pool, name).catch(async (error: unknown) => {
+        // DSQL deletes at most 3,000 rows at a time. A table with more is quicker to make again.
+        if ((error as { code?: unknown }).code !== "54000") throw error;
+        const admin = createPool({ ...env, DSQL_SCHEMA: "" }, 1);
+        await dropSchema(admin, name);
+        await admin.end();
+        await prepareSharedSchema(env, name);
+      });
+    } else {
       const admin = createPool({ ...env, DSQL_SCHEMA: "" }, 1);
       await ddl(admin, `CREATE SCHEMA ${name}`);
       await admin.end();
@@ -170,6 +178,7 @@ function throwAwayPostgres(name: string): ThrowAwayDatabase {
     // REPEATABLE READ itself (BR-DEV-008).
     pool = new pg.Pool({
       connectionString: url.toString(),
+      pipeline: true,
       options: "-c default_transaction_isolation=read\\ committed",
     });
   });
