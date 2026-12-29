@@ -8,8 +8,6 @@ body:
       label: Priority
       description: Also add the matching P0–P3 label. P0 and P1 block merging.
       options: ["P0", "P1", "P2", "P3"]
-    validations:
-      required: true
   - type: textarea
     id: what
     attributes:
@@ -22,8 +20,6 @@ body:
     attributes:
       label: Where
       description: File and the spec ID involved (BR-, AC-), e.g. "apps/api/src/entries.ts · BR-REG-011"
-    validations:
-      required: true
   - type: input
     id: pr
     attributes:
