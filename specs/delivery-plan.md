@@ -52,6 +52,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 8c | Import from the current system | Competitions, results and competitor history come from the current system with a repeatable import | Not yet | Planned in detail when the export arrives. Needs a place for it in the cloud (0b), the result files, Q173 and Q174 |
 | 8d | Pilot on sample data | The pilot's Android app reads the staging API with sample data | Not yet | Phase 2 of the pilot. Needs A1 to A5 of 0b and the decision of the app's author to join |
 | 8e | Pilot on real data | The same app reads real competitions, results and competitor histories | Not yet | Needs 8c, 8d, stage B of 0b and the privacy decisions |
+| 8f | API documentation page | Anyone can read the API's documentation on the site and try requests there | 29.12.2026 | Not started |
 
 **Later**, in an order still to be decided. IDs are the acceptance criteria already written; the rest need a spec first.
 
@@ -60,7 +61,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
   - identity claims (#560), slice 9c: `AC-ID-004`, `AC-ID-005`, `AC-ID-006`;
   - GDPR requests, slice 9d;
   - erasing contact details 3 months after a competition: `AC-PRV-001`. The job runner exists.
-- **The API as a product, after the pilot (8a to 8e):** API documentation on the site (#762), registering apps and getting keys without us, terms of use, "Sign in with Judokisa" and write access (§4.19).
+- **The API as a product, after the pilot (8a to 8e):** registering apps and getting keys without us, terms of use, "Sign in with Judokisa" and write access (§4.19).
 - **Following** in two tiers (§4.18), with its Omat blocks and "Show only followed". Needs a feature spec.
 - **Live results and match list** (F2, needs ADR-0006), including `AC-CMP-021` and "match coming up" notifications.
 - **Organizer tools:** the Excel export (`AC-REG-121`), moving an entry into a full category (`AC-REG-015`), registering and promoting over capacity (`AC-REG-106`), licence checks (`AC-REG-108`), late entries, adding and removing entries, closing registration by hand, Analyze.
@@ -293,13 +294,13 @@ Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL s
 
 **Left out:** live results, a real-time API, the Excel export (`AC-REG-121`), the match list, several JudoShiai databases for one competition (Q63), taking results down, results from the current system, the review queue for unlinked results, following.
 
-### Slices 8a to 8e — API pilot
+### Slices 8a to 8f — API pilot
 
 The API becomes a product in steps. The first user is one pilot: an Android app that shows the calendar, upcoming competitions, results and competitor history. It only reads.
 
-**Agreed for build:** 8a and 8b on 27.12.2026; 8c, 8d and 8e not yet. The acceptance criteria of 8a and 8b are in [features/open-api.md](features/open-api.md). Those of 8d and 8e are added there, and those of 8c go to `features/migration.md`.
+**Agreed for build:** 8a and 8b on 27.12.2026, 8f on 29.12.2026; 8c, 8d and 8e not yet. The acceptance criteria of 8a, 8b and 8f are in [features/open-api.md](features/open-api.md). Those of 8d and 8e are added there, and those of 8c go to `features/migration.md`.
 
-**Order:** 8a and 8b are delivered. 8c waits for the export and a place for it in the cloud. 8d is phase 2 of the pilot: it waits for A1 to A5 of slice 0b and for the author of the app to join. 8e needs 8c and 8d.
+**Order:** 8a and 8b are delivered. 8c waits for the export and a place for it in the cloud. 8d is phase 2 of the pilot: it waits for A1 to A5 of slice 0b and for the author of the app to join. 8e needs 8c and 8d. 8f needs only 8a and can be built at any time.
 
 **Decided** (Markus, 27.12.2026):
 - The pilot is an Android app.
@@ -393,6 +394,16 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 - Names of people who asked to be removed (Q13).
 
 This is still before production in the sense of AGENTS.md "Compatibility": the API may change and the data may be wiped and imported again.
+
+#### Slice 8f — API documentation page
+
+**Acceptance criteria:** `AC-API-022`, `AC-API-023`, `AC-API-024`, `AC-API-025`, `AC-API-026`, `AC-API-027`, `AC-API-028` ([open-api.md](features/open-api.md))
+
+**One issue:** #762. The page, the footer link, and the page in the browser tests' [route list](../tools/e2e/routes.mjs).
+
+**Decided** (Markus, 29.12.2026): the viewer is Scalar, and the web app hosts it. The footer links to the page (Q217).
+
+**Not in this slice:** operations offered and described only to certain customers (Q218).
 
 ### Slices 9a to 9e — Administration
 

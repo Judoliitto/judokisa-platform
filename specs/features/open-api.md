@@ -13,7 +13,7 @@
 
 An outside developer can build an app on Judokisa's public data from the API's own description. The first user is one pilot, an Android app that only reads. An environment can be closed during the pilot, so that its API answers only callers with a key, except that anyone can read the description. Staging has only made-up data and is open (Q208).
 
-This file covers slices 8a (description) and 8b (pilot access) of the [delivery plan](../delivery-plan.md#slices-8a-to-8e--api-pilot).
+This file covers slices 8a (description), 8b (pilot access) and 8f (documentation page) of the [delivery plan](../delivery-plan.md#slices-8a-to-8f--api-pilot).
 
 ## 2. Scope
 
@@ -23,9 +23,11 @@ This file covers slices 8a (description) and 8b (pilot access) of the [delivery 
 - App keys: one for each tester, made and revoked with a command
 - Closed mode, where the API answers only callers with a key, apart from the health check and the description
 - What the pilot guide tells
+- A documentation page on the site, made from the description, and a link to it in the footer (#762)
 
 **Out of scope**
-- A documentation page on the site (#762), registering apps and getting keys without us, and terms of use: after the pilot
+- Registering apps and getting keys without us, and terms of use: after the pilot
+- Operations offered and described only to certain customers: later (Q218)
 - "Sign in with Judokisa", club apps and write access: later (§4.19)
 - Private competitor records with losses and win percentages (`BR-REC-006`): never public, so not offered to outside apps
 - Calls with a key from a web page in a browser: the pilot is a native app
@@ -74,7 +76,16 @@ This is all public competition data that is built. `searchCompetitions` stays `f
 
 ## 5. UI states
 
-None. Keys are handled with a command (`BR-API-023`).
+Keys have no screens: they are handled with a command (`BR-API-023`). The documentation page (slice 8f), `/api-docs` and `/en/api-docs`:
+
+| State | What is shown |
+|---|---|
+| Loading | The site's header and footer, the page's heading and a skeleton where the viewer comes |
+| Loaded | The heading, a short text in the page's language, a link to the description as JSON, and the viewer. On the Finnish page the short text says that the documentation itself is in English |
+| The description or the viewer can't be loaded | A notice in the page's language, a button to try again, and the link to the JSON |
+| No JavaScript | The heading, the short text and the link to the JSON |
+
+The viewer is Scalar (Q217). Its own texts and those of the description are in English in both languages. The design system's exception for it is in [design-system.md §5.4](../design-system.md#54-the-api-documentation-viewer).
 
 ## 6. Business rules
 
@@ -118,6 +129,18 @@ None. Keys are handled with a command (`BR-API-023`).
 | `BR-API-025` | Closed or open is a setting of the environment, `JUDOKISA_API_ACCESS`: `open` or `closed`. The API doesn't start with any other value. In staging and production the API doesn't start if the setting is missing. Local and preview are open by default. Staging is set to `open`. The setting for production is decided when the pilot on real data is planned (slice 8e) | Q172, Q208 |
 | `BR-API-026` | In closed mode, and in open mode for a request with a key, no answer is stored in a shared cache or served from one: public reads answer `private` instead of `public`, and the rest of the header is the same as for a visitor. The app itself may cache them. So the key and its limit are checked on every request that reaches Judokisa. The one exception is the description read without a key (`BR-API-024`), which is cached as in open mode | conventions.md §10, Q181 |
 | `BR-API-027` | Open mode works as before: public data needs no key (`BR-AUTH-022`) | §4.19 |
+
+### Documentation page (slice 8f)
+
+| ID | Rule | Source |
+|---|---|---|
+| `BR-API-031` | The site has a page with the API's documentation, open to everyone without signing in or a key. The footer links to it on every page that shows the footer | §4.19, Q217 |
+| `BR-API-032` | The page is made in the browser from the description that the API of the same environment serves at that moment (`BR-API-010`). The web app has no copy of the description, so the two can't differ, also when they are deployed at different times | §4.19, Q217 |
+| `BR-API-033` | The viewer is a pinned dependency served from Judokisa's own origin. The page makes no request to any other origin. The viewer's telemetry, web fonts, request proxy and services of its maker, such as an AI assistant, are off | §7 Privacy by Design, BR-UI-006 |
+| `BR-API-034` | A visitor can send a request from the page. It goes straight to the API of the same environment, also when the description names other servers. It never carries the visitor's sign-in token, so the answer is what an outside app gets | §4.19, Q217 |
+| `BR-API-035` | A key typed on the page is only in that page's memory, and is sent only in the `Judokisa-App-Key` header. It isn't stored in the browser or put in an address, and it is gone when the page is reloaded | Hard rule 5, BR-API-016 |
+| `BR-API-036` | The viewer's code is loaded only on the documentation page | §7 Performance |
+| `BR-API-037` | The page meets WCAG 2.2 AA, the viewer included. Where the viewer's own colours don't, they are replaced with design system tokens. The English part of the Finnish page is marked as English | §7 Accessibility |
 
 ## 7. Acceptance criteria
 
@@ -330,6 +353,95 @@ Then the answer has "Cache-Control: private, max-age=60, stale-while-revalidate=
 
 A request with both a key and a sign-in token gets 400 `multiple_credentials` (authorization.md §3), as today. In closed mode the key is checked first, so without a valid key the answer is the 401 of `BR-API-024`. The description without a key is the exception: a sign-in token is treated there as in open mode.
 
+### Slice 8f
+
+### `AC-API-022` — The documentation shows what the API offers
+
+Verifies: `BR-API-031`, `BR-API-032`
+
+```gherkin
+Given a visitor who isn't signed in
+When they open /api-docs
+Then the page shows every operation in the answer of /api/v1/openapi.json, and no other operation
+And it has a link to that address
+When the API starts to serve a description with one more operation, and the visitor reloads the page
+Then the page shows that operation too, without a new version of the web app
+```
+
+### `AC-API-023` — The footer leads to the documentation
+
+Verifies: `BR-API-031`
+
+```gherkin
+Given a visitor on the front page in Finnish
+When they follow "API-dokumentaatio" in the footer
+Then /api-docs opens
+Given a visitor on the front page in English
+When they follow "API documentation" in the footer
+Then /en/api-docs opens
+```
+
+### `AC-API-024` — A visitor tries a request
+
+Verifies: `BR-API-034`
+
+```gherkin
+Given Sanna Lehtinen is signed in and has the documentation open
+When she sends the request that lists clubs
+Then the page shows the clubs that the API answered
+And the request went to the site's own /api/v1, without an Authorization header
+And the page offers no other server to send requests to
+```
+
+### `AC-API-025` — A key stays in the page
+
+Verifies: `BR-API-035`
+
+```gherkin
+Given a visitor has typed a valid key on the documentation page
+When they send a request that needs a key
+Then the request has the key in the Judokisa-App-Key header and gets its answer
+And the key isn't in the browser's storage, in a cookie or in any address
+When they reload the page
+Then the key is gone
+```
+
+### `AC-API-026` — The documentation contacts nobody else
+
+Verifies: `BR-API-033`, `BR-API-036`
+
+```gherkin
+When a visitor opens the documentation, opens an operation and sends a request
+Then every request the page makes goes to Judokisa's own origin
+When a visitor opens the front page
+Then the viewer's code isn't loaded
+```
+
+### `AC-API-027` — The description can't be loaded
+
+Verifies: `BR-API-032`
+
+```gherkin
+Given the API doesn't answer
+When a visitor opens /api-docs
+Then a notice in Finnish says that the documentation can't be shown now
+And there is a button to try again
+When the API answers again and the visitor presses the button
+Then the page shows the operations
+```
+
+### `AC-API-028` — The documentation is accessible
+
+Verifies: `BR-API-037`
+
+```gherkin
+Given the documentation is open at 390 px or 1440 px, with an operation in view
+Then the automated WCAG 2.2 AA checks find nothing on the page, the viewer included
+And the English part of the Finnish page is marked with lang="en"
+When a visitor uses only the keyboard
+Then they can open an operation, send a request, and leave the viewer
+```
+
 ## 8. Notifications
 
 None. Testers are told about new and ending keys by whoever handed them out.
@@ -372,3 +484,4 @@ Slice 8a writes a short guide in English for the pilot's developer, next to the 
 | Q38 — Which operations outside apps get | Reading public data only, marked operation by operation | `BR-API-011`, `BR-API-017` |
 | Q130 — Years of birth of minors in the public list | Shown. Settled before real data | Section 9, slice 8e |
 | Q177 — Handing out keys to more than 10 to 20 testers | Not decided. The first testers get their key as text | `BR-API-028` |
+| Q218 — Operations for certain customers only | Not built. Every key gets the same operations, and the description is the same for everyone | `BR-API-011`, `BR-API-017` |
