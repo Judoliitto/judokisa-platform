@@ -476,6 +476,7 @@ Slice 8a writes a short guide in English for the pilot's developer, next to the 
 - **Many requests at once with one key:** counting must not make requests fail or wait for each other. Requests sent one at a time are counted exactly; a few over the limit are acceptable when many are sent at once.
 - **The website in a closed environment** doesn't work, because its visitors have no key. That is why staging, which has the website, is open (Q208).
 - **The end of the pilot:** a closed environment is switched to open mode or taken down, and the keys are revoked.
+- **Addresses that begin alike:** `/api-docs` is a page of the site, and `/api/` is the API. What routes requests, such as the dev server and CloudFront (slice 0b), sends only addresses that begin with `/api/` to the API.
 
 ## 11. Open questions
 

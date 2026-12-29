@@ -276,6 +276,9 @@ export const publicRoutes = [
   { path: "/seurat", locale: "fi", shows: ["Tampereen Judo", "Suomi"] },
   { path: "/seurat?q=Tampere", locale: "fi", shows: ["1 seura", "Tampereen Judo"] },
   { path: "/en/seurat", locale: "en", shows: ["Tampereen Judo", "Finland"] },
+  // The API's documentation: the second text is the viewer's, in English on both pages.
+  { path: "/api-docs", locale: "fi", shows: ["API-dokumentaatio", "Judokisa API"] },
+  { path: "/en/api-docs", locale: "en", shows: ["API documentation", "Judokisa API"] },
 ];
 
 // Problems that have a bug issue of their own and are left out of AC-UI-006 until it is fixed.

@@ -24,6 +24,8 @@ export default [
     // A competitor's public page (features/competitor-record.md §5).
     route("kilpailijat/:personId", "routes/competitor.tsx"),
     route("seurat", "routes/clubs.tsx"),
+    // The API's documentation (features/open-api.md §5), linked from the footer.
+    route("api-docs", "routes/api-docs.tsx"),
     // Search and the personal home, the bottom bar's Haku and Omat (design-system.md §5.3).
     route("haku", "routes/search.tsx"),
     route("omat", "routes/omat.tsx"),

@@ -414,7 +414,7 @@ Valikko closes when a link in it is followed. The page leaves room under its foo
 ### 5.4 The API documentation viewer
 
 The page `/api-docs` (features/open-api.md §5, slice 8f) shows the API's description with a ready-made viewer, Scalar (Q217). It is the only exception to building screens from `packages/ui`:
-- **The exception covers only what the viewer draws itself:** its elements, layout and type sizes don't come from `packages/ui`. `BR-UI-001` to `BR-UI-004` and `BR-UI-008` don't apply to them.
+- **The exception covers only what the viewer draws itself:** its elements, layout and type sizes don't come from `packages/ui`. `BR-UI-001` to `BR-UI-004` and `BR-UI-008` don't apply to them, so the check of `AC-UI-006` leaves its texts out. The page itself still must not scroll sideways.
 - **Everything around the viewer follows this file:** the page shell, heading, texts, notices, buttons and links.
 - **The viewer's colours and fonts are set from our tokens** through its CSS variables, without colour literals. That also fixes its default colours, some of which have too little contrast.
 - **The other rules apply to the viewer too:** WCAG 2.2 AA, no third-party requests (`BR-UI-006`) and reduced motion (`BR-UI-007`). It is shown in light colours only, as the rest of the site.

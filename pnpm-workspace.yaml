@@ -8,3 +8,5 @@ allowBuilds:
   protobufjs: false
   # The postinstall only replaces a launcher script; the binary comes from an optional dependency.
   esbuild: false
+  # The postinstall only switches to Vue 2 where that is installed; Vue 3 is the default.
+  vue-demi: false
