@@ -140,7 +140,7 @@ Use **AWS eu-north-1 (Stockholm)** and copy backups to a second EU region ([ADR-
 |---|---|---|---|
 | Local | Development, tests; runs without AWS ([developer-experience.md](developer-experience.md)) | Seeded from `sample-data.md` | — |
 | Preview | On-demand sandbox for a selected PR revision, with one stack per PR | Seeded from `sample-data.md` | Deleted when the PR closes |
-| Staging | The first beta, the pilot on sample data, and release candidates | `sample-data.md` only, always; never real data or copies of production (privacy-and-data.md §12) | Permanent |
+| Staging | The first beta, the pilot on sample data, and release candidates. Open to everyone, also the API (Q208) | `sample-data.md` only, always; never real data or copies of production (privacy-and-data.md §12) | Permanent |
 | Production | Real use | Real data | Permanent; created when we prepare to go live, possibly with the API before the website |
 
 Each environment is a separate, fully code-defined stack in its own cloud account or project, so a mistake in preview can never touch production data. No production data ever leaves production.

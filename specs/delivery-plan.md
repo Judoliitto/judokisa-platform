@@ -43,7 +43,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 6 | F9 Competitor pages | Everyone who has competed has a public page and a private record with wins and losses, and an avatar | 25.12.2026 | Delivered |
 | 7 | F8, F2 Results after the event | Anyone can see a past competition's placements, matches, brackets and pools. Results are uploaded from JudoShiai after the event and link to competitor pages, and the JudoShiai file carries the entry IDs | 26.12.2026 | Delivered |
 | 8a | API description | The API describes the operations it offers to outside apps, and a pilot guide explains how to use them | 27.12.2026 | Delivered |
-| 8b | Pilot access | Only the pilot's keys can read the API, and each key can be revoked | 27.12.2026 | Delivered |
+| 8b | Pilot access | Each tester has a key that can be revoked, and an environment can be closed to everyone without one | 27.12.2026 | Delivered |
 | 9a | F10 Users and roles | Administrators find people, correct their details, give federation roles and shut accounts out | 28.12.2026 | Delivered |
 | 9b | F10 Waiting tasks and family help | Every Administrator sees what waits for them, decides guardian requests, removes a guardian and invites people to their own login | 29.12.2026 | Not started |
 | 9c | F10 Duplicates and claims | A sign-up is connected to an existing record, and Administrators merge duplicates | Not yet | Before real users (#560) |
@@ -201,10 +201,10 @@ Phase 1 of the pilot. A1 to A5 also block slice 8d. In this order:
 |---|---|---|
 | A1 | AWS access, the Pulumi state backend and the deploy roles | Blocks everything below. The staging account exists since 28.12.2026. The AWS probe passed on 28.12.2026 (ADR-0008). Delivered on 28.12.2026 (#834): CI deployed the API's log group to staging ([run](https://github.com/Judoliitto/judokisa-platform/actions/runs/52359694473)), and merges to `main` now deploy by themselves |
 | A2 | The database: the DSQL spike and the connection with IAM tokens, or the fallback of ADR-0003 | The largest technical risk. #288, and migration 0067 on DSQL (#698) |
-| A3 | The API on Lambda behind API Gateway | At an address that stays the same, because the app contains it |
+| A3 | The API on Lambda behind API Gateway | At an address that stays the same, because the app contains it. Staging sets `JUDOKISA_API_ACCESS` to `open` (Q208) |
 | A4 | Migrations, the sample-data seed and a smoke test as deploy steps | Also the command that makes and revokes pilot keys (slice 8b) must work against staging |
 | A5 | Limits, log retention and a cost alert | A limit for each key and API Gateway throttling. Logs contain no keys, search texts or other personal data |
-| A6 | The website: server rendering on Lambda, static files on S3, and CloudFront in front of both the site and `/api` | Public pages first, without sign-in. The site says that it is a test site with made-up data, and search engines are told not to index it. The deploy role needs rights to CloudFront and S3, so a person runs the account setup again |
+| A6 | The website: server rendering on Lambda, static files on S3, and CloudFront in front of both the site and `/api` | Public pages first, without sign-in. They need the API in open mode, which staging has (Q208). The site says that it is a test site with made-up data, and search engines are told not to index it. The deploy role needs rights to CloudFront and S3, so a person runs the account setup again |
 | A7 | Sign-in with Cognito's email one-time codes (ADR-0004) | Without it, registration, Omat and the organizer's tools can't be used on staging, because mock sign-in is refused there (BR-DEV-005). The sign-in screens get the email and code steps from identity-accounts.md |
 
 #### Stage B — Production, the place for real data
@@ -233,7 +233,6 @@ Starts when we prepare to go live, possibly with the API first. Blocks the data 
 - **The network rule (B3, B4):** no Lambda may be in a VPC (architecture.md §4), but a private MySQL database is in one. *Recommended:* run the import as a one-off container task and keep the rule for Lambdas.
 - **New services (B3, B4):** the temporary database and the import task need a row in architecture.md §4 and a cost estimate.
 - **Sign-in on staging (A7):** *Recommended:* show the public pages first and add Cognito as the last need of phase 1. Allowing mock sign-in there instead would let anybody on the internet act as any sample person, and would change BR-DEV-005.
-- **Open or closed API on staging (A6, 8d):** in closed mode the website doesn't work, because its visitors have no key (features/open-api.md). *Recommended:* staging is open, since it has only made-up data, and the outside app still uses its key, which is checked and counted. Closed mode is kept for the pilot on real data. This narrows Q172, so Markus decides.
 - **No shared cache for requests with a key:** CloudFront (A6) must not answer them before the key check (BR-API-026).
 - **The address (A3, A6):** `judokisa.fi/api/v1` goes through CloudFront (ADR-0005). Phase 1 can use the address that CloudFront gives. Before the outside app gets it, choose a name that stays the same, and somebody who can change the DNS records.
 
@@ -327,7 +326,7 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 **Acceptance criteria:** `AC-API-010`, `AC-API-011`, `AC-API-012`, `AC-API-013`, `AC-API-014`, `AC-API-015`, `AC-API-016`, `AC-API-017`, `AC-API-018`, `AC-API-019` ([open-api.md](features/open-api.md))
 
 **Still applies:**
-- Closed mode is a temporary exception to `BR-AUTH-022` (public data needs no key), and it ends with the pilot (Q172).
+- Closed mode is a temporary exception to `BR-AUTH-022` (public data needs no key), and it ends with the pilot (Q172). Staging doesn't use it (Q208).
 - The API description can be read without a key, also in closed mode (Q181, #802).
 - Each tester has a key of their own, pasted into the app once and stored encrypted with an Android Keystore key. A key built into the app could be taken out of the app file. If the pilot grows, a key pair made on each phone would protect better.
 - The first 10 to 20 testers get their key as text. How it is done for more is open (Q177).
@@ -369,7 +368,7 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 
 #### Slice 8d — Pilot on sample data
 
-**Outcome:** the Android app reads the staging API, with sample data only.
+**Outcome:** the Android app reads the staging API, with sample data only. The API is open there (Q208), and the app still sends its key, which is checked and counted.
 
 **Needs**
 - A1 to A5 of [stage A](#stage-a--judokisa-on-staging-with-sample-data) in slice 0b. The app only reads and doesn't sign in, so it doesn't need A7.
@@ -384,6 +383,7 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 **Needs**
 - [Stage B of slice 0b](#stage-b--production-the-place-for-real-data): the production account and a safe way to run the import there. Today's command refuses anything but a local database (`BR-RES-031`).
 - Erasing or hiding a person on request, also after a new import.
+- A plan for authentication and authorization in production during the pilot, including whether the API is in closed mode (Q208).
 
 **Blockers to settle first.** Several need the federation, so they should be started early:
 - The federation's permission to use the data in the pilot.
@@ -430,7 +430,7 @@ Today an Administrator's work needs a developer or the API. These slices give Ad
 
 #### Slice 9b — Family and access help
 
-**Acceptance criteria:** `AC-ADM-019`, `AC-ADM-020`, `AC-ADM-021`, `AC-ADM-022`, `AC-ADM-023`, `AC-ADM-024`, `AC-ADM-025`, `AC-ADM-026`, `AC-ADM-027`, `AC-ADM-028`, `AC-ADM-029`
+**Acceptance criteria:** `AC-ADM-019`, `AC-ADM-020`, `AC-ADM-021`, `AC-ADM-022`, `AC-ADM-023`, `AC-ADM-024`, `AC-ADM-025`, `AC-ADM-026`, `AC-ADM-027`, `AC-ADM-028`, `AC-ADM-029`, `AC-NTF-017`, and the changed `AC-NTF-012`
 
 **Screens:** [design/admin-tasks-mockup.html](design/admin-tasks-mockup.html)
 
@@ -441,6 +441,7 @@ Today an Administrator's work needs a developer or the API. These slices give Ad
 **Notes for building**
 - Deciding, removing and inviting work in the API today. New are the number, the list, how a guardianship or an address was checked, the refusal of BR-ADM-025, and what `getUser` tells of links and invitations.
 - An Administrator can remove the other guardian of their own child today, and decide another person's request about a child they have asked for themselves. BR-ADM-025 needs a check in the authorization layer (authorization.md §6.3).
+- Emails: `NTF-ID-009` goes to Administrators only about requests that wait for one (Q213), and `NTF-ID-016` is new (Q214). They reach only Mailpit until #212.
 - `listDelegationRequestsToDecide` is each person's own list. It stays as it is.
 - The cached, server-rendered pages are the same for everybody. The number appears once the session is restored, like "Ylläpito", and nothing else may move.
 - New in packages/ui: a number that can be read on the navy header, on Valikko's button and row, and on a `TabNav` item. `CountBadge` is navy and can't be seen there.

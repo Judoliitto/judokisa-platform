@@ -77,7 +77,7 @@ The screens follow [design/admin-tasks-mockup.html](../design/admin-tasks-mockup
 | Person, Family | A guardian who can be removed | "Poista huoltaja" beside the guardian. Dialog: what ends, who is told, and the warning of BR-ADM-026 | F10 |
 | Person, Family | The caller's own link, or another guardian whom BR-ADM-025 keeps from them | No button, and the reason | F10 |
 | Person, Family | A pending request | The request. If it waits for an Administrator, a link to Pyynnöt; otherwise who can decide it | F10 |
-| Person, Login | No login | "Kutsu omiin tunnuksiin". Dialog: the email address, how it was checked, and for a minor that the guardians keep their rights. From 13 also that the person can then decide on guardians themselves | F10 |
+| Person, Login | No login | "Kutsu omiin tunnuksiin". Dialog: the email address, how it was checked, and for a minor that the guardians keep their rights and are told of the invitation. From 13 also that the person can then decide on guardians themselves | F10 |
 | Person, Login | Invited | When the invitation was made and until when it works, "Uusi kutsu" and "Peru kutsu". Not the address | F10 |
 
 ## 6. Business rules
@@ -104,7 +104,7 @@ The screens follow [design/admin-tasks-mockup.html](../design/admin-tasks-mockup
 |---|---|---|
 | `BR-ADM-025` | An Administrator removes a guardian on the child's page (BR-ID-039). One who is or has been a guardian of the child, or has a pending request to be one, can't use the Administrator role to remove the child's other guardians or to decide somebody else's request about the child: another Administrator does it. A guardian in force still decides requests as a guardian (BR-ID-033). Their own link they end in Omat | §5 Delegation Rules, Q212 |
 | `BR-ADM-026` | Before a guardian is removed, the page warns if the child would be left without anybody who can manage their matters: the child is under 13 or has no active account, and no other guardian in force has one. It warns and doesn't prevent. The registrations made for the child stay. An invitation to an own login that the guardian made stops working (BR-ID-019), and the page says so | §4.16; stricter than BR-ADM-016 for a child under 13 with a login |
-| `BR-ADM-027` | An Administrator can invite a person without an account to their own login, at any age (BR-ID-018, BR-ID-019). First they check outside Judokisa that the address belongs to the person, or for a child under 13 that a guardian has asked for the login, and record how, as in BR-ADM-023. Otherwise somebody else could get the child's login, and from 13 approve themselves as a guardian. The page shows the dates of an invitation that still works, but never its address. A new invitation replaces the earlier one | §4.16, hard rule 4, Q214 |
+| `BR-ADM-027` | An Administrator can invite a person without an account to their own login, at any age (BR-ID-018, BR-ID-019). First they check outside Judokisa that the address belongs to the person, or for a child under 13 that a guardian has asked for the login, and record how, as in BR-ADM-023. Otherwise somebody else could get the child's login, and from 13 approve themselves as a guardian. The page shows the dates of an invitation that still works, but never its address. A minor's guardians are told of it, and can cancel it (BR-NTF-019). A new invitation replaces the earlier one | §4.16, hard rule 4, Q214 |
 | `BR-ADM-028` | A person's change history (BR-ADM-014) also has the making, cancelling, acceptance and expiry of an invitation to their own login, without the address, and how an Administrator checked a guardianship or an address | §2.8 |
 
 ## 7. Acceptance criteria
@@ -262,7 +262,9 @@ Then the page says so, and nothing is sent
 
 ## 8. Notifications
 
-No new messages. `NTF-ID-009` already tells every Administrator by email about each guardian request, also those that the family can decide (BR-NTF-014, Q213). `NTF-ID-010` tells the requester the outcome, `NTF-ID-013` tells of a guardian link that began or ended, and `NTF-ID-007` and `NTF-ID-008` belong to the invitation.
+- **`NTF-ID-009`** (a guardian request was made) goes to Administrators only when the request waits for one (BR-NTF-014, Q213). Today it goes to them about every request. It is sent when the request is made; one that starts to wait later shows only in the highlight.
+- **`NTF-ID-016`** (new) tells a minor's guardians that an Administrator has invited the child to their own login (BR-NTF-019, Q214).
+- **As today:** `NTF-ID-010` tells the requester the outcome, `NTF-ID-013` tells of a guardian link that began or ended, and `NTF-ID-007` and `NTF-ID-008` belong to the invitation.
 
 ## 9. Audit, privacy and logging
 
@@ -287,10 +289,4 @@ No new messages. `NTF-ID-009` already tells every Administrator by email about e
 
 | Question | Working assumption built | Affects |
 |---|---|---|
-| Q210 — Is a request a task also when the family can't sign in | Yes: a guardian or a teen whose account is shut out can't decide | BR-ADM-021 |
-| Q211 — How an Administrator records that they checked a guardianship | A choice of four, and a note that is required only for "other" | BR-ADM-023 |
-| Q212 — An Administrator who has a part in the child's family | They can't remove the child's other guardians or decide others' requests; another Administrator does | BR-ADM-025 |
-| Q213 — Emails to Administrators about requests that the family can decide | Sent as today | Section 8 |
-| Q214 — What an Administrator checks before inviting somebody to their own login, and whether a minor's guardians are told | The check of BR-ADM-027. The guardians aren't told separately | BR-ADM-027 |
-| Q215 — Which tasks are highlighted | Only those that nobody but an Administrator can take forward | BR-ADM-019 |
 | Q216 — Whether a person's data export has an Administrator's check note | No, only how the matter was checked | Section 9 |

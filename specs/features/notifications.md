@@ -78,11 +78,12 @@ None.
 | `BR-NTF-011` | The address on a message is erased 30 days after it was sent, dropped or given up. A message that is still waiting 30 days after it was stored, because no sender ran, becomes `failed` and loses its address too; one that a sender holds at that moment is left to a later run. The rest of the row stays | §7 Privacy by Design, Q49 |
 | `BR-NTF-012` | The Mailpit adapter works only in the local environment (BR-DEV-005). Where no email adapter is set, messages are neither stored nor sent | Hard rule 2, developer-experience.md §5.8 |
 | `BR-NTF-013` | `NTF-ID-007` goes to the invited address while the invitation is pending and its link has not expired, the person has no account, and whoever invited could still do it: an effective guardian or an Administrator, with an active account. An invitation at 18 goes only to an adult, and never to the address of an account of their guardian or former guardian. `NTF-ID-008` goes to whoever invited, on the same condition about them, and to nobody for an invitation at 18 | identity-accounts.md BR-ID-018 to BR-ID-020, delegations.md BR-ID-043, Q138 |
-| `BR-NTF-014` | `NTF-ID-009` goes to everyone who may approve the request when it is made and still may when it is sent: the child from 13, the child's effective guardians and the Administrators, never the requester. The authorization layer's own rule decides. Club Representatives are added when clubs can vouch (Q134) | delegations.md BR-ID-033, BR-ID-035, authorization.md §6.3 |
+| `BR-NTF-014` | `NTF-ID-009` goes to everyone who may approve the request when it is made and still may when it is sent: the child from 13, the child's effective guardians and, only when the request waits for an Administrator (admin-tasks.md `BR-ADM-021`), the Administrators who may decide it; never the requester. Until slice 9b is built, Administrators get it about every request. The authorization layer's own rule decides. Club Representatives are added when clubs can vouch (Q134) | delegations.md BR-ID-033, BR-ID-035, authorization.md §6.3, Q213 |
 | `BR-NTF-015` | `NTF-ID-010` goes only to the requester. The text tells the outcome, and for a request that was not approved the name the requester typed, while it is kept. It never tells anything of the matched Person, nor who decided or could decide. A request that ended because the child turned 18 has the same text as an expired one. An approval is told only while the link is effective, and a cancelled request is not told | delegations.md BR-ID-031, BR-ID-034 |
 | `BR-NTF-016` | `NTF-ID-013` tells of a guardian link that began or ended: the child if they have an account, the guardian of the link, and the child's other effective guardians. A new link is told only while it is effective. From the child's 18th birthday only the person themselves is told of an ended one. The guardian whose link ended gets the child's first name only. A request that never became a link, and the end at 18 (`NTF-ID-015`), are not told here. Coach and helper links are added when they are built (Q135) | delegations.md §8, hard rule 4 |
 | `BR-NTF-017` | `NTF-ID-015` goes to the person, if they have an account, and to the guardians whose links ended at 18. It is the only message a former guardian gets about an adult. The recipients come from the ended links, so it still reaches them when it is sent later. It is not sent if a corrected date of birth makes the person a minor again. The former guardian's text says that the person can create their own login if they don't have one, and never whether they have one or were invited | delegations.md BR-ID-041, BR-ID-043, hard rule 4 |
 | `BR-NTF-018` | The subject of an `NTF-ID` message holds no name, because phones show subjects on a locked screen | §7 Privacy by Design |
+| `BR-NTF-019` | `NTF-ID-016` tells a minor's effective guardians with an active account that an Administrator has invited the child to their own login, and that a guardian can cancel the invitation. It goes while the invitation is pending and still works, and also when a new invitation replaces an earlier one. It never has the invited address or tells how the address was checked. A guardian who made the invitation as a guardian isn't told, nor are the other guardians then. Built in slice 9b | admin-tasks.md BR-ADM-027, Q214, hard rule 4 |
 
 Disabled accounts are not recipients. An entry contact is used as stored on the entry (registration.md `BR-REG-011`).
 
@@ -230,12 +231,29 @@ Verifies: `BR-NTF-014`
 ```gherkin
 Given Tiina Koskinen asked to be Aino Koskinen's guardian
 When the request is made
-Then Aino (13 or older), her effective guardians and the Administrators each get one message
+Then Aino (13 or older) and her effective guardians each get one message
+And no Administrator does, because the family can decide
 And Tiina gets none, also as an Administrator
 And coaches, former guardians and disabled accounts get none
 And Aino is not told before her 13th birthday or with no date of birth
 When the request is decided or Aino turns 18 before the message is sent
 Then nobody gets it
+Given Heidi Laine asked to be the guardian of Veeti Laine (11, no login, no guardian)
+Then each Administrator gets one message, except one who has a part in Veeti's family
+```
+
+### `AC-NTF-017` — Guardians are told when an Administrator invites their child
+
+Verifies: `BR-NTF-019`
+
+```gherkin
+Given Kaisa Nieminen, an Administrator, invites Eetu Lehtinen (9) to his own login
+Then Sanna, his guardian, gets a message that names Eetu and says that she can cancel the invitation
+And it doesn't have the invited address
+When the invitation is cancelled before the message is sent, or Sanna is no longer Eetu's guardian
+Then she doesn't get it
+When Sanna invites Eetu herself, or Kaisa invites Lauri Peltonen (26)
+Then nobody gets this message
 ```
 
 ### `AC-NTF-013` — What the requester is told
@@ -308,6 +326,7 @@ The `NTF-ID` notifications are defined in [identity-accounts.md](identity-accoun
 
 - `NTF-ID-007` and `NTF-ID-008` hold the invitation. Recipients: `BR-NTF-013`.
 - `NTF-ID-009` holds the request. Recipients: `BR-NTF-014`.
+- `NTF-ID-016` (slice 9b) holds the invitation. Recipients: `BR-NTF-019`.
 - `NTF-ID-010` holds the request. Recipients: `BR-NTF-015`.
 - `NTF-ID-013` holds the link, as created or as ended. Recipients: `BR-NTF-016`.
 - `NTF-ID-015` is raised once per person, with all their links that ended at 18. Recipients: `BR-NTF-017`.

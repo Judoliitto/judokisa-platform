@@ -101,7 +101,7 @@ Added to `api/openapi.yaml` when this spec is approved.
 | `BR-ID-032` | The creator of a new child Person becomes its guardian at once (`verification_method = created_person`) | §4.16 |
 | `BR-ID-033` | A guardian request on an existing Person becomes active only when one of these approves it: the child, if 13 or older with an account; an existing guardian; a Club Representative of a club where the child has a confirmed membership and has not blocked the club (vouch); an Administrator. SuomiSport matching is added once the sync exists | §4.16 |
 | `BR-ID-034` | A requested, rejected or expired request gives no access to the child's data (BR-ID-017 applies equally) | §5 Delegation Rules |
-| `BR-ID-035` | A request not decided in 30 days expires (Q71). Everyone who may approve it is notified when it is made; the requester is told the outcome | §4.16 |
+| `BR-ID-035` | A request not decided in 30 days expires (Q71). Everyone who may approve it is notified when it is made, but Administrators only when it waits for one (BR-NTF-014); the requester is told the outcome | §4.16 |
 | `BR-ID-036` | Delegates (guardian, coach, trusted helper) must have an account and be 18 or older (Q72). A person cannot be their own delegate | §2.6 |
 | `BR-ID-049` | When the entered child matches several Persons, a given club may pick one of them, but it never turns a match into "no match". If several remain, nothing is created: 409 `match_unclear`, with no data or number of the matches, and the user is asked to contact the federation (Q133) | §4.16, §7 Privacy by Design |
 | `BR-ID-050` | "Add child" is only for a person under 18 on the day (exact date of birth, Finnish time). Otherwise 422 `child_not_minor`, checked before any matching. A caller under 18 gets 422 `delegate_too_young` (BR-ID-036) | §5 Age Rules, hard rule 4 |
@@ -299,7 +299,7 @@ Then only a guardian request is created, and the child's memberships don't chang
 
 | ID | Trigger | Recipients |
 |---|---|---|
-| `NTF-ID-009` | Guardian request made | Everyone who may approve or vouch for it (BR-ID-033) |
+| `NTF-ID-009` | Guardian request made | Everyone who may approve or vouch for it (BR-ID-033); Administrators only when it waits for one (Q213, slice 9b) |
 | `NTF-ID-010` | Guardian request approved, rejected or expired | The requester |
 | `NTF-ID-011` | Delegation invitation | The invited address |
 | `NTF-ID-012` | Delegation invitation accepted or declined | The inviter |
