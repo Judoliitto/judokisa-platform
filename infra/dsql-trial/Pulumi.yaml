@@ -1,0 +1,8 @@
+name: judokisa-dsql-trial
+description: Throwaway Aurora DSQL cluster for the trial in ADR-0003. Delete it when the trial ends
+main: index.ts
+runtime:
+  name: nodejs
+  options:
+    packagemanager: pnpm
+    typescript: false
