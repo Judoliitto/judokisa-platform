@@ -29,9 +29,15 @@ describe("AC-ADM-007 — A date of birth that ends guardian rights", () => {
   it("AC-ADM-007: counts full years by the exact date", () => {
     assert.equal(ageOn("2008-11-22", TODAY), 18);
     assert.equal(ageOn("2008-11-23", TODAY), 17);
-    // Somebody born on a leap day is a year older on 1 March.
-    assert.equal(ageOn("2008-02-29", "2026-02-28"), 17);
-    assert.equal(ageOn("2008-02-29", "2026-03-01"), 18);
+    // Outside leap years a leap birthday is on 28 February (Q42).
+    assert.equal(ageOn("2008-02-29", "2026-02-27"), 17);
+    assert.equal(ageOn("2008-02-29", "2026-02-28"), 18);
+    assert.equal(ageOn("2008-02-29", "2028-02-28"), 19);
+    assert.equal(ageOn("2008-02-29", "2028-02-29"), 20);
+    assert.deepEqual(ageChange(page("2012-08-02"), "2008-02-29", "2026-02-28"), {
+      from: "teen",
+      to: "adult",
+    });
   });
 
   it("AC-ADM-007: a change is one across 13 or 18, in either direction", () => {

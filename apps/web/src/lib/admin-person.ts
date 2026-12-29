@@ -9,10 +9,17 @@ export type UserLink = components["schemas"]["UserLink"];
 export type HistoryEntry = components["schemas"]["UserHistoryEntry"];
 type DelegationType = components["schemas"]["DelegationType"];
 
-/** Full years on the day. Both dates are "yyyy-mm-dd". */
+/**
+ * Full years on the day, as the API counts them (ageOn in apps/api/src/principal.ts). Both dates
+ * are "yyyy-mm-dd". Outside leap years, 29 February's birthday is 28 February (Q42).
+ */
 export function ageOn(dateOfBirth: string, today: string): number {
-  const years = Number(today.slice(0, 4)) - Number(dateOfBirth.slice(0, 4));
-  return today.slice(5) < dateOfBirth.slice(5) ? years - 1 : years;
+  const year = Number(today.slice(0, 4));
+  const years = year - Number(dateOfBirth.slice(0, 4));
+  const isLeapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const monthDay = dateOfBirth.slice(5);
+  const birthday = monthDay === "02-29" && !isLeapYear ? "02-28" : monthDay;
+  return today.slice(5) < birthday ? years - 1 : years;
 }
 
 /** The age groups of the guardian rules (hard rule 4): under 13, 13 to 17, and 18 or older. */
