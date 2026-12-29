@@ -147,11 +147,10 @@ describe("AC-ADM-001 — Finding people with and without a login", () => {
       await list.getByText("Ei omaa tunnusta").waitFor();
       await assertFineAt(page);
 
-      // The person's page comes with #857: until then its address is an unknown one.
       const link = list.getByRole("link", { name: "Eetu Lehtinen" });
       assert.match(await link.getAttribute("href"), /^\/yllapito\/henkilot\/[\w-]+$/);
       await link.click();
-      await page.getByRole("heading", { level: 1, name: "Sivua ei löytynyt" }).waitFor();
+      await page.getByRole("heading", { level: 1, name: "Eetu Lehtinen" }).waitFor();
       await page.goBack();
       await list.getByRole("link", { name: "Eetu Lehtinen" }).waitFor();
       assert.equal(await query(page).inputValue(), "lehtinen");

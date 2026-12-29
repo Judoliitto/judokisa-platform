@@ -1,51 +1,27 @@
 // The fields of a profile. Which of them can be changed, and why the others can't, is the API's
 // answer (fieldRights); only what was changed is sent, so a new read of the person keeps what
 // the user typed.
-import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import {
-  ActingFor,
-  ActionBar,
-  Avatar,
-  Button,
-  DateField,
-  Notice,
-  RadioGroup,
-  ReadOnlyField,
-  Select,
-  TextField,
-  isoFromFinnishDate,
-} from "@judokisa/ui";
-import { useLocale, useTranslations } from "use-intl";
+import { useContext, useEffect, useRef, useState } from "react";
+import { ActingFor, ActionBar, Avatar, Button, Notice, isoFromFinnishDate } from "@judokisa/ui";
+import { useTranslations } from "use-intl";
 import { useNavigate } from "react-router";
 import { browserApi } from "../../lib/api";
 import { useAuthorized } from "../../lib/authorized";
-import { defaultCategories } from "../../lib/default-categories";
 import {
   draftOf,
   fieldErrors,
   mayEdit,
   patchOf,
-  refusalReason,
-  weightChoices,
   type FieldErrors,
   type Person,
-  type PersonField,
   type ProfileDraft,
-  type TextField as TextFieldName,
 } from "../../lib/profile";
 import { SessionContext, readAccount } from "../../lib/session";
 import { useTaskActionBar } from "../../lib/task-bar";
-import { ProfileSection } from "./ProfileSection";
+import { PersonFields } from "./PersonFields";
 import { PublicProfile } from "./PublicProfile";
+import { usePersonTexts } from "./person-texts";
 
-const GENDERS = ["man", "woman", "unspecified"] as const;
-const GRADES = [
-  ...["6", "5", "4", "3", "2", "1"].map((number) => `kyu${number}`),
-  ...["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"].map((number) => `dan${number}`),
-];
-
-/** The fields with a label and a text of their own; the picture is chosen in PublicProfile. */
-type LabelledField = Exclude<TextFieldName, "avatar">;
 type Failure = "invalid" | "stale" | "forbidden" | "adminRequired" | "other";
 
 export function ProfileForm({
@@ -68,7 +44,6 @@ export function ProfileForm({
 }) {
   const t = useTranslations("profile");
   const navigate = useNavigate();
-  const locale = useLocale();
   const canEdit = person.fieldRights.some((right) => right.canEdit);
   const [edits, setEdits] = useState<Partial<ProfileDraft>>({});
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -112,9 +87,6 @@ export function ProfileForm({
   function changeDraft(changes: Partial<ProfileDraft>) {
     setSaved(false);
     setEdits((before) => ({ ...before, ...changes }));
-  }
-  function change(field: LabelledField, value: string) {
-    changeDraft({ [field]: value });
   }
 
   function typedDate(): string {
@@ -202,69 +174,10 @@ export function ProfileForm({
     }
   }
 
-  const fieldError = (field: PersonField) => {
-    const code = errors[field];
-    return code ? { errorMessage: t(`errors.${code}`) } : {};
-  };
-
-  /** The field as an input, or its value with the reason it can't be changed. */
-  function field(
-    name: LabelledField,
-    input: () => ReactNode,
-    shown: string = draftOf(person)[name],
-  ) {
-    if (mayEdit(person, name)) return input();
-    return (
-      <ReadOnlyField
-        label={name === "dateOfBirth" ? t("fields.dateOfBirth") : t(`fields.${name}`)}
-        value={shown}
-        emptyText={t("notSet")}
-        reason={t(`reasons.${refusalReason(person, name)}`)}
-      />
-    );
-  }
-
-  const text = (
-    name: LabelledField,
-    props: { type?: "email" | "tel"; autoComplete?: string; description?: string } = {},
-  ) =>
-    field(name, () => (
-      <TextField
-        label={t(`fields.${name}`)}
-        name={name}
-        value={draft[name]}
-        onChange={(value) => {
-          change(name, value);
-        }}
-        {...fieldError(name)}
-        {...(props.type && { type: props.type })}
-        {...(props.autoComplete && isOwn
-          ? { autoComplete: props.autoComplete }
-          : { autoComplete: "off" })}
-        {...(props.description && { description: props.description })}
-      />
-    ));
-
-  const genders = useTranslations("welcome.genders");
-  const grades = useTranslations("competitors");
-  const dateField = useTranslations("dateField");
-  const gradeName = (code: string) => {
-    const match = /^(kyu|dan)(\d+)$/.exec(code);
-    return match ? grades(match[1] === "kyu" ? "kyu" : "dan", { number: Number(match[2]) }) : "";
-  };
-  const categoryName = (code: string) => {
-    const category = defaultCategories.find((each) => each.code === code);
-    return category ? `${code} · ${category.name[locale === "en" ? "en" : "fi"]}` : code;
-  };
-  const weightName = (label: string) =>
-    label === "" ? "" : grades("weightClass", { weight: label.replace("-", "−") });
+  const { gradeName } = usePersonTexts();
   // Contact details and the registration defaults are left out for a caller who may not see them.
   const seesContact = person.phone !== undefined;
-  const clubs = person.clubs
-    .map((club) =>
-      club.status === "requested" ? t("clubRequested", { name: club.name }) : club.name,
-    )
-    .join(", ");
+  const avatarError = errors.avatar && t(`errors.${errors.avatar}`);
 
   return (
     <form
@@ -294,147 +207,23 @@ export function ProfileForm({
         isOwn={isOwn}
         draft={draft}
         gradeName={gradeName(person.judoGrade ?? "")}
-        avatarError={fieldError("avatar").errorMessage}
+        avatarError={avatarError}
         onChange={changeDraft}
       />
 
-      <ProfileSection title={t("sections.person")}>
-        {text("firstName", { autoComplete: "given-name" })}
-        {text("lastName", { autoComplete: "family-name" })}
-        {field("dateOfBirth", () => (
-          // A change event from typing clears the "saved" message.
-          <div
-            onChange={() => {
-              setSaved(false);
-            }}
-          >
-            <DateField
-              key={dateKey}
-              label={t("fields.dateOfBirth")}
-              name="dateOfBirth"
-              defaultValue={draftOf(person).dateOfBirth}
-              autoComplete={isOwn ? "bday" : "off"}
-              locale={locale === "en" ? "en" : "fi"}
-              minValue="1900-01-01"
-              maxValue={today}
-              calendarLabels={{
-                open: dateField("open"),
-                month: dateField("month"),
-                year: dateField("year"),
-                previousMonth: dateField("previousMonth"),
-                nextMonth: dateField("nextMonth"),
-              }}
-              {...(failure === "adminRequired"
-                ? { errorMessage: t("adminRequiredField") }
-                : fieldError("dateOfBirth"))}
-            />
-          </div>
-        ))}
-        {field(
-          "gender",
-          () => (
-            <RadioGroup
-              label={t("fields.gender")}
-              name="gender"
-              variant="pills"
-              value={draft.gender}
-              onChange={(value) => {
-                change("gender", value);
-              }}
-              options={GENDERS.map((value) => ({ value, label: genders(value) }))}
-              {...fieldError("gender")}
-            />
-          ),
-          genders(person.gender),
-        )}
-        {text("nationality", { description: t("nationalityHint") })}
-      </ProfileSection>
-
-      {seesContact && (
-        <ProfileSection title={t("sections.contact")}>
-          {text("phone", { type: "tel", autoComplete: "tel" })}
-          {text("email", { type: "email", autoComplete: "email" })}
-        </ProfileSection>
-      )}
-
-      <ProfileSection title={t("sections.judo")}>
-        <ReadOnlyField
-          label={t("fields.club")}
-          value={clubs}
-          emptyText={t("noClub")}
-          reason={t("clubReason")}
-        />
-        {field(
-          "judoGrade",
-          () => (
-            <Select
-              label={t("fields.judoGrade")}
-              name="judoGrade"
-              value={draft.judoGrade}
-              onChange={(value) => {
-                change("judoGrade", value);
-              }}
-              options={[
-                { value: "", label: t("noGrade") },
-                ...GRADES.map((value) => ({ value, label: gradeName(value) })),
-              ]}
-              {...fieldError("judoGrade")}
-            />
-          ),
-          gradeName(person.judoGrade ?? ""),
-        )}
-        {seesContact &&
-          field(
-            "defaultCategoryCode",
-            () => (
-              <Select
-                label={t("fields.defaultCategoryCode")}
-                name="defaultCategoryCode"
-                value={draft.defaultCategoryCode}
-                onChange={(value) => {
-                  change("defaultCategoryCode", value);
-                  // A weight class of the old category does not fit the new one.
-                  if (value && !weightChoices(value, "").includes(draft.defaultWeightClass)) {
-                    change("defaultWeightClass", "");
-                  }
-                }}
-                options={[
-                  { value: "", label: t("noCategory") },
-                  ...[
-                    ...new Set([
-                      ...defaultCategories.map(({ code }) => code),
-                      ...(person.defaultCategoryCode ? [person.defaultCategoryCode] : []),
-                    ]),
-                  ].map((value) => ({ value, label: categoryName(value) })),
-                ]}
-                {...fieldError("defaultCategoryCode")}
-              />
-            ),
-            categoryName(person.defaultCategoryCode ?? ""),
-          )}
-        {seesContact &&
-          field(
-            "defaultWeightClass",
-            () => (
-              <Select
-                label={t("fields.defaultWeightClass")}
-                name="defaultWeightClass"
-                value={draft.defaultWeightClass}
-                onChange={(value) => {
-                  change("defaultWeightClass", value);
-                }}
-                options={[
-                  { value: "", label: t("noWeight") },
-                  ...weightChoices(draft.defaultCategoryCode, draft.defaultWeightClass).map(
-                    (value) => ({ value, label: weightName(value) }),
-                  ),
-                ]}
-                {...fieldError("defaultWeightClass")}
-              />
-            ),
-            weightName(person.defaultWeightClass ?? ""),
-          )}
-      </ProfileSection>
+      <PersonFields
+        person={person}
+        draft={draft}
+        errors={errors}
+        dateError={failure === "adminRequired" ? t("adminRequiredField") : undefined}
+        dateKey={dateKey}
+        isOwn={isOwn}
+        today={today}
+        onChange={changeDraft}
+        onDateTyped={() => {
+          setSaved(false);
+        }}
+      />
 
       <div ref={outcome} className="flex flex-col gap-4 empty:hidden">
         {failure && (

@@ -339,3 +339,4 @@ None in slice 9a. Whether Administrators are told about a new Administrator is Q
 | Q193 — Details of changing roles and account statuses | As in sections 4 and 10 | Sections 4 and 10 |
 | Q195 — Is an Administrator's reading of registrations recorded for each person | Not yet, neither for lists nor for a single registration; one person's registration options are | BR-ADM-004 |
 | Q196 — Details of recording openings and contact changes | As in sections 4 and 9 | BR-ADM-004, BR-ADM-007 |
+| Q206 — Details of a person's page | As in open-questions.md: a saved date of birth reads the person again | BR-ADM-004, BR-ADM-006 |

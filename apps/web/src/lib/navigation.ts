@@ -46,6 +46,7 @@ export interface BackTarget {
 }
 
 export type BackName =
+  | "admin.users.title"
   | "common.competition"
   | "competition.tabs.competitors"
   | "competitionResults.heading"
@@ -118,6 +119,10 @@ export function adminPath(locale: Locale): string {
 /** A person's page for Administrators. */
 export function adminPersonPath(locale: Locale, personId: string): string {
   return `${adminPath(locale)}/henkilot/${personId}`;
+}
+/** Where a competition's roles are given and removed. */
+export function competitionStaffPath(locale: Locale, competitionId: string): string {
+  return `${myCompetitionsPath(locale)}/${competitionId}/henkilosto`;
 }
 /**
  * Whether the user may open a page of the administration (BR-ADM-017), by the roles of `/me`. In

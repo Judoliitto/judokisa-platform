@@ -62,6 +62,7 @@ export default [
     ]),
     // The administration (features/admin.md §5).
     route("yllapito", "routes/admin-users.tsx"),
+    route("yllapito/henkilot/:personId", "routes/admin-person.tsx"),
     // Component catalogue, local and preview only (design-system.md §5.1, BR-UI-010).
     route("_dev/ui", "routes/dev-ui.tsx"),
     route("_dev/ui/yllapito", "routes/dev-ui-admin.tsx"),
