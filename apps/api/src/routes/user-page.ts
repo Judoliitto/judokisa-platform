@@ -6,7 +6,7 @@ import { badRequest, cursorParam, encodeCursor, limitParam } from "../paging.ts"
 import { recordPersonViewed } from "../persons/person-viewed.ts";
 import { problem } from "../problem.ts";
 import { defineRoute, type RequestContext } from "../route.ts";
-import { loadHistory, recordHistoryRead, type PageKey } from "../users/history.ts";
+import { loadHistory, type PageKey } from "../users/history.ts";
 import { loadPersonPage } from "../users/person-page.ts";
 
 function callerOf({ principal }: RequestContext): AccountPrincipal {
@@ -58,6 +58,7 @@ export const userPageRoutes = [
     handler: async (context) => {
       const { services, query } = context;
       const personId = personIdOf(context);
+      const caller = callerOf(context);
       const now = services.clock.now();
       const limit = limitParam(query);
       const entries = await loadHistory(
@@ -67,7 +68,9 @@ export const userPageRoutes = [
         pageKey(query, personId, now),
       );
       if (!entries) throw problem(404, "not_found");
-      await recordHistoryRead(services, callerOf(context), personId);
+      // The history holds the person's details, so reading it is an opening too.
+      if (isAdministratorOver(caller, personId))
+        await recordPersonViewed(services, caller, personId);
       const items = entries.slice(0, limit);
       const last = items.at(-1);
       const nextCursor =

@@ -1,13 +1,14 @@
 // A person's page in the administration (features/admin.md §7: AC-ADM-003, AC-ADM-004, AC-ADM-006,
 // AC-ADM-007, AC-ADM-014 and AC-ADM-017) against the running local stack started with the sample
 // data's "today" (README.md). Changes Jari Mäkelä's and Iida Lehtinen's details and puts them back;
-// the audit entries stay.
+// the audit entries stay, except the openings that a test counts from.
 /* global window, document, Event */
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import {
   assertAccessible,
   assertFineAt,
+  forgetOpenings,
   history,
   historyTexts,
   id,
@@ -89,7 +90,7 @@ describe("AC-ADM-004 — Opening a person's details is recorded", () => {
   for (const [size, viewport] of Object.entries({ phone, web })) {
     it(`AC-ADM-004: the page says so, and one visit makes one entry (${size})`, async () => {
       await signedInAs(browser, "Kaisa Nieminen", viewport, async (page, { reads }) => {
-        const count = await openings(db, EETU);
+        await forgetOpenings(db, EETU);
         await openPerson(page, EETU, "Eetu Lehtinen");
         await page.getByText("Sivun avaaminen kirjataan.").waitFor();
         // Eetu has no login.
@@ -104,7 +105,10 @@ describe("AC-ADM-004 — Opening a person's details is recorded", () => {
         });
         await page.waitForLoadState("networkidle");
         assert.deepEqual(reads, [`users/${EETU}`, `users/${EETU}/history`]);
-        assert.equal(await openings(db, EETU), count + 1);
+        assert.equal(await openings(db, EETU), 1);
+        // Opening the page again within the hour adds nothing.
+        await openPerson(page, EETU, "Eetu Lehtinen");
+        assert.equal(await openings(db, EETU), 1);
         // The name is in no title, so it stays out of the browser's history.
         assert.doesNotMatch(await page.title(), /Lehtinen/);
         await assertFineAt(page);
@@ -174,6 +178,7 @@ describe("AC-ADM-006 — Correcting contact details", () => {
   });
 
   it("AC-ADM-006: a change made meanwhile is told, and the typed text stays", async () => {
+    await forgetOpenings(db, JARI);
     await signedInAs(browser, "Kaisa Nieminen", web, async (page, { api }) => {
       await openPerson(page, JARI, "Jari Mäkelä");
       await edit(page);
@@ -195,12 +200,15 @@ describe("AC-ADM-006 — Correcting contact details", () => {
       await page.waitForFunction(() =>
         /0077|00 77/.test(document.querySelector('input[type="tel"]')?.value ?? ""),
       );
+      // Loading the saved details is no new opening (AC-ADM-004).
+      assert.equal(await openings(db, JARI), 1);
     });
   });
 });
 
 describe("AC-ADM-007 — A date of birth that ends guardian rights", () => {
   it("AC-ADM-007: asks first, then Sanna gets 404 and Iida's entries are flagged", async () => {
+    await forgetOpenings(db, IIDA);
     await signedInAs(browser, "Sanna Lehtinen", web, async (_, sanna) => {
       assert.equal((await sanna.api(`persons/${IIDA}`)).status, 200);
       await signedInAs(browser, "Kaisa Nieminen", phone, async (page, { api }) => {
@@ -247,6 +255,9 @@ describe("AC-ADM-007 — A date of birth that ends guardian rights", () => {
         await dialog.getByRole("button", { name: "Tallenna syntymäaika" }).click();
         await saved(page);
         await page.getByText("s. 22.11.2008 (18 v.)").waitFor();
+        await page.waitForLoadState("networkidle");
+        // The page read her again after the save: that is no new opening (AC-ADM-004).
+        assert.equal(await openings(db, IIDA), 1);
         // The guardian is gone from the page as well.
         assert.equal(
           await section(page, "Perhe ja edustajat")
@@ -267,6 +278,7 @@ describe("AC-ADM-007 — A date of birth that ends guardian rights", () => {
 
 describe("AC-ADM-014 — A person's change history", () => {
   it("AC-ADM-014: Sanna's change and Kaisa's opening, the newest first", async () => {
+    await forgetOpenings(db, IIDA);
     await signedInAs(browser, "Sanna Lehtinen", web, async (_, { api }) => {
       const { data } = await api(`persons/${IIDA}`);
       const change = { method: "PATCH", body: { firstName: "Iita" }, version: data.version };

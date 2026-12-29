@@ -1,6 +1,6 @@
 // One person for an Administrator (features/admin.md BR-ADM-004 to BR-ADM-007, BR-ADM-014).
-// Every read of the person is recorded as an opening, so the page reads them once, and the
-// history only after that: then a visit makes one entry (listUserHistory in the API).
+// The page reads the person once, and the history only after that: two reads at the same moment
+// could both be recorded as openings. Later reads within an hour add none (the API decides).
 import { useCallback, useEffect, useState } from "react";
 import { Avatar, Button, Notice, Skeleton, StatusBadge } from "@judokisa/ui";
 import { useTranslations } from "use-intl";
@@ -44,8 +44,8 @@ export function PersonPage({ personId, today }: { personId: string; today: strin
 
   useEffect(() => {
     let active = true;
-    // Every read is recorded, so it is sent only once the page is there to stay: React's strict
-    // mode, in development, mounts each page twice.
+    // Two reads at the same moment could both be recorded, so it is sent only once the page is
+    // there to stay: React's strict mode, in development, mounts each page twice.
     const timer = setTimeout(() => {
       void read().then((next) => {
         if (active) setState(next);

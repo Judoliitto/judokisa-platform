@@ -49,6 +49,15 @@ export async function openings(db, personId) {
 }
 
 /**
+ * Removes the recorded openings of the person, also those of an earlier test or run: the stack's
+ * clock may stand still, and an opening within an hour of a recorded one adds none (BR-ADM-004).
+ */
+export const forgetOpenings = (db, personId) =>
+  db.query(`DELETE FROM audit_entries WHERE action = 'person_viewed' AND entity_id = $1`, [
+    personId,
+  ]);
+
+/**
  * A page signed in as the persona. `reads` collects the requests to /users/…, and `api` sends a
  * request of the persona's own past the page.
  */

@@ -569,7 +569,9 @@ paths:
         former guardian from the child's 18th birthday, 00:00 Finnish time (BR-AUTH-008).
 
         When the caller sees the contact view only as an Administrator, the opening is recorded as
-        `person_viewed`; if that can't be written, no details are returned (BR-ADM-004).
+        `person_viewed`, unless the caller already has such an entry about the person from the last
+        hour. The limit is shared by every operation that records an opening. If a needed entry
+        can't be written, no details are returned (BR-ADM-004).
       x-permission: person.view
       x-public-api: first-party
       x-cache: private
@@ -617,8 +619,9 @@ paths:
         first, whatever the request holds.
 
         An Administrator's change of somebody else's contact fields is audited by field, without the
-        values (BR-ADM-007). An Administrator's request that changes nothing is recorded as
-        `person_viewed`, because the answer has the person's details (BR-ADM-004).
+        values (BR-ADM-007). An Administrator's request that changes nothing is recorded as in
+        `getPerson` (`person_viewed`), because the answer has the person's details (BR-ADM-004). A
+        change is recorded every time.
 
         This operation is served to a caller whose own date of birth is missing; every other operation
         answers them 409 `date_of_birth_required`.
@@ -2109,8 +2112,8 @@ paths:
         links. `updatePerson` changes the details, with this answer's `ETag` as `If-Match`.
 
         Opening another person is recorded in the audit log as `person_viewed`, also when the caller
-        is their guardian (BR-ADM-004). If that can't be written, the answer is an error without any
-        details. Opening oneself isn't recorded.
+        is their guardian, but at most once an hour as in `getPerson` (BR-ADM-004). If a needed entry
+        can't be written, the answer is an error without any details. Opening oneself isn't recorded.
 
         A caller who isn't an Administrator gets 403, the same for an unknown ID.
       x-permission: user.manage
@@ -2150,7 +2153,7 @@ paths:
         done to others is not listed.
 
         The history holds the person's details, so reading another person's is recorded as
-        `person_viewed`, unless the caller has a `person_viewed` entry for them from the last hour.
+        `person_viewed`, at most once an hour as in `getPerson` (BR-ADM-004).
         Call `getUser` first and wait for its answer: then opening the page makes one entry.
 
         A caller who isn't an Administrator gets 403, the same for an unknown ID.
