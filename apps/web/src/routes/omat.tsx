@@ -4,7 +4,6 @@
 // depends on the session, and the server sends the same page to everyone.
 import { useContext, useEffect, useRef, useState } from "react";
 import { Avatar, Card, CardRow, CompetitionCard, Link, Skeleton } from "@judokisa/ui";
-import { useLocation, useNavigate } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
 import { NewCompetitionLink } from "../components/NewCompetitionLink";
 import { EntryBadge } from "../components/my-registrations/EntryBadge";
@@ -26,6 +25,7 @@ import { MyTasksContext } from "../lib/my-tasks";
 import { accountPath, profilePath, recordPath, type PageHandle } from "../lib/navigation";
 import type { Person } from "../lib/profile";
 import { SessionContext } from "../lib/session";
+import { useStateOnce } from "../lib/state-once";
 import type { Route } from "./+types/omat";
 
 export const handle: PageHandle = { section: "personal" };
@@ -46,7 +46,6 @@ export default function Omat({ loaderData }: Route.ComponentProps) {
   const signIn = useTranslations("signIn");
   const locale = useLocale() === "en" ? "en" : "fi";
   const context = useContext(SessionContext);
-  const state: unknown = useLocation().state;
   const person = context?.session?.account.person;
   const accountId = context?.session?.account.accountId;
   // On a phone Tehtävät is above Henkilöt and Tili: they wait until it is known whether it is
@@ -102,7 +101,6 @@ export default function Omat({ loaderData }: Route.ComponentProps) {
         personId={person.id}
         firstName={person.firstName}
         lastName={person.lastName}
-        focus={state === "mock-sign-in"}
       />
       <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10">
         <div className="flex min-w-0 flex-col gap-8 lg:w-3/5">
@@ -122,30 +120,21 @@ function Greeting({
   personId,
   firstName,
   lastName,
-  focus,
 }: {
   personId: string;
   firstName: string;
   lastName: string;
-  focus: boolean;
 }) {
   const t = useTranslations("omat");
   const call = useAuthorized();
   const heading = useRef<HTMLHeadingElement>(null);
   const [picture, setPicture] = useState<Pick<Person, "avatar" | "avatarBelt">>();
 
-  // Focus moves here once, after sign-in. The mark is then taken out of the history entry, so that
-  // a reload or a later Back doesn't move it again.
-  const location = useLocation();
-  const navigate = useNavigate();
+  // Focus moves here once, after sign-in.
+  const focus = useStateOnce() === "mock-sign-in";
   useEffect(() => {
-    if (!focus) return;
-    heading.current?.focus();
-    void navigate(
-      { pathname: location.pathname, search: location.search, hash: location.hash },
-      { replace: true, state: null, preventScrollReset: true },
-    );
-  }, [focus, location, navigate]);
+    if (focus) heading.current?.focus();
+  }, [focus]);
 
   useEffect(() => {
     let active = true;

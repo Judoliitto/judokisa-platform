@@ -3,7 +3,7 @@
 // until when it can be changed, and the ways to change and withdraw it.
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Button, Card, CardRow, Link, Notice, Skeleton } from "@judokisa/ui";
-import { data, useLocation, useNavigate } from "react-router";
+import { data } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
 import { EntryBadge } from "../components/my-registrations/EntryBadge";
 import { WithdrawDialog } from "../components/my-registrations/WithdrawDialog";
@@ -26,6 +26,7 @@ import {
 } from "../lib/my-registrations";
 import { accountPath, homePath, omatPath, type PageHandle } from "../lib/navigation";
 import { SessionContext } from "../lib/session";
+import { useStateOnce } from "../lib/state-once";
 
 export const handle: PageHandle = {
   section: "personal",
@@ -76,18 +77,12 @@ function EntryLists() {
   const registration = useTranslations("registration");
   const locale = useLocale();
   const call = useAuthorized();
-  const { state } = useLocation() as { state: { saved?: boolean } | null };
+  // Shown once: not again after a reload or Back.
+  const state = useStateOnce() as { saved?: boolean } | null;
   const [lists, setLists] = useState<Record<When, Page> | "failed" | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [message, setMessage] = useState<Message | null>(state?.saved ? "saved" : null);
   const [withdrawing, setWithdrawing] = useState<Entry | null>(null);
-
-  // Shown once: not again after a reload or Back.
-  const navigate = useNavigate();
-  const isSaved = state?.saved === true;
-  useEffect(() => {
-    if (isSaved) void navigate(".", { replace: true, state: null, preventScrollReset: true });
-  }, [isSaved, navigate]);
 
   const read = useCallback(
     async (when: When, cursor?: string): Promise<Page> => {
