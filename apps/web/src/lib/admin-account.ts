@@ -14,8 +14,9 @@ export type AccountAction =
 export const MAX_REASON = 1000;
 
 /**
- * The page after the action, from the operation's own answer: reading the person again would
- * record one more opening (Q206). The answer has no times, so what happened now gets today's date.
+ * The page after the action, from the operation's own answer: nothing else about the person has
+ * changed, so they aren't read again. The answer has no times, so what happened now gets today's
+ * date.
  */
 export function pageAfter(
   page: UserPage,

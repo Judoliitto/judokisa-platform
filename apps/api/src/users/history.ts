@@ -1,11 +1,9 @@
 // listUserHistory (features/admin.md BR-ADM-014): the audit entries about a person, their account
 // with its federation roles, and the delegations in which they are the subject. What the person has
 // done to others is not here. The values are personal data: never logged (hard rule 2).
-import { isAdministratorOver, type AccountPrincipal, type DelegationType } from "@judokisa/authz";
-import type { Tx } from "@judokisa/db";
+import type { DelegationType } from "@judokisa/authz";
 import { loadDelegationsAbout } from "../delegations/administered-links.ts";
-import { appendPersonViewed } from "../persons/person-viewed.ts";
-import type { Database, Services } from "../route.ts";
+import type { Database } from "../route.ts";
 
 export interface PageKey {
   readonly occurredAt: string;
@@ -109,35 +107,4 @@ export async function loadHistory(
     ...afterOf(row.after),
     delegation: row.entityType === "delegation" ? (delegations.get(row.entityId) ?? null) : null,
   }));
-}
-
-/** The person's page reads the history right after `getUser` and again for more entries. */
-const SAME_OPENING_MS = 60 * 60 * 1000;
-
-async function hasOpened(tx: Tx, accountId: string, personId: string, since: Date) {
-  const { rows } = await tx.query(
-    `SELECT 1 FROM audit_entries
-      WHERE entity_type = 'person' AND entity_id = $1 AND action = 'person_viewed'
-        AND actor_account_id = $2 AND occurred_at > $3 LIMIT 1`,
-    [personId, accountId, since],
-  );
-  return rows.length > 0;
-}
-
-/**
- * The history holds the person's details, so reading it is an opening too (BR-ADM-004). It is part
- * of the caller's opening of the page when that was recorded within the last hour (Q196).
- */
-export async function recordHistoryRead(
-  { transactions, clock }: Pick<Services, "transactions" | "clock">,
-  principal: AccountPrincipal,
-  personId: string,
-): Promise<void> {
-  if (!isAdministratorOver(principal, personId)) return;
-  await transactions.write("person.view_history", async (tx) => {
-    const now = clock.now();
-    const since = new Date(now.getTime() - SAME_OPENING_MS);
-    if (await hasOpened(tx, principal.accountId, personId, since)) return;
-    await appendPersonViewed(tx, principal, personId, now);
-  });
 }
