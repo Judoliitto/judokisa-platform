@@ -1,6 +1,6 @@
 // The person's details and their editing (features/admin.md BR-ADM-005 to BR-ADM-007). Which
 // fields can be changed is the API's answer (fieldRights), and only what was changed is sent.
-import { useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ActionBar, Button, Notice, Pencil, ReadOnlyField, isoFromFinnishDate } from "@judokisa/ui";
 import { useTranslations } from "use-intl";
 import { ageChange, type AgeChange, type UserPage } from "../../lib/admin-person";
@@ -15,7 +15,7 @@ import {
   type PersonPatch,
   type ProfileDraft,
 } from "../../lib/profile";
-import { SessionContext, readAccount } from "../../lib/session";
+import { useRefreshSession } from "../../lib/refresh-session";
 import { useTaskActionBar } from "../../lib/task-bar";
 import { ConflictNotice } from "../ConflictNotice";
 import { PersonFields } from "../profile/PersonFields";
@@ -156,7 +156,7 @@ function EditForm({
   const { gradeName } = usePersonTexts();
   const emailLabel = useEmailLabel(page);
   const call = useAuthorized();
-  const context = useContext(SessionContext);
+  const refreshSession = useRefreshSession();
   const [edits, setEdits] = useState<Partial<ProfileDraft>>({});
   const [errors, setErrors] = useState<FieldErrors>({});
   const [failure, setFailure] = useState<Failure | null>(null);
@@ -223,7 +223,8 @@ function EditForm({
         }),
       );
       if (data) {
-        await refreshSession();
+        // The header's name follows one's own change.
+        if (isMe) await refreshSession();
         await onSaved(data, patch.dateOfBirth !== undefined);
         return;
       }
@@ -243,17 +244,6 @@ function EditForm({
     }
     setAsked(undefined);
     setPending(false);
-  }
-
-  // The header's name follows one's own change.
-  async function refreshSession() {
-    const session = context?.session;
-    if (!isMe || !session) return;
-    try {
-      context.signedIn(await readAccount(session.accessToken));
-    } catch {
-      // The next restore of the session reads it.
-    }
   }
 
   async function reload() {

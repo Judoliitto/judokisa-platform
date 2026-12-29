@@ -294,6 +294,154 @@
           "revoked": "Removed",
           "stepped_down": "Ended at their own request"
         }
+      },
+      "login": {
+        "title": "Login",
+        "status": "Status",
+        "since": "since {date}",
+        "lastSignIn": "Last signed in",
+        "neverSeen": "Not known",
+        "at": "{date} at {time}",
+        "reason": "Reason for blacklisting",
+        "noReason": "Not known",
+        "own": "You can't deactivate or blacklist your own account. Ask another Administrator.",
+        "none": {
+          "title": "No login",
+          "text": "{first} can't sign in to Judokisa.",
+          "guardians": "{count, plural, one {The guardian {names} looks} other {The guardians {names} look}} after their affairs.",
+          "roles": "Federation roles can be given only to a person with a login."
+        },
+        "actions": {
+          "deactivate": {
+            "label": "Deactivate the account",
+            "text": "For example, if the account has fallen into the wrong hands. You can bring it back at any time."
+          },
+          "blacklist": {
+            "label": "Blacklist the account",
+            "text": "For misuse. Also prevents a new account with the same email address."
+          },
+          "reactivate": {
+            "label": "Reactivate the account",
+            "text": "The person can sign in again. Their roles and rights come back."
+          },
+          "unblock": {
+            "label": "Take off the blacklist",
+            "text": "The person can sign in again. Their roles and rights come back."
+          }
+        },
+        "done": {
+          "deactivated": "The account was deactivated",
+          "blacklisted": "The account was blacklisted",
+          "reactivated": "The account was reactivated",
+          "unblocked": "The account was taken off the blacklist"
+        }
+      },
+      "roles": {
+        "title": "Federation roles",
+        "lead": "These roles cover the whole of Judokisa. The roles of one competition are given on its Staff page.",
+        "about": {
+          "administrator": "Has access to everything: people, roles, competitions, results, clubs and system settings.",
+          "commission": "Creates competitions of every level, oversees international competitions, adds referees and chooses competitions' staff.",
+          "coordinator": "Looks after the competition calendar and referees: adds them, maintains licences, and sees the referee directory and statistics.",
+          "course_instructor": "Looks after referee courses and their lists of participants.",
+          "content_editor": "Edits the federation's shared materials. No other administration rights.",
+          "maintainer": "Sees the state of the system and gets technical alerts. Doesn't see personal data, competitions or registrations."
+        },
+        "granted": "Granted",
+        "grantedOn": "Granted {date}",
+        "grant": {
+          "label": "Grant",
+          "name": "Grant role: {role}"
+        },
+        "remove": {
+          "label": "Remove",
+          "name": "Remove role: {role}"
+        },
+        "own": "You can't remove your own Administrator role. Ask another Administrator.",
+        "shutOut": {
+          "title": "The account is not active",
+          "text": "The roles give no rights now, and new ones can't be granted."
+        },
+        "done": {
+          "grant": "Role granted: {role}",
+          "remove": "Role removed: {role}"
+        }
+      },
+      "actions": {
+        "close": "Close",
+        "cancel": "Cancel",
+        "born": "b. {year}",
+        "noBirthDate": "date of birth missing",
+        "noClub": "no club",
+        "grantAdministrator": {
+          "title": "Give full Administrator rights?",
+          "confirm": "Grant Administrator rights",
+          "warning": "An Administrator has access to everything in Judokisa.",
+          "people": "Sees and changes everyone's details, also children's.",
+          "roles": "Grants and removes roles, also yours.",
+          "everything": "Changes all competitions, results and clubs.",
+          "other": "If the person needs only some of these rights, grant another role.",
+          "typed": "Confirm by typing the person's name",
+          "typedHint": "Type exactly: {name}",
+          "matches": "Matches"
+        },
+        "grant": {
+          "title": "Grant the role {role}?",
+          "confirm": "Grant role",
+          "allows": "What the role allows",
+          "scope": "The role covers the whole of Judokisa and is in force until an Administrator removes it."
+        },
+        "remove": {
+          "title": "Remove the role {role}?",
+          "confirm": "Remove role",
+          "now": "The rights of the role end at once.",
+          "others": "Competition and club roles don't change.",
+          "again": "You can grant the role again later."
+        },
+        "shutOut": {
+          "signedOut": "{first} is signed out of every device at once and can't sign in.",
+          "data": "The person's details, entries and results don't change.",
+          "roles": "The roles stay but give no rights.",
+          "guardian": "Guardianships stay in force, but {first} can't use them before being able to sign in again.",
+          "alone": "{count, plural, one {{names} is left without a guardian who can sign in} other {{names} are left without a guardian who can sign in}}",
+          "aloneWhy": "{count, plural, one {The child has no other guardian who can sign in, and no active login of their own.} other {The children have no other guardian who can sign in, and no active logins of their own.}}"
+        },
+        "deactivate": {
+          "title": "Deactivate the account?",
+          "confirm": "Deactivate",
+          "undo": "You can undo this. When you reactivate the account, everything comes back as it was."
+        },
+        "blacklist": {
+          "title": "Blacklist the account?",
+          "confirm": "Blacklist",
+          "email": "A new account can't be created with {email}.",
+          "reason": "Reason for blacklisting (required)",
+          "hint": "Write only facts, at most {max, number} characters. Only Administrators see the reason, and it is kept in the change history. The person isn't shown it when trying to sign in.",
+          "missing": "Write the reason for blacklisting."
+        },
+        "reactivate": {
+          "title": "Reactivate the account?",
+          "confirm": "Reactivate",
+          "signIn": "{first} can sign in again with {email}.",
+          "rights": "Rights come back as they were.",
+          "rightsWithRoles": "Roles and rights come back as they were. Federation roles: {roles}."
+        },
+        "unblock": {
+          "title": "Take the account off the blacklist?",
+          "confirm": "Take off the blacklist",
+          "reason": "Reason for blacklisting: {reason}",
+          "kept": "The reason stays in the change history."
+        },
+        "refused": {
+          "title": "The change was not made",
+          "reload": "Load the new details",
+          "account_not_active": "Somebody has deactivated or blacklisted the account, so no roles can be granted to it.",
+          "last_administrator": "Judokisa must always have at least one Administrator who can sign in. Grant the role to somebody else first.",
+          "own_administrator_role": "You can't remove your own Administrator role. Ask another Administrator.",
+          "own_account": "You can't deactivate or blacklist your own account. Ask another Administrator.",
+          "reasonTooLong": "The reason is too long. Shorten it to at most {max, number} characters.",
+          "other": "Try again in a moment."
+        }
       }
     }
   },
