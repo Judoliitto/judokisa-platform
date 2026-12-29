@@ -425,8 +425,11 @@ describe("a person's page and history for Administrators", () => {
     it("AC-ADM-004: another Administrator and another person each give a new opening", async () => {
       await makeAdministrator("leena");
       await open("eetu");
+      later(1);
       await open("eetu", "leena");
+      later(2);
       await open("iida");
+      later(3);
       await open("eetu");
       assert.deepEqual(await audits(), [
         viewed("kaisa", "eetu"),
@@ -691,6 +694,8 @@ describe("a person's page and history for Administrators", () => {
     });
 
     it("pages by the entry's time and ID, also when the times are the same", async () => {
+      // Opened first, so that reading the history below adds no entry between the pages.
+      await open("eetu");
       for (const minor of ["1", "2", "3", "4", "5"])
         assert.equal((await change("eetu", "sanna", { firstName: `Eetu ${minor}` })).status, 200);
       const seen = [];
