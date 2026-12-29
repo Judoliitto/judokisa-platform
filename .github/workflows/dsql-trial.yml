@@ -1,0 +1,76 @@
+# Creates and deletes the throwaway Aurora DSQL cluster for the trial in ADR-0003 (#907).
+# Started by hand on main. The cluster stays until someone runs this with "delete".
+# The logs are public. AWS_ACCOUNT_ID is a secret only so that GitHub masks it.
+name: DSQL trial
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to do with the throwaway cluster
+        type: choice
+        options: [create, delete]
+        default: create
+
+concurrency:
+  group: dsql-trial
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: eu-north-1
+  AWS_ACCOUNT_ID: ${{ secrets.AWS_STAGING_ACCOUNT_ID }}
+  PULUMI_VERSION: 3.283.0
+  PULUMI_SKIP_UPDATE_CHECK: "true"
+  # Pulumi.trial.yaml has no encrypted key, so Pulumi reads it from the state.
+  PULUMI_FALLBACK_TO_STATE_SECRETS_MANAGER: "true"
+  STACK: trial
+
+defaults:
+  run:
+    working-directory: infra/dsql-trial
+    shell: bash
+
+jobs:
+  cluster:
+    name: ${{ inputs.action }} the cluster
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        working-directory: .
+      - uses: pulumi/actions@0ce33695f880624d4f27bd6db25e680c7df4d551 # v7.2.0
+        with:
+          pulumi-version: ${{ env.PULUMI_VERSION }}
+      - name: Sign in with the deploy role
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/judokisa-deploy
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
+      - name: Open the state
+        run: pulumi login "s3://judokisa-pulumi-state-$AWS_ACCOUNT_ID?region=$AWS_REGION"
+      - name: Create
+        if: inputs.action == 'create'
+        run: |
+          # Makes the stack the first time and selects it after that, so a failed run can be repeated.
+          pulumi stack select "$STACK" --create --secrets-provider="awskms://alias/judokisa-pulumi?region=$AWS_REGION"
+          pulumi up --yes --non-interactive --policy-pack ../policy --suppress-outputs
+      - name: Delete
+        if: inputs.action == 'delete'
+        run: |
+          pulumi stack select "$STACK"
+          pulumi destroy --yes --non-interactive --suppress-outputs
+          pulumi stack rm "$STACK" --yes
