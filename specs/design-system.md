@@ -362,7 +362,7 @@ Decided in Q109; the model and its reasons are in [ux-brief.md §3b](ux-brief.md
 | Bottom bar (`BottomNav`) | Fixed at the bottom: Kilpailut, Haku, Omat links and the Valikko button, icon above label (`label` size). Active item: `navy-600` text and a 4 px `sky-500` marker on top; others `muted`. 64 px plus `env(safe-area-inset-bottom)`; pages get the same bottom padding | Not shown |
 | Valikko | `Dialog`'s phone sheet titled "Valikko": public links that are not in the bar; the user's name and personal links; "Tehtävät" (competitions the user is staff of, then "Kaikki tehtävät"); the language switch; Kirjaudu ulos, or Kirjaudu and Luo tili | Not shown: its public links are in the header, its personal links and tasks in the account menu |
 | Account menu | — | React Aria `Menu` in a `Popover` under the account button: name and role, personal links, "Tehtävät" as in Valikko, Kirjaudu ulos |
-| Footer | No navigation links | No navigation links |
+| Footer | One link: "API-dokumentaatio" (features/open-api.md `BR-API-031`, Q217). No other navigation links | As on the phone |
 
 The links come from **one list** in `apps/web` (label, address, section, who sees it), which `PageShell` draws as the bar, Valikko, the header and the account menu. A feature adds its link to the list, never to the bar.
 
@@ -410,6 +410,14 @@ On the phone Henkilöt and Tili appear once the tasks have loaded or failed, so 
 | `bottomNav` | `false` on the video page and in a task with its own action bar |
 
 Valikko closes when a link in it is followed. The page leaves room under its footer for the bar, and what takes focus scrolls clear of it (WCAG 2.4.11). On a phone with a home indicator the safe area applies only when the app's viewport meta has `viewport-fit=cover`.
+
+### 5.4 The API documentation viewer
+
+The page `/api-docs` (features/open-api.md §5, slice 8f) shows the API's description with a ready-made viewer, Scalar (Q217). It is the only exception to building screens from `packages/ui`:
+- **The exception covers only what the viewer draws itself:** its elements, layout and type sizes don't come from `packages/ui`. `BR-UI-001` to `BR-UI-004` and `BR-UI-008` don't apply to them.
+- **Everything around the viewer follows this file:** the page shell, heading, texts, notices, buttons and links.
+- **The viewer's colours and fonts are set from our tokens** through its CSS variables, without colour literals. That also fixes its default colours, some of which have too little contrast.
+- **The other rules apply to the viewer too:** WCAG 2.2 AA, no third-party requests (`BR-UI-006`) and reduced motion (`BR-UI-007`). It is shown in light colours only, as the rest of the site.
 
 ## 6. Following the UX brief and the prototype
 
