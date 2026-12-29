@@ -153,9 +153,10 @@ export function ValikkoSheet({
           if ((event.target as Element).closest("a")) onOpenChange(false);
         }}
       >
-        {/* The administration is a group of its own, first (design-system.md §5.3). */}
+        {/* The administration is a group of its own, first (design-system.md §5.3). The line under
+            its last row and the gap set it apart. */}
         {adminLinks.length > 0 && (
-          <ul className="mb-3 border-b border-line">
+          <ul className="mb-3">
             {adminLinks.map((link) => (
               <Row
                 key={link.href}
@@ -167,9 +168,7 @@ export function ValikkoSheet({
             ))}
           </ul>
         )}
-        <ul className={cx(adminLinks.length > 0 && general.length > 0 && "border-t border-line")}>
-          {rows(general)}
-        </ul>
+        <ul>{rows(general)}</ul>
         {signedIn && <Group title={signedIn.name}>{rows(personal)}</Group>}
         {tasks.length || taskLinks.length ? (
           <Group title={labels.tasks}>

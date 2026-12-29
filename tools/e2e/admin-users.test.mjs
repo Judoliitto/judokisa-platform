@@ -202,7 +202,7 @@ describe("AC-ADM-002 — The register is not listed by default", () => {
       for (const account of ["", "none"]) {
         await page.getByLabel("Tunnus", { exact: true }).selectOption(account);
         await submit(page);
-        await page.getByText("Kirjoita vähintään 2 merkkiä tai valitse rooli.").waitFor();
+        await page.getByText("Kirjoita vähintään 2 merkkiä, valitse rooli").waitFor();
       }
       assert.equal(await query(page).getAttribute("aria-invalid"), "true");
       assert.ok(await query(page).evaluate((field) => field === document.activeElement));
