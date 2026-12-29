@@ -32,6 +32,8 @@ const MEN = id(40201);
 const REGISTERED = 231;
 /** 200 is ADR-0003's burst, for a run against DSQL (tools/dev/dsql-tests.mjs). */
 const BURST = Number(process.env["JUDOKISA_TEST_BURST"] ?? 40);
+/** A longer limit than the API's shows how long the whole burst takes when nobody is refused. */
+const TIME_LIMIT_MS = Number(process.env["JUDOKISA_TEST_TIME_LIMIT"] ?? 10_000);
 
 interface Result {
   outcome: string;
@@ -50,6 +52,7 @@ describe("a burst of registrations for one competition", () => {
 
   before(async () => {
     const transactions = createTransactionRunner(db.pool(), {
+      timeLimitMs: TIME_LIMIT_MS,
       onRetry: (info) => retries.push(info),
     });
     await migrate(transactions, clock, join(root, "packages/db/migrations"));
@@ -80,6 +83,32 @@ describe("a burst of registrations for one competition", () => {
     await pool.query("UPDATE categories SET registered_count = 22 WHERE id = $1", [MEN]);
   });
 
+  /** One request. `ms` is counted from `start`. */
+  async function register(personId: string, start: number) {
+    const response = await app.request(`/api/v1/competitions/${TALVIJUDO}/entries`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${accessToken}`,
+        "content-type": "application/json",
+        "idempotency-key": randomUUID(),
+      },
+      body: JSON.stringify({
+        entries: [
+          {
+            personId,
+            categoryId: MEN,
+            weightClass: "-81",
+            clubId: null,
+            contactEmail: "koti@example.com",
+            acceptWarnings: true,
+          },
+        ],
+      }),
+    });
+    const text = await response.text();
+    return { status: response.status, text, ms: performance.now() - start };
+  }
+
   /** One request per person, all at once, with the competition limited to `maxEntries`. */
   async function burst(maxEntries: number | null, t: TestContext): Promise<Result[]> {
     await db
@@ -98,33 +127,13 @@ describe("a burst of registrations for one competition", () => {
     }
     const query = queries.sort((a, b) => a - b)[10] ?? 0;
     retries = [];
+    const cpu = process.cpuUsage();
     const start = performance.now();
-    const answers = await Promise.all(
-      personIds.map(async (personId) => {
-        const response = await app.request(`/api/v1/competitions/${TALVIJUDO}/entries`, {
-          method: "POST",
-          headers: {
-            authorization: `Bearer ${accessToken}`,
-            "content-type": "application/json",
-            "idempotency-key": randomUUID(),
-          },
-          body: JSON.stringify({
-            entries: [
-              {
-                personId,
-                categoryId: MEN,
-                weightClass: "-81",
-                clubId: null,
-                contactEmail: "koti@example.com",
-                acceptWarnings: true,
-              },
-            ],
-          }),
-        });
-        const text = await response.text();
-        return { status: response.status, text, ms: performance.now() - start };
-      }),
-    );
+    const answers = await Promise.all(personIds.map((personId) => register(personId, start)));
+    // Near 100 % the test program itself is the limit, not the database.
+    const { user, system } = process.cpuUsage(cpu);
+    const cpuShare = Math.round((user + system) / 10 / (performance.now() - start));
+    const attempts = answers.length + retries.length;
     const times = answers.map(({ ms }) => ms).sort((a, b) => a - b);
     const at = (part: number) => Math.round(times[Math.ceil(times.length * part) - 1] ?? 0);
     t.diagnostic(
@@ -132,7 +141,8 @@ describe("a burst of registrations for one competition", () => {
         `${String(Math.max(0, ...retries.map(({ attempt }) => attempt)))}; ` +
         `median ${String(at(0.5))} ms, 95 % ${String(at(0.95))} ms, slowest ${String(at(1))} ms; ` +
         `refused ${String(answers.filter(({ status }) => status !== 200).length)}; ` +
-        `one query ${query.toFixed(1)} ms`,
+        `one query ${query.toFixed(1)} ms; processor ${String(cpuShare)} %, ` +
+        `${((user + system) / 1000 / attempts).toFixed(1)} ms for each attempt`,
     );
     refused = answers.filter(({ status }) => status !== 200).map(({ text }) => text);
     return answers.flatMap(({ status, text }) => {
@@ -155,6 +165,26 @@ describe("a burst of registrations for one competition", () => {
     );
     return rows[0];
   }
+
+  it("without others, one request after another succeeds without a retry", async (t) => {
+    await db
+      .pool()
+      .query("UPDATE competitions SET registered_count = $2, max_entries = NULL WHERE id = $1", [
+        TALVIJUDO,
+        REGISTERED,
+      ]);
+    retries = [];
+    const times: number[] = [];
+    for (const personId of personIds.slice(0, 20)) {
+      const { status, text, ms } = await register(personId, performance.now());
+      assert.equal(status, 200, text);
+      times.push(ms);
+    }
+    // Only one of the overlapping writes commits, so a burst takes at least about this for each.
+    const middle = times.sort((a, b) => a - b)[Math.floor(times.length / 2)] ?? 0;
+    t.diagnostic(`alone, requests: median ${middle.toFixed(0)} ms`);
+    assert.deepEqual(retries, []);
+  });
 
   it("BR-REG-014: with free places, every request succeeds", async (t) => {
     const results = await burst(null, t);

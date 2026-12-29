@@ -4,12 +4,15 @@ import type { Database } from "../src/route.ts";
 
 export async function snapshotTables(db: Pool, tables: readonly string[]) {
   // Aurora DSQL has no CREATE TABLE … AS. There the copy can be left from another test file.
+  // Through the wrapper, as DSQL can refuse either when another test file changes its tables.
+  const transactions = createTransactionRunner(db);
   for (const table of tables) {
-    // Through the wrapper, as DSQL can refuse it when another test file changes its tables.
-    await createTransactionRunner(db).write("test.snapshot", (tx) =>
+    await transactions.write("test.snapshot", (tx) =>
       tx.query(`CREATE TABLE IF NOT EXISTS seeded_${table} (LIKE ${table})`),
     );
-    await db.query(`INSERT INTO seeded_${table} SELECT * FROM ${table}`);
+    await transactions.write("test.snapshot", (tx) =>
+      tx.query(`INSERT INTO seeded_${table} SELECT * FROM ${table}`),
+    );
   }
 }
 

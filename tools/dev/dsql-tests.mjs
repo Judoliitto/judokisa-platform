@@ -52,14 +52,24 @@ function run(file, more) {
     child.stdout.on("data", (chunk) => (text += String(chunk)));
     child.stderr.on("data", (chunk) => (text += String(chunk)));
     child.on("close", (code) => {
-      text = text.replaceAll(host, "<cluster>");
+      text = text.replaceAll(host, "<cluster>").replaceAll(host.split(".")[0], "<cluster>");
       const count = (name) => new RegExp(`^ℹ ${name} (\\d+)`, "m").exec(text)?.[1] ?? "?";
       const seconds = Math.round((performance.now() - start) / 1000);
       console.log(
         `${code === 0 ? "✔" : "✖"} ${file}: ${count("pass")} passed, ${count("fail")} failed, ` +
           `${count("cancelled")} cancelled, ${String(seconds)} s`,
       );
-      for (const [line] of text.matchAll(/ℹ \d+ requests:.*/g)) console.log(`  ${line}`);
+      for (const [line] of text.matchAll(/ℹ .*requests:.*/g)) console.log(`  ${line}`);
+      // The reasons, without the stacks.
+      const reasons = text.split("✖ failing tests:")[1] ?? "";
+      if (code !== 0 && file !== burst)
+        console.log(
+          reasons
+            .split("\n")
+            .filter((line) => line.trim() !== "" && !/^\s+at /.test(line))
+            .slice(0, 60)
+            .join("\n"),
+        );
       output += `\n=== ${file} ${JSON.stringify(more)} ${String(seconds)} s\n${text}`;
       resolve(code === 0);
     });
@@ -70,6 +80,10 @@ const schemas = Array.from({ length: WORKERS }, (_, i) => `judokisa_test_${Strin
 const failed = [];
 
 const admin = createPool({ ...env, DSQL_SCHEMA: "" }, 1);
+// The first connection is slower when the cluster has been without traffic.
+const connecting = performance.now();
+await admin.query("SELECT 1");
+say(`First connection and query: ${String(Math.round(performance.now() - connecting))} ms`);
 const { rows } = await admin.query(
   String.raw`SELECT nspname AS name FROM pg_namespace WHERE nspname LIKE 'judokisa\_test\_%'`,
 );
@@ -100,18 +114,21 @@ await Promise.all(
 // Last and alone, so that the other tests don't change its times.
 if (files.includes(burst)) {
   // Pool 10 is one server. In the cloud each request has a connection of its own.
-  for (const [size, pool] of [
-    ["40", "10"],
-    ["40", "40"],
-    ["200", "10"],
-    ["200", "200"],
+  // The last ones have more time than the API gives, to see how long all of them take.
+  for (const [size, pool, limit] of [
+    ["40", "10", "10000"],
+    ["200", "10", "10000"],
+    ["200", "10", "60000"],
+    ["200", "40", "60000"],
   ]) {
     const more = {
       DSQL_SCHEMA: schemas[0],
       JUDOKISA_TEST_BURST: size,
       JUDOKISA_TEST_POOL: pool,
+      JUDOKISA_TEST_TIME_LIMIT: limit,
     };
-    if (!(await run(burst, more))) failed.push(`${burst} (${size}, ${pool} connections)`);
+    if (!(await run(burst, more)))
+      failed.push(`${burst} (${size}, ${pool} connections, ${limit} ms)`);
   }
 }
 say(`\n${String(failed.length)} files failed\n${failed.map((file) => `  ${file}`).join("\n")}`);
