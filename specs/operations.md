@@ -6,7 +6,7 @@
 | **Area code** | `OPS` |
 | **Requirements** | [§7 Availability, Security, Monitoring & Operations, Cost, Maintainability](requirements/7-non-functional.md), [§4.20](requirements/4.20-status-page.md) (on hold) |
 | **Depends on** | [architecture.md](architecture.md), [privacy-and-data.md](privacy-and-data.md), [authorization.md](authorization.md), ADR-0002, ADR-0003, ADR-0004; ADR-0008 (planned) decides tools |
-| **Last updated** | 25.12.2026 |
+| **Last updated** | 29.12.2026 |
 
 How Judokisa is built, deployed, watched, backed up and recovered by a small volunteer team. Tool choices (IaC, CI service) are made in ADR-0008; this spec states what they must do.
 
@@ -163,7 +163,7 @@ Cognito user pools cannot be restored from a backup. Recovery relies on ADR-0004
 
 ## 10. Rate limits
 
-Starting values, tuned after the beta from level 0 metrics. Limits answer 429 with a retry time.
+Starting values, tuned after the beta from level 0 metrics. For comparison, the [current site's traffic](research/current-site-usage.md), also its bursts (#909). Limits answer 429 with a retry time.
 
 | What | Limit (starting value) | Where |
 |---|---|---|

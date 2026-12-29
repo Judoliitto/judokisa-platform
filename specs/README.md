@@ -49,6 +49,7 @@ Status: **Planned** (not started) · **Draft** (being written) · **Review** (re
 | [research/judoshiai-change-requests.md](research/judoshiai-change-requests.md) | Bugs and change requests to discuss with the JudoShiai contributors (§4.7, Q69) | Draft |
 | [research/suomisport-integration.md](research/suomisport-integration.md) | What SuomiSport's API offers, how the current Judokisa uses it, proposals and questions for the federation (§4.9, §6, Q146, Q147) | Draft |
 | [research/react-router-check.md](research/react-router-check.md) | Slice-0a check of ADR-0007 on the calendar page: JavaScript budget, Lighthouse on mobile 4G, accessibility, local dev loop (§7) | Draft |
+| [research/current-site-usage.md](research/current-site-usage.md) | Who uses the current Judokisa, when and on what device, from its web server logs; input for caching, limits and the database (§7, §9) | Draft |
 | [tools/judoshiai-mock.md](tools/judoshiai-mock.md) | Development tool that simulates JudoShiai at a venue for testing the results interface (§4.7) | Draft |
 
 ### Features (in writing order)

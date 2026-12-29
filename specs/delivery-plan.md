@@ -234,6 +234,7 @@ Starts when we prepare to go live, possibly with the API first. Blocks the data 
 - **New services (B3, B4):** the temporary database and the import task need a row in architecture.md §4 and a cost estimate.
 - **Sign-in on staging (A7):** *Recommended:* show the public pages first and add Cognito as the last need of phase 1. Allowing mock sign-in there instead would let anybody on the internet act as any sample person, and would change BR-DEV-005.
 - **No shared cache for requests with a key:** CloudFront (A6) must not answer them before the key check (BR-API-026).
+- **Caching and limits (A5, A6):** what CloudFront keeps, for how long, and which crawlers we want. #909 decides them from the [current site's traffic](research/current-site-usage.md).
 - **The address (A3, A6):** `judokisa.fi/api/v1` goes through CloudFront (ADR-0005). Phase 1 can use the address that CloudFront gives. Before the outside app gets it, choose a name that stays the same, and somebody who can change the DNS records.
 
 **Verifications** (results go into the named ADR or spec; ADR-0007 calls them slice 0):
