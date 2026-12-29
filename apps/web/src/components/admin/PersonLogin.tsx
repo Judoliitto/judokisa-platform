@@ -1,10 +1,11 @@
 // The person's login and shutting it out (features/admin.md BR-ADM-011, BR-ADM-013, BR-ADM-016).
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Button, Notice, ReadOnlyField, ReadOnlyNote, StatusBadge } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
 import type { AccountAction, UserAccount } from "../../lib/admin-account";
 import { activeOf, type UserPage } from "../../lib/admin-person";
 import { formatFinnishDay, formatFinnishTime } from "../../lib/dates";
+import { useFocusAfterDialog } from "../../lib/focus-after-dialog";
 import { fullName } from "../../lib/who-can-act";
 import { AccountActionDialog, type AccountActionProps } from "./AccountActionDialog";
 import { AdminSection } from "./AdminSection";
@@ -52,10 +53,14 @@ function Login(props: Props & { account: UserAccount }) {
   const [done, setDone] = useState<Done | null>(null);
   const actions = useRef<HTMLUListElement>(null);
 
-  // The button that opened the dialog may be gone with the old status.
-  useEffect(() => {
-    if (done !== null) actions.current?.querySelector("button")?.focus();
-  }, [done]);
+  useFocusAfterDialog(asked, (kind) => {
+    const list = actions.current;
+    return (
+      list?.querySelector<HTMLElement>(`[data-action="${kind}"] button`) ??
+      list?.querySelector("button") ??
+      null
+    );
+  });
 
   const since = account.deactivatedAt ?? account.blacklistedAt;
   const isBlacklisted = account.status === "blacklisted";
@@ -113,7 +118,7 @@ function Login(props: Props & { account: UserAccount }) {
       )}
       <ul ref={actions} className="flex flex-col divide-y divide-line border-y border-line">
         {offered.map((kind) => (
-          <li key={kind} className="flex flex-col items-start gap-2 py-3">
+          <li key={kind} data-action={kind} className="flex flex-col items-start gap-2 py-3">
             <Button
               variant={kind === "reactivate" ? "primary" : "secondary"}
               isDisabled={page.isMe}

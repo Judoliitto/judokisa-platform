@@ -274,6 +274,10 @@ describe("AC-ADM-010 — Administrators can't shut themselves out", () => {
       await press(dialog, "Lataa uudet tiedot");
       await dialog.waitFor({ state: "hidden" });
       await login(page).getByText("Poissa käytöstä").waitFor();
+      // The button is now disabled, so the focus is on the notice that says why.
+      await page.waitForFunction(() =>
+        document.activeElement?.textContent?.startsWith("Tunnus ei ole käytössä"),
+      );
       const grant = roles(page).getByRole("button", { name: "Myönnä rooli: Komissio" });
       assert.ok(await grant.isDisabled());
       assert.match(await descriptionOf(grant), /eikä uusia voi myöntää/);
