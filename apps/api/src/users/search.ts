@@ -3,6 +3,7 @@
 // query parameters, and is never logged or written into the cursor.
 import { createHash } from "node:crypto";
 import { roles, type FederationRoleId } from "@judokisa/authz";
+import { isUuidV7 } from "@judokisa/db";
 import { object } from "../competitions/edit-input.ts";
 import { badRequest, cursorParam, encodeCursor } from "../paging.ts";
 import { problem, problemCode } from "../problem.ts";
@@ -80,7 +81,10 @@ function cursorPersonId(body: unknown, key: string, now: Date): string | null {
   const cursor = (body as { cursor?: unknown }).cursor;
   if (cursor === undefined || cursor === null) return null;
   if (typeof cursor !== "string") throw field("/cursor", "invalid_value");
-  return cursorParam(new URLSearchParams({ cursor }), [key], 1, now)?.[0] ?? null;
+  const id = cursorParam(new URLSearchParams({ cursor }), [key], 1, now)?.[0];
+  // Cursors aren't signed: a hand-made ID must not reach the query.
+  if (id !== undefined && !isUuidV7(id)) throw badRequest();
+  return id ?? null;
 }
 
 const lastName = finnishOrderSql("p.last_name");

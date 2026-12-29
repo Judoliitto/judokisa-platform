@@ -139,7 +139,7 @@
       "role": "Rooli",
       "allRoles": "Kaikki",
       "submit": "Hae",
-      "tooWide": "Kirjoita vähintään 2 merkkiä tai valitse rooli.",
+      "tooWide": "Kirjoita vähintään 2 merkkiä, valitse rooli tai valitse tunnukseksi Poissa käytöstä tai Estetty.",
       "introTitle": "Hae henkilöä nimellä tai sähköpostiosoitteella.",
       "introText": "Voit myös hakea pelkällä roolilla tai käytöstä poistetut ja estetyt tunnukset.",
       "searching": "Haetaan…",

@@ -161,6 +161,18 @@ describe("searching users", () => {
     assert.equal((await kaisa({ q: "lehtinen", cursor: "nonsense" })).status, 400);
   });
 
+  it("answers 400 to a cursor whose person ID was made by hand", async () => {
+    const { nextCursor } = await found({ q: "en" });
+    assert.ok(nextCursor !== null);
+    const decoded = Buffer.from(nextCursor, "base64url").toString("utf8");
+    const uuid = /[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}/;
+    assert.match(decoded, uuid);
+    for (const id of ["not-an-id", ""]) {
+      const cursor = Buffer.from(decoded.replace(uuid, id)).toString("base64url");
+      assert.equal((await (await as(KAISA))({ q: "en", cursor })).status, 400, id);
+    }
+  });
+
   it("pages with a cursor that carries no search text or name", async () => {
     const q = "en";
     const seen: UserSearchResult[] = [];
