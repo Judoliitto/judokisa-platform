@@ -74,8 +74,10 @@ The screens follow [design/admin-users-mockup.html](../design/admin-users-mockup
 | Person | No login | Details, family and history. Login and roles say that a role needs a login | F10 |
 | Person | Editing / conflict | The fields of `updatePerson` / "Someone else changed these details", with the choice to load the new ones | F10 |
 | Person | Date of birth crosses 13 or 18 | A confirmation that says what changes (BR-ADM-006) | F10 |
+| Person | Deactivated or blacklisted | The status and since when, and the reason for a blacklist. Roles can be removed but not granted, and the page says why. Who shut the account out is in the change history. A blacklisted account offers only taking it off the blacklist (Q207) | F10 |
 | Person | Own page | Removing one's own Administrator role, deactivating and blacklisting are disabled, and the page says why | F10 |
 | Grant or remove a role | Dialog | What the role allows. For Administrator, that it gives access to everything | F10 |
+| Any of these dialogs | The API refuses | The dialog stays open and says why, for example that the account has been shut out meanwhile (with the choice to load the new details) or that it is the last Administrator's. A typed reason stays | F10 |
 | Deactivate / blacklist / reactivate | Dialog | What happens. Blacklisting asks for a reason. Taking an account off the blacklist has its own text, with the same operation as reactivating | F10 |
 
 ## 6. Business rules
@@ -320,6 +322,7 @@ None in slice 9a. Whether Administrators are told about a new Administrator is Q
 - **A merged person's address:** the page of the kept person opens.
 - **An erased person:** isn't found by search. The page of an erased person shows the name and the history, and nothing can be changed.
 - **Two Administrators edit the same person:** the later save is refused with 412 (`If-Match`), and the page offers the new details.
+- **After a role or a status is changed**, the page follows the operation's answer and reads only the history again: reading the person again would record another opening. The answer has no times, so the page shows today's date for the change.
 - **The role is removed while the Administrator has a page open:** the next request answers 403, and the page changes to "not found".
 - **A minor with the Administrator role:** may change other people's records like any Administrator, but the age rules hold for their own (BR-ADM-009). Another Administrator or a guardian makes those changes.
 - **A blacklisted account is deactivated, or the other way round:** the later choice replaces the earlier one. Reactivating ends both. Blacklisting again with another reason replaces the reason and the time.
@@ -340,3 +343,4 @@ None in slice 9a. Whether Administrators are told about a new Administrator is Q
 | Q195 — Is an Administrator's reading of registrations recorded for each person | Not yet, neither for lists nor for a single registration; one person's registration options are | BR-ADM-004 |
 | Q196 — Details of recording openings and contact changes | As in sections 4 and 9 | BR-ADM-004, BR-ADM-007 |
 | Q206 — Details of a person's page | As in open-questions.md: a saved date of birth reads the person again | BR-ADM-004, BR-ADM-006 |
+| Q207 — Changing a blacklist | As in open-questions.md: only taking it off is offered | Section 5 |

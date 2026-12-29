@@ -17,6 +17,8 @@ import { LOGIN_TONES } from "./login-tones";
 import { PersonDetails } from "./PersonDetails";
 import { PersonFamily } from "./PersonFamily";
 import { PersonHistory } from "./PersonHistory";
+import { PersonLogin } from "./PersonLogin";
+import { PersonRoles } from "./PersonRoles";
 
 type Read = UserPage | "missing" | "failed";
 
@@ -55,6 +57,14 @@ export function PersonPage({ personId, today }: { personId: string; today: strin
     };
   }, [read]);
 
+  const reload = async () => {
+    const next = await read();
+    if (next === "failed") return false;
+    setState(next);
+    setRevision((count) => count + 1);
+    return true;
+  };
+
   const lost = useCallback(() => {
     setState("missing");
   }, []);
@@ -90,7 +100,17 @@ export function PersonPage({ personId, today }: { personId: string; today: strin
     );
   }
 
-  const { person, isMe, erasedAt } = state;
+  const { person, isMe, erasedAt, account } = state;
+  const forAccount = {
+    page: state,
+    today,
+    onLost: lost,
+    onChanged: (next: UserPage) => {
+      setState(next);
+      setRevision((count) => count + 1);
+    },
+    onReload: reload,
+  };
   return (
     <AdminPage>
       <title>{t("title")}</title>
@@ -122,15 +142,10 @@ export function PersonPage({ personId, today }: { personId: string; today: strin
                 setState(next === "failed" ? "savedNotRead" : next);
                 setRevision((count) => count + 1);
               }}
-              onReload={async () => {
-                const next = await read();
-                if (next === "failed") return false;
-                setState(next);
-                setRevision((count) => count + 1);
-                return true;
-              }}
+              onReload={reload}
             />
-            {/* The sections "Tunnus" and "Liiton roolit" come here (#858). */}
+            <PersonLogin {...forAccount} />
+            {account !== null && <PersonRoles {...forAccount} account={account} />}
           </div>
           <div className="flex min-w-0 flex-col gap-8">
             <CompetitionRoles page={state} />

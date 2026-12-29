@@ -294,6 +294,154 @@
           "revoked": "Poistettu",
           "stepped_down": "Päättynyt omasta pyynnöstä"
         }
+      },
+      "login": {
+        "title": "Tunnus",
+        "status": "Tila",
+        "since": "{date} alkaen",
+        "lastSignIn": "Viimeksi kirjautunut",
+        "neverSeen": "Ei tiedossa",
+        "at": "{date} klo {time}",
+        "reason": "Eston syy",
+        "noReason": "Ei tiedossa",
+        "own": "Et voi poistaa käytöstä tai estää omaa tunnustasi. Pyydä toista pääkäyttäjää.",
+        "none": {
+          "title": "Ei omaa tunnusta",
+          "text": "{first} ei voi kirjautua Judokisaan.",
+          "guardians": "{count, plural, one {Huoltaja {names} hoitaa} other {Huoltajat {names} hoitavat}} hänen asioitaan.",
+          "roles": "Liiton rooleja voi antaa vain henkilölle, jolla on tunnus."
+        },
+        "actions": {
+          "deactivate": {
+            "label": "Poista tunnus käytöstä",
+            "text": "Esimerkiksi jos tunnus on joutunut vääriin käsiin. Voit palauttaa tunnuksen milloin tahansa."
+          },
+          "blacklist": {
+            "label": "Estä tunnus",
+            "text": "Väärinkäytöksiä varten. Estää myös uuden tunnuksen samalla sähköpostiosoitteella."
+          },
+          "reactivate": {
+            "label": "Ota tunnus käyttöön",
+            "text": "Henkilö voi taas kirjautua. Roolit ja oikeudet palautuvat."
+          },
+          "unblock": {
+            "label": "Poista esto",
+            "text": "Henkilö voi taas kirjautua. Roolit ja oikeudet palautuvat."
+          }
+        },
+        "done": {
+          "deactivated": "Tunnus poistettiin käytöstä",
+          "blacklisted": "Tunnus estettiin",
+          "reactivated": "Tunnus otettiin käyttöön",
+          "unblocked": "Esto poistettiin"
+        }
+      },
+      "roles": {
+        "title": "Liiton roolit",
+        "lead": "Roolit koskevat koko Judokisaa. Yhden kilpailun roolit annetaan kilpailun Henkilöstö-sivulla.",
+        "about": {
+          "administrator": "Pääsee kaikkeen: henkilöt, roolit, kilpailut, tulokset, seurat ja järjestelmän asetukset.",
+          "commission": "Luo kaikentasoisia kilpailuja, valvoo kansainvälisiä kilpailuja, lisää tuomareita ja valitsee kilpailujen henkilöstön.",
+          "coordinator": "Hoitaa kilpailukalenteria sekä tuomareita: lisää heitä, ylläpitää lisenssejä ja näkee tuomarihakemiston ja tilastot.",
+          "course_instructor": "Hoitaa tuomarikursseja ja niiden osallistujalistoja.",
+          "content_editor": "Muokkaa liiton yhteisiä materiaaleja. Ei muita ylläpidon oikeuksia.",
+          "maintainer": "Näkee järjestelmän tilan ja saa tekniset hälytykset. Ei näe henkilötietoja, kilpailuja eikä ilmoittautumisia."
+        },
+        "granted": "Myönnetty",
+        "grantedOn": "Myönnetty {date}",
+        "grant": {
+          "label": "Myönnä",
+          "name": "Myönnä rooli: {role}"
+        },
+        "remove": {
+          "label": "Poista",
+          "name": "Poista rooli: {role}"
+        },
+        "own": "Et voi poistaa omaa pääkäyttäjän rooliasi. Pyydä toista pääkäyttäjää.",
+        "shutOut": {
+          "title": "Tunnus ei ole käytössä",
+          "text": "Roolit eivät nyt anna oikeuksia, eikä uusia voi myöntää."
+        },
+        "done": {
+          "grant": "Rooli myönnettiin: {role}",
+          "remove": "Rooli poistettiin: {role}"
+        }
+      },
+      "actions": {
+        "close": "Sulje",
+        "cancel": "Peruuta",
+        "born": "s. {year}",
+        "noBirthDate": "syntymäaika puuttuu",
+        "noClub": "ei seuraa",
+        "grantAdministrator": {
+          "title": "Annetaanko täydet pääkäyttäjän oikeudet?",
+          "confirm": "Myönnä pääkäyttäjän oikeudet",
+          "warning": "Pääkäyttäjä pääsee kaikkeen Judokisassa.",
+          "people": "Näkee ja muuttaa kaikkien henkilöiden tietoja, myös lasten.",
+          "roles": "Myöntää ja poistaa rooleja, myös sinulta.",
+          "everything": "Muuttaa kaikkia kilpailuja, tuloksia ja seuroja.",
+          "other": "Jos henkilö tarvitsee vain osan oikeuksista, myönnä muu rooli.",
+          "typed": "Vahvista kirjoittamalla henkilön nimi",
+          "typedHint": "Kirjoita täsmälleen: {name}",
+          "matches": "Täsmää"
+        },
+        "grant": {
+          "title": "Myönnetäänkö rooli {role}?",
+          "confirm": "Myönnä rooli",
+          "allows": "Mitä rooli sallii",
+          "scope": "Rooli koskee koko Judokisaa ja on voimassa, kunnes pääkäyttäjä poistaa sen."
+        },
+        "remove": {
+          "title": "Poistetaanko rooli {role}?",
+          "confirm": "Poista rooli",
+          "now": "Roolin antamat oikeudet päättyvät heti.",
+          "others": "Kilpailu- ja seuraroolit eivät muutu.",
+          "again": "Voit myöntää roolin myöhemmin uudelleen."
+        },
+        "shutOut": {
+          "signedOut": "{first} kirjataan heti ulos kaikilta laitteilta eikä voi kirjautua.",
+          "data": "Henkilön tiedot, ilmoittautumiset ja tulokset eivät muutu.",
+          "roles": "Roolit säilyvät, mutta eivät anna oikeuksia.",
+          "guardian": "Huoltajuudet pysyvät voimassa, mutta {first} ei voi käyttää niitä ennen kuin pääsee taas kirjautumaan.",
+          "alone": "{count, plural, one {{names} jää ilman huoltajaa, joka voi kirjautua} other {{names} jäävät ilman huoltajaa, joka voi kirjautua}}",
+          "aloneWhy": "{count, plural, one {Lapsella ei ole muuta huoltajaa, joka voi kirjautua, eikä omaa käytössä olevaa tunnusta.} other {Lapsilla ei ole muuta huoltajaa, joka voi kirjautua, eikä omaa käytössä olevaa tunnusta.}}"
+        },
+        "deactivate": {
+          "title": "Poistetaanko tunnus käytöstä?",
+          "confirm": "Poista käytöstä",
+          "undo": "Voit perua tämän. Kun otat tunnuksen taas käyttöön, kaikki palautuu ennalleen."
+        },
+        "blacklist": {
+          "title": "Estetäänkö tunnus?",
+          "confirm": "Estä tunnus",
+          "email": "Uutta tunnusta ei voi luoda osoitteella {email}.",
+          "reason": "Eston syy (pakollinen)",
+          "hint": "Kirjoita vain tosiasiat, enintään {max, number} merkkiä. Syy näkyy vain pääkäyttäjille ja tallentuu muutoshistoriaan. Henkilölle sitä ei näytetä, kun hän yrittää kirjautua.",
+          "missing": "Kirjoita eston syy."
+        },
+        "reactivate": {
+          "title": "Otetaanko tunnus käyttöön?",
+          "confirm": "Ota käyttöön",
+          "signIn": "{first} voi taas kirjautua osoitteella {email}.",
+          "rights": "Oikeudet palautuvat sellaisina kuin ne olivat.",
+          "rightsWithRoles": "Roolit ja oikeudet palautuvat sellaisina kuin ne olivat. Liiton roolit: {roles}."
+        },
+        "unblock": {
+          "title": "Poistetaanko esto?",
+          "confirm": "Poista esto",
+          "reason": "Eston syy: {reason}",
+          "kept": "Eston syy jää muutoshistoriaan."
+        },
+        "refused": {
+          "title": "Muutosta ei tehty",
+          "reload": "Lataa uudet tiedot",
+          "account_not_active": "Joku on poistanut tunnuksen käytöstä tai estänyt sen, joten sille ei voi myöntää rooleja.",
+          "last_administrator": "Judokisassa on aina oltava vähintään yksi pääkäyttäjä, joka voi kirjautua. Myönnä rooli ensin toiselle henkilölle.",
+          "own_administrator_role": "Et voi poistaa omaa pääkäyttäjän rooliasi. Pyydä toista pääkäyttäjää.",
+          "own_account": "Et voi poistaa käytöstä tai estää omaa tunnustasi. Pyydä toista pääkäyttäjää.",
+          "reasonTooLong": "Syy on liian pitkä. Lyhennä se enintään {max, number} merkkiin.",
+          "other": "Yritä hetken kuluttua uudelleen."
+        }
       }
     }
   },
