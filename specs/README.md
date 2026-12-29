@@ -71,7 +71,8 @@ Status: **Planned** (not started) · **Draft** (being written) · **Review** (re
 | features/referees.md | §4.2, §5 Referee Invitation States | F7, F8 | Planned |
 | features/info-pages.md | §4.12, §4.13 | F1, F8 | Planned |
 | [features/notifications.md](features/notifications.md) | The notification service and catalog of emails, push messages and calendar files — §6 Email, §6 Web Push | — | Draft |
-| [features/admin.md](features/admin.md) | §2.2, §4.14, §2.8: users, federation roles, account status, change history. Later: guardian requests, duplicate merge, GDPR requests, clubs, reports | F10 | Draft |
+| [features/admin.md](features/admin.md) | §2.2, §4.14, §2.8: users, federation roles, account status, change history. Later: duplicate merge, GDPR requests, clubs, reports | F10 | Draft |
+| [features/admin-tasks.md](features/admin-tasks.md) | §2.7, §4.16: the highlight of tasks that wait for an Administrator, guardian requests, removing a guardian, inviting to an own login | F10 | Draft |
 | features/migration.md | §7 Data Integrity (persons, results, pages, redirects) — **not needed for the beta**; first the competitions, results and people of slice 8c, the rest before production | — | Planned |
 
 The scope is iterated as we go. A beta ships before any real competition; the order above is the current plan, not a commitment.

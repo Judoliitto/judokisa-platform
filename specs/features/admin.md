@@ -24,7 +24,8 @@ Let the federation's Administrators find a person, correct their details, decide
 - The command that makes the first Administrator
 
 **Out of scope**
-- Deciding guardian requests, removing a guardian, inviting a person to their own login, and changing a lost sign-in email (BR-ID-030): slice 9b
+- The highlight of waiting tasks, deciding guardian requests, removing a guardian and inviting a person to their own login: slice 9b, [admin-tasks.md](admin-tasks.md)
+- Changing a lost sign-in email (BR-ID-030): slice 9e
 - Merging duplicate persons, identity claims and missing history (#560): slice 9c
 - GDPR export and deletion requests, and the audit log of the whole system: slice 9d
 - Creating a person from scratch (Markus, 28.12.2026)

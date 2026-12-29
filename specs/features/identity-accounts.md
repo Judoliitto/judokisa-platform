@@ -397,6 +397,7 @@ Defined in `features/notifications.md`.
 | `NTF-ID-006` | Identity claim approved, rejected or expired | The claimant |
 | `NTF-ID-007` | Claim invitation | The invited address |
 | `NTF-ID-008` | Claim invitation accepted | The inviting guardian or Administrator |
+| `NTF-ID-016` | An Administrator invited a minor to their own login (slice 9b) | The child's guardians |
 
 ## 9. Audit, privacy and logging
 
