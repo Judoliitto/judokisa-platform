@@ -78,7 +78,7 @@ If the spike shows a blocker — most likely foreign keys, or conflict rates on 
 1. Foreign keys, identity columns, `ON CONFLICT`, JSON columns, and indexes we need (per the domain model).
 2. Registration burst: 200 simultaneous registrations into a nearly full category — correct capacity and waiting list, conflict retry rate.
    - **Pass mark** (Markus, 29.12.2026): 40 registrations for one competition at the same moment, all accepted within the API's 10-second limit. A realistic peak is about 10–20, as one request holds up to 100 entries and different competitions don't conflict. 200 stays as a stress test: places and waiting list must be right, but some requests may be asked to try again.
-   - **Measured** from inside AWS: 40 passed, the slowest in about 4 seconds, with about 210 retries. Of 200, 56–77 were refused at the 10-second limit; without it all succeeded in 15–19 seconds. Places and waiting list were right. Each registration writes the competition's row, so about 12 a second get through for one competition.
+   - **Measured** from inside AWS: 40 passed, the slowest in about 4 seconds, with about 210 retries. Of 200 (10 connections), 23–86 were refused at the 10-second limit. With a 60-second limit all succeeded, the slowest in 15–19 seconds, and places and waiting list were right. Each registration writes the competition's row, so about 12 a second get through for one competition.
 3. Cross-region backup copy and point-in-time restore meeting RPO 1 h / RTO 4 h.
 4. Stockholm prices for processing units and storage; estimated monthly cost for production, staging and previews.
 5. A migration tool that respects one DDL statement per transaction.
