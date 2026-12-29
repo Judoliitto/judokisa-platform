@@ -122,7 +122,7 @@ function dsqlSchema(name: string, shared: boolean): ThrowAwayDatabase {
   let pool: Pool | undefined;
 
   before(async () => {
-    pool = createPool(env);
+    pool = createPool(env, Number(process.env["JUDOKISA_TEST_POOL"] ?? 10));
     if (shared) await emptyTables(pool, name);
     else {
       const admin = createPool({ ...env, DSQL_SCHEMA: "" }, 1);

@@ -1,10 +1,14 @@
 // Puts tables back as they were after the seed, between tests that change them.
+import { createTransactionRunner, type Pool } from "@judokisa/db";
 import type { Database } from "../src/route.ts";
 
-export async function snapshotTables(db: Database, tables: readonly string[]) {
+export async function snapshotTables(db: Pool, tables: readonly string[]) {
   // Aurora DSQL has no CREATE TABLE … AS. There the copy can be left from another test file.
   for (const table of tables) {
-    await db.query(`CREATE TABLE IF NOT EXISTS seeded_${table} (LIKE ${table})`);
+    // Through the wrapper, as DSQL can refuse it when another test file changes its tables.
+    await createTransactionRunner(db).write("test.snapshot", (tx) =>
+      tx.query(`CREATE TABLE IF NOT EXISTS seeded_${table} (LIKE ${table})`),
+    );
     await db.query(`INSERT INTO seeded_${table} SELECT * FROM ${table}`);
   }
 }

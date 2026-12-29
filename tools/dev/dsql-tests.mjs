@@ -99,9 +99,19 @@ await Promise.all(
 );
 // Last and alone, so that the other tests don't change its times.
 if (files.includes(burst)) {
-  for (const size of ["40", "200"]) {
-    const more = { DSQL_SCHEMA: schemas[0], JUDOKISA_TEST_BURST: size };
-    if (!(await run(burst, more))) failed.push(`${burst} (${size})`);
+  // Pool 10 is one server. In the cloud each request has a connection of its own.
+  for (const [size, pool] of [
+    ["40", "10"],
+    ["40", "40"],
+    ["200", "10"],
+    ["200", "200"],
+  ]) {
+    const more = {
+      DSQL_SCHEMA: schemas[0],
+      JUDOKISA_TEST_BURST: size,
+      JUDOKISA_TEST_POOL: pool,
+    };
+    if (!(await run(burst, more))) failed.push(`${burst} (${size}, ${pool} connections)`);
   }
 }
 say(`\n${String(failed.length)} files failed\n${failed.map((file) => `  ${file}`).join("\n")}`);

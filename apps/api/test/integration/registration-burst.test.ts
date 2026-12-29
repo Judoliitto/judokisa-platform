@@ -89,6 +89,14 @@ describe("a burst of registrations for one competition", () => {
         REGISTERED,
         maxEntries,
       ]);
+    // What one query costs from here, as each registration makes over 20 of them in turn.
+    const queries: number[] = [];
+    for (let i = 0; i < 20; i += 1) {
+      const before = performance.now();
+      await db.pool().query("SELECT 1");
+      queries.push(performance.now() - before);
+    }
+    const query = queries.sort((a, b) => a - b)[10] ?? 0;
     retries = [];
     const start = performance.now();
     const answers = await Promise.all(
@@ -123,7 +131,8 @@ describe("a burst of registrations for one competition", () => {
       `${String(BURST)} requests: ${String(retries.length)} retries, most for one write ` +
         `${String(Math.max(0, ...retries.map(({ attempt }) => attempt)))}; ` +
         `median ${String(at(0.5))} ms, 95 % ${String(at(0.95))} ms, slowest ${String(at(1))} ms; ` +
-        `refused ${String(answers.filter(({ status }) => status !== 200).length)}`,
+        `refused ${String(answers.filter(({ status }) => status !== 200).length)}; ` +
+        `one query ${query.toFixed(1)} ms`,
     );
     refused = answers.filter(({ status }) => status !== 200).map(({ text }) => text);
     return answers.flatMap(({ status, text }) => {
