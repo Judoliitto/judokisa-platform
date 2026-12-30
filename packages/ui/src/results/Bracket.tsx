@@ -44,34 +44,70 @@ export function roundNames(view: ResultsView, structure: ResultsStructure): Map<
   return names;
 }
 
-/** A match with the matches that feed it before it, joined by lines. */
+/** Who came out of a match: its winner, or the one who had a bye. */
+const throughOf = (match: ResultsMatch) =>
+  match.isBye ? (match.blue ?? match.white) : match.winner && match[match.winner];
+
+/**
+ * A match with the matches that feed it before it, joined by lines. The way of the bracket's
+ * winner is thicker and navy.
+ */
 function Branch({
   view,
   node,
   rounds,
+  winner,
+  isFinal,
 }: {
   view: ResultsView;
   node: BracketNode;
   rounds: ReadonlyMap<number, string>;
+  /** Who won the bracket's last match; null until it is fought. */
+  winner: string | null;
+  isFinal?: boolean;
 }) {
   const { match, feeders } = node;
   const competitor = match.blue ?? match.white;
+  const isWinners = (feeder: BracketNode | undefined) =>
+    winner !== null && feeder !== undefined && throughOf(feeder.match) === winner;
+  const [upper, lower] = feeders;
+  const isPair = lower !== undefined;
   return (
     <div className="flex items-stretch justify-end">
       {feeders.length > 0 && (
-        <div className="flex flex-col justify-center">
+        // The feeders may differ in height, and the next match is at the middle of both. So the
+        // line down is drawn at full height, each half in its colour, and each feeder covers
+        // what is outside its own middle.
+        <div
+          className={cx(
+            "relative isolate flex flex-col",
+            isPair &&
+              "before:absolute before:top-0 before:right-3 before:bottom-1/2 before:-z-10 after:absolute after:top-1/2 after:right-3 after:bottom-0 after:-z-10",
+            isPair &&
+              (isWinners(upper)
+                ? "before:-mb-px before:border-r-2 before:border-navy-600"
+                : "before:border-r before:border-border-strong"),
+            isPair &&
+              (isWinners(lower)
+                ? "after:-mt-px after:border-r-2 after:border-navy-600"
+                : "after:border-r after:border-border-strong"),
+          )}
+        >
           {feeders.map((feeder, index) => (
             <div
               key={feeder.match.number}
               className={cx(
-                "relative flex justify-end pr-6",
-                "before:absolute before:top-1/2 before:right-3 before:w-3 before:border-t before:border-border-strong",
-                "after:absolute after:right-3 after:border-r after:border-border-strong",
-                feeders.length > 1 && index === 0 && "after:top-1/2 after:bottom-0",
-                feeders.length > 1 && index === 1 && "after:top-0 after:bottom-1/2",
+                "relative flex flex-auto justify-end pr-6",
+                "before:absolute before:top-1/2 before:right-3 before:z-10 before:w-3",
+                isWinners(feeder)
+                  ? "before:-translate-y-1/2 before:border-t-2 before:border-navy-600"
+                  : "before:border-t before:border-border-strong",
+                isPair && "after:absolute after:right-3 after:w-1 after:bg-bg",
+                isPair && index === 0 && "after:top-0 after:bottom-1/2",
+                isPair && index === 1 && "after:top-1/2 after:bottom-0",
               )}
             >
-              <Branch view={view} node={feeder} rounds={rounds} />
+              <Branch view={view} node={feeder} rounds={rounds} winner={winner} />
             </div>
           ))}
         </div>
@@ -79,8 +115,11 @@ function Branch({
       <div
         className={cx(
           "relative flex w-bracket-column shrink-0 items-center py-2",
+          feeders.length > 0 && "before:absolute before:top-1/2 before:-left-3 before:w-3",
           feeders.length > 0 &&
-            "before:absolute before:top-1/2 before:-left-3 before:w-3 before:border-t before:border-border-strong",
+            (feeders.some(isWinners)
+              ? "before:-translate-y-1/2 before:border-t-2 before:border-navy-600"
+              : "before:border-t before:border-border-strong"),
         )}
       >
         {match.isBye ? (
@@ -91,7 +130,13 @@ function Branch({
             {view.labels.bye}
           </div>
         ) : (
-          <MatchCard view={view} match={match} round={rounds.get(match.number)} isCompact />
+          <MatchCard
+            view={view}
+            match={match}
+            round={rounds.get(match.number)}
+            isCompact
+            {...(isFinal && { isFinal })}
+          />
         )}
       </div>
     </div>
@@ -105,6 +150,7 @@ export function BracketChart({
   headings,
   label,
   rounds,
+  isFinal,
 }: {
   view: ResultsView;
   node: BracketNode;
@@ -112,20 +158,41 @@ export function BracketChart({
   headings: readonly string[];
   label: string;
   rounds: ReadonlyMap<number, string>;
+  /** Whether the last match is the final, which stands out. */
+  isFinal?: boolean;
 }) {
   return (
     <div className="@container w-full min-w-0">
-      <div role="region" aria-label={label} tabIndex={0} className="relative overflow-x-auto p-1">
+      <div
+        role="region"
+        aria-label={label}
+        tabIndex={0}
+        className="relative -mx-1 overflow-x-auto p-1"
+      >
         {/* The one inline style: the number of columns, which the column width follows. */}
         <div className="bracket w-max" style={{ "--rounds": headings.length } as CSSProperties}>
           <div aria-hidden="true" className="mb-2 grid grid-cols-bracket gap-6">
             {headings.map((heading, index) => (
-              <span key={index} className="bg-surface px-2 py-1 text-meta font-bold">
+              <span
+                key={index}
+                className={cx(
+                  "px-2 py-1 text-meta font-bold",
+                  isFinal && index === headings.length - 1
+                    ? "bg-navy-600 text-on-navy"
+                    : "bg-surface",
+                )}
+              >
                 {heading}
               </span>
             ))}
           </div>
-          <Branch view={view} node={node} rounds={rounds} />
+          <Branch
+            view={view}
+            node={node}
+            rounds={rounds}
+            winner={throughOf(node.match)}
+            {...(isFinal && { isFinal })}
+          />
         </div>
       </div>
     </div>
@@ -157,6 +224,7 @@ function Chart({ view, matches, structure }: BracketProps) {
         headings={(structure.rounds ?? []).map((round) => labels.rounds[round.name] ?? round.name)}
         label={labels.bracket}
         rounds={rounds}
+        isFinal
       />
       {others.some((part) => part.matches.length > 0) && (
         <div className="flex flex-col gap-2">
@@ -169,7 +237,7 @@ function Chart({ view, matches, structure }: BracketProps) {
                   // Two of up to two columns fit side by side; longer ones don't.
                   className={cx(
                     "min-w-0 flex-1",
-                    depth > 2 ? "basis-full" : "basis-line-part lg:basis-side",
+                    depth > 2 ? "basis-full" : "basis-full lg:basis-side",
                   )}
                 >
                   <BracketChart

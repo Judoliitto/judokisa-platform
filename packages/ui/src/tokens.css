@@ -285,7 +285,7 @@
 @utility bracket {
   --bracket-column: max(
     13rem,
-    min(17rem, (100cqw - (var(--rounds) - 1) * var(--spacing-6) - var(--spacing-2)) / var(--rounds))
+    min(17rem, (100cqw - (var(--rounds) - 1) * var(--spacing-6)) / var(--rounds))
   );
 }
 @utility w-bracket-column {

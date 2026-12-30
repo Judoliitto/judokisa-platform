@@ -272,6 +272,8 @@ export interface MatchCardProps {
   round?: string | undefined;
   /** In a bracket: smaller, without the scores, which its details show instead. */
   isCompact?: boolean;
+  /** The final of a bracket: with a navy edge. */
+  isFinal?: boolean;
   /** A pool match of one who withdrew: listed, but not counted (BR-RES-035). */
   isVoid?: boolean;
   /** An arrow on the row of each side that has a next match; none for one who was out. */
@@ -289,6 +291,7 @@ export function MatchCard({
   match,
   round,
   isCompact,
+  isFinal,
   isVoid,
   next,
   isArrived,
@@ -321,7 +324,9 @@ export function MatchCard({
         "w-full min-w-0 rounded-sm bg-bg",
         isLive && "border-outline border-success-fg shadow-card",
         !isLive && match.status === "scheduled" && "border border-dashed border-border-strong",
-        match.status === "finished" && "border border-border shadow-card",
+        match.status === "finished" && "shadow-card",
+        match.status === "finished" &&
+          (isFinal ? "border-outline border-navy-600" : "border border-border"),
         isArrived && "focus-ring",
       )}
     >

@@ -54,6 +54,7 @@ function Pools({ view, results, standingsPoints }: PartProps) {
                 headings={rounds.map((round) => labels.rounds[round.name] ?? round.name)}
                 label={labels.playoff}
                 rounds={names}
+                isFinal
               />
             </div>
           )}
