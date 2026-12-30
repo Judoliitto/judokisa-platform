@@ -27,7 +27,7 @@ export interface ChipNavProps {
 export function ChipNav({ label, items }: ChipNavProps) {
   return (
     <nav aria-label={label}>
-      <ul className="flex flex-wrap gap-2 max-lg:justify-center">
+      <ul className="flex flex-wrap gap-2 max-md:justify-center">
         {items.map((item) => (
           <li key={item.href} className="flex min-w-0">
             <Link

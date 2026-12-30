@@ -93,7 +93,7 @@ export default function CompetitionResults({ loaderData }: Route.ComponentProps)
   const locale = useLocale() === "en" ? "en" : "fi";
 
   return (
-    <div className="mx-auto flex w-full max-w-page flex-col gap-6 px-4 py-6 lg:flex-row lg:flex-wrap lg:items-end lg:px-10 lg:py-8">
+    <div className="mx-auto flex w-full max-w-page flex-col gap-6 px-4 py-6 md:flex-row md:flex-wrap md:items-end lg:px-10 lg:py-8">
       <LinkPreview title={t("title", { name })} description={t("description", { name })} />
       {/* The competition's name is the h1 of the page layout (routes/competition.tsx). */}
       <ViewNav
@@ -111,7 +111,7 @@ export default function CompetitionResults({ loaderData }: Route.ComponentProps)
           },
         ]}
       />
-      {/* From lg the search is on the same row as the view switch; the rest takes whole rows. */}
+      {/* From md the search is on the same row as the view switch; the rest takes whole rows. */}
       {clubs ? <MedalView clubs={clubs} /> : <ClassesView {...loaderData} />}
     </div>
   );
@@ -128,7 +128,7 @@ function ClassesView({ slug, classes }: ViewProps) {
 
   return (
     <>
-      <div role="search" className="flex flex-col md:max-w-dialog lg:flex-1">
+      <div role="search" className="flex flex-col md:max-w-dialog md:flex-1">
         <TextField
           label={t("search")}
           type="search"
