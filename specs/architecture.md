@@ -9,6 +9,8 @@
 
 This document describes the system's building blocks and the rules that hold across all of them. Section 3 is the logical, provider-neutral architecture; section 4 maps it to AWS services (ADR-0002). Technology choices are made in ADRs (section 8), not here.
 
+Sections 2 to 4 describe the target. What exists today is drawn in [apps/README.md](../apps/README.md) and [infra/README.md](../infra/README.md#what-runs-on-staging).
+
 ## 1. Goals and constraints
 
 | Goal | From | What it means for the architecture |

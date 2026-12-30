@@ -43,36 +43,64 @@ A broken rule stops the check, the preview and the deploy, and the message names
 
 ## What runs on staging
 
+A database, and two functions that prepare and check it. The website and the API aren't there yet, and the internet can't reach anything of ours.
+
 ```mermaid
 flowchart LR
-  subgraph GitHub
-    CI[Deploy staging]
+  deploy([Deploy])
+  subgraph aws["AWS staging account, eu-north-1"]
+    setup[database-setup<br/>Lambda]
+    check[database-check<br/>Lambda]
+    db[(Database<br/>Aurora DSQL)]
+    logs[(Logs<br/>CloudWatch)]
   end
-  subgraph AWS["AWS staging account, eu-north-1"]
-    State[(Pulumi state<br/>S3 + KMS key)]
-    Setup[database-setup<br/>Lambda]
-    Check[database-check<br/>Lambda]
-    DB[(Aurora DSQL)]
-    Logs[CloudWatch logs<br/>30 days]
-  end
-  CI -- previews and deploys --> State
-  CI -- starts --> Setup
-  CI -- starts --> Check
-  Setup -- as admin --> DB
-  Check -- as judokisa_api --> DB
-  Setup --> Logs
-  Check --> Logs
+  deploy -- starts --> setup
+  deploy -- starts --> check
+  setup -- as admin --> db
+  check -- as judokisa_api --> db
+  setup -- writes --> logs
+  check -- writes --> logs
 ```
 
-| Resource | Purpose | Who can use it |
-|---|---|---|
-| Aurora DSQL cluster | [The database](#the-database). Has no tables yet | The IAM roles of the two functions |
-| `database-setup` | Makes the API's database role and corrects its rights | The deploy starts it |
-| `database-check` | Shows that the API's role can connect, and can't make tables | The deploy starts it |
-| Log groups `api` and `database` | Logs, kept for 30 days | People with access to the account |
-| State bucket, KMS key, deploy and preview roles | What CI needs. Made by [bootstrap](bootstrap/README.md) | CI, from its protected environments |
+| Resource | What it is for | Who can use it | Code |
+|---|---|---|---|
+| Database | [The database](#the-database). Has no tables yet | The IAM roles of the two functions, each with its own database role | [database.ts](src/database.ts) |
+| `database-setup` | Makes the API's database role and corrects its rights. Its IAM role, `judokisa-app-staging-database-setup`, may connect as `admin` (`dsql:DbConnectAdmin`) | The deploy role | [database-functions.ts](src/database-functions.ts) |
+| `database-check` | Shows that the API's role can connect, and can't make tables. It uses the API's own IAM role, `judokisa-app-staging-api`, which may connect only as `judokisa_api` (`dsql:DbConnect`) | The deploy role | [database-functions.ts](src/database-functions.ts) |
+| Logs | Two log groups, kept for 30 days: `/judokisa/staging/api` (`api-logs` in the code) and `/judokisa/staging/database` (`database-logs`) | `database-check` writes to the first, with the API's role, and `database-setup` to the second. People with access to the account read them | [logging.ts](src/logging.ts) |
 
-There is no website, API or other public address yet. **Update this section in the same pull request as the resources.**
+**Not built yet:** the API behind API Gateway, the website with CloudFront, sign-in, email and nightly jobs ([slice 0b](../specs/delivery-plan.md#slice-0b--cloud-foundation)).
+
+### How a change gets there
+
+```mermaid
+flowchart TB
+  main([Merge to main])
+  person([Person with<br/>admin access])
+  subgraph github["GitHub Actions: Deploy staging"]
+    gate[Ready to deploy?]
+    preview[Preview]
+    deploy[Deploy]
+  end
+  subgraph aws["AWS staging account"]
+    previewrole[Preview role<br/>reads settings]
+    deployrole[Deploy role<br/>limited rights]
+    state[(Pulumi state<br/>S3, encrypted)]
+    resources[Resources above]
+  end
+  main --> gate --> preview --> deploy
+  preview -- signs in as --> previewrole
+  deploy -- signs in as --> deployrole
+  previewrole -- compares with --> state
+  deployrole -- updates --> state
+  deployrole -- changes --> resources
+  person -. sets up roles and state .-> aws
+```
+
+- **Only a job in a protected GitHub environment can sign in,** and the environments accept only `main`. There are no stored keys, and a pull request can't get any ([account.yaml](bootstrap/account.yaml)).
+- **CI can't change its own roles.** A person sets them up with [bootstrap](bootstrap/README.md). The roles that CI makes for our functions have a limit that it can't remove, the permissions boundary `judokisa-app-boundary`. A known gap in the limits is [#820](https://github.com/Judoliitto/judokisa-platform/issues/820).
+
+**Update this section in the same pull request as the resources.**
 
 For the exact resources, see the log of the last run of Deploy staging, or `.pulumi/stacks/judokisa/staging.json` in the state bucket, which needs access to the account. Both show what Pulumi remembers, not what is in AWS at the moment.
 
