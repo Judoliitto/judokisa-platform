@@ -276,6 +276,16 @@
 }
 
 /*
+ * A row that scrolls sideways fades out at its end, so that it shows there is more. Its last
+ * item, and one that takes focus, stay clear of the fade.
+ */
+@utility fade-end {
+  mask-image: linear-gradient(to left, transparent, #000 var(--spacing-10));
+  padding-inline-end: var(--spacing-10);
+  scroll-padding-inline: var(--spacing-4) var(--spacing-10);
+}
+
+/*
  * The bracket's columns (results): at least 13 rem, at most 17 rem, and between those what
  * lets every round fit in the container. `--rounds` is the number of columns.
  */
