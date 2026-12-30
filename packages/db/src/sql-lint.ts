@@ -1,6 +1,7 @@
 // SQL subset lint for migrations (ADR-0003, operations.md §5.2 and §6). A migration step is one
 // file with exactly one DDL statement, using only SQL that both Aurora DSQL and ordinary
-// PostgreSQL accept: no triggers, extensions, stored procedures or sequences.
+// PostgreSQL accept: no triggers, extensions, stored procedures or sequences. What DSQL refuses
+// was tried on a cluster (#907).
 //
 // The rules match statement text with comments and string contents blanked out, so a word in
 // a comment or a default value can't trigger or hide a finding.
@@ -140,6 +141,28 @@ const rules: Rule[] = [
       /\b(CREATE|ALTER)\s+SEQUENCE\b|\b(SMALL|BIG)?SERIAL[248]?\b|\bNEXTVAL\s*\(|\bGENERATED\s+(ALWAYS|BY\s+DEFAULT)\s+AS\s+IDENTITY\b/,
     message:
       "Sequences, SERIAL and identity columns are not used; IDs are UUIDv7 from the application (ADR-0003)",
+  },
+  {
+    rule: "no-index",
+    pattern: /^CREATE (UNIQUE )?INDEX\b/,
+    message:
+      "DSQL makes indexes only with ASYNC, which PostgreSQL refuses; use UNIQUE in CREATE TABLE (ADR-0003)",
+  },
+  {
+    rule: "no-array-column",
+    pattern:
+      /^CREATE TABLE\b.*[(,] ?\S+ [A-Z]+( ?\([\d, ]+\))? ?\[|^ALTER TABLE\b.*\bADD (COLUMN )?\S+ [A-Z]+( ?\([\d, ]+\))? ?\[/,
+    message: "DSQL has no array columns; use a child table or JSON (ADR-0003)",
+  },
+  {
+    rule: "no-temporary-or-copied-table",
+    pattern: /^CREATE (GLOBAL |LOCAL )?(TEMP|TEMPORARY|UNLOGGED)\b|^CREATE TABLE [^(]+ AS\b/,
+    message: "DSQL has no temporary tables and no CREATE TABLE … AS (ADR-0003)",
+  },
+  {
+    rule: "not-valid",
+    pattern: /^ALTER TABLE\b.*\bADD (CONSTRAINT \S+ )?(CHECK|FOREIGN KEY)\b(?!.*\bNOT VALID\b)/,
+    message: "DSQL adds a CHECK or a foreign key to a table only with NOT VALID (ADR-0003)",
   },
   {
     rule: "no-transaction-control",

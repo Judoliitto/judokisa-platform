@@ -30,12 +30,12 @@ export interface ButtonProps extends Omit<AriaButtonProps, "className" | "style"
 // Skewed variants counter-skew their content so the text stays upright (BR-UI-007).
 const VARIANTS: Record<ButtonVariant, { box: string; description: string; skewed: boolean }> = {
   primary: {
-    box: "bg-navy-600 text-on-navy data-hovered:bg-navy-800 data-pressed:bg-navy-800",
+    box: "bg-navy-600 text-on-navy shadow-control data-hovered:bg-navy-800 data-pressed:bg-navy-800",
     description: "text-on-navy-muted",
     skewed: true,
   },
   secondary: {
-    box: "rounded-sm border-outline border-navy-600 bg-bg text-navy-600 data-hovered:bg-surface data-pressed:bg-surface",
+    box: "rounded-sm border-outline border-navy-600 bg-bg text-navy-600 shadow-control data-hovered:bg-surface data-pressed:bg-surface",
     description: "text-muted",
     skewed: false,
   },
@@ -45,17 +45,17 @@ const VARIANTS: Record<ButtonVariant, { box: string; description: string; skewed
     skewed: false,
   },
   accent: {
-    box: "bg-sky-500 text-navy-800 data-hovered:bg-sky-300 data-pressed:bg-sky-300",
+    box: "bg-sky-500 text-navy-800 shadow-control data-hovered:bg-sky-300 data-pressed:bg-sky-300",
     description: "text-navy-800",
     skewed: true,
   },
   danger: {
-    box: "bg-error-fg text-on-navy data-hovered:underline data-pressed:underline",
+    box: "bg-error-fg text-on-navy shadow-control data-hovered:underline data-pressed:underline",
     description: "text-on-navy",
     skewed: true,
   },
   "danger-outline": {
-    box: "rounded-sm border-outline border-error-fg bg-bg text-error-fg data-hovered:bg-error-bg data-pressed:bg-error-bg",
+    box: "rounded-sm border-outline border-error-fg bg-bg text-error-fg shadow-control data-hovered:bg-error-bg data-pressed:bg-error-bg",
     description: "text-error-fg",
     skewed: false,
   },
@@ -67,7 +67,7 @@ const VARIANTS: Record<ButtonVariant, { box: string; description: string; skewed
 };
 
 const DISABLED =
-  "data-disabled:cursor-not-allowed data-disabled:border-line data-disabled:bg-neutral-bg data-disabled:text-disabled";
+  "data-disabled:cursor-not-allowed data-disabled:border-line data-disabled:bg-neutral-bg data-disabled:text-disabled data-disabled:shadow-none";
 
 /** A button: an action on this page. For going somewhere, use Link. */
 export function Button({

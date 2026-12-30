@@ -80,7 +80,7 @@ function Languages({ label, language }: { label: string; language: NavigationLan
       <span id={id} className="text-label font-bold tracking-wide text-muted uppercase">
         {label}
       </span>
-      <span className="skew-control inline-flex border-outline border-navy-600">
+      <span className="skew-control inline-flex border-outline border-navy-600 shadow-control">
         <span
           lang={current.lang}
           aria-current="true"

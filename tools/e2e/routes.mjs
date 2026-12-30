@@ -148,12 +148,12 @@ export const publicRoutes = [
   {
     path: "/kilpailut/turun-syysjudo-2026/tulokset",
     locale: "fi",
-    shows: ["18 painoluokkaa", "P15 · U15 pojat"],
+    shows: ["Mitalitaulukko", "P15 · U15 pojat"],
   },
   {
     path: "/en/kilpailut/turun-syysjudo-2026/tulokset?sarja=T18",
     locale: "en",
-    shows: ["18 weight classes", "Next category: T15"],
+    shows: ["Medal table", "Next category: T15"],
   },
   {
     path: "/kilpailut/turun-syysjudo-2026/tulokset?sarja=kaikki",
@@ -176,12 +176,12 @@ export const publicRoutes = [
   {
     path: "/kilpailut/turun-syysjudo-2026/tulokset?nakyma=mitalit",
     locale: "fi",
-    shows: ["Mitalitaulukko", "seuraa mitaleilla"],
+    shows: ["Mitalitaulukko", "Järjestys: kultamitalit"],
   },
   {
     path: "/en/kilpailut/turun-syysjudo-2026/tulokset?nakyma=mitalit",
     locale: "en",
-    shows: ["Medal table", "clubs with medals"],
+    shows: ["Medal table", "Ordered by gold medals"],
   },
   // The class page of the demo results (AC-RES-011; features/results-interface.md §5): a
   // knock-out, a pool and two pools. class-results.test.mjs checks them further.

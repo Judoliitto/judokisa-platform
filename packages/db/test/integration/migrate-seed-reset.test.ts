@@ -10,7 +10,7 @@ import { readSeedSources, seed, SeedError } from "../../src/seed.ts";
 import { createTransactionRunner } from "../../src/transaction.ts";
 import { throwAwayDatabase } from "./helpers.ts";
 
-const db = throwAwayDatabase();
+const db = throwAwayDatabase({ ownTables: true });
 const repositoryRoot = join(import.meta.dirname, "..", "..", "..", "..");
 const clock = testClock(new Date("2026-11-22T10:00:00Z"));
 let folder = "";
@@ -37,12 +37,12 @@ describe("migrations, seed and reset against PostgreSQL", () => {
       "CREATE TABLE persons (id uuid PRIMARY KEY, first_name text NOT NULL, last_name text NOT NULL);\n",
     );
     await writeFile(
-      join(migrations, "0002-index-persons.sql"),
-      "CREATE INDEX persons_last_name ON persons (last_name)",
+      join(migrations, "0002-persons-phone.sql"),
+      "ALTER TABLE persons ADD COLUMN phone text",
     );
     assert.deepEqual((await migrate(runner, clock, migrations)).applied, [
       "0001-create-persons.sql",
-      "0002-index-persons.sql",
+      "0002-persons-phone.sql",
     ]);
     const again = await migrate(runner, clock, migrations);
     assert.deepEqual(again, { applied: [], alreadyApplied: 2 });
@@ -55,13 +55,13 @@ describe("migrations, seed and reset against PostgreSQL", () => {
   it("stops when an applied migration was edited", async () => {
     const runner = createTransactionRunner(db.pool());
     await writeFile(
-      join(migrations, "0002-index-persons.sql"),
-      "CREATE INDEX persons_first_name ON persons (first_name)",
+      join(migrations, "0002-persons-phone.sql"),
+      "ALTER TABLE persons ADD COLUMN telephone text",
     );
     await assert.rejects(migrate(runner, clock, migrations), /changed after it was applied/);
     await writeFile(
-      join(migrations, "0002-index-persons.sql"),
-      "CREATE INDEX persons_last_name ON persons (last_name)",
+      join(migrations, "0002-persons-phone.sql"),
+      "ALTER TABLE persons ADD COLUMN phone text",
     );
   });
 

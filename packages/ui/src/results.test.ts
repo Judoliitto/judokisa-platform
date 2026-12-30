@@ -60,6 +60,44 @@ const rowsOf = (name: string) =>
     .slice(1)
     .map((tableRow) => within(tableRow).getByRole("rowheader").textContent);
 
+describe("ViewNav", () => {
+  it("is a named navigation of links that marks the current view", async () => {
+    render(
+      h(ui.ViewNav, {
+        label: "Tulosten näkymä",
+        items: [
+          { href: "/tulokset", label: "Sarjat", current: true },
+          { href: "/tulokset?nakyma=mitalit", label: "Mitalitaulukko" },
+        ],
+      }),
+    );
+    const views = within(screen.getByRole("navigation", { name: "Tulosten näkymä" }));
+    const [classes, medals] = views.getAllByRole("link");
+    assert.equal(must(classes).getAttribute("aria-current"), "page");
+    assert.equal(must(medals).getAttribute("aria-current"), null);
+    assert.equal(must(medals).getAttribute("href"), "/tulokset?nakyma=mitalit");
+    await assertAccessible();
+  });
+});
+
+describe("ClassCard", () => {
+  it("without placements is one heading with the status before the details", () => {
+    render(
+      h(ui.ClassCard, {
+        title: "P15 −38 kg",
+        href: "/tulokset/p15-38",
+        details: "7 kilpailijaa",
+        status: "Kesken",
+        headingLevel: 3,
+      }),
+    );
+    const card = screen.getByRole("article");
+    assert.equal(card.childElementCount, 1);
+    const heading = within(card).getByRole("heading", { level: 3 });
+    assert.equal(heading.textContent, "P15 −38 kg Kesken · 7 kilpailijaa");
+  });
+});
+
 describe("Results: every class", () => {
   for (const results of [T18_57, P15_50, T15_36, P11_50, T13_40]) {
     for (const [language, labels] of [

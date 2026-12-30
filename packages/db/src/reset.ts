@@ -2,6 +2,7 @@
 // again (developer-experience.md §5.1). The documented fix for schema drift between branches.
 // Local only: it refuses to run anywhere else, whatever DATABASE_URL points at.
 import { environmentFrom, type Env } from "./environment.ts";
+import { usesDsql } from "./pool.ts";
 import type { TransactionRunner } from "./transaction.ts";
 
 export async function dropAllTables(runner: TransactionRunner, env: Env): Promise<number> {
@@ -9,6 +10,8 @@ export async function dropAllTables(runner: TransactionRunner, env: Env): Promis
   if (environment !== "local") {
     throw new Error(`db:reset only runs locally (JUDOKISA_ENV=local), not in ${environment}`);
   }
+  // A cluster in AWS is never local, whatever JUDOKISA_ENV says.
+  if (usesDsql(env)) throw new Error("db:reset only runs on a local PostgreSQL, not on DSQL");
   const result = await runner.write("db.reset_list", (tx) =>
     tx.query<{ name: string }>(
       "SELECT table_name AS name FROM information_schema.tables " +

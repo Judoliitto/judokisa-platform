@@ -26,7 +26,7 @@ export function DateBlock({ day, month, tone = "navy" }: DateBlockProps) {
     <span
       aria-hidden="true"
       className={cx(
-        "flex size-16 shrink-0 skew-block flex-col items-center justify-center lg:h-18 lg:w-20",
+        "flex size-16 shrink-0 skew-block flex-col items-center justify-center shadow-control lg:h-18 lg:w-20",
         colours.box,
       )}
     >

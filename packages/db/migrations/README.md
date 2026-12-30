@@ -8,6 +8,9 @@ One file per step, applied in name order by `pnpm db:migrate` (operations.md §5
 - Only the SQL subset both DSQL and PostgreSQL support: no triggers, extensions, functions,
   procedures, `DO` blocks, sequences, `SERIAL` or identity columns. IDs are UUIDv7 values the
   application makes (`uuidv7Generator`).
+- Not in the subset either, as DSQL refused them (#907): `CREATE INDEX` (DSQL needs `ASYNC`, which
+  PostgreSQL doesn't have, so use `UNIQUE` in `CREATE TABLE`), array columns, temporary tables,
+  `CREATE TABLE … AS`, and adding a `CHECK` or foreign key to a table without `NOT VALID`.
 - No data changes: backfills run as batched, idempotent jobs of at most 3,000 rows per transaction.
 - `pnpm sql-lint` (in `pnpm check`) enforces the above; the runner refuses a folder that fails it.
 - Until production, a migration may be edited; then run `pnpm db:reset`. After production,

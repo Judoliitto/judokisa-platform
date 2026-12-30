@@ -72,11 +72,12 @@ const accountRow = async (name: Name) =>
       [account(name)],
     )
   )[0];
+/** In the order of their times: entries of the same moment have no order. */
 const audits = () =>
   query(
     `SELECT actor_account_id AS actor, via, action, entity_type AS type, entity_id AS id,
             before::json AS before, after::json AS after
-       FROM audit_entries ORDER BY id`,
+       FROM audit_entries ORDER BY occurred_at, audit_entries.id`,
   );
 const everything = async () => [
   await query("SELECT * FROM accounts ORDER BY id"),
@@ -220,6 +221,7 @@ describe("federation roles and account status", () => {
       "logged only when something changed",
     );
 
+    clock.advance(1000);
     const removed = await done(await post(kaisa, operations.remove(account("jari"), "commission")));
     assert.deepEqual(removed.federationRoles, []);
     assert.equal((await createCompetition(jari)).status, 403);
@@ -433,6 +435,7 @@ describe("federation roles and account status", () => {
     await done(await post(kaisa, operations.deactivate(account("antti"))));
     assert.deepEqual(await everything(), earlier, "again changes nothing");
 
+    clock.advance(1000);
     const back = await done(await post(kaisa, operations.reactivate(account("antti"))));
     assert.equal(back.status, "active");
     assert.equal((await accountRow("antti"))?.["deactivatedAt"], null);
@@ -515,14 +518,18 @@ describe("federation roles and account status", () => {
     await done(await send(kaisa, "POST", path, { body: { reason: "Toinen syy" } }));
     assert.equal((await accountRow("jari"))?.["reason"], "Toinen syy");
 
-    // The later choice replaces the earlier one, and the reason goes with it.
+    // The later choice replaces the earlier one, and the reason goes with it. Time passes, as the
+    // audit entries are read in its order.
+    clock.advance(1000);
     await done(await post(kaisa, operations.deactivate(account("jari"))));
     const replaced = await accountRow("jari");
     assert.deepEqual(
       [replaced?.["status"], replaced?.["blacklistedAt"], replaced?.["reason"]],
       ["deactivated", null, null],
     );
+    clock.advance(1000);
     await done(await post(kaisa, operations.blacklist(account("jari"))));
+    clock.advance(1000);
     await done(await post(kaisa, operations.reactivate(account("jari"))));
     const active = await accountRow("jari");
     assert.deepEqual(

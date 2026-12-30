@@ -18,6 +18,11 @@ export interface NoticeProps {
    * form, panel or dialog; `variant` does not apply.
    */
   size?: "default" | "compact";
+  /**
+   * For the notice that opens a page: the title is on a row of its own also on the web, and on
+   * the phone as big as a section heading. Not for a compact notice.
+   */
+  isLead?: boolean;
   /** Buttons or links that answer the notice. */
   actions?: ReactNode;
   /**
@@ -73,6 +78,7 @@ export function Notice({
   children,
   variant = "block",
   size = "default",
+  isLead = false,
   actions,
   isLive = false,
 }: NoticeProps) {
@@ -99,11 +105,19 @@ export function Notice({
       >
         <div
           className={cx(
-            "flex flex-col gap-1 lg:flex-row lg:items-baseline lg:gap-4",
+            "flex flex-col",
+            isLead ? "gap-3 lg:gap-2" : "gap-1 lg:flex-row lg:items-baseline lg:gap-4",
             variant === "banner" ? "mx-auto max-w-page px-4 py-4 lg:px-10" : "px-5 py-4",
           )}
         >
-          <p className="font-display text-card-title font-extrabold uppercase italic">{title}</p>
+          <p
+            className={cx(
+              "font-display font-extrabold uppercase italic",
+              isLead ? "text-section lg:text-card-title" : "text-card-title",
+            )}
+          >
+            {title}
+          </p>
           {children !== undefined && <div className="text-body">{children}</div>}
           {actionRow}
         </div>

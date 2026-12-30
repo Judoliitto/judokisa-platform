@@ -15,7 +15,7 @@ import {
   type ConnectionSource,
   type TransactionRunner,
 } from "@judokisa/db";
-import { throwAwayDatabase } from "@judokisa/db/testing";
+import { onDsql, throwAwayDatabase } from "@judokisa/db/testing";
 import { createLogger } from "@judokisa/log";
 import { createApp } from "../../src/app.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
@@ -633,7 +633,9 @@ describe("own-login invitations", () => {
       });
     }
 
-    it("the end of the link waits for a redemption that has begun", async () => {
+    // PostgreSQL makes the later change wait. DSQL has no locks: the first to commit wins, and the
+    // redemption runs again without the right.
+    it(`the end of the link ${onDsql ? "goes before" : "waits for"} a redemption that has begun`, async () => {
       const token = await invitedToken();
       const child = await newIdentity(invited);
       let ended = false;
@@ -641,10 +643,14 @@ describe("own-login invitations", () => {
       const runner = runnerWith(async (text) => {
         if (ending || !text.includes("INSERT INTO accounts")) return;
         ending = endLinks().then(() => (ended = true));
-        await setTimeout(100);
-        assert.equal(ended, false);
+        if (onDsql) await ending;
+        else await setTimeout(100);
+        assert.equal(ended, onDsql);
       });
-      assert.equal(outcome(await redeem(child, token, api(runner))), "201 ok");
+      assert.equal(
+        outcome(await redeem(child, token, api(runner))),
+        onDsql ? "409 invitation_revoked" : "201 ok",
+      );
       assert.ok(ending);
       await ending;
     });

@@ -187,7 +187,9 @@ describe("retention job", () => {
     const id = await add("sent", ago(30), ago(30));
     await db
       .pool()
-      .query("ALTER TABLE audit_entries ADD CONSTRAINT test_refuse CHECK (action = 'none')");
+      .query(
+        "ALTER TABLE audit_entries ADD CONSTRAINT test_refuse CHECK (action = 'none') NOT VALID",
+      );
     try {
       assert.equal((await run())?.ok, false);
       assert.match((await row(id))?.recipient_email ?? "", /@/);

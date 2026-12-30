@@ -105,7 +105,7 @@ These operations go into `api/openapi.yaml` when this spec is approved. Public r
 | Overview | Full | "Full – new registrations go to the waiting list" | F1 |
 | Overview | Closed | "Registration closed" | F1 |
 | Overview | Cancelled | Prominent banner: "Cancelled: venue unavailable". No register button | F1 |
-| Overview | Completed | "Completed". If there are results, Tulokset is the first tab (BR-CMP-005) and the overview links to it. The competition's address still opens the overview | F1 |
+| Overview | Completed | "Completed". If there are results, Tulokset is the first tab (BR-CMP-005) and the overview links to it and gives the numbers of weight classes and competitors in them. The competition's address still opens the overview | F1 |
 | Overview | Normal content | Name, dates, venue with address and map, level, area, categories with ages, weight classes and registered entries (Q99), key facts (weigh-in, entry fee, payment instructions, invitation PDF), referees "7 / 12", link to the previous edition | F1 |
 | Any public competition page | Not public | The normal 404 page | F1 |
 | Manage: my competitions | Normal | Drafts and published competitions the user may manage, with status badges and the setup checklist count | F8 |

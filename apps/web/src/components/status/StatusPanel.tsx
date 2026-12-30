@@ -99,7 +99,7 @@ export function StatusPanel({ competition, today, mayChange }: StatusPanelProps)
       ref={panel}
       tabIndex={-1}
       aria-labelledby="status-heading"
-      className="flex flex-col gap-4 rounded-sm border-outline border-navy-600 bg-bg p-4 outline-hidden lg:p-5"
+      className="flex flex-col gap-4 rounded-sm border-outline border-navy-600 bg-bg p-4 shadow-card outline-hidden lg:p-5"
     >
       <p className="text-label font-bold tracking-wide text-muted uppercase">
         {t(status === "draft" ? "labelPublish" : "label")}
