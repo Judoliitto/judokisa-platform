@@ -7,7 +7,7 @@ pnpm install --frozen-lockfile
 pnpm infra:check
 ```
 
-The check type-checks and lints the package, then runs the stack entry point with Pulumi mocks and tests the log retention rule. It needs no AWS credentials, state backend, Pulumi CLI, or running app. If you remove `retentionInDays` from the API log group in `src/logging.ts`, the test reports that `api-logs` must declare retention between 1 and 30 days.
+The check type-checks and lints the package, then runs the stack entry point with Pulumi mocks and tests the rules of the policy pack. It needs no AWS credentials, state backend, Pulumi CLI, or running app. If you remove `retentionInDays` from the API log group in `src/logging.ts`, the test reports that `api-logs` must declare retention between 1 and 30 days.
 
 The account setup for CI and a test of it are in [bootstrap/](bootstrap/README.md).
 
@@ -31,6 +31,12 @@ The logs are public, so they show each resource and the kind of change, but no p
 - **The state** lists every resource with its settings: `.pulumi/stacks/judokisa/staging.json` in the account's state bucket. It needs access to the AWS account.
 
 Both show what Pulumi remembers, not what is in AWS at the moment.
+
+### The database
+
+A deploy can't delete or replace the database (`src/database.ts`). Two locks stop it: Pulumi's `protect` fails the preview, so nothing is deployed, and AWS itself refuses to delete the cluster. The policy `protected-database` fails a preview where either lock is missing. Only a cluster whose name starts with `throwaway-` may be without them.
+
+To really delete a database, first turn off both locks in one pull request, with an exception to the policy, and remove the cluster in the next one. Take a backup before that.
 
 ### When something is wrong
 

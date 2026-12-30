@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { runtime } from "@pulumi/pulumi";
 import { logRetention } from "../policy/log-retention.ts";
 
-test("the stack registers an API log group with bounded retention", async () => {
+test("the stack registers an API log group with bounded retention, and a locked database", async () => {
   const resources: { type: string; name: string; props: Record<string, unknown> }[] = [];
   await runtime.setMocks(
     {
@@ -33,4 +33,16 @@ test("the stack registers an API log group with bounded retention", async () => 
     logRetention.validateResource(resource, (message) => violations.push(message));
   }
   assert.deepEqual(violations, []);
+
+  // The mocks don't tell the protect option. The policy checks it in every preview and deploy.
+  const databases = resources.filter(({ type }) => type === "aws:dsql/cluster:Cluster");
+  assert.deepEqual(
+    databases.map(({ name, props }) => ({ name, props })),
+    [
+      {
+        name: "database",
+        props: { deletionProtectionEnabled: true, tags: { Name: "judokisa-pr-1" } },
+      },
+    ],
+  );
 });
