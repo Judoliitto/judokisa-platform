@@ -54,7 +54,7 @@ Apply [ADR-0003](adr/0003-database.md) to queries, writes and migrations.
 - Keep each transaction within 3,000 changed rows (indexes don't count). Bound the input so that one user action fits one transaction; batch larger jobs.
 - Use one DDL statement per migration step, separate from data changes.
 
-Migration lint covers migration files only. Exercise runtime SQL against PostgreSQL. The same integration tests can run on Aurora DSQL ([developer-experience.md §6.1](developer-experience.md#61-tests-on-aurora-dsql)).
+`pnpm sql-lint` refuses [what Aurora DSQL refuses](../packages/db/src/sql-lint.ts) in migrations and in the SQL written in application code. It can't see SQL built from variables or what a transaction does as a whole, and PostgreSQL accepts most of what DSQL refuses. Exercise runtime SQL against PostgreSQL. The same integration tests can run on Aurora DSQL ([developer-experience.md §6.1](developer-experience.md#61-tests-on-aurora-dsql)).
 
 ## 6. Transactions and idempotency
 

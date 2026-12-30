@@ -3,6 +3,9 @@
 // PostgreSQL accept: no triggers, extensions, stored procedures or sequences. What DSQL refuses
 // was tried on a cluster (#907).
 //
+// This file is where the list of refused features lives: add a rule here when a new one is found.
+// The same rules check the SQL in application code (bin/sql-lint-source.ts).
+//
 // The rules match statement text with comments and string contents blanked out, so a word in
 // a comment or a default value can't trigger or hide a finding.
 
@@ -115,8 +118,118 @@ export function splitStatements(sql: string): Statement[] {
 
 interface Rule {
   rule: string;
-  pattern: RegExp;
+  /** Matches the statement in upper case with single spaces, or tells whether it breaks the rule. */
+  pattern: RegExp | ((code: string) => boolean);
   message: string;
+  /** Only for migration files: application code writes data and owns its transactions. */
+  migrationsOnly?: boolean;
+}
+
+/** Splits at commas that are outside all parentheses and brackets. */
+function splitList(text: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const char = text[i] ?? "";
+    if (char === "(" || char === "[") depth += 1;
+    else if (char === ")" || char === "]") depth -= 1;
+    else if (char === "," && depth === 0) {
+      parts.push(text.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  parts.push(text.slice(start).trim());
+  return parts;
+}
+
+/** The text without anything in parentheses. */
+function outsideParentheses(text: string): string {
+  let depth = 0;
+  let result = "";
+  for (const char of text) {
+    if (char === "(") depth += 1;
+    else if (char === ")") depth -= 1;
+    else if (depth === 0) result += char;
+  }
+  return result.replace(/ +/g, " ");
+}
+
+const createTable = /^CREATE (?:(?:GLOBAL |LOCAL )?(?:TEMP |TEMPORARY |UNLOGGED )|FOREIGN )?TABLE /;
+const alterTable = /^ALTER TABLE (?:IF EXISTS )?(?:ONLY )?[^ ]+ (?:\* )?/;
+const tableConstraint = /^(CONSTRAINT|CHECK|UNIQUE|PRIMARY KEY|FOREIGN KEY|EXCLUDE|LIKE)\b/;
+
+/** The column list of a CREATE TABLE, table constraints left out. */
+function createdColumns(code: string): string[] {
+  const open = code.indexOf("(");
+  if (!createTable.test(code) || open === -1) return [];
+  let depth = 0;
+  let close = open;
+  for (; close < code.length; close += 1) {
+    if (code[close] === "(") depth += 1;
+    else if (code[close] === ")") depth -= 1;
+    if (depth === 0) break;
+  }
+  return splitList(code.slice(open + 1, close)).filter((part) => !tableConstraint.test(part));
+}
+
+/** The actions of an ALTER TABLE, e.g. "ADD COLUMN a text" and "DROP COLUMN b". */
+function alterActions(code: string): string[] {
+  const head = alterTable.exec(code)?.[0];
+  return head === undefined ? [] : splitList(code.slice(head.length));
+}
+
+/** The column definitions ("name type constraints") that ALTER TABLE adds. */
+function addedColumns(code: string): string[] {
+  return alterActions(code).flatMap((action) => {
+    const column = /^ADD (?:COLUMN )?(?:IF NOT EXISTS )?(.*)$/.exec(action)?.[1];
+    const isColumn =
+      column !== undefined && !tableConstraint.test(column) && !/^GENERATED\b/.test(column);
+    return isColumn ? [column] : [];
+  });
+}
+
+/** Whether a column's type, the words between its name and its constraints, is an array. */
+function isArrayType(definition: string): boolean {
+  const type = definition
+    .replace(/^[^ ]+ /, "")
+    .split(
+      /\b(?:DEFAULT|NOT|NULL|CHECK|REFERENCES|PRIMARY|UNIQUE|GENERATED|CONSTRAINT|COLLATE|USING)\b/,
+    )[0];
+  return /\[|\bARRAY\b/.test(type ?? "");
+}
+
+function hasArrayColumn(code: string): boolean {
+  const changed = alterActions(code).flatMap((action) => {
+    const change = /^ALTER (?:COLUMN )?([^ ]+) (?:SET DATA )?TYPE (.*)$/.exec(action);
+    return change ? [`${change[1] ?? ""} ${change[2] ?? ""}`] : [];
+  });
+  return [...createdColumns(code), ...addedColumns(code), ...changed].some(isArrayType);
+}
+
+function addsCheckedConstraint(code: string): boolean {
+  const unvalidated = alterActions(code).some((action) => {
+    const outside = outsideParentheses(action);
+    return (
+      /^ADD (?:CONSTRAINT [^ ]+ )?(?:CHECK|FOREIGN KEY)\b/.test(action) &&
+      !/\bNOT VALID\b/.test(outside)
+    );
+  });
+  // A constraint written on the new column can't be NOT VALID.
+  return (
+    unvalidated ||
+    addedColumns(code).some((column) => /\b(CHECK|REFERENCES)\b/.test(outsideParentheses(column)))
+  );
+}
+
+function isTemporaryOrCopiedTable(code: string): boolean {
+  const outside = outsideParentheses(code);
+  return (
+    /^CREATE (OR REPLACE )?(GLOBAL |LOCAL )?(TEMP|TEMPORARY|UNLOGGED)\b/.test(code) ||
+    (createTable.test(code) && /\bAS\b/.test(outside)) ||
+    // SELECT … INTO new_table is CREATE TABLE … AS by another name.
+    /^(SELECT|WITH)\b.*(?<!\b(INSERT|MERGE) )\bINTO\b/.test(outside)
+  );
 }
 
 const rules: Rule[] = [
@@ -150,32 +263,59 @@ const rules: Rule[] = [
   },
   {
     rule: "no-array-column",
-    pattern:
-      /^CREATE TABLE\b.*[(,] ?\S+ [A-Z]+( ?\([\d, ]+\))? ?\[|^ALTER TABLE\b.*\bADD (COLUMN )?\S+ [A-Z]+( ?\([\d, ]+\))? ?\[/,
+    pattern: hasArrayColumn,
     message: "DSQL has no array columns; use a child table or JSON (ADR-0003)",
   },
   {
     rule: "no-temporary-or-copied-table",
-    pattern: /^CREATE (GLOBAL |LOCAL )?(TEMP|TEMPORARY|UNLOGGED)\b|^CREATE TABLE [^(]+ AS\b/,
+    pattern: isTemporaryOrCopiedTable,
     message: "DSQL has no temporary tables and no CREATE TABLE … AS (ADR-0003)",
   },
   {
     rule: "not-valid",
-    pattern: /^ALTER TABLE\b.*\bADD (CONSTRAINT \S+ )?(CHECK|FOREIGN KEY)\b(?!.*\bNOT VALID\b)/,
-    message: "DSQL adds a CHECK or a foreign key to a table only with NOT VALID (ADR-0003)",
+    pattern: addsCheckedConstraint,
+    message:
+      "DSQL adds a CHECK or a foreign key to a table only with NOT VALID: add a column alone, then the constraint in its own step (ADR-0003)",
+  },
+  {
+    rule: "no-truncate",
+    pattern:
+      /^TRUNCATE (TABLE )?(ONLY )?[^ ,]+ ?($|,|\*|CASCADE\b|RESTRICT\b|RESTART\b|CONTINUE\b)/,
+    message: "DSQL has no TRUNCATE; use DELETE, within 3,000 rows a transaction (ADR-0003)",
+  },
+  {
+    rule: "no-isolation-level",
+    pattern: /\bISOLATION LEVEL (READ (UN)?COMMITTED|SERIALIZABLE)\b/,
+    message: "DSQL runs every transaction at REPEATABLE READ (ADR-0003)",
+  },
+  {
+    rule: "no-database",
+    pattern: /^CREATE DATABASE\b/,
+    message: "A DSQL cluster has one database; use a schema (ADR-0003)",
   },
   {
     rule: "no-transaction-control",
     pattern: /^(BEGIN|COMMIT|ROLLBACK|END|ABORT|START\s+TRANSACTION|SAVEPOINT|RELEASE)\b/,
     message: "The migration runner owns the transaction; leave out BEGIN and COMMIT",
+    migrationsOnly: true,
   },
   {
     rule: "ddl-only",
     pattern: /^(INSERT|UPDATE|DELETE|MERGE|TRUNCATE|COPY|SELECT|WITH|VALUES|TABLE)\b/,
     message:
       "A migration step is one DDL statement; data changes run as batched, idempotent jobs (operations.md §5.2)",
+    migrationsOnly: true,
   },
 ];
+
+/** The rules one statement breaks. */
+export function lintStatement(statement: Statement, source: "migration" | "code"): LintIssue[] {
+  const code = statement.code.toUpperCase().replace(/\s+/g, " ");
+  return rules
+    .filter(({ migrationsOnly }) => source === "migration" || migrationsOnly !== true)
+    .filter(({ pattern }) => (typeof pattern === "function" ? pattern(code) : pattern.test(code)))
+    .map(({ rule, message }) => ({ rule, message, line: statement.line }));
+}
 
 /** Lints one migration file's text. */
 export function lintMigration(sql: string): LintIssue[] {
@@ -191,12 +331,7 @@ export function lintMigration(sql: string): LintIssue[] {
       line: statements[1]?.line ?? 1,
     });
   }
-  for (const statement of statements) {
-    const code = statement.code.toUpperCase().replace(/\s+/g, " ");
-    for (const { rule, pattern, message } of rules) {
-      if (pattern.test(code)) issues.push({ rule, message, line: statement.line });
-    }
-  }
+  for (const statement of statements) issues.push(...lintStatement(statement, "migration"));
   return issues;
 }
 
