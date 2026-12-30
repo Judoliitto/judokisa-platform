@@ -1,55 +1,94 @@
 # Judokisa infrastructure
 
-From a fresh checkout with the repository's Node.js and pnpm versions, run these commands at the repository root.
+The AWS infrastructure in code: Pulumi in TypeScript, deployed only by CI. The reasons are in [ADR-0008](../specs/adr/0008-infrastructure-as-code-and-ci-cd.md), and what comes next is in [slice 0b](../specs/delivery-plan.md#slice-0b--cloud-foundation).
+
+| Where | What |
+|---|---|
+| `src/` | The resources of each environment |
+| `functions/` | Functions that a deploy starts |
+| `policy/` | Rules that every preview and deploy must pass |
+| `test/` | Offline tests of the resources and the rules |
+| [`bootstrap/`](bootstrap/README.md) | The setup of an AWS account. A person runs it, not CI |
+| `probe/`, `dsql-trial/` | Throwaway stacks for trying out AWS |
+
+## Checking a change
+
+Run at the repository root, after `pnpm install --frozen-lockfile`:
 
 ```sh
-pnpm install --frozen-lockfile
 pnpm infra:check
 ```
 
-The check type-checks and lints the package, then runs the stack entry point with Pulumi mocks and tests the rules of the policy pack. It needs no AWS credentials, state backend, Pulumi CLI, or running app. If you remove `retentionInDays` from the API log group in `src/logging.ts`, the test reports that `api-logs` must declare retention between 1 and 30 days.
+It checks types and lint, builds the stack with Pulumi mocks and tests the policies. It needs no AWS credentials, Pulumi CLI or running app. It doesn't compare the code with AWS: the first comparison is the Preview job after the merge.
 
-The account setup for CI and a test of it are in [bootstrap/](bootstrap/README.md).
+## What runs on staging
+
+```mermaid
+flowchart LR
+  subgraph GitHub
+    CI[Deploy staging]
+  end
+  subgraph AWS["AWS staging account, eu-north-1"]
+    State[(Pulumi state<br/>S3 + KMS key)]
+    Setup[database-setup<br/>Lambda]
+    Check[database-check<br/>Lambda]
+    DB[(Aurora DSQL)]
+    Logs[CloudWatch logs<br/>30 days]
+  end
+  CI -- previews and deploys --> State
+  CI -- starts --> Setup
+  CI -- starts --> Check
+  Setup -- as admin --> DB
+  Check -- as judokisa_api --> DB
+  Setup --> Logs
+  Check --> Logs
+```
+
+| Resource | Purpose | Who can use it |
+|---|---|---|
+| Aurora DSQL cluster | [The database](#the-database). Has no tables yet | The IAM roles of the two functions |
+| `database-setup` | Makes the API's database role and corrects its rights | The deploy starts it |
+| `database-check` | Shows that the API's role can connect, and can't make tables | The deploy starts it |
+| Log groups `api` and `database` | Logs, kept for 30 days | People with access to the account |
+| State bucket, KMS key, deploy and preview roles | What CI needs. Made by [bootstrap](bootstrap/README.md) | CI, from its protected environments |
+
+There is no website, API or other public address yet. **Update this section in the same pull request as the resources.**
+
+For the exact resources, see the log of the last run of Deploy staging, or `.pulumi/stacks/judokisa/staging.json` in the state bucket, which needs access to the account. Both show what Pulumi remembers, not what is in AWS at the moment.
 
 ## Deploying to staging
 
-Only CI deploys, with the workflow [Deploy staging](../.github/workflows/deploy-staging.yml). It starts by itself after a merge to `main`. To deploy the newest `main` again by hand, use **Actions → Deploy staging → Run workflow**. It has three jobs, and one run at a time:
+[Deploy staging](../.github/workflows/deploy-staging.yml) starts by itself after a merge to `main`, one run at a time:
 
-1. **Ready to deploy?** lets a commit through when its checks on `main` have passed, `main` has nothing newer, and something other than documentation has changed since the last deploy ([deploy-gate.mjs](../tools/ci/deploy-gate.mjs)). Its log says why it did or didn't. Checks and Local stack each start a run when they finish, so the first of the two normally ends here. A run started by hand skips only the last condition.
-2. **Preview** signs in with the preview role, compares the code with the state in S3 and runs the [policy pack](policy/index.ts). It then tries a deletion, also only as a preview, which the database's lock must stop. If a policy is broken or the lock is missing, it fails, and nothing is deployed.
-3. **Deploy** signs in with the deploy role and runs `pulumi up`, with the same policies.
+1. **Ready to deploy?** The checks on `main` have passed, `main` has nothing newer, and something other than documentation has changed since the last deploy. The log says why a commit was let through or not. Checks and Local stack each start a run, so the first of the two normally ends here ([deploy-gate.mjs](../tools/ci/deploy-gate.mjs)).
+2. **Preview** compares the code with the state and runs the [policies](policy/index.ts). It also tries to delete the database, only as a preview, which the lock must stop. If anything fails, nothing is deployed.
+3. **Deploy** makes the changes with the same policies, and then starts the two database functions.
 
-The logs are public, so they show each resource and the kind of change, but no property values.
+**By hand:** use **Actions → Deploy staging → Run workflow**. This deploys the newest `main`, also when only documentation has changed.
 
-**Once per account,** before the first deploy, run the workflow with **Only create the empty stack** ticked. It only creates the empty stack. If a later run says that the stack doesn't exist, don't create it again: the state has been lost or is out of reach, and a new stack would try to create everything a second time.
+**The first deploy to a new account:** run the workflow once with **Only create the empty stack** ticked. If a later run says that the stack doesn't exist, don't create it again. The state is lost or out of reach, and an empty stack would create everything a second time.
 
-`Pulumi.staging.yaml` has plain settings only. The key that encrypts secret values in the state is itself encrypted with KMS and kept in the state, not in this public repository. `PULUMI_FALLBACK_TO_STATE_SECRETS_MANAGER` tells Pulumi to read it from there.
+**Public logs:** they show each resource and the kind of change, but no property values.
 
-### What is deployed
+**Secrets:** `Pulumi.staging.yaml` has plain settings only. The key for secret values is encrypted with KMS and kept in the state. `PULUMI_FALLBACK_TO_STATE_SECRETS_MANAGER` tells Pulumi to read it from there.
 
-- **The log of the last run** of Deploy staging shows what changed, and which resources are unchanged.
-- **The state** lists every resource with its settings: `.pulumi/stacks/judokisa/staging.json` in the account's state bucket. It needs access to the AWS account.
+## The database
 
-Both show what Pulumi remembers, not what is in AWS at the moment.
+**Locks.** A deploy can't delete or replace the database. Pulumi's `protect` stops it in the preview, and AWS refuses to delete the cluster. The policy `protected-database` requires both, except for clusters whose name starts with `throwaway-`.
 
-### The database
+To really delete a database, take a backup. Then turn off both locks in one pull request, with an exception to the policy, and remove the cluster in the next one.
 
-A deploy can't delete or replace the database (`src/database.ts`). Two locks stop it: Pulumi's `protect` fails the preview, so nothing is deployed, and AWS itself refuses to delete the cluster. The policy `protected-database` fails a preview where either lock is missing. Only a cluster whose name starts with `throwaway-` may be without them.
+**Roles.** `admin` owns the tables, which are in the schema `judokisa`. The API connects as `judokisa_api`, which has only the rights in [roles.ts](../packages/db/src/roles.ts), and only the API's IAM role may use it.
 
-To really delete a database, first turn off both locks in one pull request, with an exception to the policy, and remove the cluster in the next one. Take a backup before that.
+**Functions.** The deploy role has no direct right to connect to the database, so the deploy starts `database-setup` and `database-check` ([database.ts](functions/database.ts)). They take no input, so nobody can send them SQL, and answer only with yes or no and an error code.
 
-**Its roles.** `admin` owns the tables. The API connects as `judokisa_api`, which has only the rights in [roles.ts](../packages/db/src/roles.ts), and only the API's IAM role may use it. The deploy role can't connect to the database itself, so the last step of a deploy starts two small functions ([database.ts](functions/database.ts)):
+## When something is wrong
 
-- `database-setup` signs in as `admin`, and makes the role or corrects its rights. It takes no input, so nobody can send it SQL.
-- `database-check` signs in as the API, and checks that the connection works and that the role can't make tables.
+"The refresh box" is **Read the real settings from AWS first** in Run workflow.
 
-Both answer only with yes or no and an error code. Our tables are in the schema `judokisa`.
-
-### When something is wrong
-
-- **Someone changed a setting by hand (drift).** A normal run doesn't notice, because it compares the code only with the state. First decide which value is right. If it's the manual one, put it in the code before the next step. Then run Deploy staging with **Read the real settings from AWS first** ticked. It reads AWS, shows the difference and puts back what the code says.
-- **A deploy failed halfway.** Fix the cause and run it again. If Pulumi and AWS disagree about what was made, tick the same box.
-- **"The stack is currently locked".** Another run is working on the stack, or a run was stopped before it could remove its lock. Check that no Deploy staging run is in progress. Then a person with access to the account deletes the file under `.pulumi/locks/` for `judokisa/staging` in the state bucket, and runs the workflow again with the refresh box ticked.
-- **The state file is damaged or lost.** The bucket keeps old versions, so a person with access restores the newest good one, and then runs the workflow with the refresh box ticked. Don't create the stack again.
-
-A Pulumi preview uses the target stack's configuration and state to show the proposed changes. It exercises provider and policy-pack integration and requires access to the state backend and AWS. A sandbox deployment then verifies runtime behavior in AWS. See [slice 0b](../specs/delivery-plan.md#slice-0b--cloud-foundation) for the rollout.
+| Problem | What to do |
+|---|---|
+| **Someone changed a setting by hand (drift).** A normal run doesn't notice, because it compares the code only with the state | Decide which value is right. If it is the manual one, put it in the code first. Then run with the refresh box ticked: it shows the difference and puts back what the code says |
+| **A deploy failed halfway** | Fix the cause and run it again. If Pulumi and AWS disagree about what was made, tick the refresh box |
+| **"The stack is currently locked"** | Check that no run of Deploy staging is in progress. Then a person with access to the account deletes the file under `.pulumi/locks/` for `judokisa/staging` in the state bucket, and runs with the refresh box ticked |
+| **The state is damaged or lost** | A person with access restores the newest good version from the bucket, and runs with the refresh box ticked. Don't create the stack again |
