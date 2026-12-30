@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { CountBadge, type CountBadgeProps } from "./CountBadge.tsx";
 import { cx } from "./classes.ts";
 import { Link } from "./Link.tsx";
 
@@ -8,6 +9,8 @@ export interface TabNavItem {
   label: string;
   /** The page shown now: marked with aria-current="page" and the underline. */
   current?: boolean;
+  /** When set, the tab reserves a badge slot even at zero, so a change doesn't move the tabs. */
+  count?: CountBadgeProps;
 }
 
 export interface TabNavProps {
@@ -114,6 +117,11 @@ export function TabNav({ label, items, overflow = "wrap", isInContent = false }:
               {...(item.current ? { "aria-current": "page" as const } : {})}
             >
               {item.label}
+              {item.count && (
+                <span className="ml-2 inline-flex w-8 shrink-0 justify-center">
+                  <CountBadge {...item.count} variant="tab" />
+                </span>
+              )}
             </Link>
           </li>
         ))}

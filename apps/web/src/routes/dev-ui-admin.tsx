@@ -1,4 +1,5 @@
-import { PageShell, type NavigationLink } from "@judokisa/ui";
+import { Button, PageShell, TabNav, type NavigationLink } from "@judokisa/ui";
+import { useState } from "react";
 import { data, useLocation } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
 import { DevUiAdmin } from "../components/DevUiAdmin";
@@ -25,7 +26,18 @@ export default function DevUiAdminPage() {
   const locale: Locale = isLocale(current) ? current : "fi";
   const other: Locale = locale === "fi" ? "en" : "fi";
   const { pathname, search } = useLocation();
-  const name = new URLSearchParams(search).get("nimi") === "pitka" ? NAMES.long : NAMES.short;
+  const parameters = new URLSearchParams(search);
+  const name = parameters.get("nimi") === "pitka" ? NAMES.long : NAMES.short;
+  const isRequestsTab = parameters.has("pyynnot");
+  const [count, setCount] = useState(2);
+  const [bottomNav, setBottomNav] = useState(true);
+  const countBadge = { count, label: t("nav.waitingDecisions", { count }) };
+  const tabHref = (requests: boolean) => {
+    const query = new URLSearchParams(search);
+    if (requests) query.set("pyynnot", "");
+    else query.delete("pyynnot");
+    return query.size ? `${pathname}?${query.toString()}` : pathname;
+  };
 
   const site = navigationLinks(
     locale,
@@ -61,6 +73,8 @@ export default function DevUiAdminPage() {
       links={links}
       section="admin"
       currentHref={pathname}
+      adminCount={{ ...countBadge, menuLabel: t("nav.adminWaitingDecisions", { count }) }}
+      bottomNav={bottomNav}
       session={{ state: "signedIn", name, mayAdminister: true, onSignOut: () => undefined }}
       language={{
         current: { lang: locale, label: t("common.languageName") },
@@ -85,10 +99,46 @@ export default function DevUiAdminPage() {
     >
       <title>{t("devUi.admin.heading")}</title>
       <meta name="robots" content="noindex" />
+      <TabNav
+        label={t("devUi.admin.tabNav")}
+        overflow="scroll"
+        items={[
+          { href: tabHref(false), label: t("admin.users.title"), current: !isRequestsTab },
+          {
+            href: tabHref(true),
+            label: t("devUi.admin.requests"),
+            current: isRequestsTab,
+            count: countBadge,
+          },
+        ]}
+      />
       <div className="mx-auto flex max-w-page flex-col gap-8 px-4 py-6 lg:px-10 lg:py-8">
         <h1 className="text-title font-extrabold wrap-anywhere text-navy-600 uppercase italic hyphens-auto">
           {t("devUi.admin.heading")}
         </h1>
+        <div className="flex flex-wrap gap-3">
+          {[0, 2, 112].map((exampleCount) => (
+            <Button
+              key={exampleCount}
+              variant="secondary"
+              aria-pressed={count === exampleCount}
+              onPress={() => {
+                setCount(exampleCount);
+              }}
+            >
+              {t("devUi.admin.showCount", { count: exampleCount })}
+            </Button>
+          ))}
+          <Button
+            variant="secondary"
+            aria-pressed={bottomNav}
+            onPress={() => {
+              setBottomNav((visible) => !visible);
+            }}
+          >
+            {t("devUi.admin.bottomNav")}
+          </Button>
+        </div>
         <DevUiAdmin />
       </div>
     </PageShell>

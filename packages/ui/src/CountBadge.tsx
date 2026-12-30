@@ -1,21 +1,42 @@
+import { cx } from "./classes.ts";
+
 export interface CountBadgeProps {
-  /** How many wait for the reader. The page draws nothing at zero. */
+  /** How many wait for the reader. Nothing is drawn at zero. */
   count: number;
-  /** The count in words, from the message catalogue: a screen reader hears this, not the number. */
+  /** The full count in words, from the message catalogue. */
   label: string;
 }
 
-/** The number of waiting things on a row (design-system.md §5). */
-export function CountBadge({ count, label }: CountBadgeProps) {
+const STYLES = {
+  outline: "min-w-7 border-2 border-navy-600 px-2 text-navy-600",
+  tab: "min-w-6 border-2 border-navy-600 px-1 text-label text-navy-600",
+  filled: "min-w-6 border border-navy-600 bg-navy-600 px-1 text-label text-on-navy",
+  onNavy: "min-w-6 border border-sky-500 bg-sky-500 px-1 text-label text-navy-800",
+};
+
+/** The number of waiting things (design-system.md §5). */
+export function CountBadge({
+  count,
+  label,
+  variant = "outline",
+  showLabel = false,
+}: CountBadgeProps & { variant?: keyof typeof STYLES; showLabel?: boolean }) {
+  if (count <= 0) return null;
+
   return (
     <>
+      <span className={showLabel ? "min-w-0 text-label text-muted normal-case" : "sr-only"}>
+        {label}
+      </span>
       <span
         aria-hidden="true"
-        className="min-w-7 rounded-full border-2 border-navy-600 px-2 text-center font-bold text-navy-600"
+        className={cx(
+          "shrink-0 rounded-full text-center font-bold tracking-normal whitespace-nowrap tabular-nums",
+          STYLES[variant],
+        )}
       >
-        {count}
+        {count > 99 ? "99+" : count}
       </span>
-      <span className="sr-only">{label}</span>
     </>
   );
 }

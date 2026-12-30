@@ -1,4 +1,5 @@
 import { Button as AriaButton } from "react-aria-components";
+import { CountBadge, type CountBadgeProps } from "./CountBadge.tsx";
 import { cx } from "./classes.ts";
 import { CalendarDays, Menu, Search, User, type LucideIcon } from "./icons.ts";
 import { BAR_ACTIVE, BAR_IDLE, BAR_ITEM, Link } from "./Link.tsx";
@@ -13,6 +14,7 @@ export interface BottomNavProps {
   section?: NavigationSection | undefined;
   /** "Valikko". */
   menuLabel: string;
+  menuCount?: CountBadgeProps | undefined;
   /** While Valikko is open, its button is the active item. */
   isMenuOpen: boolean;
   onMenuPress: () => void;
@@ -37,9 +39,11 @@ export function BottomNav({
   links,
   section,
   menuLabel,
+  menuCount,
   isMenuOpen,
   onMenuPress,
 }: BottomNavProps) {
+  const count = menuCount && menuCount.count > 0 ? menuCount : undefined;
   return (
     <nav
       aria-label={label}
@@ -70,12 +74,22 @@ export function BottomNav({
           })}
         <li className="flex min-w-0 flex-1">
           <AriaButton
+            {...(count && { "aria-label": `${menuLabel}, ${count.label}` })}
             aria-haspopup="dialog"
             aria-expanded={isMenuOpen}
             onPress={onMenuPress}
             className={cx("cursor-pointer", BAR_ITEM, isMenuOpen ? BAR_ACTIVE : BAR_IDLE)}
           >
-            <Menu aria-hidden="true" className="size-6" />
+            {count ? (
+              <span className="relative inline-flex">
+                <Menu aria-hidden="true" className="size-6" />
+                <span className="absolute -top-1 left-4 rounded-full leading-none outline-2 outline-bg">
+                  <CountBadge {...count} variant="filled" />
+                </span>
+              </span>
+            ) : (
+              <Menu aria-hidden="true" className="size-6" />
+            )}
             {menuLabel}
           </AriaButton>
         </li>
