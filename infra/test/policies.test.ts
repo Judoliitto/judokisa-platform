@@ -161,11 +161,13 @@ const cases: Record<string, { label: string; stack: Declared[]; reports: string[
       ],
       reports: [],
     },
-    ...["*", "*:*", "**", ["dsql:DbConnect", "*"]].map((Action) => ({
-      label: `rejects the action ${JSON.stringify(Action)}`,
-      stack: [role([{ ...narrow, Action }])],
-      reports: [everyAction],
-    })),
+    ...["*", "*:*", "**", "*:Get*", "*:DeleteTable", "s?:GetObject", ["dsql:DbConnect", "*"]].map(
+      (Action) => ({
+        label: `rejects the action ${JSON.stringify(Action)}`,
+        stack: [role([{ ...narrow, Action }])],
+        reports: [everyAction],
+      }),
+    ),
     ...["*", "arn:*", "arn:aws", "arn:aws:*:*:*:*", [arn, "*"]].map((Resource) => ({
       label: `rejects the resource ${JSON.stringify(Resource)}`,
       stack: [role([{ ...narrow, Resource }])],

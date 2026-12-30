@@ -122,13 +122,26 @@ For the exact resources, see the log of the last run of Deploy staging, or `.pul
 
 ## The database
 
-**Locks.** A deploy can't delete or replace the database. Pulumi's `protect` stops it in the preview, and AWS refuses to delete the cluster. The policy `protected-database` requires both, except for clusters whose name starts with `throwaway-`.
-
-To really delete a database, take a backup. Then turn off both locks in one pull request, with an exception to the policy, and remove the cluster in the next one.
+**Locks.** A deploy can't delete or replace the database. Pulumi's `protect` stops it in the preview, and AWS refuses to delete the cluster. The policy `protected-database` requires both, except for clusters whose `Name` tag starts with `throwaway-`, as the trials' do. To get past them on purpose, see [Deleting the database](#deleting-the-database).
 
 **Roles.** `admin` owns the tables, which are in the schema `judokisa`. The API connects as `judokisa_api`, which has only the rights in [roles.ts](../packages/db/src/roles.ts), and only the API's IAM role may use it.
 
 **Functions.** The deploy role has no direct right to connect to the database, so the deploy starts `database-setup` and `database-check` ([database.ts](functions/database.ts)). They take no input, so nobody can send them SQL, and answer only with yes or no and an error code.
+
+### Deleting the database
+
+The policy has no exception for one cluster, so deleting takes two pull requests. Both are labelled `needs-decision` and Markus merges them ([AGENTS.md](../AGENTS.md#boundaries)). Merge nothing else in between.
+
+1. **Back up.** A person with access to the account makes a full backup with AWS Backup, restores it into a second cluster, checks the data there and then deletes that copy. A backup fails while the cluster is *Idle* or *Inactive*, so connect to it first. Don't count on point-in-time recovery: after a deletion, AWS keeps it only for the recovery period. Whether an AWS Backup copy outlives its cluster hasn't been checked, so find that out before relying on it.
+2. **Unlock.** In [database.ts](src/database.ts), set `deletionProtectionEnabled` and `protect` to `false`. Take `protectedDatabase` out of the list in [policies.ts](policy/policies.ts), which switches the rule off for every database, and update what [stack.test.ts](test/stack.test.ts) expects. The deploy only updates the cluster.
+3. **Remove.** Remove the cluster and everything that uses it, and put `protectedDatabase` back. Also remove the step "Check that the database can't be deleted" from [Deploy staging](../.github/workflows/deploy-staging.yml). It reads the locks from the deployed state, so after pull request 1 it fails every Preview, also one that makes a new database in place of the old one. Bring the step back with the next database.
+
+**What a reviewer checks:**
+
+- The `Name` tag doesn't change. A name that starts with `throwaway-` switches `protected-database` off without any change to the policy, and the deploy shows only an update. Refuse it on a cluster with data that we keep.
+- Only `protected-database` is taken out, and only the cluster that is meant to go is unlocked.
+- The description says that the backup was restored and checked.
+- The expected deploy of pull request 1 has no replacement and no deletion, and that of pull request 2 deletes only what it lists.
 
 ## When something is wrong
 
