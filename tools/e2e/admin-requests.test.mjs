@@ -285,11 +285,17 @@ it("shows a retriable error and the English page and dialog", async () => {
     await page.unroute("**/admin/guardian-requests");
     await page.getByRole("button", { name: "Try again" }).click();
     await page.getByRole("list", { name: "Guardian requests" }).waitFor();
-    await page.getByRole("button", { name: /Approve: .*Veeti Laine/ }).click();
+    const opener = page.getByRole("button", { name: /Approve: .*Veeti Laine/ });
+    await opener.click();
     await dialog(page).getByRole("button", { name: "Approve as guardian" }).waitFor();
     await assertAccessible(page);
     await page.keyboard.press("Escape");
-    assert.equal(await focused(page.getByRole("button", { name: /Approve: .*Veeti Laine/ })), true);
+    await dialog(page).waitFor({ state: "hidden" });
+    const label = await opener.getAttribute("aria-label");
+    await page.waitForFunction(
+      (name) => document.activeElement?.getAttribute("aria-label") === name,
+      label,
+    );
   });
 });
 

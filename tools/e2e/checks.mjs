@@ -130,13 +130,13 @@ export async function layoutProblems(page) {
     }
 
     const floatingBars = [
-      ...document.querySelectorAll("[data-bottom-nav], [data-action-bar]"),
+      ...document.querySelectorAll("[data-bottom-nav], [data-action-bar], [data-tab-nav]"),
     ].filter((bar) => ["fixed", "sticky"].includes(getComputedStyle(bar).position));
     const barOf = (element) => floatingBars.find((bar) => bar.contains(element));
     for (const [index, a] of lines.entries()) {
       for (const b of lines.slice(index + 1)) {
         if (a.element === b.element) continue;
-        // The page scrolls behind the bottom navigation or the task's own sticky actions.
+        // The page scrolls behind sticky tabs, the bottom navigation or the task’s own actions.
         if (barOf(a.element) !== barOf(b.element)) continue;
         const x = Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.left, b.rect.left);
         const y = Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.top, b.rect.top);
