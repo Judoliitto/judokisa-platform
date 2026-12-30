@@ -8,9 +8,9 @@ export interface MedalProps {
 }
 
 const TONES: Record<number, string> = {
-  1: "bg-medal-gold text-ink",
-  2: "bg-medal-silver text-ink",
-  3: "bg-medal-bronze text-ink",
+  1: "bg-medal-gold text-ink shadow-medal",
+  2: "bg-medal-silver text-ink shadow-medal",
+  3: "bg-medal-bronze text-ink shadow-medal",
 };
 
 /** A placement as a circle with its number, never by colour alone (BR-UI-009). */
