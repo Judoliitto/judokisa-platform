@@ -43,20 +43,27 @@ A broken rule stops the check, the preview and the deploy, and the message names
 
 ## What runs on staging
 
-A database, and two functions that prepare and check it. The website and the API aren't there yet, and the internet can't reach anything of ours.
+The API at a public address, its database with the sample data, and two functions that prepare and check the database. The website isn't there yet.
 
 ```mermaid
 flowchart LR
+  internet([Internet])
   deploy([Deploy])
   subgraph aws["AWS staging account, eu-north-1"]
+    gateway[API Gateway<br/>public address, request limit]
+    api[api<br/>Lambda]
     setup[database-setup<br/>Lambda]
     check[database-check<br/>Lambda]
     db[(Database<br/>Aurora DSQL)]
     logs[(Logs<br/>CloudWatch)]
   end
+  internet -- HTTPS --> gateway
+  gateway -- starts --> api
+  api -- as judokisa_api --> db
+  api -- writes --> logs
   deploy -- starts --> setup
   deploy -- starts --> check
-  setup -- as admin --> db
+  setup -- as admin: tables,<br/>rights, sample data --> db
   check -- as judokisa_api --> db
   setup -- writes --> logs
   check -- writes --> logs
@@ -64,12 +71,14 @@ flowchart LR
 
 | Resource | What it is for | Who can use it | Code |
 |---|---|---|---|
-| Database | [The database](#the-database). Has no tables yet | The IAM roles of the two functions, each with its own database role | [database.ts](src/database.ts) |
-| `database-setup` | Makes the API's database role and corrects its rights. Its IAM role, `judokisa-app-staging-database-setup`, may connect as `admin` (`dsql:DbConnectAdmin`) | The deploy role | [database-functions.ts](src/database-functions.ts) |
-| `database-check` | Shows that the API's role can connect, and can't make tables. It uses the API's own IAM role, `judokisa-app-staging-api`, which may connect only as `judokisa_api` (`dsql:DbConnect`) | The deploy role | [database-functions.ts](src/database-functions.ts) |
-| Logs | Two log groups, kept for 30 days: `/judokisa/staging/api` (`api-logs` in the code) and `/judokisa/staging/database` (`database-logs`) | `database-check` writes to the first, with the API's role, and `database-setup` to the second. People with access to the account read them | [logging.ts](src/logging.ts) |
+| API Gateway | The API's public address. Passes every request to `api`, at most 20 a second and 40 at once for all callers together | Anybody on the internet | [api.ts](src/api.ts) |
+| `api` | [The API](#the-api). Uses the IAM role `judokisa-app-staging-api`, which may connect to the database only as `judokisa_api` (`dsql:DbConnect`) | Only API Gateway, and the deploy role | [api.ts](src/api.ts) |
+| Database | [The database](#the-database). Has the sample data | The IAM roles of the functions, with two database roles | [database.ts](src/database.ts) |
+| `database-setup` | Runs the [migrations](#migrations-and-sample-data), makes the API's database role, corrects its rights and loads the sample data. Its IAM role, `judokisa-app-staging-database-setup`, may connect as `admin` (`dsql:DbConnectAdmin`) | The deploy role, which starts it inside the deploy | [database-functions.ts](src/database-functions.ts) |
+| `database-check` | Shows that the API's role can connect, and can't make tables. It uses the IAM role of `api` | The deploy role | [database-functions.ts](src/database-functions.ts) |
+| Logs | Two log groups, kept for 30 days: `/judokisa/staging/api` (`api-logs` in the code) and `/judokisa/staging/database` (`database-logs`) | `api` and `database-check` write to the first, with the API's role, and `database-setup` to the second. People with access to the account read them | [logging.ts](src/logging.ts) |
 
-**Not built yet:** the API behind API Gateway, the website with CloudFront, sign-in, email and nightly jobs ([slice 0b](../specs/delivery-plan.md#slice-0b--cloud-foundation)).
+**Not built yet:** the website with CloudFront, sign-in, email and nightly jobs ([slice 0b](../specs/delivery-plan.md#slice-0b--cloud-foundation)).
 
 ### How a change gets there
 
@@ -110,7 +119,7 @@ For the exact resources, see the log of the last run of Deploy staging, or `.pul
 
 1. **Ready to deploy?** The checks on `main` have passed, `main` has nothing newer, and something other than documentation has changed since the last deploy. The log says why a commit was let through or not. Checks and Local stack each start a run, so the first of the two normally ends here ([deploy-gate.mjs](../tools/ci/deploy-gate.mjs)).
 2. **Preview** compares the code with the state and runs the [policies](policy/index.ts). It also tries to delete the database, only as a preview, which the lock must stop. If anything fails, nothing is deployed.
-3. **Deploy** makes the changes with the same policies, and then starts the two database functions.
+3. **Deploy** makes the changes with the same policies. It starts `database-setup` before it updates the API, so new code never runs without its tables, and a failed migration leaves the old code running. Then it starts `database-check` and calls the API from the internet, which must answer with rows from the database ([call-api.sh](functions/call-api.sh)).
 
 **By hand:** use **Actions → Deploy staging → Run workflow**. This deploys the newest `main`, also when only documentation has changed.
 
@@ -120,13 +129,42 @@ For the exact resources, see the log of the last run of Deploy staging, or `.pul
 
 **Secrets:** `Pulumi.staging.yaml` has plain settings only. The key for secret values is encrypted with KMS and kept in the state. `PULUMI_FALLBACK_TO_STATE_SECRETS_MANAGER` tells Pulumi to read it from there.
 
+## The API
+
+**Package.** The deploy builds it from `apps/api` ([lambda-package.ts](../apps/api/bundle/lambda-package.ts)). To try it without AWS, run `pnpm infra:package`.
+
+**Address.** It is in the log of each deploy, in the step "Call the API from the internet". AWS makes a new address for a new API, and apps contain the address, so Pulumi's `protect` stops a deploy that would delete or replace it. It isn't a lock in AWS.
+
+**Who gets an answer.** Everybody, because staging is in open mode (Q208). The API itself authorizes each request. A new environment needs its own mode in [api.ts](src/api.ts), and can't be deployed without one.
+
+**Limit.** Over the limit, API Gateway answers 429 before the API starts. AWS doesn't promise the exact number. The limit also caps the cost ([architecture.md §7](../specs/architecture.md#7-cost-guardrails)).
+
 ## The database
 
 **Locks.** A deploy can't delete or replace the database. Pulumi's `protect` stops it in the preview, and AWS refuses to delete the cluster. The policy `protected-database` requires both, except for clusters whose `Name` tag starts with `throwaway-`, as the trials' do. To get past them on purpose, see [Deleting the database](#deleting-the-database).
 
 **Roles.** `admin` owns the tables, which are in the schema `judokisa`. The API connects as `judokisa_api`, which has only the rights in [roles.ts](../packages/db/src/roles.ts), and only the API's IAM role may use it.
 
-**Functions.** The deploy role has no direct right to connect to the database, so the deploy starts `database-setup` and `database-check` ([database.ts](functions/database.ts)). They take no input, so nobody can send them SQL, and answer only with yes or no and an error code.
+**Functions.** The deploy role has no direct right to connect to the database, so the deploy starts `database-setup` and `database-check` ([database.ts](functions/database.ts)). They take no input, so nobody can send them SQL. They answer only with yes or no, and on an error with the step and a code.
+
+### Migrations and sample data
+
+`database-setup` runs the migrations that the database doesn't have yet, brings the API's rights up to date and loads the [sample data](../packages/db/seed/README.md). The deploy starts it only when its code, a migration, the sample data or a setting has changed. Nobody runs migrations by hand.
+
+- **A merged migration can't be edited.** The next deploy would stop, because the database already has the old one. Add a new migration instead.
+- **The sample data only adds rows.** Rows that are there already stay as they are, so an edit in the seed files doesn't reach staging until its database is emptied ([#980](https://github.com/Judoliitto/judokisa-platform/issues/980)).
+- **Only staging gets sample data.** The code names the environment, and the function refuses it everywhere else.
+- **The results of Turun Syysjudo 2026** are imported only on the local stack.
+
+### Keys for the API's testers
+
+A person with admin access to the account makes, lists and revokes them (`BR-API-023`). Sign in with `aws login --region eu-north-1`, and then, at the repository root:
+
+```sh
+infra/functions/app-key.sh staging make tester-1 2027-01-31
+```
+
+`list` and `revoke <key ID>` work in the same way. The new key is shown once. Sign out with `aws logout`.
 
 ### Deleting the database
 
@@ -151,5 +189,7 @@ The policy has no exception for one cluster, so deleting takes two pull requests
 |---|---|
 | **Someone changed a setting by hand (drift).** A normal run doesn't notice, because it compares the code only with the state | Decide which value is right. If it is the manual one, put it in the code first. Then run with the refresh box ticked: it shows the difference and puts back what the code says |
 | **A deploy failed halfway** | Fix the cause and run it again. If Pulumi and AWS disagree about what was made, tick the refresh box |
+| **"Database setup failed at …"** | The text names the step or the migration, and a code. The old API code is still running, but the migrations before the failed one stay. Fix the cause in a new pull request. The next deploy continues from the failed migration, which can be edited because it was never applied |
+| **"Database setup failed at …: 42P07" or "42701"** (the table or column exists already) | The run may have ended between a migration and the note that it was done. A person with access to the account compares the table with the migration before anything else is merged |
 | **"The stack is currently locked"** | Check that no run of Deploy staging is in progress. Then a person with access to the account deletes the file under `.pulumi/locks/` for `judokisa/staging` in the state bucket, and runs with the refresh box ticked |
 | **The state is damaged or lost** | A person with access restores the newest good version from the bucket, and runs with the refresh box ticked. Don't create the stack again |

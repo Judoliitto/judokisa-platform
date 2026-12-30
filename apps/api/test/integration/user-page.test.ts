@@ -17,6 +17,9 @@ import {
 import { throwAwayDatabase } from "@judokisa/db/testing";
 import { createApp } from "../../src/app.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
+import type { NotificationMessage } from "../../src/notifications/message.ts";
+import { createNotifications } from "../../src/notifications/service.ts";
+import type { Services } from "../../src/route.ts";
 import { routes } from "../../src/routes/index.ts";
 import { readContract } from "../contract.ts";
 import { insertDelegation, setDelegationStatus } from "../delegation-rows.ts";
@@ -116,12 +119,18 @@ async function send(
     body,
     headers,
     runner = transactions,
-  }: { body?: unknown; headers?: Record<string, string>; runner?: TransactionRunner } = {},
+    notifications = testIntegrations(clock).notifications,
+  }: {
+    body?: unknown;
+    headers?: Record<string, string>;
+    runner?: TransactionRunner;
+    notifications?: Services["notifications"];
+  } = {},
 ) {
   const token = caller && (await identity.signInAccount(account(caller))).accessToken;
   const app = createApp({
     routes,
-    services: { ...testIntegrations(clock), db: db.pool(), clock, identity, transactions: runner },
+    services: { notifications, db: db.pool(), clock, identity, transactions: runner },
     logSink: (line) => logs.push(line),
   });
   return app.request(`/api/v1${path}`, {
@@ -385,23 +394,67 @@ describe("a person's page and history for Administrators", () => {
         person("eetu"),
       ]);
 
-      const revoke = (id: string, version: string) =>
-        send("kaisa", "POST", `/delegations/${id}/revoke`, { headers: { "if-match": version } });
-      assert.equal((await revoke(guardian.id, guardian.version)).status, 200);
-      assert.equal((await send("sanna", "GET", `/persons/${person("eetu")}`)).status, 404);
-      assert.ok(
-        (await history("eetu")).items.some(({ action }) => action === "delegation_revoked"),
-      );
-
-      const iidaRegistrations = () =>
+      const revoke = (id: string, version: string, notifications?: Services["notifications"]) =>
+        send("kaisa", "POST", `/delegations/${id}/revoke`, {
+          headers: { "if-match": version },
+          ...(notifications ? { notifications } : {}),
+        });
+      const registrationsFor = (whom: Name) =>
         query(
           "SELECT e.* FROM entries e JOIN entry_participants p ON p.entry_id = e.id WHERE p.person_id = $1 ORDER BY e.id",
-          [person("iida")],
+          [person(whom)],
         );
-      const registrations = await iidaRegistrations();
-      assert.ok(registrations.length > 0);
+
+      const entry = id(4692);
+      try {
+        await query(
+          `INSERT INTO entries (id, competition_id, category_id, weight_class, status,
+             registered_by_account_id, registered_via, created_at, updated_at)
+           VALUES ($1, $2, $3, '-30', 'registered', $4, 'guardian', $5, $5)`,
+          [entry, id(202), id(40206), account("sanna"), start],
+        );
+        await query(
+          `INSERT INTO entry_participants (id, entry_id, person_id, position, created_at, updated_at)
+           VALUES ($1, $1, $2, 1, $3, $3)`,
+          [entry, person("eetu"), start],
+        );
+        const registrations = await registrationsFor("eetu");
+        assert.ok(registrations.some((row) => row["id"] === entry));
+
+        const told: NotificationMessage[] = [];
+        const notifications = createNotifications({
+          clock,
+          delivery: {
+            enqueue: (_tx, _event, messages) => {
+              told.push(...messages);
+              return Promise.resolve();
+            },
+          },
+        });
+        assert.equal((await revoke(guardian.id, guardian.version, notifications)).status, 200);
+        assert.equal((await send("sanna", "GET", `/persons/${person("eetu")}`)).status, 404);
+        assert.deepEqual(await registrationsFor("eetu"), registrations);
+        assert.ok(
+          told.some(
+            ({ notificationId, recipient, records }) =>
+              notificationId === "NTF-ID-013" &&
+              recipient.kind === "account" &&
+              recipient.accountId === account("sanna") &&
+              records["delegateDelegationId"]?.includes(guardian.id),
+          ),
+        );
+        assert.ok(
+          (await history("eetu")).items.some(({ action }) => action === "delegation_revoked"),
+        );
+      } finally {
+        await query("DELETE FROM entry_participants WHERE entry_id = $1", [entry]);
+        await query("DELETE FROM entries WHERE id = $1", [entry]);
+      }
+
+      const iidaRegistrations = await registrationsFor("iida");
+      assert.ok(iidaRegistrations.length > 0);
       assert.equal((await revoke(iidaGuardian.id, iidaGuardian.version)).status, 200);
-      assert.deepEqual(await iidaRegistrations(), registrations);
+      assert.deepEqual(await registrationsFor("iida"), iidaRegistrations);
     });
 
     it("BR-ADM-025 and BR-ADM-026: uses the same removal rights and only other effective guardians with logins", async () => {

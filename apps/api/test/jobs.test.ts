@@ -33,13 +33,15 @@ function importsOf(entry: string): Set<string> {
 describe("a job has no HTTP address (hard rule 1)", () => {
   const inJobs = (files: Set<string>) => [...files].filter((file) => file.startsWith(jobsFolder));
 
-  it("no API route, nor anything the API process loads, imports the jobs", () => {
-    const api = importsOf(join(src, "main.ts"));
-    assert.ok(
-      api.has(join(src, "routes/index.ts")) && api.has(join(src, "competitions/status.ts")),
-    );
-    assert.deepEqual(inJobs(api), []);
-  });
+  for (const start of ["main.ts", "lambda.ts"]) {
+    it(`no API route, nor anything the API loads from ${start}, imports the jobs`, () => {
+      const api = importsOf(join(src, start));
+      assert.ok(
+        api.has(join(src, "routes/index.ts")) && api.has(join(src, "competitions/status.ts")),
+      );
+      assert.deepEqual(inJobs(api), []);
+    });
+  }
 
   it("the check finds the jobs where they are imported", () => {
     assert.ok(inJobs(importsOf(bin)).includes(join(jobsFolder, "runner.ts")));

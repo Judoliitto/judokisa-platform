@@ -106,6 +106,9 @@ Recorded as each part of the check is done.
 - **Calendar page check (#9): no blocker.** On the production build the calendar sends 140 KiB gzip / 123 KiB Brotli of JavaScript, recorded as the starting budget. Lighthouse on simulated slow 4G, mobile: LCP 0.75 s, Total Blocking Time 0 ms; axe finds no violations; hot reload and breakpoints work in server and browser code. Details and the bugs it found: [research/react-router-check.md](../research/react-router-check.md).
 - **Language in the address,** not a cookie: Finnish at `/`, English under `/en`, `/fi/...` redirects to `/...`. One URL always gives the same HTML, so CloudFront can cache it and search engines index both languages. `<html lang>` follows the address. The account preference doesn't switch a public page (Q90).
 
+- **The API on Lambda: Hono's own adapter** (`@hono/aws-lambda`, MIT), not Lambda Web Adapter (#971, 30.12.2026). It is a small library inside our package. Lambda Web Adapter is a layer owned by another AWS account, and our deploy role has no right to use it. The API has two start files that share the app: `main.ts`, a plain Node server, and `lambda.ts`.
+- **Lambda Web Functions** (AWS, October 2026) run a plain Node server without any adapter. Not used: the Pulumi provider (7.58) can't create them, and AWS's announcement doesn't list Stockholm. Look at them again for the website (A6).
+
 ## To verify in slice 0
 
 - Node.js LTS version supported by Lambda in eu-north-1; Lambda Web Adapter layer availability and licence (Apache-2.0) in eu-north-1.

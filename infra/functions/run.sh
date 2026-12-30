@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Starts the database functions of a stack, and fails unless both answer ok. Needs the deploy
-# role's credentials. The logs are public: the functions answer only with yes or no and a code.
+# Starts the function database-check of a stack, and fails unless it answers ok. Needs the deploy
+# role's credentials. The logs are public: the function answers only with yes or no and a code.
 # Usage: run.sh <stack>
 set -euo pipefail
 stack=$1
 answer=$(mktemp)
 trap 'rm -f "$answer"' EXIT
 
-for name in database-setup database-check; do
+for name in database-check; do
   # A new IAM role, or a new right, can take a while to work everywhere.
   for attempt in $(seq 1 10); do
     if aws lambda invoke --function-name "judokisa-$stack-$name" --cli-read-timeout 150 \

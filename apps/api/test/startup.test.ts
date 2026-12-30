@@ -11,6 +11,7 @@ import { routes } from "../src/routes/index.ts";
 import { testServices } from "./services.ts";
 
 const main = fileURLToPath(new URL("../src/main.ts", import.meta.url));
+const lambda = fileURLToPath(new URL("../src/lambda.ts", import.meta.url));
 
 function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
@@ -26,9 +27,12 @@ function freePort(): Promise<number> {
   });
 }
 
-function startApi(env: Record<string, string>): Promise<{ code: number | null; output: string }> {
+function startApi(
+  env: Record<string, string>,
+  file = main,
+): Promise<{ code: number | null; output: string }> {
   return new Promise((resolve) => {
-    const child = spawn(process.execPath, [main], {
+    const child = spawn(process.execPath, [file], {
       env: { PATH: process.env["PATH"] ?? "", ...env },
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -73,6 +77,21 @@ describe("AC-DEV-004: development features refuse to start in staging", () => {
     assert.match(result.output, /api\.start_refused/);
     assert.doesNotMatch(result.output, /api\.started/);
     assert.equal(await isListening(port), false, "no request may be served");
+  });
+
+  it("AC-DEV-004: the API on Lambda refuses the settable clock in staging too", async () => {
+    const result = await startApi(
+      {
+        JUDOKISA_ENV: "staging",
+        JUDOKISA_API_ACCESS: "open",
+        JUDOKISA_CLOCK: "2027-03-01T23:59:00+02:00",
+        DATABASE_URL: "postgres://localhost:1/none",
+      },
+      lambda,
+    );
+    assert.notEqual(result.code, 0, "start-up must fail");
+    assert.match(result.output, /JUDOKISA_CLOCK/);
+    assert.doesNotMatch(result.output, /api\.started/);
   });
 
   for (const feature of devFeatures) {
