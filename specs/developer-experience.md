@@ -40,7 +40,7 @@ Planned, to be confirmed in slice 0 (ADR-0007, ADR-0008).
 
 | Part | On AWS | Locally | How close | Proven only in preview |
 |---|---|---|---|---|
-| API | API Gateway + Lambda (Lambda Web Adapter) | `node` process, plain HTTP server | Same code | API Gateway limits, Lambda cold start |
+| API | API Gateway + Lambda (Hono's adapter, ADR-0007) | `node` process, plain HTTP server | Same code | API Gateway limits, Lambda cold start |
 | Web (server rendering) | CloudFront + Lambda, assets on S3 | Framework dev server with hot reload; proxies `/api` so it stays on the same origin | Same code | CloudFront caching and routing |
 | Database | Aurora DSQL | PostgreSQL 16 in a container (`compose.yaml`), the major version DSQL is compatible with | Close: only the ADR-0003 SQL subset is used, and the subset lint runs locally. Transactions run at `REPEATABLE READ`, so concurrent writes fail with serialization errors like DSQL's optimistic conflicts | DSQL's exact conflict behaviour, IAM-token connections, limits |
 | Sign-in | Cognito | Mock sign-in (section 5.4): a local token issuer (our own small service) that signs tokens with a local key and publishes its keys at a local JWKS address | Same token verification, sessions and authorization code. Token claims have the same shape as Cognito's | Email codes, Cognito's flows, limits and Lambda triggers |
@@ -80,7 +80,7 @@ The setup command is `pnpm bootstrap`, not `pnpm setup`: `setup` is a built-in p
 | `pnpm judoshiai-mock` | Starts the JudoShiai mock against the local API |
 | `pnpm infra:check` | Type-check, lint and test the Pulumi package without AWS credentials or a Pulumi CLI (delivery-plan.md, slice 0b) |
 | `pnpm infra:plan` | Preview the infrastructure with the real Pulumi engine against an empty local state, without AWS credentials (ADR-0008, test loop) |
-| `pnpm infra:package` | Build the API for Lambda, start it in a container and check that it answers |
+| `pnpm infra:package` | Build the API for Lambda, start it in AWS's container image against the local database and check that it answers. `pnpm test:integration` does it too |
 | `pnpm infra:preview -- --stack <name>` | Show the changes to a deployed stack (ADR-0008); requires the read-only preview role |
 
 ### 5.2 Debugging

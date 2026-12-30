@@ -139,8 +139,8 @@ const PROVIDERS = /^(@aws-sdk\/client-(ses|sesv2|sns|pinpoint)|nodemailer|web-pu
 /** Why `file` (relative to src) may not have this source, or nothing (BR-NTF-002). */
 function violations(file: string, source: string): string[] {
   if (file.startsWith("notifications/")) return [];
-  // main.ts is the composition root: it chooses the adapter.
-  const root = file === "main.ts";
+  // Only the two files that start the API choose the adapter.
+  const root = file === "main.ts" || file === "lambda.ts";
   const imports = [...source.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*["']([^"']+)["']/g)];
   return imports.flatMap(([, specifier = ""]) => {
     if (PROVIDERS.test(specifier)) return [specifier];
