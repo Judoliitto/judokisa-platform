@@ -314,7 +314,10 @@ describe("AC-ADM-017 — The administration has its own tab", () => {
       await openPerson(page, EETU, "Eetu Lehtinen");
       const tab = page.getByRole("banner").getByRole("link", { name: "Ylläpito" });
       assert.ok(await tab.getAttribute("aria-current"));
-      await page.getByRole("link", { name: "Käyttäjät" }).click();
+      const back = page
+        .getByRole("link", { name: "Käyttäjät" })
+        .filter({ has: page.locator("svg") });
+      await back.click();
       await page.getByRole("heading", { level: 1, name: "Käyttäjät" }).waitFor();
     });
   });

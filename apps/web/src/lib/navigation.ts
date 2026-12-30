@@ -46,6 +46,7 @@ export interface BackTarget {
 }
 
 export type BackName =
+  | "admin.requests.title"
   | "admin.users.title"
   | "common.competition"
   | "competition.tabs.competitors"
@@ -115,6 +116,10 @@ export function competitorPath(locale: Locale, personId: string): string {
 /** The administration's front page, the people (features/admin.md §5). */
 export function adminPath(locale: Locale): string {
   return pathInLocale("/yllapito", locale);
+}
+/** Guardian requests that wait for an Administrator. */
+export function adminRequestsPath(locale: Locale): string {
+  return `${adminPath(locale)}/pyynnot`;
 }
 /** A person's page for Administrators. */
 export function adminPersonPath(locale: Locale, personId: string): string {
