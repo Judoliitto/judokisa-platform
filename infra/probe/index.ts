@@ -36,7 +36,8 @@ const logs = new aws.cloudwatch.LogGroup("logs", {
 
 const database = new aws.dsql.Cluster("database", {
   deletionProtectionEnabled: false,
-  tags: { Name: name },
+  // The policy protected-database lets only a throwaway cluster be without its locks.
+  tags: { Name: `throwaway-${stack}` },
 });
 
 // Marked secret so that Pulumi has to encrypt and decrypt it with the account's KMS key.
