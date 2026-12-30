@@ -57,7 +57,7 @@ Cheapest first. Each step proves something the one before it can't. Infrastructu
 |---|---|---|---|---|
 | 1. Edit loop | `pnpm infra:check` | Types, and every policy against the stack of every environment, with Pulumi mocks | Nothing | In use |
 | 2. Offline preview | `pnpm infra:plan` | The real engine, the provider's own checks and the policy pack, against an empty local state | Pulumi CLI | Planned (P3) |
-| 3. Package | `pnpm infra:package` | The built API starts in a Lambda-like container and answers a health check | Container runtime | Planned (P4) |
+| 3. Package | `pnpm infra:package` | The built API starts in AWS's Lambda container image with the settings of staging, reads the local database, and survives a connection that broke while the process was frozen | Container runtime and the local stack | In use, also as a part of `pnpm test:integration` |
 | 4. Preview | `pnpm infra:preview` | What will change in the real environment | The preview role | In CI after a merge; the command is planned |
 | 5. Deploy | CI only | The smoke test against real services | The deploy role | In use; the smoke test is planned (A4) |
 
@@ -103,7 +103,7 @@ The [AWS probe](../../infra/bootstrap/README.md#3-test-it) can be run again at a
 | Offline preview | Partly: works in CI with made-up credentials and the policy pack. Still open: that it makes no network calls to AWS |
 | Preview stack time, at most about 10 minutes each way | Partly: 47 seconds to create and 2 min 51 s to delete the probe stack, without a seed |
 | Cognito through `@pulumi/aws` | Open: an Essentials user pool with email one-time codes and choice-based sign-in, SES as the sender, and the Lambda triggers (ADR-0004) |
-| Lambda Web Adapter | Open: works for both functions in eu-north-1 (ADR-0007) |
+| Lambda Web Adapter | Not used for the API (ADR-0007). Open for the website (A6) |
 
 ## Sources (not yet re-checked; to verify in slice 0b)
 
