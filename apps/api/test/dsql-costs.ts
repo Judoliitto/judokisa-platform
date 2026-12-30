@@ -1,7 +1,7 @@
 // Measures what the main pages and writes cost on Aurora DSQL (ADR-0003, #907 and #288): queries,
 // times and DPUs. Only for the throwaway cluster, with sample data, in a schema of its own.
 //
-//   DSQL_USER=admin DSQL_HOST=… AWS_REGION=eu-north-1 node apps/api/test/dsql-costs.ts
+//   DSQL_USER=admin DSQL_HOST=… AWS_REGION=eu-north-1 node apps/api/test/dsql-costs.ts [times]
 //
 // Each operation gets a minute of its own, because CloudWatch gives DPUs by the minute. The result
 // has no address, token or personal data; it also goes to artifacts/dsql-costs.txt.
@@ -32,8 +32,10 @@ if (!onDsql && !/\/judokisa_test_\w+$/.test(process.env["DATABASE_URL"] ?? "")) 
   throw new Error("Set DSQL_HOST, or DATABASE_URL to a database named judokisa_test_…");
 }
 const REPEATS = 100;
+/** `times`: only queries and times, which takes a minute or two, not the DPUs. */
+const timesOnly = process.argv[2] === "times";
 /** Locally there are no DPUs, so the operations need no minutes of their own. */
-const slotMs = onDsql ? 60_000 : 0;
+const slotMs = onDsql && !timesOnly ? 60_000 : 0;
 
 const id = (n: number) => `0193a5c0-0000-7000-8000-${String(n).padStart(12, "0")}`;
 const KAISA = id(4108);
@@ -178,7 +180,9 @@ interface Measured {
   runs: number;
 }
 const measured: Measured[] = [];
-say(`${String(operations.length)} operations, about ${String(operations.length + 5)} minutes`);
+say(
+  `${String(operations.length)} operations, about ${String(slotMs ? operations.length + 5 : 2)} minutes`,
+);
 for (const [name, run] of operations) {
   if (slotMs) await sleep(slotMs - (Date.now() % slotMs) + 3000);
   const minute = Math.floor(Date.now() / 60_000);
@@ -257,7 +261,7 @@ async function dpus() {
   }
 }
 
-if (onDsql) {
+if (slotMs) {
   try {
     await dpus();
   } catch (error) {

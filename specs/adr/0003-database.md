@@ -35,7 +35,7 @@ Volume is tiny (§9: thousands of persons, tens of thousands of registrations an
 
 ### C. Aurora DSQL (serverless, PostgreSQL-compatible)
 
-- **Requirements:** SQL with joins and transactions; no instance to start or stop, so **no cold start**; available in Stockholm (since May 2026); IAM-token connections without a VPC; managed backups (cross-region copy to verify). It supports a **subset** of PostgreSQL. As of this check:
+- **Requirements:** SQL with joins and transactions; no instance to start or stop, so no cold start was expected (measured under the spike below); available in Stockholm (since May 2026); IAM-token connections without a VPC; managed backups (cross-region copy to verify). It supports a **subset** of PostgreSQL. As of this check:
   - not supported: triggers, extensions (e.g. no `pg_trgm` for fuzzy name matching), `SERIAL` sequences (use UUIDs or identity columns), nested transactions
   - limits: at most 3,000 rows changed per transaction, whatever the number of indexes, and at most 10 MiB of changed data ([quotas](https://docs.aws.amazon.com/aurora-dsql/latest/userguide/CHAP_quotas.html), read 25.12.2026); one DDL statement per transaction, not mixed with data changes; connections time out after 1 hour
   - concurrency is optimistic: conflicting transactions fail at commit and must be retried
@@ -83,6 +83,8 @@ If the spike shows a blocker — most likely foreign keys, or conflict rates on 
 4. Stockholm prices for processing units and storage; estimated monthly cost for production, staging and previews.
 5. A migration tool that respects one DDL statement per transaction.
 6. Developer loop: local PostgreSQL plus a CI job against a DSQL cluster.
+7. Wake-up after a quiet period. AWS documents that a cluster without traffic becomes *Idle* and later *Inactive*, and that the next connection is slower.
+   - **Measured** (30.12.2026, from a computer in Finland): after 10 minutes, 1 hour and 8 hours without connections the status was still `ACTIVE`, and the first connection worked at once. Connecting and two queries took 0.37–0.56 s, against about 0.15 s right after another connection. Longer quiet periods were not tried.
 
 With point 1, confirm the limit of 3,000 changed rows per transaction on the largest writes, such as a batch of 100 entries with every extra field.
 
