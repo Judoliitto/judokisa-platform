@@ -14,7 +14,7 @@ Read only the relevant sections of the sources listed for tasks that apply. Runn
 | API and authorization | [Permissions](specs/permissions.yaml), [authorization](specs/authorization.md), [API conventions](specs/api/conventions.md) and affected [operations](specs/api/openapi.yaml) |
 | Database | [Domain model](specs/domain-model.md), [ADR-0003](specs/adr/0003-database.md) and [SQL and write conventions](specs/backend-conventions.md#5-sql) |
 | Identity | [ADR-0004](specs/adr/0004-identity-service.md), [account rules](specs/features/identity-accounts.md) and [identity conventions](specs/backend-conventions.md#identity) |
-| Infrastructure and AWS services | [Architecture §4](specs/architecture.md#4-service-mapping) |
+| Infrastructure and AWS services | [Infra skill](.agents/skills/infra/SKILL.md), [infrastructure README](infra/README.md) and [architecture §4](specs/architecture.md#4-service-mapping) |
 | Test and seed data | [Sample data](specs/sample-data.md) |
 | Documentation | Source requirements and affected specs |
 | Review | [Review instructions](REVIEW.md) and the sources they require |
@@ -42,10 +42,20 @@ Some changes are never merged by an agent, however small, and whatever the revie
 
 1. **Agent authority, approval requirements and review governance:** anything that changes what agents may do on their own, what needs whose approval, or how changes are reviewed and merged. That includes:
    - this file's "Working agreement", "Boundaries" and "Review" sections;
-   - `REVIEW.md` and `.github/workflows/agent-review.yml`;
+   - `REVIEW.md`, `infra/REVIEW.md` and `.github/workflows/agent-review.yml`;
    - checked-in agent settings and skills (`.claude/`, `.agents/`, `.codex/`);
    - CI checks or branch rules that gate merging.
 2. **Product decisions:** changes to the requirements (`specs/requirements/`), setting a spec's status to **Approved** (in the spec or the [spec index](specs/README.md)), marking a slice *agreed for build* in `delivery-plan.md` or adding, removing or replacing ACs in an agreed slice, `permissions.yaml` grants, and answers in `open-questions.md`. Agents may otherwise shape the delivery plan: slices, their scope and their order.
+3. **Significant infrastructure changes:** a change that
+   - gives, widens or moves access rights, or changes who can assume a role;
+   - makes something reachable from the internet, or changes how it is protected;
+   - adds, replaces or removes a store of data, or changes its locks, backups or encryption;
+   - adds an AWS service or a fixed monthly cost;
+   - changes how deploys work: the workflows that sign in to AWS, the deploy gate or the Pulumi state;
+   - removes or loosens a policy in `infra/policy/`;
+   - changes the account setup in `infra/bootstrap/`. Markus also runs it himself.
+
+   Other infrastructure changes, such as log settings, tags, tests and stricter policies, follow the normal review.
 
 A PR that mixes one of these with other work is split, and only the other part may merge on its own. Splitting a change out doesn't move it out of these boundaries.
 

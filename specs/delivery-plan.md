@@ -190,7 +190,7 @@ The offline harness (`pnpm infra:check`) and the CI scope selection are delivere
 
 | # | What | Done when |
 |---|---|---|
-| P1 | Guardrails: the boundaries in AGENTS.md and an infrastructure section in REVIEW.md. The ruleset on `main` is active since 28.12.2026 | Markus has approved and merged it |
+| P1 | Guardrails: the boundaries in AGENTS.md and the review instructions in infra/REVIEW.md. The ruleset on `main` is active since 28.12.2026 | Markus has approved and merged it |
 | P2 | Policies: every infrastructure rule of operations.md §6, and one against IAM permissions for every action or resource. Each Lambda has a declared log group, because AWS otherwise makes one that never expires | The tests run the whole policy pack against the stack of every environment. Breaking any rule fails `pnpm infra:check` with the resource's name |
 | P3 | Offline preview: a short trial, then `pnpm infra:plan` and a CI step ([ADR-0008](adr/0008-infrastructure-as-code-and-ci-cd.md#test-loop)) | The Pulumi engine runs the program and the policy pack without AWS credentials, or the ADR says why it can't |
 | P4 | API package: a build for Lambda and `pnpm infra:package` | The built package starts in a Lambda-like container against the local database and answers a health check. It includes `specs/api/openapi.yaml` |
