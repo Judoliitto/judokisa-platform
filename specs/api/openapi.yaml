@@ -844,15 +844,16 @@ paths:
       summary: Approve a guardian request
       description: |
         The requester becomes an active guardian until the child's 18th birthday (BR-ID-033). For the
-        athlete if 13 or older, an active guardian of the child, and an Administrator. The first of
-        these that fits the caller is recorded as the verification method: `athlete_approval`,
-        `existing_guardian_invite`, `administrator`.
+        athlete if 13 or older, an active guardian of the child, and an Administrator with no
+        family involvement (BR-ADM-025). The first of these that fits the caller is recorded as the
+        verification method: `athlete_approval`, `existing_guardian_invite`, `administrator`.
 
         Only for a pending request. 404 for a caller who has nothing to do with it, as for an unknown
         ID. 403 `forbidden` for one who has but may not decide it: the requester, whatever their other
-        roles (BR-AUTH-012), and an athlete under 13. 409 `request_not_pending` when it was already
-        decided or cancelled. 409 `request_expired` when it is older than 30 days or the child has
-        turned 18, also when no job has ended it yet. A stale `If-Match` gets 412 before either 409.
+        roles (BR-AUTH-012), an athlete under 13, and an Administrator with past guardianship or an
+        open guardian request who cannot decide as a guardian. 409 `request_not_pending` when it was
+        already decided or cancelled. 409 `request_expired` when it is older than 30 days or the child
+        has turned 18, also when no job has ended it yet. A stale `If-Match` gets 412 before either 409.
       parameters:
         - $ref: '#/components/parameters/IfMatch'
       x-permission: delegation.manage
@@ -894,9 +895,11 @@ paths:
 
         Only for a pending request. 404 for a caller who has nothing to do with it, as for an unknown
         ID. 403 `forbidden` for one who has but may not decide it: the requester, whatever their other
-        roles (BR-AUTH-012), and an athlete under 13. 409 `request_not_pending` when it was already
-        decided or cancelled. 409 `request_expired` when it is older than 30 days or the child has
-        turned 18, also when no job has ended it yet. A stale `If-Match` gets 412 before either 409.
+        roles (BR-AUTH-012), an athlete under 13, and an Administrator with past guardianship or an
+        open guardian request who cannot decide as a guardian (BR-ADM-025). 409 `request_not_pending`
+        when it was already decided or cancelled. 409 `request_expired` when it is older than 30 days
+        or the child has turned 18, also when no job has ended it yet. A stale `If-Match` gets 412
+        before either 409.
       parameters:
         - $ref: '#/components/parameters/IfMatch'
       x-permission: delegation.manage
@@ -938,14 +941,16 @@ paths:
 
         - the guardian themselves steps down: `stepped_down`
         - the requester cancels their own pending request: `stepped_down`
-        - an Administrator removes an active guardian: `revoked`
+        - an Administrator with no family involvement removes an active guardian: `revoked`
 
-        The status becomes `revoked` in each case. 403 `forbidden` for others who see the link: another
-        guardian of the child and the athlete under 18 (only an Administrator removes a guardian), and
-        anyone but the requester for a pending request (use `rejectDelegationRequest`). An Administrator
-        gets 409 `request_pending` for that instead. A coach or trusted helper link can't be ended here
-        yet: 403. Everyone else gets 404, as for an unknown ID. 409 `delegation_ended` when it has
-        already ended, also by age or time. A stale `If-Match` gets 412 before either 409.
+        The status becomes `revoked` in each case. 403 `forbidden` for other callers who can see an
+        active link, including the athlete under 18 and an Administrator who is or has been a guardian
+        of the child or has an open request to be one (BR-ADM-025). For a pending request, an
+        Administrator who is not the requester gets 409 `request_pending` (use
+        `rejectDelegationRequest`); other callers who can see it get 403. A coach or trusted helper
+        link can't be ended here yet: 403. Everyone else gets 404, as for an unknown ID.
+        409 `delegation_ended` when it has already ended, also by age or time. A stale `If-Match` gets
+        412 before either 409.
 
         The answer shows nothing about the persons, because the requester may not know them.
       parameters:

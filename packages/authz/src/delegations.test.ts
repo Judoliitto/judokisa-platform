@@ -78,8 +78,8 @@ describe("one delegation (authorization.md §6.3)", () => {
     it(`${name}: ${sees ? "covered" : "not covered"}, [${onRequest.join()}], [${onLink.join()}]`, () => {
       assert.equal(covered(principal, request), sees);
       assert.equal(covered(principal, link), sees);
-      assert.deepEqual(delegationActions(principal, request), onRequest);
-      assert.deepEqual(delegationActions(principal, link), onLink);
+      assert.deepEqual(delegationActions(principal, request, false), onRequest);
+      assert.deepEqual(delegationActions(principal, link, false), onLink);
     });
   }
 
@@ -92,7 +92,7 @@ describe("one delegation (authorization.md §6.3)", () => {
   });
 
   it("BR-ID-033: the approval is recorded as the first method that fits", () => {
-    const method = (principal: Principal) => guardianApprovalMethod(principal, request);
+    const method = (principal: Principal) => guardianApprovalMethod(principal, request, false);
     assert.equal(method(account(CHILD, { age: 15 })), "athlete_approval");
     assert.equal(
       method(account(GUARDIAN, { ...administrator, guardianFor: [CHILD] })),
@@ -102,13 +102,40 @@ describe("one delegation (authorization.md §6.3)", () => {
     assert.equal(method(account(OTHER)), null);
   });
 
+  it("BR-ADM-025: a family conflict blocks the Administrator role", () => {
+    const holder = account(OTHER, administrator);
+    assert.deepEqual(delegationActions(holder, request, true), []);
+    assert.deepEqual(delegationActions(holder, link, true), []);
+    assert.equal(guardianApprovalMethod(holder, request, true), null);
+    // Administrator actions require the facts to have been loaded.
+    assert.deepEqual(delegationActions(holder, request), []);
+    assert.deepEqual(delegationActions(holder, link), []);
+  });
+
+  it("BR-ADM-025: the conflict preserves the guardian and delegate actions", () => {
+    const holder = account(GUARDIAN, { ...administrator, guardianFor: [CHILD] });
+    assert.deepEqual(delegationActions(holder, request, true), DECIDE);
+    assert.equal(guardianApprovalMethod(holder, request, true), "existing_guardian_invite");
+    assert.deepEqual(delegationActions(holder, link, true), []);
+    assert.deepEqual(
+      delegationActions(holder, { ...link, delegatePersonId: holder.personId }, true),
+      ["step_down"],
+    );
+    const requester = account(DELEGATE, administrator);
+    assert.deepEqual(delegationActions(requester, request, true), ["cancel"]);
+  });
+
   it("Q135: a coach or trusted helper link has no actions for anyone", () => {
     for (const type of ["coach", "trusted_helper"] as const)
       for (const status of ["requested", "active"] as const)
         for (const [name, principal] of callers) {
           const delegation = open({ type, status });
-          assert.deepEqual(delegationActions(principal, delegation), [], `${name}: ${type}`);
-          assert.equal(guardianApprovalMethod(principal, delegation), null, `${name}: ${type}`);
+          assert.deepEqual(delegationActions(principal, delegation, false), [], `${name}: ${type}`);
+          assert.equal(
+            guardianApprovalMethod(principal, delegation, false),
+            null,
+            `${name}: ${type}`,
+          );
         }
   });
 });
@@ -176,9 +203,9 @@ describe("BR-ADM-009: an Administrator's own record follows the age rules", () =
         capabilities,
       );
       assert.deepEqual(may(holder, [OTHER]), personActions);
-      assert.deepEqual(delegationActions(holder, open(others)), DECIDE);
-      assert.equal(guardianApprovalMethod(holder, open(others)), "administrator");
-      assert.deepEqual(delegationActions(holder, open({ ...others, status: "active" })), [
+      assert.deepEqual(delegationActions(holder, open(others), false), DECIDE);
+      assert.equal(guardianApprovalMethod(holder, open(others), false), "administrator");
+      assert.deepEqual(delegationActions(holder, open({ ...others, status: "active" }), false), [
         "revoke",
       ]);
     });

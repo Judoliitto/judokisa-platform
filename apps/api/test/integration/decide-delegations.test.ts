@@ -35,9 +35,13 @@ const people = {
   iida: 4002,
   mikko: 4003,
   aino: 4004,
+  leena: 4006,
   kaisa: 4008,
+  heidi: 4010,
   ville: 4011,
   tiina: 4013,
+  katja: 4015,
+  emma: 4026,
 } as const;
 type Name = keyof typeof people;
 const person = (name: Name) => id(people[name]);
@@ -88,14 +92,15 @@ const audits = () =>
 const born = (name: Name, date: string | null) =>
   query("UPDATE persons SET date_of_birth = $2 WHERE id = $1", [person(name), date]);
 const makeAdministrator = (name: Name) =>
-  query("INSERT INTO federation_roles (id, account_id, role) VALUES ($1, $2, 'administrator')", [
-    id(4691),
-    account(name),
-  ]);
+  query(
+    `INSERT INTO federation_roles (id, account_id, role) VALUES ($1, $2, 'administrator')
+     ON CONFLICT (account_id, role) DO NOTHING`,
+    [id(4700 + people[name] - 4000), account(name)],
+  );
 const guardian = (name: Name, child: Name, delegationId = other) =>
   insertDelegation(db.pool(), delegationId, person(name), person(child));
-const guardianRequest = (name: Name, child: Name) =>
-  insertDelegation(db.pool(), other, person(name), person(child), { status: "requested" });
+const guardianRequest = (name: Name, child: Name, delegationId = other) =>
+  insertDelegation(db.pool(), delegationId, person(name), person(child), { status: "requested" });
 
 interface Options {
   /** Default: the version in the database, so that a caller who can't see it has it too. */
@@ -274,6 +279,14 @@ describe("deciding and ending guardian links (S5-A5)", () => {
     );
   });
 
+  it("BR-ADM-025: a current guardian decides as a guardian even when also an Administrator", async () => {
+    await makeAdministrator("sanna");
+    await guardianRequest("heidi", "eetu");
+    await saved(await call("sanna", "approve", other));
+    assert.equal((await stored(other))["verification_method"], "existing_guardian_invite");
+    assert.equal((await audits())[0]?.["via"], "guardian");
+  });
+
   it("BR-ID-034: a rejected request gives nothing and keeps what the requester typed", async () => {
     const before = await stored(ainoRequest);
     const state = await saved(await call("aino", "reject", ainoRequest));
@@ -294,6 +307,20 @@ describe("deciding and ending guardian links (S5-A5)", () => {
     await makeAdministrator("tiina");
     await assertRefused("403 forbidden", "tiina", "approve", ainoRequest);
     await assertRefused("403 forbidden", "tiina", "reject", ainoRequest);
+  });
+
+  it("AC-ADM-022: only the uninvolved Administrator can decide the two requests", async () => {
+    await makeAdministrator("leena");
+    const secondRequest = id(4692);
+    await guardianRequest("kaisa", "emma");
+    await guardianRequest("heidi", "emma", secondRequest);
+
+    await assertRefused("403 forbidden", "kaisa", "approve", other);
+    await assertRefused("403 forbidden", "kaisa", "approve", secondRequest);
+    await assertRefused("403 forbidden", "kaisa", "reject", secondRequest);
+
+    assert.equal((await saved(await call("leena", "approve", other))).status, "active");
+    assert.equal((await saved(await call("leena", "reject", secondRequest))).status, "rejected");
   });
 
   it("BR-ID-033: an athlete decides from 13, by the exact date of birth", async () => {
@@ -378,6 +405,32 @@ describe("deciding and ending guardian links (S5-A5)", () => {
   it("BR-ID-039: an Administrator who is the guardian steps down", async () => {
     await makeAdministrator("sanna");
     assert.equal((await saved(await call("sanna", "revoke", eetuLink))).endReason, "stepped_down");
+  });
+
+  it("AC-ADM-027: a current guardian, former guardian and pending requester cannot remove another guardian", async () => {
+    await makeAdministrator("sanna");
+    await makeAdministrator("leena");
+    await guardian("katja", "eetu");
+    await guardianRequest("leena", "eetu", id(4692));
+
+    await assertRefused("403 forbidden", "sanna", "revoke", other);
+    await assertRefused("403 forbidden", "leena", "revoke", other);
+    assert.equal((await saved(await call("sanna", "revoke", eetuLink))).endReason, "stepped_down");
+    told = [];
+    await assertRefused("403 forbidden", "sanna", "revoke", other);
+
+    assert.equal((await saved(await call("kaisa", "revoke", other))).endReason, "revoked");
+  });
+
+  it("BR-ADM-025: an expired request does not put its requester in the family", async () => {
+    await makeAdministrator("leena");
+    await guardianRequest("leena", "eetu");
+    await assertRefused("403 forbidden", "leena", "revoke", eetuLink);
+
+    clock.set(new Date("2026-12-20T10:00:00Z"));
+    // Exactly 30 days have passed, although no job has changed the request's stored status.
+    assert.equal((await stored(other))["status"], "requested");
+    assert.equal((await saved(await call("leena", "revoke", eetuLink))).endReason, "revoked");
   });
 
   it("authorization.md §10: a stranger can't tell a link from an unknown ID", async () => {

@@ -61,11 +61,11 @@ const lines = (subject: string, ...paragraphs: string[]): Text => ({
 
 /** A request waits: those who may approve it. */
 export const guardianRequested: Definition<"NTF-ID-009"> = {
-  recipients: async (tx, { delegationId }, today) => {
+  recipients: async (tx, { delegationId }, today, now) => {
     const [request] = await loadGuardianLinksById(tx, [delegationId], today);
     // At 18 a request ends, whatever is stored (delegations.md §10).
     if (request?.status !== "requested" || !request.childIsMinor) return [];
-    return (await loadApprovers(tx, request, today)).map(({ accountId, method }) =>
+    return (await loadApprovers(tx, request, today, now)).map(({ accountId, method }) =>
       found(
         accountId,
         method === "athlete_approval" ? "ownDelegationId" : "childDelegationId",
