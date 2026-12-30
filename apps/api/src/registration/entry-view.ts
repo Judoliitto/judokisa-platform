@@ -33,7 +33,6 @@ interface DetailRow extends Record<string, unknown> {
   via: string;
   contactEmail: string | null;
   contactPhone: string | null;
-  queuePosition: number;
 }
 
 interface ParticipantRow extends Record<string, unknown> {
@@ -62,6 +61,8 @@ const typed = (type: string, value: string): ExtraValue["value"] =>
   type === "number" ? Number(value) : type === "checkbox" ? value === "true" : value;
 
 interface StoredEntry {
+  /** The place on the competition's waiting list, for an entry that is on it. */
+  readonly queuePosition: number | null;
   readonly entry: EntryFacts;
   readonly details: DetailRow;
   readonly participants: readonly ParticipantRow[];
@@ -113,6 +114,25 @@ function openingOf(
   };
 }
 
+/** The places of the waitlisted entries, by entry ID. Reads each waiting list once (BR-REG-015). */
+async function loadQueuePositions(
+  db: Tx,
+  entries: readonly EntryFacts[],
+): Promise<Map<string, number>> {
+  const waiting = entries.filter(({ status }) => status === "waitlisted");
+  if (!waiting.length) return new Map();
+  const { rows } = await db.query<{ id: string; place: number }>(
+    `SELECT w.id, w.place
+       FROM (SELECT id, (row_number() OVER (PARTITION BY competition_id
+                                            ORDER BY waitlisted_at, id))::int AS place
+               FROM entries
+              WHERE competition_id = ANY($1::uuid[]) AND status = 'waitlisted') w
+      WHERE w.id = ANY($2::uuid[])`,
+    [[...new Set(waiting.map((entry) => entry.competitionId))], waiting.map(({ id }) => id)],
+  );
+  return new Map(rows.map(({ id, place }) => [id, place]));
+}
+
 /**
  * The entries as this caller sees them, in the order of the IDs; one that doesn't exist is left
  * out. The caller must already be authorized to view or edit them. Takes the same few queries for
@@ -131,10 +151,7 @@ export async function loadEntryViews(
             k.name_en AS "nameEn", k.entry_type AS "entryType", k.min_age AS "minAge",
             k.max_age AS "maxAge", k.gender, b.id AS "clubId", b.display_name AS "clubName",
             r.first_name || ' ' || r.last_name AS "registrantName", e.registered_via AS via,
-            e.contact_email AS "contactEmail", e.contact_phone AS "contactPhone",
-            (SELECT count(*)::int FROM entries w
-              WHERE w.competition_id = e.competition_id AND w.status = 'waitlisted'
-                AND (w.waitlisted_at, w.id) <= (e.waitlisted_at, e.id)) AS "queuePosition"
+            e.contact_email AS "contactEmail", e.contact_phone AS "contactPhone"
        FROM entries e
        JOIN competitions c ON c.id = e.competition_id
        JOIN categories k ON k.id = e.category_id
@@ -162,6 +179,7 @@ export async function loadEntryViews(
       WHERE e.id = ANY($1::uuid[]) ORDER BY e.id, f.position, f.id`,
     [entryIds],
   );
+  const queuePositions = await loadQueuePositions(db, [...facts.values()]);
   const registrants = await loadRegistrants(db, [
     ...new Set(participants.map(({ personId }) => personId)),
   ]);
@@ -179,6 +197,7 @@ export async function loadEntryViews(
     const mayEdit = authorize(principal, "registration.edit", resource).allowed;
     const stored: StoredEntry = {
       entry,
+      queuePosition: queuePositions.get(entryId) ?? null,
       details: row,
       participants: participantsById.get(entryId) ?? [],
       fields: fieldsById.get(entryId) ?? [],
@@ -203,7 +222,7 @@ export async function loadEntryView(
 }
 
 function entryView(
-  { entry, details, participants, fields }: StoredEntry,
+  { entry, queuePosition, details, participants, fields }: StoredEntry,
   principal: AccountPrincipal,
   mayEdit: boolean,
   now: Date,
@@ -263,7 +282,7 @@ function entryView(
       entryType: details.entryType,
     },
     club: details.clubId === null ? null : { id: details.clubId, name: details.clubName },
-    queuePosition: entry.status === "waitlisted" ? details.queuePosition : null,
+    queuePosition,
     registeredBy: { name: details.registrantName, via: details.via },
     warnings,
     canChangeCategory: mayEdit && changeRefusal(entry, staff, false, now) === null,

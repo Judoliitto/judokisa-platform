@@ -13,7 +13,7 @@ import {
   type RetryInfo,
   type TransactionRunner,
 } from "@judokisa/db";
-import { throwAwayDatabase } from "@judokisa/db/testing";
+import { onDsql, throwAwayDatabase } from "@judokisa/db/testing";
 import {
   askHidden,
   makeFirstAdministrator,
@@ -47,11 +47,11 @@ const audits = () =>
 const everything = async () => [await administrators(), await audits()];
 
 /** Runs the command, answering its question with the email. */
-async function command(email: string, args: string[] = [], url = db.url()) {
+async function command(email: string, args: string[] = [], database = db.env()) {
   const lines: string[] = [];
   const code = await runFirstAdministratorCli({
     args,
-    env: { JUDOKISA_ENV: "local", JUDOKISA_CLOCK: now.toISOString(), DATABASE_URL: url },
+    env: { JUDOKISA_ENV: "local", JUDOKISA_CLOCK: now.toISOString(), ...database },
     ask: (question) => {
       lines.push(question);
       return Promise.resolve(email);
@@ -172,10 +172,10 @@ describe("the command for the first Administrator", () => {
     assert.deepEqual(await everything(), earlier);
   });
 
-  it("BR-ADM-012: a failure doesn't repeat the email", async () => {
-    const url = new URL(db.url());
+  it("BR-ADM-012: a failure doesn't repeat the email", { skip: onDsql }, async () => {
+    const url = new URL(db.env()["DATABASE_URL"] ?? "");
     url.pathname = "/judokisa_no_such_database";
-    const { code, text } = await command(kaisa.email, [], url.href);
+    const { code, text } = await command(kaisa.email, [], { DATABASE_URL: url.href });
     assert.equal(code, 1);
     assert.match(text, /The command failed: error 3D000/);
   });

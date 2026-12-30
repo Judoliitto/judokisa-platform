@@ -33,7 +33,7 @@ async function command(...args: string[]) {
     env: {
       JUDOKISA_ENV: "local",
       JUDOKISA_CLOCK: clock.now().toISOString(),
-      DATABASE_URL: db.url(),
+      ...db.env(),
     },
     print: (line) => lines.push(line),
   });
@@ -98,7 +98,7 @@ describe("app keys on the seeded database", () => {
       const contents = async () => {
         const { rows } = await db.pool().query<{ name: string }>(
           `SELECT table_name AS name FROM information_schema.tables
-         WHERE table_schema = 'public' AND table_name <> 'app_requests' ORDER BY table_name`,
+         WHERE table_schema = current_schema() AND table_name <> 'app_requests' ORDER BY table_name`,
         );
         const hashes: Record<string, unknown> = {};
         for (const { name } of rows) {

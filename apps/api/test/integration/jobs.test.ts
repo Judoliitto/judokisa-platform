@@ -282,7 +282,7 @@ describe("scheduled jobs", () => {
   });
 
   it("pnpm job runs one job or all of them by JUDOKISA_CLOCK, and exits with an error if one fails", async () => {
-    const env = { JUDOKISA_ENV: "local", DATABASE_URL: db.url() };
+    const env = { JUDOKISA_ENV: "local", ...db.env() };
     const broken: Job = { name: "broken", run: () => Promise.reject(new Error("broken")) };
     const cli = (name: string, more: Record<string, string> = {}) =>
       runCli({
