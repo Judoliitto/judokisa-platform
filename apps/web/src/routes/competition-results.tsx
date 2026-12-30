@@ -8,6 +8,7 @@ import {
   PlacementList,
   Search,
   TextField,
+  ViewNav,
 } from "@judokisa/ui";
 import type { components } from "@judokisa/api-client";
 import type { FoundRow, NameView } from "@judokisa/ui";
@@ -94,10 +95,10 @@ export default function CompetitionResults({ loaderData }: Route.ComponentProps)
   const isFinal = classes.every((one) => one.status === "finished");
 
   return (
-    <div className="mx-auto flex w-full max-w-page flex-col gap-6 px-4 py-6 lg:px-10 lg:py-8">
+    <div className="mx-auto flex w-full max-w-page flex-col gap-6 px-4 py-6 lg:flex-row lg:flex-wrap lg:items-end lg:px-10 lg:py-8">
       <LinkPreview title={t("title", { name })} description={t("description", { name })} />
       {/* The competition's name is the h1 of the page layout (routes/competition.tsx). */}
-      <p className="text-meta font-semibold text-muted">
+      <p className="w-full text-meta font-semibold text-muted">
         {(clubs
           ? [isFinal ? t("final") : t("heading"), t("clubCount", { count: clubs.length })]
           : [
@@ -107,7 +108,7 @@ export default function CompetitionResults({ loaderData }: Route.ComponentProps)
             ]
         ).join(" · ")}
       </p>
-      <ChipNav
+      <ViewNav
         label={t("views")}
         items={[
           {
@@ -122,6 +123,7 @@ export default function CompetitionResults({ loaderData }: Route.ComponentProps)
           },
         ]}
       />
+      {/* From lg the search is on the same row as the view switch; the rest takes whole rows. */}
       {clubs ? <MedalView clubs={clubs} /> : <ClassesView {...loaderData} />}
     </div>
   );
@@ -138,7 +140,7 @@ function ClassesView({ slug, classes }: ViewProps) {
 
   return (
     <>
-      <div role="search" className="flex flex-col md:max-w-dialog">
+      <div role="search" className="flex flex-col md:max-w-dialog lg:flex-1">
         <TextField
           label={t("search")}
           type="search"
@@ -164,11 +166,13 @@ function ClassesView({ slug, classes }: ViewProps) {
               })
             : t("noHits", { query: query.trim() })}
       </p>
-      {found ? (
-        <SearchView slug={slug} found={found} hasHits={hasHits} query={query.trim()} />
-      ) : (
-        <BrowseView slug={slug} classes={classes} />
-      )}
+      <div className="flex w-full flex-col gap-6">
+        {found ? (
+          <SearchView slug={slug} found={found} hasHits={hasHits} query={query.trim()} />
+        ) : (
+          <BrowseView slug={slug} classes={classes} />
+        )}
+      </div>
     </>
   );
 }
@@ -375,7 +379,7 @@ function SearchView({
 
 function Group({ id, title, children }: { id: string; title: ReactNode; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-3">
+    <section aria-labelledby={id} className="flex w-full flex-col gap-3">
       <h2
         id={id}
         className="border-b-2 border-navy-600 pb-2 font-display text-section font-extrabold wrap-anywhere text-navy-600 uppercase italic"
