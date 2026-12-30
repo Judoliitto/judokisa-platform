@@ -1,0 +1,87 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { runtime } from "@pulumi/pulumi";
+import type { Declared } from "./policy-pack.ts";
+
+const project = new URL("../../", import.meta.url);
+
+/** Every environment has a settings file, such as Pulumi.staging.yaml. */
+export const environments = readdirSync(project).flatMap(
+  (file) => /^Pulumi\.(.+)\.yaml$/.exec(file)?.[1] ?? [],
+);
+
+/** The parts that we read of the message that registers a resource. */
+interface Registration {
+  getType(): string;
+  getName(): string;
+  getProtect(): boolean;
+  getProvider(): string;
+  getObject(): { toJavaScript(): Record<string, unknown> };
+  getPropertydependenciesMap(): {
+    forEach(each: (value: { getUrnsList(): string[] }, property: string) => void): void;
+  };
+}
+interface Registered {
+  getUrn(): string;
+  getObject(): { toJavaScript(): Record<string, unknown> };
+}
+interface Monitor {
+  registerResource(
+    request: Registration,
+    callback: (error: unknown, response?: Registered) => void,
+  ): Promise<void>;
+}
+
+/** Builds the stack of an environment with Pulumi mocks, without AWS or the Pulumi CLI. */
+export async function offlineStack(environment: string): Promise<Declared[]> {
+  const settings = readFileSync(new URL(`Pulumi.${environment}.yaml`, project), "utf8");
+  const region = /^\s+aws:region:\s*(\S+)/m.exec(settings)?.[1];
+  const declared: Declared[] = [];
+
+  await runtime.setMocks(
+    {
+      newResource({ type, name, inputs }) {
+        // What AWS would tell about a resource. Not real.
+        const state = { arn: `arn:${type}:${name}`, identifier: "offline", region: "eu-north-1" };
+        return { id: name, state: { ...state, ...(inputs as Record<string, unknown>) } };
+      },
+      call({ token }) {
+        throw new Error(`The offline stack has no fixture for the provider call ${token}.`);
+      },
+    },
+    "judokisa",
+    environment,
+  );
+
+  // The mocks don't tell about locks, providers and references, but the policies need them.
+  const monitor = runtime.getMonitor() as unknown as Monitor;
+  const register = monitor.registerResource.bind(monitor);
+  monitor.registerResource = (request, callback) =>
+    register(request, (error, response) => {
+      if (response) {
+        const refersTo: Record<string, string[]> = {};
+        request.getPropertydependenciesMap().forEach((value, property) => {
+          refersTo[property] = value.getUrnsList();
+        });
+        // A provider of its own is named as "<urn>::<id>". The others use the stack's settings.
+        const provider = declared.find(
+          ({ urn }) => urn !== undefined && request.getProvider().startsWith(`${urn}::`),
+        );
+        declared.push({
+          type: request.getType(),
+          name: request.getName(),
+          urn: response.getUrn(),
+          props: request.getObject().toJavaScript(),
+          outputs: response.getObject().toJavaScript(),
+          protect: request.getProtect(),
+          providerRegion: provider ? String(provider.props.region) : (region ?? "no region"),
+          refersTo,
+        });
+      }
+      callback(error, response);
+    });
+
+  // The query makes Node run the program again for each environment.
+  await import(`../../src/index.ts?${environment}`);
+  await runtime.disconnect();
+  return declared;
+}
