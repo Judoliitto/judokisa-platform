@@ -61,8 +61,8 @@ export interface ResultsLabels {
   reasons: Readonly<Record<string, string>>;
   threeShidos: string;
   goldenScore: string;
-  /** The short marks of the score, e.g. I, W, Y, S, H, explained above the matches with `scoreTerms`. */
-  scoreShort: Readonly<Record<ScoreKey, string>>;
+  /** The letters of the penalties, S and H, explained above the matches with `scoreTerms`. */
+  scoreShort: Readonly<Record<PenaltyKey, string>>;
   scoreTerms: Readonly<Record<ScoreKey, string>>;
 
   competitor: string;
@@ -99,4 +99,5 @@ export interface ResultsLabels {
   thirdNotNeeded: string;
 }
 
-export type ScoreKey = "ippon" | "wazaAri" | "yuko" | "shido" | "hansokuMake";
+export type PenaltyKey = "shido" | "hansokuMake";
+export type ScoreKey = "ippon" | "wazaAri" | "yuko" | PenaltyKey;

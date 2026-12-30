@@ -16,6 +16,8 @@ import {
   EN,
   FI,
   ippon,
+  walkover,
+  yuko,
   match,
   P11_50,
   P15_50,
@@ -121,6 +123,17 @@ describe("Results: every class", () => {
     );
     assert.ok(screen.getByText("Sininen judopuku"));
     assert.ok(screen.getByText("Valkoinen judopuku"));
+  });
+
+  it("BR-RES-003: a match shows both full scores and penalties, and no score after a walkover", () => {
+    show({
+      ...T13_40,
+      matches: [match(1, "c1", "c2", yuko("blue", 10)), match(2, "c1", "c2", walkover("blue"))],
+    });
+    const text = (number: number) =>
+      document.querySelector(`[data-match="${String(number)}"]`)?.textContent ?? "";
+    assert.match(text(1), /001.*1 Yuko.*Voittaja.*S1.*000.*0 Yuko, 1 Shido/);
+    assert.doesNotMatch(text(2), /000|0 Ippon/);
   });
 
   it("BR-RES-013: a match opens from the keyboard and focus returns to it", async () => {

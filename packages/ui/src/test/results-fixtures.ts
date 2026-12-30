@@ -281,7 +281,7 @@ const terms = {
   shido: "shido",
   hansokuMake: "hansoku-make",
 };
-const short = { ippon: "I", wazaAri: "W", yuko: "Y", shido: "S", hansokuMake: "H" };
+const short = { shido: "S", hansokuMake: "H" };
 
 export const FI: ResultsLabels = {
   placements: "Sijoitukset",

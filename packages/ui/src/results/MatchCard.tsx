@@ -3,7 +3,7 @@ import { Check, ChevronRight } from "lucide-react";
 import { Button as AriaButton } from "react-aria-components";
 import { cx } from "../classes.ts";
 import { Dialog } from "../Dialog.tsx";
-import type { ScoreKey } from "./labels.ts";
+import type { PenaltyKey, ScoreKey } from "./labels.ts";
 import { matchOutcome, SIDES, type MatchOutcome } from "./logic.ts";
 import { Person } from "./Person.tsx";
 import type { ResultsMatch, ResultsSide, ResultsSideScore } from "./types.ts";
@@ -59,24 +59,39 @@ function WinnerMark() {
 
 const SCORE_KEYS = ["ippon", "wazaAri", "yuko", "shido"] as const;
 
-const SCORE_COLORS: Record<ScoreKey, string> = {
-  ippon: "border-navy-600 bg-bg text-navy-600",
-  wazaAri: "border-navy-600 bg-bg text-navy-600",
-  yuko: "border-navy-600 bg-bg text-navy-600",
+const POINT_KEYS = ["ippon", "wazaAri", "yuko"] as const;
+
+const PENALTY_COLORS: Record<PenaltyKey, string> = {
   shido: "border-warning-fg bg-warning-bg text-warning-fg",
   hansokuMake: "border-error-fg bg-error-bg text-error-fg",
 };
 
-/** A score or penalty as a letter and a number. Always with the term in words. */
-function ScoreBadge({ scoreKey, children }: { scoreKey: ScoreKey; children: ReactNode }) {
+const BADGE =
+  "inline-flex min-w-6 items-center justify-center rounded-sm border px-1 font-bold tabular-nums";
+
+/** Ippons, waza-aris and yukos side by side, as on a scoreboard: 110. */
+function Points({ points }: { points: readonly number[] }) {
   return (
     <span
       aria-hidden="true"
       className={cx(
-        "inline-flex min-w-6 items-center justify-center rounded-sm border px-1 text-label font-bold tabular-nums",
-        SCORE_COLORS[scoreKey],
+        BADGE,
+        "border-navy-600 bg-bg text-meta tracking-wide text-navy-600",
+        // Ten yukos would read as another score without a space.
+        points.some((count) => count > 9) && "gap-1",
       )}
     >
+      {points.map((count, index) => (
+        <span key={index}>{count}</span>
+      ))}
+    </span>
+  );
+}
+
+/** A penalty as a letter, shidos with their number. Always with the term in words. */
+function PenaltyBadge({ penalty, children }: { penalty: PenaltyKey; children: ReactNode }) {
+  return (
+    <span aria-hidden="true" className={cx(BADGE, "text-label", PENALTY_COLORS[penalty])}>
       {children}
     </span>
   );
@@ -84,15 +99,26 @@ function ScoreBadge({ scoreKey, children }: { scoreKey: ScoreKey; children: Reac
 
 function ScoreTerms({ view }: { view: ResultsView }) {
   const { scoreShort, scoreTerms } = view.labels;
-  return ([...SCORE_KEYS, "hansokuMake"] as const).map((key) => (
-    <span key={key} className="inline-flex items-center gap-1">
-      <ScoreBadge scoreKey={key}>{scoreShort[key]}</ScoreBadge>
-      {scoreTerms[key].toLocaleLowerCase("fi")}
-    </span>
-  ));
+  const term = (key: ScoreKey) => scoreTerms[key].toLocaleLowerCase("fi");
+  return (
+    <>
+      {POINT_KEYS.map((key) => (
+        <span key={key} className="inline-flex items-center gap-1">
+          <Points points={POINT_KEYS.map((other) => (other === key ? 1 : 0))} />
+          {term(key)}
+        </span>
+      ))}
+      {(["shido", "hansokuMake"] as const).map((key) => (
+        <span key={key} className="inline-flex items-center gap-1">
+          <PenaltyBadge penalty={key}>{scoreShort[key]}</PenaltyBadge>
+          {term(key)}
+        </span>
+      ))}
+    </>
+  );
 }
 
-/** What the score badges of a match mean. */
+/** What the scores and penalties of a match mean. */
 export function ScoreLegend({ view }: { view: ResultsView }) {
   return (
     <p className="flex flex-wrap gap-x-4 gap-y-1 text-meta text-muted">
@@ -103,24 +129,24 @@ export function ScoreLegend({ view }: { view: ResultsView }) {
 
 function ScoreMarks({ view, score }: { view: ResultsView; score: ResultsSideScore }) {
   const { scoreShort, scoreTerms } = view.labels;
-  const marks: [ScoreKey, number | null][] = SCORE_KEYS.filter((key) => score[key] > 0).map(
-    (key) => [key, score[key]],
-  );
-  if (score.hansokuMake) marks.push(["hansokuMake", null]);
-  if (marks.length === 0) return null;
+  const said = [
+    ...POINT_KEYS.map((key) => `${String(score[key])} ${scoreTerms[key]}`),
+    ...(score.shido > 0 ? [`${String(score.shido)} ${scoreTerms.shido}`] : []),
+    ...(score.hansokuMake ? [scoreTerms.hansokuMake] : []),
+  ];
   return (
-    <span className="flex shrink-0 gap-1">
-      {marks.map(([key, count]) => (
-        <ScoreBadge key={key} scoreKey={key}>
-          {scoreShort[key]}
-          {count}
-        </ScoreBadge>
-      ))}
-      <span className="sr-only">
-        {marks
-          .map(([key, count]) => `${count === null ? "" : `${String(count)} `}${scoreTerms[key]}`)
-          .join(", ")}
-      </span>
+    <span className="flex shrink-0 items-center gap-1">
+      {score.shido > 0 && (
+        <PenaltyBadge penalty="shido">
+          {scoreShort.shido}
+          {score.shido}
+        </PenaltyBadge>
+      )}
+      {score.hansokuMake && (
+        <PenaltyBadge penalty="hansokuMake">{scoreShort.hansokuMake}</PenaltyBadge>
+      )}
+      <Points points={POINT_KEYS.map((key) => score[key])} />
+      <span className="sr-only">{said.join(", ")}</span>
     </span>
   );
 }
@@ -303,6 +329,10 @@ export function MatchCard({ view, match, round, isCompact, isVoid }: MatchCardPr
                 <WinnerMark />
                 <span className="sr-only">{labels.winner}</span>
               </span>
+            )}
+            {/* Keeps the loser's score under or over the winner's. */}
+            {!isCompact && match.winner !== null && !isWinner && (
+              <span aria-hidden="true" className="w-5 shrink-0" />
             )}
           </div>
         );
