@@ -39,16 +39,25 @@ Each map has two diagrams, and each diagram answers one question:
 
 ## Steps
 
-1. Read the current map and its template.
-2. **Read the code, not other documents.** The template lists where each fact is. When a document and the code disagree, the code is right: draw it, and report the difference.
-3. Edit the diagrams. Keep the names, order and direction of the boxes that didn't change, so that the diff shows only what did.
-4. Edit the table under them. Every box we built has a row with a link to its code.
-5. Check:
-   - every box and arrow can be pointed to in the code or in the workflow. Remove the ones that can't;
-   - every part of the code that fits "A box" is drawn or is in a group;
-   - each diagram renders. If you can't render it yourself, look at the file on GitHub after the push;
-   - its text is readable at the width of a GitHub page, in light and dark mode.
-6. In the pull request, say in a sentence or two what changed in the picture. If the code showed something surprising, such as a dependency in the wrong direction, report it instead of tidying it away.
+Don't read through the code. A script finds the facts, and you read code only to explain a difference.
+
+1. Run it from the repository root, once `pnpm install` has been run:
+
+   ```sh
+   node .agents/skills/diagrams/facts.mjs app
+   node .agents/skills/diagrams/facts.mjs infra
+   ```
+
+   It prints what changed since the map was last edited, what the map doesn't mention, and the parts with their connections.
+2. **Nothing changed and nothing is missing?** Say so and stop.
+3. Read the map, and the diff of only the files listed under CHANGED: `git diff <commit> -- <file>`. Decide with "When a map changes" whether the picture changes. Often it doesn't.
+4. Edit the diagrams and the table. Keep the names, order and direction of the boxes that didn't change, so that the diff shows only what did. Every box we built has a row with a link to its code.
+5. Check the boxes and arrows you added or changed against the facts, and each diagram you edited by rendering it. If you can't render it, look at the file on GitHub after the push.
+6. In the pull request, say in a sentence or two what changed in the picture. If the facts showed something surprising, such as a dependency in the wrong direction, report it instead of tidying it away.
+
+**Drawing a map from the start,** or checking all of it because it seems wrong: use the template, which lists where each fact is. When a document and the code disagree, the code is right: draw it, and report the difference.
+
+**The script reads names, imports and the mocked staging stack.** It doesn't know why something exists, and it can miss a new kind of connection, such as a call to a new outside service. If the change you are documenting adds one, draw it even when the script says nothing. When the wiring moves to another file, update the script too.
 
 ## Mermaid conventions
 
@@ -62,4 +71,4 @@ Each map has two diagrams, and each diagram answers one question:
 - Plain words. Explain an AWS term in the table the first time.
 - The repository is public: no account numbers, addresses that aren't public, or names of people.
 
-A general-purpose model is enough.
+A lightweight model is enough to update a map. Use a general-purpose one to draw a map from the start.
