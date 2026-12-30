@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { ClassResultsData, ResultsLabels } from "./results/index.ts";
+import { contenders, mainBracket, matchMap } from "./results/logic.ts";
+import type { ResultsMatch } from "./results/types.ts";
 import {
   assertAccessible,
   cleanup,
@@ -305,6 +307,53 @@ describe("Results: knock-out", () => {
     ]);
     await choose("Keräily");
     assert.deepEqual(arrows("Ottelu 7, Keräily"), ["Voittaja: ottelu 9, pronssiottelu"]);
+  });
+});
+
+describe("Results: who can still win a bracket", () => {
+  /** A class as it was when only these matches had been fought. */
+  const inside = (results: ClassResultsData, fought: (match: ResultsMatch) => boolean) => {
+    const matches = results.matches.map((one) =>
+      fought(one) || one.isBye ? one : { ...one, winner: null, status: "scheduled" as const },
+    );
+    return [...contenders(mainBracket(results.structure, matchMap(matches)))].toSorted();
+  };
+
+  it("is nobody before the first match", () => {
+    assert.deepEqual(
+      inside(T18_57, () => false),
+      [],
+    );
+  });
+
+  it("is every quarter-final winner before the semi-finals", () => {
+    assert.deepEqual(
+      inside(T18_57, ({ number }) => number <= 4),
+      ["c1", "c3", "c5", "c8"],
+    );
+  });
+
+  it("is a finalist and the other two semi-finalists after one semi-final", () => {
+    assert.deepEqual(
+      inside(T18_57, ({ number }) => number <= 5),
+      ["c1", "c5", "c8"],
+    );
+  });
+
+  it("is both finalists before the final, and then only the winner", () => {
+    assert.deepEqual(
+      inside(T18_57, ({ number }) => number < 11),
+      ["c1", "c5"],
+    );
+    assert.deepEqual(
+      inside(T18_57, () => true),
+      ["c1"],
+    );
+  });
+
+  it("counts who had a bye", () => {
+    const bye = must(P15_50.matches.find((one) => one.isBye));
+    assert.ok(inside(P15_50, () => false).includes(must(bye.blue ?? bye.white)));
   });
 });
 

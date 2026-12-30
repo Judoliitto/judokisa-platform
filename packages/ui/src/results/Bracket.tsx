@@ -2,7 +2,9 @@ import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties }
 import { cx } from "../classes.ts";
 import { Choices } from "./Choices.tsx";
 import {
+  contenders,
   depthOf,
+  goneOn,
   inNumberOrder,
   mainBracket,
   matchMap,
@@ -44,32 +46,28 @@ export function roundNames(view: ResultsView, structure: ResultsStructure): Map<
   return names;
 }
 
-/** Who came out of a match: its winner, or the one who had a bye. */
-const throughOf = (match: ResultsMatch) =>
-  match.isBye ? (match.blue ?? match.white) : match.winner && match[match.winner];
-
 /**
- * A match with the matches that feed it before it, joined by lines. The way of the bracket's
- * winner is thicker and navy.
+ * A match with the matches that feed it before it, joined by lines. The way of those who can
+ * still win the bracket, in the end of its winner, is thicker and navy.
  */
 function Branch({
   view,
   node,
   rounds,
-  winner,
+  inside,
   isFinal,
 }: {
   view: ResultsView;
   node: BracketNode;
   rounds: ReadonlyMap<number, string>;
-  /** Who won the bracket's last match; null until it is fought. */
-  winner: string | null;
+  /** Who can still win the bracket. */
+  inside: ReadonlySet<string>;
   isFinal?: boolean;
 }) {
   const { match, feeders } = node;
   const competitor = match.blue ?? match.white;
-  const isWinners = (feeder: BracketNode | undefined) =>
-    winner !== null && feeder !== undefined && throughOf(feeder.match) === winner;
+  const isInside = (feeder: BracketNode | undefined) =>
+    inside.has((feeder && goneOn(feeder.match)) ?? "");
   const [upper, lower] = feeders;
   const isPair = lower !== undefined;
   return (
@@ -84,11 +82,11 @@ function Branch({
             isPair &&
               "before:absolute before:top-0 before:right-3 before:bottom-1/2 before:-z-10 after:absolute after:top-1/2 after:right-3 after:bottom-0 after:-z-10",
             isPair &&
-              (isWinners(upper)
+              (isInside(upper)
                 ? "before:-mb-px before:border-r-2 before:border-navy-600"
                 : "before:border-r before:border-border-strong"),
             isPair &&
-              (isWinners(lower)
+              (isInside(lower)
                 ? "after:-mt-px after:border-r-2 after:border-navy-600"
                 : "after:border-r after:border-border-strong"),
           )}
@@ -99,7 +97,7 @@ function Branch({
               className={cx(
                 "relative flex flex-auto justify-end pr-6",
                 "before:absolute before:top-1/2 before:right-3 before:z-10 before:w-3",
-                isWinners(feeder)
+                isInside(feeder)
                   ? "before:-translate-y-1/2 before:border-t-2 before:border-navy-600"
                   : "before:border-t before:border-border-strong",
                 isPair && "after:absolute after:right-3 after:w-1 after:bg-bg",
@@ -107,7 +105,7 @@ function Branch({
                 isPair && index === 1 && "after:top-1/2 after:bottom-0",
               )}
             >
-              <Branch view={view} node={feeder} rounds={rounds} winner={winner} />
+              <Branch view={view} node={feeder} rounds={rounds} inside={inside} />
             </div>
           ))}
         </div>
@@ -117,7 +115,7 @@ function Branch({
           "relative flex w-bracket-column shrink-0 items-center py-2",
           feeders.length > 0 && "before:absolute before:top-1/2 before:-left-3 before:w-3",
           feeders.length > 0 &&
-            (feeders.some(isWinners)
+            (feeders.some(isInside)
               ? "before:-translate-y-1/2 before:border-t-2 before:border-navy-600"
               : "before:border-t before:border-border-strong"),
         )}
@@ -190,7 +188,7 @@ export function BracketChart({
             view={view}
             node={node}
             rounds={rounds}
-            winner={throughOf(node.match)}
+            inside={contenders(node)}
             {...(isFinal && { isFinal })}
           />
         </div>
