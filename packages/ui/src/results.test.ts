@@ -286,6 +286,26 @@ describe("Results: knock-out", () => {
     );
     assert.equal(document.activeElement?.getAttribute("aria-label"), "Ottelu 5, Välierä");
   });
+
+  it("gives an arrow to who fought on, and none after a competitor's last match", async () => {
+    show(T18_57);
+    await choose("Kierroksittain");
+    const arrows = (name: string) =>
+      names(
+        within(screen.getByRole("article", { name })).queryAllByRole("button", {
+          name: /^(Voittaja|Häviäjä): ottelu/,
+        }),
+      );
+    assert.deepEqual(arrows("Ottelu 11, Finaali"), []);
+    assert.deepEqual(arrows("Ottelu 9, Pronssiottelu"), []);
+    await choose("Puolivälierät");
+    assert.deepEqual(arrows("Ottelu 1, Puolivälierä").toSorted(), [
+      "Häviäjä: ottelu 7, keräily",
+      "Voittaja: ottelu 5, välierä",
+    ]);
+    await choose("Keräily");
+    assert.deepEqual(arrows("Ottelu 7, Keräily"), ["Voittaja: ottelu 9, pronssiottelu"]);
+  });
 });
 
 describe("Results: pools", () => {

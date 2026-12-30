@@ -1,12 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
-import { Button } from "../Button.tsx";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { cx } from "../classes.ts";
 import { Choices } from "./Choices.tsx";
 import {
@@ -17,13 +9,14 @@ import {
   nextMatch,
   pick,
   repechageBrackets,
+  SIDES,
   type BracketNode,
 } from "./logic.ts";
 import type { ResultsLabels } from "./labels.ts";
-import { MatchCard, MatchLegend, ScoreLegend } from "./MatchCard.tsx";
+import { MatchCard, MatchLegend, ScoreLegend, type NextMatch } from "./MatchCard.tsx";
 import { CompetitorDisclosure } from "./Placements.tsx";
 import { Section, Subheading } from "./Section.tsx";
-import type { ResultsMatch, ResultsStructure } from "./types.ts";
+import type { ResultsMatch, ResultsSide, ResultsStructure } from "./types.ts";
 import { nameOf, type ResultsView } from "./view.ts";
 
 export interface BracketProps {
@@ -219,14 +212,17 @@ function RoundPart({
   part,
   rounds,
   level,
-  below,
+  next,
+  arrived,
 }: {
   view: ResultsView;
   part: Part;
   rounds: ReadonlyMap<number, string>;
   level?: 3 | 4;
-  /** Under each card. */
-  below?: (match: ResultsMatch) => ReactNode;
+  /** The next match of each side of a match. */
+  next?: (match: ResultsMatch) => Partial<Record<ResultsSide, NextMatch>>;
+  /** The number of the match that an arrow led to. */
+  arrived?: number | null;
 }) {
   const byes = part.matches.filter((match) => match.isBye);
   return (
@@ -242,8 +238,13 @@ function RoundPart({
           .filter((match) => !match.isBye)
           .map((match) => (
             <li key={match.number} className="min-w-0">
-              <MatchCard view={view} match={match} round={rounds.get(match.number)} />
-              {below?.(match)}
+              <MatchCard
+                view={view}
+                match={match}
+                round={rounds.get(match.number)}
+                next={next?.(match)}
+                isArrived={match.number === arrived}
+              />
             </li>
           ))}
       </ul>
@@ -319,10 +320,12 @@ function Rounds(props: BracketProps & ChoiceMemory) {
   const [chosen, setOwnChosen] = useState<string | null>(props.initialChoices?.round ?? null);
   const setChosen = (round: string | null) => {
     setOwnChosen(round);
+    setArrived(null);
     if (round !== null) props.onChoices?.({ round });
   };
   const selected = chosen ?? (ongoing && groupOf(ongoing.number)) ?? "medals";
   const [target, setTarget] = useState<number | null>(null);
+  const [arrived, setArrived] = useState<number | null>(null);
   const container = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (target === null) return;
@@ -330,26 +333,25 @@ function Rounds(props: BracketProps & ChoiceMemory) {
     setTarget(null);
   }, [target]);
 
-  const way = (match: ResultsMatch, isWinner: boolean) => {
-    if (match.winner === null) return null;
-    const side = isWinner ? match.winner : match.winner === "blue" ? "white" : "blue";
-    const next = nextMatch(match[side], match.number, matches);
-    if (!next) return null;
-    const text = (isWinner ? labels.winnerTo : labels.loserTo)(
-      next.number,
-      (rounds.get(next.number) ?? "").toLocaleLowerCase("fi"),
-    );
-    return (
-      <Button
-        variant="text"
-        onPress={() => {
+  const waysFrom = (match: ResultsMatch) => {
+    const ways: Partial<Record<ResultsSide, NextMatch>> = {};
+    if (match.winner === null) return ways;
+    for (const side of SIDES) {
+      const next = nextMatch(match[side], match.number, matches);
+      if (!next) continue;
+      ways[side] = {
+        label: (side === match.winner ? labels.winnerTo : labels.loserTo)(
+          next.number,
+          (rounds.get(next.number) ?? "").toLocaleLowerCase("fi"),
+        ),
+        onPress: () => {
           setChosen(groupOf(next.number) ?? null);
           setTarget(next.number);
-        }}
-      >
-        {text}
-      </Button>
-    );
+          setArrived(next.number);
+        },
+      };
+    }
+    return ways;
   };
 
   return (
@@ -370,12 +372,8 @@ function Rounds(props: BracketProps & ChoiceMemory) {
             view={view}
             part={part}
             rounds={rounds}
-            below={(match) => (
-              <div className="flex flex-wrap gap-x-4 px-2 text-meta">
-                {way(match, true)}
-                {way(match, false)}
-              </div>
-            )}
+            next={waysFrom}
+            arrived={arrived}
           />
         ))}
     </div>

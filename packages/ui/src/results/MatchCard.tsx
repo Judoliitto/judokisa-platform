@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from "react";
-import { Check, ChevronRight } from "lucide-react";
+import { ArrowRight, Check, ChevronRight } from "lucide-react";
 import { Button as AriaButton } from "react-aria-components";
 import { cx } from "../classes.ts";
 import { Dialog } from "../Dialog.tsx";
+import { IconButton } from "../IconButton.tsx";
 import type { PenaltyKey, ScoreKey } from "./labels.ts";
 import { matchOutcome, SIDES, type MatchOutcome } from "./logic.ts";
 import { Person } from "./Person.tsx";
@@ -257,6 +258,13 @@ function MatchDialog({
   );
 }
 
+/** The way to the next match of one side. */
+export interface NextMatch {
+  /** e.g. "Voittaja: ottelu 5, välierä". */
+  label: string;
+  onPress: () => void;
+}
+
 export interface MatchCardProps {
   view: ResultsView;
   match: ResultsMatch;
@@ -266,17 +274,30 @@ export interface MatchCardProps {
   isCompact?: boolean;
   /** A pool match of one who withdrew: listed, but not counted (BR-RES-035). */
   isVoid?: boolean;
+  /** An arrow on the row of each side that has a next match; none for one who was out. */
+  next?: Partial<Record<ResultsSide, NextMatch>> | undefined;
+  /** The match that an arrow led to: with a ring, so that the eye finds it. */
+  isArrived?: boolean;
 }
 
 /**
  * One match: blue above white, the winner with a check mark, and how it was won. A finished
  * match opens its details; an unplayed or ongoing one says so.
  */
-export function MatchCard({ view, match, round, isCompact, isVoid }: MatchCardProps) {
+export function MatchCard({
+  view,
+  match,
+  round,
+  isCompact,
+  isVoid,
+  next,
+  isArrived,
+}: MatchCardProps) {
   const { labels } = view;
   const [isOpen, setOpen] = useState(false);
   const outcome = matchOutcome(match, labels);
   const isLive = match.status === "in_progress";
+  const hasArrows = Boolean(next?.blue ?? next?.white);
   const name = [labels.matchNumber(match.number), round].filter(Boolean).join(", ");
   const number = (
     <span className="whitespace-nowrap text-muted">{labels.matchShort(match.number)}</span>
@@ -298,16 +319,19 @@ export function MatchCard({ view, match, round, isCompact, isVoid }: MatchCardPr
         isLive && "border-outline border-success-fg shadow-card",
         !isLive && match.status === "scheduled" && "border border-dashed border-border-strong",
         match.status === "finished" && "border border-border shadow-card",
+        isArrived && "focus-ring",
       )}
     >
       {SIDES.map((side) => {
         const ref = match[side];
         const isWinner = match.winner === side;
+        const way = next?.[side];
         return (
           <div
             key={side}
             className={cx(
-              "flex min-h-11 items-center gap-2 border-b border-line pr-2",
+              "flex min-h-11 items-center gap-2 border-b border-line",
+              !hasArrows && "pr-2",
               isCompact ? "text-meta" : "text-body",
               isWinner ? "bg-sky-50 font-bold text-ink" : "text-muted",
             )}
@@ -334,6 +358,8 @@ export function MatchCard({ view, match, round, isCompact, isVoid }: MatchCardPr
             {!isCompact && match.winner !== null && !isWinner && (
               <span aria-hidden="true" className="w-5 shrink-0" />
             )}
+            {way && <IconButton icon={ArrowRight} label={way.label} onPress={way.onPress} />}
+            {hasArrows && !way && <span aria-hidden="true" className="w-11 shrink-0" />}
           </div>
         );
       })}
