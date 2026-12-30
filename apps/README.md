@@ -39,7 +39,7 @@ flowchart LR
 
 **Only locally:** the email service is Mailpit, the result files are in a folder, and sign-in is a mock inside the API. None of the three can be turned on in staging or production ([config.ts](api/src/config.ts), and [main.ts](api/src/main.ts) for sign-in).
 
-**Not built yet:** the website and the nightly jobs on AWS, sign-in with Cognito, email with SES and the schedule for the jobs ([slice 0b](../specs/delivery-plan.md#slice-0b--cloud-foundation)), and live results straight from JudoShiai.
+**Not built yet:** the website and the nightly jobs on AWS, sign-in with Cognito, email with SES and the schedule for the jobs ([slices 0b to 0d](../specs/delivery-plan.md#slice-0b--cloud-foundation)), and live results straight from JudoShiai.
 
 ## Inside the API
 

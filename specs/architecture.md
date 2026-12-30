@@ -192,7 +192,7 @@ OWASP ASVS level 2 (§7). Architecture-level controls:
 
 ## 9. Open points
 
-To verify in the cloud foundation slice (slice 0b in delivery-plan.md):
+To verify in the cloud slices (delivery-plan.md): Cognito in slice 0c, the rest in slice 0b.
 
 - **Aurora DSQL:** verified on 30.12.2026 (ADR-0003).
 - **Pulumi:** stack locking with the S3 state backend, and the other ADR-0008 items.
