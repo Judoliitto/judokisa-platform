@@ -54,6 +54,30 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   { foreground: "navy-600", background: "sky-50", kind: "text", use: "current menu row" },
   { foreground: "muted", background: "sky-50", kind: "text", use: "current task's detail" },
   { foreground: "on-navy", background: "navy-800", kind: "text", use: "header Valikko hover" },
+  // Navigation count badges and the visible Valikko count description (§5.3)
+  { foreground: "navy-800", background: "sky-500", kind: "text", use: "CountBadge on navy" },
+  { foreground: "sky-500", background: "navy-600", kind: "non-text", use: "CountBadge on navy" },
+  {
+    foreground: "sky-500",
+    background: "navy-800",
+    kind: "non-text",
+    use: "CountBadge on header hover",
+  },
+  { foreground: "on-navy", background: "navy-600", kind: "text", use: "filled CountBadge" },
+  { foreground: "navy-600", background: "bg", kind: "text", use: "TabNav CountBadge" },
+  { foreground: "muted", background: "bg", kind: "text", use: "Valikko count description" },
+  {
+    foreground: "muted",
+    background: "surface",
+    kind: "text",
+    use: "Valikko count description on hover",
+  },
+  {
+    foreground: "muted",
+    background: "sky-50",
+    kind: "text",
+    use: "current Valikko count description",
+  },
   // RoleRow: a held role's row
   { foreground: "ink", background: "sky-50", kind: "text", use: "held role's name" },
   { foreground: "success-fg", background: "sky-50", kind: "text", use: "held role's granted" },

@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { Button as AriaButton } from "react-aria-components";
+import { CountBadge, type CountBadgeProps } from "./CountBadge.tsx";
 import { cx } from "./classes.ts";
 import { Dialog } from "./Dialog.tsx";
 import { ChevronRight, LogOut } from "./icons.ts";
@@ -24,6 +25,7 @@ export interface ValikkoSheetProps {
   session?: NavigationSession | undefined;
   language?: NavigationLanguage | undefined;
   labels: NavigationLabels;
+  adminCount?: CountBadgeProps | undefined;
   /**
    * Opened while the bottom bar is hidden: the bar's links, Kilpailut, Haku and Omat, are
    * listed too, so that every link stays reachable (BR-UI-011).
@@ -35,16 +37,23 @@ function Row({
   href,
   current,
   children,
+  count,
 }: {
   href: string;
   /** page: the row's own page. true: a page below it. */
   current?: "page" | "true" | undefined;
   children: ReactNode;
+  count?: CountBadgeProps | undefined;
 }) {
   return (
     <li>
       <Link variant="row" href={href} {...(current && { "aria-current": current })}>
         <span className="min-w-0 wrap-break-word hyphens-auto">{children}</span>
+        {count && count.count > 0 && (
+          <span className="ml-auto flex min-w-0 items-center gap-2">
+            <CountBadge {...count} variant="filled" showLabel />
+          </span>
+        )}
         <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-navy-600" />
       </Link>
     </li>
@@ -112,6 +121,7 @@ export function ValikkoSheet({
   session,
   language,
   labels,
+  adminCount,
   includeBarLinks = false,
 }: ValikkoSheetProps) {
   const visible = visibleLinks(links, session);
@@ -162,6 +172,7 @@ export function ValikkoSheet({
                 key={link.href}
                 href={link.href}
                 current={currentPage(link.href) ?? (section === "admin" ? "true" : undefined)}
+                count={adminCount}
               >
                 {link.label}
               </Row>

@@ -4,6 +4,7 @@ import logoColour from "../assets/brand/judoliitto-logo-rgb.svg";
 import logoWhite from "../assets/brand/judoliitto-logo-white.svg";
 import { AccountMenu } from "./AccountMenu.tsx";
 import { BottomNav } from "./BottomNav.tsx";
+import { CountBadge, type CountBadgeProps } from "./CountBadge.tsx";
 import { cx } from "./classes.ts";
 import { ChevronLeft, Menu, Search } from "./icons.ts";
 import { Link } from "./Link.tsx";
@@ -62,6 +63,8 @@ interface NavigationProps {
   session?: NavigationSession;
   language?: NavigationLanguage;
   labels: NavigationLabels;
+  /** The number waiting in the administration, with a label that names it from Valikko. */
+  adminCount?: (CountBadgeProps & { menuLabel: string }) | undefined;
   /** On subpages: the link to the page above (BR-UI-014). */
   back?: PageBack;
   /**
@@ -96,7 +99,7 @@ const CONTAINER =
 
 /** The web header's links, Haku, language and account (§5.3). The same signed in and out. */
 function WebNavigation(props: NavigationProps & { navLabel: string }) {
-  const { links, section, currentHref, session, language, labels, navLabel } = props;
+  const { links, section, currentHref, session, language, labels, navLabel, adminCount } = props;
   // The header is the same for every visitor, so the cached page is right for all. Only the
   // administration is added once the session is known, last, so that no other link moves.
   const everyone = visibleLinks(links, undefined);
@@ -121,6 +124,12 @@ function WebNavigation(props: NavigationProps & { navLabel: string }) {
         {inHeader.map((link) => (
           <Link key={link.href} variant="nav" href={link.href} {...current(link)}>
             {link.label}
+            {link.section === "admin" && adminCount && adminCount.count > 0 && (
+              // At the narrow end the tabs leave less room before Haku.
+              <span className="absolute top-1/2 left-full -ml-3 -translate-y-1/2 max-xl:top-1 max-xl:-ml-8 max-xl:translate-y-0">
+                <CountBadge {...adminCount} variant="onNavy" />
+              </span>
+            )}
           </Link>
         ))}
       </nav>
@@ -180,6 +189,15 @@ export function PageShell(props: PageShellProps) {
   const [menu, setMenu] = useState<"bar" | "header" | null>(null);
   const hasBar = props.bottomNav !== false;
   const { back } = props;
+  const adminCount = visibleLinks(props.links, props.session).some(
+    (link) => link.section === "admin",
+  )
+    ? props.adminCount
+    : undefined;
+  const menuCount =
+    adminCount && adminCount.count > 0
+      ? { count: adminCount.count, label: adminCount.menuLabel }
+      : undefined;
 
   return (
     <div
@@ -216,18 +234,24 @@ export function PageShell(props: PageShellProps) {
             </Link>
           </div>
           <AriaButton
+            {...(menuCount && { "aria-label": `${props.labels.menu}, ${menuCount.label}` })}
             aria-haspopup="dialog"
             aria-expanded={menu === "header"}
             onPress={() => {
               setMenu("header");
             }}
             className={cx(
-              "-mr-3 ml-auto min-h-11 cursor-pointer items-center gap-2 rounded-sm px-3 font-bold data-hovered:bg-navy-800 lg:hidden",
+              "relative -mr-3 ml-auto min-h-11 cursor-pointer items-center gap-2 rounded-sm px-3 font-bold data-hovered:bg-navy-800 lg:hidden",
               // With the bar, only where the window is too low for it.
               hasBar ? "hidden max-lg:short:inline-flex" : "inline-flex",
             )}
           >
             <Menu aria-hidden="true" className="size-5" />
+            {menuCount && (
+              <span className="absolute top-1/2 right-full -mr-2 -translate-y-1/2">
+                <CountBadge {...menuCount} variant="onNavy" />
+              </span>
+            )}
             {props.labels.menu}
           </AriaButton>
           <WebNavigation {...props} />
@@ -262,6 +286,7 @@ export function PageShell(props: PageShellProps) {
           links={props.links}
           section={props.section}
           menuLabel={props.labels.menu}
+          menuCount={menuCount}
           isMenuOpen={menu !== null}
           onMenuPress={() => {
             setMenu("bar");
@@ -279,6 +304,7 @@ export function PageShell(props: PageShellProps) {
         session={props.session}
         language={props.language}
         labels={props.labels}
+        adminCount={adminCount}
         includeBarLinks={menu === "header"}
       />
     </div>

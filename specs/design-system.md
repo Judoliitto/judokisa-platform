@@ -274,7 +274,7 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | `Medal` | 6 | A placement as a 32 px circle with its number: gold, silver and bronze with a slight shadow for 1 to 3, flat grey for the rest. `label` ("3. sija") is read in place of the number; without it the medal is decorative |
 | `StatTiles` | 6 | Key figures as tiles, a large value over its label, three to a row; `isWide` takes the whole row |
 | `BarList` | 6 | Counts as horizontal bars, the largest one full, each with its label and number. The bars are decorative |
-| `CountBadge` | 5 | The number of things waiting for the reader on a row, e.g. requests to decide on Omat: bold navy digits in a navy ring. Screen readers hear `label`, the count in words, instead of the number. Not drawn at zero |
+| `CountBadge` | 5, 9b | The number of things waiting for the reader. `outline` uses bold navy digits in a navy ring, with a compact `tab` version. `filled` uses white on navy, and `onNavy` uses `navy-800` on `sky-500`. Zero has no badge, and over 99 shows `99+`. Screen readers hear `label`, the full count in words. `showLabel` also makes the words visible in Valikko |
 | `DateBlock` | 1 | Skewed −10°, 64 × 64 px on the phone and 80 × 72 px on the web; day in `section` size, month in `label` capitals. `navy` (`sky-200` month) for upcoming, `muted` (`on-navy-muted` month) for cancelled and past. Hidden from screen readers: the card states the date in text |
 | `CompetitionCard` | 1 | Date block, name (struck through when cancelled), details line, `StatusBadge`, an optional warning line (e.g. missing publish requirements), chevron. The name is the link and covers the card; heading level set by the page |
 | `Skeleton` | 3 | Placeholder bars while a page loads, announced once to screen readers |
@@ -395,6 +395,8 @@ On the phone Henkilöt and Tili appear once the tasks have loaded or failed, so 
 
 **Ylläpito** (Q190, slice 9a) is the section of the administration pages (features/admin.md BR-ADM-017). The bottom bar keeps its four items for everyone, and on admin pages none of them is the current one. On the phone Ylläpito is a group of its own at the top of Valikko; its row is the current one on every admin page, as the header's tab is. The account menu doesn't list it. Its views get a sub navigation (`TabNav`, `overflow="scroll"`) under the header when there is more than one, unlike Omat, which has none (Q144). `PageShell` and its parts draw it; `apps/web` adds the link with the first admin page (#856).
 
+**Waiting tasks in Ylläpito** (BR-ADM-020, slice 9b): a `CountBadge` sits beside the existing web header link and the Valikko button in the phone header, and over the Valikko icon in the bottom bar. The Valikko row shows the full count in words on the same line where there is room. Each placement uses the space already around the navigation content. A `TabNav` item with `count` reserves a badge slot even at zero, so the tabs stay in place as the number changes. The developer catalogue's Ylläpito page demonstrates the placements at 0, 2 and 112, with a switch for the bottom bar.
+
 **Five tabs on the web:** from 1024 to 1151 px the gaps are narrower. The account button is 216 px wide where there is room, and otherwise takes what the tabs leave; under 176 px it shows the avatar and chevron only, and the name stays its accessible name (Q194). Its width never depends on its content, so nothing moves when the session is restored.
 
 #### 5.3.1 Components and their props
@@ -412,6 +414,7 @@ On the phone Henkilöt and Tili appear once the tasks have loaded or failed, so 
 | `navLabel` | The accessible name of the bar and the header's links |
 | `back` | `{ href, label, arrowLabel, arrowOnly?, state? }` on a subpage: Back in the phone header and above the title on the web. `label` is the name of the page it goes to, `arrowLabel` the phone arrow's accessible name ("Takaisin: Omat"). `arrowOnly` on a page whose breadcrumb is its way back on the web: the competition page and its management |
 | `bottomNav` | `false` on the video page and in a task with its own action bar |
+| `adminCount` | `{ count, label, menuLabel }`, the number waiting and the full count in words. `menuLabel` names Ylläpito from either Valikko button. The count takes effect only when the admin link is visible |
 
 Valikko closes when a link in it is followed. The page leaves room under its footer for the bar, and what takes focus scrolls clear of it (WCAG 2.4.11). On a phone with a home indicator the safe area applies only when the app's viewport meta has `viewport-fit=cover`.
 
