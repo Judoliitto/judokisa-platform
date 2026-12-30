@@ -31,7 +31,7 @@ export function ClassCard({
   return (
     <article
       className={cx(
-        "flex min-w-0 flex-col overflow-hidden rounded-sm border border-line bg-bg",
+        "flex min-w-0 flex-col overflow-hidden rounded-sm border border-line bg-bg shadow-card",
         children !== undefined && "h-full",
       )}
     >
