@@ -21,7 +21,7 @@ export function StatTiles({ items }: StatTilesProps) {
         <div
           key={label}
           className={cx(
-            "flex min-w-0 flex-col-reverse items-center justify-end gap-1 rounded-sm bg-surface px-1 py-3 text-center",
+            "flex min-w-0 flex-col-reverse items-center justify-end gap-1 rounded-sm bg-surface px-1 py-3 text-center shadow-card",
             isWide && "col-span-3",
           )}
         >
