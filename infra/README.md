@@ -65,9 +65,9 @@ flowchart LR
 | Resource | What it is for | Who can use it | Code |
 |---|---|---|---|
 | Database | [The database](#the-database). Has no tables yet | The IAM roles of the two functions, each with its own database role | [database.ts](src/database.ts) |
-| `database-setup` | Makes the API's database role and corrects its rights. Its IAM role is `judokisa-app-staging-database-setup` | The deploy role | [database-functions.ts](src/database-functions.ts) |
-| `database-check` | Shows that the API's role can connect, and can't make tables. It uses the API's own IAM role, `judokisa-app-staging-api` | The deploy role | [database-functions.ts](src/database-functions.ts) |
-| Logs | A log group for the API (`api-logs`) and one for `database-setup` (`database-logs`), kept for 30 days | Each function writes to its own. People with access to the account read them | [logging.ts](src/logging.ts) |
+| `database-setup` | Makes the API's database role and corrects its rights. Its IAM role, `judokisa-app-staging-database-setup`, may connect as `admin` (`dsql:DbConnectAdmin`) | The deploy role | [database-functions.ts](src/database-functions.ts) |
+| `database-check` | Shows that the API's role can connect, and can't make tables. It uses the API's own IAM role, `judokisa-app-staging-api`, which may connect only as `judokisa_api` (`dsql:DbConnect`) | The deploy role | [database-functions.ts](src/database-functions.ts) |
+| Logs | Two log groups, kept for 30 days: `/judokisa/staging/api` (`api-logs` in the code) and `/judokisa/staging/database` (`database-logs`) | `database-check` writes to the first, with the API's role, and `database-setup` to the second. People with access to the account read them | [logging.ts](src/logging.ts) |
 
 **Not built yet:** the API behind API Gateway, the website with CloudFront, sign-in, email and nightly jobs ([slice 0b](../specs/delivery-plan.md#slice-0b--cloud-foundation)).
 
@@ -98,7 +98,7 @@ flowchart TB
 ```
 
 - **Only a job in a protected GitHub environment can sign in,** and the environments accept only `main`. There are no stored keys, and a pull request can't get any ([account.yaml](bootstrap/account.yaml)).
-- **CI can't change its own roles.** A person sets them up with [bootstrap](bootstrap/README.md). The roles that CI makes for our functions have a limit that it can't remove. A known gap in the limits is [#820](https://github.com/Judoliitto/judokisa-platform/issues/820).
+- **CI can't change its own roles.** A person sets them up with [bootstrap](bootstrap/README.md). The roles that CI makes for our functions have a limit that it can't remove, the permissions boundary `judokisa-app-boundary`. A known gap in the limits is [#820](https://github.com/Judoliitto/judokisa-platform/issues/820).
 
 **Update this section in the same pull request as the resources.**
 
