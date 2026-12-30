@@ -89,25 +89,13 @@ const typed = new Map<string, string>();
 
 export default function CompetitionResults({ loaderData }: Route.ComponentProps) {
   const t = useTranslations("competitionResults");
-  const { name, classes, clubs } = loaderData;
+  const { name, clubs } = loaderData;
   const locale = useLocale() === "en" ? "en" : "fi";
-  const competitorCount = classes.reduce((sum, one) => sum + one.competitorCount, 0);
-  const isFinal = classes.every((one) => one.status === "finished");
 
   return (
     <div className="mx-auto flex w-full max-w-page flex-col gap-6 px-4 py-6 lg:flex-row lg:flex-wrap lg:items-end lg:px-10 lg:py-8">
       <LinkPreview title={t("title", { name })} description={t("description", { name })} />
       {/* The competition's name is the h1 of the page layout (routes/competition.tsx). */}
-      <p className="w-full text-meta font-semibold text-muted">
-        {(clubs
-          ? [isFinal ? t("final") : t("heading"), t("clubCount", { count: clubs.length })]
-          : [
-              isFinal ? t("final") : t("heading"),
-              t("classCount", { count: classes.length }),
-              t("competitorCount", { count: competitorCount }),
-            ]
-        ).join(" · ")}
-      </p>
       <ViewNav
         label={t("views")}
         items={[

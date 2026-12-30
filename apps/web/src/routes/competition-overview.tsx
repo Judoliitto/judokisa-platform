@@ -29,13 +29,37 @@ import type { Route } from "./+types/competition-overview";
 export const handle = { tab: "overview" };
 
 export async function loader({ params }: Route.LoaderArgs) {
-  const { data: categories, response } = await serverApi.GET(
-    "/competitions/{competitionKey}/categories",
-    { params: { path: { competitionKey: params.slug } } },
-  );
+  const [{ data: categories, response }, resultCounts] = await Promise.all([
+    serverApi.GET("/competitions/{competitionKey}/categories", {
+      params: { path: { competitionKey: params.slug } },
+    }),
+    loadResultCounts(params.slug),
+  ]);
   if (response.status === 404) throw data(null, { status: 404 });
   if (!categories) throw new Error(`listCompetitionCategories answered ${String(response.status)}`);
-  return { categories: categories.items };
+  return { categories: categories.items, resultCounts };
+}
+
+interface ResultCounts {
+  classes: number;
+  competitors: number;
+}
+
+/** How many classes and competitors the results of a completed competition have, if any. */
+async function loadResultCounts(slug: string): Promise<ResultCounts | null> {
+  const { data: competition } = await serverApi.GET("/competitions/{competitionKey}", {
+    params: { path: { competitionKey: slug } },
+  });
+  if (competition?.status !== "completed" || !competition.tabs.includes("results")) return null;
+  const { data: results } = await serverApi.GET("/competitions/{competitionId}/results", {
+    params: { path: { competitionId: competition.id } },
+  });
+  // The page works without the counts, so a failure only leaves them out.
+  if (!results) return null;
+  return {
+    classes: results.classes.length,
+    competitors: results.classes.reduce((sum, one) => sum + one.competitorCount, 0),
+  };
 }
 
 export default function CompetitionOverviewPage({ loaderData }: Route.ComponentProps) {
@@ -60,7 +84,11 @@ export default function CompetitionOverviewPage({ loaderData }: Route.ComponentP
           .join(" · ")}
       />
       <div className="flex min-w-0 flex-1 flex-col gap-10">
-        <Registration competition={competition} view={view} />
+        <Registration
+          competition={competition}
+          view={view}
+          resultCounts={loaderData.resultCounts}
+        />
         {competition.status !== "cancelled" && loaderData.categories.length > 0 && (
           <section aria-labelledby="categories-heading" className="flex flex-col gap-3">
             <SectionHeading id="categories-heading">{t("categoriesHeading")}</SectionHeading>
@@ -128,11 +156,14 @@ function Countdown({ closesAt }: { closesAt: string }) {
 function Registration({
   competition,
   view,
+  resultCounts,
 }: {
   competition: CompetitionOverview;
   view: RegistrationView;
+  resultCounts: ResultCounts | null;
 }) {
   const t = useTranslations("competition");
+  const tr = useTranslations("competitionResults");
   const locale = useLocale();
   if (view.kind === "cancelled") return null;
   if (view.kind === "completed") {
@@ -141,6 +172,14 @@ function Registration({
     const hasResults = competition.tabs.includes("results");
     return (
       <Notice tone="info" title={t("registration.completedHeading")}>
+        {resultCounts && (
+          <p>
+            {[
+              tr("classCount", { count: resultCounts.classes }),
+              tr("competitorCount", { count: resultCounts.competitors }),
+            ].join(" · ")}
+          </p>
+        )}
         {hasResults ? (
           <p>
             <Link variant="action" href={competitionPath(competition.slug, locale, "/tulokset")}>
