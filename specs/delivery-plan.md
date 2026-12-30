@@ -39,7 +39,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 4d | F8 Merging classes | The manager moves entries from classes with too few competitors to another class in one action | 25.12.2026 | Delivered |
 | 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets their own login, and guardian rights end at 18. The job runner and local email | 23.12.2026 | Delivered |
 | 5b | Omat navigation | Omat is the hub of the personal pages, with a shorter menu and a way back from every subpage (Q144) | 25.12.2026 | Delivered |
-| 0b | Cloud foundation | The current app works end to end on staging: website, API, database and files, with sample data and mock sign-in | 28.12.2026 (P1 to P4, A1 to A6), changed 30.12.2026 (A10 to A12 added) | P1, P2, P4 and A1 to A4 delivered: the API answers on staging with sample data. Next: A5 and the website (A6) |
+| 0b | Cloud foundation | The current app works end to end on staging: website, API, database and files, with sample data and mock sign-in | 28.12.2026 (P1 to P4, A1 to A6), changed 31.12.2026 (A10 to A13 added) | P1, P2, P4 and A1 to A4 delivered: the API answers on staging with sample data. Next: A5 and the website (A6) |
 | 0c | Sign-in and email on staging | People sign in with email codes through Cognito, and the app's emails are delivered. Mock sign-in leaves staging | Not yet | After 0b |
 | 0d | Operations on staging | Nightly jobs run by themselves, a PR can get its own sandbox, and the tests run on Aurora DSQL every week | Not yet | After 0b. Doesn't need 0c |
 | 6 | F9 Competitor pages | Everyone who has competed has a public page and a private record with wins and losses, and an avatar | 25.12.2026 | Delivered |
@@ -171,7 +171,7 @@ Sections of delivered slices keep only their acceptance criteria and what still 
 | Staging | Made-up, from `sample-data.md`. Always, also after we go live | The first beta: Judokisa itself, then the API for one outside app (slice 8d). Later, trying out each release | Now |
 | Production | Real. The only place for it, including the export from the current system | First the API (slices 10 and 8e), then the whole service (slice 11) | Created in slice 10 |
 
-**Agreed for build:** P1 to P4 and A1 to A6 on 28.12.2026. On 30.12.2026 Markus narrowed A5, added A10 to A12 and moved the rest to other slices.
+**Agreed for build:** P1 to P4 and A1 to A6 on 28.12.2026. On 30.12.2026 and 31.12.2026 Markus narrowed A5, added A10 to A13 and moved the rest to other slices.
 
 **Acceptance criteria:** `AC-PRV-007` and, with A12, `AC-DEV-009`. The rest have none of their own, so the agreement covers the needs as listed.
 
@@ -182,11 +182,12 @@ Steps keep their numbers when they move to another slice. A7 is in slice 0c, A8 
 | P1, P2, P4 | Guardrails, infrastructure policies and the API's package for Lambda | Delivered (#943, #947, #971) |
 | P3 | Offline preview: `pnpm infra:plan` and a CI step ([ADR-0008](adr/0008-infrastructure-as-code-and-ci-cd.md#test-loop)) | The trial works. Left: the command and the CI step for the real stack, and showing that they make no calls to AWS. Blocks nothing |
 | A1 to A4 | Deploys from CI, the database on Aurora DSQL, the API on Lambda behind API Gateway, and migrations, sample data and a smoke test in each deploy | Delivered (#834, #908, #975, #978, #979). Staging sets `JUDOKISA_API_ACCESS` to `open` (Q208). Left: the smoke test must not depend on the date (#982) |
-| A5 | Basic protection: a cost alert, and enough simultaneous Lambda runs for the website and the API together | API Gateway's throttling and the 30-day log retention exist. Staging runs only about 10 requests at once (#977), and a page made on the server uses two. Logs contain no keys, search texts or other personal data |
+| A5 | Basic protection: a cost alert | API Gateway's throttling and the 30-day log retention exist. Logs contain no keys, search texts or other personal data |
 | A6 | The website: server rendering on Lambda, static files on S3, and CloudFront in front of both the site and `/api` | Uses the cache times of [conventions §10](api/conventions.md#10-caching). The site says that it is a test site with made-up data, and search engines are told not to index it. The deploy role needs rights to CloudFront and S3, so a person runs the account setup again |
 | A10 | Storage for uploaded result files in a private S3 bucket | Without it, publishing results answers 503. Check the size limit of an upload ([results-interface.md](features/results-interface.md)) |
-| A11 | A weekly reset: empty the database, delete the uploaded files and load the sample data again (#980) | Keeps the testers' keys and the list of migrations. Never runs at the same time as a deploy. Exists only on staging, so production has nothing that can wipe data. Can be started by hand too |
+| A11 | A reset every week, and by hand whenever it is needed: empty the database, delete the uploaded files and load the sample data again (#980) | Both start the same workflow. Keeps the testers' keys and the list of migrations. Never runs at the same time as a deploy. Exists only on staging, so production has nothing that can wipe data |
 | A12 | Mock sign-in on staging, open to everyone (Q220, BR-DEV-005) | **After A11.** Anybody can act as any sample person, Administrators included, so the sign-in page asks people not to enter real names or contact details. The key that signs its tokens is made for staging and kept in the secret store |
+| A13 | More simultaneous Lambda runs on staging (#977) | The last step, but it blocks nothing and can be done in parallel with the others. The account runs only 10 at once, all functions together, and a page made on the server uses two. A person asks AWS for the normal quota of 1,000 and the result is checked with a burst of requests |
 
 **Done when** a visitor can use the public pages on staging, sign in as a sample person, register for a competition, and publish results as an organizer.
 
