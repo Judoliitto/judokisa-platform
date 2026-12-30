@@ -190,7 +190,7 @@ export async function loadPersonPage(
     federationRoles: account ? await loadFederationRoles(db, account.id) : [],
     competitionRoles: account ? await loadCompetitionRoles(db, account.id) : [],
     representedClubs: await loadRepresentedClubs(db, personId),
-    ...(await loadAdministeredLinks(db, personId, now)),
+    ...(await loadAdministeredLinks(db, principal, personId, now)),
     clubRepresentatives: await loadRepresentatives(db, personId),
     childrenLeftAlone: account ? await loadChildrenLeftAlone(db, personId, finnishToday(now)) : [],
   };

@@ -1276,6 +1276,11 @@ export interface paths {
      *     family involvement (BR-ADM-025). The first of these that fits the caller is recorded as the
      *     verification method: `athlete_approval`, `existing_guardian_invite`, `administrator`.
      *
+     *     Approval in the Administrator role requires `check`, and `checkNote` when it is `other`
+     *     (BR-ADM-023). Approval as the athlete or an existing guardian refuses both fields.
+     *     A missing, invalid or refused value answers 422. The values go only to the audit entry
+     *     and are included in the child's Administrator change history (BR-ADM-028).
+     *
      *     Only for a pending request. 404 for a caller who has nothing to do with it, as for an unknown
      *     ID. 403 `forbidden` for one who has but may not decide it: the requester, whatever their other
      *     roles (BR-AUTH-012), an athlete under 13, and an Administrator with past guardianship or an
@@ -1881,6 +1886,9 @@ export interface paths {
      * A person's page for Administrators
      * @description Everything about one person (features/admin.md §4): their details, account, roles and family
      *     links. `updatePerson` changes the details, with this answer's `ETag` as `If-Match`.
+     *
+     *     Guardian rows include their own version, whether the caller can remove the guardian and
+     *     whether the child needs a warning before removal (BR-ADM-025, BR-ADM-026).
      *
      *     Opening another person is recorded in the audit log as `person_viewed`, also when the caller
      *     is their guardian, but at most once an hour as in `getPerson` (BR-ADM-004). If a needed entry
@@ -3822,12 +3830,15 @@ export interface components {
     /**
      * @description By field. `person_changed`: fields of the person. Roles: `role`. Account statuses: `status`
      *     and, while blacklisted, `blacklistReason`. Delegations: `status` and, when ended,
-     *     `endReason`.
+     *     `endReason`. Administrator guardian approvals also include `check` and, if entered, `checkNote`.
      */
     UserHistoryValues: {
       [key: string]: string | boolean | null;
     };
+    /** @description Only guardian rows include `version`, `canRemove` and `leavesChildWithoutSupport`. */
     UserLink: {
+      /** @description The caller may remove this active guardian as an Administrator (BR-ADM-025). */
+      canRemove?: boolean;
       /**
        * Format: date
        * @description The child's 18th birthday, from which an active guardian link gives no access. Null for
@@ -3836,6 +3847,12 @@ export interface components {
       endsOn: string | null;
       /** @description The delegation's ID. */
       id: components["schemas"]["Uuid"];
+      /**
+       * @description Removing this active guardian would leave no other active guardian who can sign in,
+       *     and the child is under 13 or has no active account (BR-ADM-026). A missing birth date
+       *     counts as under 13. This is a warning and does not prevent removal.
+       */
+      leavesChildWithoutSupport?: boolean;
       /** @description The other person. */
       person: components["schemas"]["PersonSummary"];
       requestedAt: components["schemas"]["Timestamp"];
@@ -3845,6 +3862,8 @@ export interface components {
        */
       status: "requested" | "active";
       type: components["schemas"]["DelegationType"];
+      /** @description The guardian row's version, used as `If-Match` for `revokeDelegation`. */
+      version?: string;
     };
     /**
      * @description A person for an Administrator (features/admin.md §4). The roles and links are those that count
@@ -3939,6 +3958,13 @@ export interface components {
      * @description A UUID that grows with time (version 7).
      */
     Uuid: string;
+    /** @description How an Administrator checked a matter outside Judokisa (BR-ADM-023, BR-ADM-027). */
+    VerificationCheck: {
+      /** @enum {string} */
+      check?: "club" | "phone" | "in_person" | "other";
+      /** @description Required and non-blank when check is `other`; otherwise optional. */
+      checkNote?: string;
+    };
     /**
      * @description `grid` shows every stream; `single_with_selector` shows one large stream and a selector for the tatami (mat).
      * @enum {string}
@@ -6722,7 +6748,11 @@ export interface operations {
       };
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["VerificationCheck"];
+      };
+    };
     responses: {
       /** @description Approved. */
       200: {
@@ -6740,6 +6770,9 @@ export interface operations {
       404: components["responses"]["NotFound"];
       409: components["responses"]["Conflict"];
       412: components["responses"]["PreconditionFailed"];
+      413: components["responses"]["PayloadTooLarge"];
+      415: components["responses"]["UnsupportedMediaType"];
+      422: components["responses"]["UnprocessableContent"];
       429: components["responses"]["TooManyRequests"];
       500: components["responses"]["InternalError"];
       503: components["responses"]["ServiceUnavailable"];

@@ -1,8 +1,9 @@
 // A person's links and open guardian requests in both directions, for Administrators
 // (features/admin.md §4 getUser), and which delegations their change history covers (BR-ADM-014).
-import type { DelegationType } from "@judokisa/authz";
+import { delegationActions, type AccountPrincipal, type DelegationType } from "@judokisa/authz";
 import type { Tx } from "@judokisa/db";
-import { finnishToday } from "../principal.ts";
+import { version } from "../competitions/version.ts";
+import { ageOn, finnishToday } from "../principal.ts";
 import { finnishOrderSql } from "../search.ts";
 import { effectiveDelegation } from "./effective.ts";
 import { openGuardianRequest, openRequestsMadeAfter } from "./open-requests.ts";
@@ -38,10 +39,20 @@ export interface AdministeredLink {
   readonly requestedAt: string;
   /** The first day without access: a guardian's child turns 18. Null when nothing ends it. */
   readonly endsOn: string | null;
+  /** Guardian links and open guardian requests only. */
+  readonly version?: string;
+  readonly canRemove?: boolean;
+  readonly leavesChildWithoutSupport?: boolean;
 }
 
 /** What counts now, whatever a job has or hasn't ended yet. */
-export async function loadAdministeredLinks(db: Tx, personId: string, now: Date) {
+export async function loadAdministeredLinks(
+  db: Tx,
+  principal: AccountPrincipal,
+  personId: string,
+  now: Date,
+) {
+  const today = finnishToday(now);
   const names = { link: "d", subject: "c", today: "$2" } as const;
   const { rows } = await db.query<{
     id: string;
@@ -53,14 +64,31 @@ export async function loadAdministeredLinks(db: Tx, personId: string, now: Date)
     lastName: string;
     requestedAt: Date;
     endsOn: string | null;
+    updatedAt: Date;
+    subjectPersonId: string;
+    delegatePersonId: string;
+    requestedByAccountId: string;
+    birth: string | null;
+    childCanSignIn: boolean;
+    anotherGuardianCanSignIn: boolean;
   }>(
     `SELECT d.id, d.type, d.status, d.subject_person_id = $1 AS "isSubject",
             o.id AS "otherId", o.first_name AS "firstName", o.last_name AS "lastName",
-            d.requested_at AS "requestedAt",
+            d.requested_at AS "requestedAt", d.updated_at AS "updatedAt",
+            d.subject_person_id AS "subjectPersonId", d.delegate_person_id AS "delegatePersonId",
+            d.requested_by_account_id AS "requestedByAccountId", c.date_of_birth::text AS birth,
+            a.id IS NOT NULL AS "childCanSignIn",
+            CASE WHEN d.type = 'guardian' AND d.status = 'active' THEN EXISTS (
+              SELECT 1 FROM delegations g
+              JOIN accounts ga ON ga.person_id = g.delegate_person_id AND ga.status = 'active'
+              WHERE g.subject_person_id = d.subject_person_id AND g.id <> d.id
+                AND ${effectiveDelegation("guardian", { ...names, link: "g" })}
+            ) ELSE FALSE END AS "anotherGuardianCanSignIn",
             CASE WHEN d.type = 'guardian' AND d.status = 'active'
                  THEN (c.date_of_birth + interval '18 years')::date::text END AS "endsOn"
        FROM delegations d
        JOIN persons c ON c.id = d.subject_person_id
+       LEFT JOIN accounts a ON a.person_id = c.id AND a.status = 'active'
        JOIN persons o ON o.id = CASE WHEN d.subject_person_id = $1
                                      THEN d.delegate_person_id ELSE d.subject_person_id END
       WHERE (d.subject_person_id = $1 OR d.delegate_person_id = $1)
@@ -70,18 +98,40 @@ export async function loadAdministeredLinks(db: Tx, personId: string, now: Date)
       ORDER BY CASE d.status WHEN 'active' THEN 1 ELSE 2 END,
                CASE d.type WHEN 'guardian' THEN 1 WHEN 'coach' THEN 2 ELSE 3 END,
                ${finnishOrderSql("o.last_name")}, ${finnishOrderSql("o.first_name")}, d.id`,
-    [personId, finnishToday(now), openRequestsMadeAfter(now)],
+    [personId, today, openRequestsMadeAfter(now)],
+  );
+  const childIds = rows
+    .filter(({ type, status }) => type === "guardian" && status === "active")
+    .map(({ subjectPersonId }) => subjectPersonId);
+  const involved = new Set(
+    (await loadGuardianFamilyInvolvement(db, [principal.personId], childIds, now)).map(
+      ({ subjectPersonId }) => subjectPersonId,
+    ),
   );
   const links = (isSubject: boolean): AdministeredLink[] =>
     rows
       .filter((row) => row.isSubject === isSubject)
-      .map(({ id, type, status, otherId, firstName, lastName, requestedAt, endsOn }) => ({
-        id,
-        type,
-        status,
-        person: { id: otherId, firstName, lastName },
-        requestedAt: requestedAt.toISOString(),
-        endsOn,
+      .map((row) => ({
+        id: row.id,
+        type: row.type,
+        status: row.status,
+        person: { id: row.otherId, firstName: row.firstName, lastName: row.lastName },
+        requestedAt: row.requestedAt.toISOString(),
+        endsOn: row.endsOn,
+        ...(row.type === "guardian"
+          ? {
+              version: version(row.updatedAt),
+              canRemove:
+                row.status === "active" &&
+                delegationActions(principal, row, involved.has(row.subjectPersonId)).includes(
+                  "revoke",
+                ),
+              leavesChildWithoutSupport:
+                row.status === "active" &&
+                ((ageOn(row.birth, today) ?? 0) < 13 || !row.childCanSignIn) &&
+                !row.anotherGuardianCanSignIn,
+            }
+          : {}),
       }));
   return { delegates: links(true), actsFor: links(false) };
 }

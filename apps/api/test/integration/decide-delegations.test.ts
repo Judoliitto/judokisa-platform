@@ -41,6 +41,7 @@ const people = {
   ville: 4011,
   tiina: 4013,
   katja: 4015,
+  veeti: 4018,
   emma: 4026,
 } as const;
 type Name = keyof typeof people;
@@ -51,6 +52,7 @@ const nameOf = new Map((Object.keys(people) as Name[]).map((name) => [account(na
 const [eetuLink, iidaLink] = [id(4600), id(4601)];
 /** Tiina asked on 18.11.2026 to be the guardian of Aino (15, own account). */
 const ainoRequest = id(4602);
+const veetiRequest = id(4607);
 const other = id(4690);
 const changed = ["persons", "delegations", "federation_roles"];
 
@@ -107,6 +109,7 @@ interface Options {
   ifMatch?: string | null;
   runner?: TransactionRunner;
   notify?: Notifications;
+  body?: unknown;
 }
 
 async function send(caller: Name | null, method: string, path: string, options: Options = {}) {
@@ -130,7 +133,9 @@ async function send(caller: Name | null, method: string, path: string, options: 
     headers: {
       ...(session ? { authorization: `Bearer ${session.accessToken}` } : {}),
       ...(options.ifMatch ? { "if-match": options.ifMatch } : {}),
+      ...(options.body === undefined ? {} : { "content-type": "application/json" }),
     },
+    ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
   });
 }
 
@@ -166,10 +171,11 @@ async function assertRefused(
   options: Options = {},
 ) {
   const earlier = [await stored(delegationId), await audits()];
+  const noticesBefore = [...told];
   const label = `${caller ?? "nobody"} ${operation}`;
   assert.equal(await codeOf(await call(caller, operation, delegationId, options)), expected, label);
   assert.deepEqual([await stored(delegationId), await audits()], earlier, label);
-  assert.deepEqual(told, [], label);
+  assert.deepEqual(told, noticesBefore, label);
 }
 const myPeople = async (name: Name) => {
   const response = await send(name, "GET", "/me/people");
@@ -266,7 +272,7 @@ describe("deciding and ending guardian links (S5-A5)", () => {
     assert.deepEqual(told, ["NTF-ID-010: tiina", "NTF-ID-013: aino, tiina, ville"]);
 
     await restoreTables(db.pool(), changed);
-    await saved(await call("kaisa", "approve", ainoRequest));
+    await saved(await call("kaisa", "approve", ainoRequest, { body: { check: "club" } }));
     const row = await stored(ainoRequest);
     assert.equal(row["verification_method"], "administrator");
     assert.deepEqual(row["approved_at"], new Date(TODAY));
@@ -279,9 +285,63 @@ describe("deciding and ending guardian links (S5-A5)", () => {
     );
   });
 
+  it("AC-ADM-024: an Administrator records how they checked the request", async () => {
+    const approval = (body?: unknown) =>
+      assertRefused("422 validation_failed", "kaisa", "approve", veetiRequest, { body });
+    await approval();
+    await approval({ check: "other", checkNote: " " });
+    await approval({ check: "unknown" });
+    await approval({ check: "phone", checkNote: "ä".repeat(1001) });
+    assert.ok(!(await myPeople("heidi")).includes(person("veeti")));
+
+    await saved(await call("kaisa", "approve", veetiRequest, { body: { check: "phone" } }));
+    assert.ok((await myPeople("heidi")).includes(person("veeti")));
+    const [audit] = await audits();
+    assert.deepEqual(
+      [audit?.["actor"], audit?.["via"], audit?.["after"]],
+      [account("kaisa"), "administrator", { status: "active", check: "phone" }],
+    );
+    assert.deepEqual(
+      (await query("SELECT occurred_at FROM audit_entries"))[0]?.["occurred_at"],
+      new Date(TODAY),
+    );
+    const historyPath = `/users/${person("veeti")}/history`;
+    const response = await send("kaisa", "GET", historyPath);
+    assert.equal(response.status, 200);
+    const { items } = (await response.json()) as components["schemas"]["UserHistory"];
+    assert.deepEqual(items.find(({ action }) => action === "delegation_approved")?.after, {
+      status: "active",
+      check: "phone",
+    });
+    assert.equal((await send("heidi", "GET", historyPath)).status, 403);
+
+    await assertRefused("422 validation_failed", "aino", "approve", ainoRequest, {
+      body: { checkNote: "An unsolicited note" },
+    });
+    await saved(await call("aino", "approve", ainoRequest));
+  });
+
+  it("BR-ADM-023: an Administrator's optional note is available only in the audit and history", async () => {
+    const note = "Checked the guardian relationship in the club";
+    await saved(
+      await call("kaisa", "approve", ainoRequest, {
+        body: { check: "other", checkNote: ` ${note} ` },
+      }),
+    );
+    const expected = { status: "active", check: "other", checkNote: note };
+    assert.deepEqual((await audits())[0]?.["after"], expected);
+    const response = await send("kaisa", "GET", `/users/${person("aino")}/history`);
+    const { items } = (await response.json()) as components["schemas"]["UserHistory"];
+    assert.deepEqual(items.find(({ action }) => action === "delegation_approved")?.after, expected);
+    assert.ok(!logs.join("\n").includes(note));
+  });
+
   it("BR-ADM-025: a current guardian decides as a guardian even when also an Administrator", async () => {
     await makeAdministrator("sanna");
     await guardianRequest("heidi", "eetu");
+    await assertRefused("422 validation_failed", "sanna", "approve", other, {
+      body: { check: "phone" },
+    });
     await saved(await call("sanna", "approve", other));
     assert.equal((await stored(other))["verification_method"], "existing_guardian_invite");
     assert.equal((await audits())[0]?.["via"], "guardian");
@@ -319,7 +379,10 @@ describe("deciding and ending guardian links (S5-A5)", () => {
     await assertRefused("403 forbidden", "kaisa", "approve", secondRequest);
     await assertRefused("403 forbidden", "kaisa", "reject", secondRequest);
 
-    assert.equal((await saved(await call("leena", "approve", other))).status, "active");
+    assert.equal(
+      (await saved(await call("leena", "approve", other, { body: { check: "phone" } }))).status,
+      "active",
+    );
     assert.equal((await saved(await call("leena", "reject", secondRequest))).status, "rejected");
   });
 
@@ -565,7 +628,12 @@ describe("deciding and ending guardian links (S5-A5)", () => {
         const runner = race();
         const responses = await Promise.all(
           [first, second].map(([caller, operation]) =>
-            call(caller, operation, ainoRequest, { runner }),
+            call(caller, operation, ainoRequest, {
+              runner,
+              ...(caller === "kaisa" && operation === "approve"
+                ? { body: { check: "phone" } }
+                : {}),
+            }),
           ),
         );
         assert.deepEqual(responses.map(({ status }) => status).sort(), [200, 412]);

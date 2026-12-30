@@ -19,7 +19,9 @@ import { appendAudit, type AuditEntry } from "../audit.ts";
 import { nextUpdatedAt, version } from "../competitions/version.ts";
 import { reloadCaller } from "../persons/profile-repository.ts";
 import { finnishToday } from "../principal.ts";
+import type { FieldIssue } from "../problem.ts";
 import type { Database, Services } from "../route.ts";
+import { validateVerificationCheck, type VerificationCheck } from "../verification-check.ts";
 import { loadGuardianFamilyInvolvement } from "./administered-links.ts";
 import {
   activateRequest,
@@ -44,6 +46,7 @@ export interface DelegationState {
 export type DecisionResult =
   | { readonly outcome: "saved"; readonly delegation: DelegationState }
   | { readonly outcome: "version_mismatch"; readonly etag: string }
+  | { readonly outcome: "validation_failed"; readonly errors: readonly FieldIssue[] }
   | {
       readonly outcome:
         | "not_found"
@@ -76,11 +79,13 @@ export function decideDelegation(
     delegationId,
     ifMatch,
     decision,
+    verification,
   }: {
     readonly principal: AccountPrincipal;
     readonly delegationId: string;
     readonly ifMatch: string;
     readonly decision: Decision;
+    readonly verification?: Readonly<Record<string, unknown>>;
   },
 ): Promise<DecisionResult> {
   return transactions.write(`delegation.${decision}`, async (tx): Promise<DecisionResult> => {
@@ -115,9 +120,27 @@ export function decideDelegation(
     }
     if (action === "request_pending" || action === "request_not_pending")
       return { outcome: action };
+    const method =
+      action === "approve" || action === "reject"
+        ? guardianApprovalMethod(caller, stored, familyInvolved)
+        : null;
+    const checked =
+      action === "approve"
+        ? validateVerificationCheck(verification ?? {}, method === "administrator")
+        : null;
+    if (checked && !checked.ok) return { outcome: "validation_failed", errors: checked.errors };
     return {
       outcome: "saved",
-      delegation: await save(tx, { notifications }, caller, stored, action, now, familyInvolved),
+      delegation: await save(
+        tx,
+        { notifications },
+        caller,
+        stored,
+        action,
+        now,
+        method,
+        checked?.value,
+      ),
     };
   });
 }
@@ -173,7 +196,8 @@ async function save(
   stored: StoredDelegation,
   action: DelegationAction,
   now: Date,
-  familyInvolved: boolean | undefined,
+  method: ApprovalMethod | null,
+  check: VerificationCheck | undefined,
 ): Promise<DelegationState> {
   const { id, type, subjectPersonId } = stored;
   const updatedAt = nextUpdatedAt(stored.updatedAt, now);
@@ -200,7 +224,6 @@ async function save(
   switch (action) {
     case "approve":
     case "reject": {
-      const method = guardianApprovalMethod(caller, stored, familyInvolved);
       if (!method) throw new Error("A decision without a verification method");
       if (method === "existing_guardian_invite")
         await holdGuardianLink(tx, caller.personId, subjectPersonId);
@@ -214,7 +237,7 @@ async function save(
         });
         await audit(VIA[method], {
           action: "delegation_approved",
-          after: { status: "active" },
+          after: { status: "active", ...check },
           verificationMethod: method,
         });
         await notifications.notify(tx, { id: "NTF-ID-010", delegationId: id });
