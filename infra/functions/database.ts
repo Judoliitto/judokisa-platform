@@ -1,7 +1,12 @@
 // Two functions that a deploy starts (README.md "The database"). They take no input. What they
-// answer and log is public, so it is only yes or no and a code: a message could have an address.
-import { createPool, type Pool } from "@judokisa/db/pool";
+// answer is public, so it is only yes or no, a step and a code: a message could have an address.
+import { join } from "node:path";
+import { setTimeout as wait } from "node:timers/promises";
+import { systemClock } from "@judokisa/db/clock";
+import { migrate, MigrationError } from "@judokisa/db/migrate";
+import { createPool, usesDsql, type Pool } from "@judokisa/db/pool";
 import { prepareApiRole } from "@judokisa/db/roles";
+import { readSeedSources, seed, SeedError } from "@judokisa/db/seed";
 import { createTransactionRunner } from "@judokisa/db/transaction";
 
 export type Answer = { ok: true } | { ok: false; code: string };
@@ -32,17 +37,76 @@ async function answer(work: (pool: Pool) => Promise<Answer>): Promise<Answer> {
   }
 }
 
-/** Runs as `admin`. */
-export function setUp(): Promise<Answer> {
-  return answer(async (pool) => {
-    const changes = await prepareApiRole(createTransactionRunner(pool), {
-      role: setting("API_ROLE"),
-      schema: setting("API_SCHEMA"),
-      iamRoleArn: setting("API_IAM_ROLE"),
+/** Migrations and seed files have only file names, rows and columns in their messages. */
+function reasonOf(error: unknown): string {
+  return error instanceof MigrationError || error instanceof SeedError
+    ? error.message
+    : codeOf(error);
+}
+
+/** A new IAM role, or a new right, can take a while to work everywhere. */
+async function connected(pool: Pool): Promise<void> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await pool.query("SELECT 1");
+      return;
+    } catch (error) {
+      if (attempt === 7) throw error;
+      await wait(10_000);
+    }
+  }
+}
+
+/**
+ * Runs as `admin`, before the new code of the API goes live: the new migrations, the API's rights
+ * and, only on staging, the sample data. Fails by throwing, because that stops the deploy.
+ */
+export async function setUp(): Promise<{ ok: true }> {
+  let step = "settings";
+  let pool: Pool | undefined;
+  try {
+    const files = setting("LAMBDA_TASK_ROOT");
+    const schema = setting("API_SCHEMA");
+    const sampleData = process.env["SAMPLE_DATA"] === "yes";
+    if (sampleData && process.env["JUDOKISA_ENV"] !== "staging") {
+      throw new SeedError("Sample data is loaded only on staging.");
+    }
+    pool = createPool(process.env, 1);
+    // Requests go on while the tables change, so a conflict gets more time than in the API.
+    const runner = createTransactionRunner(pool, { timeLimitMs: 60_000 });
+
+    step = "connection";
+    await connected(pool);
+    step = "schema";
+    await runner.write("db.schema", (tx) => tx.query(`CREATE SCHEMA IF NOT EXISTS ${schema}`));
+    step = "migrations";
+    const { applied } = await migrate(runner, systemClock, join(files, "migrations"), (id) => {
+      step = id;
     });
-    console.log({ event: "api_role_prepared", changes });
+    step = "rights";
+    const changes = await prepareApiRole(runner, {
+      role: setting("API_ROLE"),
+      schema,
+      ...(usesDsql(process.env) ? { iamRoleArn: setting("API_IAM_ROLE") } : {}),
+    });
+    step = "sample data";
+    const seeded = sampleData
+      ? await seed(runner, join(files, "seed"), await readSeedSources(files))
+      : undefined;
+    console.log({
+      event: "database_prepared",
+      migrations: applied.length,
+      changes,
+      sampleRows: seeded?.rows ?? 0,
+    });
     return { ok: true };
-  });
+  } catch (error) {
+    // Without the original error, whose message could have an address or a value.
+    // eslint-disable-next-line preserve-caught-error
+    throw new Error(`Database setup failed at ${step}: ${reasonOf(error)}`);
+  } finally {
+    await pool?.end().catch(() => undefined);
+  }
 }
 
 /** Runs as the API: it can connect, and it can't make tables. */

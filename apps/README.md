@@ -1,6 +1,6 @@
 # Judokisa application
 
-A website and an API in TypeScript, with one database. This is what exists today, and it runs only locally so far. The target is in [architecture.md](../specs/architecture.md), and what runs on AWS is in [infra/README.md](../infra/README.md#what-runs-on-staging).
+A website and an API in TypeScript, with one database. This is what exists today. All of it runs locally, and the API and its database also on AWS, in staging. The target is in [architecture.md](../specs/architecture.md), and what runs on AWS is in [infra/README.md](../infra/README.md#what-runs-on-staging).
 
 ## What runs
 
@@ -39,7 +39,7 @@ flowchart LR
 
 **Only locally:** the email service is Mailpit, the result files are in a folder, and sign-in is a mock inside the API. None of the three can be turned on in staging or production ([config.ts](api/src/config.ts), and [main.ts](api/src/main.ts) for sign-in).
 
-**Not built yet:** the application on AWS, sign-in with Cognito, email with SES and the schedule for the jobs ([slice 0b](../specs/delivery-plan.md#slice-0b--cloud-foundation)), and live results straight from JudoShiai.
+**Not built yet:** the website and the nightly jobs on AWS, sign-in with Cognito, email with SES and the schedule for the jobs ([slice 0b](../specs/delivery-plan.md#slice-0b--cloud-foundation)), and live results straight from JudoShiai.
 
 ## Inside the API
 

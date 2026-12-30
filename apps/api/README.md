@@ -92,6 +92,12 @@ The YAML is read at start-up, and `pnpm dev` restarts when it changes. Whatever 
 deployment must include that file, at the same path relative to `src/`: without it the API doesn't
 start.
 
+## On Lambda
+
+`src/lambda.ts` starts the same app as `src/main.ts`, through Hono's Lambda adapter
+([ADR-0007](../../specs/adr/0007-language-and-frontend.md)). `bundle/lambda-package.ts` builds its
+files. `pnpm infra:package` starts them in AWS's container image against the local database.
+
 ## Adding a scheduled job
 
 [ADR-0011](../../specs/adr/0011-scheduled-jobs.md) has the rules. The runner in `src/jobs/` applies

@@ -1,6 +1,7 @@
 # Seed data
 
-Loaded by `pnpm db:seed` (and `pnpm bootstrap`, `pnpm db:reset`) into local and preview stacks.
+Loaded by `pnpm db:seed` (and `pnpm bootstrap`, `pnpm db:reset`) into local and preview stacks, and
+by each deploy into staging ([infra/README.md](../../../infra/README.md#migrations-and-sample-data)).
 Copy data only from [specs/sample-data.md](../../../specs/sample-data.md) and the real clubs in
 [specs/appendix-clubs.md](../../../specs/appendix-clubs.md) (hard rule 3).
 

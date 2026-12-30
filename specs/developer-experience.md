@@ -40,7 +40,7 @@ Planned, to be confirmed in slice 0 (ADR-0007, ADR-0008).
 
 | Part | On AWS | Locally | How close | Proven only in preview |
 |---|---|---|---|---|
-| API | API Gateway + Lambda (Lambda Web Adapter) | `node` process, plain HTTP server | Same code | API Gateway limits, Lambda cold start |
+| API | API Gateway + Lambda (Hono's adapter, ADR-0007) | `node` process, plain HTTP server | Same code | API Gateway limits, Lambda cold start |
 | Web (server rendering) | CloudFront + Lambda, assets on S3 | Framework dev server with hot reload; proxies `/api` so it stays on the same origin | Same code | CloudFront caching and routing |
 | Database | Aurora DSQL | PostgreSQL 16 in a container (`compose.yaml`), the major version DSQL is compatible with | Close: only the ADR-0003 SQL subset is used, and the subset lint runs locally. Transactions run at `REPEATABLE READ`, so concurrent writes fail with serialization errors like DSQL's optimistic conflicts | DSQL's exact conflict behaviour, IAM-token connections, limits |
 | Sign-in | Cognito | Mock sign-in (section 5.4): a local token issuer (our own small service) that signs tokens with a local key and publishes its keys at a local JWKS address | Same token verification, sessions and authorization code. Token claims have the same shape as Cognito's | Email codes, Cognito's flows, limits and Lambda triggers |
@@ -80,7 +80,7 @@ The setup command is `pnpm bootstrap`, not `pnpm setup`: `setup` is a built-in p
 | `pnpm judoshiai-mock` | Starts the JudoShiai mock against the local API |
 | `pnpm infra:check` | Type-check, lint and test the Pulumi package without AWS credentials or a Pulumi CLI (delivery-plan.md, slice 0b) |
 | `pnpm infra:plan` | Preview the infrastructure with the real Pulumi engine against an empty local state, without AWS credentials (ADR-0008, test loop) |
-| `pnpm infra:package` | Build the API for Lambda, start it in a container and check that it answers |
+| `pnpm infra:package` | Build the API for Lambda, start it in AWS's container image against the local database and check that it answers. `pnpm test:integration` does it too |
 | `pnpm infra:preview -- --stack <name>` | Show the changes to a deployed stack (ADR-0008); requires the read-only preview role |
 
 ### 5.2 Debugging
@@ -331,7 +331,7 @@ None. Local email goes to Mailpit; nothing leaves the laptop.
 - **Apple silicon and Windows:** images used locally must exist for arm64 and amd64. Windows is supported through WSL 2.
 - **Ports already taken:** `pnpm bootstrap` and `pnpm dev` report which port and how to change it in `.env.local`.
 - **Several checkouts or worktrees:** they share one set of containers (the Compose project name is fixed), so ports don't clash. The local database password is therefore a fixed local-only value, not a generated one; the containers listen on 127.0.0.1 only.
-- **Schema drift between branches:** `pnpm db:reset` is the documented fix. Before production, migrations may be rewritten (AGENTS.md Compatibility).
+- **Schema drift between branches:** `pnpm db:reset` is the documented fix. A migration that is on `main` is never rewritten, because staging has run it (operations.md §5.2).
 - **Time zones:** the local clock and seed use Europe/Helsinki for deadlines, as in production, whatever the laptop's time zone.
 
 ## 12. Open questions

@@ -5,5 +5,5 @@
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["bin", "src", "test"]
+  "include": ["bin", "bundle", "src", "test"]
 }

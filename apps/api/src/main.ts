@@ -1,32 +1,21 @@
-// Starts the API as a plain Node HTTP server (ADR-0007): locally with `pnpm dev`, and on
-// Lambda through Lambda Web Adapter. Settings are checked before the port is opened, so a
-// development feature configured in staging or production stops start-up (BR-DEV-005).
+// Starts the API as a plain Node HTTP server (ADR-0007), locally with `pnpm dev`. On Lambda it
+// starts from lambda.ts. Settings are checked before the port is opened (settings.ts).
 import { serve } from "@hono/node-server";
 import { localIdentity } from "./local-identity.ts";
-import { createTransactionRunner, createPool, type Pool } from "@judokisa/db";
-import { code, createLogger, errorFields } from "@judokisa/log";
+import { createTransactionRunner } from "@judokisa/db";
+import { code, createLogger } from "@judokisa/log";
 import { createApp } from "./app.ts";
 import { deliveryFor, emailAdapterFor } from "./notifications/adapters/choose.ts";
 import { startSending } from "./notifications/send-loop.ts";
 import { createSender } from "./notifications/sender.ts";
 import { createNotifications } from "./notifications/service.ts";
-import { readApiConfig } from "./config.ts";
 import { routes } from "./routes/index.ts";
+import { readSettings } from "./settings.ts";
 import { localFolder } from "./storage/local-folder.ts";
 
 const log = createLogger();
 
-let config;
-let db: Pool;
-try {
-  config = readApiConfig(process.env);
-  // Connects on the first query. DATABASE_URL holds a password: never log it.
-  db = createPool(process.env);
-} catch (error) {
-  log.error("api.start_refused", errorFields(error));
-  // Rethrown so the process exits non-zero and the message, which names the setting, is printed.
-  throw error;
-}
+const { config, db } = readSettings(log);
 
 const local = config.environment === "local";
 const transactions = createTransactionRunner(db, { forcedConflicts: config.forcedConflicts });

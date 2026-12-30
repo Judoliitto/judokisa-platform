@@ -21,6 +21,8 @@ export interface Declared {
   providerRegion?: string | undefined;
   /** The URNs that each property refers to. */
   refersTo?: Record<string, string[]>;
+  /** The URNs of everything that must be ready before it. */
+  dependsOn?: string[];
 }
 
 /** Runs every rule of the pack as a preview does, and returns what they report. */
