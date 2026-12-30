@@ -293,14 +293,13 @@ function ClassCards({ slug, classes, headingLevel }: ViewProps & { headingLevel:
             href={href(listed)}
             details={t("competitorCount", { count: listed.competitorCount })}
             headingLevel={headingLevel}
+            {...(listed.placements.length === 0 && {
+              status: listed.status === "finished" ? t("noResults") : t("unfinished"),
+            })}
           >
             {listed.placements.length > 0 ? (
               <PlacementList view={view(listed)} placements={medalPlacements(listed)} />
-            ) : (
-              <p className="py-3 text-muted">
-                {listed.status === "finished" ? t("noResults") : t("unfinished")}
-              </p>
-            )}
+            ) : undefined}
           </ClassCard>
         </li>
       ))}
