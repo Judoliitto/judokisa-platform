@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **Requirements** | §1, §4.7, §4.14, §4.19 (architecture requirements), §7 |
 | **Depends on** | ADR-0002 cloud provider (AWS), ADR-0003 database (Aurora DSQL), ADR-0004 identity service (Cognito) — all accepted |
-| **Last updated** | 23.12.2026 |
+| **Last updated** | 29.12.2026 |
 
 This document describes the system's building blocks and the rules that hold across all of them. Section 3 is the logical, provider-neutral architecture; section 4 maps it to AWS services (ADR-0002). Technology choices are made in ADRs (section 8), not here.
 
@@ -133,6 +133,8 @@ Use **AWS eu-north-1 (Stockholm)** and copy backups to a second EU region ([ADR-
 | Monitoring | CloudWatch logs, alarms and dashboards; Route 53 health checks; budget alerts | Log retention limited (§7 Privacy); details in operations.md |
 | Usage analytics | Level 0: CloudWatch metrics and log queries. Level 1–2: CloudWatch RUM (cookie-less) or an EU cookie-less analytics service | ADR-0009; levels and rules in privacy-and-data.md §9.1 |
 | Backups | Database point-in-time recovery; AWS Backup copy to a second EU region | Quarterly restore test (§7) |
+
+How the current site is used, and what it means for caching, limits and the database: [current-site-usage.md](research/current-site-usage.md).
 
 ## 5. Environments
 

@@ -11,7 +11,7 @@
 
 Judokisa's core data is relational: persons, accounts, delegations, clubs and memberships, competitions with categories, registrations, referee invitations, info pages, match history. Most screens and nearly every authorization check join several of these ("can this account act for this person, who is a member of this club, registering for this category?"). Some features need aggregates and search: competitor records and head-to-head (§4.17), referee suggestions and statistics (§4.2), duplicate detection (§4.16), Analyze (§4.3), competitor search.
 
-Volume is tiny (§9: thousands of persons, tens of thousands of registrations and matches over years). Traffic is low most of the time and peaks on competition days and registration deadlines.
+Volume is tiny (§9: thousands of persons, tens of thousands of registrations and matches over years). Traffic is low most of the time and peaks on competition days and registration deadlines. Measured traffic of the current site in a quiet period: [current-site-usage.md](../research/current-site-usage.md).
 
 ## Decision drivers
 
