@@ -171,7 +171,7 @@ function Registration({
     // they are published it says so (results-interface.md §5).
     const hasResults = competition.tabs.includes("results");
     return (
-      <Notice tone="info" title={t("registration.completedHeading")}>
+      <Notice tone="info" titleSize="large" title={t("registration.completedHeading")}>
         {resultCounts && (
           <p>
             {[

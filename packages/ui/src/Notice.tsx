@@ -18,6 +18,11 @@ export interface NoticeProps {
    * form, panel or dialog; `variant` does not apply.
    */
   size?: "default" | "compact";
+  /**
+   * large: on the phone the title is as big as a section heading, for the notice that opens a
+   * page. On the web it is the same as default. Not for a compact notice.
+   */
+  titleSize?: "default" | "large";
   /** Buttons or links that answer the notice. */
   actions?: ReactNode;
   /**
@@ -73,6 +78,7 @@ export function Notice({
   children,
   variant = "block",
   size = "default",
+  titleSize = "default",
   actions,
   isLive = false,
 }: NoticeProps) {
@@ -103,7 +109,14 @@ export function Notice({
             variant === "banner" ? "mx-auto max-w-page px-4 py-4 lg:px-10" : "px-5 py-4",
           )}
         >
-          <p className="font-display text-card-title font-extrabold uppercase italic">{title}</p>
+          <p
+            className={cx(
+              "font-display font-extrabold uppercase italic",
+              titleSize === "large" ? "text-section lg:text-card-title" : "text-card-title",
+            )}
+          >
+            {title}
+          </p>
           {children !== undefined && <div className="text-body">{children}</div>}
           {actionRow}
         </div>
