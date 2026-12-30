@@ -342,6 +342,7 @@ describe("deciding and ending guardian links (S5-A5)", () => {
     await assertRefused("422 validation_failed", "sanna", "approve", other, {
       body: { check: "phone" },
     });
+    await assertRefused("409 request_pending", "sanna", "revoke", other);
     await saved(await call("sanna", "approve", other));
     assert.equal((await stored(other))["verification_method"], "existing_guardian_invite");
     assert.equal((await audits())[0]?.["via"], "guardian");
@@ -378,6 +379,7 @@ describe("deciding and ending guardian links (S5-A5)", () => {
     await assertRefused("403 forbidden", "kaisa", "approve", other);
     await assertRefused("403 forbidden", "kaisa", "approve", secondRequest);
     await assertRefused("403 forbidden", "kaisa", "reject", secondRequest);
+    await assertRefused("403 forbidden", "kaisa", "revoke", secondRequest);
 
     assert.equal(
       (await saved(await call("leena", "approve", other, { body: { check: "phone" } }))).status,

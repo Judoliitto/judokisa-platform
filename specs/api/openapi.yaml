@@ -958,9 +958,10 @@ paths:
         The status becomes `revoked` in each case. 403 `forbidden` for other callers who can see an
         active link, including the athlete under 18 and an Administrator who is or has been a guardian
         of the child or has an open request to be one (BR-ADM-025). For a pending request, an
-        Administrator who is not the requester gets 409 `request_pending` (use
-        `rejectDelegationRequest`); other callers who can see it get 403. A coach or trusted helper
-        link can't be ended here yet: 403. Everyone else gets 404, as for an unknown ID.
+        Administrator who may reject it and is acting on a request for another person gets 409
+        `request_pending` (use `rejectDelegationRequest`); other callers who can see it get 403.
+        A coach or trusted helper link can't be ended here yet: 403. Everyone else gets 404, as for
+        an unknown ID.
         409 `delegation_ended` when it has already ended, also by age or time. A stale `If-Match` gets
         412 before either 409.
 
