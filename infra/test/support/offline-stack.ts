@@ -31,6 +31,8 @@ interface Monitor {
   ): Promise<void>;
 }
 
+let runs = 0;
+
 /** Builds the stack of an environment with Pulumi mocks, without AWS or the Pulumi CLI. */
 export async function offlineStack(environment: string): Promise<Declared[]> {
   const settings = readFileSync(new URL(`Pulumi.${environment}.yaml`, project), "utf8");
@@ -41,7 +43,12 @@ export async function offlineStack(environment: string): Promise<Declared[]> {
     {
       newResource({ type, name, inputs }) {
         // What AWS would tell about a resource. Not real.
-        const state = { arn: `arn:${type}:${name}`, identifier: "offline", region: "eu-north-1" };
+        const state = {
+          arn: `arn:${type}:${name}`,
+          executionArn: `execution:${name}`,
+          identifier: "offline",
+          region: "eu-north-1",
+        };
         return { id: name, state: { ...state, ...(inputs as Record<string, unknown>) } };
       },
       call({ token }) {
@@ -80,8 +87,8 @@ export async function offlineStack(environment: string): Promise<Declared[]> {
       callback(error, response);
     });
 
-  // The query makes Node run the program again for each environment.
-  await import(`../../src/index.ts?${environment}`);
+  // The query makes Node run the program again each time.
+  await import(`../../src/index.ts?${environment}-${String(++runs)}`);
   await runtime.disconnect();
   return declared;
 }

@@ -43,17 +43,24 @@ A broken rule stops the check, the preview and the deploy, and the message names
 
 ## What runs on staging
 
-A database, and two functions that prepare and check it. The website and the API aren't there yet, and the internet can't reach anything of ours.
+The API at a public address, its database, and two functions that prepare and check the database. The database has no tables yet, so requests that read data fail. The website isn't there yet.
 
 ```mermaid
 flowchart LR
+  internet([Internet])
   deploy([Deploy])
   subgraph aws["AWS staging account, eu-north-1"]
+    gateway[API Gateway<br/>public address, request limit]
+    api[api<br/>Lambda]
     setup[database-setup<br/>Lambda]
     check[database-check<br/>Lambda]
     db[(Database<br/>Aurora DSQL)]
     logs[(Logs<br/>CloudWatch)]
   end
+  internet -- HTTPS --> gateway
+  gateway -- starts --> api
+  api -- as judokisa_api --> db
+  api -- writes --> logs
   deploy -- starts --> setup
   deploy -- starts --> check
   setup -- as admin --> db
@@ -64,12 +71,14 @@ flowchart LR
 
 | Resource | What it is for | Who can use it | Code |
 |---|---|---|---|
-| Database | [The database](#the-database). Has no tables yet | The IAM roles of the two functions, each with its own database role | [database.ts](src/database.ts) |
+| API Gateway | The API's public address. Passes every request to `api`, at most 20 a second and 40 at once for all callers together | Anybody on the internet | [api.ts](src/api.ts) |
+| `api` | [The API](#the-api). Uses the IAM role `judokisa-app-staging-api`, which may connect to the database only as `judokisa_api` (`dsql:DbConnect`) | Only API Gateway, and the deploy role | [api.ts](src/api.ts) |
+| Database | [The database](#the-database). Has no tables yet | The IAM roles of the functions, with two database roles | [database.ts](src/database.ts) |
 | `database-setup` | Makes the API's database role and corrects its rights. Its IAM role, `judokisa-app-staging-database-setup`, may connect as `admin` (`dsql:DbConnectAdmin`) | The deploy role | [database-functions.ts](src/database-functions.ts) |
-| `database-check` | Shows that the API's role can connect, and can't make tables. It uses the API's own IAM role, `judokisa-app-staging-api`, which may connect only as `judokisa_api` (`dsql:DbConnect`) | The deploy role | [database-functions.ts](src/database-functions.ts) |
-| Logs | Two log groups, kept for 30 days: `/judokisa/staging/api` (`api-logs` in the code) and `/judokisa/staging/database` (`database-logs`) | `database-check` writes to the first, with the API's role, and `database-setup` to the second. People with access to the account read them | [logging.ts](src/logging.ts) |
+| `database-check` | Shows that the API's role can connect, and can't make tables. It uses the IAM role of `api` | The deploy role | [database-functions.ts](src/database-functions.ts) |
+| Logs | Two log groups, kept for 30 days: `/judokisa/staging/api` (`api-logs` in the code) and `/judokisa/staging/database` (`database-logs`) | `api` and `database-check` write to the first, with the API's role, and `database-setup` to the second. People with access to the account read them | [logging.ts](src/logging.ts) |
 
-**Not built yet:** the API behind API Gateway, the website with CloudFront, sign-in, email and nightly jobs ([slice 0b](../specs/delivery-plan.md#slice-0b--cloud-foundation)).
+**Not built yet:** the website with CloudFront, sign-in, email and nightly jobs ([slice 0b](../specs/delivery-plan.md#slice-0b--cloud-foundation)).
 
 ### How a change gets there
 
@@ -110,7 +119,7 @@ For the exact resources, see the log of the last run of Deploy staging, or `.pul
 
 1. **Ready to deploy?** The checks on `main` have passed, `main` has nothing newer, and something other than documentation has changed since the last deploy. The log says why a commit was let through or not. Checks and Local stack each start a run, so the first of the two normally ends here ([deploy-gate.mjs](../tools/ci/deploy-gate.mjs)).
 2. **Preview** compares the code with the state and runs the [policies](policy/index.ts). It also tries to delete the database, only as a preview, which the lock must stop. If anything fails, nothing is deployed.
-3. **Deploy** makes the changes with the same policies, and then starts the two database functions.
+3. **Deploy** makes the changes with the same policies, then starts the two database functions, and calls the API from the internet ([call-api.sh](functions/call-api.sh)).
 
 **By hand:** use **Actions → Deploy staging → Run workflow**. This deploys the newest `main`, also when only documentation has changed.
 
@@ -119,6 +128,16 @@ For the exact resources, see the log of the last run of Deploy staging, or `.pul
 **Public logs:** they show each resource and the kind of change, but no property values.
 
 **Secrets:** `Pulumi.staging.yaml` has plain settings only. The key for secret values is encrypted with KMS and kept in the state. `PULUMI_FALLBACK_TO_STATE_SECRETS_MANAGER` tells Pulumi to read it from there.
+
+## The API
+
+**Package.** The deploy builds it from `apps/api` ([lambda-package.ts](../apps/api/bundle/lambda-package.ts)). To try it without AWS, run `pnpm infra:package`.
+
+**Address.** It is in the log of each deploy, in the step "Call the API from the internet". AWS makes a new address for a new API, and apps contain the address, so Pulumi's `protect` stops a deploy that would delete or replace it. It isn't a lock in AWS.
+
+**Who gets an answer.** Everybody, because staging is in open mode (Q208). The API itself authorizes each request. A new environment needs its own mode in [api.ts](src/api.ts), and can't be deployed without one.
+
+**Limit.** Over the limit, API Gateway answers 429 before the API starts. AWS doesn't promise the exact number. The limit also caps the cost ([architecture.md §7](../specs/architecture.md#7-cost-guardrails)).
 
 ## The database
 

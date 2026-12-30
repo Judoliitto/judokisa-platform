@@ -46,7 +46,8 @@ function bundle(): string {
 
 /**
  * The deploy starts these after `pulumi up`: `database-setup` as `admin`, and `database-check`
- * with the API's own IAM role (README.md "The database").
+ * with the API's own IAM role (README.md "The database"). Returns what the API itself needs to
+ * connect in the same way.
  */
 export function createDatabaseFunctions(
   stack: string,
@@ -108,8 +109,8 @@ export function createDatabaseFunctions(
     API_SCHEMA: schema,
     API_IAM_ROLE: api.arn,
   });
-  run("database-check", "check", api, apiRights, logs.api, {
-    DSQL_USER: apiRole,
-    DSQL_SCHEMA: schema,
-  });
+  const asApi = { DSQL_USER: apiRole, DSQL_SCHEMA: schema };
+  run("database-check", "check", api, apiRights, logs.api, asApi);
+
+  return { role: api, rights: apiRights, database: { DSQL_HOST: host, ...asApi } };
 }
