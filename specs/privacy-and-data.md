@@ -138,7 +138,7 @@ Erasure is final; a person who returns later is a new Person. It is idempotent: 
 
 - **What is recorded:** the events listed in §2.8. Each feature spec names its audited events in its section 9.
 - **Shape:** AuditEntry (domain-model.md §8): when, acting account, acting app, on whose behalf and via which relationship, action, record type and ID, before and after values of changed fields, verification method.
-- **Append-only:** the application never updates or deletes audit rows except the retention job (section 4) and erasure redaction (section 5.2). The database user of normal requests has insert and select rights only on the audit table, if the ADR-0003 spike confirms DSQL supports table-level grants; otherwise this is enforced in the data-access layer and covered by a test.
+- **Append-only:** the application never updates or deletes audit rows except the retention job (section 4) and erasure redaction (section 5.2). The database role of the API has only insert and select rights on the audit table (`packages/db/src/roles.ts`, covered by a test).
 - **Same transaction:** an audited change and its audit entry are written in the same transaction; if the audit write fails, the change fails.
 - **Who reads it:** Administrators only (`audit_log.view`). Exports of the audit log are themselves audited.
 - **Retention:** 2 years (Q9).

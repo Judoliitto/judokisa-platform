@@ -146,6 +146,8 @@ jobs:
           pulumi login "s3://judokisa-pulumi-state-$AWS_ACCOUNT_ID?region=$AWS_REGION"
           pulumi stack select "$STACK"
           pulumi up --non-interactive --policy-pack policy --suppress-outputs --yes --refresh="$REFRESH"
+      - name: Prepare the API's database role, and connect with it
+        run: functions/run.sh "$STACK"
 
   # A run of its own, started by hand: the jobs above are skipped. If the state is ever lost, a deploy must stop instead of
   # starting from an empty stack and creating everything again.

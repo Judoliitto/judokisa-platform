@@ -1,8 +1,10 @@
 import { LogGroup } from "@pulumi/aws/cloudwatch/logGroup.js";
 
-export function createApiLogGroup(stack: string): LogGroup {
-  return new LogGroup("api-logs", {
-    name: `/judokisa/${stack}/api`,
-    retentionInDays: 30,
-  });
+function createLogGroup(stack: string, use: string): LogGroup {
+  return new LogGroup(`${use}-logs`, { name: `/judokisa/${stack}/${use}`, retentionInDays: 30 });
 }
+
+export const createApiLogGroup = (stack: string) => createLogGroup(stack, "api");
+
+/** For the function that signs in to the database as `admin`. */
+export const createDatabaseLogGroup = (stack: string) => createLogGroup(stack, "database");

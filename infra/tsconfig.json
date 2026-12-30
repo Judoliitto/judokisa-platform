@@ -5,5 +5,5 @@
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["src", "policy", "probe", "dsql-trial", "test"]
+  "include": ["src", "functions", "policy", "probe", "dsql-trial", "test"]
 }
