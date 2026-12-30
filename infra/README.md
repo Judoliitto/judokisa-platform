@@ -78,7 +78,7 @@ flowchart LR
 | `database-check` | Shows that the API's role can connect, and can't make tables. It uses the IAM role of `api` | The deploy role | [database-functions.ts](src/database-functions.ts) |
 | Logs | Two log groups, kept for 30 days: `/judokisa/staging/api` (`api-logs` in the code) and `/judokisa/staging/database` (`database-logs`) | `api` and `database-check` write to the first, with the API's role, and `database-setup` to the second. People with access to the account read them | [logging.ts](src/logging.ts) |
 
-**Not built yet:** the website with CloudFront, sign-in, email and nightly jobs ([slice 0b](../specs/delivery-plan.md#slice-0b--cloud-foundation)).
+**Not built yet:** the website with CloudFront, sign-in, email and nightly jobs ([slices 0b to 0d](../specs/delivery-plan.md#slice-0b--cloud-foundation)).
 
 ### How a change gets there
 

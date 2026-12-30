@@ -73,7 +73,7 @@ Findings:
 - **Unused JavaScript, about 61 KiB:** code React Router and React load for features the calendar doesn't use yet. Not a problem at a 0.75 s LCP; it is part of the budget above.
 - Server rendering took about 35 ms per request locally (calendar loader calling the API, which reads PostgreSQL).
 
-A Lighthouse CI configuration is not added here: the §6 gate runs against the preview stack, which arrives in slice 0b. These settings (mobile, simulated throttling, the targets above) are the ones to use there.
+A Lighthouse CI configuration is not added here: the §6 gate runs against the preview stack, which arrives in slice 0d. These settings (mobile, simulated throttling, the targets above) are the ones to use there.
 
 ## 4. Accessibility
 

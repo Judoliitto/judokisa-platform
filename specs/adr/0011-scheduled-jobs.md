@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted (23.12.2026): job logic in the application, started once a night by EventBridge Scheduler. The AWS part is verified in slice 0b. Changed 30.12.2026: retention runs with roles of its own |
+| **Status** | Accepted (23.12.2026): job logic in the application, started once a night by EventBridge Scheduler. The AWS part is verified in slice 0d. Changed 30.12.2026: retention runs with roles of its own |
 | **Date** | 23.12.2026 |
 | **Decider** | Markus Paasovaara |
 | **Affects** | architecture.md §3–§4, developer-experience.md §4–§5, privacy-and-data.md §4.1, operations.md §7 |
@@ -94,15 +94,15 @@ Reminders that must leave at a certain hour don't fit a nightly run. They get th
 
 ## Consequences
 
-- Jobs can be built and tested without an AWS account. Only the schedule, the function, the failure queue and the alerts wait for slice 0b.
+- Jobs can be built and tested without an AWS account. Only the schedule, the function, the failure queue and the alerts wait for slice 0d.
 - Notices from the jobs are stored for sending like any other message, so they reach people when the email outbox exists (#212).
-- Until slice 0b nothing runs by itself. That is acceptable, because no environment has real data and access doesn't depend on the jobs.
+- Until slice 0d nothing runs by itself. That is acceptable, because no environment has real data and access doesn't depend on the jobs.
 - Family notices go out at about 05:00. If push messages are added, they must wait for the morning.
 - **Cost:** 30 starts a month are far inside the free tier of EventBridge Scheduler (14 million) and Lambda (1 million requests). The alerts cost at most about $0.10 each a month. No new fixed cost of note.
 
 ## Things to verify
 
-In slice 0b:
+In slice 0d:
 - The schedule starts the function at 05:00 Finnish time, and a forced failure reaches the queue and raises the alert.
 - The alarm for a missing run works with a 26-hour window. If CloudWatch can't express that, use the closest window it supports.
 - **Rows per transaction:** the batches here fit the limit of 3,000 changed rows (ADR-0003).

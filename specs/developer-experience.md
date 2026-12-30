@@ -7,7 +7,7 @@
 | **Requirements** | [§7](requirements/7-non-functional.md) Maintainability, Cost |
 | **UX flows** | None |
 | **Depends on** | architecture.md, ADR-0003 (database), ADR-0004 (identity), ADR-0007 (language and frontend), ADR-0008 (IaC and CI/CD), operations.md §6, sample-data.md, tools/judoshiai-mock.md |
-| **Last updated** | 23.12.2026 |
+| **Last updated** | 30.12.2026 |
 
 ## 1. Goal
 
@@ -97,7 +97,7 @@ The setup command is `pnpm bootstrap`, not `pnpm setup`: `setup` is a built-in p
 
 ### 5.4 Signing in locally
 
-Sign-in is **mocked**, as in the design prototype, until Cognito is set up in slice 0b (delivery-plan.md).
+Sign-in is **mocked**, as in the design prototype, until Cognito is set up in slice 0c (delivery-plan.md). Staging uses the same mock from slice 0b until then (Q220).
 
 - **Sign-in screen:** shows the development personas of sample-data.md §1.1 as shortcuts, each with a one-line role description in Finnish and English. The description is display text only (BR-DEV-010). It also has "Sign in with another email", which signs in a new address without a code, so that sign-up (date of birth, the under-13 rule) can be tested.
 - **Persona switch:** on the account page until an account menu exists, then in the account menu, "Switch persona" signs out and back in as another persona. It doesn't merge sessions or carry rights across.
@@ -212,8 +212,8 @@ Decided in [ADR-0012](adr/0012-email-outbox-and-secret-links.md); the rules are 
 | `BR-DEV-001` | A fresh clone on macOS, Linux or Windows (WSL) needs only Node.js, pnpm (its version pinned by the `packageManager` field) and a container runtime. `pnpm bootstrap` followed by `pnpm dev` starts the full local stack, with seeded data, in no more than 15 minutes on a typical laptop and home connection | §7 Maintainability |
 | `BR-DEV-002` | Everyday development and every local test run need no AWS account, AWS credentials or real secret | §7 Maintainability; hard rule 5 |
 | `BR-DEV-003` | Domain code reaches the database, identity service, email, files, jobs and push only through interfaces with an AWS adapter and a local adapter. The local adapters still pass through token verification, the authorization layer, the retry wrapper and the SQL subset | Section 3; hard rule 1 |
-| `BR-DEV-004` | Deployed environments trust tokens only from the identity service issuers configured in the infrastructure code. Tokens from the local token issuer are rejected | Hard rule 1; ADR-0004 |
-| `BR-DEV-005` | Development features — the local token issuer, mock sign-in and persona switch, the settable clock, forced conflicts and the local adapters — are refused at start-up in staging and production: the service does not start if one is configured there. The settable clock and forced conflicts are allowed in preview stacks | Hard rule 4; section 3 |
+| `BR-DEV-004` | Deployed environments trust tokens only from the identity service issuers configured in the infrastructure code. Tokens from the local token issuer are rejected. **Until slice 0c** staging also trusts its own mock issuer, whose key exists only there; tokens signed with any other local key are rejected | Hard rule 1; ADR-0004 |
+| `BR-DEV-005` | Development features — the local token issuer, mock sign-in and persona switch, the settable clock, forced conflicts and the local adapters — are refused at start-up in staging and production: the service does not start if one is configured there. **Until slice 0c** staging allows mock sign-in with its token issuer and persona switch (Q220); production never does. The settable clock and forced conflicts are allowed in preview stacks | Hard rule 4; section 3 |
 | `BR-DEV-006` | Local logs follow the same logging rules as production: identifiers only | Hard rule 2 |
 | `BR-DEV-007` | Local, preview and personal stacks contain only data from sample-data.md | Hard rule 3; privacy-and-data.md §12 |
 | `BR-DEV-008` | Local PostgreSQL runs write transactions at `REPEATABLE READ` and the retry wrapper treats serialization failures as conflicts, as it does for DSQL | ADR-0003 |
@@ -268,6 +268,20 @@ Given the API configured for staging with the settable clock enabled
 When it starts
 Then start-up fails with an error naming the setting
 And no request is served
+```
+
+### `AC-DEV-009` — Mock sign-in on staging, never in production
+
+Verifies: `BR-DEV-004`, `BR-DEV-005`
+
+```gherkin
+Given the API configured for staging with mock sign-in enabled
+When a visitor signs in with the shortcut for Jari Mäkelä
+Then he is signed in with his own rights only
+And a token signed with a developer's local key is answered with 401
+Given the API configured for production with mock sign-in enabled
+When it starts
+Then start-up fails with an error naming the setting
 ```
 
 ### `AC-DEV-005` — Forced conflict is retried
