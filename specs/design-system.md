@@ -158,6 +158,9 @@ Where the prototype gives a range, slice 0a fixes one value per token and record
 | Bottom bar | 64 px plus the device's safe area; the same room left under the page | `min-h-16`, `pb-safe`, `pb-bottom-nav` in packages/ui |
 | Account button | 216 px (13.5 rem), signed in or out; a longer name wraps. Slice 9a: narrower where the tabs need the room (§5.3) | `w-account` |
 | Current row | 4 px `sky-500` edge inside, on `sky-50` | `shadow-current` |
+| Raised cards and panels: `Card`, `PersonCard`, `ClassCard`, `StatTiles`, `RegistrationPanel`, `SetupChecklist`, a finished or live `MatchCard`. Not fields, choices, rows of a list, dashed boxes or a `Notice` | `0 1px 4px rgba(14,45,85,.14)`, weaker than the medals on them | `shadow-card` |
+| Buttons, chips, segmented controls, date blocks, the bars of `BarList` and the badges of `ClassTiles` that open | `0 1px 3px rgba(14,45,85,.25)`; none on a disabled button, a `text` button or `secondary-on-navy` | `shadow-control` |
+| Medal | `0 1px 3px rgba(14,45,85,.35)` under places 1 to 3 | `shadow-medal` |
 
 **Fixed in slice 4b** (competitor list mockup):
 
@@ -268,7 +271,7 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | `IconButton` | 0a | `plain`, `on-navy` |
 | `Link` | 0a, 1, 3b | `inline`, `standalone`, `header`, `nav`, `footer`; slice 1 adds `card` (the title link that makes a whole card clickable) and `button` (a link that looks like a secondary Button, e.g. "Show past competitions"). Keeps `lang` and `hreflang`. Slice 3 adds `section`, a row of `SectionNav`, and slice 5 `action`, a standalone link with a 44 px target. Slice 3b adds `bar` and `barCurrent` (`BottomNav`), `row` (Valikko), `headerAction` (Haku), and `primary` and `accent`, which look like those Buttons. Slice 4d adds `tile` and `tileWarning`, a badge of `ClassTiles` that opens. `routerOptions.state` hands history state to the page it opens (slice 5). Slice 5b adds `back`, an `action`-sized link with room for the chevron, above a page title (BR-UI-014) |
 | `StatusBadge` | 1 | `success`, `warning`, `error`, `neutral`, and from slice 5 `info` (a plain mark such as "Minä"): a decorative 8 px dot and the status text in the set's foreground colour, on white (BR-UI-009) |
-| `Medal` | 6 | A placement as a 32 px circle with its number: gold, silver and bronze for 1 to 3, grey for the rest. `label` ("3. sija") is read in place of the number; without it the medal is decorative |
+| `Medal` | 6 | A placement as a 32 px circle with its number: gold, silver and bronze with a slight shadow for 1 to 3, flat grey for the rest. `label` ("3. sija") is read in place of the number; without it the medal is decorative |
 | `StatTiles` | 6 | Key figures as tiles, a large value over its label, three to a row; `isWide` takes the whole row |
 | `BarList` | 6 | Counts as horizontal bars, the largest one full, each with its label and number. The bars are decorative |
 | `CountBadge` | 5 | The number of things waiting for the reader on a row, e.g. requests to decide on Omat: bold navy digits in a navy ring. Screen readers hear `label`, the count in words, instead of the number. Not drawn at zero |

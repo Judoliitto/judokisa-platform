@@ -1,3 +1,5 @@
+import { cx } from "./classes.ts";
+
 export interface BarListItem {
   label: string;
   value: number;
@@ -20,7 +22,7 @@ export function BarList({ items }: BarListProps) {
           <span className="w-20 shrink-0 wrap-anywhere hyphens-auto">{label}</span>
           <span aria-hidden="true" className="h-3 min-w-0 flex-1 bg-neutral-bg">
             <span
-              className="block h-full bg-navy-600"
+              className={cx("block h-full bg-navy-600", value > 0 && "shadow-control")}
               style={{ width: `${String(Math.round((value / max) * 1000) / 10)}%` }}
             />
           </span>

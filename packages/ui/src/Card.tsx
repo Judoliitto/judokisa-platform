@@ -36,7 +36,7 @@ export function Card({
   return (
     <section
       className={cx(
-        "flex min-w-0 flex-col overflow-hidden rounded-lg bg-bg lg:rounded-sm",
+        "flex min-w-0 flex-col overflow-hidden rounded-lg bg-bg shadow-card lg:rounded-sm",
         emphasis ? "border-2 border-navy-600" : "border border-line",
       )}
     >

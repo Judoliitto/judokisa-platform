@@ -195,7 +195,7 @@ export function CategoryEditor(props: CategoryEditorProps) {
   const title = category ? t("editTitle", { code: category.code }) : t("addTitle");
 
   return (
-    <div className="flex min-w-0 flex-col gap-5 rounded-sm border-outline border-navy-600 bg-bg px-4 py-5 lg:px-6">
+    <div className="flex min-w-0 flex-col gap-5 rounded-sm border-outline border-navy-600 bg-bg px-4 py-5 shadow-card lg:px-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="min-w-0 font-display text-card-title font-extrabold text-navy-600 italic">
           {title}

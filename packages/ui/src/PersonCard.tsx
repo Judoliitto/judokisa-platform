@@ -42,7 +42,7 @@ export function PersonCard({
   return (
     <article
       aria-labelledby={headingId}
-      className="flex min-w-0 flex-col gap-3 rounded-lg border border-line bg-bg p-4"
+      className="flex min-w-0 flex-col gap-3 rounded-lg border border-line bg-bg p-4 shadow-card"
     >
       <div className="flex flex-wrap items-center gap-3">
         <Avatar name={name} tone="solid" />
