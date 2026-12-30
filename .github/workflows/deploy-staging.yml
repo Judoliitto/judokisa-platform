@@ -113,6 +113,11 @@ jobs:
           pulumi login "s3://judokisa-pulumi-state-$AWS_ACCOUNT_ID?region=$AWS_REGION"
           pulumi stack select "$STACK"
           pulumi preview --non-interactive --policy-pack policy --suppress-outputs --refresh="$REFRESH"
+      # Nothing can be deleted here: it is a preview, and this role can only read.
+      - name: Check that the database can't be deleted
+        run: |
+          probe/expect-failure.sh "deleting the database" 'database" cannot be deleted' \
+            pulumi destroy --preview-only --non-interactive --suppress-outputs
 
   deploy:
     name: Deploy
