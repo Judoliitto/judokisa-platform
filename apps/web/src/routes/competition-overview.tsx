@@ -171,24 +171,29 @@ function Registration({
     // they are published it says so (results-interface.md §5).
     const hasResults = competition.tabs.includes("results");
     return (
-      <Notice tone="info" titleSize="large" title={t("registration.completedHeading")}>
-        {resultCounts && (
-          <p>
-            {[
-              tr("classCount", { count: resultCounts.classes }),
-              tr("competitorCount", { count: resultCounts.competitors }),
-            ].join(" · ")}
-          </p>
-        )}
-        {hasResults ? (
-          <p>
-            <Link variant="action" href={competitionPath(competition.slug, locale, "/tulokset")}>
-              {t("registration.seeResults")}
-            </Link>
-          </p>
-        ) : (
-          <p>{t("registration.resultsMissing")}</p>
-        )}
+      <Notice tone="info" isLead title={t("registration.completedHeading")}>
+        {/* The link's 44 px target has room of its own under the text, taken off the padding. */}
+        <div
+          className={`flex flex-col lg:flex-row lg:flex-wrap lg:items-baseline lg:gap-x-6 ${hasResults ? "-mb-2" : ""}`}
+        >
+          {resultCounts && (
+            <p>
+              {[
+                tr("classCount", { count: resultCounts.classes }),
+                tr("competitorCount", { count: resultCounts.competitors }),
+              ].join(" · ")}
+            </p>
+          )}
+          {hasResults ? (
+            <p>
+              <Link variant="action" href={competitionPath(competition.slug, locale, "/tulokset")}>
+                {t("registration.seeResults")}
+              </Link>
+            </p>
+          ) : (
+            <p>{t("registration.resultsMissing")}</p>
+          )}
+        </div>
       </Notice>
     );
   }
