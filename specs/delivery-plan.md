@@ -201,12 +201,14 @@ Phase 1 of the pilot. A1 to A5 also block slice 8d. In this order:
 | # | Need | Notes |
 |---|---|---|
 | A1 | AWS access, the Pulumi state backend and the deploy roles | Blocks everything below. The staging account exists since 28.12.2026. The AWS probe passed on 28.12.2026 (ADR-0008). Delivered on 28.12.2026 (#834): CI deployed the API's log group to staging ([run](https://github.com/Judoliitto/judokisa-platform/actions/runs/52359694473)), and merges to `main` now deploy by themselves |
-| A2 | The database: the DSQL spike and the connection with IAM tokens, or the fallback of ADR-0003 | The largest technical risk. #288, and migration 0067 on DSQL (#698) |
+| A2 | The database on Aurora DSQL, and the connection with IAM tokens | The spike is done and Markus chose DSQL on 30.12.2026 (#907, ADR-0003). Next: the staging database (#908), then its point-in-time recovery ([#920](https://github.com/Judoliitto/judokisa-platform/issues/920)) |
 | A3 | The API on Lambda behind API Gateway | At an address that stays the same, because the app contains it. Staging sets `JUDOKISA_API_ACCESS` to `open` (Q208) |
-| A4 | Migrations, the sample-data seed and a smoke test as deploy steps | Also the command that makes and revokes pilot keys (slice 8b) must work against staging |
+| A4 | Migrations, the sample-data seed and a smoke test as deploy steps | Check what a request gets when a migration changes a table at the same moment: DSQL can refuse it with a conflict. Also the command that makes and revokes pilot keys (slice 8b) must work against staging |
 | A5 | Limits, log retention and a cost alert | A limit for each key and API Gateway throttling. Logs contain no keys, search texts or other personal data |
 | A6 | The website: server rendering on Lambda, static files on S3, and CloudFront in front of both the site and `/api` | Public pages first, without sign-in. They need the API in open mode, which staging has (Q208). The site says that it is a test site with made-up data, and search engines are told not to index it. The deploy role needs rights to CloudFront and S3, so a person runs the account setup again |
 | A7 | Sign-in with Cognito's email one-time codes (ADR-0004) | Without it, registration, Omat and the organizer's tools can't be used on staging, because mock sign-in is refused there (BR-DEV-005). The sign-in screens get the email and code steps from identity-accounts.md |
+| A8 | Indexes, and cheaper queries on DSQL | [#917](https://github.com/Judoliitto/judokisa-platform/issues/917), then [#918](https://github.com/Judoliitto/judokisa-platform/issues/918). Doesn't block A3 to A7: the sample data is small. Must be done before real data is loaded (B4) |
+| A9 | The integration tests on DSQL every week | [#919](https://github.com/Judoliitto/judokisa-platform/issues/919), proposed in developer-experience.md §6.1. Needs a new access right from Markus. Doesn't block the others |
 
 #### Stage B — Production, the place for real data
 
@@ -219,7 +221,7 @@ Starts when we prepare to go live, possibly with the API first. Blocks the data 
 | B3 | A temporary MySQL database that the export is loaded into | Reachable only from inside the account. Deleted when the import no longer needs it |
 | B4 | A way to run the import scripts inside the account | The code comes from the repository through a deploy. Only counts and IDs come out |
 | B5 | Access only for people whom the federation has approved, with a second factor and every session recorded | operations.md §11 |
-| B6 | The API and its database in production | Same code as A2 to A5. Only this need waits for stage A |
+| B6 | The API and its database in production | Same code as A2 to A5, with point-in-time recovery on from the start. Only this need waits for stage A |
 
 #### After the pilot
 
@@ -241,12 +243,12 @@ Starts when we prepare to go live, possibly with the API first. Blocks the data 
 
 | Item | Where it is recorded |
 |---|---|
-| Aurora DSQL spike, all six points | ADR-0003 |
+| Aurora DSQL spike: passed on 30.12.2026 | ADR-0003 |
 | Pulumi S3 state locking; preview stack time; DSQL, Cognito and Lambda Web Adapter through Pulumi; policy pack | ADR-0008 |
 | React Router v8 behind CloudFront: cold start, cache headers, same-origin `/api` | ADR-0007 |
 | Cognito email-code sign-in: API in eu-north-1 on Essentials, SES sender, code lifetime and resend limits, request quotas, Finnish and English texts | architecture.md §9, identity-accounts.md |
 
-Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL subset. Both the DSQL plan and its Aurora PostgreSQL fallback accept that code, so the DSQL spike can come later without rework.
+Local development and the checks of a pull request stay on PostgreSQL within the ADR-0003 SQL subset.
 
 ### Slice 6 — F9 Competitor pages
 
@@ -285,7 +287,7 @@ Until this slice, the local phase builds on PostgreSQL within the ADR-0003 SQL s
 - Results is the first tab once the competition is over (Q169).
 
 **Before real use:**
-- Uploaded files are kept in a local folder. Slice 0b brings cloud storage; check its size limit for an upload there, and run migration 0067, which drops columns, on DSQL (#698).
+- Uploaded files are kept in a local folder. Slice 0b brings cloud storage; check its size limit for an upload there. Migration 0067, which drops columns, runs on DSQL (#698).
 - Public results of children belong in the privacy check of Q11 and Q130.
 - Not tried yet: results entered with JudoTimer, JudoShiai on Windows, and a screen reader used by a person.
 - Whether Finnish competitions scan IDs with JudoWeight is open (Q171).
@@ -333,7 +335,7 @@ The API becomes a product in steps. The first user is one pilot: an Android app 
 - The first 10 to 20 testers get their key as text. How it is done for more is open (Q177).
 
 **For the cloud (slices 0b and 8d):**
-- Counting requests for the limits hasn't been tested on Aurora DSQL. Do it in slice 0b, when there is a cluster.
+- Counting requests for the limits works on Aurora DSQL: its tests passed there on 29.12.2026 (#907).
 - The nightly `retention` job deletes old `app_requests` rows. The pilot's environment has no nightly jobs yet (#214), so there the rows stay. The count never reads them.
 
 #### Slice 8c — Import from the current system
@@ -436,7 +438,7 @@ Today an Administrator's work needs a developer or the API. These slices give Ad
 - New in packages/ui: a fourth navigation section, a link shown by role, and a count on a `TabNav` item (the last only from 9b).
 - Changing details already works in the API (`updatePerson`), and so does the change of account status, but without a reason or an audit entry.
 - `getPerson` starts to write an audit entry when an Administrator opens somebody's details. That is new for a `GET`.
-- The rule that one Administrator always stays must hold on Aurora DSQL too, when two changes happen at the same moment (ADR-0003).
+- The rule that one Administrator always stays also holds on Aurora DSQL when two changes happen at the same moment: its tests passed there (#907).
 - It can be built and shown on the local stack. On staging it needs sign-in (A7 of slice 0b).
 
 #### Slice 9b — Family and access help
