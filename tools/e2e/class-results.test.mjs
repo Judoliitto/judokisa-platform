@@ -186,6 +186,34 @@ describe("AC-RES-004: who met whom in a pool", () => {
   }
 });
 
+describe("the last chosen view of a knock-out", () => {
+  for (const [viewport, other] of [
+    [PHONE, "Kaavio"],
+    [WEB, "Kierroksittain"],
+  ]) {
+    it(`opens the next class and a reload, at ${String(viewport.width)} px`, async () => {
+      await withPage(viewport, async (page) => {
+        const chosen = page
+          .getByRole("group", { name: "Näkymä" })
+          .getByRole("button", { name: other });
+        const pressed = chosen.and(page.locator('[aria-pressed="true"]'));
+        await page.goto(`${origin}${base}/t18-57`, { waitUntil: "networkidle" });
+        assert.equal(await pressed.count(), 0);
+        await chosen.click();
+        await page.goto(`${origin}${base}/p15-50`, { waitUntil: "networkidle" });
+        await pressed.waitFor();
+        await page.reload({ waitUntil: "networkidle" });
+        await pressed.waitFor();
+        // Only the chosen view is left in the page.
+        assert.equal(
+          await page.getByRole("group", { name: "Kierros" }).count(),
+          other === "Kierroksittain" ? 1 : 0,
+        );
+      });
+    });
+  }
+});
+
 describe("AC-RES-010: moving between classes", () => {
   it("AC-RES-010: the next class opens without indexing, and Back leads to the results", async () => {
     await withPage(WEB, async (page) => {

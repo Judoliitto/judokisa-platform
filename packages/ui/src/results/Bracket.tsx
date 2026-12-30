@@ -463,9 +463,9 @@ const subscribe = (change: () => void) => {
  */
 export function Bracket(props: BracketProps & ChoiceMemory) {
   const { labels } = props.view;
-  const [chosen, setChosen] = useState<"rounds" | "chart" | null>(
-    props.initialChoices?.view ?? null,
-  );
+  const [ownChoice, setChosen] = useState<"rounds" | "chart" | null>(null);
+  // The app may know an earlier choice only after the page is hydrated.
+  const chosen = ownChoice ?? props.initialChoices?.view ?? null;
   const isWide = useSyncExternalStore(
     subscribe,
     () => wideQuery()?.matches ?? false,

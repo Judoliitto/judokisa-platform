@@ -114,7 +114,7 @@ Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots]
 | Tulokset | No results | No tab. The address answers "Sivua ei löytynyt". The overview of a completed competition says "Tuloksia ei ole vielä julkaistu" | F2 |
 | Tulokset | Class not finished | The class without placements, "Kesken" | F2 |
 | Tulokset | Search finds nothing | "Ei osumia haulla …" | F2 |
-| Class page | Knock-out | Placements, then the matches as a bracket ("Kaavio", first at 1440 px) or round by round ("Kierroksittain", first at 390 px), then repechage and bronze matches | F2 |
+| Class page | Knock-out | Placements, then the matches as a bracket ("Kaavio", first at 1440 px) or round by round ("Kierroksittain", first at 390 px), then repechage and bronze matches. Once the reader has chosen a view, classes open with the one chosen last in that browser | F2 |
 | Class page | Pool | Placements, then the pool table and its matches. A note under the table gives the points and the order, and says that the cells hold standings points, not match scores | F2 |
 | Class page | Pool, order not explained | The places as received. When wins, points and the mutual match don't give that order, the note says "Sijoitus tulospalvelun mukaan" | F2 |
 | Class page | Pool, a competitor withdrew | Their matches are listed but marked as not counted, and their row has no wins or points. | F2 |
