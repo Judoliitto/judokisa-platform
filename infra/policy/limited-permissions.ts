@@ -6,9 +6,12 @@ function list(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [value];
 }
 
-/** "*" and "*:*", but not "s3:*". */
-const isEveryAction = (action: unknown) =>
-  typeof action !== "string" || /^[*?]*(:[*?]*)?$/.test(action);
+/** An action that doesn't name one service, such as "*" or "*:Get*". "s3:*" names one. */
+function isEveryAction(action: unknown): boolean {
+  if (typeof action !== "string") return true;
+  const [service] = action.split(":");
+  return !service || /[*?]/.test(service);
+}
 
 /** An ARN that doesn't name one service. AWS fills the missing parts of a short ARN with "*". */
 function isEveryResource(resource: unknown): boolean {
