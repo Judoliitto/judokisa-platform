@@ -3,21 +3,63 @@
 import type { TransactionRunner } from "./transaction.ts";
 
 const everything = ["DELETE", "INSERT", "SELECT", "UPDATE"];
-
 /** Records that change status instead of being deleted (domain-model.md §1 "Rules"). */
-const kept = ["accounts", "claim_invitations", "competitions", "delegations", "entries", "persons"];
+const kept = ["INSERT", "SELECT", "UPDATE"];
+const appendOnly = ["INSERT", "SELECT"];
+/** For the migration runner and for the local sign-in only. */
+const none: readonly string[] = [];
 
-const limited = new Map<string, readonly string[]>([
-  ...kept.map((table) => [table, ["INSERT", "SELECT", "UPDATE"]] as const),
-  // Append-only.
-  ["audit_entries", ["INSERT", "SELECT"]],
-  // For the migration runner and for the local sign-in only.
-  ["schema_migrations", []],
-  ["local_identities", []],
-]);
+/** Every table by name: a new one gets no rights until they are chosen here (roles.test.ts). */
+export const apiRights: Readonly<Record<string, readonly string[]>> = {
+  accounts: kept,
+  action_tokens: everything,
+  administration_locks: everything,
+  app_clients: everything,
+  app_credentials: everything,
+  app_requests: everything,
+  audit_entries: appendOnly,
+  categories: everything,
+  category_weight_classes: everything,
+  claim_invitations: kept,
+  club_memberships: everything,
+  clubs: everything,
+  competition_creation_results: everything,
+  competition_referee_needs: everything,
+  competition_results: everything,
+  competition_slug_redirects: everything,
+  competition_staff: everything,
+  competition_video_streams: everything,
+  competitions: kept,
+  delegations: kept,
+  entries: kept,
+  entry_extra_values: everything,
+  entry_participants: everything,
+  extra_field_definitions: everything,
+  federation_roles: everything,
+  judoshiai_exports: everything,
+  local_identities: none,
+  matches: everything,
+  outbound_messages: everything,
+  pages: everything,
+  person_club_blocks: everything,
+  person_match_locks: everything,
+  persons: kept,
+  placements: everything,
+  result_classes: everything,
+  result_competitors: everything,
+  result_files: everything,
+  result_sets: everything,
+  results_uploads: everything,
+  schema_migrations: none,
+  sessions: everything,
+};
 
 export function apiRightsTo(table: string): readonly string[] {
-  return limited.get(table) ?? everything;
+  const rights = Object.hasOwn(apiRights, table) ? apiRights[table] : undefined;
+  if (rights === undefined) {
+    throw new Error(`Choose the API's rights to the table ${table} in packages/db/src/roles.ts`);
+  }
+  return rights;
 }
 
 export interface ApiRole {
@@ -78,15 +120,18 @@ export async function prepareApiRole(runner: TransactionRunner, target: ApiRole)
     [schema],
   );
   if (tables.length === 0) return changes;
+  // All of them before the first change, so that an unknown table leaves every right as it was.
+  const wantedRights = tables.map(({ name }) => {
+    if (!namePattern.test(name)) throw new Error("A table has an unexpected name");
+    return { name, wanted: apiRightsTo(name) };
+  });
   const grants = await read<{ name: string; right: string }>(
     `SELECT table_name AS name, privilege_type AS right FROM information_schema.role_table_grants
       WHERE table_schema = $1 AND grantee = $2`,
     [schema, role],
   );
-  for (const { name } of tables) {
-    if (!namePattern.test(name)) throw new Error("A table has an unexpected name");
+  for (const { name, wanted } of wantedRights) {
     const now = grants.filter((grant) => grant.name === name).map(({ right }) => right);
-    const wanted = apiRightsTo(name);
     const extra = now.filter((right) => !wanted.includes(right));
     const missing = wanted.filter((right) => !now.includes(right));
     if (extra.length > 0) {

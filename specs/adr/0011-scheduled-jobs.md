@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted (23.12.2026): job logic in the application, started once a night by EventBridge Scheduler. The AWS part is verified in slice 0b |
+| **Status** | Accepted (23.12.2026): job logic in the application, started once a night by EventBridge Scheduler. The AWS part is verified in slice 0b. Changed 30.12.2026: retention runs with roles of its own |
 | **Date** | 23.12.2026 |
 | **Decider** | Markus Paasovaara |
 | **Affects** | architecture.md §3–§4, developer-experience.md §4–§5, privacy-and-data.md §4.1, operations.md §7 |
@@ -46,6 +46,7 @@ GitHub Actions could also start the job, but production would then depend on the
 - **The run goes through a fixed list of named jobs, one after another.** A job that fails doesn't stop the next ones, but the run as a whole then fails.
 - **A second Lambda function runs the same code as the API** with its own start file in `apps/api`. It is separate because it needs a longer time limit (the maximum is 30 minutes) and must never be reachable over HTTP.
 - **No SQS queue starts the jobs.** The schedule calls the function directly. SQS is used only to keep failed runs. Whether email needs a queue is decided in #472 and #212.
+- **Retention runs apart from the other jobs on AWS** (Markus, 30.12.2026, #941). It is the same code in a function of its own, because a function has one IAM role, and that role decides which database role it can use. It has its own nightly schedule, and the rules and alerts below apply to it too. Locally `pnpm job nightly` still runs every job.
 
 ### Rules for every job
 
@@ -65,6 +66,7 @@ GitHub Actions could also start the job, but production would then depend on the
 - A job is not an API operation: it has no address and no `x-permission`. An HTTP endpoint that starts a job must not be added (hard rule 1).
 - A job has no role and does not act as an Administrator. It may make only the changes that a business rule gives to the job, such as BR-ID-035, BR-ID-041 and BR-CMP-022.
 - On AWS only the schedule and the named operators may start the function. An operator's manual start is recorded by CloudTrail.
+- On AWS the `retention` job connects as a database role of its own, the only one of the application that may change or delete audit entries ([privacy-and-data.md §7.1](../privacy-and-data.md#71-database-roles-and-the-audit-table)). It never uses the API's role. The other jobs only add audit entries and never get the retention role; #214 decides which role they use.
 - An audit entry made by a job has no acting account or app client, and `via` holds `job:<name>`, for example `job:family`.
 
 ### Failures and alerts

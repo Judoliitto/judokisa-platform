@@ -6,7 +6,7 @@
 | **Area code** | `PRV` |
 | **Requirements** | [§2.8](requirements/2-roles-and-permissions.md#28-audit-log), [§4.14 Privacy & GDPR](requirements/4.14-accounts-and-sign-in.md), [§4.17](requirements/4.17-competitor-record.md), [§7 Privacy by Design, Monitoring, Data Integrity](requirements/7-non-functional.md) |
 | **Depends on** | [domain-model.md](domain-model.md), [authorization.md](authorization.md), [architecture.md](architecture.md) |
-| **Last updated** | 24.12.2026 |
+| **Last updated** | 30.12.2026 |
 
 What personal data Judokisa holds, how long it is kept, how people get it out or erased, what the audit log records, and what may appear in logs. Feature specs refer here for retention, erasure and logging instead of defining their own.
 
@@ -77,6 +77,8 @@ Every PD field is marked in domain-model.md. A new PD field must be added there,
 - It writes one audit entry per batch with counts per data type, in the same transaction as the batch (`BR-PRV-008`) — never the erased values. The entry is about the run (`job_run`), so the entries of one run share its ID.
 - A failed run alerts the operator (§7 Monitoring); the next run catches up.
 - Clearing a field sets it to null; the row and its status stay (no hard deletes, domain-model.md §1).
+- The `retention` job has its own database role, apart from the API's (section 7.1).
+- **Built so far:** the job clears message addresses and deletes old request counters (`apps/api/src/jobs/retention.ts`), and the `family` job does its part. The other rows of the table above, also the deletion of audit entries after 2 years, aren't built. Locally every job connects as the owner of the tables, and on AWS no job runs yet (#214).
 
 ## 5. GDPR rights
 
@@ -115,6 +117,8 @@ A deletion request creates a GdprRequest. An Administrator checks it (identity, 
 
 Erasure is final; a person who returns later is a new Person. It is idempotent: running it again changes nothing.
 
+**How it runs** (working assumption, [Q219](open-questions.md)): the API records the Administrator's decision and blocks sign-in at once. A job with the retention role (section 7.1) then erases the data, at the latest in the next nightly run. The API itself can't change audit entries. Erasure isn't built yet (slice 9d).
+
 ### 5.3 Other rights
 
 - **Rectification:** through profile editing (authorization.md §6), or by an Administrator.
@@ -138,10 +142,21 @@ Erasure is final; a person who returns later is a new Person. It is idempotent: 
 
 - **What is recorded:** the events listed in §2.8. Each feature spec names its audited events in its section 9.
 - **Shape:** AuditEntry (domain-model.md §8): when, acting account, acting app, on whose behalf and via which relationship, action, record type and ID, before and after values of changed fields, verification method.
-- **Append-only:** the application never updates or deletes audit rows except the retention job (section 4) and erasure redaction (section 5.2). The database role of the API has only insert and select rights on the audit table (`packages/db/src/roles.ts`, covered by a test).
+- **Append-only:** the application never updates or deletes audit rows except the retention job (section 4) and erasure redaction (section 5.2). Section 7.1 says which database role may do it.
 - **Same transaction:** an audited change and its audit entry are written in the same transaction; if the audit write fails, the change fails.
 - **Who reads it:** Administrators only (`audit_log.view`). Exports of the audit log are themselves audited.
 - **Retention:** 2 years (Q9).
+
+### 7.1 Database roles and the audit table
+
+| Database role | Used by | Rights to `audit_entries` |
+|---|---|---|
+| `judokisa_api` | The API | Insert and select. **Never update or delete** (`packages/db/src/roles.ts`, covered by a test) |
+| Retention role | The `retention` job, and erasure (Q219) | Insert, select, update and delete. The only role of the application that may change or delete audit entries |
+| `admin`, the owner of the tables | Migrations and the setup of roles. No part of the running application | All, as the owner |
+
+- Retention has roles and jobs of its own, so that it doesn't use the public API's role (Markus, 30.12.2026, #941). A fault in the API then can't change the audit log.
+- **Not built yet:** only `judokisa_api` exists. The retention role is made with the AWS part of the jobs (#214). It gets only the rights that the retention schedule and erasure need, and Markus approves them.
 
 ## 8. Logs, errors and metrics
 

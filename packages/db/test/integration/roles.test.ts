@@ -80,6 +80,17 @@ describe("the API's database role", { skip: onDsql }, () => {
     assert.equal(await asApi("DELETE FROM audit_entries"), refused);
   });
 
+  it("stops at a table without chosen rights, before it changes any", async () => {
+    const runner = createTransactionRunner(db.pool());
+    await db.pool().query("CREATE TABLE unlisted (id uuid PRIMARY KEY)");
+    await db.pool().query(`GRANT DELETE ON audit_entries TO ${role}`);
+    await assert.rejects(prepareApiRole(runner, target), /the table unlisted/);
+    assert.equal(await asApi("DELETE FROM audit_entries"), "ok");
+    assert.equal(await asApi("SELECT id FROM unlisted"), refused);
+    await db.pool().query("DROP TABLE unlisted");
+    assert.equal(await prepareApiRole(runner, target), 1);
+  });
+
   it("refuses names and ARNs that could carry SQL", async () => {
     const runner = createTransactionRunner(db.pool());
     await assert.rejects(prepareApiRole(runner, { ...target, role: "a; DROP" }), /lower-case/);
