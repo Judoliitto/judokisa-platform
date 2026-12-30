@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { ArrowRight, Check, ChevronRight } from "lucide-react";
+import { Check, ChevronRight } from "lucide-react";
 import { Button as AriaButton } from "react-aria-components";
 import { cx } from "../classes.ts";
 import { Dialog } from "../Dialog.tsx";
@@ -270,7 +270,7 @@ export interface MatchCardProps {
   match: ResultsMatch;
   /** The round or pool, e.g. "Puolivälierä": part of the match's name. */
   round?: string | undefined;
-  /** In a bracket: smaller, without the score marks. */
+  /** In a bracket: smaller, without the scores, which its details show instead. */
   isCompact?: boolean;
   /** A pool match of one who withdrew: listed, but not counted (BR-RES-035). */
   isVoid?: boolean;
@@ -281,8 +281,8 @@ export interface MatchCardProps {
 }
 
 /**
- * One match: blue above white, the winner with a check mark, and how it was won. A finished
- * match opens its details; an unplayed or ongoing one says so.
+ * One match: blue above white, the winner with a check mark, and how it was won. In a
+ * bracket a finished match opens its details; an unplayed or ongoing one says so.
  */
 export function MatchCard({
   view,
@@ -307,12 +307,15 @@ export function MatchCard({
 
   let state: ReactNode = labels.notFought;
   if (isLive) state = labels.inProgress;
+  else if (outcome) state = <Outcome view={view} outcome={outcome} />;
   else if (match.status === "finished") state = null;
 
   return (
     <article
       aria-label={name}
-      tabIndex={-1}
+      // Every fought match can be reached with the keyboard (AC-RES-011): by its buttons, or
+      // the card itself when it has none.
+      tabIndex={outcome && !isCompact && !hasArrows ? 0 : -1}
       data-match={match.number}
       className={cx(
         "w-full min-w-0 rounded-sm bg-bg",
@@ -358,7 +361,7 @@ export function MatchCard({
             {!isCompact && match.winner !== null && !isWinner && (
               <span aria-hidden="true" className="w-5 shrink-0" />
             )}
-            {way && <IconButton icon={ArrowRight} label={way.label} onPress={way.onPress} />}
+            {way && <IconButton icon={ChevronRight} label={way.label} onPress={way.onPress} />}
             {hasArrows && !way && <span aria-hidden="true" className="w-11 shrink-0" />}
           </div>
         );
@@ -368,7 +371,7 @@ export function MatchCard({
           {labels.notCounted}
         </p>
       )}
-      {outcome ? (
+      {outcome && isCompact ? (
         <AriaButton
           onPress={() => {
             setOpen(true);

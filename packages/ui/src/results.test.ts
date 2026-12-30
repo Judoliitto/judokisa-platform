@@ -451,7 +451,7 @@ describe("Results: other draws and states", () => {
     assert.match(text(6), /Yuko · jatkoaika 0:52/);
     cleanup();
     show({ ...T18_57, structure: { kind: "unknown" } });
-    assert.match(text(8), /Ott\. 8LuovutusNäytä/);
+    assert.match(text(8), /Ott\. 8Luovutus$/);
     assert.doesNotMatch(text(8), /Muu/);
   });
 
@@ -461,7 +461,7 @@ describe("Results: other draws and states", () => {
     assert.ok(screen.getByText("Kolmatta ottelua ei tarvittu."));
   });
 
-  it("shows unplayed and ongoing matches without a button", () => {
+  it("shows a match outside a bracket without a button, whatever its state", () => {
     show({
       ...T13_40,
       status: "in_progress",
@@ -476,6 +476,10 @@ describe("Results: other draws and states", () => {
     const live = within(screen.getByRole("article", { name: "Ottelu 2" }));
     assert.ok(live.getByText("Käynnissä"));
     assert.ok(live.queryByRole("button") === null);
+    // Its card shows the scores already; only the bracket's smaller card opens the details.
+    const finished = within(screen.getByRole("article", { name: "Ottelu 1" }));
+    assert.ok(finished.getByText("Ippon"));
+    assert.ok(finished.queryByRole("button") === null);
     const next = within(screen.getByRole("article", { name: "Ottelu 3" }));
     assert.ok(next.getByText("Ei vielä oteltu"));
     assert.equal(next.getAllByText("Ei vielä tiedossa").length, 2);

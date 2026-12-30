@@ -59,7 +59,7 @@ async function axeViolations(page) {
   });
 }
 
-/** Tabs through the page and returns the matches whose button got the focus, by name. */
+/** Tabs through the page and returns the matches that got the focus, by name: the card itself or its button. */
 async function matchesByKeyboard(page) {
   const found = new Set();
   await page.evaluate(() => document.activeElement?.blur());
@@ -70,12 +70,12 @@ async function matchesByKeyboard(page) {
       const element = document.activeElement;
       return {
         match: element?.closest("article")?.getAttribute("aria-label") ?? null,
-        isButton: element?.tagName === "BUTTON",
+        isMatch: element?.tagName === "BUTTON" || element?.tagName === "ARTICLE",
         isEnd: element === document.body || element?.closest("footer") !== null,
       };
     });
     if (at.isEnd) break;
-    if (at.match && at.isButton) found.add(at.match);
+    if (at.match && at.isMatch) found.add(at.match);
   }
   return found;
 }
