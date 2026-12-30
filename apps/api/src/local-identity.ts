@@ -3,7 +3,7 @@ import {
   isUuidV7,
   uuidv7Generator,
   type Clock,
-  type Pool,
+  type Reader,
   type TransactionRunner,
 } from "@judokisa/db";
 import { problem } from "./problem.ts";
@@ -203,7 +203,7 @@ export async function localIdentity(clock: Clock, transactions: TransactionRunne
 }
 
 /** True for an identity-service user that has no account yet (authorization.md §3). */
-export async function isNewIdentity(db: Pick<Pool, "query">, subject: string) {
+export async function isNewIdentity(db: Reader, subject: string) {
   const { rows } = await db.query(
     `
     SELECT 1 FROM local_identities i WHERE i.id=$1

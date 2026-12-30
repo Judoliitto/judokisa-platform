@@ -659,7 +659,7 @@ describe("results import", () => {
           if (reads === 1) await published(handWritten());
           return answer;
         },
-      } as Database;
+      };
       assert.deepEqual(await loadRecordFacts(publishing, AINO), seeded);
       // One statement sees the database at one moment.
       assert.equal(reads, 1);

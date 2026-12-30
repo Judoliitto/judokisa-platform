@@ -53,9 +53,9 @@ export interface RetryInfo {
   forced: boolean;
 }
 
-export interface TransactionOptions {
+export interface RetryOptions {
   /**
-   * No new attempt starts later than this after the write began, waits for a connection
+   * No new attempt starts later than this after the work began, waits for a connection
    * included. The first attempt always runs. Default 10 s, well inside API Gateway's 30 s.
    */
   timeLimitMs?: number;
@@ -63,16 +63,19 @@ export interface TransactionOptions {
   baseDelayMs?: number;
   /** Longest wait before a retry. Default 500 ms. */
   maxDelayMs?: number;
-  /** Test mode: names of transactions whose first attempt conflicts. */
-  forcedConflicts?: Iterable<string>;
-  /** Called before each retry, e.g. to count conflicts. Gets identifiers and codes only. */
-  onRetry?: (info: RetryInfo) => void;
   /** Waits; injectable so unit tests don't sleep. */
   sleep?: (milliseconds: number) => Promise<void>;
   /** Milliseconds on a clock that never goes back; injectable for tests. */
   elapsed?: () => number;
   /** A number in [0, 1) for the random part of the wait; injectable for tests. */
   random?: () => number;
+}
+
+export interface TransactionOptions extends RetryOptions {
+  /** Test mode: names of transactions whose first attempt conflicts. */
+  forcedConflicts?: Iterable<string>;
+  /** Called before each retry, e.g. to count conflicts. Gets identifiers and codes only. */
+  onRetry?: (info: RetryInfo) => void;
 }
 
 export interface TransactionRunner {
@@ -136,19 +139,50 @@ export class TransactionAbortedError extends Error {
 /** Transaction names are codes like "entry.create", so they are safe to log. */
 const namePattern = /^[a-z][a-z0-9]*(?:[._][a-z0-9]+)*$/;
 
+const defaultTimeLimitMs = 10_000;
+
 const defaultSleep = (milliseconds: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, milliseconds));
 
-export function createTransactionRunner(
-  source: ConnectionSource,
-  options: TransactionOptions = {},
-): TransactionRunner {
-  const timeLimitMs = options.timeLimitMs ?? 10_000;
+/**
+ * Runs `attempt` until it doesn't conflict or the time limit passes; then throws what `giveUp`
+ * makes. Running it again must be safe: this function can't check that.
+ */
+export async function retryConflicts<T>(
+  attempt: (number: number) => Promise<T>,
+  giveUp: (attempts: number, cause: unknown) => Error,
+  options: RetryOptions = {},
+  onRetry?: (attempt: number, code: string, error: unknown) => void,
+): Promise<T> {
+  const timeLimitMs = options.timeLimitMs ?? defaultTimeLimitMs;
   const baseDelayMs = options.baseDelayMs ?? 20;
   const maxDelayMs = options.maxDelayMs ?? 500;
   const sleep = options.sleep ?? defaultSleep;
   const elapsed = options.elapsed ?? (() => performance.now());
   const random = options.random ?? Math.random;
+  const deadline = elapsed() + timeLimitMs;
+  for (let number = 1; ; number += 1) {
+    try {
+      return await attempt(number);
+    } catch (error) {
+      const code = conflictCode(error);
+      if (code === undefined) throw error;
+      // Exponential backoff with full jitter, so retrying callers spread out.
+      const ceiling = Math.min(maxDelayMs, baseDelayMs * 2 ** (number - 1));
+      const wait = Math.floor(random() * ceiling);
+      // Don't make the caller wait for an attempt that would start too late.
+      if (elapsed() + wait >= deadline) throw giveUp(number, error);
+      onRetry?.(number, code, error);
+      await sleep(wait);
+    }
+  }
+}
+
+export function createTransactionRunner(
+  source: ConnectionSource,
+  options: TransactionOptions = {},
+): TransactionRunner {
+  const timeLimitMs = options.timeLimitMs ?? defaultTimeLimitMs;
   const forced = new Set(options.forcedConflicts ?? []);
   if (!(timeLimitMs >= 0 && timeLimitMs < Infinity)) {
     throw new RangeError("timeLimitMs must be a finite number of at least 0");
@@ -185,27 +219,18 @@ export function createTransactionRunner(
   return {
     async write(name, fn) {
       checkName(name);
-      const deadline = elapsed() + timeLimitMs;
-      for (let number = 1; ; number += 1) {
-        try {
-          return await attempt(name, number, fn);
-        } catch (error) {
-          const code = conflictCode(error);
-          if (code === undefined) throw error;
-          // Exponential backoff with full jitter, so retrying writers spread out.
-          const ceiling = Math.min(maxDelayMs, baseDelayMs * 2 ** (number - 1));
-          const wait = Math.floor(random() * ceiling);
-          // Don't make the caller wait for an attempt that would start too late.
-          if (elapsed() + wait >= deadline) throw new TransactionConflictError(name, number, error);
+      return retryConflicts(
+        (number) => attempt(name, number, fn),
+        (attempts, cause) => new TransactionConflictError(name, attempts, cause),
+        options,
+        (number, code, error) =>
           options.onRetry?.({
             name,
             attempt: number,
             code,
             forced: error instanceof ForcedConflictError,
-          });
-          await sleep(wait);
-        }
-      }
+          }),
+      );
     },
   };
 }
