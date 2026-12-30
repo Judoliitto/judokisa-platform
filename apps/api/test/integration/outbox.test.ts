@@ -51,6 +51,8 @@ const CLUB = "seura@example.com";
 const eveOf18 = new Date("2030-08-01T20:58:00Z");
 const midnight = new Date("2030-08-01T21:00:00Z");
 
+/** A whole JSON string that is a UUID or a log line's time. */
+const GENERATED = /"(?:[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}|\d{4}-\d\d-\d\dT[\d:.]+Z)"/g;
 const lines: string[] = [];
 const log = createLogger({ sink: (line) => lines.push(line) });
 
@@ -478,7 +480,9 @@ describe("email outbox", () => {
       }).sendDue();
       const line = lines.find((text) => text.includes("message.sending_failed")) ?? "";
       assert.match(line, /"reason":"unexpected_error"/);
-      assert.doesNotMatch(lines.join("\n"), /@|mikko|rantanen|550|rejectedFields/i);
+      // Random ids and the time can hold "550" by chance: whole values of those shapes are left out.
+      const logged = lines.join("\n").replace(GENERATED, '""');
+      assert.doesNotMatch(logged, /@|mikko|rantanen|550|rejectedFields/i);
     });
   });
 

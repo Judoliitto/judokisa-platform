@@ -237,7 +237,9 @@ describe("adding a child (S5-A4)", () => {
   after(() => {
     // Hard rule 2: identifiers and codes only.
     assert.ok(logs.length);
-    assert.doesNotMatch(logs.join("\n"), /@|Lehtinen|Koskinen|Koivisto|Eetu|Aino|\d{4}-03-14/i);
+    // Without each line's own time, which is a date too: on 14 March it would match.
+    const logged = logs.join("\n").replace(/"time":"[^"]*",/g, "");
+    assert.doesNotMatch(logged, /@|Lehtinen|Koskinen|Koivisto|Eetu|Aino|\d{4}-03-14/i);
   });
 
   it("AC-ID-017: a guardian adds a new child", async () => {
