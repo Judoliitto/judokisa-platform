@@ -1006,6 +1006,10 @@ paths:
         pending invitation of the same person is revoked, and its link stops working, so this operation
         also makes a new link.
 
+        When inviting as an Administrator, `check` records how the address was verified outside
+        Judokisa (BR-ADM-027). `checkNote` is required for `other`. Both fields give 422
+        `validation_failed` when the caller invites as a guardian, also if they are an Administrator.
+
         **The link and its token are never returned, to anyone.** They don't exist yet: the token is made
         when the message is sent, and only its hash is stored (ADR-0012 §3).
 
@@ -2183,7 +2187,8 @@ paths:
         links. `updatePerson` changes the details, with this answer's `ETag` as `If-Match`.
 
         Guardian rows include their own version, whether the caller can remove the guardian and
-        whether the child needs a warning before removal (BR-ADM-025, BR-ADM-026).
+        whether the child needs a warning before removal (BR-ADM-025, BR-ADM-026). An own-login
+        invitation that still works includes its ID and dates, without the address (BR-ADM-027).
 
         Opening another person is recorded in the audit log as `person_viewed`, also when the caller
         is their guardian, but at most once an hour as in `getPerson` (BR-ADM-004). If a needed entry
@@ -2223,8 +2228,9 @@ paths:
       summary: A person's change history
       description: |
         The audit entries about the person, their account with its federation roles, and the
-        delegations in which they are the subject, newest first (BR-ADM-014). What the person has
-        done to others is not listed.
+        delegations and own-login invitations in which they are the subject, newest first
+        (BR-ADM-014, BR-ADM-028). What the person has done to others is not listed. Invitation
+        entries never include the invited address.
 
         The history holds the person's details, so reading another person's is recorded as
         `person_viewed`, at most once an hour as in `getPerson` (BR-ADM-004).
@@ -4720,6 +4726,10 @@ components:
           format: email
           maxLength: 254
           description: The person's own address. Trimmed. No account may have it.
+        check:
+          $ref: '#/components/schemas/VerificationCheck/properties/check'
+        checkNote:
+          $ref: '#/components/schemas/VerificationCheck/properties/checkNote'
     ClaimInvitation:
       type: object
       description: |
@@ -5721,7 +5731,7 @@ components:
         A person for an Administrator (features/admin.md §4). The roles and links are those that count
         now, whether or not a job has ended the others yet.
       required:
-        [person, isMe, erasedAt, account, federationRoles, competitionRoles, representedClubs,
+        [person, isMe, erasedAt, account, claimInvitation, federationRoles, competitionRoles, representedClubs,
          delegates, actsFor, clubRepresentatives, childrenLeftAlone]
       additionalProperties: false
       properties:
@@ -5738,6 +5748,17 @@ components:
           description: Null for a person without a login.
           oneOf:
             - $ref: '#/components/schemas/UserAccount'
+            - type: 'null'
+        claimInvitation:
+          description: The person's own-login invitation if it still works, otherwise null.
+          oneOf:
+            - type: object
+              required: [id, createdAt, expiresAt]
+              additionalProperties: false
+              properties:
+                id: { $ref: '#/components/schemas/Uuid' }
+                createdAt: { $ref: '#/components/schemas/Timestamp' }
+                expiresAt: { $ref: '#/components/schemas/Timestamp' }
             - type: 'null'
         federationRoles:
           type: array
@@ -5895,8 +5916,10 @@ components:
             What happened: `person_viewed`, `person_changed`, `federation_role_granted`,
             `federation_role_removed`, `account_deactivated`, `account_blacklisted`,
             `account_reactivated`, `delegation_created`, `delegation_approved`,
-            `delegation_rejected`, `delegation_revoked`, `delegation_expired` or
-            `delegation_request_expired`. More can be added; show an unknown one as it is.
+            `delegation_rejected`, `delegation_revoked`, `delegation_expired`,
+            `delegation_request_expired`, `claim_invitation_created`, `claim_invitation_revoked`,
+            `claim_invitation_expired` or `claim_invitation_accepted`. More can be added; show an
+            unknown one as it is.
           examples: [person_changed]
         actor:
           description: Who did it. Null when it was nobody's account; `via` then tells what it was.
@@ -5940,7 +5963,9 @@ components:
       description: |
         By field. `person_changed`: fields of the person. Roles: `role`. Account statuses: `status`
         and, while blacklisted, `blacklistReason`. Delegations: `status` and, when ended,
-        `endReason`. Administrator guardian approvals also include `check` and, if entered, `checkNote`.
+        `endReason`. Own-login invitations: `status` and, in `after`, `personId` and `kind`.
+        Administrator guardian approvals and invitations also include `check` and, if entered,
+        `checkNote`.
       additionalProperties: { type: [string, boolean, 'null'] }
     UserHistory:
       allOf:

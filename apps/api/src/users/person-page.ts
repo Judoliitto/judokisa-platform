@@ -2,6 +2,7 @@
 // opened it is recorded by the route (BR-ADM-004).
 import type { AccountPrincipal, FederationRoleId } from "@judokisa/authz";
 import type { Tx } from "@judokisa/db";
+import { invitationState, loadClaimInvitation } from "../accounts/claim-invitation-repository.ts";
 import type { AccountStatus } from "../accounts/status.ts";
 import { STAFF_ROLES, type StaffRole } from "../competitions/staff-types.ts";
 import { loadAdministeredLinks } from "../delegations/administered-links.ts";
@@ -20,6 +21,14 @@ interface PersonName {
 }
 
 const time = (at: Date | null) => at?.toISOString() ?? null;
+
+/** Only show an invitation the person can still use (BR-ADM-027). */
+async function loadCurrentInvitation(db: Tx, personId: string, now: Date) {
+  const invitation = await loadClaimInvitation(db, { pendingFor: personId });
+  if (!invitation || (await invitationState(db, invitation, now)) !== "usable") return null;
+  const { id, createdAt, expiresAt } = invitation;
+  return { id, createdAt: createdAt.toISOString(), expiresAt: expiresAt.toISOString() };
+}
 
 async function loadAccount(db: Tx, personId: string) {
   const { rows } = await db.query<{
@@ -187,6 +196,7 @@ export async function loadPersonPage(
     isMe: principal.personId === personId,
     erasedAt: await loadErasedAt(db, personId),
     account,
+    claimInvitation: account ? null : await loadCurrentInvitation(db, personId, now),
     federationRoles: account ? await loadFederationRoles(db, account.id) : [],
     competitionRoles: account ? await loadCompetitionRoles(db, account.id) : [],
     representedClubs: await loadRepresentedClubs(db, personId),
