@@ -102,7 +102,7 @@ const VARIANTS: Record<LinkVariant, string> = {
   onNavy: "font-semibold text-on-navy underline underline-offset-2 data-hovered:text-sky-200",
   section:
     "flex min-h-11 items-center justify-between gap-3 border-b border-line px-2 font-semibold text-navy-600 no-underline data-hovered:bg-surface",
-  chip: "inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full border-outline border-border-strong bg-bg px-4 font-semibold wrap-anywhere text-ink no-underline data-current:border-navy-600 data-current:bg-navy-600 data-current:text-on-navy data-hovered:border-navy-600",
+  chip: "inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full border-outline border-border-strong bg-bg px-4 font-semibold wrap-anywhere text-ink no-underline shadow-control data-current:border-navy-600 data-current:bg-navy-600 data-current:text-on-navy data-hovered:border-navy-600",
   segment:
     "inline-flex min-h-11 items-center bg-bg px-4 font-semibold wrap-anywhere text-navy-600 no-underline data-current:bg-navy-600 data-current:text-on-navy data-hovered:bg-surface data-focus-visible:-outline-offset-4 data-current:data-focus-visible:outline-bg data-current:data-hovered:bg-navy-800",
   cardHeader:

@@ -20,7 +20,7 @@ export interface ViewNavProps {
 export function ViewNav({ label, items }: ViewNavProps) {
   return (
     <nav aria-label={label} className="flex">
-      <ul className="inline-flex max-w-full skew-control flex-wrap overflow-hidden rounded-sm border-outline border-navy-600">
+      <ul className="inline-flex max-w-full skew-control flex-wrap overflow-hidden rounded-sm border-outline border-navy-600 shadow-control">
         {items.map((item) => (
           <li key={item.href} className="flex min-w-0">
             <Link
