@@ -9,3 +9,4 @@ export { demoCompetition } from "./seed-entries.ts";
 export * from "./sql-lint.ts";
 export * from "./transaction.ts";
 export * from "./uuid.ts";
+export * from "./roles.ts";

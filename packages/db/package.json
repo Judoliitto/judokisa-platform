@@ -7,6 +7,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./clock": "./src/clock.ts",
+    "./pool": "./src/pool.ts",
+    "./roles": "./src/roles.ts",
+    "./transaction": "./src/transaction.ts",
     "./testing": "./test/integration/helpers.ts"
   },
   "scripts": {

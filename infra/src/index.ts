@@ -1,7 +1,13 @@
 import { getStack } from "@pulumi/pulumi";
 import { createDatabase } from "./database.ts";
-import { createApiLogGroup } from "./logging.ts";
+import { createDatabaseFunctions } from "./database-functions.ts";
+import { createApiLogGroup, createDatabaseLogGroup } from "./logging.ts";
 
-export const apiLogGroupName = createApiLogGroup(getStack()).name;
+const accountId = process.env["AWS_ACCOUNT_ID"];
+if (!accountId) throw new Error("Set AWS_ACCOUNT_ID.");
 
-createDatabase(getStack());
+const stack = getStack();
+const logs = { api: createApiLogGroup(stack), database: createDatabaseLogGroup(stack) };
+createDatabaseFunctions(stack, accountId, createDatabase(stack), logs);
+
+export const apiLogGroupName = logs.api.name;

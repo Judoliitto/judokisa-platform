@@ -343,6 +343,9 @@ importers:
       '@aws-sdk/dsql-signer':
         specifier: 3.1197.0
         version: 3.1197.0
+      '@judokisa/db':
+        specifier: workspace:*
+        version: link:../packages/db
       '@pulumi/aws':
         specifier: 7.58.0
         version: 7.58.0(supports-color@10.2.2)(typescript@6.0.3)
@@ -493,7 +496,7 @@ importers:
         version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
       vite:
         specifier: 8.4.4
-        version: 8.4.4(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1)
+        version: 8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
 packages:
 
@@ -8431,20 +8434,6 @@ snapshots:
     optionalDependencies:
       '@types/node': 24.19.5
       esbuild: 0.28.2
-      fsevents: 2.3.3
-      jiti: 2.7.0
-      napi-windows-process-start-time: 0.1.0
-      yaml: 2.9.1
-
-  vite@8.4.4(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1):
-    dependencies:
-      lightningcss: 1.33.0
-      picomatch: 4.0.7
-      postcss: 8.5.35
-      rolldown: 1.5.1
-      tinyglobby: 0.2.17
-    optionalDependencies:
-      '@types/node': 24.19.5
       fsevents: 2.3.3
       jiti: 2.7.0
       napi-windows-process-start-time: 0.1.0

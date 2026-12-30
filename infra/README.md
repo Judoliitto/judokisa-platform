@@ -38,6 +38,13 @@ A deploy can't delete or replace the database (`src/database.ts`). Two locks sto
 
 To really delete a database, first turn off both locks in one pull request, with an exception to the policy, and remove the cluster in the next one. Take a backup before that.
 
+**Its roles.** `admin` owns the tables. The API connects as `judokisa_api`, which has only the rights in [roles.ts](../packages/db/src/roles.ts), and only the API's IAM role may use it. The deploy role can't connect to the database itself, so the last step of a deploy starts two small functions ([database.ts](functions/database.ts)):
+
+- `database-setup` signs in as `admin`, and makes the role or corrects its rights. It takes no input, so nobody can send it SQL.
+- `database-check` signs in as the API, and checks that the connection works and that the role can't make tables.
+
+Both answer only with yes or no and an error code. Our tables are in the schema `judokisa`.
+
 ### When something is wrong
 
 - **Someone changed a setting by hand (drift).** A normal run doesn't notice, because it compares the code only with the state. First decide which value is right. If it's the manual one, put it in the code before the next step. Then run Deploy staging with **Read the real settings from AWS first** ticked. It reads AWS, shows the difference and puts back what the code says.
