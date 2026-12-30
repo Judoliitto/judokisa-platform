@@ -72,7 +72,7 @@ export const BAR_ACTIVE =
   "font-bold text-navy-600 before:absolute before:inset-x-5 before:top-0 before:h-1 before:bg-sky-500";
 
 const SKEWED_BUTTON =
-  "skew-control inline-flex min-h-11 items-center justify-center px-5 py-2 font-body text-body font-semibold no-underline";
+  "skew-control inline-flex min-h-11 items-center justify-center px-5 py-2 font-body text-body font-semibold no-underline shadow-control";
 
 // A badge of ClassTiles: the weight and a number in a rounded box, at least 44 px high.
 export const CLASS_TILE =
@@ -97,7 +97,7 @@ const VARIANTS: Record<LinkVariant, string> = {
   nav: "inline-flex h-full items-center border-b-4 border-transparent px-4 font-display text-tab font-bold tracking-wide text-on-navy uppercase data-current:border-sky-500 data-hovered:border-sky-300 lg:max-xl:px-2",
   footer: "text-on-navy underline underline-offset-2 data-hovered:text-sky-200",
   button:
-    "inline-flex min-h-11 items-center justify-center rounded-sm border-outline border-navy-600 bg-bg px-5 py-2 font-body text-body font-semibold text-navy-600 no-underline data-current:bg-navy-600 data-current:text-on-navy data-hovered:bg-surface data-pressed:bg-surface data-current:data-hovered:bg-navy-800",
+    "inline-flex min-h-11 items-center justify-center rounded-sm border-outline border-navy-600 bg-bg px-5 py-2 font-body text-body font-semibold text-navy-600 no-underline shadow-control data-current:bg-navy-600 data-current:text-on-navy data-hovered:bg-surface data-pressed:bg-surface data-current:data-hovered:bg-navy-800",
   tab: "inline-flex min-h-12 items-center border-b-4 border-transparent px-4 font-display text-tab font-bold tracking-wide wrap-anywhere hyphens-auto text-muted uppercase no-underline data-current:border-navy-600 data-current:text-navy-600 data-hovered:text-navy-600 data-focus-visible:-outline-offset-2 lg:min-h-14",
   onNavy: "font-semibold text-on-navy underline underline-offset-2 data-hovered:text-sky-200",
   section:
