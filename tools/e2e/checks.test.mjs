@@ -53,6 +53,15 @@ describe("the layout check", () => {
     assert.match((await problems(viewer("width:600px"))).join(), /scrolls sideways/);
   });
 
+  it("leaves room for text to scroll behind a sticky task action bar", async () => {
+    assert.deepEqual(
+      await problems(
+        `<p>Ilmoittautuminen</p><div data-action-bar style="position:sticky;bottom:0;margin-top:-30px"><button>Ilmoittaudu</button></div>`,
+      ),
+      [],
+    );
+  });
+
   const broken = {
     "a truncated label": [
       `<button style="width:60px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">Ilmoittaudu kilpailuun</button>`,

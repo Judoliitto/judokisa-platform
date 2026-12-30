@@ -17,6 +17,7 @@ import {
   staffTask,
 } from "../lib/navigation";
 import { useCameFrom } from "./use-came-from";
+import { AdminTabs } from "./admin/AdminTabs";
 import { TaskBarContext } from "../lib/task-bar";
 
 /**
@@ -134,6 +135,11 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
             }
           : {})}
         {...(session ? { session } : {})}
+        {...(page.section === "admin" &&
+          session?.state === "signedIn" &&
+          session.mayAdminister && {
+            subNavigation: <AdminTabs locale={locale} pathname={pathname} />,
+          })}
         language={{
           current: { lang: locale, label: t("common.languageName") },
           other: {

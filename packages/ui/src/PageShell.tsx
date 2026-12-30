@@ -65,6 +65,8 @@ interface NavigationProps {
   labels: NavigationLabels;
   /** The number waiting in the administration, with a label that names it from Valikko. */
   adminCount?: (CountBadgeProps & { menuLabel: string }) | undefined;
+  /** Shared tabs for the section, above its Back link and page content. */
+  subNavigation?: ReactNode;
   /** On subpages: the link to the page above (BR-UI-014). */
   back?: PageBack;
   /**
@@ -258,6 +260,7 @@ export function PageShell(props: PageShellProps) {
         </div>
       </header>
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-hidden">
+        {props.subNavigation}
         {back && !back.arrowOnly && (
           // Takes back most of the page's top padding, so the title follows the link closely.
           <div className="mx-auto -mb-8 hidden max-w-page px-4 pt-5 lg:flex lg:px-10">
