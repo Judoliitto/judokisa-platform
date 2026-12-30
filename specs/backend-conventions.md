@@ -44,7 +44,7 @@ Pass facts and the relevant instant explicitly. Read time from the injected cloc
 
 ## 5. SQL
 
-Use named functions for meaningful queries. Bind values as parameters and select dynamic column names or sort directions from fixed choices. Select explicit columns. Let SQL filter, join, aggregate and paginate. Avoid a query per item.
+Use named functions for meaningful queries. Bind values as parameters and select dynamic column names or sort directions from fixed choices. Select explicit columns. Let SQL filter, join, aggregate and paginate. Avoid a query per item, and a subquery that reads a table again for each row: on Aurora DSQL both are slow.
 
 Apply [ADR-0003](adr/0003-database.md) to queries, writes and migrations.
 
@@ -54,7 +54,7 @@ Apply [ADR-0003](adr/0003-database.md) to queries, writes and migrations.
 - Keep each transaction within 3,000 changed rows (indexes don't count). Bound the input so that one user action fits one transaction; batch larger jobs.
 - Use one DDL statement per migration step, separate from data changes.
 
-Migration lint covers migration files only. Exercise runtime SQL against PostgreSQL and include representative queries in the DSQL spike.
+Migration lint covers migration files only. Exercise runtime SQL against PostgreSQL. The same integration tests can run on Aurora DSQL ([developer-experience.md §6.1](developer-experience.md#61-tests-on-aurora-dsql)).
 
 ## 6. Transactions and idempotency
 

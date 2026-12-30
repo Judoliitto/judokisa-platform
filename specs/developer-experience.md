@@ -123,7 +123,7 @@ Sign-in is **mocked**, as in the design prototype, until Cognito is set up in sl
 ### 5.6 Concurrency and retries
 
 - The retry wrapper (ADR-0003) has a local test mode that fails a chosen transaction's first attempt with a conflict, so every write's retry path can be tested without a real race. The setting is `JUDOKISA_FORCE_CONFLICTS`, a comma-separated list of transaction names such as `entry.create`.
-- Capacity races (the last place in a category) are tested with parallel requests against local PostgreSQL. The full registration-burst test runs against DSQL (ADR-0003 spike, then in CI against a preview stack).
+- Capacity races (the last place in a category) are tested with parallel requests against local PostgreSQL. On DSQL the same test runs as section 6.1 describes. The pass mark is 40 registrations for one competition at the same moment, none refused (ADR-0003).
 
 ### 5.7 Dependency licences
 
@@ -187,10 +187,23 @@ Decided in [ADR-0012](adr/0012-email-outbox-and-secret-links.md); the rules are 
 | Generated authorization tests | Yes | Yes | — |
 | OpenAPI contract and `x-permission` | Yes | Yes | — |
 | End-to-end and accessibility (Playwright, axe) | Yes, against the local stack | Yes, against the preview | — |
-| DSQL integration and registration burst | — | Yes | Yes |
+| DSQL integration and registration burst | — | Weekly and by hand (section 6.1, proposed) | — (a throwaway cluster) |
 | Cognito sign-in, triggers, SES delivery | — | Yes (smoke test) | Yes |
 | CloudFront cache headers and routing, IAM permissions | — | Yes (smoke test) | Yes |
 | Lighthouse performance budget | Possible | Yes | Yes (on the preview) |
+
+### 6.1 Tests on Aurora DSQL
+
+**Proposed** after the ADR-0003 spike, not built yet ([#919](https://github.com/Judoliitto/judokisa-platform/issues/919)). Local PostgreSQL accepts nearly everything that our SQL subset allows, but the spike found differences that only a real cluster shows: conflicts where PostgreSQL waits, statements that DSQL refuses, and queries that are slow only there.
+
+- **The same tests.** The integration tests of `packages/db` and `apps/api` run on both databases. `tools/dev/dsql-tests.mjs` runs them on DSQL. The few that are about something only PostgreSQL has are skipped there.
+- **A throwaway cluster each time.** The workflow makes one, runs the tests and always deletes it. Only sample data, and never staging or production.
+- **When:** weekly, by hand before a release, and by hand for a pull request that changes migrations, the retry wrapper or a write that many make at once.
+- **It doesn't block merging.** Making the cluster depends on AWS, and one run makes many thousands of queries over the network. A failure opens an issue.
+- **The registration burst** needs a client in the same region, because the distance decides the result: from Finland a query takes about 15 ms, inside AWS about 1.3 ms.
+- **Query costs** are measured by hand when a much used query changes: `apps/api/test/dsql-costs.ts` tells the time and the DPUs of the main operations.
+
+**Needs Markus's approval:** a right for this workflow to connect to throwaway clusters. The deploy role can't connect to a database.
 
 ## 7. Business rules
 

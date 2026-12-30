@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Accepted (11.12.2026): Aurora DSQL, subject to the spike below; fallback Aurora Serverless v2 with the Data API |
-| **Date** | 11.12.2026 |
+| **Status** | Accepted: **Aurora DSQL**. Chosen on 11.12.2026 subject to a spike, confirmed by Markus on 30.12.2026 after it |
+| **Date** | 11.12.2026, confirmed 30.12.2026 |
 | **Decider** | Markus Paasovaara |
 | **Depends on** | ADR-0002 (AWS eu-north-1, accepted) |
 
@@ -35,11 +35,11 @@ Volume is tiny (§9: thousands of persons, tens of thousands of registrations an
 
 ### C. Aurora DSQL (serverless, PostgreSQL-compatible)
 
-- **Requirements:** SQL with joins and transactions; no instance to start or stop, so **no cold start**; available in Stockholm (since May 2026); IAM-token connections without a VPC; managed backups (cross-region copy to verify). It supports a **subset** of PostgreSQL. As of this check:
+- **Requirements:** SQL with joins and transactions; no instance to start or stop, so no cold start was expected (measured in the spike below); available in Stockholm (since May 2026); IAM-token connections without a VPC; managed backups. It supports a **subset** of PostgreSQL. As of this check:
   - not supported: triggers, extensions (e.g. no `pg_trgm` for fuzzy name matching), `SERIAL` sequences (use UUIDs or identity columns), nested transactions
   - limits: at most 3,000 rows changed per transaction, whatever the number of indexes, and at most 10 MiB of changed data ([quotas](https://docs.aws.amazon.com/aurora-dsql/latest/userguide/CHAP_quotas.html), read 25.12.2026); one DDL statement per transaction, not mixed with data changes; connections time out after 1 hour
   - concurrency is optimistic: conflicting transactions fail at commit and must be retried
-  - **foreign key support is contradictory** across sources — must be verified
+  - foreign key support was contradictory across sources; the spike showed that they work
 - **Cost:** pay per use with an ongoing free tier of 100,000 processing units and 1 GB of storage per month; at Judokisa's volume most months should be near zero (Stockholm prices to verify).
 - **Maintenance:** no versions, capacity or connection pools to manage. But it cannot run locally: development uses ordinary PostgreSQL, and a small set of CI tests must run against a real DSQL cluster to catch dialect differences. Few volunteers will know its limits yet.
 
@@ -65,28 +65,65 @@ Volume is tiny (§9: thousands of persons, tens of thousands of registrations an
 
 ## Recommendation
 
-**C. Aurora DSQL — subject to a short spike (1–2 days) that confirms the points marked below. Fallback: B. Aurora Serverless v2 with the Data API.**
+**C. Aurora DSQL — subject to a short spike (1–2 days). Fallback: B. Aurora Serverless v2 with the Data API.** This was the recommendation of 11.12.2026; the [decision](#decision) after the spike is below.
 
-1. It is the only option that is relational, has no cold start **and** costs close to nothing when idle, while staying inside AWS under the existing agreement.
+1. It is the only option that is relational, has no slow wake-up **and** costs close to nothing when idle, while staying inside AWS under the existing agreement.
 2. Its limits fit Judokisa: no triggers is fine (business logic lives in the backend anyway); UUID keys suit an API; optimistic conflicts are a correct way to protect capacity and waiting lists, provided we retry; fuzzy matching for duplicates and search is cheap to do in application code at this volume.
 3. Because we write only standard SQL that DSQL accepts, moving to ordinary PostgreSQL (option B or D) later is a configuration change, not a rewrite. That keeps the decision reversible.
 
 If the spike shows a blocker — most likely foreign keys, or conflict rates on registration bursts — switch to B, accepting roughly €500/year for an always-on production database (inside the board deck's cost range).
 
-### Spike: what to verify
+## Decision
 
-1. Foreign keys, identity columns, `ON CONFLICT`, JSON columns, and indexes we need (per the domain model).
-2. Registration burst: 200 simultaneous registrations into a nearly full category — correct capacity and waiting list, conflict retry rate.
-3. Cross-region backup copy and point-in-time restore meeting RPO 1 h / RTO 4 h.
-4. Stockholm prices for processing units and storage; estimated monthly cost for production, staging and previews.
-5. A migration tool that respects one DDL statement per transaction.
-6. Developer loop: local PostgreSQL plus a CI job against a DSQL cluster.
+**Aurora DSQL** (Markus, 30.12.2026). The spike found no blocker: it handles more simultaneous registrations than we expect, stays awake through a quiet night, restored deleted data from a small database in under a minute, and costs about a dollar in a busy month. The fallback isn't needed. Our code also runs on ordinary PostgreSQL, so the way out stays open.
 
-With point 1, confirm the limit of 3,000 changed rows per transaction on the largest writes, such as a batch of 100 entries with every extra field.
+The price of the choice: queries that read much are slower and dearer than on PostgreSQL, and local tests don't show it. Four pieces of work follow from that:
+
+- indexes ([#917](https://github.com/Judoliitto/judokisa-platform/issues/917)) and cheaper queries ([#918](https://github.com/Judoliitto/judokisa-platform/issues/918)), before real data is loaded
+- the integration tests on DSQL every week ([#919](https://github.com/Judoliitto/judokisa-platform/issues/919))
+- point-in-time recovery turned on for staging and production ([#920](https://github.com/Judoliitto/judokisa-platform/issues/920))
+
+### Spike results
+
+Measured on 29.–30.12.2026 on a throwaway cluster in Stockholm with sample data (#907, #288). "Inside AWS" means a client in the same region.
+
+**1. SQL.** All 78 migrations run, also 0067, which drops columns. The sample data loads.
+
+- **Works:** foreign keys, which are also enforced; JSON columns; `UNIQUE`, also on a generated column; `ON CONFLICT`; `SELECT … FOR UPDATE`; savepoints; time zones; JSON and array functions in queries.
+- **Refused:** `CREATE INDEX` without `ASYNC`; array columns; temporary tables; `CREATE TABLE … AS`; `TRUNCATE`; adding a `CHECK` without `NOT VALID`; `READ COMMITTED`; two DDL statements in a transaction, or DDL with data changes; more than one database in a cluster.
+- **Row limit:** 3,000 changed rows in a transaction work. 3,001 fail with SQLSTATE `54000` (#571).
+
+**2. Conflicts.** Nothing waits for a lock: the first to commit wins, and the other gets SQLSTATE `40001`. Only the message tells the kind: OC000 for rows, OC001 for a table that changed. In the last full run 947 integration tests passed. One file, `user-page`, didn't start, because a package that only tests use wasn't installed there.
+
+- **Registration burst, pass mark** (Markus, 29.12.2026): 40 registrations for one competition at the same moment, all accepted within the API's 10-second limit. A realistic peak is about 10–20, as one request holds up to 100 entries and different competitions don't conflict. 200 stays as a stress test, where some may be asked to try again.
+- **Measured** inside AWS: 40 passed, the slowest in about 4 seconds, with about 210 retries. Of 200 (10 connections), 23–86 were refused at the 10-second limit. With a 60-second limit all succeeded, the slowest in 15–19 seconds, and the places and the waiting list were right. Each registration writes the competition's row, so about 12 a second get through for one competition. The last run gave similar times, with 55 and 62 of the 200 refused at the 10-second limit.
+- Sending a registration's independent queries together didn't make it faster.
+
+**3. Restore.** Point-in-time recovery brought deleted rows back into a second cluster in 44 seconds, with a small database. It is off by default, must be on before the accident, and goes back at most 35 days. The restored cluster has a new address. The Pulumi provider in use (7.58) has no setting for it. From the AWS documentation, not tried: AWS Backup makes full copies, also to another region, and fails while the cluster is *Idle* or *Inactive*.
+
+**4. Cost.** Stockholm prices (AWS price list, 12/2026): $9.50 for a million DPUs, AWS's unit of work for DSQL; $0.36 per GB and month of storage; $0.11 per GB and month for point-in-time recovery. The first 100,000 DPUs and 1 GB each month are free.
+
+| Operation | DPUs each |
+|---|---|
+| Public pages | 0.01–0.16 |
+| Public list of competitors | 1.9 |
+| Registration options; one registration | 1.7 |
+| A managed competition | 1.0 |
+| A small edit | 11 |
+| Staff list of entries, before it was rewritten | 55 |
+
+A busy month in production is about 200,000 DPUs, so about **$1**, or $18 with ten times the traffic. The estimate assumes 100,000 public pages, 20,000 competitor lists, 10,000 signed-in pages, 2,000 staff lists, 5,000 other staff pages, 1,000 registrations and 1,000 edits. Staging should use far less. The cost grows with the data where a query reads a whole table, as the tables have no indexes besides their keys.
+
+**5. Speed** inside AWS: public pages 3–8 ms, signed-in pages 14–42 ms, a registration 66 ms, a small edit 63 ms. A query that looks something up again for each row is far slower than on PostgreSQL: the staff list of entries took 0.5–0.6 s, because it read the waiting list for each entry. Rewritten, it takes 75 ms. The public list of competitors takes about 0.7 s in a newly filled database and then drops to about 40 ms without a change, probably when DSQL updates its statistics. So a new or restored database may be slow at first.
+
+**6. Waking up.** AWS documents that a cluster without traffic becomes *Idle* and later *Inactive*, and that the next connection is slower. After 10 minutes, 1 hour and 8 hours without connections the status was still `ACTIVE`, and the first connection worked at once. Connecting and two queries took 0.37–0.56 s from a computer in Finland, against about 0.15 s right after another connection. Longer quiet periods were not tried, so no regular ping is planned.
+
+**7. Migrations and tests.** Our own runner applies one DDL statement in each transaction. Local development stays on PostgreSQL; [developer-experience.md §6.1](../developer-experience.md#61-tests-on-aurora-dsql) has the proposal for running the tests on DSQL.
 
 ## Consequences
 
-- **SQL subset rule:** schema and queries use only features that both DSQL and ordinary PostgreSQL support — no triggers, extensions, stored procedures or sequences. Written into `domain-model.md` and AGENTS.md.
+- **SQL subset rule:** schema and queries use only features that both DSQL and ordinary PostgreSQL support — no triggers, extensions, stored procedures or sequences, nor what the spike found refused. Written into `domain-model.md` and AGENTS.md.
+- **No lookups for each row:** a query reads a list's related rows once, not again for each row. On DSQL the difference is large.
 - **IDs are UUIDs** (time-ordered, e.g. UUIDv7). The stable account identifier (§4.19) is one of these.
 - **Retry wrapper** around every write transaction; writes are idempotent (architecture.md cross-cutting rule 5).
 - **Large jobs are batched** under the 3,000-row limit — relevant to match history regeneration and the later migration.
@@ -101,3 +138,4 @@ With point 1, confirm the limit of 3,000 changed rows per transaction on the lar
 - [Aurora pricing](https://aws.amazon.com/rds/aurora/pricing/); 0.5 ACU ≈ $43.80/month in us-east-1 per [Usage.ai](https://www.usage.ai/blogs/aws/rds/aurora-serverless-v2/)
 - [Aurora Serverless v2 auto-pause](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2-auto-pause.html) — ~15 s resume
 - Neon: [Prisma comparison](https://www.prisma.io/blog/serverless-postgres), [cloudmagazin on Neon after Databricks](https://www.cloudmagazin.com/en/2026/04/25/neon-serverless-postgres-dach-2026-architecture-patterns-pitfalls-databricks-acquisition/), [hoststack EU Postgres guide](https://hoststack.dev/blog/managed-postgresql-europe-buyers-guide)
+- Read on 30.12.2026: [cluster lifecycle](https://docs.aws.amazon.com/aurora-dsql/latest/userguide/cluster-lifecycle.html), [backup and restore](https://docs.aws.amazon.com/aurora-dsql/latest/userguide/backup-aurora-dsql.html), [Stockholm price list](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AuroraDSQL/current/eu-north-1/index.json)

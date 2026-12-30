@@ -26,7 +26,7 @@ Entities, fields, types, constraints and state machines for the first implementa
 
 ### Rules
 
-- **Keys:** every table has `id`. References are named `<entity>_id`. Foreign keys are declared if the ADR-0003 spike confirms DSQL supports them; either way, the backend checks them.
+- **Keys:** every table has `id`. References are named `<entity>_id`. DSQL supports and enforces foreign keys (ADR-0003). Whether or not one is declared, the backend checks the reference.
 - **Timestamps:** every table has `created_at` and `updated_at`.
 - **No hard deletes** for registrations, invitations, delegations, persons, competitions and audit entries — they change status (§7 Data Integrity). GDPR deletion **erases personal fields in place** (see `privacy-and-data.md`).
 - **Personal data** is marked **PD** in the tables below. PD fields never appear in logs, metrics or error reports (AGENTS.md hard rule 2) and are covered by GDPR export and deletion.

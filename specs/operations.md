@@ -66,6 +66,7 @@ CI and deploys authenticate to AWS with short-lived federated credentials (OpenI
 
 - Migrations live in the repository and run as a pipeline step before the code that needs them.
 - One DDL statement per migration step; only the SQL subset of ADR-0003.
+- On DSQL a change to a table can make a request that runs at the same moment fail with a conflict. Need A4 of slice 0b checks what users see during a deploy.
 - **Until production:** any change is allowed; dev and beta data may be wiped and re-seeded (AGENTS.md Compatibility).
 - **After production:** forward-only, and every migration keeps the previous code version working (expand, then contract in a later release), so a code rollback never needs a database rollback.
 - Data backfills run as batched, idempotent jobs of at most 3,000 rows per transaction, not inside the migration.
@@ -88,7 +89,7 @@ The integration tests and the parts of the browser tests run at the same time, e
 | Check | Fails when | Source |
 |---|---|---|
 | Type check, lint, format | Any error | §7 Maintainability |
-| Unit and integration tests | Any failure; integration tests run against PostgreSQL with the DSQL subset | ADR-0003 |
+| Unit and integration tests | Any failure; integration tests run against PostgreSQL with the DSQL subset. On Aurora DSQL itself they are proposed to run weekly, without blocking a merge (developer-experience.md §6.1) | ADR-0003 |
 | Acceptance criteria coverage | An `AC-` ID in an Approved spec has no test named after it, or a test names an unknown ID | specs/README.md |
 | Generated authorization tests | Any (action, role, scope) case from `permissions.yaml` behaves differently from the file | authorization.md §11 |
 | OpenAPI contract and `x-permission` | An operation has no or an unknown `x-permission`; the implementation differs from `api/openapi.yaml` | Hard rule 1 |
@@ -138,7 +139,7 @@ After every Critical incident a short written review (what happened, impact, fix
 
 | Data | Backup | Kept |
 |---|---|---|
-| Database | Point-in-time recovery plus daily backups through AWS Backup, copied to a second EU region (ADR-0002) | 30 days (§7) |
+| Database | Point-in-time recovery, which must be turned on for each cluster ([#920](https://github.com/Judoliitto/judokisa-platform/issues/920)), plus daily backups through AWS Backup, copied to a second EU region (ADR-0002) | 30 days (§7) |
 | Files (S3: info page files, pictures, invitation PDFs) | Versioning; replication to the second EU region | Old versions 30 days |
 | JudoShiai uploads (S3) | Versioning and replication to the second EU region | Indefinitely — they are the source of the match history (§7) |
 | Infrastructure and configuration | The repository (infrastructure as code) | Git history |
@@ -149,7 +150,7 @@ All backups are encrypted with AWS-managed or customer-managed keys.
 
 ### 9.1 Quarterly restore test
 
-1. Restore the latest database backup and file versions into an isolated restore-test account.
+1. Restore the latest database backup and file versions into an isolated restore-test account. The database comes back as a new cluster with a new address.
 2. Re-apply completed erasures and retention (privacy-and-data.md §4) before anything else reads the data.
 3. Run the smoke tests and regenerate match history from the JudoShiai uploads for one completed competition.
 4. Record the time taken (against the 4-hour RTO) and the data loss (against the 1-hour RPO).

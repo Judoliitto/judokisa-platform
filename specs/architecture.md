@@ -126,7 +126,7 @@ Use **AWS eu-north-1 (Stockholm)** and copy backups to a second EU region ([ADR-
 | Live updates | Polling CloudFront-cached JSON; API Gateway WebSocket or AppSync Events only if needed | ADR-0006 |
 | Jobs and scheduler | EventBridge Scheduler starts one nightly Lambda function that runs our code; SQS keeps failed runs | [ADR-0011](adr/0011-scheduled-jobs.md). Dead-letter queue with alerts |
 | Notifications | Outbox table, SES; web push via VAPID from Lambda | [ADR-0012](adr/0012-email-outbox-and-secret-links.md) |
-| Database | Aurora DSQL, after the spike in ADR-0003; fallback Aurora Serverless v2 with the Data API | ADR-0003 |
+| Database | Aurora DSQL, confirmed by the spike in ADR-0003 | ADR-0003 |
 | File storage | S3 + Lambda image processing | |
 | Audit log | Database table (append-only) | Separate store only if retention or volume demands it |
 | Secrets | SSM Parameter Store (free tier) or Secrets Manager | |
@@ -173,7 +173,7 @@ OWASP ASVS level 2 (§7). Architecture-level controls:
 |---|---|---|
 | [ADR-0001](adr/0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
 | [ADR-0002](adr/0002-cloud-provider.md) | Cloud provider: AWS eu-north-1 | Accepted |
-| [ADR-0003](adr/0003-database.md) | Database: Aurora DSQL after a spike; fallback Aurora Serverless v2 | Accepted |
+| [ADR-0003](adr/0003-database.md) | Database: Aurora DSQL, confirmed after a spike | Accepted |
 | [ADR-0004](adr/0004-identity-service.md) | Identity service: Cognito Essentials behind our own screens | Accepted |
 | [ADR-0005](adr/0005-api-style.md) | API style: REST-style HTTP + JSON, OpenAPI 3.1, `/api/v1` | Accepted |
 | ADR-0006 | Results interface transport and live updates | Planned (Q36 answered: HTTPS only; uploader vs. JudoShiai upload open, Q61) |
@@ -188,7 +188,7 @@ OWASP ASVS level 2 (§7). Architecture-level controls:
 
 To verify in the cloud foundation slice (slice 0b in delivery-plan.md):
 
-- **Aurora DSQL:** the spike in ADR-0003.
+- **Aurora DSQL:** verified on 30.12.2026 (ADR-0003).
 - **Pulumi:** stack locking with the S3 state backend, and the other ADR-0008 items.
 - **Cognito email-code sign-in** (ADR-0004), configured through Pulumi:
   - email one-time codes through the API in eu-north-1 on Essentials;

@@ -79,7 +79,7 @@ Links that must keep working across several messages, such as the referees' (§4
 
 ## Things to verify
 
-- When building: claiming with two senders, on PostgreSQL. In slice 0b also on Aurora DSQL.
+- When building: claiming with two senders, on PostgreSQL. The same tests passed on Aurora DSQL on 29.12.2026 (#907).
 - In #212: what starts `sendDue` on AWS, and how fast a message leaves.
 
 ## Sources
