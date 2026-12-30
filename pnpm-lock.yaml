@@ -349,6 +349,9 @@ importers:
       '@aws-sdk/dsql-signer':
         specifier: 3.1197.0
         version: 3.1197.0
+      '@judokisa/api':
+        specifier: workspace:*
+        version: link:../apps/api
       '@judokisa/db':
         specifier: workspace:*
         version: link:../packages/db

@@ -171,6 +171,8 @@ OWASP ASVS level 2 (§7). Architecture-level controls:
 | One KMS key per account | Encrypts the secret values in the Pulumi state (ADR-0008) | About $1 a month |
 | *(more after ADR-0002–0004)* | | |
 
+**The API's usage cost has a ceiling:** API Gateway lets through about 20 requests a second in staging, which would be 52 million a month. At that rate all month, API Gateway, Lambda and logs would cost very roughly $100 to $200, from AWS's example prices for the US (30.12.2026), without the database. Normal use costs cents. The cost alert comes with A5 of slice 0b.
+
 ## 8. Decisions
 
 | ADR | Decision | Status |

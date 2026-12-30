@@ -148,6 +148,8 @@ jobs:
           pulumi up --non-interactive --policy-pack policy --suppress-outputs --yes --refresh="$REFRESH"
       - name: Prepare the API's database role, and connect with it
         run: functions/run.sh "$STACK"
+      - name: Call the API from the internet
+        run: functions/call-api.sh "$(pulumi stack output apiUrl)"
 
   # A run of its own, started by hand: the jobs above are skipped. If the state is ever lost, a deploy must stop instead of
   # starting from an empty stack and creating everything again.
