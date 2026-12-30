@@ -21,6 +21,7 @@
     "@judokisa/ui": "workspace:*",
     "@react-router/node": "8.5.5",
     "@react-router/serve": "8.5.5",
+    "@scalar/api-reference": "1.89.0",
     "isbot": "5.2.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",

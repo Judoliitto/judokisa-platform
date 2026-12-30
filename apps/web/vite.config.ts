@@ -15,7 +15,8 @@ export default defineConfig({
     port: Number(process.env["WEB_PORT"] ?? 5173),
     strictPort: true,
     proxy: {
-      "/api": { target: apiOrigin, changeOrigin: false, xfwd: true },
+      // With the slash: /api-docs is a page of the site.
+      "/api/": { target: apiOrigin, changeOrigin: false, xfwd: true },
     },
   },
 });

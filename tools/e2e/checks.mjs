@@ -94,6 +94,8 @@ export async function layoutProblems(page) {
       const text = node.textContent ?? "";
       if (!text.trim() || node.nodeType !== Node.TEXT_NODE) continue;
       if (element.closest("script, style, noscript")) continue;
+      // Texts of a ready-made viewer, which shortens some on purpose (design-system.md §5.4).
+      if (element.closest("[data-third-party]")) continue;
       if (!element.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
       if (screenReaderOnly(element)) continue;
 

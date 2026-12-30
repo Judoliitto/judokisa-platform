@@ -460,7 +460,8 @@
   },
   "footer": {
     "organisation": "Judokisa · Finnish Judo Federation",
-    "timeNote": "Times in Finnish time · dates d.m.yyyy"
+    "timeNote": "Times in Finnish time · dates d.m.yyyy",
+    "apiDocs": "API documentation"
   },
   "avatar": {
     "label": "{name}, {belt}",
@@ -2984,5 +2985,16 @@
     "total": "Total",
     "totalShort": "Tot.",
     "noMedals": "No medals have been awarded yet."
+  },
+  "apiDocs": {
+    "title": "API documentation – Judokisa",
+    "heading": "API documentation",
+    "description": "Documentation of Judokisa's open API for app developers.",
+    "intro": "Judokisa's open API for app developers. You can also try requests on this page.",
+    "json": "OpenAPI description (JSON)",
+    "loading": "Loading the documentation",
+    "failedTitle": "The documentation can't be shown right now",
+    "failedText": "It couldn't be loaded.",
+    "retry": "Try again"
   }
 }

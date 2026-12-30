@@ -1,9 +1,9 @@
 import { SessionContext, useSession } from "../lib/session";
 import { type ReactNode, useEffect, useState } from "react";
 import { useHref, useLocation, useMatches, useNavigate, useParams } from "react-router";
-import { PageShell, RouterProvider, type NavigationSession } from "@judokisa/ui";
+import { Link, PageShell, RouterProvider, type NavigationSession } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
-import { isLocale, languageSwitchHref, type Locale } from "../i18n/locale";
+import { isLocale, languageSwitchHref, pathInLocale, type Locale } from "../i18n/locale";
 import { browserApi } from "../lib/api";
 import { MyTasksContext, useMyTasks } from "../lib/my-tasks";
 import {
@@ -153,7 +153,16 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
           createAccount: t("nav.createAccount"),
           signOut: t("signIn.signOut"),
         }}
-        footer={<p>{t("footer.organisation")}</p>}
+        footer={
+          <>
+            <p>{t("footer.organisation")}</p>
+            <p>
+              <Link variant="footer" href={pathInLocale("/api-docs", locale)}>
+                {t("footer.apiDocs")}
+              </Link>
+            </p>
+          </>
+        }
         footerNote={<p>{t("footer.timeNote")}</p>}
       >
         <SessionContext.Provider value={account}>

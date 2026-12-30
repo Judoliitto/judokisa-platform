@@ -45,6 +45,14 @@ describe("the layout check", () => {
     );
   });
 
+  it("leaves out a ready-made viewer's texts, but not a page that it widens", async () => {
+    const cut = "width:60px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis";
+    const viewer = (style) =>
+      `<div data-third-party><button style="${style}">The request was not accepted</button></div>`;
+    assert.deepEqual(await problems(viewer(cut)), []);
+    assert.match((await problems(viewer("width:600px"))).join(), /scrolls sideways/);
+  });
+
   const broken = {
     "a truncated label": [
       `<button style="width:60px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">Ilmoittaudu kilpailuun</button>`,

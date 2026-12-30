@@ -460,7 +460,8 @@
   },
   "footer": {
     "organisation": "Judokisa · Suomen Judoliitto",
-    "timeNote": "Ajat Suomen aikaa · päivämäärät p.k.vvvv"
+    "timeNote": "Ajat Suomen aikaa · päivämäärät p.k.vvvv",
+    "apiDocs": "API-dokumentaatio"
   },
   "avatar": {
     "label": "{name}, {belt}",
@@ -2984,5 +2985,16 @@
     "total": "Yhteensä",
     "totalShort": "Yht.",
     "noMedals": "Mitaleja ei ole vielä jaettu."
+  },
+  "apiDocs": {
+    "title": "API-dokumentaatio – Judokisa",
+    "heading": "API-dokumentaatio",
+    "description": "Judokisan avoimen rajapinnan dokumentaatio sovelluskehittäjille.",
+    "intro": "Judokisan avoimen rajapinnan kuvaus sovelluskehittäjille. Voit myös kokeilla pyyntöjä tällä sivulla. Dokumentaatio on englanniksi.",
+    "json": "OpenAPI-kuvaus (JSON)",
+    "loading": "Ladataan dokumentaatiota",
+    "failedTitle": "Dokumentaatiota ei voi näyttää juuri nyt",
+    "failedText": "Lataaminen ei onnistunut.",
+    "retry": "Yritä uudelleen"
   }
 }
