@@ -7,8 +7,10 @@
   "exports": {
     ".": "./src/index.ts",
     "./clock": "./src/clock.ts",
+    "./migrate": "./src/migrate.ts",
     "./pool": "./src/pool.ts",
     "./roles": "./src/roles.ts",
+    "./seed": "./src/seed.ts",
     "./transaction": "./src/transaction.ts",
     "./testing": "./test/integration/helpers.ts"
   },

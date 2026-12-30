@@ -95,3 +95,20 @@ for (const environment of environments) {
     });
   });
 }
+
+test("the API's new code waits for the migrations, and only staging gets the sample data", async () => {
+  for (const environment of environments) {
+    const resources = await offlineStack(environment);
+    const named = (type: string, name: string) =>
+      resources.find((resource) => resource.type === type && resource.name === name);
+    const invocation = named("aws:lambda/invocation:Invocation", "database-setup");
+    const setup = named("aws:lambda/function:Function", "database-setup");
+    const api = named("aws:lambda/function:Function", "api");
+    assert.equal(invocation?.props.functionName, `judokisa-${environment}-database-setup`);
+    assert.ok(invocation.urn && api?.dependsOn?.includes(invocation.urn));
+
+    const { variables } = setup?.props.environment as { variables: Record<string, string> };
+    assert.equal(variables["SAMPLE_DATA"], environment === "staging" ? "yes" : "no");
+    assert.equal(variables["JUDOKISA_ENV"], environment);
+  }
+});

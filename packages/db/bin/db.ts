@@ -1,6 +1,6 @@
 // The database commands behind the root scripts:
-//   pnpm db:migrate   applies new migrations (every environment's pipeline runs this)
-//   pnpm db:seed      loads packages/db/seed (refused in staging and production)
+//   pnpm db:migrate   applies new migrations (on AWS the deploy does it: infra/functions/database.ts)
+//   pnpm db:seed      loads packages/db/seed (refused in staging, where the deploy does it, and in production)
 //   pnpm db:reset     drops the local tables, migrates and seeds (local only)
 // The root scripts load .env.local; settings in the shell win. Output names files, steps and
 // SQLSTATE codes only: never DATABASE_URL, row data or a database error's detail.

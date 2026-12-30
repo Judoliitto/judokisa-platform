@@ -7,6 +7,7 @@ import type { LogGroup } from "@pulumi/aws/cloudwatch/logGroup.js";
 import type { Role } from "@pulumi/aws/iam/role.js";
 import type { RolePolicy } from "@pulumi/aws/iam/rolePolicy.js";
 import { Function as LambdaFunction } from "@pulumi/aws/lambda/function.js";
+import type { Invocation } from "@pulumi/aws/lambda/invocation.js";
 import { Permission } from "@pulumi/aws/lambda/permission.js";
 import { asset, type Input, interpolate, type Output } from "@pulumi/pulumi";
 
@@ -29,7 +30,13 @@ async function files() {
 /** The API on Lambda, and the public address that API Gateway gives it. Returns the address. */
 export function createApi(
   stack: string,
-  identity: { role: Role; rights: RolePolicy; database: Record<string, Input<string>> },
+  identity: {
+    role: Role;
+    rights: RolePolicy;
+    /** The database has the tables that this version of the code needs. */
+    ready: Invocation;
+    database: Record<string, Input<string>>;
+  },
   logs: LogGroup,
 ): Output<string> {
   const mode = access[stack];
@@ -57,7 +64,7 @@ export function createApi(
         },
       },
     },
-    { dependsOn: identity.rights },
+    { dependsOn: [identity.rights, identity.ready] },
   );
 
   // Apps contain the address, and AWS gives a new API a new one. So a deploy can't replace it.

@@ -15,6 +15,7 @@ interface Registration {
   getName(): string;
   getProtect(): boolean;
   getProvider(): string;
+  getDependenciesList(): string[];
   getObject(): { toJavaScript(): Record<string, unknown> };
   getPropertydependenciesMap(): {
     forEach(each: (value: { getUrnsList(): string[] }, property: string) => void): void;
@@ -82,6 +83,7 @@ export async function offlineStack(environment: string): Promise<Declared[]> {
           protect: request.getProtect(),
           providerRegion: provider ? String(provider.props.region) : (region ?? "no region"),
           refersTo,
+          dependsOn: request.getDependenciesList(),
         });
       }
       callback(error, response);
