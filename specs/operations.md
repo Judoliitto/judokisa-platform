@@ -93,7 +93,7 @@ The integration tests and the parts of the browser tests run at the same time, e
 | Acceptance criteria coverage | An `AC-` ID in an Approved spec has no test named after it, or a test names an unknown ID | specs/README.md |
 | Generated authorization tests | Any (action, role, scope) case from `permissions.yaml` behaves differently from the file | authorization.md §11 |
 | OpenAPI contract and `x-permission` | An operation has no or an unknown `x-permission`; the implementation differs from `api/openapi.yaml` | Hard rule 1 |
-| SQL subset lint | A migration uses triggers, extensions, stored procedures, sequences, or more than one DDL statement | ADR-0003 |
+| SQL subset lint | A migration, or SQL in application code, breaks a rule in `packages/db/src/sql-lint.ts`, which has the full list | ADR-0003 |
 | Personal data in logs | Code passes anything but IDs and primitives to the logging helper | privacy-and-data.md §8 |
 | Analytics payload test | An analytics payload contains a UUID, email address or long number | privacy-and-data.md §9.1 |
 | Accessibility | Automated WCAG 2.2 AA checks find a violation on any page in the preview | §7 Accessibility |
