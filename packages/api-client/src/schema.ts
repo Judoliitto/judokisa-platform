@@ -168,6 +168,51 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/admin/guardian-requests": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List guardian requests waiting for the caller
+     * @description Pending, unexpired guardian requests that nobody in the family can approve now and that
+     *     the caller may decide as an Administrator (features/admin-tasks.md BR-ADM-021).
+     *     Ordered by effective expiry and then ID, 50 to a page. Returns the names, the child's
+     *     birth year and confirmed club, and why the request waits. Reading writes no audit entry
+     *     (BR-ADM-022).
+     */
+    get: operations["listAdminGuardianRequests"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/tasks": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Count tasks waiting for the caller
+     * @description The number of tasks of each kind that the Administrator may decide now
+     *     (features/admin-tasks.md BR-ADM-019). Kinds with no tasks are omitted.
+     */
+    get: operations["getAdminTasks"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/auth/local": {
     parameters: {
       query?: never;
@@ -1979,12 +2024,54 @@ export interface components {
     };
     AddChildResult:
       components["schemas"]["ChildCreated"] | components["schemas"]["GuardianRequested"];
+    AdminGuardianRequest: {
+      /** @description Thirty days after the request or the child's 18th birthday in Finland, whichever comes first. */
+      expiresAt: components["schemas"]["Timestamp"];
+      id: components["schemas"]["Uuid"];
+      reason: {
+        /**
+         * @description Under 13 (also when the date of birth is unknown), or no active account.
+         * @enum {string}
+         */
+        child: "under_13" | "no_active_account";
+        /**
+         * @description No effective guardian, or none with an active account.
+         * @enum {string}
+         */
+        guardian: "no_guardian" | "no_active_guardian";
+      };
+      requestedAt: components["schemas"]["Timestamp"];
+      requester: {
+        firstName: string;
+        id: components["schemas"]["Uuid"];
+        lastName: string;
+      };
+      subject: {
+        birthYear: number | null;
+        clubName: string | null;
+        firstName: string;
+        id: components["schemas"]["Uuid"];
+        lastName: string;
+      };
+      /** @description The `If-Match` for approving or rejecting the request. */
+      version: string;
+    };
+    AdminGuardianRequestList: components["schemas"]["PageInfo"] & {
+      items: components["schemas"]["AdminGuardianRequest"][];
+    };
     /** @description An account's status and federation roles. No personal data. */
     AdministeredAccount: {
       accountId: components["schemas"]["Uuid"];
       federationRoles: components["schemas"]["FederationRole"][];
       /** @enum {string} */
       status: "active" | "deactivated" | "blacklisted";
+    };
+    AdminTasks: {
+      items: {
+        count: number;
+        /** @enum {string} */
+        kind: "guardian_request";
+      }[];
     };
     /** @description An OpenAPI 3.1 document. */
     ApiDescription: {
@@ -4464,6 +4551,60 @@ export interface operations {
       403: components["responses"]["Forbidden"];
       404: components["responses"]["NotFound"];
       422: components["responses"]["UnprocessableContent"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  listAdminGuardianRequests: {
+    parameters: {
+      query?: {
+        /** @description The `nextCursor` of the previous page. Expires after 24 hours. */
+        cursor?: components["parameters"]["Cursor"];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The guardian requests the caller can decide. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminGuardianRequestList"];
+        };
+      };
+      400: components["responses"]["BadRequest"];
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
+      429: components["responses"]["TooManyRequests"];
+      500: components["responses"]["InternalError"];
+      503: components["responses"]["ServiceUnavailable"];
+    };
+  };
+  getAdminTasks: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The waiting task counts. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminTasks"];
+        };
+      };
+      401: components["responses"]["Unauthorized"];
+      403: components["responses"]["Forbidden"];
       429: components["responses"]["TooManyRequests"];
       500: components["responses"]["InternalError"];
       503: components["responses"]["ServiceUnavailable"];

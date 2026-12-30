@@ -2081,6 +2081,60 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
+  /admin/tasks:
+    get:
+      operationId: getAdminTasks
+      tags: [admin]
+      summary: Count tasks waiting for the caller
+      description: |
+        The number of tasks of each kind that the Administrator may decide now
+        (features/admin-tasks.md BR-ADM-019). Kinds with no tasks are omitted.
+      x-permission: user.manage
+      x-public-api: first-party
+      x-cache: private
+      security: [{ accountToken: [] }]
+      responses:
+        '200':
+          description: The waiting task counts.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminTasks' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /admin/guardian-requests:
+    get:
+      operationId: listAdminGuardianRequests
+      tags: [admin]
+      summary: List guardian requests waiting for the caller
+      description: |
+        Pending, unexpired guardian requests that nobody in the family can approve now and that
+        the caller may decide as an Administrator (features/admin-tasks.md BR-ADM-021).
+        Ordered by effective expiry and then ID, 50 to a page. Returns the names, the child's
+        birth year and confirmed club, and why the request waits. Reading writes no audit entry
+        (BR-ADM-022).
+      x-permission: user.manage
+      x-public-api: first-party
+      x-cache: private
+      security: [{ accountToken: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: The guardian requests the caller can decide.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminGuardianRequestList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
   /users/search:
     post:
       operationId: searchUsers
@@ -5567,6 +5621,74 @@ components:
             items:
               type: array
               items: { $ref: '#/components/schemas/StaffCandidate' }
+    AdminTasks:
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [kind, count]
+            additionalProperties: false
+            properties:
+              kind: { type: string, enum: [guardian_request] }
+              count: { type: integer, minimum: 1 }
+
+    AdminGuardianRequest:
+      type: object
+      required: [id, version, subject, requester, requestedAt, expiresAt, reason]
+      additionalProperties: false
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        version: { type: string, description: The `If-Match` for approving or rejecting the request. }
+        subject:
+          type: object
+          required: [id, firstName, lastName, birthYear, clubName]
+          additionalProperties: false
+          properties:
+            id: { $ref: '#/components/schemas/Uuid' }
+            firstName: { type: string }
+            lastName: { type: string }
+            birthYear: { type: [integer, 'null'] }
+            clubName: { type: [string, 'null'] }
+        requester:
+          type: object
+          required: [id, firstName, lastName]
+          additionalProperties: false
+          properties:
+            id: { $ref: '#/components/schemas/Uuid' }
+            firstName: { type: string }
+            lastName: { type: string }
+        requestedAt: { $ref: '#/components/schemas/Timestamp' }
+        expiresAt:
+          $ref: '#/components/schemas/Timestamp'
+          description: Thirty days after the request or the child's 18th birthday in Finland, whichever comes first.
+        reason:
+          type: object
+          required: [child, guardian]
+          additionalProperties: false
+          properties:
+            child:
+              type: string
+              description: Under 13 (also when the date of birth is unknown), or no active account.
+              enum: [under_13, no_active_account]
+            guardian:
+              type: string
+              description: No effective guardian, or none with an active account.
+              enum: [no_guardian, no_active_guardian]
+
+    AdminGuardianRequestList:
+      allOf:
+        - $ref: '#/components/schemas/PageInfo'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/AdminGuardianRequest' }
+
     UserSearch:
       type: object
       additionalProperties: false
