@@ -36,7 +36,7 @@ export function SetupChecklist({
   return (
     <section
       aria-labelledby={id}
-      className="flex flex-col gap-3 rounded-sm border-2 border-navy-600 p-5"
+      className="flex flex-col gap-3 rounded-sm border-2 border-navy-600 p-5 shadow-card"
     >
       <p className={cx(LABEL, "text-muted")}>{label}</p>
       <h2

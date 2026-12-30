@@ -211,9 +211,9 @@ export function MatchCard({ view, match, round, isCompact, isVoid }: MatchCardPr
       data-match={match.number}
       className={cx(
         "w-full min-w-0 rounded-sm bg-bg",
-        isLive && "border-outline border-success-fg",
+        isLive && "border-outline border-success-fg shadow-card",
         !isLive && match.status === "scheduled" && "border border-dashed border-border-strong",
-        match.status === "finished" && "border border-border",
+        match.status === "finished" && "border border-border shadow-card",
       )}
     >
       {SIDES.map((side) => {

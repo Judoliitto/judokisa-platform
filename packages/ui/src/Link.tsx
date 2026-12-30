@@ -107,8 +107,8 @@ const VARIANTS: Record<LinkVariant, string> = {
     "inline-flex min-h-11 items-center bg-bg px-4 font-semibold wrap-anywhere text-navy-600 no-underline data-current:bg-navy-600 data-current:text-on-navy data-hovered:bg-surface data-focus-visible:-outline-offset-4 data-current:data-focus-visible:outline-bg data-current:data-hovered:bg-navy-800",
   cardHeader:
     "flex min-h-12 items-center gap-2 bg-surface py-1 pr-2 pl-4 text-navy-600 no-underline data-hovered:underline data-focus-visible:-outline-offset-2",
-  tile: `${CLASS_TILE} border-line bg-bg text-navy-600 data-hovered:border-navy-600`,
-  tileWarning: `${CLASS_TILE} border-warning-bar bg-bg text-navy-600 data-hovered:border-navy-600`,
+  tile: `${CLASS_TILE} border-line bg-bg text-navy-600 shadow-control data-hovered:border-navy-600`,
+  tileWarning: `${CLASS_TILE} border-warning-bar bg-bg text-navy-600 shadow-control data-hovered:border-navy-600`,
   card: "text-inherit no-underline after:absolute after:inset-0 data-hovered:underline",
 };
 

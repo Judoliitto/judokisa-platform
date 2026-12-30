@@ -158,8 +158,8 @@ Where the prototype gives a range, slice 0a fixes one value per token and record
 | Bottom bar | 64 px plus the device's safe area; the same room left under the page | `min-h-16`, `pb-safe`, `pb-bottom-nav` in packages/ui |
 | Account button | 216 px (13.5 rem), signed in or out; a longer name wraps. Slice 9a: narrower where the tabs need the room (§5.3) | `w-account` |
 | Current row | 4 px `sky-500` edge inside, on `sky-50` | `shadow-current` |
-| Raised cards: the class cards of the results, `StatTiles` | `0 1px 4px rgba(14,45,85,.14)`, weaker than the medals on them | `shadow-card` |
-| Buttons, chips, segmented controls, date blocks and the bars of `BarList` | `0 1px 3px rgba(14,45,85,.25)`; none on a disabled button, a `text` button or `secondary-on-navy` | `shadow-control` |
+| Raised cards and panels: `Card`, `PersonCard`, `ClassCard`, `StatTiles`, `RegistrationPanel`, `SetupChecklist`, a finished or live `MatchCard`. Not fields, choices, rows of a list, dashed boxes or a `Notice` | `0 1px 4px rgba(14,45,85,.14)`, weaker than the medals on them | `shadow-card` |
+| Buttons, chips, segmented controls, date blocks, the bars of `BarList` and the badges of `ClassTiles` that open | `0 1px 3px rgba(14,45,85,.25)`; none on a disabled button, a `text` button or `secondary-on-navy` | `shadow-control` |
 | Medal | `0 1px 3px rgba(14,45,85,.35)` under places 1 to 3 | `shadow-medal` |
 
 **Fixed in slice 4b** (competitor list mockup):

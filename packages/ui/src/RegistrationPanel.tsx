@@ -41,7 +41,7 @@ export function RegistrationPanel({
     <section
       aria-label={label}
       className={cx(
-        "flex flex-col gap-5 rounded-lg border-2 bg-bg p-4 lg:flex-row lg:items-center lg:rounded-sm lg:p-6",
+        "flex flex-col gap-5 rounded-lg border-2 bg-bg p-4 shadow-card lg:flex-row lg:items-center lg:rounded-sm lg:p-6",
         border,
       )}
     >

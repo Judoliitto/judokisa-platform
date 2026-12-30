@@ -455,7 +455,7 @@ function FormSteps({
         )}
       </div>
       {(fee || competition.changesAllowedUntil) && (
-        <aside className="hidden w-side shrink-0 flex-col gap-3 rounded-sm border-2 border-navy-600 p-5 text-meta text-muted lg:flex">
+        <aside className="hidden w-side shrink-0 flex-col gap-3 rounded-sm border-2 border-navy-600 p-5 text-meta text-muted shadow-card lg:flex">
           {fee && (
             <p>
               <span className="block font-bold text-ink">{t("fee")}</span>

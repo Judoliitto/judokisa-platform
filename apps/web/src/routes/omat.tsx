@@ -67,7 +67,7 @@ export default function Omat({ loaderData }: Route.ComponentProps) {
             <p>{t("signedOut")}</p>
             <section
               aria-labelledby="invitation-heading"
-              className="flex max-w-side flex-col gap-4 rounded-sm border-2 border-navy-600 p-5"
+              className="flex max-w-side flex-col gap-4 rounded-sm border-2 border-navy-600 p-5 shadow-card"
             >
               <h2
                 id="invitation-heading"
