@@ -81,7 +81,7 @@ Tell Markus in at most about 10 lines:
 - the next change you recommend.
 
 Then bring these up to date:
-- **the map** in `infra/README.md` ("What runs on staging"), in the same pull request as the change;
+- **the map** in `infra/README.md` ("What runs on staging"), in the same pull request as the change, with the [diagrams skill](../diagrams/SKILL.md);
 - **the tracking issue:** state, decisions with dates, open findings, and what waits for Markus;
 - **the ADR or spec,** if the work taught us something. Record the result, not the story.
 
