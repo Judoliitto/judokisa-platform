@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **Requirements** | [§1](requirements/1-overview.md), [§7](requirements/7-non-functional.md) |
 | **Depends on** | Every feature spec it lists; developer-experience.md; ADR-0003, ADR-0004, ADR-0007, ADR-0008 |
-| **Last updated** | 29.12.2026 |
+| **Last updated** | 30.12.2026 |
 
 This file says **what** is built and in which order: slices, the acceptance criteria that define each one, and what is left out. GitHub says **who and when**: issues, assignments and the project board. Tests say **what is done**. See AGENTS.md "Picking up work".
 
@@ -53,6 +53,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 8d | Pilot on sample data | The pilot's Android app reads the staging API with sample data | Not yet | Phase 2 of the pilot. Needs A1 to A5 of 0b and the decision of the app's author to join |
 | 8e | Pilot on real data | The same app reads real competitions, results and competitor histories | Not yet | Needs 8c, 8d, stage B of 0b and the privacy decisions |
 | 8f | API documentation page | Anyone can read the API's documentation on the site and try requests there | 29.12.2026 | Delivered |
+| 10 | Security hardening before production | Known weaknesses are fixed before real data arrives, and the system has passed a penetration test before real users | Not yet | A first grouping (#938). Extended closer to the rollout |
 
 **Later**, in an order still to be decided. IDs are the acceptance criteria already written; the rest need a spec first.
 
@@ -475,6 +476,28 @@ Issue #560: `AC-ID-004`, `AC-ID-005`, `AC-ID-006`, the missing history request, 
 #### Slice 9e — Lost sign-in email
 
 Changing the sign-in email of somebody who can't use the old one any more (BR-ID-030). Moved out of 9b on 29.12.2026: it needs Cognito sign-in (A7), and its notices need email delivery (#212).
+
+### Slice 10 — Security hardening before production
+
+**Outcome:** the security work that §7 requires before going live is done, and known weaknesses that are acceptable with sample data are fixed before real data arrives. Progress is in #938.
+
+**Agreed for build:** not yet. This is a first grouping, extended when we get closer to the rollout. Acceptance criteria are written when the slice is planned in detail.
+
+| # | Need | Before | Notes |
+|---|---|---|---|
+| H1 | Narrower CI roles in AWS | Real data | The deploy role can reach the database as admin through an app role (#820), and the preview role can read secret values in the Pulumi state (#821). A person runs the account setup again |
+| H2 | An approved release for production | Real data | operations.md §5: a release tag, approved by a Maintainer. Agents can merge to `main` without a person, so a merge must never be enough to change production |
+| H3 | Dependency scanning and updates | Real data | operations.md §6. Not built yet |
+| H4 | Security alerts | Real data | operations.md §7: root sign-in, changes to IAM and to the audit table's grants |
+| H5 | Security headers and `security.txt` | Real users | §7 Security: HSTS and a strict Content Security Policy. Needs the website on CloudFront (A6 of 0b) |
+| H6 | A second sign-in factor for federation roles | Real users | Only if Q40 says so. Needs sign-in with Cognito (A7 of 0b) |
+| H7 | A check against OWASP ASVS level 2, then a penetration test | Real users | Last, because it tests the finished system. Leave time to fix what it finds |
+
+**Stays in other slices:** the production account and access to its data (B1 and B5 of 0b), rate limits (A5 of 0b, #642, #810), the WAF (0b, after the pilot), point-in-time recovery (#920), identity claims (9c), GDPR requests (9d), and the privacy decisions and the DPIA (8e).
+
+**Decide first:**
+- Whether federation roles need a second factor (Q40).
+- Who carries out the penetration test, and its budget. It probably has to be booked well before the launch.
 
 ### Parked slices — Clubs and SuomiSport
 
