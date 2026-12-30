@@ -37,7 +37,7 @@ flowchart LR
 | Database | All records, the audit log and the email outbox | [db](../packages/db/) |
 | Result files | The JudoShiai files that an organizer has uploaded. No public address | [storage](api/src/storage/storage.ts) |
 
-**Only locally:** the email service is Mailpit, the result files are in a folder, and sign-in is a mock inside the API. None of the three can be turned on in staging or production ([config.ts](api/src/config.ts)).
+**Only locally:** the email service is Mailpit, the result files are in a folder, and sign-in is a mock inside the API. None of the three can be turned on in staging or production ([config.ts](api/src/config.ts), and [main.ts](api/src/main.ts) for sign-in).
 
 **Not built yet:** the application on AWS, sign-in with Cognito, email with SES and the schedule for the jobs ([slice 0b](../specs/delivery-plan.md#slice-0b--cloud-foundation)), and live results straight from JudoShiai.
 

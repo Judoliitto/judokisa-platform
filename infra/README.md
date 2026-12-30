@@ -47,7 +47,7 @@ flowchart LR
 | Database | [The database](#the-database). Has no tables yet | The IAM roles of the two functions, each with its own database role | [database.ts](src/database.ts) |
 | `database-setup` | Makes the API's database role and corrects its rights. Its IAM role is `judokisa-app-staging-database-setup` | The deploy role | [database-functions.ts](src/database-functions.ts) |
 | `database-check` | Shows that the API's role can connect, and can't make tables. It uses the API's own IAM role, `judokisa-app-staging-api` | The deploy role | [database-functions.ts](src/database-functions.ts) |
-| Logs | A log group for the API and one for `database-setup`, kept for 30 days | Each function writes to its own. People with access to the account read them | [logging.ts](src/logging.ts) |
+| Logs | A log group for the API (`api-logs`) and one for `database-setup` (`database-logs`), kept for 30 days | Each function writes to its own. People with access to the account read them | [logging.ts](src/logging.ts) |
 
 **Not built yet:** the API behind API Gateway, the website with CloudFront, sign-in, email and nightly jobs ([slice 0b](../specs/delivery-plan.md#slice-0b--cloud-foundation)).
 
