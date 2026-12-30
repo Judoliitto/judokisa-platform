@@ -1,13 +1,13 @@
 ---
 name: orchestrate
-description: Run a slice as an orchestrator. Start implementation sessions for unblocked issues, merge green PRs, keep the slice tracking issue current, and bubble product decisions up to Markus. Use when asked to orchestrate, run or continue a slice (e.g. "/orchestrate 2" in Claude Code, "$orchestrate 2" in Codex).
+description: Run a slice as an orchestrator. Start implementation sessions for unblocked issues, merge green PRs, keep the slice tracking issue current, and bubble product decisions up to Markus. Use when asked to orchestrate, run or continue a slice, or to sweep the infrastructure review findings (e.g. "/orchestrate 2" in Claude Code, "$orchestrate 2" in Codex).
 ---
 
 # Orchestrate a slice
 
 You coordinate; you don't implement. Implementation, fixes and spec edits happen in sessions you start. The argument is the slice (e.g. `1`, `2`).
 
-**Infrastructure is not orchestrated.** Work on AWS, Pulumi or the deploy workflows, which is most of slice 0b, goes through the [infra skill](../infra/SKILL.md), one change at a time. If an issue in your slice needs it, treat that part as a blocker and tell Markus.
+**Infrastructure is not orchestrated.** Work on AWS, Pulumi or the deploy workflows, which is most of slice 0b, goes through the [infra skill](../infra/SKILL.md), one change at a time. If an issue in your slice needs it, treat that part as a blocker and tell Markus. The one exception is a [sweep of review findings](#sweep-of-infrastructure-findings) that Markus asks for.
 
 A **session** here is whatever your tool uses to run a separate agent. See [Tool specifics](#tool-specifics) before starting one.
 
@@ -46,6 +46,20 @@ Each brief contains:
   - If a permission prompt or a blocked command stops you, stop and report it. Don't work around it.
   - Report at the end: PR link, merge state, and issues filed.
 
+## Sweep of infrastructure findings
+
+Only when Markus asks for one. The argument is then the sweep, not a slice, and these steps replace "Start": read `AGENTS.md`, the infra skill and the slice 0b tracking issue. Review findings don't need a slice that is *agreed for build*, but one that a later slice covers waits for that slice.
+
+1. **Sort the findings before starting anything.** List the open `found-in-review` issues about infrastructure, read each with its comments, and check that it still applies on `main`. For each, ask:
+   - **Is it worth fixing?** Say what happens if nothing is done. If the worst case is harmless, recommend closing it. Markus decides.
+   - **Is it already planned?** If a later slice in `delivery-plan.md` covers it, leave it there.
+   - **Does it change infrastructure?** Only changes to AWS, Pulumi, the deploy workflows or `infra/` go through `/infra`. The rest, such as lint rules and specs, go to normal sessions.
+2. **Group what is left.** Routine findings about the same area share one session and one PR (AGENTS.md "Picking up work" 6). Anything under AGENTS.md "Boundaries" gets its own. Put the routine batches first.
+3. **Show Markus the batches,** what you recommend closing or leaving, and what will need him. Record the order in the slice 0b tracking issue.
+4. **Run one session at a time.** Each brief lists the session's issues and the files it owns. Only a batch that changes infrastructure is told to load the infra skill; the others follow the [brief template](#brief-template). For a significant change, the session stops after its brief until Markus gives the go-ahead.
+5. **Start the next one only when the last is verified.** Check it yourself: the PR is merged, the staging run whose Preview job ran for that merge commit is green, and its changes match "Expected deploy". While a batch waits for Markus, start nothing new.
+6. **Don't let the sweep grow.** Add a new finding only if it is small and fits a batch that hasn't started. List the others in the tracking issue.
+
 ## While sessions run
 
 - **When a session reports, check the PR yourself** (`gh pr checks`, and the review comment "Agent review: no P0 or P1 found"). A session may stop before CI finishes. If everything is green, merge it yourself.
@@ -76,7 +90,7 @@ When the slice is done or the conversation gets long, bring the tracking issue u
 | Worktree | Created for the session | You create it first: `git worktree add .claude/worktrees/<branch> -b <branch> origin/main`, and put the path in the brief |
 | Models (lightweight, general, stronger) | Haiku, Sonnet, the default larger model | Set the model and reasoning effort when you spawn |
 
-In Claude Code, sessions can only be started on a turn the user began.
+In Claude Code, start sessions on a turn the user began, or when the app continues you after a session's report.
 
 ## Tracking issue template
 
