@@ -91,6 +91,8 @@ If the spike shows a blocker — most likely foreign keys, or conflict rates on 
 7. Wake-up after a quiet period. AWS documents that a cluster without traffic becomes *Idle* and later *Inactive*, and that the next connection is slower.
    - **Measured** (30.12.2026, from a computer in Finland): after 10 minutes, 1 hour and 8 hours without connections the status was still `ACTIVE`, and the first connection worked at once. Connecting and two queries took 0.37–0.56 s, against about 0.15 s right after another connection. Longer quiet periods were not tried.
 
+8. Page times, added during the spike. **Measured** from inside AWS with sample data: public pages 3–8 ms, signed-in pages 14–42 ms, a registration 66 ms, a small edit 63 ms. Queries that look something up again for each row are far slower than on PostgreSQL: the staff list of entries took 0.5–0.6 s, because it read the waiting list once for each entry. That query was changed. The public competitor list went from 0.7 s to 0.06 s without a change, probably when DSQL updated its statistics.
+
 With point 1, confirm the limit of 3,000 changed rows per transaction on the largest writes, such as a batch of 100 entries with every extra field.
 
 ## Consequences
