@@ -4,7 +4,12 @@
 //   1. `delegationResource` gives the scope facts for `authorize`: who has anything to do with it.
 //      Everyone else gets 404.
 //   2. `delegationActions` gives what the caller may do to it. Anything else is 403.
-import { isAdministratorOver, type Principal, type ResourceFacts } from "./authorize.ts";
+import {
+  isAdministratorOver,
+  type AccountPrincipal,
+  type Principal,
+  type ResourceFacts,
+} from "./authorize.ts";
 
 export type DelegationType = "guardian" | "coach" | "trusted_helper";
 
@@ -43,11 +48,13 @@ export function delegationResource(
  * not. The first that fits, in the order of the contract. Never the one who made it or would
  * become the guardian, whatever their roles (BR-AUTH-012), and never a child under 13
  * (BR-AUTH-010), also when they are an Administrator (BR-ADM-009). A vouching club has an action of
- * its own, `guardian_link.vouch`.
+ * its own, `guardian_link.vouch`. Pass `familyInvolved` when considering the Administrator role
+ * (BR-ADM-025). Without this fact only the family paths are considered.
  */
 export function guardianApprovalMethod(
   principal: Principal,
   { type, subjectPersonId, delegatePersonId, requestedByAccountId }: DelegationFacts,
+  familyInvolved?: boolean,
 ): ApprovalMethod | null {
   if (principal.kind !== "account" || type !== "guardian") return null;
   if (principal.accountId === requestedByAccountId || principal.personId === delegatePersonId)
@@ -55,7 +62,22 @@ export function guardianApprovalMethod(
   if (principal.personId === subjectPersonId && (principal.age ?? 0) >= 13)
     return "athlete_approval";
   if (principal.guardianFor?.includes(subjectPersonId)) return "existing_guardian_invite";
-  return isAdministratorOver(principal, subjectPersonId) ? "administrator" : null;
+  return mayAdministerGuardianLink(principal, subjectPersonId, familyInvolved)
+    ? "administrator"
+    : null;
+}
+
+/** BR-ADM-025. Only a caller whose family involvement has been checked may use the role. */
+function mayAdministerGuardianLink(
+  principal: AccountPrincipal,
+  subjectPersonId: string,
+  familyInvolved: boolean | undefined,
+): boolean {
+  return (
+    familyInvolved === false &&
+    isAdministratorOver(principal, subjectPersonId) &&
+    !principal.guardianFor?.includes(subjectPersonId)
+  );
 }
 
 /**
@@ -66,12 +88,17 @@ export function guardianApprovalMethod(
 export function delegationActions(
   principal: Principal,
   delegation: OpenDelegation,
+  familyInvolved?: boolean,
 ): readonly DelegationAction[] {
   if (principal.kind !== "account" || delegation.type !== "guardian") return [];
   if (delegation.status === "requested") {
     if (principal.accountId === delegation.requestedByAccountId) return ["cancel"];
-    return guardianApprovalMethod(principal, delegation) ? ["approve", "reject"] : [];
+    return guardianApprovalMethod(principal, delegation, familyInvolved)
+      ? ["approve", "reject"]
+      : [];
   }
   if (principal.personId === delegation.delegatePersonId) return ["step_down"];
-  return isAdministratorOver(principal, delegation.subjectPersonId) ? ["revoke"] : [];
+  return mayAdministerGuardianLink(principal, delegation.subjectPersonId, familyInvolved)
+    ? ["revoke"]
+    : [];
 }

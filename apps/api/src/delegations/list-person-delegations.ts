@@ -1,7 +1,12 @@
 // `listPersonDelegations`: "Who can act for me" (features/delegations.md BR-ID-047). Names only:
 // no contact details, birth dates, or person or account IDs of the others (BR-ID-048). What the
 // caller may do to each row comes from the authorization layer.
-import { authorize, delegationActions, type AccountPrincipal } from "@judokisa/authz";
+import {
+  authorize,
+  delegationActions,
+  isAdministratorOver,
+  type AccountPrincipal,
+} from "@judokisa/authz";
 import type { DelegationType } from "@judokisa/authz";
 import { version } from "../competitions/version.ts";
 import { finnishToday } from "../principal.ts";
@@ -9,6 +14,7 @@ import { problem } from "../problem.ts";
 import { IN_CLUB_SCOPE } from "../registration/access.ts";
 import type { Database } from "../route.ts";
 import { finnishOrderSql } from "../search.ts";
+import { loadGuardianFamilyInvolvement } from "./administered-links.ts";
 import { loadPendingInvitations } from "./claim-invitation.ts";
 import { effectiveDelegation } from "./effective.ts";
 import { openGuardianRequest, openRequestsMadeAfter, requestExpiresAt } from "./open-requests.ts";
@@ -69,8 +75,11 @@ export async function listPersonDelegations(
       ORDER BY d.requested_at, d.id`,
     [personId, today, openRequestsMadeAfter(now)],
   );
+  const familyInvolved = isAdministratorOver(principal, personId)
+    ? (await loadGuardianFamilyInvolvement(db, [principal.personId], [personId], now)).length > 0
+    : undefined;
   const actionsOn = (row: LinkRow, status: "requested" | "active") =>
-    delegationActions(principal, { ...row, status, subjectPersonId: personId });
+    delegationActions(principal, { ...row, status, subjectPersonId: personId }, familyInvolved);
 
   const isMe = principal.personId === personId;
   const invitation = (await loadPendingInvitations(db, [personId], now)).get(personId);

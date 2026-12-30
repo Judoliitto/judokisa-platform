@@ -8,6 +8,7 @@ import {
 } from "@judokisa/authz";
 import type { Tx } from "@judokisa/db";
 import { ageOn } from "../principal.ts";
+import { loadGuardianFamilyInvolvement } from "./administered-links.ts";
 import { effectiveDelegation, loadGuardianLinks } from "./effective.ts";
 
 export interface GuardianLink {
@@ -58,6 +59,7 @@ export async function loadApprovers(
   tx: Tx,
   { childId, guardianId, requestedByAccountId }: GuardianLink,
   today: string,
+  now: Date,
 ): Promise<{ accountId: string; method: ApprovalMethod }[]> {
   const guardianIds = (await loadGuardianLinks(tx, [childId], today)).map(
     (link) => link.guardianId,
@@ -77,6 +79,16 @@ export async function loadApprovers(
              OR a.id IN (SELECT account_id FROM federation_roles WHERE role = 'administrator'))
       ORDER BY a.id`,
     [[childId, ...guardianIds]],
+  );
+  const involved = new Set(
+    (
+      await loadGuardianFamilyInvolvement(
+        tx,
+        rows.filter(({ administrator }) => administrator).map(({ person_id }) => person_id),
+        [childId],
+        now,
+      )
+    ).map(({ delegatePersonId }) => delegatePersonId),
   );
   return rows.flatMap((row) => {
     const federationRoles: FederationRoleId[] = row.administrator ? ["administrator"] : [];
@@ -98,6 +110,7 @@ export async function loadApprovers(
         delegatePersonId: guardianId,
         requestedByAccountId,
       },
+      involved.has(row.person_id),
     );
     return method ? [{ accountId: row.account_id, method }] : [];
   });

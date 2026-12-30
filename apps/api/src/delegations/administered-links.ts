@@ -7,6 +7,27 @@ import { finnishOrderSql } from "../search.ts";
 import { effectiveDelegation } from "./effective.ts";
 import { openGuardianRequest, openRequestsMadeAfter } from "./open-requests.ts";
 
+/** BR-ADM-025 facts for one or more caller and child pairs, loaded without reading names. */
+export async function loadGuardianFamilyInvolvement(
+  db: Tx,
+  delegatePersonIds: readonly string[],
+  subjectPersonIds: readonly string[],
+  now: Date,
+) {
+  if (delegatePersonIds.length === 0 || subjectPersonIds.length === 0) return [];
+  const { rows } = await db.query<{ delegatePersonId: string; subjectPersonId: string }>(
+    `SELECT DISTINCT d.delegate_person_id AS "delegatePersonId",
+                     d.subject_person_id AS "subjectPersonId"
+       FROM delegations d JOIN persons c ON c.id = d.subject_person_id
+      WHERE d.delegate_person_id = ANY($1::uuid[]) AND d.subject_person_id = ANY($2::uuid[])
+        AND d.type = 'guardian'
+        AND (d.status = 'active' OR d.approved_at IS NOT NULL
+             OR ${openGuardianRequest({ link: "d", subject: "c", today: "$3", notBefore: "$4" })})`,
+    [delegatePersonIds, subjectPersonIds, finnishToday(now), openRequestsMadeAfter(now)],
+  );
+  return rows;
+}
+
 export interface AdministeredLink {
   readonly id: string;
   readonly type: DelegationType;

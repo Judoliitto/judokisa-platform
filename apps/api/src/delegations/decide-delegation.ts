@@ -20,6 +20,7 @@ import { nextUpdatedAt, version } from "../competitions/version.ts";
 import { reloadCaller } from "../persons/profile-repository.ts";
 import { finnishToday } from "../principal.ts";
 import type { Database, Services } from "../route.ts";
+import { loadGuardianFamilyInvolvement } from "./administered-links.ts";
 import {
   activateRequest,
   endDelegation,
@@ -92,7 +93,18 @@ export function decideDelegation(
       return { outcome: "not_found" };
 
     const status = openStatus(stored, now);
-    const action = status && chosenAction(caller, { ...stored, status }, decision);
+    const familyInvolved =
+      status && isAdministratorOver(caller, stored.subjectPersonId)
+        ? (
+            await loadGuardianFamilyInvolvement(
+              tx,
+              [caller.personId],
+              [stored.subjectPersonId],
+              now,
+            )
+          ).length > 0
+        : undefined;
+    const action = status && chosenAction(caller, { ...stored, status }, decision, familyInvolved);
     if (action === "forbidden") return { outcome: "forbidden" };
     const etag = version(stored.updatedAt);
     if (etag !== ifMatch) return { outcome: "version_mismatch", etag };
@@ -105,7 +117,7 @@ export function decideDelegation(
       return { outcome: action };
     return {
       outcome: "saved",
-      delegation: await save(tx, { notifications }, caller, stored, action, now),
+      delegation: await save(tx, { notifications }, caller, stored, action, now, familyInvolved),
     };
   });
 }
@@ -125,8 +137,9 @@ function chosenAction(
   caller: AccountPrincipal,
   open: OpenDelegation,
   decision: Decision,
+  familyInvolved: boolean | undefined,
 ): DelegationAction | "forbidden" | "request_pending" | "request_not_pending" {
-  const actions = delegationActions(caller, open);
+  const actions = delegationActions(caller, open, familyInvolved);
   if (decision !== "end") {
     if (open.status === "active") return "request_not_pending";
     return actions.includes(decision) ? decision : "forbidden";
@@ -160,6 +173,7 @@ async function save(
   stored: StoredDelegation,
   action: DelegationAction,
   now: Date,
+  familyInvolved: boolean | undefined,
 ): Promise<DelegationState> {
   const { id, type, subjectPersonId } = stored;
   const updatedAt = nextUpdatedAt(stored.updatedAt, now);
@@ -186,7 +200,7 @@ async function save(
   switch (action) {
     case "approve":
     case "reject": {
-      const method = guardianApprovalMethod(caller, stored);
+      const method = guardianApprovalMethod(caller, stored, familyInvolved);
       if (!method) throw new Error("A decision without a verification method");
       if (method === "existing_guardian_invite")
         await holdGuardianLink(tx, caller.personId, subjectPersonId);
