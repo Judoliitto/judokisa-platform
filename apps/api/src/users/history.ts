@@ -1,6 +1,6 @@
 // listUserHistory (features/admin.md BR-ADM-014): the audit entries about a person, their account
-// with its federation roles, and the delegations in which they are the subject. What the person has
-// done to others is not here. The values are personal data: never logged (hard rule 2).
+// with its federation roles, and the delegations and invitations in which they are the subject.
+// What the person has done to others is not here. The values are never logged (hard rule 2).
 import type { DelegationType } from "@judokisa/authz";
 import { loadDelegationsAbout } from "../delegations/administered-links.ts";
 import type { Database } from "../route.ts";
@@ -81,7 +81,9 @@ export async function loadHistory(
        LEFT JOIN persons p ON p.id = a.person_id
       WHERE ((e.entity_type = 'person' AND e.entity_id = $1)
           OR (e.entity_type = 'account' AND e.entity_id = $2)
-          OR (e.entity_type = 'delegation' AND e.entity_id = ANY($3::uuid[])))
+          OR (e.entity_type = 'delegation' AND e.entity_id = ANY($3::uuid[]))
+          OR (e.entity_type = 'claim_invitation'
+              AND e.entity_id IN (SELECT id FROM claim_invitations WHERE person_id = $1)))
         AND ($4::timestamptz IS NULL OR e.occurred_at < $4 OR (e.occurred_at = $4 AND e.id < $5::uuid))
       ORDER BY e.occurred_at DESC, e.id DESC
       LIMIT $6`,

@@ -2,7 +2,7 @@
 // `createAccount`. No answer has the link or its token, for anyone (ADR-0012 §3).
 import { isUuidV7 } from "@judokisa/db";
 import { logId } from "@judokisa/log";
-import { parseClaimToken, parseInvitedEmail } from "../accounts/claim-input.ts";
+import { parseClaimInvitation, parseClaimToken } from "../accounts/claim-input.ts";
 import { loadClaimInvitation } from "../accounts/claim-invitation-repository.ts";
 import {
   createClaimInvitation,
@@ -46,7 +46,7 @@ export const claimInvitationRoutes = [
         principal,
         personId,
         idempotencyKey: requireIdempotencyKey(idempotencyKey).toLowerCase(),
-        email: parseInvitedEmail(body),
+        ...parseClaimInvitation(body),
       });
       switch (result.outcome) {
         case "unauthenticated":
@@ -55,6 +55,8 @@ export const claimInvitationRoutes = [
           throw problem(404, "not_found");
         case "forbidden":
           throw problem(403, "forbidden");
+        case "validation_failed":
+          throw problem(422, result.outcome, { errors: result.errors });
         case "idempotency_key_reused":
           throw problem(409, "idempotency_key_reused");
         case "invitation_not_pending":

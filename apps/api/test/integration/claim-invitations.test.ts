@@ -131,11 +131,16 @@ async function newIdentity(email: string) {
 async function invite(
   by: Name = "sanna",
   email = invited,
-  { child = eetu, key = randomUUID(), app = api() } = {},
+  {
+    child = eetu,
+    key = randomUUID(),
+    app = api(),
+    verification = by === "kaisa" ? { check: "phone" } : {},
+  }: { child?: string; key?: string; app?: ReturnType<typeof api>; verification?: object } = {},
 ) {
   return post(
     `/persons/${child}/claim-invitations`,
-    { email },
+    { email, ...verification },
     {
       token: await signedIn(by),
       key,
@@ -344,6 +349,133 @@ describe("own-login invitations", () => {
       assert.equal(outcome(await invite("sanna", email)), "409 email_in_use");
     await send();
     assert.deepEqual([await statuses(), emails, await actions()], [[], [], []]);
+  });
+
+  it("AC-ADM-028: an Administrator records the check and sees each invitation in history", async () => {
+    const lauri = id("4024");
+    const sofia = id("4027");
+    const email = "lauri.peltonen@example.com";
+    const key = randomUUID();
+    const refused = await invite("kaisa", email, { child: lauri, key, verification: {} });
+    assert.equal(outcome(refused), "422 validation_failed");
+    assert.deepEqual(refused.body["errors"], [{ pointer: "/check", code: "required" }]);
+    const blankNote = await invite("kaisa", email, {
+      child: lauri,
+      key,
+      verification: { check: "other", checkNote: " " },
+    });
+    assert.equal(outcome(blankNote), "422 validation_failed");
+    assert.deepEqual(blankNote.body["errors"], [{ pointer: "/checkNote", code: "required" }]);
+    await send();
+    assert.deepEqual([await statuses(), emails, await actions()], [[], [], []]);
+
+    const readAdmin = async (path: string) => {
+      const response = await api().request(`/api/v1/users/${path}`, {
+        headers: { authorization: `Bearer ${await signedIn("kaisa")}` },
+      });
+      assert.equal(response.status, 200);
+      return (await response.json()) as Record<string, unknown>;
+    };
+    const first = await invite("kaisa", email, { child: lauri, key });
+    assert.equal(outcome(first), "201 ok");
+    assert.deepEqual((await invite("kaisa", email, { child: lauri, key })).body, first.body);
+    assert.equal(
+      outcome(await invite("kaisa", email, { child: lauri, key, verification: { check: "club" } })),
+      "409 idempotency_key_reused",
+    );
+    const { id: firstId, createdAt, expiresAt } = first.body;
+    const firstPage = await readAdmin(lauri);
+    assert.deepEqual(firstPage["claimInvitation"], { id: firstId, createdAt, expiresAt });
+    assert.doesNotMatch(JSON.stringify(firstPage), /lauri\.peltonen@example\.com/);
+    await send();
+    assert.deepEqual(
+      emails.map(({ to }) => to),
+      [email],
+    );
+    const firstLink = lastToken();
+
+    const replacement = await invite("kaisa", email, { child: lauri });
+    assert.equal(outcome(replacement), "201 ok");
+    await send();
+    const replacementLink = lastToken();
+    assert.equal(outcome(await preview(firstLink)), "409 invitation_revoked");
+    assert.equal(outcome(await revoke("kaisa", replacement.body["id"])), "204 ok");
+    assert.equal(outcome(await preview(replacementLink)), "409 invitation_revoked");
+    assert.equal((await readAdmin(lauri))["claimInvitation"], null);
+
+    const overdue = await invite("kaisa", email, { child: lauri });
+    assert.equal(outcome(overdue), "201 ok");
+    const sentAt = clock.now();
+    await send();
+    const overdueLink = lastToken();
+    clock.set(new Date(+sentAt + 14 * DAY));
+    assert.equal((await readAdmin(lauri))["claimInvitation"], null);
+    assert.equal(outcome(await preview(overdueLink)), "409 invitation_expired");
+    const next = await invite("kaisa", email, {
+      child: lauri,
+      verification: { check: "other", checkNote: "Address confirmed with the club." },
+    });
+    assert.equal(outcome(next), "201 ok");
+    await send();
+    const nextLink = lastToken();
+    assert.equal(outcome(await redeem(await newIdentity(email), nextLink)), "201 ok");
+    assert.equal((await readAdmin(lauri))["claimInvitation"], null);
+
+    const history = await readAdmin(`${lauri}/history`);
+    const entries = history["items"] as { action: string; after: Record<string, unknown> }[];
+    const invitationEntries = entries.filter(({ action }) =>
+      action.startsWith("claim_invitation_"),
+    );
+    assert.deepEqual(invitationEntries.map(({ action }) => action).sort(), [
+      "claim_invitation_accepted",
+      "claim_invitation_created",
+      "claim_invitation_created",
+      "claim_invitation_created",
+      "claim_invitation_created",
+      "claim_invitation_expired",
+      "claim_invitation_revoked",
+      "claim_invitation_revoked",
+    ]);
+    assert.deepEqual(
+      invitationEntries
+        .filter(({ action }) => action === "claim_invitation_created")
+        .map(({ after }) => [after["check"], after["checkNote"] ?? null]),
+      [
+        ["other", "Address confirmed with the club."],
+        ["phone", null],
+        ["phone", null],
+        ["phone", null],
+      ],
+    );
+    assert.doesNotMatch(JSON.stringify(history), /@|claimInvitationToken/);
+    assert.doesNotMatch(lines.join("\n"), /@|Address confirmed with the club\./);
+    const inviterHistory = await readAdmin(`${person("kaisa")}/history`);
+    assert.doesNotMatch(JSON.stringify(inviterHistory), /claim_invitation_/);
+
+    await send();
+    const messages = emails.length;
+    assert.equal(outcome(await invite("kaisa", email, { child: sofia })), "409 email_in_use");
+    await send();
+    assert.equal(emails.length, messages);
+    assert.deepEqual(await statuses(), ["revoked", "revoked", "expired", "accepted"]);
+  });
+
+  it("rejects check fields from an Administrator who invites as a guardian", async () => {
+    await query(
+      "INSERT INTO federation_roles (id, account_id, role) VALUES ($1, $2, 'administrator')",
+      [id("4991"), account("sanna")],
+    );
+    const refused = await invite("sanna", invited, {
+      verification: { check: "other", checkNote: "Address confirmed with the club." },
+    });
+    assert.equal(outcome(refused), "422 validation_failed");
+    assert.deepEqual(refused.body["errors"], [
+      { pointer: "/check", code: "invalid_value" },
+      { pointer: "/checkNote", code: "invalid_value" },
+    ]);
+    assert.deepEqual(await statuses(), []);
+    assert.equal(outcome(await invite()), "201 ok");
+    assert.equal((await invitations())[0]?.kind, "guardian_invite");
   });
 
   it("AC-ID-009: an expired invitation creates nothing", async () => {
