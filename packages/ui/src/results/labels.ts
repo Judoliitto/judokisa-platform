@@ -89,8 +89,8 @@ export interface ResultsLabels {
   notCounted: string;
   withdrew: string;
   advanced: string;
-  /** What the cells hold, and the order. */
-  poolNote: string;
+  /** How to read a pool table: what the cells hold, what a win gives, and the order. */
+  poolKey: Readonly<Record<"cells" | "points" | "order", { term: string; text: string }>>;
   orderFromSource: string;
   orderCalculated: string;
 

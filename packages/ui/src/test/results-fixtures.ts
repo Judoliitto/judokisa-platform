@@ -361,8 +361,14 @@ export const FI: ResultsLabels = {
   notCounted: "Ei lasketa",
   withdrew: "Keskeytti",
   advanced: "Jatkoon",
-  poolNote:
-    "Ruudussa on voitosta saadut sijoituspisteet, ei ottelun tulos. Ippon, hansoku-make ja luovutus 100, waza-ari 10, yuko 1, tuomariäänestys 0. Järjestys: voitot, pisteet, keskinäinen ottelu.",
+  poolKey: {
+    cells: { term: "Ruudut", text: "Voitosta saadut sijoituspisteet, ei ottelun tulos." },
+    points: {
+      term: "Pisteet",
+      text: "Ippon, hansoku-make ja luovutus 100 · waza-ari 10 · yuko 1 · tuomariäänestys 0",
+    },
+    order: { term: "Järjestys", text: "Voitot, pisteet, keskinäinen ottelu." },
+  },
   orderFromSource: "Sijoitus tulospalvelun mukaan",
   orderCalculated: "Poolien järjestys on laskettu otteluista.",
   unknownStructure: "Ottelukaaviota ei ole saatavilla. Ottelut ovat numerojärjestyksessä.",
@@ -444,8 +450,14 @@ export const EN: ResultsLabels = {
   notCounted: "Not counted",
   withdrew: "Withdrew",
   advanced: "Advanced",
-  poolNote:
-    "A cell holds the standings points of a win, not the match score. Ippon, hansoku-make and walkover 100, waza-ari 10, yuko 1, decision 0. Order: wins, points, the match between the two.",
+  poolKey: {
+    cells: { term: "Cells", text: "The standings points of a win, not the match score." },
+    points: {
+      term: "Points",
+      text: "Ippon, hansoku-make and walkover 100 · waza-ari 10 · yuko 1 · decision 0",
+    },
+    order: { term: "Order", text: "Wins, points, the match between the two." },
+  },
   orderFromSource: "Order as given by the results service",
   orderCalculated: "The order of the pools is calculated from the matches.",
   unknownStructure: "The bracket is not available. The matches are in number order.",

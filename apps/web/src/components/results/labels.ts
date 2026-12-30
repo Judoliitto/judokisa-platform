@@ -97,7 +97,11 @@ export function useResultsLabels(): ResultsLabels {
     notCounted: t("notCounted"),
     withdrew: t("withdrew"),
     advanced: t("advanced"),
-    poolNote: t("poolNote"),
+    poolKey: {
+      cells: { term: t("poolKey.cells.term"), text: t("poolKey.cells.text") },
+      points: { term: t("poolKey.points.term"), text: t("poolKey.points.text") },
+      order: { term: t("poolKey.order.term"), text: t("poolKey.order.text") },
+    },
     orderFromSource: t("orderFromSource"),
     orderCalculated: t("orderCalculated"),
     unknownStructure: t("unknownStructure"),

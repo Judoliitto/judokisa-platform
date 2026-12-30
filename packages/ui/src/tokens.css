@@ -298,3 +298,7 @@
 @utility min-w-pool {
   min-width: calc(var(--columns) * 2rem + 11.5rem);
 }
+/* On the web a pool alone is no wider than its cells and 18 rem for a name, so a row stays easy to follow. */
+@utility w-pool {
+  width: min(100%, calc(var(--columns) * 3rem + 27.5rem));
+}

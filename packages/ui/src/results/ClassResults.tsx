@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+import { cx } from "../classes.ts";
 import { Bracket, BracketChart, roundNames, type ChoiceMemory } from "./Bracket.tsx";
 import type { ResultsLabels } from "./labels.ts";
 import {
@@ -24,6 +26,38 @@ export interface ClassResultsProps {
 }
 
 type PartProps = Pick<ClassResultsProps, "results" | "standingsPoints"> & { view: ResultsView };
+
+/** How to read a pool table, in short lines under or beside it. */
+function PoolKey({
+  view,
+  isTwo,
+  isExplained,
+}: {
+  view: ResultsView;
+  isTwo: boolean;
+  isExplained: boolean;
+}) {
+  const { poolKey, orderCalculated, orderFromSource } = view.labels;
+  return (
+    <dl
+      className={cx(
+        "grid content-start gap-3 text-meta text-muted",
+        isTwo ? "md:grid-cols-3 md:gap-6" : "flex-1 basis-side",
+      )}
+    >
+      {(["cells", "points", "order"] as const).map((key) => (
+        <div key={key}>
+          <dt className="font-bold text-ink">{poolKey[key].term}</dt>
+          <dd>{poolKey[key].text}</dd>
+          {key === "order" && isTwo && <dd>{orderCalculated}</dd>}
+          {key === "order" && !isExplained && (
+            <dd className="font-semibold text-ink">{orderFromSource}</dd>
+          )}
+        </div>
+      ))}
+    </dl>
+  );
+}
 
 function Pools({ view, results, standingsPoints }: PartProps) {
   const { labels } = view;
@@ -78,9 +112,18 @@ function Pools({ view, results, standingsPoints }: PartProps) {
         </Section>
       )}
       <Section title={isTwo ? labels.pools : labels.pool}>
-        <div className={isTwo ? "grid grid-cols-1 gap-6 lg:grid-cols-2" : "grid grid-cols-1"}>
+        {/* One pool leaves room for the key beside it on the web. */}
+        <div
+          className={
+            isTwo ? "grid grid-cols-1 gap-6 lg:grid-cols-2" : "flex flex-wrap gap-x-10 gap-y-4"
+          }
+        >
           {pools.map((pool) => (
-            <div key={pool.name} className="flex min-w-0 flex-col gap-2">
+            <div
+              key={pool.name}
+              className={isTwo ? "flex min-w-0 flex-col gap-2" : "w-full min-w-0 lg:w-pool"}
+              style={{ "--columns": pool.rows.length } as CSSProperties}
+            >
               {isTwo && <Subheading>{labels.poolName(pool.name)}</Subheading>}
               <PoolTable
                 view={view}
@@ -91,12 +134,9 @@ function Pools({ view, results, standingsPoints }: PartProps) {
               />
             </div>
           ))}
+          {!isTwo && <PoolKey view={view} isTwo={isTwo} isExplained={isExplained} />}
         </div>
-        <p className="text-meta text-muted">
-          {labels.poolNote}
-          {isTwo && ` ${labels.orderCalculated}`}
-        </p>
-        {!isExplained && <p className="font-semibold">{labels.orderFromSource}</p>}
+        {isTwo && <PoolKey view={view} isTwo={isTwo} isExplained={isExplained} />}
       </Section>
       <Section title={isTwo ? labels.poolMatches : labels.matches}>
         <MatchLegend view={view} withScores />
