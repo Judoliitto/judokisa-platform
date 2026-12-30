@@ -169,8 +169,8 @@ function chosenAction(
   }
   const ends = actions.find((action) => action !== "approve" && action !== "reject");
   if (ends) return ends;
-  // An Administrator ends a request by rejecting it.
-  return open.status === "requested" && isAdministratorOver(caller, open.subjectPersonId)
+  // Point an Administrator to rejection only when they can reject the request.
+  return isAdministratorOver(caller, open.subjectPersonId) && actions.includes("reject")
     ? "request_pending"
     : "forbidden";
 }
