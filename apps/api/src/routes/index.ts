@@ -16,6 +16,7 @@ import { personRoutes } from "./persons.ts";
 import { delegationRoutes } from "./delegations.ts";
 import { resultRoutes } from "./results.ts";
 import { searchRoutes } from "./search.ts";
+import { adminTaskRoutes } from "./admin-tasks.ts";
 import { userPageRoutes } from "./user-page.ts";
 import { userSearchRoutes } from "./user-search.ts";
 import { apiDescriptionRoutes } from "./api-description.ts";
@@ -34,5 +35,6 @@ export const routes: readonly Route[] = [
   ...searchRoutes,
   ...userSearchRoutes,
   ...userPageRoutes,
+  ...adminTaskRoutes,
   ...apiDescriptionRoutes(() => routes),
 ];
