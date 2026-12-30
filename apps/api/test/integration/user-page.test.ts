@@ -230,6 +230,9 @@ describe("a person's page and history for Administrators", () => {
           person: { id: person("sanna"), firstName: "Sanna", lastName: "Lehtinen" },
           requestedAt: "2026-09-01T09:00:00.000Z",
           endsOn: "2035-03-14",
+          version: '"1788253200000"',
+          canRemove: true,
+          leavesChildWithoutSupport: true,
         },
       ]);
       assert.deepEqual(page.actsFor, []);
@@ -353,6 +356,77 @@ describe("a person's page and history for Administrators", () => {
       const lines = logs.join("\n");
       assert.match(lines, /api\.response/);
       assert.doesNotMatch(lines, /Keksitty|Jari|Lehtinen|040 000|example\.com/);
+    });
+  });
+
+  describe("guardian removal", () => {
+    it("AC-ADM-026: warns before losing the only available guardian and accepts removal", async () => {
+      const [guardian] = (await open("eetu")).delegates;
+      assert.ok(guardian?.version);
+      assert.equal(guardian.canRemove, true);
+      assert.equal(guardian.leavesChildWithoutSupport, true);
+
+      const [iidaGuardian] = (await open("iida")).delegates;
+      assert.ok(iidaGuardian?.version);
+      assert.equal(iidaGuardian.leavesChildWithoutSupport, false);
+
+      await query(
+        "INSERT INTO accounts (id, person_id, local_subject, status) VALUES ($1, $2, $1, 'active')",
+        [account("eetu"), person("eetu")],
+      );
+      assert.equal((await open("eetu")).delegates[0]?.leavesChildWithoutSupport, true);
+      await query("UPDATE persons SET date_of_birth = NULL WHERE id = $1", [person("eetu")]);
+      assert.equal((await open("eetu")).delegates[0]?.leavesChildWithoutSupport, true);
+      await query("UPDATE persons SET date_of_birth = '2013-11-22' WHERE id = $1", [
+        person("eetu"),
+      ]);
+      assert.equal((await open("eetu")).delegates[0]?.leavesChildWithoutSupport, false);
+      await query("UPDATE persons SET date_of_birth = '2017-03-14' WHERE id = $1", [
+        person("eetu"),
+      ]);
+
+      const revoke = (id: string, version: string) =>
+        send("kaisa", "POST", `/delegations/${id}/revoke`, { headers: { "if-match": version } });
+      assert.equal((await revoke(guardian.id, guardian.version)).status, 200);
+      assert.equal((await send("sanna", "GET", `/persons/${person("eetu")}`)).status, 404);
+      assert.ok(
+        (await history("eetu")).items.some(({ action }) => action === "delegation_revoked"),
+      );
+
+      const iidaRegistrations = () =>
+        query(
+          "SELECT e.* FROM entries e JOIN entry_participants p ON p.entry_id = e.id WHERE p.person_id = $1 ORDER BY e.id",
+          [person("iida")],
+        );
+      const registrations = await iidaRegistrations();
+      assert.ok(registrations.length > 0);
+      assert.equal((await revoke(iidaGuardian.id, iidaGuardian.version)).status, 200);
+      assert.deepEqual(await iidaRegistrations(), registrations);
+    });
+
+    it("BR-ADM-025 and BR-ADM-026: uses the same removal rights and only other effective guardians with logins", async () => {
+      const eetuGuardian = async () => {
+        const [guardian] = (await open("eetu")).delegates;
+        assert.ok(guardian);
+        return guardian;
+      };
+      await makeAdministrator("sanna");
+      await insertDelegation(db.pool(), link, person("ville"), person("eetu"), {
+        status: "requested",
+      });
+      assert.equal((await eetuGuardian()).leavesChildWithoutSupport, true);
+      assert.equal((await open("eetu")).delegates.find(({ id }) => id === link)?.canRemove, false);
+      await query("DELETE FROM delegations WHERE id = $1", [link]);
+      await insertDelegation(db.pool(), link, person("ville"), person("eetu"));
+      assert.equal((await eetuGuardian()).leavesChildWithoutSupport, false);
+      assert.ok(
+        (await open("eetu", "sanna")).delegates.every(({ canRemove }) => canRemove === false),
+      );
+      const forEetu = (await open("ville", "sanna")).actsFor.find(({ id }) => id === link);
+      assert.equal(forEetu?.canRemove, false);
+
+      await query("UPDATE accounts SET status = 'deactivated' WHERE id = $1", [account("ville")]);
+      assert.equal((await eetuGuardian()).leavesChildWithoutSupport, true);
     });
   });
 

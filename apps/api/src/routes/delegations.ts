@@ -32,14 +32,24 @@ function account(principal: Principal): AccountPrincipal {
 const decisionScope = ({ principal, params, services }: RequestContext) =>
   delegationScope(services.db, principal, params["delegationId"] ?? "", services.clock.now());
 
+function approvalBody(body: unknown): Readonly<Record<string, unknown>> {
+  if (body === undefined) return {};
+  if (typeof body !== "object" || body === null || Array.isArray(body))
+    throw problem(422, "validation_failed");
+  if (Object.keys(body).some((key) => key !== "check" && key !== "checkNote"))
+    throw problem(422, "unknown_field");
+  return body as Record<string, unknown>;
+}
+
 const decide =
   (decision: Decision) =>
-  async ({ principal, params, ifMatch, services }: RequestContext): Promise<ApiResult> => {
+  async ({ principal, params, ifMatch, services, body }: RequestContext): Promise<ApiResult> => {
     const result = await decideDelegation(services, {
       principal: account(principal),
       delegationId: params["delegationId"] ?? "",
       ifMatch: requireIfMatch(ifMatch),
       decision,
+      ...(decision === "approve" ? { verification: approvalBody(body) } : {}),
     });
     switch (result.outcome) {
       case "saved":
@@ -50,6 +60,8 @@ const decide =
         throw problem(403, "forbidden");
       case "version_mismatch":
         throw problem(412, "version_mismatch", { headers: { etag: result.etag } });
+      case "validation_failed":
+        throw problem(422, result.outcome, { errors: result.errors });
       case "request_not_pending":
         throw problem(409, "request_not_pending");
       case "request_expired":
