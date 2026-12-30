@@ -848,6 +848,11 @@ paths:
         family involvement (BR-ADM-025). The first of these that fits the caller is recorded as the
         verification method: `athlete_approval`, `existing_guardian_invite`, `administrator`.
 
+        Approval in the Administrator role requires `check`, and `checkNote` when it is `other`
+        (BR-ADM-023). Approval as the athlete or an existing guardian refuses both fields.
+        A missing, invalid or refused value answers 422. The values go only to the audit entry
+        and are included in the child's Administrator change history (BR-ADM-028).
+
         Only for a pending request. 404 for a caller who has nothing to do with it, as for an unknown
         ID. 403 `forbidden` for one who has but may not decide it: the requester, whatever their other
         roles (BR-AUTH-012), an athlete under 13, and an Administrator with past guardianship or an
@@ -860,6 +865,10 @@ paths:
       x-public-api: first-party
       x-audit: delegation_approved
       security: [{ accountToken: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VerificationCheck' }
       responses:
         '200':
           description: Approved.
@@ -874,6 +883,9 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
         '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/UnprocessableContent' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
@@ -2115,6 +2127,9 @@ paths:
       description: |
         Everything about one person (features/admin.md §4): their details, account, roles and family
         links. `updatePerson` changes the details, with this answer's `ETag` as `If-Match`.
+
+        Guardian rows include their own version, whether the caller can remove the guardian and
+        whether the child needs a warning before removal (BR-ADM-025, BR-ADM-026).
 
         Opening another person is recorded in the audit log as `person_viewed`, also when the caller
         is their guardian, but at most once an hour as in `getPerson` (BR-ADM-004). If a needed entry
@@ -5700,6 +5715,7 @@ components:
           description: Set only while the account is blacklisted. For Administrators only.
     UserLink:
       type: object
+      description: Only guardian rows include `version`, `canRemove` and `leavesChildWithoutSupport`.
       required: [id, type, status, person, requestedAt, endsOn]
       additionalProperties: false
       properties:
@@ -5719,6 +5735,30 @@ components:
           description: |
             The child's 18th birthday, from which an active guardian link gives no access. Null for
             other links and requests, and when the date of birth is missing.
+        version:
+          type: string
+          description: The guardian row's version, used as `If-Match` for `revokeDelegation`.
+        canRemove:
+          type: boolean
+          description: The caller may remove this active guardian as an Administrator (BR-ADM-025).
+        leavesChildWithoutSupport:
+          type: boolean
+          description: |
+            Removing this active guardian would leave no other active guardian who can sign in,
+            and the child is under 13 or has no active account (BR-ADM-026). A missing birth date
+            counts as under 13. This is a warning and does not prevent removal.
+    VerificationCheck:
+      type: object
+      description: How an Administrator checked a matter outside Judokisa (BR-ADM-023, BR-ADM-027).
+      additionalProperties: false
+      properties:
+        check:
+          type: string
+          enum: [club, phone, in_person, other]
+        checkNote:
+          type: string
+          maxLength: 1000
+          description: Required and non-blank when check is `other`; otherwise optional.
     UserHistoryEntry:
       type: object
       required:
@@ -5778,7 +5818,7 @@ components:
       description: |
         By field. `person_changed`: fields of the person. Roles: `role`. Account statuses: `status`
         and, while blacklisted, `blacklistReason`. Delegations: `status` and, when ended,
-        `endReason`.
+        `endReason`. Administrator guardian approvals also include `check` and, if entered, `checkNote`.
       additionalProperties: { type: [string, boolean, 'null'] }
     UserHistory:
       allOf:
