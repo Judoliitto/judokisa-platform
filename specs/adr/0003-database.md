@@ -122,7 +122,7 @@ A busy month in production is about 200,000 DPUs, so about **$1**, or $18 with t
 
 ## Consequences
 
-- **SQL subset rule:** schema and queries use only features that both DSQL and ordinary PostgreSQL support — no triggers, extensions, stored procedures or sequences, nor what the spike found refused. Written into `domain-model.md` and AGENTS.md.
+- **SQL subset rule:** schema and queries use only features that both DSQL and ordinary PostgreSQL support — no triggers, extensions, stored procedures or sequences, nor what the spike found refused. The list of what is refused lives in the linter ([sql-lint.ts](../../packages/db/src/sql-lint.ts), `pnpm sql-lint`), which checks the migrations and the SQL written in application code. A newly found refusal gets a rule there. The linter can't see SQL built from variables, or what a transaction does as a whole.
 - **No lookups for each row:** a query reads a list's related rows once, not again for each row. On DSQL the difference is large.
 - **IDs are UUIDs** (time-ordered, e.g. UUIDv7). The stable account identifier (§4.19) is one of these.
 - **Retry wrapper** around every write transaction; writes are idempotent (architecture.md cross-cutting rule 5).
