@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { ClassResultsData, ResultsLabels } from "./results/index.ts";
+import { contenders, mainBracket, matchMap } from "./results/logic.ts";
+import type { ResultsMatch } from "./results/types.ts";
 import {
   assertAccessible,
   cleanup,
@@ -16,6 +18,8 @@ import {
   EN,
   FI,
   ippon,
+  walkover,
+  yuko,
   match,
   P11_50,
   P15_50,
@@ -121,6 +125,17 @@ describe("Results: every class", () => {
     );
     assert.ok(screen.getByText("Sininen judopuku"));
     assert.ok(screen.getByText("Valkoinen judopuku"));
+  });
+
+  it("BR-RES-003: a match shows both full scores and penalties, and no score after a walkover", () => {
+    show({
+      ...T13_40,
+      matches: [match(1, "c1", "c2", yuko("blue", 10)), match(2, "c1", "c2", walkover("blue"))],
+    });
+    const text = (number: number) =>
+      document.querySelector(`[data-match="${String(number)}"]`)?.textContent ?? "";
+    assert.match(text(1), /001.*1 Yuko.*Voittaja.*S1.*000.*0 Yuko, 1 Shido/);
+    assert.doesNotMatch(text(2), /000|0 Ippon/);
   });
 
   it("BR-RES-013: a match opens from the keyboard and focus returns to it", async () => {
@@ -271,7 +286,80 @@ describe("Results: knock-out", () => {
     await user().click(
       must(screen.getAllByRole("button", { name: "Voittaja: ottelu 5, välierä" })[0]),
     );
-    assert.equal(document.activeElement?.getAttribute("aria-label"), "Ottelu 5, Välierä");
+    const semiFinal = screen.getByRole("article", { name: "Ottelu 5, Välierä" });
+    assert.ok(document.activeElement === semiFinal);
+    assert.ok(semiFinal.classList.contains("focus-ring"));
+    // The ring goes when the focus moves on, also to a button in the same card.
+    await user().tab();
+    assert.ok(semiFinal.contains(document.activeElement));
+    assert.ok(!semiFinal.classList.contains("focus-ring"));
+  });
+
+  it("gives an arrow to who fought on, and none after a competitor's last match", async () => {
+    show(T18_57);
+    await choose("Kierroksittain");
+    const arrows = (name: string) =>
+      names(
+        within(screen.getByRole("article", { name })).queryAllByRole("button", {
+          name: /^(Voittaja|Häviäjä): ottelu/,
+        }),
+      );
+    assert.deepEqual(arrows("Ottelu 11, Finaali"), []);
+    assert.deepEqual(arrows("Ottelu 9, Pronssiottelu"), []);
+    await choose("Puolivälierät");
+    assert.deepEqual(arrows("Ottelu 1, Puolivälierä").toSorted(), [
+      "Häviäjä: ottelu 7, keräily",
+      "Voittaja: ottelu 5, välierä",
+    ]);
+    await choose("Keräily");
+    assert.deepEqual(arrows("Ottelu 7, Keräily"), ["Voittaja: ottelu 9, pronssiottelu"]);
+  });
+});
+
+describe("Results: who can still win a bracket", () => {
+  /** A class as it was when only these matches had been fought. */
+  const inside = (results: ClassResultsData, fought: (match: ResultsMatch) => boolean) => {
+    const matches = results.matches.map((one) =>
+      fought(one) || one.isBye ? one : { ...one, winner: null, status: "scheduled" as const },
+    );
+    return [...contenders(mainBracket(results.structure, matchMap(matches)))].toSorted();
+  };
+
+  it("is nobody before the first match", () => {
+    assert.deepEqual(
+      inside(T18_57, () => false),
+      [],
+    );
+  });
+
+  it("is every quarter-final winner before the semi-finals", () => {
+    assert.deepEqual(
+      inside(T18_57, ({ number }) => number <= 4),
+      ["c1", "c3", "c5", "c8"],
+    );
+  });
+
+  it("is a finalist and the other two semi-finalists after one semi-final", () => {
+    assert.deepEqual(
+      inside(T18_57, ({ number }) => number <= 5),
+      ["c1", "c5", "c8"],
+    );
+  });
+
+  it("is both finalists before the final, and then only the winner", () => {
+    assert.deepEqual(
+      inside(T18_57, ({ number }) => number < 11),
+      ["c1", "c5"],
+    );
+    assert.deepEqual(
+      inside(T18_57, () => true),
+      ["c1"],
+    );
+  });
+
+  it("counts who had a bye", () => {
+    const bye = must(P15_50.matches.find((one) => one.isBye));
+    assert.ok(inside(P15_50, () => false).includes(must(bye.blue ?? bye.white)));
   });
 });
 
@@ -418,7 +506,7 @@ describe("Results: other draws and states", () => {
     assert.match(text(6), /Yuko · jatkoaika 0:52/);
     cleanup();
     show({ ...T18_57, structure: { kind: "unknown" } });
-    assert.match(text(8), /Ott\. 8LuovutusNäytä/);
+    assert.match(text(8), /Ott\. 8Luovutus$/);
     assert.doesNotMatch(text(8), /Muu/);
   });
 
@@ -428,7 +516,7 @@ describe("Results: other draws and states", () => {
     assert.ok(screen.getByText("Kolmatta ottelua ei tarvittu."));
   });
 
-  it("shows unplayed and ongoing matches without a button", () => {
+  it("shows a match outside a bracket without a button, whatever its state", () => {
     show({
       ...T13_40,
       status: "in_progress",
@@ -443,6 +531,10 @@ describe("Results: other draws and states", () => {
     const live = within(screen.getByRole("article", { name: "Ottelu 2" }));
     assert.ok(live.getByText("Käynnissä"));
     assert.ok(live.queryByRole("button") === null);
+    // Its card shows the scores already; only the bracket's smaller card opens the details.
+    const finished = within(screen.getByRole("article", { name: "Ottelu 1" }));
+    assert.ok(finished.getByText("Ippon"));
+    assert.ok(finished.queryByRole("button") === null);
     const next = within(screen.getByRole("article", { name: "Ottelu 3" }));
     assert.ok(next.getByText("Ei vielä oteltu"));
     assert.equal(next.getAllByText("Ei vielä tiedossa").length, 2);

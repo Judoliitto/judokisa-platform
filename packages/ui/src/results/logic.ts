@@ -102,9 +102,6 @@ export function repechageBrackets(
   matches: Matches,
 ): BracketNode[] | null {
   const stages = (structure.repechage ?? []).map((stage) => new Set(stage.matches));
-  // Nobody fought a bye, but the one in it goes on all the same.
-  const goesOn = (match: ResultsMatch) =>
-    match.isBye ? (match.blue ?? match.white) : winnerRef(match);
   // A match that feeds two others makes this longer than the set of them.
   const used: number[] = [];
   const node = (match: ResultsMatch, below: number): BracketNode => ({
@@ -114,7 +111,7 @@ export function repechageBrackets(
       if (ref === null) return [];
       for (let stage = below - 1; stage >= 0; stage -= 1) {
         const fed = pick([...(stages[stage] ?? [])], matches).find(
-          (earlier) => goesOn(earlier) === ref,
+          (earlier) => goneOn(earlier) === ref,
         );
         if (fed) {
           used.push(fed.number);
@@ -128,6 +125,19 @@ export function repechageBrackets(
   const count = stages.reduce((sum, stage) => sum + stage.size, 0);
   const isTree = used.length === count && new Set(used).size === count;
   return isTree && trees.length > 0 ? trees : null;
+}
+
+/** Who goes on from a match: its winner, or the one in a bye, which nobody fought. */
+export const goneOn = (match: ResultsMatch): string | null =>
+  match.isBye ? (match.blue ?? match.white) : winnerRef(match);
+
+/**
+ * Who can still win a bracket, of those who have gone on from a match: both semi-final winners
+ * until the final is over, then only its winner.
+ */
+export function contenders({ match, feeders }: BracketNode): ReadonlySet<string> {
+  const ref = goneOn(match);
+  return new Set(ref === null ? feeders.flatMap((feeder) => [...contenders(feeder)]) : [ref]);
 }
 
 export const depthOf = (node: BracketNode): number => 1 + Math.max(0, ...node.feeders.map(depthOf));

@@ -1,4 +1,4 @@
-import type { ResultsLabels, ScoreKey } from "@judokisa/ui";
+import type { ResultsLabels } from "@judokisa/ui";
 import { useTranslations } from "use-intl";
 
 /** Every text of the results components, from the app's catalogues. */
@@ -10,13 +10,6 @@ export function useResultsLabels(): ResultsLabels {
     quarter_final: t(`${group}.quarter_final`),
     semi_final: t(`${group}.semi_final`),
     final: t(`${group}.final`),
-  });
-  const terms = (group: "scoreShort" | "scoreTerms"): Record<ScoreKey, string> => ({
-    ippon: t(`${group}.ippon`),
-    wazaAri: t(`${group}.wazaAri`),
-    yuko: t(`${group}.yuko`),
-    shido: t(`${group}.shido`),
-    hansokuMake: t(`${group}.hansokuMake`),
   });
   return {
     placements: t("placements"),
@@ -74,9 +67,14 @@ export function useResultsLabels(): ResultsLabels {
     },
     threeShidos: t("threeShidos"),
     goldenScore: t("goldenScore"),
-    scoreLegend: t("scoreLegend"),
-    scoreShort: terms("scoreShort"),
-    scoreTerms: terms("scoreTerms"),
+    scoreShort: { shido: t("scoreShort.shido"), hansokuMake: t("scoreShort.hansokuMake") },
+    scoreTerms: {
+      ippon: t("scoreTerms.ippon"),
+      wazaAri: t("scoreTerms.wazaAri"),
+      yuko: t("scoreTerms.yuko"),
+      shido: t("scoreTerms.shido"),
+      hansokuMake: t("scoreTerms.hansokuMake"),
+    },
     competitor: t("competitor"),
     scores: t("scores"),
     decision: t("decision"),
@@ -99,7 +97,11 @@ export function useResultsLabels(): ResultsLabels {
     notCounted: t("notCounted"),
     withdrew: t("withdrew"),
     advanced: t("advanced"),
-    poolNote: t("poolNote"),
+    poolKey: {
+      cells: { term: t("poolKey.cells.term"), text: t("poolKey.cells.text") },
+      points: { term: t("poolKey.points.term"), text: t("poolKey.points.text") },
+      order: { term: t("poolKey.order.term"), text: t("poolKey.order.text") },
+    },
     orderFromSource: t("orderFromSource"),
     orderCalculated: t("orderCalculated"),
     unknownStructure: t("unknownStructure"),

@@ -198,7 +198,7 @@ export const publicRoutes = [
   {
     path: "/kilpailut/turun-syysjudo-2026/tulokset/t15-36",
     locale: "fi",
-    shows: ["T15 −36 kg", "Ruudussa on voitosta saadut sijoituspisteet"],
+    shows: ["T15 −36 kg", "Voitosta saadut sijoituspisteet"],
   },
   {
     path: "/kilpailut/turun-syysjudo-2026/tulokset/p11-50",

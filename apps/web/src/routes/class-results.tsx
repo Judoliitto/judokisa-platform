@@ -16,6 +16,7 @@ import {
 import { competitionPath, inLocale } from "../lib/competition";
 import { competitorPath, type PageHandle } from "../lib/navigation";
 import { classTitle } from "../lib/results-tab";
+import { saveResultsView, useResultsView } from "../lib/results-view";
 import type { Route } from "./+types/class-results";
 
 // The results of one class (features/results-interface.md §5, BR-RES-001 to BR-RES-014):
@@ -108,6 +109,9 @@ export default function ClassResultsPage({ loaderData }: Route.ComponentProps) {
   const labels = useResultsLabels();
   const { competition, results, previous, next } = loaderData;
   const viewKey = useViewKey();
+  const lastView = useResultsView();
+  const choices = classChoices.get(viewKey);
+  const view = choices?.view ?? lastView;
   const texts = {
     openWeight: t("openWeight"),
     weight: (weight: string) => t("weight", { weight }),
@@ -158,12 +162,14 @@ export default function ClassResultsPage({ loaderData }: Route.ComponentProps) {
         </h1>
         <p className="text-meta text-muted">{facts.join(" · ")}</p>
       </div>
-      {/* A new class starts from its own first view and round; Back to one keeps them. */}
+      {/* A new class starts from the view chosen last and its own first round; Back to one keeps
+          both. */}
       <ClassResults
         key={results.key}
-        initialChoices={classChoices.get(viewKey)}
-        onChoices={(choices) => {
-          classChoices.set(viewKey, { ...classChoices.get(viewKey), ...choices });
+        initialChoices={{ ...choices, ...(view && { view }) }}
+        onChoices={(changed) => {
+          classChoices.set(viewKey, { ...classChoices.get(viewKey), ...changed });
+          if (changed.view) saveResultsView(changed.view);
         }}
         results={results}
         labels={labels}

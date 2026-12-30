@@ -59,7 +59,7 @@ async function axeViolations(page) {
   });
 }
 
-/** Tabs through the page and returns the matches whose button got the focus, by name. */
+/** Tabs through the page and returns the matches that got the focus, by name: the card itself or its button. */
 async function matchesByKeyboard(page) {
   const found = new Set();
   await page.evaluate(() => document.activeElement?.blur());
@@ -70,12 +70,12 @@ async function matchesByKeyboard(page) {
       const element = document.activeElement;
       return {
         match: element?.closest("article")?.getAttribute("aria-label") ?? null,
-        isButton: element?.tagName === "BUTTON",
+        isMatch: element?.tagName === "BUTTON" || element?.tagName === "ARTICLE",
         isEnd: element === document.body || element?.closest("footer") !== null,
       };
     });
     if (at.isEnd) break;
-    if (at.match && at.isButton) found.add(at.match);
+    if (at.match && at.isMatch) found.add(at.match);
   }
   return found;
 }
@@ -180,6 +180,34 @@ describe("AC-RES-004: who met whom in a pool", () => {
             .filter({ visible: true })
             .count(),
           0,
+        );
+      });
+    });
+  }
+});
+
+describe("the last chosen view of a knock-out", () => {
+  for (const [viewport, other] of [
+    [PHONE, "Kaavio"],
+    [WEB, "Kierroksittain"],
+  ]) {
+    it(`opens the next class and a reload, at ${String(viewport.width)} px`, async () => {
+      await withPage(viewport, async (page) => {
+        const chosen = page
+          .getByRole("group", { name: "Näkymä" })
+          .getByRole("button", { name: other });
+        const pressed = chosen.and(page.locator('[aria-pressed="true"]'));
+        await page.goto(`${origin}${base}/t18-57`, { waitUntil: "networkidle" });
+        assert.equal(await pressed.count(), 0);
+        await chosen.click();
+        await page.goto(`${origin}${base}/p15-50`, { waitUntil: "networkidle" });
+        await pressed.waitFor();
+        await page.reload({ waitUntil: "networkidle" });
+        await pressed.waitFor();
+        // Only the chosen view is left in the page.
+        assert.equal(
+          await page.getByRole("group", { name: "Kierros" }).count(),
+          other === "Kierroksittain" ? 1 : 0,
         );
       });
     });

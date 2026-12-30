@@ -1,29 +1,24 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
-import { Button } from "../Button.tsx";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { cx } from "../classes.ts";
 import { Choices } from "./Choices.tsx";
 import {
+  contenders,
   depthOf,
+  goneOn,
   inNumberOrder,
   mainBracket,
   matchMap,
   nextMatch,
   pick,
   repechageBrackets,
+  SIDES,
   type BracketNode,
 } from "./logic.ts";
 import type { ResultsLabels } from "./labels.ts";
-import { MatchCard, MatchLegend } from "./MatchCard.tsx";
+import { MatchCard, MatchLegend, ScoreLegend, type NextMatch } from "./MatchCard.tsx";
 import { CompetitorDisclosure } from "./Placements.tsx";
 import { Section, Subheading } from "./Section.tsx";
-import type { ResultsMatch, ResultsStructure } from "./types.ts";
+import type { ResultsMatch, ResultsSide, ResultsStructure } from "./types.ts";
 import { nameOf, type ResultsView } from "./view.ts";
 
 export interface BracketProps {
@@ -51,34 +46,66 @@ export function roundNames(view: ResultsView, structure: ResultsStructure): Map<
   return names;
 }
 
-/** A match with the matches that feed it before it, joined by lines. */
+/**
+ * A match with the matches that feed it before it, joined by lines. The way of those who can
+ * still win the bracket, in the end of its winner, is thicker and navy.
+ */
 function Branch({
   view,
   node,
   rounds,
+  inside,
+  isFinal,
 }: {
   view: ResultsView;
   node: BracketNode;
   rounds: ReadonlyMap<number, string>;
+  /** Who can still win the bracket. */
+  inside: ReadonlySet<string>;
+  isFinal?: boolean;
 }) {
   const { match, feeders } = node;
   const competitor = match.blue ?? match.white;
+  const isInside = (feeder: BracketNode | undefined) =>
+    inside.has((feeder && goneOn(feeder.match)) ?? "");
+  const [upper, lower] = feeders;
+  const isPair = lower !== undefined;
   return (
     <div className="flex items-stretch justify-end">
       {feeders.length > 0 && (
-        <div className="flex flex-col justify-center">
+        // The feeders may differ in height, and the next match is at the middle of both. So the
+        // line down is drawn at full height, each half in its colour, and each feeder covers
+        // what is outside its own middle.
+        <div
+          className={cx(
+            "relative isolate flex flex-col",
+            isPair &&
+              "before:absolute before:top-0 before:right-3 before:bottom-1/2 before:-z-10 after:absolute after:top-1/2 after:right-3 after:bottom-0 after:-z-10",
+            isPair &&
+              (isInside(upper)
+                ? "before:-mb-px before:border-r-2 before:border-navy-600"
+                : "before:border-r before:border-border-strong"),
+            isPair &&
+              (isInside(lower)
+                ? "after:-mt-px after:border-r-2 after:border-navy-600"
+                : "after:border-r after:border-border-strong"),
+          )}
+        >
           {feeders.map((feeder, index) => (
             <div
               key={feeder.match.number}
               className={cx(
-                "relative flex justify-end pr-6",
-                "before:absolute before:top-1/2 before:right-3 before:w-3 before:border-t before:border-border-strong",
-                "after:absolute after:right-3 after:border-r after:border-border-strong",
-                feeders.length > 1 && index === 0 && "after:top-1/2 after:bottom-0",
-                feeders.length > 1 && index === 1 && "after:top-0 after:bottom-1/2",
+                "relative flex flex-auto justify-end pr-6",
+                "before:absolute before:top-1/2 before:right-3 before:z-10 before:w-3",
+                isInside(feeder)
+                  ? "before:-translate-y-1/2 before:border-t-2 before:border-navy-600"
+                  : "before:border-t before:border-border-strong",
+                isPair && "after:absolute after:right-3 after:w-1 after:bg-bg",
+                isPair && index === 0 && "after:top-0 after:bottom-1/2",
+                isPair && index === 1 && "after:top-1/2 after:bottom-0",
               )}
             >
-              <Branch view={view} node={feeder} rounds={rounds} />
+              <Branch view={view} node={feeder} rounds={rounds} inside={inside} />
             </div>
           ))}
         </div>
@@ -86,8 +113,11 @@ function Branch({
       <div
         className={cx(
           "relative flex w-bracket-column shrink-0 items-center py-2",
+          feeders.length > 0 && "before:absolute before:top-1/2 before:-left-3 before:w-3",
           feeders.length > 0 &&
-            "before:absolute before:top-1/2 before:-left-3 before:w-3 before:border-t before:border-border-strong",
+            (feeders.some(isInside)
+              ? "before:-translate-y-1/2 before:border-t-2 before:border-navy-600"
+              : "before:border-t before:border-border-strong"),
         )}
       >
         {match.isBye ? (
@@ -98,7 +128,13 @@ function Branch({
             {view.labels.bye}
           </div>
         ) : (
-          <MatchCard view={view} match={match} round={rounds.get(match.number)} isCompact />
+          <MatchCard
+            view={view}
+            match={match}
+            round={rounds.get(match.number)}
+            isCompact
+            {...(isFinal && { isFinal })}
+          />
         )}
       </div>
     </div>
@@ -112,6 +148,7 @@ export function BracketChart({
   headings,
   label,
   rounds,
+  isFinal,
 }: {
   view: ResultsView;
   node: BracketNode;
@@ -119,20 +156,41 @@ export function BracketChart({
   headings: readonly string[];
   label: string;
   rounds: ReadonlyMap<number, string>;
+  /** Whether the last match is the final, which stands out. */
+  isFinal?: boolean;
 }) {
   return (
     <div className="@container w-full min-w-0">
-      <div role="region" aria-label={label} tabIndex={0} className="relative overflow-x-auto p-1">
+      <div
+        role="region"
+        aria-label={label}
+        tabIndex={0}
+        className="relative -mx-1 overflow-x-auto p-1"
+      >
         {/* The one inline style: the number of columns, which the column width follows. */}
         <div className="bracket w-max" style={{ "--rounds": headings.length } as CSSProperties}>
           <div aria-hidden="true" className="mb-2 grid grid-cols-bracket gap-6">
             {headings.map((heading, index) => (
-              <span key={index} className="bg-surface px-2 py-1 text-meta font-bold">
+              <span
+                key={index}
+                className={cx(
+                  "px-2 py-1 text-meta font-bold",
+                  isFinal && index === headings.length - 1
+                    ? "bg-navy-600 text-on-navy"
+                    : "bg-surface",
+                )}
+              >
                 {heading}
               </span>
             ))}
           </div>
-          <Branch view={view} node={node} rounds={rounds} />
+          <Branch
+            view={view}
+            node={node}
+            rounds={rounds}
+            inside={contenders(node)}
+            {...(isFinal && { isFinal })}
+          />
         </div>
       </div>
     </div>
@@ -164,6 +222,7 @@ function Chart({ view, matches, structure }: BracketProps) {
         headings={(structure.rounds ?? []).map((round) => labels.rounds[round.name] ?? round.name)}
         label={labels.bracket}
         rounds={rounds}
+        isFinal
       />
       {others.some((part) => part.matches.length > 0) && (
         <div className="flex flex-col gap-2">
@@ -176,7 +235,7 @@ function Chart({ view, matches, structure }: BracketProps) {
                   // Two of up to two columns fit side by side; longer ones don't.
                   className={cx(
                     "min-w-0 flex-1",
-                    depth > 2 ? "basis-full" : "basis-line-part lg:basis-side",
+                    depth > 2 ? "basis-full" : "basis-full lg:basis-side",
                   )}
                 >
                   <BracketChart
@@ -219,14 +278,20 @@ function RoundPart({
   part,
   rounds,
   level,
-  below,
+  next,
+  arrived,
+  onLeave,
 }: {
   view: ResultsView;
   part: Part;
   rounds: ReadonlyMap<number, string>;
   level?: 3 | 4;
-  /** Under each card. */
-  below?: (match: ResultsMatch) => ReactNode;
+  /** The next match of each side of a match. */
+  next?: (match: ResultsMatch) => Partial<Record<ResultsSide, NextMatch>>;
+  /** The number of the match that an arrow led to. */
+  arrived?: number | null;
+  /** The focus has moved on from that match. */
+  onLeave?: () => void;
 }) {
   const byes = part.matches.filter((match) => match.isBye);
   return (
@@ -242,8 +307,14 @@ function RoundPart({
           .filter((match) => !match.isBye)
           .map((match) => (
             <li key={match.number} className="min-w-0">
-              <MatchCard view={view} match={match} round={rounds.get(match.number)} />
-              {below?.(match)}
+              <MatchCard
+                view={view}
+                match={match}
+                round={rounds.get(match.number)}
+                next={next?.(match)}
+                isArrived={match.number === arrived}
+                onLeave={onLeave}
+              />
             </li>
           ))}
       </ul>
@@ -319,10 +390,12 @@ function Rounds(props: BracketProps & ChoiceMemory) {
   const [chosen, setOwnChosen] = useState<string | null>(props.initialChoices?.round ?? null);
   const setChosen = (round: string | null) => {
     setOwnChosen(round);
+    setArrived(null);
     if (round !== null) props.onChoices?.({ round });
   };
   const selected = chosen ?? (ongoing && groupOf(ongoing.number)) ?? "medals";
   const [target, setTarget] = useState<number | null>(null);
+  const [arrived, setArrived] = useState<number | null>(null);
   const container = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (target === null) return;
@@ -330,31 +403,30 @@ function Rounds(props: BracketProps & ChoiceMemory) {
     setTarget(null);
   }, [target]);
 
-  const way = (match: ResultsMatch, isWinner: boolean) => {
-    if (match.winner === null) return null;
-    const side = isWinner ? match.winner : match.winner === "blue" ? "white" : "blue";
-    const next = nextMatch(match[side], match.number, matches);
-    if (!next) return null;
-    const text = (isWinner ? labels.winnerTo : labels.loserTo)(
-      next.number,
-      (rounds.get(next.number) ?? "").toLocaleLowerCase("fi"),
-    );
-    return (
-      <Button
-        variant="text"
-        onPress={() => {
+  const waysFrom = (match: ResultsMatch) => {
+    const ways: Partial<Record<ResultsSide, NextMatch>> = {};
+    if (match.winner === null) return ways;
+    for (const side of SIDES) {
+      const next = nextMatch(match[side], match.number, matches);
+      if (!next) continue;
+      ways[side] = {
+        label: (side === match.winner ? labels.winnerTo : labels.loserTo)(
+          next.number,
+          (rounds.get(next.number) ?? "").toLocaleLowerCase("fi"),
+        ),
+        onPress: () => {
           setChosen(groupOf(next.number) ?? null);
           setTarget(next.number);
-        }}
-      >
-        {text}
-      </Button>
-    );
+          setArrived(next.number);
+        },
+      };
+    }
+    return ways;
   };
 
   return (
     <div ref={container} className="flex flex-col gap-4">
-      <p className="text-meta text-muted">{labels.scoreLegend}</p>
+      <ScoreLegend view={view} />
       <Choices
         label={labels.round}
         variant="chip"
@@ -370,12 +442,11 @@ function Rounds(props: BracketProps & ChoiceMemory) {
             view={view}
             part={part}
             rounds={rounds}
-            below={(match) => (
-              <div className="flex flex-wrap gap-x-4 px-2 text-meta">
-                {way(match, true)}
-                {way(match, false)}
-              </div>
-            )}
+            next={waysFrom}
+            arrived={arrived}
+            onLeave={() => {
+              setArrived(null);
+            }}
           />
         ))}
     </div>
@@ -399,9 +470,9 @@ const subscribe = (change: () => void) => {
  */
 export function Bracket(props: BracketProps & ChoiceMemory) {
   const { labels } = props.view;
-  const [chosen, setChosen] = useState<"rounds" | "chart" | null>(
-    props.initialChoices?.view ?? null,
-  );
+  const [ownChoice, setChosen] = useState<"rounds" | "chart" | null>(null);
+  // The app may know an earlier choice only after the page is hydrated.
+  const chosen = ownChoice ?? props.initialChoices?.view ?? null;
   const isWide = useSyncExternalStore(
     subscribe,
     () => wideQuery()?.matches ?? false,

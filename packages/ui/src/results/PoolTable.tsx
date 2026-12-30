@@ -62,7 +62,7 @@ export function PoolTable({ view, pool, matches, standingsPoints, advanced }: Po
   const cell = (row: string, column: string) => {
     if (row === column) {
       return (
-        <td key={column} className={cx(CELL, "bg-line")}>
+        <td key={column} className={cx(CELL, "bg-surface")}>
           <span className="sr-only">–</span>
         </td>
       );
@@ -132,7 +132,7 @@ export function PoolTable({ view, pool, matches, standingsPoints, advanced }: Po
         role="region"
         aria-label={labels.poolTableCaption(pool.name)}
         tabIndex={0}
-        className="relative hidden min-w-0 overflow-x-auto p-1 @table:block"
+        className="relative -mx-1 hidden min-w-0 overflow-x-auto p-1 @table:block"
       >
         <table
           className="w-full min-w-pool table-fixed border-collapse text-meta lg:text-body"
@@ -144,7 +144,10 @@ export function PoolTable({ view, pool, matches, standingsPoints, advanced }: Po
               <th scope="col" className={cx(head, "w-6 lg:w-10")}>
                 <span className="sr-only">{labels.rank}</span>
               </th>
-              <th scope="col" className={cx(head, "text-left")}>
+              <th
+                scope="col"
+                className="border-b border-border py-2 pr-1 text-left text-label font-bold text-muted"
+              >
                 {labels.competitor}
               </th>
               {pool.rows.map((row, index) => (

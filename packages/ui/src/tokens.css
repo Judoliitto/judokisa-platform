@@ -285,7 +285,7 @@
 @utility bracket {
   --bracket-column: max(
     13rem,
-    min(17rem, (100cqw - (var(--rounds) - 1) * var(--spacing-6) - var(--spacing-2)) / var(--rounds))
+    min(17rem, (100cqw - (var(--rounds) - 1) * var(--spacing-6)) / var(--rounds))
   );
 }
 @utility w-bracket-column {
@@ -297,4 +297,8 @@
 /* A pool table keeps room for a name (5 rem) beside its `--columns` cells, and scrolls if not. */
 @utility min-w-pool {
   min-width: calc(var(--columns) * 2rem + 11.5rem);
+}
+/* On the web a pool alone is no wider than its cells and 18 rem for a name, so a row stays easy to follow. */
+@utility w-pool {
+  width: min(100%, calc(var(--columns) * 3rem + 27.5rem));
 }

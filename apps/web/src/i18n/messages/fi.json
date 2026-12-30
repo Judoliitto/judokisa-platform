@@ -2340,11 +2340,7 @@
       },
       "threeShidos": "3 shidoa",
       "goldenScore": "jatkoaika",
-      "scoreLegend": "I ippon · W waza-ari · Y yuko · S shido · H hansoku-make",
       "scoreShort": {
-        "ippon": "I",
-        "wazaAri": "W",
-        "yuko": "Y",
         "shido": "S",
         "hansokuMake": "H"
       },
@@ -2377,7 +2373,14 @@
       "notCounted": "Ei lasketa",
       "withdrew": "Keskeytti",
       "advanced": "Jatkoon",
-      "poolNote": "Ruudussa on voitosta saadut sijoituspisteet, ei ottelun tulos. Ippon, hansoku-make ja luovutus 100, waza-ari 10, yuko 1, tuomariäänestys 0. Järjestys: voitot, pisteet, keskinäinen ottelu.",
+      "poolKey": {
+        "cells": { "term": "Ruudut", "text": "Voitosta saadut sijoituspisteet, ei ottelun tulos." },
+        "points": {
+          "term": "Pisteet",
+          "text": "Ippon, hansoku-make ja luovutus 100 · waza-ari 10 · yuko 1 · tuomariäänestys 0"
+        },
+        "order": { "term": "Järjestys", "text": "Voitot, pisteet, keskinäinen ottelu." }
+      },
       "orderFromSource": "Sijoitus tulospalvelun mukaan",
       "orderCalculated": "Poolien järjestys on laskettu otteluista.",
       "unknownStructure": "Ottelukaaviota ei ole saatavilla. Ottelut ovat numerojärjestyksessä.",

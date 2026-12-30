@@ -2340,11 +2340,7 @@
       },
       "threeShidos": "3 shidos",
       "goldenScore": "golden score",
-      "scoreLegend": "I ippon · W waza-ari · Y yuko · S shido · H hansoku-make",
       "scoreShort": {
-        "ippon": "I",
-        "wazaAri": "W",
-        "yuko": "Y",
         "shido": "S",
         "hansokuMake": "H"
       },
@@ -2377,7 +2373,14 @@
       "notCounted": "Not counted",
       "withdrew": "Withdrew",
       "advanced": "Advanced",
-      "poolNote": "A cell holds the standings points of a win, not the match score. Ippon, hansoku-make and walkover 100, waza-ari 10, yuko 1, decision 0. Order: wins, points, the match between the two.",
+      "poolKey": {
+        "cells": { "term": "Cells", "text": "The standings points of a win, not the match score." },
+        "points": {
+          "term": "Points",
+          "text": "Ippon, hansoku-make and walkover 100 · waza-ari 10 · yuko 1 · decision 0"
+        },
+        "order": { "term": "Order", "text": "Wins, points, the match between the two." }
+      },
       "orderFromSource": "Order as given by the results service",
       "orderCalculated": "The order of the pools is calculated from the matches.",
       "unknownStructure": "The bracket is not available. The matches are in number order.",

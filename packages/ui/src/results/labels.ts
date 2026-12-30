@@ -61,9 +61,8 @@ export interface ResultsLabels {
   reasons: Readonly<Record<string, string>>;
   threeShidos: string;
   goldenScore: string;
-  scoreLegend: string;
-  /** The short marks of the score, e.g. I, W, Y, S, H, explained by `scoreLegend`. */
-  scoreShort: Readonly<Record<ScoreKey, string>>;
+  /** The letters of the penalties, S and H, explained above the matches with `scoreTerms`. */
+  scoreShort: Readonly<Record<PenaltyKey, string>>;
   scoreTerms: Readonly<Record<ScoreKey, string>>;
 
   competitor: string;
@@ -90,8 +89,8 @@ export interface ResultsLabels {
   notCounted: string;
   withdrew: string;
   advanced: string;
-  /** What the cells hold, and the order. */
-  poolNote: string;
+  /** How to read a pool table: what the cells hold, what a win gives, and the order. */
+  poolKey: Readonly<Record<"cells" | "points" | "order", { term: string; text: string }>>;
   orderFromSource: string;
   orderCalculated: string;
 
@@ -100,4 +99,5 @@ export interface ResultsLabels {
   thirdNotNeeded: string;
 }
 
-export type ScoreKey = "ippon" | "wazaAri" | "yuko" | "shido" | "hansokuMake";
+export type PenaltyKey = "shido" | "hansokuMake";
+export type ScoreKey = "ippon" | "wazaAri" | "yuko" | PenaltyKey;

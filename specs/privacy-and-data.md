@@ -190,7 +190,7 @@ Rules for every level:
 
 ## 10. Cookies and browser storage
 
-- Only what the service needs to work: the sign-in session and saved preferences (language, followed competitors for visitors).
+- Only what the service needs to work: the sign-in session and saved preferences (language, the last chosen view of a bracket, followed competitors for visitors).
 - No tracking cookies and no analytics storage (section 9.1), so no consent banner is needed — provided video embeds load only on click (Q51).
 - Followed competitors of visitors who are not signed in stay in the browser's storage only (§4.18).
 
