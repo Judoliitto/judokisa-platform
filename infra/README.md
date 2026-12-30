@@ -19,7 +19,27 @@ Run at the repository root, after `pnpm install --frozen-lockfile`:
 pnpm infra:check
 ```
 
-It checks types and lint, builds the stack with Pulumi mocks and tests the policies. It needs no AWS credentials, Pulumi CLI or running app. It doesn't compare the code with AWS: the first comparison is the Preview job after the merge.
+It checks types and lint, builds the stack of each environment with Pulumi mocks and runs every [policy](#the-policies) on it. It needs no AWS credentials, Pulumi CLI or running app. It doesn't compare the code with AWS: the first comparison is the Preview job after the merge.
+
+## The policies
+
+A broken rule stops the check, the preview and the deploy, and the message names the resource. The list is in [policies.ts](policy/policies.ts).
+
+| Rule | What it requires |
+|---|---|
+| `log-retention` | Logs are kept for at most 30 days |
+| `lambda-names-log-group`, `lambda-log-group-declared` | Each function names a log group of the same stack. AWS makes a missing one, and it never expires |
+| `lambda-outside-vpc` | No function is in a VPC |
+| `protected-database` | [Both locks](#the-database) are on |
+| `eu-region` | Every AWS resource is in a region of an EU country. London and Zurich aren't |
+| `private-buckets` | Every S3 bucket has a public access block with all four settings on. This holds for the website too: CloudFront reads a private bucket through origin access control |
+| `limited-permissions` | IAM permissions name their actions and resources, and policies made by AWS aren't used |
+
+**What they can't see:**
+- A value that AWS gives only during the deploy, such as the address of a new database inside an IAM policy. The preview then shows `can't run policy` as advice. The rules for one resource check it in the deploy, before the resource is made. `lambda-log-group-declared` and `private-buckets` look at the whole stack, so in a deploy they run only at the end.
+- `eu-region`: copies to another region that are set inside a resource, such as a backup rule or a replica.
+- `limited-permissions`: a whole service (`s3:*`), the contents of a policy that isn't in the stack, and policies on resources, such as a bucket or a key.
+- Anything made outside Pulumi: [bootstrap](bootstrap/README.md) and manual changes.
 
 ## What runs on staging
 
