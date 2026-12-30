@@ -38,6 +38,7 @@ const people = {
   ville: 4011,
   tiina: 4013,
   ella: 4028,
+  joel: 4032,
 } as const;
 type Name = keyof typeof people;
 const person = (name: Name) => id(people[name]);
@@ -327,7 +328,7 @@ describe("adding a child (S5-A4)", () => {
       ]),
       [["delegation_created", "self", null, request.id, { status: "requested" }]],
     );
-    assert.deepEqual(told, ["NTF-ID-009: aino, kaisa"]);
+    assert.deepEqual(told, ["NTF-ID-009: aino, joel, kaisa"]);
 
     // Aino's profile, who acts for her, and an entry of hers.
     const paths = [`/persons/${person("aino")}`, `/persons/${person("aino")}/delegations`];
@@ -416,7 +417,7 @@ describe("adding a child (S5-A4)", () => {
         [second.id, "requested", null],
       ],
     );
-    assert.deepEqual(told, ["NTF-ID-010: ville", "NTF-ID-009: kaisa, sanna"]);
+    assert.deepEqual(told, ["NTF-ID-010: ville", "NTF-ID-009: joel, kaisa, sanna"]);
   });
 
   it("a rejected or cancelled request doesn't stop a new one", async () => {

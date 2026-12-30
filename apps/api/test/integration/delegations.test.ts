@@ -112,7 +112,7 @@ describe("effective delegations", () => {
     await db.pool().query("UPDATE persons SET date_of_birth = '2008-12-12' WHERE id = $1", [aatu]);
   });
 
-  it("the seed holds the sample guardian links, and one pending request", async () => {
+  it("the seed holds the sample guardian links and three pending requests", async () => {
     const { rows } = await db.pool().query<Record<string, unknown>>(
       `SELECT d.type, d.status, count(*)::int AS links,
               bool_and(d.valid_until = p.date_of_birth + interval '18 years') AS until_18
@@ -121,7 +121,7 @@ describe("effective delegations", () => {
     );
     assert.deepEqual(rows, [
       { type: "guardian", status: "active", links: 6, until_18: true },
-      { type: "guardian", status: "requested", links: 1, until_18: null },
+      { type: "guardian", status: "requested", links: 3, until_18: null },
     ]);
   });
 

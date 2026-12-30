@@ -42,6 +42,7 @@ const people = {
   petri: "4007",
   kaisa: "4008",
   tiina: "4013",
+  joel: "4032",
 } as const;
 type Name = keyof typeof people;
 const person = (name: Name) => id(people[name]);
@@ -145,38 +146,38 @@ describe("family notifications", () => {
 
   describe("NTF-ID-009: a guardian request was made", () => {
     const event = { id: "NTF-ID-009", delegationId: ainoRequest } as const;
+    const administrators = ["joel childDelegationId", "kaisa childDelegationId"];
 
     it("AC-NTF-012: everyone who may approve is told, and never the requester", async () => {
-      assert.deepEqual(await told(event), ["aino ownDelegationId", "kaisa childDelegationId"]);
+      assert.deepEqual(await told(event), ["aino ownDelegationId", ...administrators]);
       assert.deepEqual(await told(event, guardian("sanna", "aino")), [
         "aino ownDelegationId",
-        "kaisa childDelegationId",
+        ...administrators,
         "sanna childDelegationId",
       ]);
       // Also when the requester is an Administrator.
       assert.deepEqual(await told(event, administrator("tiina")), [
         "aino ownDelegationId",
-        "kaisa childDelegationId",
+        ...administrators,
       ]);
       // One message to an Administrator who is a guardian as well.
       assert.deepEqual(await told(event, guardian("kaisa", "aino")), [
         "aino ownDelegationId",
-        "kaisa childDelegationId",
+        ...administrators,
       ]);
     });
 
     it("AC-NTF-012: a child is told from the 13th birthday, never with an unknown date", async () => {
       assert.deepEqual(await told(event, born("aino", "2013-11-22")), [
         "aino ownDelegationId",
-        "kaisa childDelegationId",
+        ...administrators,
       ]);
       for (const date of ["2013-11-23", null])
-        assert.deepEqual(await told(event, born("aino", date)), ["kaisa childDelegationId"]);
+        assert.deepEqual(await told(event, born("aino", date)), administrators);
     });
 
     it("AC-NTF-012: coaches, former guardians and disabled accounts are not told", async () => {
-      const kaisaOnly = ["kaisa childDelegationId"];
-      assert.deepEqual(await told(event, disabled("aino")), kaisaOnly);
+      assert.deepEqual(await told(event, disabled("aino")), administrators);
       for (const other of [
         { type: "coach" },
         { status: "requested" },
@@ -186,16 +187,22 @@ describe("family notifications", () => {
           await told(event, disabled("aino"), (tx) =>
             insertDelegation(tx, second, person("sanna"), person("aino"), other),
           ),
-          kaisaOnly,
+          administrators,
         );
-      assert.deepEqual(await told(event, disabled("kaisa")), ["aino ownDelegationId"]);
+      assert.deepEqual(await told(event, disabled("kaisa")), [
+        "aino ownDelegationId",
+        "joel childDelegationId",
+      ]);
     });
 
     it("AC-NTF-012: nobody is told once the request is not open or the child is 18", async () => {
       for (const set of [APPROVED, ended("rejected", "rejected"), ended("revoked", "stepped_down")])
         assert.deepEqual(await told(event, setLink(ainoRequest, set)), [], set);
       assert.deepEqual(await told(event, born("aino", "2008-11-22")), []);
-      assert.equal((await told(event, born("aino", "2008-11-23"))).length, 2);
+      assert.deepEqual(await told(event, born("aino", "2008-11-23")), [
+        "aino ownDelegationId",
+        ...administrators,
+      ]);
     });
 
     it("AC-NTF-012: decided before it is sent, nobody gets it", async () => {
@@ -206,10 +213,13 @@ describe("family notifications", () => {
     });
 
     it("the text names the requester", async () => {
-      const [aino, kaisa] = await sentLater(event, START);
+      const [aino, ...admins] = await sentLater(event, START);
+      assert.equal(admins.length, administrators.length);
       assert.match(aino?.text ?? "", /^Tiina Koskinen pyytää päästä huoltajaksesi/);
       assert.doesNotMatch(aino?.text ?? "", /Aino/);
-      assert.match(kaisa?.text ?? "", /^Tiina Koskinen pyytää.*\nLapsi: Aino Koskinen\n/);
+      for (const admin of admins) {
+        assert.match(admin.text, /^Tiina Koskinen pyytää.*\nLapsi: Aino Koskinen\n/);
+      }
     });
   });
 

@@ -166,6 +166,10 @@ describe("federation roles and account status", () => {
     await migrate(transactions, clock, join(root, "packages/db/migrations"));
     await seed(transactions, join(root, "packages/db/seed"), await readSeedSources(root));
     identity = await localIdentity(clock, transactions);
+    // Scenarios add a second Administrator explicitly to exercise the last-Administrator rule.
+    await query("DELETE FROM federation_roles WHERE role = 'administrator' AND account_id <> $1", [
+      account("kaisa"),
+    ]);
     await snapshotTables(db.pool(), changed);
   });
   afterEach(async () => {
