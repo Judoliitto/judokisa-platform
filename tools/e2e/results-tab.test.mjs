@@ -142,8 +142,38 @@ describe("AC-RES-001 — Placements of every class", () => {
     });
   });
 
+  it("AC-RES-001: an unfinished class is only its heading, in its weight's place", async () => {
+    await withPage(`${RESULTS}?sarja=P15`, async (page) => {
+      const p15 = page.getByRole("article");
+      await p15.nth(2).waitFor();
+      assert.match(await p15.first().textContent(), /^P15 −38 kg\s*Kesken · 7 kilpailijaa$/);
+      assert.equal(await p15.first().getByRole("listitem").count(), 0);
+    });
+  });
+
+  for (const [width, isBeside] of [
+    [390, false],
+    [767, false],
+    [768, true],
+    [1440, true],
+  ]) {
+    it(`the search is ${isBeside ? "beside" : "under"} the view switch at ${String(width)} px`, async () => {
+      const viewport = { width, height: 844 };
+      const check = async (page) => {
+        const views = await page.getByRole("navigation", { name: "Tulosten näkymä" }).boundingBox();
+        const search = await page.getByRole("search").boundingBox();
+        const categories = await chips(page).boundingBox();
+        assert.equal(search.y < views.y + views.height, isBeside);
+        // On a row of its own it is as wide as the chips' row.
+        if (!isBeside) assert.equal(search.width, categories.width);
+      };
+      await withPage(RESULTS, check, { viewport });
+    });
+  }
+
   it("the overview of the completed competition leads to the results", async () => {
     await withPage(COMPETITION, async (page) => {
+      await page.getByText("18 painoluokkaa · 104 kilpailijaa", { exact: true }).waitFor();
       await page.getByRole("link", { name: "Katso tulokset" }).click();
       await page.waitForURL(`${origin}${RESULTS}`);
     });

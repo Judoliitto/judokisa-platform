@@ -30,6 +30,7 @@ export type LinkVariant =
   | "primary"
   | "accent"
   | "chip"
+  | "segment"
   | "cardHeader"
   | "tile"
   | "tileWarning";
@@ -50,6 +51,7 @@ export interface LinkProps extends Omit<AriaLinkOptions, "elementType" | "isDisa
    * Valikko; with `aria-current`, tinted with a sky edge. headerAction: Haku on the web header.
    * primary and accent: looks like that Button (skewed; counter-skew the content with
    * `unskew-control`), accent on navy. chip: one of ChipNav; the current one is filled navy.
+   * segment: one of ViewNav (counter-skew the content with `unskew-control`).
    * cardHeader: the whole heading band of a results class card. tile and tileWarning: a box of ClassTiles that opens.
    */
   variant?: LinkVariant;
@@ -101,6 +103,8 @@ const VARIANTS: Record<LinkVariant, string> = {
   section:
     "flex min-h-11 items-center justify-between gap-3 border-b border-line px-2 font-semibold text-navy-600 no-underline data-hovered:bg-surface",
   chip: "inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full border-outline border-border-strong bg-bg px-4 font-semibold wrap-anywhere text-ink no-underline data-current:border-navy-600 data-current:bg-navy-600 data-current:text-on-navy data-hovered:border-navy-600",
+  segment:
+    "inline-flex min-h-11 items-center bg-bg px-4 font-semibold wrap-anywhere text-navy-600 no-underline data-current:bg-navy-600 data-current:text-on-navy data-hovered:bg-surface data-focus-visible:-outline-offset-4 data-current:data-focus-visible:outline-bg data-current:data-hovered:bg-navy-800",
   cardHeader:
     "flex min-h-12 items-center gap-2 bg-surface py-1 pr-2 pl-4 text-navy-600 no-underline data-hovered:underline data-focus-visible:-outline-offset-2",
   tile: `${CLASS_TILE} border-line bg-bg text-navy-600 data-hovered:border-navy-600`,
