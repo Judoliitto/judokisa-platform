@@ -25,5 +25,6 @@ expect() {
 
 echo "The API is at $address/api/v1"
 expect 200 '.openapi | startswith("3.")' /api/v1/openapi.json "the API answers with its description"
+expect 200 '.items | length == 1' '/api/v1/competitions?limit=1' "the API answers with rows from the database"
 expect 401 '.code == "unauthenticated"' /api/v1/me "a request that needs sign-in is refused"
 expect 404 '.code == "not_found"' /not-there "an unknown address is refused by the API itself"

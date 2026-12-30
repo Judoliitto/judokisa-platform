@@ -7,11 +7,12 @@
 //   it. Both go through the retry wrapper.
 // - Every file is linted against the SQL subset before anything runs.
 // - A step that was applied and then edited, or that is applied here but missing from the
-//   folder (another branch's migration), stops the run. Until production the fix is
+//   folder (another branch's migration), stops the run. Locally the fix is
 //   `pnpm db:reset` (developer-experience.md "Schema drift between branches").
 //
 // Limit: if the process dies between a step and its record, the next run fails on the
-// already-existing object; `pnpm db:reset` locally. Pipeline runs are single and short.
+// already-existing object; `pnpm db:reset` locally. On AWS see infra/README.md "When something is
+// wrong".
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -66,6 +67,8 @@ export async function migrate(
   runner: TransactionRunner,
   clock: Clock,
   folder: string,
+  /** Called before each new migration with its file name, to tell which one failed. */
+  onStep?: (id: string) => void,
 ): Promise<MigrateResult> {
   const files = await readMigrations(folder);
   await runner.write("db.migrations_table", (tx) => tx.query(createTable));
@@ -80,7 +83,7 @@ export async function migrate(
     if (!known.has(id)) {
       throw new MigrationError(
         `The database has migration ${id}, which is not in this branch. ` +
-          "Until production, run `pnpm db:reset`.",
+          "Locally, run `pnpm db:reset`. If it was on main, bring it back.",
       );
     }
   }
@@ -89,7 +92,7 @@ export async function migrate(
     if (checksum !== undefined && checksum !== file.checksum) {
       throw new MigrationError(
         `Migration ${file.id} was changed after it was applied. ` +
-          "Until production, run `pnpm db:reset`; after production, add a new migration instead.",
+          "Locally, run `pnpm db:reset`. If it is on main, restore it and add a new migration.",
       );
     }
   }
@@ -97,6 +100,7 @@ export async function migrate(
   const done: string[] = [];
   for (const file of files) {
     if (applied.has(file.id)) continue;
+    onStep?.(file.id);
     await runner.write("db.migrate", (tx) => tx.query(file.sql));
     await runner.write("db.migrate_record", (tx) =>
       tx.query(

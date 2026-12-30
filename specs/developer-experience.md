@@ -331,7 +331,7 @@ None. Local email goes to Mailpit; nothing leaves the laptop.
 - **Apple silicon and Windows:** images used locally must exist for arm64 and amd64. Windows is supported through WSL 2.
 - **Ports already taken:** `pnpm bootstrap` and `pnpm dev` report which port and how to change it in `.env.local`.
 - **Several checkouts or worktrees:** they share one set of containers (the Compose project name is fixed), so ports don't clash. The local database password is therefore a fixed local-only value, not a generated one; the containers listen on 127.0.0.1 only.
-- **Schema drift between branches:** `pnpm db:reset` is the documented fix. Before production, migrations may be rewritten (AGENTS.md Compatibility).
+- **Schema drift between branches:** `pnpm db:reset` is the documented fix. A migration that is on `main` is never rewritten, because staging has run it (operations.md §5.2).
 - **Time zones:** the local clock and seed use Europe/Helsinki for deadlines, as in production, whatever the laptop's time zone.
 
 ## 12. Open questions
