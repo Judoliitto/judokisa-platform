@@ -9,14 +9,15 @@ import { Person } from "./Person.tsx";
 import type { ResultsMatch, ResultsSide, ResultsSideScore } from "./types.ts";
 import type { ResultsView } from "./view.ts";
 
-/** The judogi's colour as a shape: filled or outlined. Always with the colour in words. */
-function Judogi({ side }: { side: ResultsSide }) {
+/** The judogi's colour as a bar: filled or outlined. Always with the colour in words. */
+function Judogi({ side, className }: { side: ResultsSide; className: string }) {
   return (
     <span
       aria-hidden="true"
       className={cx(
-        "inline-block size-3 shrink-0 border-outline",
+        "w-2 shrink-0 border-outline",
         side === "blue" ? "border-judogi-blue bg-judogi-blue" : "border-border-strong bg-bg",
+        className,
       )}
     />
   );
@@ -28,23 +29,77 @@ export function MatchLegend({ view, withScores }: { view: ResultsView; withScore
   return (
     <p className="flex flex-wrap gap-x-4 gap-y-1 text-meta text-muted">
       <span className="inline-flex items-center gap-2">
-        <Judogi side="blue" />
+        <Judogi side="blue" className="h-4" />
         {labels.blueGi}
       </span>
       <span className="inline-flex items-center gap-2">
-        <Judogi side="white" />
+        <Judogi side="white" className="h-4" />
         {labels.whiteGi}
       </span>
       <span className="inline-flex items-center gap-2">
-        <Check aria-hidden="true" className="size-5" />
+        <WinnerMark />
         {labels.winner}
       </span>
-      {withScores && <span>{labels.scoreLegend}</span>}
+      {withScores && <ScoreTerms view={view} />}
     </p>
   );
 }
 
+/** The winner's check mark. Always with "Voittaja" in words. */
+function WinnerMark() {
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-navy-600 text-on-navy"
+    >
+      <Check className="size-4" />
+    </span>
+  );
+}
+
 const SCORE_KEYS = ["ippon", "wazaAri", "yuko", "shido"] as const;
+
+const SCORE_COLORS: Record<ScoreKey, string> = {
+  ippon: "border-navy-600 bg-bg text-navy-600",
+  wazaAri: "border-navy-600 bg-bg text-navy-600",
+  yuko: "border-navy-600 bg-bg text-navy-600",
+  shido: "border-warning-fg bg-warning-bg text-warning-fg",
+  hansokuMake: "border-error-fg bg-error-bg text-error-fg",
+};
+
+/** A score or penalty as a letter and a number. Always with the term in words. */
+function ScoreBadge({ scoreKey, children }: { scoreKey: ScoreKey; children: ReactNode }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cx(
+        "inline-flex min-w-6 items-center justify-center rounded-sm border px-1 text-label font-bold tabular-nums",
+        SCORE_COLORS[scoreKey],
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+function ScoreTerms({ view }: { view: ResultsView }) {
+  const { scoreShort, scoreTerms } = view.labels;
+  return ([...SCORE_KEYS, "hansokuMake"] as const).map((key) => (
+    <span key={key} className="inline-flex items-center gap-1">
+      <ScoreBadge scoreKey={key}>{scoreShort[key]}</ScoreBadge>
+      {scoreTerms[key].toLocaleLowerCase("fi")}
+    </span>
+  ));
+}
+
+/** What the score badges of a match mean. */
+export function ScoreLegend({ view }: { view: ResultsView }) {
+  return (
+    <p className="flex flex-wrap gap-x-4 gap-y-1 text-meta text-muted">
+      <ScoreTerms view={view} />
+    </p>
+  );
+}
 
 function ScoreMarks({ view, score }: { view: ResultsView; score: ResultsSideScore }) {
   const { scoreShort, scoreTerms } = view.labels;
@@ -54,10 +109,13 @@ function ScoreMarks({ view, score }: { view: ResultsView; score: ResultsSideScor
   if (score.hansokuMake) marks.push(["hansokuMake", null]);
   if (marks.length === 0) return null;
   return (
-    <span className="text-meta whitespace-nowrap tabular-nums">
-      <span aria-hidden="true">
-        {marks.map(([key, count]) => `${scoreShort[key]}${String(count ?? "")}`).join(" ")}
-      </span>
+    <span className="flex shrink-0 gap-1">
+      {marks.map(([key, count]) => (
+        <ScoreBadge key={key} scoreKey={key}>
+          {scoreShort[key]}
+          {count}
+        </ScoreBadge>
+      ))}
       <span className="sr-only">
         {marks
           .map(([key, count]) => `${count === null ? "" : `${String(count)} `}${scoreTerms[key]}`)
@@ -129,13 +187,13 @@ function MatchDialog({
                   )}
                 >
                   <span className="flex items-center gap-2">
-                    <Judogi side={side} />
+                    <Judogi side={side} className="self-stretch" />
                     <span className="min-w-0">
                       <span className="sr-only">{labels[side]}: </span>
                       {ref === null ? labels.notKnown : <Person view={view} competitor={ref} />}
                       {isWinner && (
                         <span className="flex items-center gap-1 text-meta font-bold text-navy-600">
-                          <Check aria-hidden="true" className="size-5" />
+                          <WinnerMark />
                           {labels.winner}
                         </span>
                       )}
@@ -223,26 +281,26 @@ export function MatchCard({ view, match, round, isCompact, isVoid }: MatchCardPr
           <div
             key={side}
             className={cx(
-              "flex min-h-11 items-center gap-2 border-b border-line px-2 py-1",
+              "flex min-h-11 items-center gap-2 border-b border-line pr-2",
               isCompact ? "text-meta" : "text-body",
-              isWinner ? "bg-surface font-bold text-ink" : "text-muted",
+              isWinner ? "bg-sky-50 font-bold text-ink" : "text-muted",
             )}
           >
-            <Judogi side={side} />
+            <Judogi side={side} className="self-stretch" />
             <span className="sr-only">{labels[side]}: </span>
-            <span className="min-w-0 flex-1">
+            <span className="min-w-0 flex-1 py-1">
               {ref === null ? (
                 <span className="text-meta">{match.isBye ? labels.bye : labels.notKnown}</span>
               ) : (
-                <Person view={view} competitor={ref} />
+                <Person view={view} competitor={ref} isQuiet={match.winner !== null && !isWinner} />
               )}
             </span>
             {!isCompact && match.score && !outcome?.isWalkover && (
               <ScoreMarks view={view} score={match.score[side]} />
             )}
             {isWinner && (
-              <span className="shrink-0 text-navy-600">
-                <Check aria-hidden="true" className="size-5" />
+              <span className="flex shrink-0">
+                <WinnerMark />
                 <span className="sr-only">{labels.winner}</span>
               </span>
             )}
@@ -260,7 +318,7 @@ export function MatchCard({ view, match, round, isCompact, isVoid }: MatchCardPr
             setOpen(true);
           }}
           aria-haspopup="dialog"
-          className={cx(foot, "min-h-11 cursor-pointer data-hovered:bg-sky-50")}
+          className={cx(foot, "min-h-11 cursor-pointer data-hovered:bg-surface")}
         >
           {number}
           <span className="min-w-0 flex-1">

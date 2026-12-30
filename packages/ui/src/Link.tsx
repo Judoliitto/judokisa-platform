@@ -12,6 +12,7 @@ declare module "react-aria-components" {
 
 export type LinkVariant =
   | "inline"
+  | "quiet"
   | "standalone"
   | "action"
   | "back"
@@ -38,7 +39,7 @@ export type LinkVariant =
 export interface LinkProps extends Omit<AriaLinkOptions, "elementType" | "isDisabled" | "href"> {
   href: string;
   /**
-   * inline: underlined, inside text. standalone: a link of its own, underlined on hover.
+   * inline: underlined, inside text. quiet: the same in the colour of the text. standalone: a link of its own, underlined on hover.
    * action: as standalone, with a 44 px target, e.g. under a PersonCard.
    * back: as action, with room for the chevron: the web's Back above a page title.
    * header and nav: on the navy header; nav marks the current page (aria-current="page").
@@ -90,6 +91,7 @@ const VARIANTS: Record<LinkVariant, string> = {
     "inline-flex min-h-11 items-center font-semibold text-navy-600 no-underline data-hovered:text-navy-800 data-hovered:underline",
   back: "inline-flex min-h-11 items-center gap-1 font-semibold wrap-anywhere text-navy-600 no-underline data-hovered:text-navy-800 data-hovered:underline",
   inline: "text-navy-600 underline underline-offset-2 data-hovered:text-navy-800",
+  quiet: "text-inherit underline underline-offset-2 data-hovered:text-navy-800",
   standalone:
     "font-semibold text-navy-600 no-underline data-hovered:text-navy-800 data-hovered:underline",
   header:

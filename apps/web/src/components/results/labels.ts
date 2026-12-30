@@ -74,7 +74,6 @@ export function useResultsLabels(): ResultsLabels {
     },
     threeShidos: t("threeShidos"),
     goldenScore: t("goldenScore"),
-    scoreLegend: t("scoreLegend"),
     scoreShort: terms("scoreShort"),
     scoreTerms: terms("scoreTerms"),
     competitor: t("competitor"),

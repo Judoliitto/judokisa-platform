@@ -61,8 +61,7 @@ export interface ResultsLabels {
   reasons: Readonly<Record<string, string>>;
   threeShidos: string;
   goldenScore: string;
-  scoreLegend: string;
-  /** The short marks of the score, e.g. I, W, Y, S, H, explained by `scoreLegend`. */
+  /** The short marks of the score, e.g. I, W, Y, S, H, explained above the matches with `scoreTerms`. */
   scoreShort: Readonly<Record<ScoreKey, string>>;
   scoreTerms: Readonly<Record<ScoreKey, string>>;
 

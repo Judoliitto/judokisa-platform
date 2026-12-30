@@ -20,7 +20,7 @@ import {
   type BracketNode,
 } from "./logic.ts";
 import type { ResultsLabels } from "./labels.ts";
-import { MatchCard, MatchLegend } from "./MatchCard.tsx";
+import { MatchCard, MatchLegend, ScoreLegend } from "./MatchCard.tsx";
 import { CompetitorDisclosure } from "./Placements.tsx";
 import { Section, Subheading } from "./Section.tsx";
 import type { ResultsMatch, ResultsStructure } from "./types.ts";
@@ -354,7 +354,7 @@ function Rounds(props: BracketProps & ChoiceMemory) {
 
   return (
     <div ref={container} className="flex flex-col gap-4">
-      <p className="text-meta text-muted">{labels.scoreLegend}</p>
+      <ScoreLegend view={view} />
       <Choices
         label={labels.round}
         variant="chip"
