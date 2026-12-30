@@ -15,6 +15,7 @@ You did not write this change. Judge it only against the repository: the issue i
 3. The spec sections behind those AC IDs and the business rules they verify.
 4. `AGENTS.md`: hard rules, technical conventions, "Building UI", "Review" and the Definition of done.
 5. For permission changes: `specs/permissions.yaml` and `specs/authorization.md`.
+6. For infrastructure changes: [infra/REVIEW.md](infra/REVIEW.md), and follow it together with this file. A change is an infrastructure change if it touches `infra/`, a workflow that signs in to AWS, or `tools/ci/deploy-gate.mjs`.
 
 ## Priorities
 
@@ -42,7 +43,7 @@ Check every change for these:
 - **Time:** deadlines and dates in Europe/Helsinki, read through the injectable clock.
 - **Development features** (mock sign-in, settable clock, forced conflicts, `/_dev/ui`) can't be enabled in staging or production (BR-DEV-005).
 - **UI:** design-system.md and AGENTS.md "Building UI": only `packages/ui` tokens and components, and Finnish and English texts. Keyboard and screen readers work, and the UX brief §3 principles hold. Compare the attached screenshots with the prototype.
-- **Boundaries (AGENTS.md "Boundaries"):** if the change touches agent authority, approval requirements or review governance, or makes a product decision listed there, report a P1 titled "Needs Markus: boundary change". Name what it changes. This holds even when the change looks correct and Markus asked for it: the finding stops an agent from merging it, and Markus merges it himself.
+- **Boundaries (AGENTS.md "Boundaries"):** if the change touches agent authority, approval requirements or review governance, makes a product decision listed there, or is a significant infrastructure change, report a P1 titled "Needs Markus: boundary change". Name what it changes. This holds even when the change looks correct and Markus asked for it: the finding stops an agent from merging it, and Markus merges it himself.
 - **Scope:** nothing outside the issue's ACs. Unrequested extras are at most P3, unless they break a rule above.
 
 Don't report style preferences that lint already enforces. Report a bug that was there before this change only if the change makes it worse.

@@ -5,7 +5,9 @@ description: Run a slice as an orchestrator. Start implementation sessions for u
 
 # Orchestrate a slice
 
-You coordinate; you don't implement. Implementation, fixes and spec edits happen in sessions you start. The argument is the slice (e.g. `1`, `2`, `0b`).
+You coordinate; you don't implement. Implementation, fixes and spec edits happen in sessions you start. The argument is the slice (e.g. `1`, `2`).
+
+**Infrastructure is not orchestrated.** Work on AWS, Pulumi or the deploy workflows, which is most of slice 0b, goes through the [infra skill](../infra/SKILL.md), one change at a time. If an issue in your slice needs it, treat that part as a blocker and tell Markus.
 
 A **session** here is whatever your tool uses to run a separate agent. See [Tool specifics](#tool-specifics) before starting one.
 
