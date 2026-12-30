@@ -89,7 +89,7 @@ describe("the command for the first Administrator", () => {
     await seed(transactions, join(root, "packages/db/seed"), await readSeedSources(root));
     await snapshotTables(db.pool(), changed);
   });
-  // The seed has Kaisa as Administrator. An environment before this command has none.
+  // An environment before this command has no Administrator.
   beforeEach(async () => {
     await query("DELETE FROM federation_roles WHERE role = 'administrator'");
   });

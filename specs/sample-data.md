@@ -50,6 +50,8 @@ While sign-in is mocked (developer-experience.md §5.4), the sign-in screen offe
 | Ville Mattila | Maintainer |
 | Sami Vuorinen | Referee migrated without a date of birth |
 
+Joel Karppinen is the second Administrator in the seed. Enter `joel.karppinen@example.com` on the local sign-in page to check his account alongside Kaisa's development shortcut.
+
 ### 1.2 Competition staff (seed)
 
 Every staff assignment in the seed (`packages/db/seed/0010-competition-staff.json`). No other competition has staff in the seed. Tampereen Talvijudo 2026 is published with no staff.
@@ -278,6 +280,15 @@ Competition year 2026. Proposed category = saved default if eligible, otherwise 
 Marjut Sorsa's address is `marjut.sorsa@example.com`. She is Kasper Ojala's only guardian in the seed. He is 17 today, so she acts for him until his 18th birthday on 9.3.2027, when her link ends (`BR-ID-041`; the exact date of birth decides).
 
 Every active guardian link in the seed, Sanna's and Marjut's included, began on 1.9.2026 with the verification method `created_person` and is valid until the child's 18th birthday. Tiina Koskinen's request for Aino was made on 18.11.2026.
+
+Two more guardian requests wait for an Administrator in the 9b demo. Neither child has a guardian in force or a login.
+
+| Requester | Child | Requested at (UTC) |
+|---|---|---|
+| Heidi Laine | Veeti Laine | 26.10.2026 09:00 |
+| Petri Honkanen | Sofia Lindqvist | 18.11.2026 09:00 |
+
+On a fresh local stack, run `pnpm bootstrap` and then `JUDOKISA_CLOCK=2026-11-22T10:00:00+02:00 pnpm dev` to see both requests within their 30-day decision window. The clock starts on the demo date and advances normally. On the real clock the requests have expired. The seed retains the same dates on every run.
 
 **Age boundaries** (hard rule 4). "Age (2026)" is the competition year minus the birth year and decides category eligibility only. Guardian rules use the exact date of birth, on the day in question:
 

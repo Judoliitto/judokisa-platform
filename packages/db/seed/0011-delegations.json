@@ -113,6 +113,38 @@
       "valid_until": "2027-03-09",
       "created_at": "2026-09-01T09:00:00Z",
       "updated_at": "2026-09-01T09:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004607",
+      "subject_person_id": "0193a5c0-0000-7000-8000-000000004018",
+      "delegate_person_id": "0193a5c0-0000-7000-8000-000000004010",
+      "type": "guardian",
+      "status": "requested",
+      "requested_by_account_id": "0193a5c0-0000-7000-8000-000000004110",
+      "requested_at": "2026-10-26T09:00:00Z",
+      "requested_first_name": "Veeti",
+      "requested_last_name": "Laine",
+      "verification_method": null,
+      "approved_at": null,
+      "valid_until": null,
+      "created_at": "2026-10-26T09:00:00Z",
+      "updated_at": "2026-10-26T09:00:00Z"
+    },
+    {
+      "id": "0193a5c0-0000-7000-8000-000000004608",
+      "subject_person_id": "0193a5c0-0000-7000-8000-000000004027",
+      "delegate_person_id": "0193a5c0-0000-7000-8000-000000004007",
+      "type": "guardian",
+      "status": "requested",
+      "requested_by_account_id": "0193a5c0-0000-7000-8000-000000004107",
+      "requested_at": "2026-11-18T09:00:00Z",
+      "requested_first_name": "Sofia",
+      "requested_last_name": "Lindqvist",
+      "verification_method": null,
+      "approved_at": null,
+      "valid_until": null,
+      "created_at": "2026-11-18T09:00:00Z",
+      "updated_at": "2026-11-18T09:00:00Z"
     }
   ]
 }

@@ -51,7 +51,7 @@ type Name = keyof typeof people;
 const person = (name: Name) => id(people[name]);
 const account = (name: Name) => id(name === "marjut" ? 4117 : people[name] + 100);
 const kasperLink = id(4606);
-/** The ID of the seed's request by Tiina, which `before` removes. */
+/** Reuse the ID of Tiina's seeded request for the scenarios that add it back. */
 const ainoRequest = id(4602);
 const [second, third, invitation] = [id(4991), id(4992), id(4993)];
 const kasperEmail = "kasper.ojala@example.com";
@@ -236,8 +236,8 @@ describe("family job", () => {
     const runner = createTransactionRunner(db.pool());
     await migrate(runner, clock, join(root, "packages/db/migrations"));
     await seed(runner, join(root, "packages/db/seed"), await readSeedSources(root));
-    // Its own tests add the requests they need.
-    await query("DELETE FROM delegations WHERE id = $1", [ainoRequest]);
+    // The nightly run would expire the seeded requests before the conditions under test.
+    await query("DELETE FROM delegations WHERE status = 'requested'");
     await snapshotTables(db.pool(), TABLES);
   });
   beforeEach(async () => {
