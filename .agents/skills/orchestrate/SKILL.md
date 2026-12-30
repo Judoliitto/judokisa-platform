@@ -48,7 +48,7 @@ Each brief contains:
 
 ## Sweep of infrastructure findings
 
-Only when Markus asks for one. The argument is then the sweep, not a slice.
+Only when Markus asks for one. The argument is then the sweep, not a slice, and these steps replace "Start": read `AGENTS.md`, the infra skill and the slice 0b tracking issue. Review findings don't need a slice that is *agreed for build*, but one that a later slice covers waits for that slice.
 
 1. **Sort the findings before starting anything.** List the open `found-in-review` issues about infrastructure, read each with its comments, and check that it still applies on `main`. For each, ask:
    - **Is it worth fixing?** Say what happens if nothing is done. If the worst case is harmless, recommend closing it. Markus decides.
@@ -56,7 +56,7 @@ Only when Markus asks for one. The argument is then the sweep, not a slice.
    - **Does it change infrastructure?** Only changes to AWS, Pulumi, the deploy workflows or `infra/` go through `/infra`. The rest, such as lint rules and specs, go to normal sessions.
 2. **Group what is left.** Routine findings about the same area share one session and one PR (AGENTS.md "Picking up work" 6). Anything under AGENTS.md "Boundaries" gets its own. Put the routine batches first.
 3. **Show Markus the batches,** what you recommend closing or leaving, and what will need him. Record the order in the slice 0b tracking issue.
-4. **Run one session at a time.** Each brief tells the session to load the infra skill, and lists its issues and the files it owns. For a significant change, the session stops after its brief until Markus gives the go-ahead.
+4. **Run one session at a time.** Each brief lists the session's issues and the files it owns. Only a batch that changes infrastructure is told to load the infra skill; the others follow the [brief template](#brief-template). For a significant change, the session stops after its brief until Markus gives the go-ahead.
 5. **Start the next one only when the last is verified.** Check it yourself: the PR is merged, the staging run whose Preview job ran for that merge commit is green, and its changes match "Expected deploy". While a batch waits for Markus, start nothing new.
 6. **Don't let the sweep grow.** Add a new finding only if it is small and fits a batch that hasn't started. List the others in the tracking issue.
 
