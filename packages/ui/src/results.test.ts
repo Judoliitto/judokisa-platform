@@ -286,7 +286,13 @@ describe("Results: knock-out", () => {
     await user().click(
       must(screen.getAllByRole("button", { name: "Voittaja: ottelu 5, välierä" })[0]),
     );
-    assert.equal(document.activeElement?.getAttribute("aria-label"), "Ottelu 5, Välierä");
+    const semiFinal = screen.getByRole("article", { name: "Ottelu 5, Välierä" });
+    assert.ok(document.activeElement === semiFinal);
+    assert.ok(semiFinal.classList.contains("focus-ring"));
+    // The ring goes when the focus moves on, also to a button in the same card.
+    await user().tab();
+    assert.ok(semiFinal.contains(document.activeElement));
+    assert.ok(!semiFinal.classList.contains("focus-ring"));
   });
 
   it("gives an arrow to who fought on, and none after a competitor's last match", async () => {

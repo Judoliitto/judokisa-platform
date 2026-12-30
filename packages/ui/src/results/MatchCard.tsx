@@ -280,6 +280,8 @@ export interface MatchCardProps {
   next?: Partial<Record<ResultsSide, NextMatch>> | undefined;
   /** The match that an arrow led to: with a ring, so that the eye finds it. */
   isArrived?: boolean;
+  /** The focus has moved on from the card that an arrow led to. */
+  onLeave?: (() => void) | undefined;
 }
 
 /**
@@ -295,6 +297,7 @@ export function MatchCard({
   isVoid,
   next,
   isArrived,
+  onLeave,
 }: MatchCardProps) {
   const { labels } = view;
   const [isOpen, setOpen] = useState(false);
@@ -320,6 +323,10 @@ export function MatchCard({
       // the card itself when it has none.
       tabIndex={outcome && !isCompact && !hasArrows ? 0 : -1}
       data-match={match.number}
+      // Also when it moves to a button inside: two rings would hide which one has the focus.
+      onBlur={(event) => {
+        if (isArrived && event.target === event.currentTarget) onLeave?.();
+      }}
       className={cx(
         "w-full min-w-0 rounded-sm bg-bg",
         isLive && "border-outline border-success-fg shadow-card",

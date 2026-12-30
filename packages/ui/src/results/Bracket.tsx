@@ -280,6 +280,7 @@ function RoundPart({
   level,
   next,
   arrived,
+  onLeave,
 }: {
   view: ResultsView;
   part: Part;
@@ -289,6 +290,8 @@ function RoundPart({
   next?: (match: ResultsMatch) => Partial<Record<ResultsSide, NextMatch>>;
   /** The number of the match that an arrow led to. */
   arrived?: number | null;
+  /** The focus has moved on from that match. */
+  onLeave?: () => void;
 }) {
   const byes = part.matches.filter((match) => match.isBye);
   return (
@@ -310,6 +313,7 @@ function RoundPart({
                 round={rounds.get(match.number)}
                 next={next?.(match)}
                 isArrived={match.number === arrived}
+                onLeave={onLeave}
               />
             </li>
           ))}
@@ -440,6 +444,9 @@ function Rounds(props: BracketProps & ChoiceMemory) {
             rounds={rounds}
             next={waysFrom}
             arrived={arrived}
+            onLeave={() => {
+              setArrived(null);
+            }}
           />
         ))}
     </div>

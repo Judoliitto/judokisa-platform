@@ -115,7 +115,7 @@ Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots]
 | Tulokset | Class not finished | The class without placements, "Kesken" | F2 |
 | Tulokset | Search finds nothing | "Ei osumia haulla …" | F2 |
 | Class page | Knock-out | Placements, then the matches as a bracket ("Kaavio", first at 1440 px) or round by round ("Kierroksittain", first at 390 px), then repechage and bronze matches. Once the reader has chosen a view, classes open with the one chosen last in that browser | F2 |
-| Class page | Pool | Placements, then the pool table and its matches. A note under the table gives the points and the order, and says that the cells hold standings points, not match scores | F2 |
+| Class page | Pool | Placements, then the pool table and its matches. A short key, beside a pool alone on the web and otherwise under the tables, gives the points and the order, and says that the cells hold standings points, not match scores | F2 |
 | Class page | Pool, order not explained | The places as received. When wins, points and the mutual match don't give that order, the note says "Sijoitus tulospalvelun mukaan" | F2 |
 | Class page | Pool, a competitor withdrew | Their matches are listed but marked as not counted, and their row has no wins or points. | F2 |
 | Class page | Two pools | Placements, then semi-finals and final, then both pool tables and their matches | F2 |
