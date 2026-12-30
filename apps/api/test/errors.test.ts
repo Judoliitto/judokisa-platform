@@ -7,7 +7,7 @@ import { TransactionConflictError } from "@judokisa/db";
 import { testServices } from "./services.ts";
 import { API_BASE, MAX_BODY_BYTES, createApp, type AppOptions } from "../src/app.ts";
 import { problem, problemCode, problemId, type FieldIssue } from "../src/problem.ts";
-import { defineRoute, type Route } from "../src/route.ts";
+import { defineRoute, type Database, type Route } from "../src/route.ts";
 
 // Iida Lehtinen and Tampereen Talvijudo 2026 from specs/sample-data.md; IDs made up for the test.
 const IIDA_ID = "0193b6e2-1111-7000-8000-000000000014";
@@ -180,6 +180,53 @@ describe("AC-API-004: errors carry no personal data", () => {
       { pointer: "", code: "invalid" },
       { pointer: "/dateOfBirth", code: "invalid" },
     ]);
+  });
+
+  /** An operation that reads once, on a database whose first `conflicts` queries are refused. */
+  function readingApi(conflicts: number) {
+    let queries = 0;
+    const lines: string[] = [];
+    const query = () => {
+      queries += 1;
+      return queries <= conflicts
+        ? Promise.reject(Object.assign(new Error(iida.email), { code: "40001" }))
+        : Promise.resolve({ rows: [{ n: 1 }], rowCount: 1, command: "SELECT", oid: 0, fields: [] });
+    };
+    const api = createApp({
+      routes: [
+        {
+          ...echoRoute,
+          handler: async ({ services }) => {
+            const { rows } = await services.db.query("SELECT 1 AS n");
+            return { status: 200, body: rows[0] };
+          },
+        },
+      ],
+      services: { ...testServices("2026-11-20T10:00:00Z"), db: { query } as unknown as Database },
+      logSink: (line) => lines.push(line),
+    });
+    return { api, lines, queries: () => queries };
+  }
+
+  it("a read that conflicts is tried again without the caller noticing", async () => {
+    const { api, lines, queries } = readingApi(2);
+    const response = await api.request(post("/echo", "{}"));
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { n: 1 });
+    assert.equal(queries(), 3);
+    assert.doesNotMatch(lines.join("\n"), /error/);
+  });
+
+  it("a read that still conflicts at the time limit returns a safe 503", async () => {
+    const { api, lines, queries } = readingApi(Infinity);
+    const response = await api.request(post("/echo", "{}"));
+    assert.equal(response.status, 503);
+    const text = await response.text();
+    assert.equal((JSON.parse(text) as { code: string }).code, "service_unavailable");
+    assert.ok(queries() > 1);
+    assertNoPersonalData(text);
+    assertNoPersonalData(lines.join("\n"));
+    assert.doesNotMatch(lines.join("\n"), /api\.unhandled_error/);
   });
 
   for (const stage of ["principal resolution", "handler"]) {

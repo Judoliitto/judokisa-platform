@@ -11,6 +11,7 @@ import type { Route } from "./+types/admin-person";
 
 export const handle: PageHandle = {
   section: "admin",
+  returnsToList: true,
   back: ({ locale }) => ({ href: adminPath(locale), name: "admin.users.title" }),
 };
 

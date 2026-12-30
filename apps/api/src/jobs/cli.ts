@@ -1,5 +1,11 @@
 // Runs scheduled jobs by hand, locally only (ADR-0011). bin/job.ts is the start file.
-import { createPool, createTransactionRunner, type Env, type Pool } from "@judokisa/db";
+import {
+  createPool,
+  createTransactionRunner,
+  retryingReads,
+  type Env,
+  type Pool,
+} from "@judokisa/db";
 import { createLogger } from "@judokisa/log";
 import { readApiConfig, type ApiConfig } from "../config.ts";
 import { createNotifications } from "../notifications/service.ts";
@@ -52,7 +58,7 @@ export async function runCli(options: CliOptions): Promise<0 | 1 | 2> {
     const results = await runJobs(selected, {
       services: {
         clock,
-        db,
+        db: retryingReads(db),
         transactions: createTransactionRunner(db, { forcedConflicts }),
         notifications: createNotifications({ clock, delivery: delivery(config) }),
       },

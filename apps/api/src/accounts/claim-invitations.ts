@@ -12,7 +12,9 @@ import {
 } from "../competitions/creation-repository.ts";
 import { loadPersonResource, reloadCaller } from "../persons/profile-repository.ts";
 import { finnishToday } from "../principal.ts";
+import type { FieldIssue } from "../problem.ts";
 import type { Services } from "../route.ts";
+import { validateVerificationCheck, type VerificationCheck } from "../verification-check.ts";
 import {
   emailInUse,
   endClaimInvitation,
@@ -46,6 +48,7 @@ export interface PendingInvitationView {
 
 export type InviteResult =
   | { readonly outcome: "created"; readonly invitation: PendingInvitationView }
+  | { readonly outcome: "validation_failed"; readonly errors: readonly FieldIssue[] }
   | {
       readonly outcome:
         | "unauthenticated"
@@ -80,6 +83,7 @@ export function auditInvitation(
   /** No account when a job made the change. */
   actor: { readonly accountId: string | null; readonly via: string },
   now: Date,
+  verification?: VerificationCheck,
 ) {
   const after = {
     claim_invitation_created: "pending",
@@ -96,7 +100,7 @@ export function auditInvitation(
     entityType: "claim_invitation",
     entityId: id,
     before: after === "pending" ? null : { status: "pending" },
-    after: { status: after, personId, kind },
+    after: { status: after, personId, kind, ...verification },
   });
 }
 
@@ -112,6 +116,7 @@ export function createClaimInvitation(
     readonly personId: string;
     readonly email: string;
     readonly idempotencyKey: string;
+    readonly verification: Readonly<Record<string, unknown>>;
   },
 ): Promise<InviteResult> {
   const { principal, personId, email } = request;
@@ -120,16 +125,18 @@ export function createClaimInvitation(
     operation: "claim_invitation.create",
     key: request.idempotencyKey,
   } as const;
-  // The address is personal data, so only a hash of the request is kept with the key.
-  const requestHash = createHash("sha256")
-    .update(JSON.stringify([personId, email]))
-    .digest("hex");
   const nextId = uuidv7Generator(clock);
   return transactions.write("claim_invitation.create", async (tx): Promise<InviteResult> => {
     const now = clock.now();
     const { may, sees, via } = await mayInvite(tx, principal, personId, finnishToday(now));
     if (!may) return { outcome: sees ? "forbidden" : "not_found" };
 
+    const checked = validateVerificationCheck(request.verification, via === "administrator");
+    if (!checked.ok) return { outcome: "validation_failed", errors: checked.errors };
+    // Neither the address nor the note belongs in the idempotency record.
+    const requestHash = createHash("sha256")
+      .update(JSON.stringify(checked.value ? [personId, email, checked.value] : [personId, email]))
+      .digest("hex");
     const previous = await previousCreation(tx, key);
     if (previous && now.getTime() - previous.updated_at.getTime() < replayWindow) {
       if (previous.request_body !== requestHash) return { outcome: "idempotency_key_reused" };
@@ -157,8 +164,7 @@ export function createClaimInvitation(
     if (earlier) {
       const status = earlier.expiresAt.getTime() <= now.getTime() ? "expired" : "revoked";
       await endClaimInvitation(tx, earlier, { status }, now);
-      if (status === "revoked")
-        await auditInvitation(tx, "claim_invitation_revoked", earlier, actor, now);
+      await auditInvitation(tx, `claim_invitation_${status}`, earlier, actor, now);
     }
 
     const invitation = {
@@ -170,7 +176,7 @@ export function createClaimInvitation(
       invitedByAccountId: principal.accountId,
     } as const;
     await insertClaimInvitation(tx, invitation, now);
-    await auditInvitation(tx, "claim_invitation_created", invitation, actor, now);
+    await auditInvitation(tx, "claim_invitation_created", invitation, actor, now, checked.value);
     await notifications.notify(tx, { id: "NTF-ID-007", invitationId: invitation.id });
     const response = JSON.stringify({ invitationId: invitation.id });
     await rememberCreation(tx, key, nextId, previous?.id, requestHash, response, now);

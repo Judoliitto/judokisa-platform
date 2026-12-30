@@ -59,11 +59,11 @@ Stop `pnpm dev` with Ctrl+C. Change ports in `.env.local`.
 | `pnpm dev` | Starts every workspace package that has a `dev` script and prints the local addresses and debugger ports |
 | `pnpm stack:down` | Stops the local containers (`--volumes` also deletes the local data) |
 | `pnpm db:migrate` | Applies new migrations from `packages/db/migrations` (one DDL statement per file) |
-| `pnpm db:seed` | Loads `packages/db/seed` (data copied from sample-data.md), and imports the results of Turun Syysjudo 2026 on the local stack; refused in staging and production |
+| `pnpm db:seed` | Loads `packages/db/seed` (data copied from sample-data.md), and imports the results of Turun Syysjudo 2026 on the local stack; refused in staging, where the deploy loads the data, and in production |
 | `pnpm db:reset` | Drops the local tables, migrates and seeds again: the fix for schema drift between branches. Local only |
 | `pnpm job <name>` | Runs one scheduled job now; `pnpm job nightly` runs them all in order ([how to add one](apps/api/README.md#adding-a-scheduled-job)). Refused unless `JUDOKISA_ENV` is `local` |
 | `pnpm results:import <competition> <folder>` | Imports a folder of JudoShiai's result files for one competition (ID or slug) and prints counts and warning codes. Publishes only with `--accept-warnings` when there are warnings. Put the files in `local-imports/`, which git ignores, or outside the repository. Local only |
-| `pnpm app-key make <label> <last day>` | Makes a key for one tester of the API pilot and shows it once, e.g. `pnpm app-key make tester-1 2027-01-31`. `pnpm app-key list` lists the keys and `pnpm app-key revoke <key ID>` revokes one. Works on the database of `DATABASE_URL`. Refused in CI |
+| `pnpm app-key make <label> <last day>` | Makes a key for one tester of the API pilot and shows it once, e.g. `pnpm app-key make tester-1 2027-01-31`. `pnpm app-key list` lists the keys and `pnpm app-key revoke <key ID>` revokes one. Works on the database of `DATABASE_URL`; for staging, see [infra/README.md](infra/README.md#keys-for-the-apis-testers). Refused in CI |
 | `pnpm first-administrator` | Makes the first Administrator of an environment (`BR-ADM-012`). Asks for the sign-in email of an existing active account and doesn't show it; don't give it on the command line. Refused while there is an active Administrator. Works on the database of `DATABASE_URL` ([operations.md §11](specs/operations.md#11-access-to-production)) |
 | `node packages/results/bin/check-files.ts <address>` | Checks the reader against the JudoShiai files of a real competition, in memory, and prints only counts (`BR-RES-033`). Refused in CI |
 | `pnpm sql-lint` | SQL subset lint for migrations (ADR-0003); part of `pnpm check` |

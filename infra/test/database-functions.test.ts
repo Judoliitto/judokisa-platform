@@ -9,11 +9,12 @@ test("a failure answers and logs only a code", async () => {
   process.env["DSQL_HOST"] = "secret-address.example.com";
   process.env["DSQL_USER"] = "admin";
   delete process.env["DATABASE_URL"];
-  for (const run of [setUp, check]) assert.deepEqual(await run(), { ok: false, code: "unknown" });
+  process.env["LAMBDA_TASK_ROOT"] = "/var/task";
+  process.env["API_SCHEMA"] = "judokisa";
+  assert.deepEqual(await check(), { ok: false, code: "unknown" });
+  // This one stops the deploy, so it throws.
+  await assert.rejects(setUp(), { message: "Database setup failed at settings: unknown" });
   log.mock.restore();
 
-  assert.deepEqual(logged, [
-    [{ event: "database_function_failed", code: "unknown" }],
-    [{ event: "database_function_failed", code: "unknown" }],
-  ]);
+  assert.deepEqual(logged, [[{ event: "database_function_failed", code: "unknown" }]]);
 });

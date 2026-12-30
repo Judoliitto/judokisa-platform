@@ -66,8 +66,8 @@ CI and deploys authenticate to AWS with short-lived federated credentials (OpenI
 
 - Migrations live in the repository and run as a pipeline step before the code that needs them.
 - One DDL statement per migration step; only the SQL subset of ADR-0003.
-- On DSQL a change to a table can make a request that runs at the same moment fail with a conflict. Need A4 of slice 0b checks what users see during a deploy.
-- **Until production:** any change is allowed; dev and beta data may be wiped and re-seeded (AGENTS.md Compatibility).
+- On DSQL a change to a table can make a request that runs at the same moment fail with a conflict. Writes are tried again for up to 10 seconds and reads outside a transaction for up to 3. After that the API answers 503 `service_unavailable`.
+- **Until production:** any change is allowed, but in a new migration: one that is on `main` is never edited, because staging has run it. Dev and beta data may be wiped and re-seeded (AGENTS.md Compatibility).
 - **After production:** forward-only, and every migration keeps the previous code version working (expand, then contract in a later release), so a code rollback never needs a database rollback.
 - Data backfills run as batched, idempotent jobs of at most 3,000 rows per transaction, not inside the migration.
 

@@ -1840,6 +1840,10 @@ export interface paths {
      *     pending invitation of the same person is revoked, and its link stops working, so this operation
      *     also makes a new link.
      *
+     *     When inviting as an Administrator, `check` records how the address was verified outside
+     *     Judokisa (BR-ADM-027). `checkNote` is required for `other`. Both fields give 422
+     *     `validation_failed` when the caller invites as a guardian, also if they are an Administrator.
+     *
      *     **The link and its token are never returned, to anyone.** They don't exist yet: the token is made
      *     when the message is sent, and only its hash is stored (ADR-0012 §3).
      *
@@ -1934,7 +1938,8 @@ export interface paths {
      *     links. `updatePerson` changes the details, with this answer's `ETag` as `If-Match`.
      *
      *     Guardian rows include their own version, whether the caller can remove the guardian and
-     *     whether the child needs a warning before removal (BR-ADM-025, BR-ADM-026).
+     *     whether the child needs a warning before removal (BR-ADM-025, BR-ADM-026). An own-login
+     *     invitation that still works includes its ID and dates, without the address (BR-ADM-027).
      *
      *     Opening another person is recorded in the audit log as `person_viewed`, also when the caller
      *     is their guardian, but at most once an hour as in `getPerson` (BR-ADM-004). If a needed entry
@@ -1964,8 +1969,9 @@ export interface paths {
     /**
      * A person's change history
      * @description The audit entries about the person, their account with its federation roles, and the
-     *     delegations in which they are the subject, newest first (BR-ADM-014). What the person has
-     *     done to others is not listed.
+     *     delegations and own-login invitations in which they are the subject, newest first
+     *     (BR-ADM-014, BR-ADM-028). What the person has done to others is not listed. Invitation
+     *     entries never include the invited address.
      *
      *     The history holds the person's details, so reading another person's is recorded as
      *     `person_viewed`, at most once an hour as in `getPerson` (BR-ADM-004).
@@ -3245,6 +3251,8 @@ export interface components {
       lastName: string;
     };
     NewClaimInvitation: {
+      check?: components["schemas"]["VerificationCheck"]["check"];
+      checkNote?: components["schemas"]["VerificationCheck"]["checkNote"];
       /**
        * Format: email
        * @description The person's own address. Trimmed. No account may have it.
@@ -3886,8 +3894,10 @@ export interface components {
        * @description What happened: `person_viewed`, `person_changed`, `federation_role_granted`,
        *     `federation_role_removed`, `account_deactivated`, `account_blacklisted`,
        *     `account_reactivated`, `delegation_created`, `delegation_approved`,
-       *     `delegation_rejected`, `delegation_revoked`, `delegation_expired` or
-       *     `delegation_request_expired`. More can be added; show an unknown one as it is.
+       *     `delegation_rejected`, `delegation_revoked`, `delegation_expired`,
+       *     `delegation_request_expired`, `claim_invitation_created`, `claim_invitation_revoked`,
+       *     `claim_invitation_expired` or `claim_invitation_accepted`. More can be added; show an
+       *     unknown one as it is.
        * @example person_changed
        */
       action: string;
@@ -3918,7 +3928,9 @@ export interface components {
     /**
      * @description By field. `person_changed`: fields of the person. Roles: `role`. Account statuses: `status`
      *     and, while blacklisted, `blacklistReason`. Delegations: `status` and, when ended,
-     *     `endReason`. Administrator guardian approvals also include `check` and, if entered, `checkNote`.
+     *     `endReason`. Own-login invitations: `status` and, in `after`, `personId` and `kind`.
+     *     Administrator guardian approvals and invitations also include `check` and, if entered,
+     *     `checkNote`.
      */
     UserHistoryValues: {
       [key: string]: string | boolean | null;
@@ -3968,6 +3980,12 @@ export interface components {
        *     For the warning before the action. By name.
        */
       childrenLeftAlone: components["schemas"]["PersonSummary"][];
+      /** @description The person's own-login invitation if it still works, otherwise null. */
+      claimInvitation: {
+        createdAt: components["schemas"]["Timestamp"];
+        expiresAt: components["schemas"]["Timestamp"];
+        id: components["schemas"]["Uuid"];
+      } | null;
       /**
        * @description Others who can act for the person as a representative of their club: the membership is
        *     confirmed and the person hasn't blocked the club.

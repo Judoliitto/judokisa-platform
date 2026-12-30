@@ -23,12 +23,20 @@ export function createPool(env: Env, max = 10): Pool {
   const connectionString = env["DATABASE_URL"] ?? "";
   if (usesDsql(env)) {
     if (connectionString !== "") throw new Error("Set DATABASE_URL or DSQL_HOST, not both");
-    return new pg.Pool({ ...dsqlConfig(env), max });
+    return survivingPool({ ...dsqlConfig(env), max });
   }
   if (connectionString === "") {
     throw new Error("DATABASE_URL is not set. Run `pnpm bootstrap` to create .env.local");
   }
-  return new pg.Pool({ connectionString, max });
+  return survivingPool({ connectionString, max });
+}
+
+/** Without a listener, an unused connection that breaks would end the whole process. */
+function survivingPool(config: pg.PoolConfig): Pool {
+  const pool = new pg.Pool(config);
+  // Nothing to do: the pool has already dropped the connection, and opens a new one when needed.
+  pool.on("error", () => undefined);
+  return pool;
 }
 
 export function dsqlConfig(env: Env): pg.PoolConfig {

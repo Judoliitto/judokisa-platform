@@ -141,13 +141,16 @@ jobs:
           role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/judokisa-deploy
           aws-region: ${{ env.AWS_REGION }}
           mask-aws-account-id: true
+      # Runs the new migrations before it updates the API (infra/src/database-functions.ts).
       - name: Deploy
         run: |
           pulumi login "s3://judokisa-pulumi-state-$AWS_ACCOUNT_ID?region=$AWS_REGION"
           pulumi stack select "$STACK"
           pulumi up --non-interactive --policy-pack policy --suppress-outputs --yes --refresh="$REFRESH"
-      - name: Prepare the API's database role, and connect with it
+      - name: Connect to the database with the API's role
         run: functions/run.sh "$STACK"
+      - name: Call the API from the internet
+        run: functions/call-api.sh "$(pulumi stack output apiUrl)"
 
   # A run of its own, started by hand: the jobs above are skipped. If the state is ever lost, a deploy must stop instead of
   # starting from an empty stack and creating everything again.

@@ -2,7 +2,7 @@
 // AC-ADM-010, AC-ADM-012, AC-ADM-013 and AC-ADM-016), and flow F10 from the search to the history,
 // against the running local stack started with the sample data's "today" (README.md). The roles,
 // the accounts' status and Jari Mäkelä's phone number are put back; the audit entries stay.
-/* global document, localStorage, sessionStorage, history */
+/* global document, localStorage, sessionStorage, history, window */
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, afterEach, before, describe, it } from "node:test";
@@ -282,6 +282,9 @@ describe("AC-ADM-010 — Administrators can't shut themselves out", () => {
       const grant = roles(page).getByRole("button", { name: "Myönnä rooli: Komissio" });
       assert.ok(await grant.isDisabled());
       assert.match(await descriptionOf(grant), /eikä uusia voi myöntää/);
+      // The sticky tabs can cover part of another control at this scroll position.
+      // Check the page layout at its start after verifying where the dialog returned focus.
+      await page.evaluate(() => window.scrollTo(0, 0));
       await assertFineAt(page);
 
       // Only two Administrators acting on each other at once get this one (AC-ADM-011).
@@ -500,7 +503,10 @@ describe("F10 — Users and roles", () => {
         "Avasi henkilön tiedot",
       ]);
 
-      await page.getByRole("link", { name: "Käyttäjät" }).click();
+      await page
+        .getByRole("navigation", { name: "Ylläpidon sivut" })
+        .getByRole("link", { name: "Käyttäjät" })
+        .click();
       await page.getByLabel("Rooli", { exact: true }).selectOption("coordinator");
       await page.getByRole("searchbox", { name: "Nimi tai sähköposti" }).fill("");
       await page.getByRole("main").getByRole("button", { name: "Hae" }).click();

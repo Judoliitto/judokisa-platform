@@ -30,7 +30,7 @@ import {
   type Principal,
   type ResourceFacts,
 } from "@judokisa/authz";
-import { TransactionConflictError } from "@judokisa/db";
+import { ReadConflictError, retryingReads, TransactionConflictError } from "@judokisa/db";
 import { code, createLogger, errorFields, logId, type Logger } from "@judokisa/log";
 import { getCookie } from "hono/cookie";
 import { Hono, type Context, type Next } from "hono";
@@ -88,8 +88,10 @@ export function honoPath(path: string): string {
 }
 
 export function createApp(options: AppOptions): Hono {
-  const { routes, services, logSink, onDecision, access = "open" } = options;
-  checkRequiredDependencies(services);
+  const { routes, logSink, onDecision, access = "open" } = options;
+  checkRequiredDependencies(options.services);
+  // The one place where every read of a request gets its retry on conflicts.
+  const services: Services = { ...options.services, db: retryingReads(options.services.db) };
   const resolve = options.resolvePrincipal ?? credentialResolver(services, access);
   const countAppRequest = options.countAppRequest ?? requestCounter(services);
   const app = new Hono();
@@ -264,7 +266,9 @@ function checkRequiredDependencies(services: Partial<Services>): void {
 
 function errorProblem(error: Error, log: Logger): ApiProblem {
   if (error instanceof ApiProblem) return error;
-  if (error instanceof TransactionConflictError) return problem(503, "service_unavailable");
+  if (error instanceof TransactionConflictError || error instanceof ReadConflictError) {
+    return problem(503, "service_unavailable");
+  }
   log.error("api.unhandled_error", errorFields(error));
   return problem(500, "internal_error");
 }

@@ -224,6 +224,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@hono/aws-lambda':
+        specifier: 1.0.4
+        version: 1.0.4(hono@5.0.3)
       '@hono/node-server':
         specifier: 2.1.13
         version: 2.1.13(hono@5.0.3)
@@ -264,6 +267,9 @@ importers:
       ajv-formats:
         specifier: 3.0.1
         version: 3.0.1(ajv@8.20.0)
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -343,6 +349,9 @@ importers:
       '@aws-sdk/dsql-signer':
         specifier: 3.1197.0
         version: 3.1197.0
+      '@judokisa/api':
+        specifier: workspace:*
+        version: link:../apps/api
       '@judokisa/db':
         specifier: workspace:*
         version: link:../packages/db
@@ -976,6 +985,12 @@ packages:
     engines: {node: '>=10'}
     peerDependencies:
       vue: ^3.2.0
+
+  '@hono/aws-lambda@1.0.4':
+    resolution: {integrity: sha512-d6bjk0wJhPzjmmu62mUoaN6iNm5DxNkIFSYTCtqFaFmqp/1kWd4DCIxqYEA1iKeixxVkWd9aTe1732O8B77f2A==}
+    engines: {node: '>=16.9.0'}
+    peerDependencies:
+      hono: '>=4.13.9 || ^5.0.0-0'
 
   '@hono/node-server@2.1.13':
     resolution: {integrity: sha512-/GunSCimhJKMmv3jREzs5qk1DlWxjETtyxlqsQBSEsG7LUUeVpD2VEwrDsCqU4jdedRodnhJpOHW/64iugnQiw==}
@@ -4773,6 +4788,10 @@ snapshots:
     dependencies:
       '@tanstack/vue-virtual': 3.14.5(vue@3.5.48(typescript@6.0.3))
       vue: 3.5.48(typescript@6.0.3)
+
+  '@hono/aws-lambda@1.0.4(hono@5.0.3)':
+    dependencies:
+      hono: 5.0.3
 
   '@hono/node-server@2.1.13(hono@5.0.3)':
     dependencies:

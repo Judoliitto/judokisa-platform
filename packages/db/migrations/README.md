@@ -13,13 +13,14 @@ One file per step, applied in name order by `pnpm db:migrate` (operations.md §5
   `CREATE TABLE … AS`, and adding a `CHECK` or foreign key to a table without `NOT VALID`.
 - No data changes: backfills run as batched, idempotent jobs of at most 3,000 rows per transaction.
 - `pnpm sql-lint` (in `pnpm check`) enforces the above; the runner refuses a folder that fails it.
-- Until production, a migration may be edited; then run `pnpm db:reset`. After production,
-  migrations are forward-only and keep the previous code version working.
+- **A migration that is on `main` is never edited, renamed or removed:** staging has run it, and the next
+  deploy would stop. Add a new one instead. In your own branch you may edit yours; then run
+  `pnpm db:reset`. After production, migrations also keep the previous code version working.
 
 ## Corrections to applied migrations
 
 A comment is part of a file's checksum, so fixing one stops `pnpm db:migrate` on every database
-that already has the step. Corrections are written here instead.
+that already has the step, staging included. Corrections are written here instead.
 
 - `0053-persons-profile-picture-key.sql`: the stored value is not `avatar:<belt colour>`. It is
   `avatar:gi`, `avatar:short-hair`, `avatar:ponytail`, `avatar:fox` or `avatar:bear`, or null for

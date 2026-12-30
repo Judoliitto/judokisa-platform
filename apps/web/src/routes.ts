@@ -62,8 +62,9 @@ export default [
       route("tulokset", "routes/manage-results.tsx"),
       route("tulokset/asetukset", "routes/manage-results-checklist.tsx"),
     ]),
-    // The administration (features/admin.md §5).
+    // The administration and its tabs (features/admin-tasks.md §5).
     route("yllapito", "routes/admin-users.tsx"),
+    route("yllapito/pyynnot", "routes/admin-requests.tsx"),
     route("yllapito/henkilot/:personId", "routes/admin-person.tsx"),
     // Component catalogue, local and preview only (design-system.md §5.1, BR-UI-010).
     route("_dev/ui", "routes/dev-ui.tsx"),
