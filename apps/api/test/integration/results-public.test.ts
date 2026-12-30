@@ -636,7 +636,7 @@ describe("public results", () => {
           queries += 1;
           return db.pool().query(text, values);
         },
-      } as unknown as Database;
+      };
       assert.equal((await get(`${SAVON}/${path}`, counting)).status, 200);
       assert.equal(queries, 2, path);
     }

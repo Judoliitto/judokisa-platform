@@ -51,6 +51,7 @@ Apply [ADR-0003](adr/0003-database.md) to queries, writes and migrations.
 - Use the shared PostgreSQL and Aurora DSQL subset. No stored procedures, triggers, extensions or sequences.
 - Use time-ordered UUIDs for record IDs.
 - Make writes idempotent and run them through the [transaction retry wrapper](#6-transactions-and-idempotency).
+- Outside a transaction, only read, and use `services.db`: it [tries a read again](../packages/db/src/reads.ts) that Aurora DSQL refuses with a conflict.
 - Keep each transaction within 3,000 changed rows (indexes don't count). Bound the input so that one user action fits one transaction; batch larger jobs.
 - Use one DDL statement per migration step, separate from data changes.
 

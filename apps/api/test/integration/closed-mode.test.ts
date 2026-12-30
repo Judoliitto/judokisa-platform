@@ -21,10 +21,10 @@ const clock = testClock(new Date("2026-11-22T10:00:00+02:00"));
 /** The queries of the last requests, to show that a refused one looks nothing up. */
 let queries: string[] = [];
 const spied: Database = {
-  query: ((text: string, values?: unknown[]) => {
+  query: (text: string, values?: unknown[]) => {
     queries.push(text);
     return db.pool().query(text, values);
-  }) as Database["query"],
+  },
 };
 
 async function command(...args: string[]): Promise<string> {

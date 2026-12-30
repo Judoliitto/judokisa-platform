@@ -2,7 +2,7 @@
 // x-permission; the router (app.ts) authorizes it before the handler runs, and the contract
 // test (contract.test.ts) fails if it is missing from specs/api/openapi.yaml or differs there.
 import type { ActionId, ListFilter, Principal, ResourceFacts, Scope } from "@judokisa/authz";
-import type { Clock, Pool, TransactionRunner } from "@judokisa/db";
+import type { Clock, Reader, TransactionRunner } from "@judokisa/db";
 import type { Logger } from "@judokisa/log";
 import type { ApiAccess } from "./config.ts";
 
@@ -11,8 +11,11 @@ export type HttpMethod = "get" | "post" | "put" | "patch" | "delete";
 /** `x-cache` (conventions §10). */
 export type CacheClass = "public-slow" | "public-live" | "private";
 
-/** Read queries; writes go through the transaction runner (ADR-0003). */
-export type Database = Pick<Pool, "query">;
+/**
+ * Read queries; writes go through the transaction runner (ADR-0003). The router and the jobs wrap
+ * it in `retryingReads`, so a read that conflicts is tried again.
+ */
+export type Database = Reader;
 
 /** What handlers and scope loaders may use. Extend this interface when a service is added. */
 export interface Services {
