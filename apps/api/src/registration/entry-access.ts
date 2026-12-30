@@ -50,10 +50,12 @@ export async function loadEntriesFacts(
             c.registration_closes_at AS "registrationClosesAt",
             c.changes_allowed_until AS "changesAllowedUntil",
             COALESCE(c.changes_allowed_until, c.registration_closes_at) AS "changesCloseAt",
-            ARRAY(SELECT p.person_id::text FROM entry_participants p
-                   WHERE p.entry_id = e.id ORDER BY p.position) AS "personIds"
+            COALESCE(p.ids, '{}'::text[]) AS "personIds"
        FROM entries e JOIN competitions c ON c.id = e.competition_id
        JOIN categories k ON k.id = e.category_id
+       LEFT JOIN (SELECT entry_id, array_agg(person_id::text ORDER BY position) AS ids
+                    FROM entry_participants WHERE entry_id = ANY($1::uuid[])
+                   GROUP BY entry_id) p ON p.entry_id = e.id
       WHERE e.id = ANY($1::uuid[])`,
     [entryIds],
   );
