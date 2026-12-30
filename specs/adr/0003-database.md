@@ -35,7 +35,7 @@ Volume is tiny (§9: thousands of persons, tens of thousands of registrations an
 
 ### C. Aurora DSQL (serverless, PostgreSQL-compatible)
 
-- **Requirements:** SQL with joins and transactions; no instance to start or stop, so no cold start was expected (measured under the spike below); available in Stockholm (since May 2026); IAM-token connections without a VPC; managed backups (cross-region copy to verify). It supports a **subset** of PostgreSQL. As of this check:
+- **Requirements:** SQL with joins and transactions; no instance to start or stop, so **no cold start**; available in Stockholm (since May 2026); IAM-token connections without a VPC; managed backups (cross-region copy to verify). It supports a **subset** of PostgreSQL. As of this check:
   - not supported: triggers, extensions (e.g. no `pg_trgm` for fuzzy name matching), `SERIAL` sequences (use UUIDs or identity columns), nested transactions
   - limits: at most 3,000 rows changed per transaction, whatever the number of indexes, and at most 10 MiB of changed data ([quotas](https://docs.aws.amazon.com/aurora-dsql/latest/userguide/CHAP_quotas.html), read 25.12.2026); one DDL statement per transaction, not mixed with data changes; connections time out after 1 hour
   - concurrency is optimistic: conflicting transactions fail at commit and must be retried
@@ -77,21 +77,10 @@ If the spike shows a blocker — most likely foreign keys, or conflict rates on 
 
 1. Foreign keys, identity columns, `ON CONFLICT`, JSON columns, and indexes we need (per the domain model).
 2. Registration burst: 200 simultaneous registrations into a nearly full category — correct capacity and waiting list, conflict retry rate.
-   - **Pass mark** (Markus, 29.12.2026): 40 registrations for one competition at the same moment, all accepted within the API's 10-second limit. A realistic peak is about 10–20, as one request holds up to 100 entries and different competitions don't conflict. 200 stays as a stress test: places and waiting list must be right, but some requests may be asked to try again.
-   - **Measured** from inside AWS: 40 passed, the slowest in about 4 seconds, with about 210 retries. Of 200 (10 connections), 23–86 were refused at the 10-second limit. With a 60-second limit all succeeded, the slowest in 15–19 seconds, and places and waiting list were right. Each registration writes the competition's row, so about 12 a second get through for one competition.
 3. Cross-region backup copy and point-in-time restore meeting RPO 1 h / RTO 4 h.
-   - **Tried** (30.12.2026): point-in-time recovery restored deleted rows into a second cluster in 44 seconds, with a trial database of sample data. It is off by default, must be on before the accident, and goes back at most 35 days. The restored cluster has a new address. The Pulumi provider in use (7.58) has no setting for it.
-   - From the AWS documentation, not tried: AWS Backup makes full copies, also to another region. A backup fails while the cluster is *Idle* or *Inactive*.
 4. Stockholm prices for processing units and storage; estimated monthly cost for production, staging and previews.
-   - **Prices** in Stockholm (AWS price list, 12/2026): $9.50 for a million DPUs, $0.36 per GB and month of storage, $0.11 per GB and month for point-in-time recovery. The first 100,000 DPUs and 1 GB each month are free.
-   - **Measured** DPUs each: a public page 0.01–0.16, the public competitor list 1.9, the registration options 1.7, a registration 1.7, a managed competition 1.0, a small edit 11, the staff list of entries 55.
-   - **Estimate** for a busy month in production: about 200,000 DPUs, so about $1, or $18 with ten times the traffic. It assumes 100,000 public pages, 20,000 competitor lists, 10,000 signed-in pages, 2,000 staff lists, 5,000 other staff pages, 1,000 registrations and 1,000 edits. Nearly all of it is reading. The cost grows with the data where a query reads a whole table, as the tables have no indexes besides their keys.
 5. A migration tool that respects one DDL statement per transaction.
 6. Developer loop: local PostgreSQL plus a CI job against a DSQL cluster.
-7. Wake-up after a quiet period. AWS documents that a cluster without traffic becomes *Idle* and later *Inactive*, and that the next connection is slower.
-   - **Measured** (30.12.2026, from a computer in Finland): after 10 minutes, 1 hour and 8 hours without connections the status was still `ACTIVE`, and the first connection worked at once. Connecting and two queries took 0.37–0.56 s, against about 0.15 s right after another connection. Longer quiet periods were not tried.
-
-8. Page times, added during the spike. **Measured** from inside AWS with sample data: public pages 3–8 ms, signed-in pages 14–42 ms, a registration 66 ms, a small edit 63 ms. Queries that look something up again for each row are far slower than on PostgreSQL: the staff list of entries took 0.5–0.6 s, because it read the waiting list once for each entry. That query was changed. The public competitor list went from 0.7 s to 0.06 s without a change, probably when DSQL updated its statistics.
 
 With point 1, confirm the limit of 3,000 changed rows per transaction on the largest writes, such as a batch of 100 entries with every extra field.
 

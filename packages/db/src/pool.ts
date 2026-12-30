@@ -1,8 +1,8 @@
 // Connections to the database. Both speak PostgreSQL's protocol and get the same SQL subset:
 // - PostgreSQL, locally and in CI: DATABASE_URL, which holds a password. Never log or print it.
-// - Aurora DSQL: DSQL_HOST, DSQL_USER and perhaps DSQL_SCHEMA. There is no password: each new connection signs a
-//   short-lived token with the AWS credentials of the process (ADR-0003). Never log the token or
-//   the address.
+// - Aurora DSQL: DSQL_HOST, DSQL_USER and perhaps DSQL_SCHEMA. There is no password: each new
+//   connection signs a short-lived token with the AWS credentials of the process (ADR-0003).
+//   Never log the token or the address.
 import { DsqlSigner } from "@aws-sdk/dsql-signer";
 import pg from "pg";
 import type { Env } from "./environment.ts";

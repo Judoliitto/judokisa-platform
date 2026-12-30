@@ -1,7 +1,7 @@
 // SQL subset lint for migrations (ADR-0003, operations.md §5.2 and §6). A migration step is one
 // file with exactly one DDL statement, using only SQL that both Aurora DSQL and ordinary
-// PostgreSQL accept: no triggers, extensions, stored procedures or sequences. What DSQL refuses was tried on
-// a cluster (#907).
+// PostgreSQL accept: no triggers, extensions, stored procedures or sequences. What DSQL refuses
+// was tried on a cluster (#907).
 //
 // The rules match statement text with comments and string contents blanked out, so a word in
 // a comment or a default value can't trigger or hide a finding.
