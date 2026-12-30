@@ -22,11 +22,12 @@ export interface ChipNavProps {
 /**
  * A row of rounded links that wraps, for one of a few parts of a page that each have their own
  * address (design-system.md §5). Following one keeps the page where it is scrolled.
+ * On the phone, where there are often several rows, they are centred.
  */
 export function ChipNav({ label, items }: ChipNavProps) {
   return (
     <nav aria-label={label}>
-      <ul className="flex flex-wrap gap-2">
+      <ul className="flex flex-wrap gap-2 max-lg:justify-center">
         {items.map((item) => (
           <li key={item.href} className="flex min-w-0">
             <Link
