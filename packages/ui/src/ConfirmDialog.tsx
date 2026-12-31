@@ -43,6 +43,8 @@ export interface ConfirmDialogProps {
   confirmVariant?: "primary" | "danger";
   /** The action is under way: the button ignores further presses. */
   isPending?: boolean;
+  /** Keyboard scroll target for long read-only content. */
+  isContentFocusable?: boolean;
   /** The confirm button works only once this has been typed. */
   typed?: TypedConfirmation;
   /** A text the action needs: confirming without it says so and moves to the field. */

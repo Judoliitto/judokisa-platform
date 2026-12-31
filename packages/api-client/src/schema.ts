@@ -3947,12 +3947,20 @@ export interface components {
       endsOn: string | null;
       /** @description The delegation's ID. */
       id: components["schemas"]["Uuid"];
+      /** @description True on an active guardian of this person whose removal would invalidate their working own-login invitation (BR-ID-019). */
+      invalidatesClaimInvitation?: boolean;
       /**
        * @description Removing this active guardian would leave no other active guardian who can sign in,
        *     and the child is under 13 or has no active account (BR-ADM-026). A missing birth date
        *     counts as under 13. This is a warning and does not prevent removal.
        */
       leavesChildWithoutSupport?: boolean;
+      /** @description Who in the family may decide the open guardian request now, or administrator if nobody in the family may (BR-ADM-021). */
+      pendingRequest?: {
+        /** @enum {string} */
+        approver: "administrator" | "child" | "guardian" | "child_or_guardian";
+        expiresAt: components["schemas"]["Timestamp"];
+      };
       /** @description The other person. */
       person: components["schemas"]["PersonSummary"];
       requestedAt: components["schemas"]["Timestamp"];

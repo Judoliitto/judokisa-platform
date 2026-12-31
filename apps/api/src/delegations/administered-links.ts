@@ -6,7 +6,7 @@ import { version } from "../competitions/version.ts";
 import { ageOn, finnishToday } from "../principal.ts";
 import { finnishOrderSql } from "../search.ts";
 import { effectiveDelegation } from "./effective.ts";
-import { openGuardianRequest, openRequestsMadeAfter } from "./open-requests.ts";
+import { openGuardianRequest, openRequestsMadeAfter, requestExpiresAt } from "./open-requests.ts";
 
 /** BR-ADM-025 facts for one or more caller and child pairs, loaded without reading names. */
 export async function loadGuardianFamilyInvolvement(
@@ -43,6 +43,10 @@ export interface AdministeredLink {
   readonly version?: string;
   readonly canRemove?: boolean;
   readonly leavesChildWithoutSupport?: boolean;
+  readonly pendingRequest?: {
+    readonly approver: "administrator" | "child" | "guardian" | "child_or_guardian";
+    readonly expiresAt: string;
+  };
 }
 
 /** What counts now, whatever a job has or hasn't ended yet. */
@@ -69,7 +73,8 @@ export async function loadAdministeredLinks(
     delegatePersonId: string;
     requestedByAccountId: string;
     birth: string | null;
-    childCanSignIn: boolean;
+    childAccountId: string | null;
+    turns18At: Date | null;
     anotherGuardianCanSignIn: boolean;
   }>(
     `SELECT d.id, d.type, d.status, d.subject_person_id = $1 AS "isSubject",
@@ -77,11 +82,13 @@ export async function loadAdministeredLinks(
             d.requested_at AS "requestedAt", d.updated_at AS "updatedAt",
             d.subject_person_id AS "subjectPersonId", d.delegate_person_id AS "delegatePersonId",
             d.requested_by_account_id AS "requestedByAccountId", c.date_of_birth::text AS birth,
-            a.id IS NOT NULL AS "childCanSignIn",
-            CASE WHEN d.type = 'guardian' AND d.status = 'active' THEN EXISTS (
+            a.id AS "childAccountId",
+            (c.date_of_birth + interval '18 years') AT TIME ZONE 'Europe/Helsinki' AS "turns18At",
+            CASE WHEN d.type = 'guardian' THEN EXISTS (
               SELECT 1 FROM delegations g
               JOIN accounts ga ON ga.person_id = g.delegate_person_id AND ga.status = 'active'
               WHERE g.subject_person_id = d.subject_person_id AND g.id <> d.id
+                AND (d.status <> 'requested' OR ga.id <> d.requested_by_account_id)
                 AND ${effectiveDelegation("guardian", { ...names, link: "g" })}
             ) ELSE FALSE END AS "anotherGuardianCanSignIn",
             CASE WHEN d.type = 'guardian' AND d.status = 'active'
@@ -111,28 +118,50 @@ export async function loadAdministeredLinks(
   const links = (isSubject: boolean): AdministeredLink[] =>
     rows
       .filter((row) => row.isSubject === isSubject)
-      .map((row) => ({
-        id: row.id,
-        type: row.type,
-        status: row.status,
-        person: { id: row.otherId, firstName: row.firstName, lastName: row.lastName },
-        requestedAt: row.requestedAt.toISOString(),
-        endsOn: row.endsOn,
-        ...(row.type === "guardian"
-          ? {
-              version: version(row.updatedAt),
-              canRemove:
-                row.status === "active" &&
-                delegationActions(principal, row, involved.has(row.subjectPersonId)).includes(
-                  "revoke",
-                ),
-              leavesChildWithoutSupport:
-                row.status === "active" &&
-                ((ageOn(row.birth, today) ?? 0) < 13 || !row.childCanSignIn) &&
-                !row.anotherGuardianCanSignIn,
-            }
-          : {}),
-      }));
+      .map((row) => {
+        const under13 = (ageOn(row.birth, today) ?? 0) < 13;
+        const { childAccountId, requestedByAccountId, anotherGuardianCanSignIn } = row;
+        const childDecides =
+          !under13 && childAccountId !== null && childAccountId !== requestedByAccountId;
+        const expiry = requestExpiresAt(row.requestedAt);
+        return {
+          id: row.id,
+          type: row.type,
+          status: row.status,
+          person: { id: row.otherId, firstName: row.firstName, lastName: row.lastName },
+          requestedAt: row.requestedAt.toISOString(),
+          endsOn: row.endsOn,
+          ...(row.type === "guardian"
+            ? {
+                version: version(row.updatedAt),
+                canRemove:
+                  row.status === "active" &&
+                  delegationActions(principal, row, involved.has(row.subjectPersonId)).includes(
+                    "revoke",
+                  ),
+                leavesChildWithoutSupport:
+                  row.status === "active" &&
+                  (under13 || childAccountId === null) &&
+                  !anotherGuardianCanSignIn,
+                ...(row.status === "requested" && {
+                  pendingRequest: {
+                    approver: childDecides
+                      ? anotherGuardianCanSignIn
+                        ? "child_or_guardian"
+                        : "child"
+                      : anotherGuardianCanSignIn
+                        ? "guardian"
+                        : "administrator",
+                    expiresAt: (row.turns18At && row.turns18At < expiry
+                      ? row.turns18At
+                      : expiry
+                    ).toISOString(),
+                  },
+                }),
+              }
+            : {}),
+        };
+      });
   return { delegates: links(true), actsFor: links(false) };
 }
 

@@ -27,6 +27,7 @@ export default function AdminPerson({ params, loaderData }: Route.ComponentProps
         <PersonPage
           key={`${account.accountId}/${params.personId}`}
           personId={params.personId}
+          viewerId={account.person.id}
           today={loaderData.today}
         />
       )}
