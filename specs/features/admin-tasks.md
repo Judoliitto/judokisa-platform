@@ -7,7 +7,7 @@
 | **Requirements** | [§2.6](../requirements/2-roles-and-permissions.md), [§2.7](../requirements/2-roles-and-permissions.md#27-permission-matrix) user rows, [§2.8](../requirements/2-roles-and-permissions.md#28-audit-log), [§4.16](../requirements/4.16-identity-and-delegation.md), [§8](../requirements/8-screens.md) User management |
 | **UX flows** | F10 (family and access help) |
 | **Depends on** | [admin.md](admin.md), [delegations.md](delegations.md) BR-ID-033 to BR-ID-041, [identity-accounts.md](identity-accounts.md) BR-ID-018 and BR-ID-019, [authorization.md](../authorization.md) §6.3 and §7, [design-system.md](../design-system.md) §5.3 |
-| **Last updated** | 29.12.2026 |
+| **Last updated** | 31.12.2026 |
 
 ## 1. Goal
 
@@ -18,6 +18,7 @@ Some families can't go on without an Administrator. When a child has no guardian
 **In scope** (slice 9b)
 - The highlight of waiting tasks, for every Administrator, on the web and on the phone. Guardian requests are its first kind; later slices add theirs
 - The list of guardian requests that only an Administrator can decide, and deciding them
+- The other open guardian requests, which the family can decide: who can, and deciding them for the family (Q224)
 - Removing a guardian, on the person's page
 - Inviting a person to their own login, and cancelling the invitation, on the person's page
 
@@ -44,7 +45,7 @@ Some families can't go on without an Administrator. When a child has no guardian
 | operationId | Method and path | Permission action | Public API (§4.19)? | Notes |
 |---|---|---|---|---|
 | `getAdminTasks` | `GET /admin/tasks` | `user.manage` | No | `items`: `kind` (`guardian_request`) and `count`, only for kinds with something waiting. No names or IDs |
-| `listAdminGuardianRequests` | `GET /admin/guardian-requests` | `user.manage` | No | BR-ADM-021, BR-ADM-022. The one that ends first comes first; cursor pagination, 50 to a page. Each has the request's ID and `version` |
+| `listAdminGuardianRequests` | `GET /admin/guardian-requests` | `user.manage` | No | BR-ADM-021, BR-ADM-022. The one that ends first comes first; cursor pagination, 50 to a page. Each has the request's ID and `version`. For BR-ADM-029 it gains a choice between the requests that wait for an Administrator (the default) and those that wait for the family, which also have the approvers' names |
 
 Existing operations that change:
 - **Approving a request** (`approveDelegationRequest`, delegations.md §4): an Administrator who approves as one sends `check` and, when needed, `checkNote`; otherwise the answer is 422. From anybody else the fields are refused with 422.
@@ -69,6 +70,7 @@ The screens follow [design/admin-tasks-mockup.html](../design/admin-tasks-mockup
 | Any of these | Loading or failed | Nothing extra, and no error. Nothing moves when the number arrives | F10 |
 | Administration, sub navigation | Always | Käyttäjät and Pyynnöt. Pyynnöt has the number while something waits | F10 |
 | Pyynnöt | Normal | The child's name, birth year and club; who asks; when it was made and when it ends; why it waits for an Administrator. "Hyväksy" and "Hylkää". The names lead to the persons' pages | F10 |
+| Pyynnöt | Requests that wait for the family | A group of its own under the others, "Odottaa perhettä": the same details, and who can approve by name instead of the reason. "Hyväksy" and "Hylkää" with the same dialogs | F10 |
 | Pyynnöt | At most 7 days left | The end date is highlighted, in words too | F10 |
 | Pyynnöt | Empty / error | "Ei odottavia pyyntöjä" / an error with "try again" | F10 |
 | Approve | Dialog | Who becomes whose guardian and what it allows. How the guardianship was checked (required) and a note. The confirming button is available from the start, and a missing choice is pointed out | F10 |
@@ -76,7 +78,7 @@ The screens follow [design/admin-tasks-mockup.html](../design/admin-tasks-mockup
 | Either dialog | Someone else decided, or it expired | The dialog says so, and closing it reads the list again | F10 |
 | Person, Family | A guardian who can be removed | "Poista huoltaja" beside the guardian. Dialog: what ends, who is told, and the warning of BR-ADM-026 | F10 |
 | Person, Family | The caller's own link, or another guardian whom BR-ADM-025 keeps from them | No button, and the reason | F10 |
-| Person, Family | A pending request | The request. If it waits for an Administrator, a link to Pyynnöt; otherwise who can decide it | F10 |
+| Person, Family | A pending request | The request and who can decide it, with a link to Pyynnöt | F10 |
 | Person, Login | No login | "Kutsu omiin tunnuksiin". Dialog: the email address, how it was checked, and for a minor that the guardians keep their rights and are told of the invitation. From 13 also that the person can then decide on guardians themselves | F10 |
 | Person, Login | Invited | When the invitation was made and until when it works, "Uusi kutsu" and "Peru kutsu". Not the address | F10 |
 
@@ -93,10 +95,12 @@ The screens follow [design/admin-tasks-mockup.html](../design/admin-tasks-mockup
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-ADM-021` | A guardian request **waits for an Administrator** while it is pending, has not expired, and nobody in the family could approve it now: the child is under 13 or has no active account, and has no guardian in force with an active account. A missing date of birth counts as under 13. Clubs can't vouch yet (Q134), so a club's representatives don't count; the clubs slice decides whether such a request is still a task. The rule is worked out at each reading, so a request leaves the list when a child of 13 or older gets a login, or the child gets a guardian. The list leaves out requests that the caller may not decide: their own (BR-ID-040), those about themselves (BR-ADM-009) and those of a family that they have a part in (BR-ADM-025). The other Administrators see them. Requests that the family can decide aren't tasks | Q134, Q210, BR-ID-033 |
+| `BR-ADM-021` | A guardian request **waits for an Administrator** while it is pending, has not expired, and nobody in the family could approve it now: the child is under 13 or has no active account, and has no guardian in force with an active account. A missing date of birth counts as under 13. Clubs can't vouch yet (Q134), so a club's representatives don't count; the clubs slice decides whether such a request is still a task. The rule is worked out at each reading, so a request leaves the list when a child of 13 or older gets a login, or the child gets a guardian. The list leaves out requests that the caller may not decide: their own (BR-ID-040), those about themselves (BR-ADM-009) and those of a family that they have a part in (BR-ADM-025). The other Administrators see them. Requests that the family can decide aren't tasks; they are in a group of their own (BR-ADM-029) | Q134, Q210, BR-ID-033 |
 | `BR-ADM-022` | The list shows the names of the child and the requester, the child's birth year and club, the dates and the reason for waiting. It has no contact details or full date of birth, so reading it isn't recorded as opening anybody's details. Opening either person's page is (BR-ADM-004) | §7 Privacy by Design, Q192 |
 | `BR-ADM-023` | Before approving, an Administrator checks outside Judokisa that the requester is the child's guardian, and records how: through the club, by phone, in person or in another way, which needs a note. It goes to the audit entry. An approval without it is refused. It is asked only when the approval rests on the Administrator role | Hard rule 4, §4.16, Q211, as in BR-ID-030 |
 | `BR-ADM-024` | Rejecting needs no reason. The requester is told only the outcome (BR-NTF-015) | §4.16 |
+| `BR-ADM-029` | An Administrator also sees the other open guardian requests, those that **wait for the family**, in a group of their own. Each has what BR-ADM-022 lists, but instead of the reason the names of those who can approve it now: the child, if 13 or older with an active account, and each guardian in force with an active account. No contact details are shown. The group leaves out the same requests as BR-ADM-021: those that the caller may not decide as an Administrator. It isn't in the number or the notice (BR-ADM-019), and Administrators get no email about it (BR-NTF-014) | Q224; Q213, Q215, §7 Privacy by Design |
+| `BR-ADM-030` | An Administrator may approve or reject a request that waits for the family. The family can still decide it, and the first decision holds. Approving needs the check of BR-ADM-023, which goes to the audit entry; rejecting follows BR-ADM-024 | Q224; hard rule 4, BR-ID-033 |
 
 ### Helping a family
 
@@ -141,13 +145,31 @@ Verifies: `BR-ADM-021`
 ```gherkin
 Given Tiina Koskinen has asked to be the guardian of Aino Koskinen (15), who has her own login
 When Kaisa opens Pyynnöt
-Then she sees the requests for Veeti and Sofia, Veeti's first, and not the one for Aino
+Then the requests that wait for an Administrator are Veeti's and Sofia's, Veeti's first, and not the one for Aino
 When Sofia gets her own login
 Then Sofia's request leaves Kaisa's list and number, and Sofia can decide it
 When Aino's account is deactivated
 Then the request for Aino is on the list
 When 30 days have passed since a request was made
 Then it isn't on the list or in the number, also before the nightly job has ended it
+```
+
+### `AC-ADM-030` — The requests that the family can decide
+Verifies: `BR-ADM-029`, `BR-ADM-030`
+```gherkin
+Given Tiina Koskinen has asked to be the guardian of Aino Koskinen (15), who has her own login
+And Heidi Laine has asked to be the guardian of Topias Räsänen (12), whose guardian Juha Räsänen has an active account
+When Kaisa opens Pyynnöt
+Then the group that waits for the family has both requests, with who asks and when each ends
+And it says that Aino can approve the first and Juha Räsänen the second, without contact details
+And Kaisa's number is still 2, and she got no email about them
+When Kaisa approves Tiina's request without saying how she checked it
+Then the answer is 422 and Tiina has no access to Aino
+When she chooses "phone"
+Then Tiina is Aino's guardian, and the audit entry has who approved it, when and "phone"
+Given Juha has approved Heidi's request while Kaisa has the list open
+When Kaisa rejects it
+Then the page says that it has already been decided, and reads the list again
 ```
 
 ### `AC-ADM-029` — The list follows the age rules
