@@ -2160,6 +2160,10 @@
     }
   },
   "omat": {
+    "adminTasks": {
+      "title": "Pääkäyttäjän päätöstä odottaa",
+      "guardian_request": "{count, plural, one {# huoltajapyyntö} other {# huoltajapyyntöä}}"
+    },
     "title": "Omat",
     "greeting": "Hei {name}",
     "signedOut": "Et ole kirjautunut sisään.",

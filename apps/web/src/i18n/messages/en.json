@@ -2160,6 +2160,10 @@
     }
   },
   "omat": {
+    "adminTasks": {
+      "title": "Waiting for an Administrator’s decision",
+      "guardian_request": "{count, plural, one {# guardian request} other {# guardian requests}}"
+    },
     "title": "My page",
     "greeting": "Hi {name}",
     "signedOut": "You are not signed in.",

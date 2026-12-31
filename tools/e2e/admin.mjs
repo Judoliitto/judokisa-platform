@@ -67,6 +67,7 @@ export async function signedInAs(browser, persona, viewport, run) {
   try {
     const page = await context.newPage();
     const reads = [];
+    const adminTaskReads = [];
     let authorization;
     let base;
     page.on("request", (request) => {
@@ -75,6 +76,7 @@ export async function signedInAs(browser, persona, viewport, run) {
       const token = request.headers().authorization;
       if (token) [authorization, base] = [token, `${before}/api/v1/`];
       if (path.startsWith("users/") && request.method() === "GET") reads.push(path);
+      if (path === "admin/tasks" && request.method() === "GET") adminTaskReads.push(path);
     });
     await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: persona }).click();
@@ -93,7 +95,7 @@ export async function signedInAs(browser, persona, viewport, run) {
       });
       return { status: response.status, data: await response.json().catch(() => null) };
     };
-    await run(page, { reads, api });
+    await run(page, { reads, adminTaskReads, api });
   } finally {
     await context.close();
   }
@@ -129,4 +131,36 @@ export async function assertAccessible(page) {
 export async function assertFineAt(page) {
   await assertAccessible(page);
   assert.deepEqual(await layoutProblems(page), []);
+}
+
+/** Put the seeded row back after an actual decision or simulated passage of time. */
+export async function withRequestRestored(db, request, run) {
+  const {
+    rows: [before],
+  } = await db.query("SELECT * FROM delegations WHERE id = $1", [request]);
+  try {
+    await run();
+  } finally {
+    await db.query(
+      `UPDATE delegations SET status = $2, requested_at = $3, requested_first_name = $4,
+          requested_last_name = $5, verification_method = $6, approved_by_account_id = $7,
+          approved_at = $8, valid_until = $9::date, ended_by_account_id = $10, ended_at = $11,
+          end_reason = $12, updated_at = $13 WHERE id = $1`,
+      [
+        request,
+        before.status,
+        before.requested_at,
+        before.requested_first_name,
+        before.requested_last_name,
+        before.verification_method,
+        before.approved_by_account_id,
+        before.approved_at,
+        before.valid_until,
+        before.ended_by_account_id,
+        before.ended_at,
+        before.end_reason,
+        before.updated_at,
+      ],
+    );
+  }
 }

@@ -16,6 +16,7 @@ import {
   signedInAs,
   startBrowser,
   web,
+  withRequestRestored,
 } from "./admin.mjs";
 
 const PATH = "/yllapito/pyynnot";
@@ -54,38 +55,6 @@ async function openRequests(page) {
 
 const names = (page) => list(page).getByRole("link").allTextContents();
 
-/** Put the seeded row back after an actual decision or simulated passage of time. */
-async function withRequestRestored(request, run) {
-  const {
-    rows: [before],
-  } = await db.query("SELECT * FROM delegations WHERE id = $1", [request]);
-  try {
-    await run();
-  } finally {
-    await db.query(
-      `UPDATE delegations SET status = $2, requested_at = $3, requested_first_name = $4,
-          requested_last_name = $5, verification_method = $6, approved_by_account_id = $7,
-          approved_at = $8, valid_until = $9::date, ended_by_account_id = $10, ended_at = $11,
-          end_reason = $12, updated_at = $13 WHERE id = $1`,
-      [
-        request,
-        before.status,
-        before.requested_at,
-        before.requested_first_name,
-        before.requested_last_name,
-        before.verification_method,
-        before.approved_by_account_id,
-        before.approved_at,
-        before.valid_until,
-        before.ended_by_account_id,
-        before.ended_at,
-        before.end_reason,
-        before.updated_at,
-      ],
-    );
-  }
-}
-
 it("AC-ADM-021: Pyynnöt reflects live eligibility, in expiration order", async () => {
   await signedInAs(browser, "Kaisa Nieminen", web, async (page) => {
     await page.goto(origin + "/yllapito");
@@ -123,7 +92,7 @@ it("AC-ADM-021: Pyynnöt reflects live eligibility, in expiration order", async 
           "Aino Koskinen",
           "Tiina Koskinen",
         ]);
-        await withRequestRestored(VEETI_REQUEST, async () => {
+        await withRequestRestored(db, VEETI_REQUEST, async () => {
           await db.query("UPDATE delegations SET requested_at = $2 WHERE id = $1", [
             VEETI_REQUEST,
             EXPIRED,
@@ -171,7 +140,7 @@ it("AC-ADM-023: the list shows the permitted fields and opening a person is reco
 });
 
 it("AC-ADM-024: approving prompts for a verification method and records it in history", async () => {
-  await withRequestRestored(VEETI_REQUEST, () =>
+  await withRequestRestored(db, VEETI_REQUEST, () =>
     signedInAs(browser, "Kaisa Nieminen", phone, async (page, { api }) => {
       await openRequests(page);
       await approve(page, "Veeti Laine").press("Enter");
@@ -222,7 +191,7 @@ it("AC-ADM-025: reject without a reason and refresh a second Administrator’s s
     [role, LEENA_ACCOUNT],
   );
   try {
-    await withRequestRestored(SOFIA_REQUEST, () =>
+    await withRequestRestored(db, SOFIA_REQUEST, () =>
       signedInAs(browser, "Leena Virtanen", web, async (leena) => {
         await openRequests(leena);
         await signedInAs(browser, "Kaisa Nieminen", web, async (kaisa) => {
@@ -259,7 +228,7 @@ it("AC-ADM-025: reject without a reason and refresh a second Administrator’s s
 });
 
 it("AC-ADM-025: an expired request is explained and closing reloads the list", async () => {
-  await withRequestRestored(VEETI_REQUEST, () =>
+  await withRequestRestored(db, VEETI_REQUEST, () =>
     signedInAs(browser, "Kaisa Nieminen", phone, async (page) => {
       await openRequests(page);
       await approve(page, "Veeti Laine").click();
@@ -300,8 +269,8 @@ it("shows a retriable error and the English page and dialog", async () => {
 });
 
 it("shows the empty state when neither seeded request is live", async () => {
-  await withRequestRestored(VEETI_REQUEST, () =>
-    withRequestRestored(SOFIA_REQUEST, async () => {
+  await withRequestRestored(db, VEETI_REQUEST, () =>
+    withRequestRestored(db, SOFIA_REQUEST, async () => {
       await db.query("UPDATE delegations SET requested_at = $2 WHERE id = ANY($1::uuid[])", [
         [VEETI_REQUEST, SOFIA_REQUEST],
         EXPIRED,

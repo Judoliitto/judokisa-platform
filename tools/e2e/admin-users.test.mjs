@@ -271,7 +271,7 @@ describe("AC-ADM-017 — The administration has its own tab", () => {
       await page.getByRole("heading", { level: 1, name: "Käyttäjät" }).waitFor();
       const after = await places(page);
       assert.deepEqual(after.slice(0, -1), before);
-      assert.equal(after.at(-1)[0], "Ylläpito");
+      assert.match(after.at(-1)[0], /^Ylläpito/);
       const current = (name) =>
         header(page).getByRole("link", { name }).getAttribute("aria-current");
       assert.equal(await current("Ylläpito"), "page");
@@ -283,20 +283,20 @@ describe("AC-ADM-017 — The administration has its own tab", () => {
     await signedInAs("Kaisa Nieminen", phone, async (page) => {
       await openUsers(page);
       const bar = page.locator("[data-bottom-nav]");
-      assert.deepEqual(await bar.locator("li").allInnerTexts(), [
-        "Kilpailut",
-        "Haku",
-        "Omat",
-        "Valikko",
-      ]);
+      assert.deepEqual(await bar.getByRole("link").allInnerTexts(), ["Kilpailut", "Haku", "Omat"]);
+      assert.equal(await bar.getByRole("button", { name: /^Valikko/ }).count(), 1);
+      assert.equal(await bar.locator("li").count(), 4);
       assert.equal(await bar.locator("[aria-current]").count(), 0);
       await bar.getByRole("button", { name: "Valikko" }).click();
       const menu = page.getByRole("dialog", { name: "Valikko" });
       const first = menu.getByRole("list").first();
-      assert.deepEqual(await first.getByRole("link").allInnerTexts(), ["Ylläpito"]);
+      assert.equal(await first.getByRole("link", { name: /^Ylläpito/ }).count(), 1);
       assert.equal(await first.getByRole("link").getAttribute("aria-current"), "page");
       const links = await menu.getByRole("link").allInnerTexts();
-      assert.ok(links.indexOf("Ylläpito") < links.indexOf("Omat tiedot"), links.join());
+      assert.ok(
+        links.findIndex((link) => link.startsWith("Ylläpito")) < links.indexOf("Omat tiedot"),
+        links.join(),
+      );
       assert.deepEqual(await axeViolations(page), []);
     });
   });

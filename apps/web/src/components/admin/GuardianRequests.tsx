@@ -1,5 +1,5 @@
 // The requests that wait for an Administrator, as selected by the API (BR-ADM-021, BR-ADM-022).
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Button, Link, Notice, Skeleton, StatusBadge } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
 import { isLocale } from "../../i18n/locale";
@@ -8,6 +8,7 @@ import {
   type GuardianRequest,
   type GuardianRequestPage,
 } from "../../lib/admin-guardian-requests";
+import { AdminTasksContext } from "../../lib/admin-tasks";
 import { browserApi } from "../../lib/api";
 import { useAuthorized } from "../../lib/authorized";
 import { formatFinnishDay } from "../../lib/dates";
@@ -22,6 +23,7 @@ type Read = GuardianRequestPage | "forbidden" | "failed" | "cursor";
 export function GuardianRequests({ today }: { today: string }) {
   const t = useTranslations("admin.requests");
   const call = useAuthorized();
+  const { reload: reloadAdminTasks } = useContext(AdminTasksContext);
   const [page, setPage] = useState<Read | null>(null);
   const [more, setMore] = useState<"idle" | "loading" | "failed">("idle");
   const [finished, setFinished] = useState<GuardianDecision | null>(null);
@@ -189,6 +191,7 @@ export function GuardianRequests({ today }: { today: string }) {
             setFinished(decision ?? null);
             moveFocus.current = true;
             void reload();
+            reloadAdminTasks();
           }}
         />
       )}
