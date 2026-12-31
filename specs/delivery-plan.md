@@ -434,12 +434,13 @@ Today an Administrator's work needs a developer or the API. These slices give Ad
 
 #### Slice 9b — Family and access help
 
-**Acceptance criteria:** `AC-ADM-019`, `AC-ADM-020`, `AC-ADM-021`, `AC-ADM-022`, `AC-ADM-023`, `AC-ADM-024`, `AC-ADM-025`, `AC-ADM-026`, `AC-ADM-027`, `AC-ADM-028`, `AC-ADM-029`, `AC-NTF-017`, and the changed `AC-NTF-012`
+**Acceptance criteria:** `AC-ADM-019`, `AC-ADM-020`, `AC-ADM-021`, `AC-ADM-022`, `AC-ADM-023`, `AC-ADM-024`, `AC-ADM-025`, `AC-ADM-026`, `AC-ADM-027`, `AC-ADM-028`, `AC-ADM-029`, `AC-ADM-030`, `AC-NTF-017`, and the changed `AC-NTF-012`
 
 **Screens:** [design/admin-tasks-mockup.html](design/admin-tasks-mockup.html)
 
 - The highlight: every Administrator sees on any page how many tasks wait for them, and Omat links to them (Markus, 29.12.2026). 9c and 9d add their own kinds.
 - A list of the guardian requests that only an Administrator can decide. It closes the known gap of slice 5 (Q134).
+- The other open guardian requests, which the family can decide, in a group of their own: who can approve them, and deciding them with a recorded check (Q224, added 31.12.2026). The mockup doesn't show this group.
 - Removing a guardian, and inviting a person to their own login.
 
 **Notes for building**
