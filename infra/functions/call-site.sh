@@ -48,13 +48,13 @@ expect "an unknown address under /api/ is refused by the API itself" 404 'has "^
 # The same address each time, so that only the key, the session or the cookie differs.
 list="/api/v1/competitions?limit=2"
 RETRY_SECONDS=1 expect "a visitor's list comes from the shared cache" 200 'has "^x-cache: Hit"' "$list"
-get "$list" -H "Judokisa-App-Key: not-a-key"
-[ "$status" = 401 ] || fail "a request with an app key never gets the cached answer"
-echo "Passed: a request with an app key never gets the cached answer"
-for header in "Authorization: Bearer not-a-token" "Cookie: session=not-a-session"; do
+# Only the API can answer 401, so it also shows that the header reaches the API.
+for try in "401 Judokisa-App-Key: not-a-key" "401 Authorization: Bearer not-a-token" "200 Cookie: session=not-a-session"; do
+  header=${try#* }
+  shown="a request with ${header%%:*} goes to the API, not to the shared cache"
   for attempt in 1 2; do
     get "$list" -H "$header"
-    if has "^x-cache: \(Hit\|RefreshHit\)"; then fail "a request with ${header%%:*} never gets a cached answer"; fi
+    if [ "$status" != "${try%% *}" ] || has "^x-cache: \(Hit\|RefreshHit\)"; then fail "$shown"; fi
   done
-  echo "Passed: a request with ${header%%:*} never gets a cached answer"
+  echo "Passed: $shown"
 done

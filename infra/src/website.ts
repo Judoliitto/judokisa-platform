@@ -122,7 +122,8 @@ export function createWebsite(
       cookiesConfig: { cookieBehavior: "none" },
       headersConfig: {
         headerBehavior: "whitelist",
-        headers: { items: ["x-judokisa-uncached"] },
+        // CloudFront passes Authorization on only when it is a part of the cache key.
+        headers: { items: ["authorization", "x-judokisa-uncached"] },
       },
       queryStringsConfig: { queryStringBehavior: "all" },
     },

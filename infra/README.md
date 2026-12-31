@@ -43,12 +43,13 @@ A broken rule stops the check, the preview and the deploy, and the message names
 
 ## What runs on staging
 
-The whole site at one public address, the API behind it, its database with the sample data, and two functions that prepare and check the database.
+The whole site at one public address, the API behind it, its database with the sample data, and the functions that prepare, check and reset the database.
 
 ```mermaid
 flowchart LR
   internet([Internet])
   deploy([Deploy])
+  weekly([Reset staging,<br/>weekly or by hand])
   cdn[CloudFront<br/>the site's address, shared cache]
   subgraph aws["AWS staging account, eu-north-1"]
     files[(Static files<br/>S3)]
@@ -58,6 +59,7 @@ flowchart LR
     api[api<br/>Lambda]
     setup[database-setup<br/>Lambda]
     check[database-check<br/>Lambda]
+    reset[database-reset<br/>Lambda]
     db[(Database<br/>Aurora DSQL)]
     logs[(Logs<br/>CloudWatch)]
   end
@@ -77,8 +79,11 @@ flowchart LR
   deploy -- starts --> check
   setup -- as admin: tables,<br/>rights, sample data --> db
   check -- as judokisa_api --> db
+  weekly -- starts --> reset
+  reset -- as admin: empties,<br/>sample data --> db
   setup -- writes --> logs
   check -- writes --> logs
+  reset -- writes --> logs
 ```
 
 | Resource | What it is for | Who can use it | Code |
@@ -91,7 +96,8 @@ flowchart LR
 | Database | [The database](#the-database). Has the sample data | The IAM roles of the functions, with two database roles | [database.ts](src/database.ts) |
 | `database-setup` | Runs the [migrations](#migrations-and-sample-data), makes the API's database role, corrects its rights and loads the sample data. Its IAM role, `judokisa-app-staging-database-setup`, may connect as `admin` (`dsql:DbConnectAdmin`) | The deploy role, which starts it inside the deploy | [database-functions.ts](src/database-functions.ts) |
 | `database-check` | Shows that the API's role can connect, and can't make tables. It uses the IAM role of `api` | The deploy role | [database-functions.ts](src/database-functions.ts) |
-| Logs | Three log groups, kept for 30 days: `/judokisa/staging/api` (`api-logs` in the code), `/judokisa/staging/database` (`database-logs`) and `/judokisa/staging/web` (`web-logs`). CloudFront keeps no log of visits | `api` and `database-check` write to the first, with the API's role, `database-setup` to the second and `web` to the third. People with access to the account read them | [logging.ts](src/logging.ts) |
+| `database-reset` | [Empties the database](#resetting-the-database) and loads the sample data again. Exists only on staging. It uses the IAM role of `database-setup` | The deploy role | [database-functions.ts](src/database-functions.ts) |
+| Logs | Three log groups, kept for 30 days: `/judokisa/staging/api` (`api-logs` in the code), `/judokisa/staging/database` (`database-logs`) and `/judokisa/staging/web` (`web-logs`). CloudFront keeps no log of visits | `api` and `database-check` write to the first, with the API's role, `database-setup` and `database-reset` to the second and `web` to the third. People with access to the account read them | [logging.ts](src/logging.ts) |
 
 **Not built yet:** sign-in, email and nightly jobs ([slices 0b to 0d](../specs/delivery-plan.md#slice-0b--cloud-foundation)).
 
@@ -183,9 +189,19 @@ The website's static files are uploaded before Pulumi updates the pages, because
 `database-setup` runs the migrations that the database doesn't have yet, brings the API's rights up to date and loads the [sample data](../packages/db/seed/README.md). The deploy starts it only when its code, a migration, the sample data or a setting has changed. Nobody runs migrations by hand.
 
 - **A merged migration can't be edited.** The next deploy would stop, because the database already has the old one. Add a new migration instead.
-- **The sample data only adds rows.** Rows that are there already stay as they are, so an edit in the seed files doesn't reach staging until its database is emptied ([#980](https://github.com/Judoliitto/judokisa-platform/issues/980)).
+- **The sample data only adds rows.** Rows that are there already stay as they are, so an edit in the seed files reaches staging with the next [reset](#resetting-the-database).
 - **Only staging gets sample data.** The code names the environment, and the function refuses it everywhere else.
 - **The results of Turun Syysjudo 2026** are imported only on the local stack.
+
+### Resetting the database
+
+[Reset staging](../.github/workflows/reset-staging.yml) deletes what testers have made and loads the sample data again, early every Monday. **By hand:** use **Actions → Reset staging → Run workflow**.
+
+- **It keeps** the tables, the list of migrations and the [testers' keys](#keys-for-the-apis-testers). Every other table is emptied, also a new one ([empty.ts](../packages/db/src/empty.ts)).
+- **It can't be undone.** During the reset, which takes seconds, pages can lack data.
+- **It waits for a deploy** that is running, and a deploy waits for it. If a new deploy starts while a reset is still waiting, GitHub cancels the reset. Run it again by hand.
+- **If it fails,** the log tells the step and a code. Run it again: it continues from what is left.
+- **It exists only on staging.** The function is made only where the sample data is loaded, and it refuses to run in any other environment.
 
 ### Keys for the API's testers
 

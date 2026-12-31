@@ -80,7 +80,7 @@ test("the answer decides how long it is kept, and nothing is kept without its wo
   assert.deepEqual(key["queryStringsConfig"], { queryStringBehavior: "all" });
   assert.deepEqual(key["headersConfig"], {
     headerBehavior: "whitelist",
-    headers: { items: ["x-judokisa-uncached"] },
+    headers: { items: ["authorization", "x-judokisa-uncached"] },
   });
 
   const servers = [pages, ...ordered.filter(({ targetOriginId }) => targetOriginId !== "files")];
