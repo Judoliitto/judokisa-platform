@@ -42,6 +42,13 @@ its visitors have no key.
 
 An answer to a request with a key is `private` instead of `public` in both modes (BR-API-026).
 
+## Mock sign-in
+
+Until Cognito is built, `src/local-identity.ts` signs people in without a code and issues the tokens
+(developer-experience.md §5.4). It is always on locally, where each start makes a new key. On staging
+it needs two settings: `JUDOKISA_MOCK_SIGN_IN=on`, and `JUDOKISA_MOCK_SIGN_IN_KEY`, the name of the
+parameter in AWS Parameter Store that has the key. The API doesn't start with either in production.
+
 ## Limits of an app key
 
 `src/app-keys/limits.ts` counts every request with a valid key in `app_requests`: at most 600 in 5

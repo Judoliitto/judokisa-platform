@@ -33,9 +33,9 @@ export const handle: PageHandle = {
   back: ({ locale }) => ({ href: omatPath(locale), name: "omat.title" }),
 };
 
-// Signing in exists only locally until the identity service is deployed, as for /kirjaudu.
+// Signing in exists only where mock sign-in is on, until the identity service is deployed.
 export function loader() {
-  if (webConfig.environment !== "local") throw data(null, { status: 404 });
+  if (!webConfig.mockSignIn) throw data(null, { status: 404 });
   return null;
 }
 

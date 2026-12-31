@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isDeepStrictEqual } from "node:util";
+import { mockSignInKey } from "../src/mock-sign-in.ts";
 import { environments, offlineStack } from "./support/offline-stack.ts";
 import { violations } from "./support/policy-pack.ts";
 
@@ -116,6 +117,10 @@ for (const environment of environments) {
       JUDOKISA_ENV: environment,
       JUDOKISA_API_ACCESS: "open",
       NODE_OPTIONS: "--enable-source-maps",
+      ...(environment === "staging" && {
+        JUDOKISA_MOCK_SIGN_IN: "on",
+        JUDOKISA_MOCK_SIGN_IN_KEY: "/judokisa/staging/mock-sign-in-key",
+      }),
     });
   });
 }
@@ -168,5 +173,33 @@ test("the API's new code waits for the migrations, and only staging gets the sam
     const { variables } = setup?.props.environment as { variables: Record<string, string> };
     assert.equal(variables["SAMPLE_DATA"], environment === "staging" ? "yes" : "no");
     assert.equal(variables["JUDOKISA_ENV"], environment);
+  }
+});
+
+test("only staging has mock sign-in, and only the API may read its key, which isn't in the stack", async () => {
+  assert.equal(mockSignInKey("production"), undefined);
+  for (const environment of environments) {
+    const resources = await offlineStack(environment);
+    const staging = environment === "staging";
+    const readers = resources
+      .filter(({ type }) => type === "aws:iam/rolePolicy:RolePolicy")
+      .flatMap(({ name, props }) => {
+        const { Statement } = JSON.parse(String(props.policy)) as {
+          Statement: { Action: string | string[]; Resource: string }[];
+        };
+        return Statement.filter(({ Action }) => String(Action).includes("ssm:")).map(
+          ({ Action, Resource }) => [name, Action, Resource],
+        );
+      });
+    const parameter =
+      "arn:aws:ssm:eu-north-1:000000000000:parameter/judokisa/staging/mock-sign-in-key";
+    assert.deepEqual(readers, staging ? [["api", "ssm:GetParameter", parameter]] : []);
+    // Pulumi would keep a copy of the key in its state.
+    assert.ok(!resources.some(({ type }) => type.startsWith("aws:ssm/")));
+    const web = resources.find(
+      ({ type, name }) => type === "aws:lambda/function:Function" && name === "web",
+    );
+    const { variables } = web?.props.environment as { variables: Record<string, string> };
+    assert.equal(variables["JUDOKISA_MOCK_SIGN_IN"], staging ? "on" : undefined);
   }
 });

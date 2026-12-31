@@ -972,6 +972,8 @@
   },
   "signIn": {
     "link": "Kirjaudu",
+    "madeUpTitle": "Käytä keksittyjä tietoja.",
+    "madeUpText": "Älä syötä palveluun oikeita tietoja, kuten nimeäsi, sähköpostiosoitettasi tai syntymäaikaasi. Kuka tahansa voi kirjautua millä tahansa osoitteella ja nähdä annetut tiedot. Ne poistetaan joka maanantai.",
     "heading": "Kirjaudu Judokisaan",
     "account": "Oma tili",
     "choose": "Valitse testikäyttäjä.",
@@ -986,7 +988,7 @@
     "signOutFailed": "Uloskirjautuminen epäonnistui. Yritä uudelleen.",
     "anotherEmail": "Kirjaudu toisella sähköpostilla",
     "email": "Sähköpostiosoite",
-    "emailHint": "Paikallisesti kirjautumiskoodia ei tarvita.",
+    "emailHint": "Kirjautumiskoodia ei tarvita.",
     "emailInvalid": "Anna sähköpostiosoite muodossa nimi@esimerkki.fi.",
     "continue": "Jatka"
   },
@@ -3035,7 +3037,7 @@
       "invitedByFederation": "Judoliitto kutsui sinut Judokisaan, <b>{name}</b>.",
       "what": "Omilla tunnuksilla näet omat ilmoittautumisesi.",
       "email": "Sähköpostiosoite",
-      "emailHint": "Paikallisesti kirjautumiskoodia ei tarvita.",
+      "emailHint": "Kirjautumiskoodia ei tarvita.",
       "continue": "Jatka sähköpostilla",
       "once": "Kutsu toimii vain kerran. Salasanaa ei tarvita.",
       "checking": "Tarkistetaan kutsua…",

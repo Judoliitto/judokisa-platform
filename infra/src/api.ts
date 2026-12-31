@@ -4,6 +4,7 @@ import type { Role } from "@pulumi/aws/iam/role.js";
 import type { RolePolicy } from "@pulumi/aws/iam/rolePolicy.js";
 import type { Invocation } from "@pulumi/aws/lambda/invocation.js";
 import type { Input, Output } from "@pulumi/pulumi";
+import { mockSignInKey } from "./mock-sign-in.ts";
 import { createAddress, createServer } from "./public-address.ts";
 
 /**
@@ -27,6 +28,7 @@ export function createApi(
   const mode = access[stack];
   if (!mode) throw new Error(`Decide in api.ts whom the API answers in ${stack} (BR-API-025).`);
 
+  const signInKey = mockSignInKey(stack);
   const handler = createServer(
     stack,
     "api",
@@ -35,7 +37,12 @@ export function createApi(
       handler: LAMBDA_HANDLER,
       files: lambdaPackage(),
       logs,
-      variables: { ...identity.database, JUDOKISA_API_ACCESS: mode },
+      variables: {
+        ...identity.database,
+        JUDOKISA_API_ACCESS: mode,
+        // The name of the parameter, not the key.
+        ...(signInKey && { JUDOKISA_MOCK_SIGN_IN: "on", JUDOKISA_MOCK_SIGN_IN_KEY: signInKey }),
+      },
     },
     { dependsOn: [identity.rights, identity.ready] },
   );

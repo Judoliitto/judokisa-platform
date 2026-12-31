@@ -16,7 +16,7 @@ import { assignRights, STAFF_ROLES, type StaffMember } from "../lib/staff";
 export const handle = { manageTab: "staff" };
 
 export function loader() {
-  if (webConfig.environment !== "local") throw data(null, { status: 404 });
+  if (!webConfig.mockSignIn) throw data(null, { status: 404 });
   return null;
 }
 

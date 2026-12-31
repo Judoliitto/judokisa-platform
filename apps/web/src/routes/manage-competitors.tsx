@@ -34,7 +34,7 @@ export const handle = { manageTab: "competitors" };
 const NOTHING: ReadonlySet<string> = new Set();
 
 export function loader() {
-  if (webConfig.environment !== "local") throw data(null, { status: 404 });
+  if (!webConfig.mockSignIn) throw data(null, { status: 404 });
   return { now: webConfig.clock.now().toISOString() };
 }
 

@@ -1,3 +1,4 @@
+import { createPublicKey, type KeyObject } from "node:crypto";
 import { generateKeyPair, exportJWK, createLocalJWKSet, jwtVerify, SignJWT } from "jose";
 import {
   isUuidV7,
@@ -11,16 +12,30 @@ import { problem } from "./problem.ts";
 const day = 86400;
 export const sessionSeconds = 180 * day;
 const accessSeconds = 3600;
-const issuer = "urn:judokisa:local";
+const alg = "RS256";
 const audience = "judokisa-web";
-const header = { alg: "RS256", kid: "local" };
+const issuerOf = (name: string) => `urn:judokisa:${name}`;
 
-// The local adapter owns its ephemeral key. A restart invalidates local tokens.
-export async function localIdentity(clock: Clock, transactions: TransactionRunner) {
-  const { publicKey, privateKey } = await generateKeyPair(header.alg);
+/**
+ * The mock of the identity service (developer-experience.md §5.4). Without `shared` it makes a key
+ * that only this process has, so a restart invalidates its tokens. On staging every instance of the
+ * API gets the same key, and its issuer has another name: neither accepts the other's tokens.
+ */
+export async function localIdentity(
+  clock: Clock,
+  transactions: TransactionRunner,
+  shared?: { name: string; key: KeyObject },
+) {
+  const name = shared?.name ?? "local";
+  const { publicKey, privateKey } = shared
+    ? { publicKey: createPublicKey(shared.key), privateKey: shared.key }
+    : await generateKeyPair(alg);
+  const header = { alg, kid: name };
+  const issuer = issuerOf(name);
+  // Only the public half: it is what getLocalKeys answers with.
   const jwks = { keys: [{ ...(await exportJWK(publicKey)), ...header, use: "sig" }] };
-  const verify = accessVerifier(jwks, clock);
-  const verifyRefresh = tokenVerifier(jwks, clock, "refresh");
+  const verify = accessVerifier(jwks, clock, name);
+  const verifyRefresh = tokenVerifier(jwks, clock, "refresh", name);
   function sign(
     subject: string,
     sessionId: string,
@@ -219,21 +234,26 @@ export type EmailSignIn =
 
 export type LocalIdentity = Awaited<ReturnType<typeof localIdentity>>;
 
-export function accessVerifier(jwks: Parameters<typeof createLocalJWKSet>[0], clock: Clock) {
-  return tokenVerifier(jwks, clock, "access");
+export function accessVerifier(
+  jwks: Parameters<typeof createLocalJWKSet>[0],
+  clock: Clock,
+  name = "local",
+) {
+  return tokenVerifier(jwks, clock, "access", name);
 }
 
 function tokenVerifier(
   jwks: Parameters<typeof createLocalJWKSet>[0],
   clock: Clock,
   use: "access" | "refresh",
+  name: string,
 ) {
   const keys = createLocalJWKSet(jwks);
   return async (token: string) => {
     const { payload } = await jwtVerify(token, keys, {
-      issuer,
+      issuer: issuerOf(name),
       audience,
-      algorithms: [header.alg],
+      algorithms: [alg],
       currentDate: clock.now(),
       maxTokenAge: use === "access" ? accessSeconds : sessionSeconds,
       requiredClaims: ["sub", "exp", "sid", "iat"],

@@ -1,6 +1,6 @@
 // API settings, read and checked once at start-up. Development features are refused in
-// staging and production: the API does not start if one is configured there
-// (developer-experience.md BR-DEV-005, AC-DEV-004).
+// staging and production: the API does not start if one is configured there. The one exception is
+// mock sign-in on staging (developer-experience.md BR-DEV-005, AC-DEV-004, AC-DEV-009).
 import { join, resolve } from "node:path";
 import {
   clockFromEnv,
@@ -18,19 +18,22 @@ export class ConfigError extends Error {
 interface DevFeature {
   /** The environment variable that switches it on. */
   readonly setting: string;
-  /** Where it may be switched on. Never staging or production. */
-  readonly allowedIn: readonly ("local" | "preview")[];
+  /** Where it may be switched on. Never production, and staging only for mock sign-in (Q220). */
+  readonly allowedIn: readonly ("local" | "preview" | "staging")[];
 }
 
 /**
- * Every development feature the API knows, by its setting. A new one (the local token issuer,
- * mock sign-in, local adapters) is added here when it is built; the guard below then refuses it.
+ * Every development feature the API knows, by its setting. A new one is added here when it is built;
+ * the guard below then refuses it.
  */
 export const devFeatures: readonly DevFeature[] = [
   { setting: "JUDOKISA_CLOCK", allowedIn: ["local", "preview"] },
   { setting: "JUDOKISA_FORCE_CONFLICTS", allowedIn: ["local", "preview"] },
   { setting: "JUDOKISA_MAILPIT_URL", allowedIn: ["local"] },
   { setting: "JUDOKISA_FILES_DIR", allowedIn: ["local"] },
+  // Until Cognito replaces it in slice 0c. Locally it is always on, without these.
+  { setting: "JUDOKISA_MOCK_SIGN_IN", allowedIn: ["local", "staging"] },
+  { setting: "JUDOKISA_MOCK_SIGN_IN_KEY", allowedIn: ["staging"] },
 ];
 
 /**
@@ -57,6 +60,12 @@ export interface ApiConfig {
    * storage, and results can't be published there.
    */
   readonly filesFolder?: string;
+  /**
+   * Mock sign-in with its own token issuer (developer-experience.md §5.4). Without it nobody can sign
+   * in. `keyParameter` is where Parameter Store has the key that all instances share. Locally the
+   * one process makes a key of its own.
+   */
+  readonly mockSignIn?: { readonly keyParameter?: string };
 }
 
 /** In the checkout and ignored by git. */
@@ -86,6 +95,21 @@ function accessFrom(env: Env, environment: Environment): ApiAccess {
     `${setting} ${value === "" ? `is missing in ${environment}. It` : "has an unknown value. It"} ` +
       `must be ${apiAccessModes.join(" or ")} (BR-API-025)`,
   );
+}
+
+function mockSignInFrom(env: Env, environment: Environment): ApiConfig["mockSignIn"] {
+  const setting = "JUDOKISA_MOCK_SIGN_IN";
+  const value = env[setting] ?? "";
+  if (value !== "" && value !== "on" && value !== "off") {
+    throw new ConfigError(`${setting} must be on or off`);
+  }
+  if (environment === "local") return value === "off" ? undefined : {};
+  if (value !== "on") return undefined;
+  const keyParameter = (env[`${setting}_KEY`] ?? "").trim();
+  if (keyParameter === "") {
+    throw new ConfigError(`${setting}_KEY must name the parameter that has the signing key`);
+  }
+  return { keyParameter };
 }
 
 /** Refuses every development feature configured outside the environments that allow it. */
@@ -121,6 +145,7 @@ export function readApiConfig(env: Env): ApiConfig {
   }
 
   const email = emailFrom(env);
+  const mockSignIn = mockSignInFrom(env, environment);
   return {
     environment,
     port,
@@ -128,6 +153,7 @@ export function readApiConfig(env: Env): ApiConfig {
     clock: clockFromEnv(env),
     forcedConflicts: forcedConflictsFromEnv(env),
     ...(email ? { email } : {}),
+    ...(mockSignIn ? { mockSignIn } : {}),
     ...(environment === "local"
       ? { filesFolder: resolve((env["JUDOKISA_FILES_DIR"] ?? "").trim() || LOCAL_FILES) }
       : {}),

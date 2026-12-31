@@ -154,6 +154,8 @@ jobs:
           pulumi stack select "$STACK"
           # New pages need their files at once. The first deploy has no bucket before it.
           functions/upload-website.sh "$STACK" --before-deploy
+          # The API reads the key when it starts.
+          functions/mock-sign-in-key.sh "$STACK"
           pulumi up --non-interactive --policy-pack policy --suppress-outputs --yes --refresh="$REFRESH"
           functions/upload-website.sh "$STACK"
       - name: Connect to the database with the API's role
@@ -162,6 +164,8 @@ jobs:
         run: functions/call-api.sh "$(pulumi stack output apiUrl)"
       - name: Open the site through CloudFront
         run: functions/call-site.sh "$(pulumi stack output siteUrl)"
+      - name: Sign in on the site as a sample person
+        run: functions/call-sign-in.sh "$(pulumi stack output siteUrl)"
 
   # A run of its own, started by hand: the jobs above are skipped. If the state is ever lost, a deploy must stop instead of
   # starting from an empty stack and creating everything again.

@@ -6,7 +6,7 @@ const everything = ["DELETE", "INSERT", "SELECT", "UPDATE"];
 /** Records that change status instead of being deleted (domain-model.md §1 "Rules"). */
 const kept = ["INSERT", "SELECT", "UPDATE"];
 const appendOnly = ["INSERT", "SELECT"];
-/** For the migration runner and for the local sign-in only. */
+/** For the migration runner only. */
 const none: readonly string[] = [];
 
 /** Every table by name: a new one gets no rights until they are chosen here (roles.test.ts). */
@@ -37,7 +37,8 @@ export const apiRights: Readonly<Record<string, readonly string[]>> = {
   extra_field_definitions: everything,
   federation_roles: everything,
   judoshiai_exports: everything,
-  local_identities: none,
+  // Mock sign-in, until Cognito replaces it in slice 0c. Other queries read the email from here.
+  local_identities: ["DELETE", "INSERT", "SELECT"],
   matches: everything,
   outbound_messages: everything,
   pages: everything,

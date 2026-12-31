@@ -38,9 +38,9 @@ import type { Route } from "./+types/omat";
 
 export const handle: PageHandle = { section: "personal" };
 
-// Signing in exists only locally until the identity service is deployed, as for /kirjaudu.
+// Signing in exists only where mock sign-in is on, until the identity service is deployed.
 export function loader() {
-  return { canSignIn: webConfig.environment === "local" };
+  return { canSignIn: webConfig.mockSignIn };
 }
 
 const PAGE =

@@ -28,8 +28,8 @@ export const handle: PageHandle & { tab: CompetitionTab } = {
 
 export function loader() {
   return {
-    // Signing in exists only locally until the identity service is deployed, as for /kirjaudu.
-    canSignIn: webConfig.environment === "local",
+    // Signing in exists only where mock sign-in is on, until the identity service is deployed.
+    canSignIn: webConfig.mockSignIn,
     // The last date of birth the calendar offers comes from the injectable clock.
     today: finnishToday(webConfig.clock.now()),
   };

@@ -95,7 +95,8 @@ describe("AC-DEV-004: development features refuse to start in staging", () => {
   });
 
   for (const feature of devFeatures) {
-    for (const environment of ["staging", "production"]) {
+    for (const environment of ["staging", "production"] as const) {
+      if (environment === "staging" && feature.allowedIn.includes(environment)) continue;
       it(`AC-DEV-004: ${feature.setting} is refused in ${environment}`, () => {
         assert.throws(
           () =>
@@ -157,6 +158,50 @@ describe("AC-DEV-004: development features refuse to start in staging", () => {
 
   it("an unknown JUDOKISA_ENV refuses to start", () => {
     assert.throws(() => readApiConfig({ JUDOKISA_ENV: "prod" }), ConfigError);
+  });
+});
+
+describe("AC-DEV-010: production refuses mock sign-in", () => {
+  const settings = {
+    JUDOKISA_API_ACCESS: "open",
+    JUDOKISA_MOCK_SIGN_IN: "on",
+    JUDOKISA_MOCK_SIGN_IN_KEY: "/judokisa/staging/mock-sign-in-key",
+    DATABASE_URL: "postgres://localhost:1/none",
+  };
+
+  for (const [name, file] of [
+    ["the server", main],
+    ["Lambda", lambda],
+  ] as const) {
+    it(`AC-DEV-010: the API on ${name} fails start-up, naming the setting`, async () => {
+      // A missing JUDOKISA_ENV counts as production.
+      for (const environment of [{ JUDOKISA_ENV: "production" }, {}]) {
+        const result = await startApi({ ...settings, ...environment }, file);
+        assert.notEqual(result.code, 0, "start-up must fail");
+        assert.match(result.output, /JUDOKISA_MOCK_SIGN_IN\b.*production/);
+        assert.match(result.output, /api\.start_refused/);
+        assert.doesNotMatch(result.output, /api\.started/);
+      }
+    });
+  }
+
+  it("BR-DEV-005: staging has it only when its setting says so, and never without a shared key", () => {
+    const staging = (more: Record<string, string>) =>
+      readApiConfig({ JUDOKISA_ENV: "staging", JUDOKISA_API_ACCESS: "open", ...more }).mockSignIn;
+    const key = { JUDOKISA_MOCK_SIGN_IN_KEY: settings.JUDOKISA_MOCK_SIGN_IN_KEY };
+    assert.equal(staging({}), undefined);
+    assert.equal(staging(key), undefined);
+    assert.equal(staging({ ...key, JUDOKISA_MOCK_SIGN_IN: "off" }), undefined);
+    assert.deepEqual(staging({ ...key, JUDOKISA_MOCK_SIGN_IN: "on" }), {
+      keyParameter: settings.JUDOKISA_MOCK_SIGN_IN_KEY,
+    });
+    assert.throws(() => staging({ JUDOKISA_MOCK_SIGN_IN: "on" }), /JUDOKISA_MOCK_SIGN_IN_KEY/);
+    assert.throws(() => staging({ JUDOKISA_MOCK_SIGN_IN: "yes" }), /JUDOKISA_MOCK_SIGN_IN /);
+    assert.throws(
+      () => readApiConfig({ JUDOKISA_ENV: "preview", JUDOKISA_MOCK_SIGN_IN: "on" }),
+      /JUDOKISA_MOCK_SIGN_IN/,
+    );
+    assert.deepEqual(readApiConfig({ JUDOKISA_ENV: "local" }).mockSignIn, {});
   });
 });
 

@@ -12,6 +12,7 @@ import { BucketPolicy } from "@pulumi/aws/s3/bucketPolicy.js";
 import { BucketPublicAccessBlock } from "@pulumi/aws/s3/bucketPublicAccessBlock.js";
 import { interpolate, jsonStringify, type Output } from "@pulumi/pulumi";
 import { functionRole } from "./database-functions.ts";
+import { mockSignInKey } from "./mock-sign-in.ts";
 import { createAddress, createServer } from "./public-address.ts";
 
 /** Environments whose every answer asks search engines to leave it out. */
@@ -61,7 +62,10 @@ function createPages(
       handler: LAMBDA_HANDLER,
       files: lambdaPackage(),
       logs,
-      variables: { API_ORIGIN: origin(apiAddress) },
+      variables: {
+        API_ORIGIN: origin(apiAddress),
+        ...(mockSignInKey(stack) && { JUDOKISA_MOCK_SIGN_IN: "on" }),
+      },
     },
     { dependsOn: rights },
   );

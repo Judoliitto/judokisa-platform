@@ -239,7 +239,7 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * @description Local development only: "Sign in with another email" (developer-experience.md §5.4).
+     * @description Mock sign-in only (local and, until slice 0c, staging): "Sign in with another email" (developer-experience.md §5.4).
      *     The address is trusted without a code. An address with an account signs in to it and
      *     sets the HttpOnly session cookie. A new address gets an access token for
      *     `createAccount` only, with `accountState` `needs_profile` and no cookie (BR-ID-010).
@@ -4635,7 +4635,7 @@ export interface operations {
       };
     };
     responses: {
-      /** @description Local development only. Sets the HttpOnly session cookie. */
+      /** @description Mock sign-in only (local and, until slice 0c, staging). Sets the HttpOnly session cookie. */
       200: {
         headers: {
           [name: string]: unknown;
@@ -4689,7 +4689,7 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description Local development only. LocalKeys */
+      /** @description Mock sign-in only (local and, until slice 0c, staging). LocalKeys */
       200: {
         headers: {
           [name: string]: unknown;
@@ -4712,7 +4712,7 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description Local development only. LocalPersonas */
+      /** @description Mock sign-in only (local and, until slice 0c, staging). LocalPersonas */
       200: {
         headers: {
           [name: string]: unknown;
