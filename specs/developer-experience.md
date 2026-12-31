@@ -7,7 +7,7 @@
 | **Requirements** | [§7](requirements/7-non-functional.md) Maintainability, Cost |
 | **UX flows** | None |
 | **Depends on** | architecture.md, ADR-0003 (database), ADR-0004 (identity), ADR-0007 (language and frontend), ADR-0008 (IaC and CI/CD), operations.md §6, sample-data.md, tools/judoshiai-mock.md |
-| **Last updated** | 30.12.2026 |
+| **Last updated** | 31.12.2026 |
 
 ## 1. Goal
 
@@ -99,7 +99,7 @@ The setup command is `pnpm bootstrap`, not `pnpm setup`: `setup` is a built-in p
 
 Sign-in is **mocked**, as in the design prototype, until Cognito is set up in slice 0c (delivery-plan.md). Staging uses the same mock from slice 0b until then (Q220).
 
-- **Sign-in screen:** shows the development personas of sample-data.md §1.1 as shortcuts, each with a one-line role description in Finnish and English. The description is display text only (BR-DEV-010). It also has "Sign in with another email", which signs in a new address without a code, so that sign-up (date of birth, the under-13 rule) can be tested.
+- **Sign-in screen:** shows the development personas of sample-data.md §1.1 as shortcuts, each with a one-line role description in Finnish and English. The description is display text only (BR-DEV-010). It also has "Sign in with another email", which signs in a new address without a code, so that sign-up (date of birth, the under-13 rule) can be tested. On staging the screen asks people to use made-up details (BR-DEV-013).
 - **Persona switch:** on the account page until an account menu exists, then in the account menu, "Switch persona" signs out and back in as another persona. It doesn't merge sessions or carry rights across.
 - **After sign-in:** an existing account with a date of birth goes to Omat in the current language, whether it signed in by shortcut, by email or by switching persona. A new email opens the first-time profile, and a missing date of birth is asked for first (BR-ID-023).
 - **The mock only proves *who* signed in.** It issues a token for that account through the local token issuer, and everything after that is the real code:
@@ -221,6 +221,7 @@ Decided in [ADR-0012](adr/0012-email-outbox-and-secret-links.md); the rules are 
 | `BR-DEV-010` | Mock sign-in only establishes which account is signed in. Roles, staff places, memberships and delegations come from the database, and every request passes the same token verification and authorization layer as in deployed environments. The mock has no way to add a role or skip a rule | Hard rules 1 and 4; section 5.4 |
 | `BR-DEV-011` | A dependency of shipped code has a permissive licence, or a weak-copyleft licence and no local patch. A development-only dependency has a permissive or OSI-approved licence. Any other licence fails `pnpm check` unless it is an exception the product owner agreed, recorded with its reason | §7 Maintainability; section 5.7 |
 | `BR-DEV-012` | Shipped source imports only packages listed in its own package's `dependencies` | Section 5.7 |
+| `BR-DEV-013` | While staging has mock sign-in, its sign-in page asks people, in Finnish and English, to use a made-up name, email address and date of birth. It accepts any address, and the weekly reset deletes the accounts that people make | Q222; hard rule 3 |
 
 ## 8. Acceptance criteria
 
@@ -270,15 +271,24 @@ Then start-up fails with an error naming the setting
 And no request is served
 ```
 
-### `AC-DEV-009` — Mock sign-in on staging, never in production
+### `AC-DEV-009` — Mock sign-in on staging
 
-Verifies: `BR-DEV-004`, `BR-DEV-005`
+Verifies: `BR-DEV-004`, `BR-DEV-005`, `BR-DEV-010`, `BR-DEV-013`
 
 ```gherkin
 Given the API configured for staging with mock sign-in enabled
-When a visitor signs in as Jari Mäkelä with "Sign in with another email"
-Then he is signed in with his own rights only
+When a visitor opens the sign-in page
+Then it asks them to use made-up details instead of their own
+When they sign in as Jari Mäkelä with "Sign in with another email"
+Then they have only Jari's rights
 And a token signed with a developer's local key is answered with 401
+```
+
+### `AC-DEV-010` — Production refuses mock sign-in
+
+Verifies: `BR-DEV-005`
+
+```gherkin
 Given the API configured for production with mock sign-in enabled
 When it starts
 Then start-up fails with an error naming the setting
