@@ -195,14 +195,9 @@ new aws.scheduler.Schedule(
   { dependsOn: schedulerPolicy },
 );
 
-// The website's static files: CloudFront reads a private bucket.
+// The website's static files: CloudFront reads a private bucket. smoke.sh uploads the file, because
+// a file made by Pulumi needs rights to tags that CI doesn't have.
 const web = privateBucket("web", `judokisa-web-${stack}-${accountId}`);
-const page = new aws.s3.BucketObjectv2("web", {
-  bucket: web.id,
-  key: "probe.txt",
-  content: "probe",
-  contentType: "text/plain",
-});
 const access = new aws.cloudfront.OriginAccessControl("web", {
   name,
   originAccessControlOriginType: "s3",
@@ -270,5 +265,6 @@ new aws.budgets.Budget("cost", {
 export const url = stage.invokeUrl;
 export const queueUrl = queue.url;
 export const parameterName = parameter.name;
-export const siteUrl = pulumi.interpolate`https://${site.domainName}/${page.key}`;
-export const bucketUrl = pulumi.interpolate`https://${web.bucketRegionalDomainName}/${page.key}`;
+export const siteUrl = pulumi.interpolate`https://${site.domainName}/probe.txt`;
+export const bucketName = web.bucket;
+export const bucketUrl = pulumi.interpolate`https://${web.bucketRegionalDomainName}/probe.txt`;

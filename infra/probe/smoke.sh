@@ -28,6 +28,9 @@ for attempt in $(seq 1 12); do
 done
 echo "Passed: API Gateway, Lambda, the database, Parameter Store and the bucket for files"
 
+printf probe | aws s3 cp --only-show-errors --content-type text/plain - "s3://$(pulumi stack output bucketName)/probe.txt"
+echo "Passed: the deploy role uploads a file of the website"
+
 status=$(curl -s -o /dev/null -w '%{http_code}' "$bucket")
 if [ "$status" != 403 ]; then
   echo "::error::The website's bucket answered an anonymous call with $status, expected 403"

@@ -10,5 +10,12 @@
     "noEmit": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["src", ".react-router/types/**/*", "react-router.config.ts", "vite.config.ts"]
+  "include": [
+    "src",
+    "bundle",
+    "test",
+    ".react-router/types/**/*",
+    "react-router.config.ts",
+    "vite.config.ts"
+  ]
 }
