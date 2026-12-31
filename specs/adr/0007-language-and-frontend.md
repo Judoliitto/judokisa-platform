@@ -110,15 +110,20 @@ Recorded as each part of the check is done.
 - **Lambda Web Functions** (AWS, October 2026) run a plain Node server without any adapter. Not used: the Pulumi provider (7.58) can't create them, and AWS's announcement doesn't list Stockholm.
 - **The website on Lambda: the same adapter from Hono** (#992, 31.12.2026), around React Router's own request handler. Lambda Web Functions were looked at again: the newest Pulumi provider is still 7.58. The package is one file of 3 MB, built from the same build that `react-router-serve` runs. The static files stay out of it, and so does the viewer of `/api-docs`, which only a browser loads and which made the package 17 MB.
   - **CloudFront must send the visitor's host name in `x-forwarded-host`,** in place of what the visitor sent. React Router refuses a posted form whose `Origin` isn't the request's own address, and the search without JavaScript is such a form (BR-REC-011).
-  - **A page is sent in one piece,** not streamed. #994 measures whether streaming is worth a change.
+  - **A page is sent in one piece,** not streamed. Measured on staging (below), a whole page arrives in under 0.4 seconds, so streaming has little to win. Look again if a page has to wait for something slow.
   - **CloudFront reaches it through API Gateway,** not a function URL (#994, 31.12.2026). To keep a function URL private, CloudFront signs each request, and then a browser must send a hash of a posted form, which it can't do without JavaScript.
   - **Errors are logged by kind and place only,** in `entry.server.tsx`. React Router's default writes whole errors.
+
+- **The website on staging, measured through CloudFront** (#994, 31.12.2026, from Finland, a few requests each, so these show the size and not an average):
+  - **Pages, when the functions are awake:** first byte in 0.09 to 0.35 seconds, and the whole page at most 0.05 seconds later. A page is 7 to 9 KB compressed.
+  - **Cold start:** of four pages opened at once, two took 1.2 seconds and two 0.3. The slow ones most likely waited for new copies of the website and the API to start. The start times in the functions' own logs (`initDurationMs`) haven't been read yet.
+  - **The shared cache doesn't hide a cold start yet,** because the pages send no `Cache-Control` (#909). Only static files (a year) and the API's public answers (60 seconds for the competition list) come from it, in 0.03 to 0.16 seconds.
+  - **Cache headers work as planned:** the same list is a `Hit from cloudfront` for a visitor, and goes to the API with an app key, `Authorization` or a cookie. Each deploy tries this.
 
 ## To verify in slice 0
 
 - Node.js LTS version supported by Lambda in eu-north-1; Lambda Web Adapter layer availability and licence (Apache-2.0) in eu-north-1.
-- React Router's streaming responses through Lambda Web Adapter and CloudFront.
-- Cold start of the rendering Lambda (expected to be hidden by the cache; measured anyway).
+- Cold start of the website's function from its own log. The effect on a visitor is measured above.
 
 ## Sources (to re-check in slice 0 unless dated)
 
