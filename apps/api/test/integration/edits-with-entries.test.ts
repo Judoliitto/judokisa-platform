@@ -66,7 +66,7 @@ async function send(
     services: { ...testIntegrations(clock), clock, db: db.pool(), identity, transactions },
     logSink: () => undefined,
   });
-  const { accessToken } = await identity.signIn(accountId);
+  const { accessToken } = await identity.signInAccount(accountId);
   return app.request(`/api/v1${path}`, {
     method,
     headers: {

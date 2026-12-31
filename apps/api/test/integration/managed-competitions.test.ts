@@ -53,7 +53,7 @@ function app() {
   });
 }
 async function tokenFor(accountId: string): Promise<string> {
-  return (await identity.signIn(accountId)).accessToken;
+  return (await identity.signInAccount(accountId)).accessToken;
 }
 async function get(path: string, token?: string): Promise<Response> {
   const headers: Record<string, string> = token ? { authorization: `Bearer ${token}` } : {};

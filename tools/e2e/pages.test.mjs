@@ -14,6 +14,7 @@ import {
   watchRequests,
 } from "./checks.mjs";
 import { knownProblems, publicRoutes } from "./routes.mjs";
+import { choosePersona } from "./sign-in.mjs";
 
 const origin = `http://localhost:${String(port(localEnv(), "JUDOKISA_WEB_PORT"))}`;
 const startTimeout = 180_000;
@@ -425,7 +426,7 @@ it("AC-ID-011: Sami is asked for his missing date of birth before anything else"
   await withContext({}, async (context) => {
     const page = await context.newPage();
     await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
-    await page.getByRole("main").getByRole("button", { name: "Sami Vuorinen" }).click();
+    await choosePersona(page, "Sami Vuorinen");
     await page.getByRole("heading", { name: "Syntymäaika puuttuu" }).waitFor();
     assert.equal(new URL(page.url()).pathname, "/syntymaaika");
     // Another page brings him back: nothing else is open to him until it is entered. The
@@ -441,7 +442,7 @@ it("AC-ID-011: Sami is asked for his missing date of birth before anything else"
     await page.getByText("Tämä tieto tarvitaan.").waitFor();
     // Signing out stays open to him.
     await page.getByRole("button", { name: "Kirjaudu ulos" }).click();
-    await page.getByRole("main").getByRole("button", { name: "Sami Vuorinen" }).waitFor();
+    await page.getByRole("main").getByLabel("Sähköpostiosoite").waitFor();
   });
 });
 
@@ -511,9 +512,7 @@ it("AC-DEV-002: switching persona from Jari to Sanna signs out and opens Iida's 
       return token;
     }
     await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
-    const jari = await signedInAs("Jari", () =>
-      page.getByRole("main").getByRole("button", { name: "Jari Mäkelä" }).click(),
-    );
+    const jari = await signedInAs("Jari", () => choosePersona(page, "Jari Mäkelä"));
     const entry = (token) =>
       context.request.get(`${origin}/api/v1/entries/${iidaEntry}`, {
         headers: { authorization: token },

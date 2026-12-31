@@ -115,7 +115,7 @@ async function send(
     },
     logSink: (line) => logs.push(line),
   });
-  const { accessToken } = await identity.signIn(accountId);
+  const { accessToken } = await identity.signInAccount(accountId);
   return app.request(`/api/v1${path}`, {
     method: "POST",
     headers: {

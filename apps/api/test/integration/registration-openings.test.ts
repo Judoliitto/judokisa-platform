@@ -135,7 +135,7 @@ async function send(
     services: { ...testIntegrations(clock), db: db.pool(), clock, identity, transactions: runner },
     logSink: (line) => logs.push(line),
   });
-  const { accessToken } = await identity.signIn(account(caller));
+  const { accessToken } = await identity.signInAccount(account(caller));
   return app.request(`/api/v1${path}`, {
     method,
     headers: {

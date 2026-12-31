@@ -56,7 +56,8 @@ function fixture() {
       logSink: () => undefined,
     });
     const headers: Record<string, string> = {};
-    if (actor) headers.authorization = "Bearer " + (await identity.signIn(actor)).accessToken;
+    if (actor)
+      headers.authorization = "Bearer " + (await identity.signInAccount(actor)).accessToken;
     const write = (
       id: string,
       operation: string,

@@ -104,7 +104,7 @@ async function request(accountId: string, query = "", competitionId = TALVIJUDO)
     services: { ...testIntegrations(clock), clock, db: db.pool(), identity, transactions },
     logSink: (line) => logs.push(line),
   });
-  const { accessToken } = await identity.signIn(accountId);
+  const { accessToken } = await identity.signInAccount(accountId);
   return app.request(`/api/v1/competitions/${competitionId}/registration-options${query}`, {
     headers: { authorization: `Bearer ${accessToken}` },
   });

@@ -39,7 +39,7 @@ let identity: LocalIdentity;
 async function rights() {
   const pool = db.pool();
   const today = finnishToday(clock.now());
-  const { accessToken } = await identity.signIn(villeAccount);
+  const { accessToken } = await identity.signInAccount(villeAccount);
   const headers = { authorization: `Bearer ${accessToken}` };
   const principal = await credentialResolver({ identity, db: pool, clock })(
     new Request("http://localhost/api/v1/me", { headers }),

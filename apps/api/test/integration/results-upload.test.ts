@@ -121,7 +121,7 @@ function send(
   return (async () => {
     const headers: Record<string, string> = {};
     if (accountId !== null)
-      headers["authorization"] = `Bearer ${(await identity.signIn(accountId)).accessToken}`;
+      headers["authorization"] = `Bearer ${(await identity.signInAccount(accountId)).accessToken}`;
     if (typeof options.ifMatch === "string") headers["if-match"] = options.ifMatch;
     if (typeof body === "string") headers["content-type"] = "application/json";
     return app.request(`/api/v1${path}`, { method, headers, body });
@@ -417,7 +417,7 @@ describe("results uploads", () => {
         },
         { highWaterMark: 0 },
       );
-      const { accessToken } = await identity.signIn(account.sanna);
+      const { accessToken } = await identity.signInAccount(account.sanna);
       const request = new Request(`http://localhost/api/v1/competitions/${SAVON}/results-uploads`, {
         method: "POST",
         headers: {
@@ -694,7 +694,7 @@ describe("results uploads", () => {
         },
         logSink: (line) => logs.push(line),
       });
-      const { accessToken } = await identity.signIn(account.kaisa);
+      const { accessToken } = await identity.signInAccount(account.kaisa);
       for (const type of [
         "multipart/form-data; boundary=x",
         "multipart/form-data; charset=utf-8",

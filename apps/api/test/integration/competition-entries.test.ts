@@ -63,7 +63,7 @@ async function get(accountId: string | null, competitionId: string, search = "")
   const headers =
     accountId === null
       ? undefined
-      : { authorization: `Bearer ${(await identity.signIn(accountId)).accessToken}` };
+      : { authorization: `Bearer ${(await identity.signInAccount(accountId)).accessToken}` };
   return app.request(`/api/v1/competitions/${competitionId}/entries${search}`, {
     ...(headers ? { headers } : {}),
   });
