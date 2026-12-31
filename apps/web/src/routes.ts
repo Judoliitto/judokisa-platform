@@ -69,5 +69,7 @@ export default [
     // Component catalogue, local and preview only (design-system.md §5.1, BR-UI-010).
     route("_dev/ui", "routes/dev-ui.tsx"),
     route("_dev/ui/yllapito", "routes/dev-ui-admin.tsx"),
+    // Any other address. As a route, so that the error page knows the site's settings.
+    route("*", "routes/not-found.tsx"),
   ]),
 ] satisfies RouteConfig;

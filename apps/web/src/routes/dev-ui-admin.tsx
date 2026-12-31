@@ -31,6 +31,7 @@ export default function DevUiAdminPage() {
   const isRequestsTab = parameters.has("pyynnot");
   const [count, setCount] = useState(2);
   const [bottomNav, setBottomNav] = useState(true);
+  const [siteNotice, setSiteNotice] = useState(false);
   const countBadge = { count, label: t("nav.waitingDecisions", { count }) };
   const tabHref = (requests: boolean) => {
     const query = new URLSearchParams(search);
@@ -75,6 +76,7 @@ export default function DevUiAdminPage() {
       currentHref={pathname}
       adminCount={{ ...countBadge, menuLabel: t("nav.adminWaitingDecisions", { count }) }}
       bottomNav={bottomNav}
+      siteNotice={siteNotice ? { title: t("testSite.title"), text: t("testSite.text") } : undefined}
       session={{ state: "signedIn", name, mayAdminister: true, onSignOut: () => undefined }}
       language={{
         current: { lang: locale, label: t("common.languageName") },
@@ -137,6 +139,15 @@ export default function DevUiAdminPage() {
             }}
           >
             {t("devUi.admin.bottomNav")}
+          </Button>
+          <Button
+            variant="secondary"
+            aria-pressed={siteNotice}
+            onPress={() => {
+              setSiteNotice((visible) => !visible);
+            }}
+          >
+            {t("devUi.admin.siteNotice")}
           </Button>
         </div>
         <DevUiAdmin />

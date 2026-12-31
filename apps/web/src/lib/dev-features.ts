@@ -11,6 +11,8 @@ export interface WebConfig {
   environment: Environment;
   /** The component catalogue at /_dev/ui (design-system.md §5.1). */
   devUiCatalogue: boolean;
+  /** Every page says that this is a test site, and search engines are told not to index it. */
+  testSite: boolean;
   /** Where server-side code calls the API. */
   apiOrigin: string;
   /** The injectable clock, JUDOKISA_CLOCK as in the API (developer-experience.md §5.5). */
@@ -29,6 +31,8 @@ export class ConfigError extends Error {
   override name = "ConfigError";
 }
 
+/** Open to others than developers, with made-up data. */
+const TEST_SITES: readonly Environment[] = ["preview", "staging"];
 const DEV_ONLY: readonly Environment[] = ["local", "preview"];
 
 function isEnvironment(value: string): value is Environment {
@@ -77,5 +81,11 @@ export function readWebConfig(
 
   // Refuses JUDOKISA_CLOCK outside local and preview stacks (BR-DEV-005).
   const clock = clockFromEnv({ ...env, [ENVIRONMENT_SETTING]: environment });
-  return { environment, devUiCatalogue: devAllowed && catalogue !== "off", apiOrigin, clock };
+  return {
+    environment,
+    devUiCatalogue: devAllowed && catalogue !== "off",
+    testSite: TEST_SITES.includes(environment),
+    apiOrigin,
+    clock,
+  };
 }

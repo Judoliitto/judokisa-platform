@@ -28,6 +28,8 @@ interface PageShellBaseProps {
   home: { href: string; label: string };
   /** Accessible name of the main navigation, e.g. "Päävalikko". */
   navLabel: string;
+  /** Says what the whole site is, above the header of every page: a test site. */
+  siteNotice?: { title: string; text: string } | undefined;
   /** Footer text next to the logo, naming the site and the organisation. */
   footer?: ReactNode;
   /** Footer text at the far end on the web, below on the phone. */
@@ -186,7 +188,7 @@ function WebNavigation(props: NavigationProps & { navLabel: string }) {
  * and the bottom bar; web: 72 px header, 40 px gutters and 1240 px max width (§4.3).
  */
 export function PageShell(props: PageShellProps) {
-  const { skipLinkLabel, home, navLabel, footer, footerNote, children } = props;
+  const { skipLinkLabel, home, navLabel, siteNotice, footer, footerNote, children } = props;
   // Where Valikko was opened from: from the header, the bar is hidden.
   const [menu, setMenu] = useState<"bar" | "header" | null>(null);
   const hasBar = props.bottomNav !== false;
@@ -215,6 +217,13 @@ export function PageShell(props: PageShellProps) {
       >
         {skipLinkLabel}
       </a>
+      {siteNotice && (
+        <aside aria-label={siteNotice.title} className="bg-warning-bg text-warning-notice">
+          <p className="mx-auto max-w-page px-4 py-2 text-meta lg:px-10">
+            <strong>{siteNotice.title}</strong> {siteNotice.text}
+          </p>
+        </aside>
+      )}
       <header data-surface="navy" className="bg-navy-600 text-on-navy">
         <div className={CONTAINER}>
           {back && (

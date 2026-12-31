@@ -45,6 +45,7 @@ type Extra = {
   section?: "competitions" | "search" | "personal";
   currentHref?: string;
   bottomNav?: boolean;
+  siteNotice?: { title: string; text: string };
   back?: { href: string; label: string; arrowLabel: string; arrowOnly?: boolean };
 };
 
@@ -90,6 +91,23 @@ const current = (container: HTMLElement) =>
     .queryAllByRole("link")
     .filter((element) => element.hasAttribute("aria-current"))
     .map((element) => `${element.textContent}:${element.getAttribute("aria-current") ?? ""}`);
+
+describe("the notice of a test site", () => {
+  it("is a labelled landmark before the header, after the skip link", async () => {
+    const siteNotice = { title: "Testisivusto.", text: "Tiedot ovat keksittyjä." };
+    render(shell({ siteNotice }));
+    const notice = screen.getByRole("complementary", { name: "Testisivusto." });
+    assert.equal(notice.textContent, "Testisivusto. Tiedot ovat keksittyjä.");
+    assert.equal(notice.nextElementSibling, screen.getByRole("banner"));
+    assert.equal(notice.previousElementSibling?.textContent, "Siirry sisältöön");
+    await assertAccessible();
+  });
+
+  it("is absent without the prop", () => {
+    render(shell());
+    assert.equal(screen.queryByRole("complementary"), null);
+  });
+});
 
 describe("the bottom bar (BR-UI-011, BR-UI-012, BR-UI-013)", () => {
   it("is a nav landmark with Kilpailut, Haku, Omat and Valikko, signed in or out", () => {
