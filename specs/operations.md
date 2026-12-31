@@ -119,7 +119,7 @@ Alerts go to the operator contact (Q18) by email; the competition-day alerts als
 | Backup | No successful backup or copy in the last 26 hours | High |
 | Results upload failing | A results client of a live competition gets errors for 5 minutes, or a live competition receives no upload for 15 minutes | Critical (competition day) |
 | Email | Bounce rate over 4 % or complaint rate over 0.08 % (below the levels where Amazon SES suspends sending) | High |
-| Cost | Monthly forecast over 80 % and 100 % of the budget per account | Medium |
+| Cost | Monthly forecast over 80 % and 100 % of the budget per account, or 80 % of it spent: AWS has no forecast for about the first five weeks | Medium |
 | Security | Root account sign-in; changes to IAM or to the audit table's grants; WAF blocking an unusual volume | High |
 
 **Competition-day dashboard:** one CloudWatch dashboard with availability, error rate, latency, results uploads per live competition, email delivery and job queues. It stands in for the status page (§4.20) until that is built.
@@ -190,7 +190,7 @@ Cached public pages served by CloudFront do not count against the API limits.
 
 ## 12. Cost monitoring
 
-- A budget with alerts per AWS account (section 7).
+- A budget with alerts per AWS account (section 7). Staging has $20 a month, and the federation's IT admin gets the alerts (Markus, 31.12.2026).
 - Fixed monthly costs are listed with their reason in [architecture.md §7](architecture.md#7-cost-guardrails).
 - A monthly cost review by the operator; any new fixed cost needs a reason in architecture.md before it is added.
 - Preview environments must cost close to nothing when idle; a preview stack older than 14 days without a commit is deleted.
