@@ -50,8 +50,18 @@ const CODE = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$/;
 const CODE_MAX = 64;
 /** Error class names such as `TypeError`. */
 const ERROR_TYPE = /^[A-Z][A-Za-z0-9]{0,63}$/;
+/** What PostgreSQL calls an error: five characters. Each has a digit, so no name can pass for one. */
+const SQL_STATE = /^(?=.*\d)[0-9A-Z]{5}$/;
 /** A stack location reduced to `file.ts:12:5`. */
 const LOCATION = /^[A-Za-z0-9_.-]{1,100}:\d{1,6}:\d{1,6}$/;
+/** A line of a stack trace that has a place. */
+const FRAME = /^\s+at .*?([^/\\():\s]+):(\d+):(\d+)\)?$/;
+/**
+ * Places that don't tell which code failed: libraries, Node.js itself, and the two wrappers in
+ * packages/db that every query goes through.
+ */
+const PASSED_THROUGH =
+  /[/\\]node_modules[/\\]|\bnode:|[/\\]packages[/\\]db[/\\]src[/\\](?:transaction|reads)\.ts:/;
 /** Field names: camelCase, written in the source code. */
 const KEY = /^[a-z][a-zA-Z0-9]{0,63}$/;
 
@@ -111,12 +121,28 @@ export function code<const T extends string>(value: Literal<T>): LogCode {
   return isCode(value) ? (value as string as LogCode) : INVALID_CODE;
 }
 
-/** The error's class name and where it was thrown. Never its message, which can hold request data. */
-export function errorFields(error: unknown): { errorType: LogCode; errorAt: LogCode | null } {
-  const name = error instanceof Error ? error.name : "NonError";
-  const errorType = (ERROR_TYPE.test(name) ? name : "UnknownError") as LogCode;
-  const stack = error instanceof Error && typeof error.stack === "string" ? error.stack : "";
-  return { errorType, errorAt: firstFrame(stack) };
+export type ErrorFields = {
+  readonly errorType: LogCode;
+  /** Only for a database error: `sqlstate_42p01` means that a table is missing. */
+  readonly sqlState?: LogCode;
+  readonly errorAt: LogCode | null;
+};
+
+/**
+ * The error's class name, a database error's code, and the place in our own code. Never its
+ * message or other fields, which can hold request data.
+ */
+export function errorFields(error: unknown): ErrorFields {
+  if (!(error instanceof Error)) return { errorType: "NonError" as LogCode, errorAt: null };
+  const given = "code" in error && typeof error.code === "string" ? error.code : "";
+  const fromDatabase = SQL_STATE.test(given);
+  // The name of PostgreSQL's own errors is "error", which says nothing.
+  const unnamed = fromDatabase ? "DatabaseError" : "UnknownError";
+  return {
+    errorType: (ERROR_TYPE.test(error.name) ? error.name : unnamed) as LogCode,
+    ...(fromDatabase ? { sqlState: `sqlstate_${given.toLowerCase()}` as LogCode } : {}),
+    errorAt: errorPlace(typeof error.stack === "string" ? error.stack : ""),
+  };
 }
 
 export interface Logger {
@@ -240,14 +266,14 @@ function isSafeValue(key: string, value: unknown): value is LogValue {
   }
 }
 
-/** `at fn (/path/to/file.ts:12:5)` → `file.ts:12:5`; only the file name, no directories. */
-function firstFrame(stack: string): LogCode | null {
-  for (const line of stack.split("\n")) {
-    const match = /^\s+at .*?([^/\\():\s]+):(\d+):(\d+)\)?$/.exec(line);
-    if (match) {
-      const location = `${match[1] ?? ""}:${match[2] ?? ""}:${match[3] ?? ""}`;
-      return LOCATION.test(location) ? (location as LogCode) : null;
-    }
-  }
-  return null;
+/**
+ * `at fn (/path/to/file.ts:12:5)` → `file.ts:12:5`; only the file name, no directories. The first
+ * place in our own code after the database wrappers, or the very first one if there is none.
+ */
+function errorPlace(stack: string): LogCode | null {
+  const frames = stack.split("\n").filter((line) => FRAME.test(line));
+  const frame = frames.find((line) => !PASSED_THROUGH.test(line)) ?? frames[0] ?? "";
+  const [, file = "", line = "", column = ""] = FRAME.exec(frame) ?? [];
+  const location = `${file}:${line}:${column}`;
+  return LOCATION.test(location) ? (location as LogCode) : null;
 }
