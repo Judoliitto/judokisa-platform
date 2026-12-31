@@ -45,6 +45,8 @@ interface Events {
    * ended (`status = expired`, `end_reason = turned_18`), and without ended requests.
    */
   "NTF-ID-015": { readonly delegationIds: readonly string[] };
+  /** An Administrator made a claim invitation: tell the minor's guardians. */
+  "NTF-ID-016": { readonly invitationId: string };
 }
 
 export type NotificationId = keyof Events;

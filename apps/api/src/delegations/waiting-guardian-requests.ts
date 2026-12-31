@@ -1,5 +1,6 @@
 // BR-ADM-019/021/022: derive waiting requests from the current family and account state.
 import { guardianApprovalMethod, type AccountPrincipal } from "@judokisa/authz";
+import type { Tx } from "@judokisa/db";
 import { version } from "../competitions/version.ts";
 import { finnishToday } from "../principal.ts";
 import type { Database } from "../route.ts";
@@ -21,7 +22,7 @@ interface WaitingRequestRow {
 
 /** Requests only an Administrator could approve now. The delivery path can check a single ID. */
 export async function loadWaitingGuardianRequests(
-  db: Database,
+  db: Tx,
   now: Date,
   requestId: string | null = null,
 ) {

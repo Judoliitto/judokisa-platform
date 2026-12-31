@@ -1,5 +1,5 @@
 // The texts about guardian links and claim invitations, in every case and both languages
-// (features/notifications.md BR-NTF-013 to BR-NTF-018). Who gets them is in
+// (features/notifications.md BR-NTF-013 to BR-NTF-019). Who gets them is in
 // integration/family-notifications.test.ts.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -69,6 +69,10 @@ const cases = (["fi", "en"] as const).flatMap((language) => {
         }),
       ),
     ),
+    text(
+      "NTF-ID-016",
+      catalog["NTF-ID-016"].templates[language]({ ...invitation, kind: "admin_invite" }),
+    ),
     ...KINDS.flatMap((kind) => [
       text(
         `NTF-ID-007 ${kind}`,
@@ -84,7 +88,7 @@ const cases = (["fi", "en"] as const).flatMap((language) => {
 
 describe("family notification texts", () => {
   it("AC-NTF-016: no subject holds a name, and no text a missing value", () => {
-    assert.equal(cases.length, 38);
+    assert.equal(cases.length, 40);
     for (const { name, subject, text } of cases) {
       assert.ok(subject && text, name);
       assert.doesNotMatch(subject, /Aino|Tiina|Koskinen|Eetu|Sanna|Lehtinen/, name);

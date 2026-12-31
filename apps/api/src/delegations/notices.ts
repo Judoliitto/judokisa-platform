@@ -10,6 +10,8 @@ import type { Tx } from "@judokisa/db";
 import { ageOn } from "../principal.ts";
 import { loadGuardianFamilyInvolvement } from "./administered-links.ts";
 import { effectiveDelegation, loadGuardianLinks } from "./effective.ts";
+import { requestExpiresAt } from "./open-requests.ts";
+import { loadWaitingGuardianRequests } from "./waiting-guardian-requests.ts";
 
 export interface GuardianLink {
   readonly id: string;
@@ -24,6 +26,7 @@ export interface GuardianLink {
   readonly childId: string;
   readonly guardianId: string;
   readonly requestedByAccountId: string;
+  readonly requestedAt: Date;
 }
 
 /** The guardian links and requests with these IDs, in any status. Other types are left out. */
@@ -39,7 +42,7 @@ export async function loadGuardianLinksById(
             ${effectiveDelegation("guardian", { link: "d", subject: "c", today: "$2" })} AS effective,
             c.date_of_birth::text AS birth, d.subject_person_id AS "childId",
             d.delegate_person_id AS "guardianId",
-            d.requested_by_account_id AS "requestedByAccountId"
+            d.requested_by_account_id AS "requestedByAccountId", d.requested_at AS "requestedAt"
        FROM delegations d JOIN persons c ON c.id = d.subject_person_id
       WHERE d.id = ANY($1::uuid[]) AND d.type = 'guardian'
       ORDER BY d.id`,
@@ -52,15 +55,24 @@ export async function loadGuardianLinksById(
 }
 
 /**
- * Who may approve the request now, and as whom: the same rule as for the decision itself
- * (`guardianApprovalMethod`). A club can't vouch yet, so its representatives are not here (Q134).
+ * Who is told of an open request: family members who may approve it, or Administrators
+ * who may approve it when it waits for one (BR-NTF-014).
  */
 export async function loadApprovers(
   tx: Tx,
-  { childId, guardianId, requestedByAccountId }: GuardianLink,
+  request: GuardianLink,
   today: string,
   now: Date,
 ): Promise<{ accountId: string; method: ApprovalMethod }[]> {
+  const { childId, guardianId, requestedByAccountId } = request;
+  if (
+    request.status !== "requested" ||
+    !request.childIsMinor ||
+    requestExpiresAt(request.requestedAt).getTime() <= now.getTime()
+  )
+    return [];
+
+  const waits = (await loadWaitingGuardianRequests(tx, now, request.id)).length > 0;
   const guardianIds = (await loadGuardianLinks(tx, [childId], today)).map(
     (link) => link.guardianId,
   );
@@ -76,15 +88,17 @@ export async function loadApprovers(
        FROM accounts a JOIN persons p ON p.id = a.person_id
       WHERE a.status = 'active'
         AND (a.person_id = ANY($1::uuid[])
-             OR a.id IN (SELECT account_id FROM federation_roles WHERE role = 'administrator'))
+             OR ($2 AND a.id IN (SELECT account_id FROM federation_roles WHERE role = 'administrator')))
       ORDER BY a.id`,
-    [[childId, ...guardianIds]],
+    [[childId, ...guardianIds], waits],
   );
   const involved = new Set(
     (
       await loadGuardianFamilyInvolvement(
         tx,
-        rows.filter(({ administrator }) => administrator).map(({ person_id }) => person_id),
+        waits
+          ? rows.filter(({ administrator }) => administrator).map(({ person_id }) => person_id)
+          : [],
         [childId],
         now,
       )
@@ -110,7 +124,7 @@ export async function loadApprovers(
         delegatePersonId: guardianId,
         requestedByAccountId,
       },
-      involved.has(row.person_id),
+      waits ? involved.has(row.person_id) : undefined,
     );
     return method ? [{ accountId: row.account_id, method }] : [];
   });

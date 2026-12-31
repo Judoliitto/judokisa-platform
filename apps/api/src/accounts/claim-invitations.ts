@@ -178,6 +178,8 @@ export function createClaimInvitation(
     await insertClaimInvitation(tx, invitation, now);
     await auditInvitation(tx, "claim_invitation_created", invitation, actor, now, checked.value);
     await notifications.notify(tx, { id: "NTF-ID-007", invitationId: invitation.id });
+    if (kind === "admin_invite")
+      await notifications.notify(tx, { id: "NTF-ID-016", invitationId: invitation.id });
     const response = JSON.stringify({ invitationId: invitation.id });
     await rememberCreation(tx, key, nextId, previous?.id, requestHash, response, now);
     const saved = await loadClaimInvitation(tx, { id: invitation.id });
