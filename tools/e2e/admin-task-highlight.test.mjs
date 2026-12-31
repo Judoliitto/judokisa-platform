@@ -14,6 +14,7 @@ import {
   web,
   withRequestRestored,
 } from "./admin.mjs";
+import { setTextSize } from "./checks.mjs";
 
 const PATH = "/yllapito/pyynnot";
 const VIDEO = "/kilpailut/lahden-marraskuun-judo-2026/video";
@@ -177,6 +178,33 @@ it("AC-ADM-019: a slow count moves no existing navigation or Omat content", asyn
       assert.equal(await notice(page).count(), 0);
       assert.deepEqual(await registrations.boundingBox(), position);
       assert.deepEqual(await links(), before);
+    } finally {
+      resolve();
+    }
+  });
+});
+
+it("AC-ADM-019: the header Valikko count fits at 320 px with text at 200 %", async () => {
+  const narrow = { width: 320, height: 844 };
+  await signedInAs(browser, "Kaisa Nieminen", narrow, async (page) => {
+    await setTextSize(page, 200);
+    const { promise, resolve } = Promise.withResolvers();
+    await page.route(TASKS, async (route) => {
+      await promise;
+      await route.fulfill({ json: { items: [{ kind: "guardian_request", count: 112 }] } });
+    });
+    try {
+      await page.goto(origin + "/hallinta/kilpailut/uusi", { waitUntil: "domcontentloaded" });
+      await page.getByRole("button", { name: "Luo luonnos" }).waitFor();
+      const before = banner(page).getByRole("button", { name: "Valikko", exact: true });
+      const position = await before.boundingBox();
+      assert.ok(position);
+      resolve();
+      const after = banner(page).getByRole("button", { name: /Valikko.*112 odottaa päätöstä/ });
+      await after.getByText("99+", { exact: true }).waitFor();
+      assert.match(await after.innerText(), /Valikko$/);
+      assert.deepEqual(await after.boundingBox(), position);
+      await assertFineAt(page);
     } finally {
       resolve();
     }
