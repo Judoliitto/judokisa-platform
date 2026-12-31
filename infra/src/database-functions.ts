@@ -173,6 +173,11 @@ export function createDatabaseFunctions(
     },
   });
 
+  // Where nothing but sample data is kept. The workflow Reset staging starts it.
+  if (withSampleData.includes(stack)) {
+    run("database-reset", "reset", setup, setupRights, logs.database, setupCode, 600, settings);
+  }
+
   const asApi = { DSQL_USER: apiRole, DSQL_SCHEMA: schema };
   run("database-check", "check", api, apiRights, logs.api, code, 120, asApi);
 

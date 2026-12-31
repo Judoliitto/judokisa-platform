@@ -1,0 +1,49 @@
+# Empties staging's database and loads the sample data again (infra/README.md "Resetting the
+# database"). The logs are public. AWS_ACCOUNT_ID is a secret only so that GitHub masks it.
+name: Reset staging
+
+on:
+  schedule:
+    # Mondays at 5.17 in Finland, 6.17 in summer. Not on the hour, when GitHub is busy.
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+# The same queue as Deploy staging, so the two never run at once. A deploy that waits keeps its
+# place in it.
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+  queue: max
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: eu-north-1
+  AWS_ACCOUNT_ID: ${{ secrets.AWS_STAGING_ACCOUNT_ID }}
+
+jobs:
+  reset:
+    name: Reset
+    # The environment accepts only main. On another branch this says so without an error.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Sign in with the deploy role
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/judokisa-deploy
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
+      - name: Empty the database and load the sample data
+        run: infra/functions/reset.sh staging
+      - name: Call the API from the internet
+        run: |
+          address=$(aws apigatewayv2 get-apis --query "Items[?Name=='judokisa-staging-api'].ApiEndpoint" --output text)
+          infra/functions/call-api.sh "$address"

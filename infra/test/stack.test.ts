@@ -53,6 +53,9 @@ for (const environment of environments) {
     assert.deepEqual(functions.map(({ name, props }) => [name, props.role]).sort(), [
       ["api", "arn:aws:iam/role:Role:api"],
       ["database-check", "arn:aws:iam/role:Role:api"],
+      ...(environment === "staging"
+        ? [["database-reset", "arn:aws:iam/role:Role:database-setup"]]
+        : []),
       ["database-setup", "arn:aws:iam/role:Role:database-setup"],
     ]);
     // Only our API Gateway can start the API, and nothing but CI's own right the other functions.
