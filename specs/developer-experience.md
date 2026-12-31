@@ -276,7 +276,7 @@ Verifies: `BR-DEV-004`, `BR-DEV-005`
 
 ```gherkin
 Given the API configured for staging with mock sign-in enabled
-When a visitor signs in with the shortcut for Jari Mäkelä
+When a visitor signs in as Jari Mäkelä with "Sign in with another email"
 Then he is signed in with his own rights only
 And a token signed with a developer's local key is answered with 401
 Given the API configured for production with mock sign-in enabled
