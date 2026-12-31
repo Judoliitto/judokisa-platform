@@ -131,7 +131,7 @@ For the exact resources, see the log of the last run of Deploy staging, or `.pul
 
 ## The API
 
-**Package.** The deploy builds it from `apps/api` ([lambda-package.ts](../apps/api/bundle/lambda-package.ts)). To try it without AWS, run `pnpm infra:package`.
+**Package.** The deploy builds it from `apps/api` ([lambda-package.ts](../apps/api/bundle/lambda-package.ts)). To try it and the website's package without AWS, run `pnpm infra:package`.
 
 **Address.** It is in the log of each deploy, in the step "Call the API from the internet". AWS makes a new address for a new API, and apps contain the address, so Pulumi's `protect` stops a deploy that would delete or replace it. It isn't a lock in AWS.
 

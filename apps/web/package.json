@@ -4,15 +4,21 @@
   "private": true,
   "type": "module",
   "license": "EUPL-1.2",
+  "exports": {
+    "./lambda-package": "./bundle/lambda-package.ts"
+  },
   "scripts": {
     "dev": "node --inspect=127.0.0.1:${JUDOKISA_INSPECT_PORT:-9229} --conditions=development node_modules/@react-router/dev/bin.cjs dev",
     "dev:debug": "node --inspect --conditions=development node_modules/@react-router/dev/bin.cjs dev",
     "build": "react-router build",
     "start": "react-router-serve ./build/server/index.js",
     "typecheck": "react-router typegen && tsc",
-    "test": "react-router build && node --test \"src/**/*.test.ts\""
+    "test": "react-router build && node --test \"src/**/*.test.ts\"",
+    "test:package": "react-router build && node --env-file-if-exists=../../.env.local --test \"test/package/*.test.ts\"",
+    "test:integration": "pnpm test:package"
   },
   "dependencies": {
+    "@hono/aws-lambda": "1.0.4",
     "@judokisa/api-client": "workspace:*",
     "@judokisa/db": "workspace:*",
     "@judokisa/format": "workspace:*",
@@ -22,6 +28,7 @@
     "@react-router/node": "8.5.5",
     "@react-router/serve": "8.5.5",
     "@scalar/api-reference": "1.89.0",
+    "hono": "5.0.3",
     "isbot": "5.2.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -34,6 +41,7 @@
     "@types/node": "^24.19.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
     "typescript": "~6.0.3",
     "vite": "8.4.4"
   }

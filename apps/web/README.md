@@ -20,6 +20,11 @@ Environment:
 | `JUDOKISA_ENV` | `local` in the dev server; `production` in a built server | `local`, `preview`, `staging` or `production`. Decides which development features may run. In `preview` and `staging` every page says that this is a test site and asks search engines not to index it |
 | `JUDOKISA_DEV_UI_CATALOGUE` | `on` locally and in preview, else `off` | The component catalogue at `/_dev/ui`. Set to `on` in staging or production, the server refuses to start (BR-UI-010) |
 
+- **On Lambda:** `src/lambda.ts` starts the same build behind API Gateway
+  ([ADR-0007](../../specs/adr/0007-language-and-frontend.md)). `bundle/lambda-package.ts` makes the
+  function's files from `build/`, and `pnpm infra:package` tests them in AWS's container image. The
+  static files in `build/client` aren't in the package.
+- **Errors:** outside the local stack `src/entry.server.tsx` logs only an error's kind and place.
 - **Languages:** Finnish at `/`, English under `/en` (ADR-0007, slice-0 results). Texts live
   in `src/i18n/messages/fi.json` and `en.json`; `pnpm translations` checks them.
 - **API:** use `serverApi` (`src/lib/api.server.ts`) in loaders and actions, `browserApi`
