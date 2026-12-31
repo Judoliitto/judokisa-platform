@@ -111,6 +111,7 @@ Recorded as each part of the check is done.
 - **The website on Lambda: the same adapter from Hono** (#992, 31.12.2026), around React Router's own request handler. Lambda Web Functions were looked at again: the newest Pulumi provider is still 7.58. The package is one file of 3 MB, built from the same build that `react-router-serve` runs. The static files stay out of it, and so does the viewer of `/api-docs`, which only a browser loads and which made the package 17 MB.
   - **CloudFront must send the visitor's host name in `x-forwarded-host`,** in place of what the visitor sent. React Router refuses a posted form whose `Origin` isn't the request's own address, and the search without JavaScript is such a form (BR-REC-011).
   - **A page is sent in one piece,** not streamed. #994 measures whether streaming is worth a change.
+  - **CloudFront reaches it through API Gateway,** not a function URL (#994, 31.12.2026). To keep a function URL private, CloudFront signs each request, and then a browser must send a hash of a posted form, which it can't do without JavaScript.
   - **Errors are logged by kind and place only,** in `entry.server.tsx`. React Router's default writes whole errors.
 
 ## To verify in slice 0

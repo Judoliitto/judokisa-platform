@@ -43,15 +43,19 @@ A broken rule stops the check, the preview and the deploy, and the message names
 
 ## What runs on staging
 
-The API at a public address, its database with the sample data, and the functions that prepare, check and reset the database. An email tells when the costs grow. The website isn't there yet.
+The whole site at one public address, the API behind it, its database with the sample data, and the functions that prepare, check and reset the database. An email tells when the costs grow.
 
 ```mermaid
 flowchart LR
   internet([Internet])
   deploy([Deploy])
   weekly([Reset staging,<br/>weekly or by hand])
+  cdn[CloudFront<br/>the site's address, shared cache]
   subgraph aws["AWS staging account, eu-north-1"]
-    gateway[API Gateway<br/>public address, request limit]
+    files[(Static files<br/>S3)]
+    webgateway[API Gateway web<br/>request limit]
+    web[web<br/>Lambda]
+    gateway[API Gateway api<br/>public address, request limit]
     api[api<br/>Lambda]
     setup[database-setup<br/>Lambda]
     check[database-check<br/>Lambda]
@@ -61,7 +65,15 @@ flowchart LR
     cost[Cost alert<br/>AWS Budgets]
   end
   admin([Federation IT])
-  internet -- HTTPS --> gateway
+  internet -- HTTPS --> cdn
+  internet -- apps --> gateway
+  cdn -- /assets/ --> files
+  cdn -- /api/ --> gateway
+  cdn -- pages --> webgateway
+  webgateway -- starts --> web
+  web -- reads through --> gateway
+  web -- writes --> logs
+  deploy -- uploads --> files
   gateway -- starts --> api
   api -- as judokisa_api --> db
   api -- writes --> logs
@@ -79,16 +91,19 @@ flowchart LR
 
 | Resource | What it is for | Who can use it | Code |
 |---|---|---|---|
+| CloudFront | [The site's address](#the-website). Sends each request to the pages, the API or the static files, and keeps the answers that allow it | Anybody on the internet | [website.ts](src/website.ts), [viewer-request.js](src/viewer-request.js) |
+| Static files | The website's scripts, styles, fonts and pictures, in the private bucket `judokisa-web-staging-…` | CloudFront reads them. The deploy role writes them | [website.ts](src/website.ts) |
+| `web` | Makes the pages. Its IAM role, `judokisa-app-staging-web`, may only write logs: it reads through the API, like any visitor | API Gateway, through an address of its own with the same limit as the API's. The deploy role | [website.ts](src/website.ts) |
 | API Gateway | The API's public address. Passes every request to `api`, at most 20 a second and 40 at once for all callers together | Anybody on the internet | [api.ts](src/api.ts) |
 | `api` | [The API](#the-api). Uses the IAM role `judokisa-app-staging-api`, which may connect to the database only as `judokisa_api` (`dsql:DbConnect`) | Only API Gateway, and the deploy role | [api.ts](src/api.ts) |
 | Database | [The database](#the-database). Has the sample data | The IAM roles of the functions, with two database roles | [database.ts](src/database.ts) |
 | `database-setup` | Runs the [migrations](#migrations-and-sample-data), makes the API's database role, corrects its rights and loads the sample data. Its IAM role, `judokisa-app-staging-database-setup`, may connect as `admin` (`dsql:DbConnectAdmin`) | The deploy role, which starts it inside the deploy | [database-functions.ts](src/database-functions.ts) |
 | `database-check` | Shows that the API's role can connect, and can't make tables. It uses the IAM role of `api` | The deploy role | [database-functions.ts](src/database-functions.ts) |
 | `database-reset` | [Empties the database](#resetting-the-database) and loads the sample data again. Exists only on staging. It uses the IAM role of `database-setup` | The deploy role | [database-functions.ts](src/database-functions.ts) |
-| Logs | Two log groups, kept for 30 days: `/judokisa/staging/api` (`api-logs` in the code) and `/judokisa/staging/database` (`database-logs`) | `api` and `database-check` write to the first, with the API's role, and `database-setup` and `database-reset` to the second. People with access to the account read them | [logging.ts](src/logging.ts) |
+| Logs | Three log groups, kept for 30 days: `/judokisa/staging/api` (`api-logs` in the code), `/judokisa/staging/database` (`database-logs`) and `/judokisa/staging/web` (`web-logs`). CloudFront keeps no log of visits | `api` and `database-check` write to the first, with the API's role, `database-setup` and `database-reset` to the second and `web` to the third. People with access to the account read them | [logging.ts](src/logging.ts) |
 | Cost alert | [Sends an email](#the-cost-alert) when the account's costs grow | Nobody calls it. AWS Budgets follows the bill of the whole account | [cost-alert.ts](src/cost-alert.ts) |
 
-**Not built yet:** the website with CloudFront, sign-in, email and nightly jobs ([slices 0b to 0d](../specs/delivery-plan.md#slice-0b--cloud-foundation)).
+**Not built yet:** sign-in, email and nightly jobs ([slices 0b to 0d](../specs/delivery-plan.md#slice-0b--cloud-foundation)).
 
 ### How a change gets there
 
@@ -129,7 +144,9 @@ For the exact resources, see the log of the last run of Deploy staging, or `.pul
 
 1. **Ready to deploy?** The checks on `main` have passed, `main` has nothing newer, and something other than documentation has changed since the last deploy. The log says why a commit was let through or not. Checks and Local stack each start a run, so the first of the two normally ends here ([deploy-gate.mjs](../tools/ci/deploy-gate.mjs)).
 2. **Preview** compares the code with the state and runs the [policies](policy/index.ts). It also tries to delete the database, only as a preview, which the lock must stop. If anything fails, nothing is deployed.
-3. **Deploy** makes the changes with the same policies. It starts `database-setup` before it updates the API, so new code never runs without its tables, and a failed migration leaves the old code running. Then it starts `database-check` and calls the API from the internet, which must answer with rows from the database ([call-api.sh](functions/call-api.sh)).
+3. **Deploy** makes the changes with the same policies. It starts `database-setup` before it updates the API, so new code never runs without its tables, and a failed migration leaves the old code running. Then it starts `database-check`, calls the API from the internet, which must answer with rows from the database ([call-api.sh](functions/call-api.sh)), and opens the site through CloudFront ([call-site.sh](functions/call-site.sh)).
+
+The website's static files are uploaded before Pulumi updates the pages, because new pages need them at once ([upload-website.sh](functions/upload-website.sh)).
 
 **By hand:** use **Actions → Deploy staging → Run workflow**. This deploys the newest `main`, also when only documentation has changed.
 
@@ -138,6 +155,20 @@ For the exact resources, see the log of the last run of Deploy staging, or `.pul
 **Public logs:** they show each resource and the kind of change, but no property values.
 
 **Secrets:** `Pulumi.staging.yaml` has plain settings only. The key for secret values is encrypted with KMS and kept in the state. `PULUMI_FALLBACK_TO_STATE_SECRETS_MANAGER` tells Pulumi to read it from there.
+
+## The website
+
+**Address.** It is in the log of each deploy, in the step "Open the site through CloudFront". Pulumi's `protect` stops a deploy that would replace the distribution, because a new one gets a new address. A domain of our own comes with slice 8d.
+
+**What goes where.** `/api/…` goes to the API, `/assets/…` and the icon to the bucket, and everything else to the pages. `/api-docs` is a page.
+
+**The shared cache.** The answer's own `Cache-Control` decides ([conventions §10](../specs/api/conventions.md#10-caching)), and an answer without one isn't kept. A request with an app key, a session or any cookie always goes to our server: [viewer-request.js](src/viewer-request.js) gives it a cache key that nobody else has. Each deploy tries this.
+
+**The visitor's host name.** The same function writes it into `x-forwarded-host`, in place of what the visitor sent. The website needs it to accept a posted form (ADR-0007).
+
+**Static files are never deleted,** so a page that is already open keeps working after a deploy. The names in `assets/` change with the contents, and a version has under 8 MB. They can be deleted by hand if they ever add up.
+
+**Limits.** The pages and the API each let through 20 requests a second, for all visitors together. A page that reads from the API counts in both, and uses two of the account's simultaneous Lambda runs ([#977](https://github.com/Judoliitto/judokisa-platform/issues/977)).
 
 ## The API
 

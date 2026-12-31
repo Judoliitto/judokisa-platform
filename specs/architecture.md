@@ -120,8 +120,8 @@ Use **AWS eu-north-1 (Stockholm)** and copy backups to a second EU region ([ADR-
 
 | Building block | AWS service | Notes |
 |---|---|---|
-| CDN + WAF | CloudFront, AWS WAF | WAF has a fixed base cost — keep the rule set small |
-| Web frontend | Static assets on S3 via CloudFront; public pages server-rendered in Lambda (Lambda Web Adapter) and cached by CloudFront; signed-in screens rendered in the browser | ADR-0007 (React Router v8) |
+| CDN + WAF | CloudFront, AWS WAF | One address for pages, static files and the API. Billed by use, with no fixed cost. WAF comes later (slice 11) and has a fixed base cost — keep the rule set small |
+| Web frontend | Static assets on S3 via CloudFront; public pages server-rendered in Lambda behind API Gateway and cached by CloudFront; signed-in screens rendered in the browser | ADR-0007 (React Router v8) |
 | API, authorization, domain modules | API Gateway HTTP API + Lambda | One backend codebase |
 | Identity service | Cognito Essentials, behind our own sign-in screens; email one-time code, passkeys, Google, Apple, Microsoft (OpenID Connect federation) | ADR-0004 |
 | Results ingest | Same API (separate route group and credentials); raw uploads to S3 with versioning | ADR-0006 |
@@ -171,7 +171,7 @@ OWASP ASVS level 2 (§7). Architecture-level controls:
 | One KMS key per account | Encrypts the secret values in the Pulumi state (ADR-0008) | About $1 a month |
 | *(more after ADR-0002–0004)* | | |
 
-**The API's usage cost has a ceiling:** API Gateway lets through about 20 requests a second in staging, which would be 52 million a month. At that rate all month, API Gateway, Lambda and logs would cost very roughly $100 to $200, from AWS's example prices for the US (30.12.2026), without the database. Normal use costs cents. An email tells when the costs of staging approach $20 a month ([infra/README.md](../infra/README.md#the-cost-alert)).
+**The API's usage cost has a ceiling:** API Gateway lets through about 20 requests a second in staging, which would be 52 million a month. At that rate all month, API Gateway, Lambda and logs would cost very roughly $100 to $200, from AWS's example prices for the US (30.12.2026), without the database. Normal use costs cents. The website has the same limit of its own, so the two together could cost about twice that. CloudFront's own traffic has no ceiling before WAF (slice 11), but its first 1 TB and 10 million requests a month are free. An email tells when the costs of staging approach $20 a month ([infra/README.md](../infra/README.md#the-cost-alert)).
 
 ## 8. Decisions
 

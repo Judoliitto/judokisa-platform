@@ -17,6 +17,7 @@
     "@aws-sdk/dsql-signer": "3.1197.0",
     "@judokisa/api": "workspace:*",
     "@judokisa/db": "workspace:*",
+    "@judokisa/web": "workspace:*",
     "@pulumi/aws": "7.58.0",
     "@pulumi/policy": "1.22.0",
     "@pulumi/pulumi": "3.283.0",
