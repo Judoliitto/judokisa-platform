@@ -16,7 +16,7 @@ import type { Route } from "./+types/welcome";
 export const handle: PageHandle = { section: "personal" };
 
 export function loader() {
-  if (webConfig.environment !== "local") throw data(null, { status: 404 });
+  if (!webConfig.mockSignIn) throw data(null, { status: 404 });
   // The calendar's last date comes from the injectable clock, as the server's check does.
   return { today: finnishToday(webConfig.clock.now()) };
 }

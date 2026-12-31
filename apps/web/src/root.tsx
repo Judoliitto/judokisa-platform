@@ -24,7 +24,7 @@ export const links: Route.LinksFunction = () => [
 ];
 
 export function loader() {
-  return { local: webConfig.environment === "local", testSite: webConfig.testSite };
+  return { canSignIn: webConfig.mockSignIn, testSite: webConfig.testSite };
 }
 
 /** What a page sets on the error it throws, e.g. its 404: the error page is drawn here. */
@@ -48,7 +48,7 @@ export function Layout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <IntlProvider locale={locale} messages={MESSAGES[locale]} timeZone={TIME_ZONE}>
-          <AppShell local={site?.local ?? false} testSite={testSite}>
+          <AppShell canSignIn={site?.canSignIn ?? false} testSite={testSite}>
             {children}
           </AppShell>
         </IntlProvider>

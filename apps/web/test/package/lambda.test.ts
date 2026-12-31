@@ -2,7 +2,9 @@
 // API that reads the local stack's database (ADR-0008 "Test loop"). Needs `pnpm bootstrap`.
 import assert from "node:assert/strict";
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { generateKeyPairSync } from "node:crypto";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createServer as createHttpServer } from "node:http";
 import { createServer, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -57,6 +59,12 @@ describe("the website's Lambda package", () => {
   let container = "";
   let address = "";
   let server: ChildProcess | undefined;
+  /** Stands in for AWS Parameter Store, which has the key of mock sign-in. */
+  const parameterStore = createHttpServer((_, response) => {
+    const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+    const Value = privateKey.export({ type: "pkcs8", format: "pem" });
+    response.end(JSON.stringify({ Parameter: { Value } }));
+  });
   let files: Record<string, string> = {};
 
   /** Sends a request as API Gateway does (payload format 2.0). */
@@ -89,6 +97,8 @@ describe("the website's Lambda package", () => {
   before(async () => {
     files = await lambdaPackage();
     const port = await freePort();
+    await new Promise<void>((resolve) => parameterStore.listen(0, "127.0.0.1", resolve));
+    const { port: storePort } = parameterStore.address() as AddressInfo;
     // Not "local", so that it listens on every interface and the container can reach it.
     server = spawn(process.execPath, ["src/main.ts"], {
       cwd: api,
@@ -98,12 +108,19 @@ describe("the website's Lambda package", () => {
         DATABASE_URL: process.env["DATABASE_URL"] ?? "",
         JUDOKISA_ENV: "staging",
         JUDOKISA_API_ACCESS: "open",
+        JUDOKISA_MOCK_SIGN_IN: "on",
+        JUDOKISA_MOCK_SIGN_IN_KEY: "/judokisa/staging/mock-sign-in-key",
+        AWS_REGION: "eu-north-1",
+        AWS_ACCESS_KEY_ID: "made-up",
+        AWS_SECRET_ACCESS_KEY: "made-up",
+        AWS_ENDPOINT_URL_SSM: `http://127.0.0.1:${String(storePort)}`,
         PORT: String(port),
       },
     });
     for (const [path, content] of Object.entries(files)) writeFileSync(join(folder, path), content);
     const settings = {
       JUDOKISA_ENV: "staging",
+      JUDOKISA_MOCK_SIGN_IN: "on",
       API_ORIGIN: `http://host.docker.internal:${String(port)}`,
       NODE_OPTIONS: "--enable-source-maps",
     };
@@ -126,6 +143,7 @@ describe("the website's Lambda package", () => {
   after(() => {
     if (container) run("rm", "--force", container);
     server?.kill();
+    parameterStore.close();
     rmSync(folder, { recursive: true, force: true });
   });
 
@@ -140,6 +158,18 @@ describe("the website's Lambda package", () => {
       assert.ok(text.includes(`<html lang="${lang}"`));
       assert.ok(text.includes(heading));
       assert.ok(text.includes("Savon Judo 2026"));
+    }
+  });
+
+  it("AC-DEV-009: the sign-in page asks people to use made-up details", async () => {
+    for (const [path, title, person] of [
+      ["/kirjaudu", "Käytä keksittyjä tietoja.", "Sanna Lehtinen"],
+      ["/en/kirjaudu", "Use made-up details.", "Sanna Lehtinen"],
+    ] as const) {
+      const { statusCode, text } = await open(path);
+      assert.equal(statusCode, 200);
+      assert.ok(text.includes(title));
+      assert.ok(text.includes(person));
     }
   });
 

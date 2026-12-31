@@ -40,7 +40,7 @@ export const handle: PageHandle = {
 };
 
 export function loader() {
-  if (webConfig.environment !== "local") throw data(null, { status: 404 });
+  if (!webConfig.mockSignIn) throw data(null, { status: 404 });
   return { today: finnishToday(webConfig.clock.now()) };
 }
 

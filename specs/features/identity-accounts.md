@@ -53,7 +53,7 @@ Retention: provisional Persons merged by an approved claim keep only `merged_int
 
 ## 4. API
 
-Paths are under `/api/v1`. Visitor operations (`session.manage`, `account.create`, `claim_invitation.accept`) take no credential, except as noted. All are `first-party` (`x-public-api`).
+Paths are under `/api/v1`. Visitor operations (`session.manage`, `account.create`, `claim_invitation.accept`) take no credential, except as noted. All are `first-party` (`x-public-api`). The four operations with *Local* in the name are mock sign-in, which staging has too until slice 0c (BR-DEV-005).
 
 | operationId | Method and path | Permission action | Notes |
 |---|---|---|---|

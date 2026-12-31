@@ -1,5 +1,5 @@
 import { useContext, useState, useRef } from "react";
-import { Button, Link, TextField } from "@judokisa/ui";
+import { Button, Link, Notice, TextField } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
 import { data, useNavigate } from "react-router";
 import { pathInLocale } from "../i18n/locale";
@@ -19,13 +19,15 @@ export const handle: PageHandle = {
 };
 
 export async function loader() {
-  if (webConfig.environment !== "local") throw data(null, { status: 404 });
+  if (!webConfig.mockSignIn) throw data(null, { status: 404 });
   const { data: personas } = await serverApi.GET("/auth/local/personas");
   if (!personas) throw data(null, { status: 503 });
-  return personas.items;
+  // Locally there is nobody to ask (BR-DEV-013).
+  return { personas: personas.items, askForMadeUp: webConfig.testSite };
 }
 
 export default function SignIn({ loaderData }: Route.ComponentProps) {
+  const { personas, askForMadeUp } = loaderData;
   const t = useTranslations("signIn");
   const locale = useLocale();
   const context = useContext(SessionContext);
@@ -166,7 +168,7 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
             </h2>
             <p>{t("switchHint")}</p>
             <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3" aria-busy={pending}>
-              {loaderData
+              {personas
                 .filter(({ id }) => id !== signedInId)
                 .map(({ id, firstName, lastName, description }) => (
                   <Button
@@ -187,9 +189,14 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
         </>
       ) : (
         <>
+          {askForMadeUp && (
+            <Notice tone="warning" isLead title={t("madeUpTitle")}>
+              {t("madeUpText")}
+            </Notice>
+          )}
           <p>{t("choose")}</p>
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3" aria-busy={pending}>
-            {loaderData.map(({ id, firstName, lastName, description }) => (
+            {personas.map(({ id, firstName, lastName, description }) => (
               <Button
                 key={id}
                 description={description?.[locale] ?? description?.fi}

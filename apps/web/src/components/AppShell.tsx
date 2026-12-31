@@ -27,14 +27,14 @@ import { TaskBarContext } from "../lib/task-bar";
  */
 export function AppShell({
   children,
-  local,
+  canSignIn,
   testSite,
 }: {
   children: ReactNode;
-  local: boolean;
+  canSignIn: boolean;
   testSite: boolean;
 }) {
-  const account = useSession(local);
+  const account = useSession(canSignIn);
   const t = useTranslations();
   const current = useLocale();
   const locale: Locale = isLocale(current) ? current : "fi";
@@ -84,8 +84,8 @@ export function AppShell({
   }
 
   // The server, and the browser until the session is restored, show the signed-out navigation:
-  // the same page for every visitor. Signing in exists only locally for now.
-  const session: NavigationSession | undefined = !local
+  // the same page for every visitor. Signing in exists only where mock sign-in is on.
+  const session: NavigationSession | undefined = !canSignIn
     ? undefined
     : person
       ? {

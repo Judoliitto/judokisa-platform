@@ -61,6 +61,7 @@ flowchart LR
     check[database-check<br/>Lambda]
     reset[database-reset<br/>Lambda]
     db[(Database<br/>Aurora DSQL)]
+    key[(Sign-in key<br/>Parameter Store)]
     logs[(Logs<br/>CloudWatch)]
     cost[Cost alert<br/>AWS Budgets]
   end
@@ -74,8 +75,10 @@ flowchart LR
   web -- reads through --> gateway
   web -- writes --> logs
   deploy -- uploads --> files
+  deploy -- makes once --> key
   gateway -- starts --> api
   api -- as judokisa_api --> db
+  api -- reads --> key
   api -- writes --> logs
   deploy -- starts --> setup
   deploy -- starts --> check
@@ -95,7 +98,8 @@ flowchart LR
 | Static files | The website's scripts, styles, fonts and pictures, in the private bucket `judokisa-web-staging-…` | CloudFront reads them. The deploy role writes them | [website.ts](src/website.ts) |
 | `web` | Makes the pages. Its IAM role, `judokisa-app-staging-web`, may only write logs: it reads through the API, like any visitor | API Gateway, through an address of its own with the same limit as the API's. The deploy role | [website.ts](src/website.ts) |
 | API Gateway | The API's public address. Passes every request to `api`, at most 20 a second and 40 at once for all callers together | Anybody on the internet | [api.ts](src/api.ts) |
-| `api` | [The API](#the-api). Uses the IAM role `judokisa-app-staging-api`, which may connect to the database only as `judokisa_api` (`dsql:DbConnect`) | Only API Gateway, and the deploy role | [api.ts](src/api.ts) |
+| `api` | [The API](#the-api). Uses the IAM role `judokisa-app-staging-api`, which may connect to the database only as `judokisa_api` (`dsql:DbConnect`) and read the sign-in key (`ssm:GetParameter`) | Only API Gateway, and the deploy role | [api.ts](src/api.ts) |
+| Sign-in key | Signs the tokens of [mock sign-in](#mock-sign-in). The encrypted parameter `/judokisa/staging/mock-sign-in-key`. Not in the Pulumi state | The IAM role of `api`. The deploy role makes it | [mock-sign-in-key.sh](functions/mock-sign-in-key.sh), [mock-sign-in.ts](src/mock-sign-in.ts) |
 | Database | [The database](#the-database). Has the sample data | The IAM roles of the functions, with two database roles | [database.ts](src/database.ts) |
 | `database-setup` | Runs the [migrations](#migrations-and-sample-data), makes the API's database role, corrects its rights and loads the sample data. Its IAM role, `judokisa-app-staging-database-setup`, may connect as `admin` (`dsql:DbConnectAdmin`) | The deploy role, which starts it inside the deploy | [database-functions.ts](src/database-functions.ts) |
 | `database-check` | Shows that the API's role can connect, and can't make tables. It uses the IAM role of `api` | The deploy role | [database-functions.ts](src/database-functions.ts) |
@@ -103,7 +107,7 @@ flowchart LR
 | Logs | Three log groups, kept for 30 days: `/judokisa/staging/api` (`api-logs` in the code), `/judokisa/staging/database` (`database-logs`) and `/judokisa/staging/web` (`web-logs`). CloudFront keeps no log of visits | `api` and `database-check` write to the first, with the API's role, `database-setup` and `database-reset` to the second and `web` to the third. People with access to the account read them | [logging.ts](src/logging.ts) |
 | Cost alert | [Sends an email](#the-cost-alert) when the account's costs grow | Nobody calls it. AWS Budgets follows the bill of the whole account | [cost-alert.ts](src/cost-alert.ts) |
 
-**Not built yet:** sign-in, email and nightly jobs ([slices 0b to 0d](../specs/delivery-plan.md#slice-0b--cloud-foundation)).
+**Not built yet:** sign-in with Cognito, email and nightly jobs ([slices 0b to 0d](../specs/delivery-plan.md#slice-0b--cloud-foundation)).
 
 ### How a change gets there
 
@@ -144,7 +148,7 @@ For the exact resources, see the log of the last run of Deploy staging, or `.pul
 
 1. **Ready to deploy?** The checks on `main` have passed, `main` has nothing newer, and something other than documentation has changed since the last deploy. The log says why a commit was let through or not. Checks and Local stack each start a run, so the first of the two normally ends here ([deploy-gate.mjs](../tools/ci/deploy-gate.mjs)).
 2. **Preview** compares the code with the state and runs the [policies](policy/index.ts). It also tries to delete the database, only as a preview, which the lock must stop. If anything fails, nothing is deployed.
-3. **Deploy** makes the changes with the same policies. It starts `database-setup` before it updates the API, so new code never runs without its tables, and a failed migration leaves the old code running. Then it starts `database-check`, calls the API from the internet, which must answer with rows from the database ([call-api.sh](functions/call-api.sh)), and opens the site through CloudFront ([call-site.sh](functions/call-site.sh)).
+3. **Deploy** makes the changes with the same policies. It starts `database-setup` before it updates the API, so new code never runs without its tables, and a failed migration leaves the old code running. Then it starts `database-check`, calls the API from the internet, which must answer with rows from the database ([call-api.sh](functions/call-api.sh)), opens the site through CloudFront ([call-site.sh](functions/call-site.sh)), and signs in there as a sample person ([call-sign-in.sh](functions/call-sign-in.sh)).
 
 The website's static files are uploaded before Pulumi updates the pages, because new pages need them at once ([upload-website.sh](functions/upload-website.sh)).
 
@@ -179,6 +183,16 @@ The website's static files are uploaded before Pulumi updates the pages, because
 **Who gets an answer.** Everybody, because staging is in open mode (Q208). The API itself authorizes each request. A new environment needs its own mode in [api.ts](src/api.ts), and can't be deployed without one.
 
 **Limit.** Over the limit, API Gateway answers 429 before the API starts. AWS doesn't promise the exact number. The limit also caps the cost ([architecture.md §7](../specs/architecture.md#7-cost-guardrails)).
+
+## Mock sign-in
+
+Anybody can sign in on staging as any sample person, Administrators included, until Cognito replaces the mock in slice 0c (Q220). The mock only tells who signed in: the API checks every right as usual ([§5.4](../specs/developer-experience.md#54-signing-in-locally)). [mock-sign-in.ts](src/mock-sign-in.ts) lists the environments that have it, and the API and the website refuse to start with it in production.
+
+**The key.** Lambda runs several instances of the API, and each must accept the others' tokens. So they read one key from Parameter Store when they start. The deploy makes it if it's missing and never replaces it. The API doesn't start without it.
+
+**To change the key,** for example if it has leaked: a person with access to the account deletes the parameter `/judokisa/staging/mock-sign-in-key` and runs Deploy staging by hand. Instances that are already running keep the old key until AWS stops them, so for a while some sign-ins fail. A deploy that updates the API replaces them all.
+
+**What visitors do there** goes with the next [reset](#resetting-the-database), which also signs everybody out.
 
 ## The cost alert
 
