@@ -99,7 +99,7 @@ Validation issues that must not block (eligibility, unchecked licence, possible 
 
 ## 7. Concurrency and idempotency
 
-- **Optimistic locking:** every editable resource has an `ETag` (derived from `updated_at`). `PATCH` and actions require `If-Match`; a stale version gets 412 with the current version, so two staff members cannot silently overwrite each other.
+- **Optimistic locking:** every editable resource has an `ETag` (derived from `updated_at`). `PATCH` and actions require `If-Match`; a stale version gets 412 with the current version, so two staff members cannot silently overwrite each other. A weak tag (`W/"…"`) names the same version, because CloudFront marks the `ETag` of a compressed answer as weak.
 - **Idempotency keys:** `POST` operations that create records accept an `Idempotency-Key` header (a client-generated UUID). A repeat with the same key and body within 24 hours returns the original response; the same key with a different body gets 409. Required for registration creation and batches; results uploads use their content hash instead (domain-model.md ResultsUpload).
 
 ## 8. Lists, filtering and batches

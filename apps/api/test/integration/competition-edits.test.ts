@@ -213,6 +213,15 @@ describe("versioned and audited competition edits", () => {
     assert.equal(saved.headers.get("etag"), final.version);
   });
 
+  it("BR-API-004: a weak ETag, which CloudFront makes, names the same version", async () => {
+    const leena = await manager(LEENA);
+    const { version } = await leena.read();
+    const saved = await leena.patch("settings", { maxEntries: 240 }, `W/${version}`);
+    assert.equal(saved.status, 200);
+    const stale = await leena.patch("settings", { maxEntries: 200 }, `W/${version}`);
+    assert.equal(stale.status, 412);
+  });
+
   it("requires If-Match before changing anything", async () => {
     const leena = await manager(LEENA);
     const original = await leena.read();
