@@ -122,8 +122,7 @@ jobs:
       # Nothing can be deleted here: it is a preview, and this role can only read.
       - name: Check that the database can't be deleted
         run: |
-          probe/expect-failure.sh "deleting the database" 'database" cannot be deleted' \
-            pulumi destroy --preview-only --non-interactive --suppress-outputs
+          functions/check-locks.sh
 
   deploy:
     name: Deploy
