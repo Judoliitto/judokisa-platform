@@ -64,7 +64,20 @@ async function check(name: string, run: () => Promise<boolean>): Promise<boolean
   }
 }
 
-export async function handler() {
+/** A file that stays, so that the refusal tests have something to read. CI can't make or delete it. */
+async function changeKeptFile(change: "keep" | "delete"): Promise<void> {
+  const file = { Bucket: setting("FILES_BUCKET"), Key: "kept.txt" };
+  const client = new S3Client();
+  if (change === "keep") await client.send(new PutObjectCommand({ ...file, Body: "probe" }));
+  else await client.send(new DeleteObjectCommand(file));
+}
+
+/** API Gateway starts it without `file`, and the workflow straight, with one. */
+export async function handler(event: { file?: unknown }) {
+  if (event.file === "keep" || event.file === "delete") {
+    await changeKeptFile(event.file);
+    return { file: event.file };
+  }
   const [database, parameter, files] = await Promise.all([
     check("database", databaseWorks),
     check("parameter", parameterWorks),
