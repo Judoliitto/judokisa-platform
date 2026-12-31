@@ -71,8 +71,8 @@ const participant = (tx: Tx, entryId: string, personId: string, position: number
 const told = async (event: NotificationEvent, change: (tx: Tx) => Promise<unknown>) =>
   recordsByRecipient(await noticesAfter(db.pool(), clock, event, change), (records) => records);
 
-const created = (...entries: string[]) => ({ id: "NTF-REG-001", created: entries }) as const;
-const changed = (...entries: string[]) => ({ id: "NTF-REG-001", changed: entries }) as const;
+const created = (...entries: string[]) => ({ id: "entriesChanged", created: entries }) as const;
+const changed = (...entries: string[]) => ({ id: "entriesChanged", changed: entries }) as const;
 
 describe("registration notifications", () => {
   before(async () => {
@@ -107,7 +107,7 @@ describe("registration notifications", () => {
   });
 
   it("AC-REG-021: a mixed batch is one message that keeps the lists apart", async () => {
-    const event = { id: "NTF-REG-001", changed: [first], withdrawn: [second] } as const;
+    const event = { id: "entriesChanged", changed: [first], withdrawn: [second] } as const;
     assert.deepEqual((await told(event, siblings))[`account:${sanna}`], {
       changedEntryId: [first],
       withdrawnEntryId: [second],
@@ -267,17 +267,20 @@ describe("registration notifications", () => {
       tx.query("UPDATE entries SET status = 'registered' WHERE id = ANY($1::uuid[])", [
         [rikuEntry, iidaEntry],
       ]);
-    assert.deepEqual(await told({ id: "NTF-REG-003", entryIds: [rikuEntry] }, promote), {
+    assert.deepEqual(await told({ id: "entriesPromoted", entryIds: [rikuEntry] }, promote), {
       [`account:${riku}`]: { entryId: [rikuEntry] },
     });
     // Several places at once, when the capacity is raised.
-    assert.deepEqual(await told({ id: "NTF-REG-003", entryIds: [rikuEntry, iidaEntry] }, promote), {
-      [`account:${riku}`]: { entryId: [rikuEntry] },
-      [`account:${sanna}`]: { entryId: [iidaEntry] },
-      [`account:${iidaAccount}`]: { entryId: [iidaEntry] },
-    });
+    assert.deepEqual(
+      await told({ id: "entriesPromoted", entryIds: [rikuEntry, iidaEntry] }, promote),
+      {
+        [`account:${riku}`]: { entryId: [rikuEntry] },
+        [`account:${sanna}`]: { entryId: [iidaEntry] },
+        [`account:${iidaAccount}`]: { entryId: [iidaEntry] },
+      },
+    );
     // A contact without an account.
-    const contact = await told({ id: "NTF-REG-003", entryIds: [rikuEntry] }, async (tx) => {
+    const contact = await told({ id: "entriesPromoted", entryIds: [rikuEntry] }, async (tx) => {
       await promote(tx);
       await tx.query("UPDATE entries SET contact_email = 'koti@example.com' WHERE id = $1", [
         rikuEntry,
@@ -298,7 +301,7 @@ describe("registration notifications", () => {
 
   it("AC-REG-023: only the competition's current Competition Managers are told", async () => {
     clock.set(new Date("2026-12-03T12:00:00+02:00"));
-    const event = { id: "NTF-REG-004", entryIds: [first] } as const;
+    const event = { id: "entriesWithdrawnLate", entryIds: [first] } as const;
     const withdrawn = async (tx: Tx) => {
       await add(tx, first, eetu, sanna, "guardian", {
         status: "withdrawn",
@@ -324,9 +327,9 @@ describe("registration notifications", () => {
         await siblings(tx);
         const text = await renderMessage(
           tx,
-          { id: "NTF-REG-001", created: [first, second] },
+          { id: "entriesChanged", created: [first, second] },
           {
-            notificationId: "NTF-REG-001",
+            notificationId: "entriesChanged",
             recipient: { kind: "account", accountId: sanna },
             language: "fi",
             records: { createdEntryId: [first, second] },

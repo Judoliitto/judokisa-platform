@@ -47,12 +47,14 @@ async function facts(tx: Tx, records: RecordRefs): Promise<GuardianLinkFacts> {
     "childDelegationId",
   ];
   const toldAs = kinds.find((kind) => records[kind]?.length);
-  if (!toldAs) throw new Error("NTF-ID: no delegation");
+  if (!toldAs) throw new Error("Notification: no delegation");
   return { ...(await loadGuardianLinkNames(tx, records[toldAs]?.[0])), toldAs };
 }
 
-type Definition<Id extends "NTF-ID-009" | "NTF-ID-010" | "NTF-ID-013" | "NTF-ID-015"> =
-  NotificationDefinition<EventOf<Id>, GuardianLinkFacts>;
+type Definition<
+  Id extends
+    "guardianRequested" | "guardianRequestDecided" | "guardianLinkChanged" | "guardiansEndedAt18",
+> = NotificationDefinition<EventOf<Id>, GuardianLinkFacts>;
 
 const lines = (subject: string, ...paragraphs: string[]): Text => ({
   subject,
@@ -60,7 +62,7 @@ const lines = (subject: string, ...paragraphs: string[]): Text => ({
 });
 
 /** A request waits: those who may approve it. */
-export const guardianRequested: Definition<"NTF-ID-009"> = {
+export const guardianRequested: Definition<"guardianRequested"> = {
   recipients: async (tx, { delegationId }, today, now) => {
     const [request] = await loadGuardianLinksById(tx, [delegationId], today);
     if (!request) return [];
@@ -115,7 +117,7 @@ const typed = (label: string, { typedName }: GuardianLinkFacts) =>
  * and not who decided. A request that ended because the child turned 18 looks like any other that
  * expired.
  */
-export const guardianRequestDecided: Definition<"NTF-ID-010"> = {
+export const guardianRequestDecided: Definition<"guardianRequestDecided"> = {
   recipients: async (tx, { delegationId }, today) => {
     const [request] = await loadGuardianLinksById(tx, [delegationId], today);
     // An approved one is told only while the link gives rights: its end has notices of its own.
@@ -168,7 +170,7 @@ export const guardianRequestDecided: Definition<"NTF-ID-010"> = {
 };
 
 /** A guardian link began or ended before the child's 18th birthday. */
-export const guardianLinkChanged: Definition<"NTF-ID-013"> = {
+export const guardianLinkChanged: Definition<"guardianLinkChanged"> = {
   recipients: async (tx, event, today) => {
     const created = "created" in event;
     const [link] = await loadGuardianLinksById(tx, [created ? event.created : event.ended], today);
@@ -177,7 +179,7 @@ export const guardianLinkChanged: Definition<"NTF-ID-013"> = {
       (other) => other.guardianId,
     );
     // Told as begun only while it gives rights, and as ended only if it was more than a request
-    // and the same person has not become a guardian again. The end at 18 is NTF-ID-015.
+    // and the same person has not become a guardian again. The end at 18 is `guardiansEndedAt18`.
     const holds = created
       ? link.effective
       : link.approved &&
@@ -288,7 +290,7 @@ export const guardianLinkChanged: Definition<"NTF-ID-013"> = {
  * The 18th birthday: the person and each former guardian. The only notice a former guardian gets
  * about an adult. Found from the links that ended, so it still reaches them when it is sent later.
  */
-export const guardiansEndedAt18: Definition<"NTF-ID-015"> = {
+export const guardiansEndedAt18: Definition<"guardiansEndedAt18"> = {
   recipients: async (tx, { delegationIds }, today) => {
     const links = (await loadGuardianLinksById(tx, delegationIds, today)).filter(
       // Not if the date of birth was corrected meanwhile and the person is a minor after all.
@@ -302,7 +304,7 @@ export const guardiansEndedAt18: Definition<"NTF-ID-015"> = {
     if (!first) return [];
     // Each message is about one person: twins need an event each.
     if (links.some((link) => link.childId !== first.childId))
-      throw new Error("NTF-ID-015: links of several persons in one event");
+      throw new Error("guardiansEndedAt18: links of several persons in one event");
     const told = await accountsOf(tx, [first.childId], "ownDelegationId", first.id);
     for (const link of links)
       told.push(...(await accountsOf(tx, [link.guardianId], "delegateDelegationId", link.id)));

@@ -150,7 +150,7 @@ async function create(change: Change): Promise<SavedOutcome> {
     after: { status: "active" },
     verificationMethod: "created_person",
   });
-  await notifications.notify(tx, { id: "NTF-ID-013", created: delegationId });
+  await notifications.notify(tx, { id: "guardianLinkChanged", created: delegationId });
   return { outcome: "created", delegationId };
 }
 
@@ -180,7 +180,7 @@ async function request(change: Change, childId: string): Promise<SavedOutcome | 
     before: null,
     after: { status: "requested" },
   });
-  await notifications.notify(tx, { id: "NTF-ID-009", delegationId });
+  await notifications.notify(tx, { id: "guardianRequested", delegationId });
   return { outcome: "requested", delegationId };
 }
 

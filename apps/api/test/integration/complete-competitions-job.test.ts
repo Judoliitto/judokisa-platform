@@ -197,7 +197,7 @@ describe("complete-competitions job", () => {
       (await recorded()).filter((message) => message.records["competitionId"]?.[0] === TAMPERE),
       [
         {
-          notificationId: "NTF-CMP-004",
+          notificationId: "competitionAutoCompleted",
           recipient: { kind: "account", accountId: LEENA },
           language: "fi",
           records: { competitionId: [TAMPERE] },

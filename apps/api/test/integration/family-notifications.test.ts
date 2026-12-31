@@ -161,7 +161,7 @@ describe("family notifications", () => {
   });
 
   describe("NTF-ID-009: a guardian request was made", () => {
-    const event = { id: "NTF-ID-009", delegationId: ainoRequest } as const;
+    const event = { id: "guardianRequested", delegationId: ainoRequest } as const;
     const administrators = ["joel childDelegationId", "kaisa childDelegationId"];
 
     it("AC-NTF-012: the family is told when it can decide, except the requester", async () => {
@@ -179,7 +179,7 @@ describe("family notifications", () => {
     });
 
     it("AC-NTF-012: waiting requests are told to uninvolved Administrators only", async () => {
-      const waiting = { id: "NTF-ID-009", delegationId: veetiRequest } as const;
+      const waiting = { id: "guardianRequested", delegationId: veetiRequest } as const;
       assert.deepEqual(await told(waiting), administrators);
       for (const status of ["requested", "revoked"] as const) {
         const involved: Change = (tx) =>
@@ -194,7 +194,7 @@ describe("family notifications", () => {
     });
 
     it("AC-NTF-012: an Administrator is no longer told if the family can decide before sending", async () => {
-      const waiting = { id: "NTF-ID-009", delegationId: veetiRequest } as const;
+      const waiting = { id: "guardianRequested", delegationId: veetiRequest } as const;
       assert.deepEqual(await sentLater(waiting, START, guardian("sanna", "veeti")), []);
     });
 
@@ -252,7 +252,7 @@ describe("family notifications", () => {
   });
 
   describe("NTF-ID-010: a request was decided or expired", () => {
-    const event = { id: "NTF-ID-010", delegationId: ainoRequest } as const;
+    const event = { id: "guardianRequestDecided", delegationId: ainoRequest } as const;
     const requester = ["tiina delegateDelegationId"];
     const outcomes = {
       approved: APPROVED,
@@ -315,8 +315,8 @@ describe("family notifications", () => {
   });
 
   describe("NTF-ID-013: a guardian link was created or ended", () => {
-    const created = { id: "NTF-ID-013", created: second } as const;
-    const ending = { id: "NTF-ID-013", ended: second } as const;
+    const created = { id: "guardianLinkChanged", created: second } as const;
+    const ending = { id: "guardianLinkChanged", ended: second } as const;
     const link = (child: Name) => guardian("mikko", child);
     const everybody = [
       "iida ownDelegationId",
@@ -341,9 +341,13 @@ describe("family notifications", () => {
     it("AC-NTF-014: a request is not a link, and an ended link is not a new one", async () => {
       const request = (event: NotificationEvent, set?: string) =>
         told(event, set ? setLink(ainoRequest, set) : nothing);
-      assert.deepEqual(await request({ id: "NTF-ID-013", created: ainoRequest }), []);
+      assert.deepEqual(await request({ id: "guardianLinkChanged", created: ainoRequest }), []);
       for (const set of [ended("rejected", "rejected"), ended("revoked", "stepped_down")])
-        assert.deepEqual(await request({ id: "NTF-ID-013", ended: ainoRequest }, set), [], set);
+        assert.deepEqual(
+          await request({ id: "guardianLinkChanged", ended: ainoRequest }, set),
+          [],
+          set,
+        );
       assert.deepEqual(await told(created, link("iida"), setLink(second, REVOKED)), []);
       assert.deepEqual(await told(ending, link("iida")), []);
       // A guardian again before the message left: "no longer a guardian" would be wrong.
@@ -387,7 +391,8 @@ describe("family notifications", () => {
   });
 
   describe("NTF-ID-015: the 18th birthday", () => {
-    const event = (...delegationIds: string[]) => ({ id: "NTF-ID-015", delegationIds }) as const;
+    const event = (...delegationIds: string[]) =>
+      ({ id: "guardiansEndedAt18", delegationIds }) as const;
 
     it("AC-NTF-015: the person and each former guardian are told, also when it is sent later", async () => {
       clock.set(iida18);
@@ -462,8 +467,8 @@ describe("family notifications", () => {
   });
 
   describe("claim invitations", () => {
-    const made = { id: "NTF-ID-007", invitationId: invitation } as const;
-    const accepted = { id: "NTF-ID-008", invitationId: invitation } as const;
+    const made = { id: "invitedToClaim", invitationId: invitation } as const;
+    const accepted = { id: "invitationAccepted", invitationId: invitation } as const;
     const invited = ["invitation invitationId"];
     const invite =
       ({
@@ -506,7 +511,7 @@ describe("family notifications", () => {
     const at18 = invite({ kind: "turned_18", by: null });
     const steppedDown = setLink(eetuLink, ended("revoked", "stepped_down"));
 
-    const guardianNotice = { id: "NTF-ID-016", invitationId: invitation } as const;
+    const guardianNotice = { id: "guardianToldOfInvitation", invitationId: invitation } as const;
 
     const createInvitation = (by: "kaisa" | "sanna", child: "eetu" | "lauri", key: string) =>
       createClaimInvitation(

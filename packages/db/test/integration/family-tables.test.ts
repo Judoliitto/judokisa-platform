@@ -172,7 +172,7 @@ describe("the family tables", () => {
     it("has one message per event and recipient, due only while it waits", async () => {
       const message = {
         event_id: nextId(),
-        notification_id: "NTF-ID-007",
+        notification_id: "invitedToClaim",
         event: "{}",
         site_url: "http://localhost:3000",
         records: "{}",

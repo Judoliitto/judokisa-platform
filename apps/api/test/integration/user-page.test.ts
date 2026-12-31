@@ -450,7 +450,7 @@ describe("a person's page and history for Administrators", () => {
         assert.ok(
           told.some(
             ({ notificationId, recipient, records }) =>
-              notificationId === "NTF-ID-013" &&
+              notificationId === "guardianLinkChanged" &&
               recipient.kind === "account" &&
               recipient.accountId === account("sanna") &&
               records["delegateDelegationId"]?.includes(guardian.id),

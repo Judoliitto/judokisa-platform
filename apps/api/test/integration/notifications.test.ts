@@ -40,11 +40,11 @@ const recording: NotificationDelivery = {
     }
   },
 };
-const event = { id: "NTF-CMP-001", competitionId: competition } as const;
+const event = { id: "competitionCancelled", competitionId: competition } as const;
 
 const recorded = async () =>
   (await db.pool().query<{ message: string }>("SELECT message FROM recorded_messages")).rows.map(
-    (row) => JSON.parse(row.message) as NotificationMessage<"NTF-CMP-001">,
+    (row) => JSON.parse(row.message) as NotificationMessage<"competitionCancelled">,
   );
 
 /** Each message as "kind:recipient" → its entry IDs. */

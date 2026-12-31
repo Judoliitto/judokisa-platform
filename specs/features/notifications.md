@@ -36,7 +36,7 @@ The outbox is `OutboundMessage` (domain-model.md §8), one row per message.
 
 | Entity | Field / derived value | Notes |
 |---|---|---|
-| Message (in memory) | `NTF-` ID, recipient reference, language, record IDs | No address, name or text |
+| Message (in memory) | event name, recipient reference, language, record IDs | No address, name or text |
 | Recipient reference | an account, an entry's contact, or the invited address of an invitation | Resolved to an address when the message is stored |
 | OutboundMessage | event, site address, recipient, records, language, address, status, attempts, first and next attempt | IDs only, apart from the address. Never a text, a link or a token |
 
@@ -48,7 +48,7 @@ None. No operation of its own.
 
 | Layer | Responsibility |
 |---|---|
-| Feature | Calls `notifications.notify(tx, event)` once per change or batch, with an `NTF-` ID and record IDs |
+| Feature | Calls `notifications.notify(tx, event)` once per change or batch, with an event name such as `guardianLinkChanged` and record IDs. `events.ts` gives the `NTF-` ID of each event |
 | Service | Finds the recipients, removes duplicates, groups into one message per recipient |
 | Templates | Turn a message into a subject and text in Finnish and English |
 | `NotificationDelivery` port | `enqueue(tx, event, messages)` stores the messages. Knows nothing of channels, so web push can use it later |
@@ -70,7 +70,7 @@ None.
 | `BR-NTF-003` | One `notify` gives each recipient at most one message, listing every record that concerns them. Entry contacts with the same address are one recipient, and a contact with the address of an account that is also a recipient is that account | §6 Email |
 | `BR-NTF-004` | A message is in the recipient's language when it is known, otherwise in Finnish (Q116). Dates follow the message's language | §3 Account, §4.15 |
 | `BR-NTF-005` | `NTF-CMP-001` goes to every entry's contact and, for a minor's entry, also to the minor if they have an account, to the minor's effective guardians and, when a Club Representative registered the entry, to that representative while they still represent the minor (BR-AUTH-021) and are not blocked (BR-ID-046). The age is taken from the exact date of birth when the notice is made, and again when it is sent (`BR-NTF-009`); an unknown date counts as a minor. A pending or rejected delegation gives nothing. The guardian link gives nothing from the 18th birthday. The contact address is separate from the link: it is used as stored on the entry, whoever it belongs to and at any age (Markus, 22.12.2026) | §3 Person, §5 Age Rules, hard rule 4 |
-| `BR-NTF-006` | Messages and log lines hold identifiers and `NTF-` codes only | §7 Privacy by Design, hard rule 2 |
+| `BR-NTF-006` | Messages and log lines hold identifiers and event names only | §7 Privacy by Design, hard rule 2 |
 | `BR-NTF-007` | `NTF-REG-001` and `NTF-REG-003` go to the registrant side (registration.md `BR-REG-025`): each participant with an account, a minor's effective guardians, and the registrant while they could still register every participant (BR-AUTH-021). They also go to each entry's contact address (decision Q120). Age, delegations, club blocks and the contact address are as in `BR-NTF-005` | §4.3, hard rule 4 |
 | `BR-NTF-008` | Messages are stored in the transaction of the change and sent only after it has committed. A sender takes only messages of its own site address. A failed sending never affects the change. It is tried again after 1 minute, then after a doubling wait of at most 1 hour, and given up when an attempt fails 24 hours or more after the first one (`failed`; #212 may choose a longer time for AWS). Time when no sender ran before the first attempt doesn't count. A message may in rare cases arrive twice | [ADR-0012](../adr/0012-email-outbox-and-secret-links.md) §2 |
 | `BR-NTF-009` | When a message is sent, the recipient rule runs again with that moment's Finnish date. Somebody who acts for another person, or an invited address, that the rule no longer finds gets nothing (`dropped`), and one it still finds is told only of the records it finds now. No recipient is added. Two are kept whatever has changed: a person's own active account, for a message about that person, also when they have turned 18 meanwhile; and an entry's contact address as stored (`BR-NTF-005`). When a dropped account had the same address as an entry's contact, the message goes to it as the contact, about that entry only. The exceptions apply to notifications that go to an entry's own people and contact, so not to `NTF-REG-004`, which a removed Competition Manager doesn't get even as the entry's contact | Hard rule 4 |

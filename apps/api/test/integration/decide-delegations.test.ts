@@ -260,7 +260,7 @@ describe("deciding and ending guardian links (S5-A5)", () => {
         method: "athlete_approval",
       },
     ]);
-    assert.deepEqual(told, ["NTF-ID-010: tiina", "NTF-ID-013: aino, tiina"]);
+    assert.deepEqual(told, ["guardianRequestDecided: tiina", "guardianLinkChanged: aino, tiina"]);
     // On the next request, with no new sign-in needed.
     assert.deepEqual(await myPeople("tiina"), [person("aino")]);
   });
@@ -269,7 +269,10 @@ describe("deciding and ending guardian links (S5-A5)", () => {
     await guardian("ville", "aino");
     await saved(await call("ville", "approve", ainoRequest));
     assert.equal((await stored(ainoRequest))["verification_method"], "existing_guardian_invite");
-    assert.deepEqual(told, ["NTF-ID-010: tiina", "NTF-ID-013: aino, tiina, ville"]);
+    assert.deepEqual(told, [
+      "guardianRequestDecided: tiina",
+      "guardianLinkChanged: aino, tiina, ville",
+    ]);
 
     await restoreTables(db.pool(), changed);
     await saved(await call("kaisa", "approve", ainoRequest, { body: { check: "club" } }));
@@ -357,7 +360,7 @@ describe("deciding and ending guardian links (S5-A5)", () => {
     assert.deepEqual(row["ended_at"], new Date(TODAY));
     assert.equal(row["requested_first_name"], before["requested_first_name"]);
     assert.deepEqual([row["approved_at"], row["verification_method"]], [null, null]);
-    assert.deepEqual(told, ["NTF-ID-010: tiina"]);
+    assert.deepEqual(told, ["guardianRequestDecided: tiina"]);
     assert.equal((await audits())[0]?.["action"], "delegation_rejected");
     assert.deepEqual(await myPeople("tiina"), []);
   });
@@ -431,7 +434,7 @@ describe("deciding and ending guardian links (S5-A5)", () => {
       },
     ]);
     assert.equal((await stored(other))["ended_by_account_id"], account("kaisa"));
-    assert.deepEqual(told, ["NTF-ID-013: sanna, ville"]);
+    assert.deepEqual(told, ["guardianLinkChanged: sanna, ville"]);
   });
 
   it("BR-ID-039: the athlete under 18 can't remove a guardian; a guardian steps down", async () => {
@@ -440,7 +443,7 @@ describe("deciding and ending guardian links (S5-A5)", () => {
     assert.equal(before.status, 200);
     const state = await saved(await call("sanna", "revoke", iidaLink));
     assert.deepEqual([state.status, state.endReason], ["revoked", "stepped_down"]);
-    assert.deepEqual(told, ["NTF-ID-013: iida, sanna"]);
+    assert.deepEqual(told, ["guardianLinkChanged: iida, sanna"]);
     assert.equal((await audits())[0]?.["via"], "self");
     // The next request is decided without the link.
     const next = await send("sanna", "GET", `/persons/${person("iida")}`);
@@ -547,7 +550,7 @@ describe("deciding and ending guardian links (S5-A5)", () => {
       assert.deepEqual([row["status"], row["end_reason"]], ["rejected", "request_expired"], label);
       assert.deepEqual([row["ended_by_account_id"], row["approved_at"]], [null, null]);
       assert.notEqual(row["requested_first_name"], null);
-      assert.deepEqual(told, ["NTF-ID-010: tiina"]);
+      assert.deepEqual(told, ["guardianRequestDecided: tiina"]);
       assert.deepEqual(
         (await audits()).map((audit) => [audit["action"], audit["actor"], audit["after"]]),
         [

@@ -105,7 +105,7 @@ const invitations = () =>
       WHERE v.person_id = $1 ORDER BY v.id`,
     [person("kasper")],
   );
-/** "NTF-ID address" of each stored message. */
+/** "event address" of each stored message. */
 const stored = async () =>
   (
     await query(
@@ -272,7 +272,10 @@ describe("family job", () => {
         ["claim_invitation_created", "job:family", null, null],
       );
       assert.doesNotMatch(JSON.stringify(invited), /@/);
-      assert.deepEqual(await stored(), [`NTF-ID-007 ${kasperEmail}`, `NTF-ID-015 ${marjutEmail}`]);
+      assert.deepEqual(await stored(), [
+        `guardiansEndedAt18 ${marjutEmail}`,
+        `invitedToClaim ${kasperEmail}`,
+      ]);
       // The job makes no token. The link is made when the message is sent.
       assert.deepEqual(await invitations(), [
         { kind: "turned_18", status: "pending", email: kasperEmail, by: null, hash: null },
@@ -298,9 +301,9 @@ describe("family job", () => {
       await recordEmail("iida", "koti@example.com");
       await run();
       assert.deepEqual(await stored(), [
-        "NTF-ID-015 iida.lehtinen@example.com",
-        "NTF-ID-015 sanna.lehtinen@example.com",
-        "NTF-ID-015 ville.mattila@example.com",
+        "guardiansEndedAt18 iida.lehtinen@example.com",
+        "guardiansEndedAt18 sanna.lehtinen@example.com",
+        "guardiansEndedAt18 ville.mattila@example.com",
       ]);
       assert.deepEqual(await actions(), ["delegation_expired", "delegation_expired"]);
       assert.deepEqual(await query("SELECT 1 FROM claim_invitations"), []);
@@ -310,9 +313,9 @@ describe("family job", () => {
       await born("iida", "2009-03-09");
       assert.equal((await run()).ok, true);
       assert.deepEqual(await stored(), [
-        "NTF-ID-015 iida.lehtinen@example.com",
-        `NTF-ID-015 ${marjutEmail}`,
-        "NTF-ID-015 sanna.lehtinen@example.com",
+        "guardiansEndedAt18 iida.lehtinen@example.com",
+        `guardiansEndedAt18 ${marjutEmail}`,
+        "guardiansEndedAt18 sanna.lehtinen@example.com",
       ]);
     });
 
@@ -390,7 +393,7 @@ describe("family job", () => {
       );
       assert.deepEqual(await state(second), ["revoked", "revoked"]);
       assert.deepEqual(await state(kasperLink), ["expired", "turned_18"]);
-      assert.deepEqual(await stored(), [`NTF-ID-015 ${marjutEmail}`]);
+      assert.deepEqual(await stored(), [`guardiansEndedAt18 ${marjutEmail}`]);
     });
 
     it("the end is not saved without its audit entry", async () => {
@@ -415,7 +418,7 @@ describe("family job", () => {
       await recordEmail("kasper", "Marjut.Sorsa@Example.com");
       await run();
       assert.deepEqual(await invitations(), []);
-      assert.deepEqual(await stored(), [`NTF-ID-015 ${marjutEmail}`]);
+      assert.deepEqual(await stored(), [`guardiansEndedAt18 ${marjutEmail}`]);
       const text = await noticeToMarjut();
       assert.match(text, /hän voi tehdä ne itse Judokisassa/);
 
@@ -449,7 +452,7 @@ describe("family job", () => {
     it("no recorded address: no invitation", async () => {
       await run();
       assert.deepEqual(await invitations(), []);
-      assert.deepEqual(await stored(), [`NTF-ID-015 ${marjutEmail}`]);
+      assert.deepEqual(await stored(), [`guardiansEndedAt18 ${marjutEmail}`]);
     });
 
     it("an address corrected meanwhile to a guardian's is not used", async () => {
@@ -528,7 +531,7 @@ describe("family job", () => {
           ],
         ],
       );
-      assert.deepEqual(await stored(), ["NTF-ID-010 tiina.koskinen@example.com"]);
+      assert.deepEqual(await stored(), ["guardianRequestDecided tiina.koskinen@example.com"]);
       assert.equal((await run()).changed, 0);
       assert.equal((await stored()).length, 1);
     });
@@ -546,8 +549,8 @@ describe("family job", () => {
       await run();
       assert.deepEqual(await state(ainoRequest), ["rejected", "turned_18"]);
       assert.deepEqual(await stored(), [
-        "NTF-ID-010 tiina.koskinen@example.com",
-        `NTF-ID-015 ${marjutEmail}`,
+        "guardianRequestDecided tiina.koskinen@example.com",
+        `guardiansEndedAt18 ${marjutEmail}`,
       ]);
     });
 
@@ -576,7 +579,7 @@ describe("family job", () => {
       // The job's change is a new version, so the caller must read the request again.
       assert.equal(late.outcome, "version_mismatch");
       assert.deepEqual(await state(ainoRequest), ["rejected", "request_expired"]);
-      assert.deepEqual(await stored(), ["NTF-ID-010 tiina.koskinen@example.com"]);
+      assert.deepEqual(await stored(), ["guardianRequestDecided tiina.koskinen@example.com"]);
     });
 
     it("a date of birth corrected meanwhile keeps a request open", async () => {

@@ -129,5 +129,5 @@ export async function registerWaitlisted(
       after: { status: "registered" },
     })),
   );
-  await notifications.notify(tx, { id: "NTF-REG-003", entryIds });
+  await notifications.notify(tx, { id: "entriesPromoted", entryIds });
 }

@@ -16,7 +16,7 @@ export interface CancellationFacts {
 
 async function recipients(
   tx: Tx,
-  { competitionId }: EventOf<"NTF-CMP-001">,
+  { competitionId }: EventOf<"competitionCancelled">,
   today: string,
 ): Promise<Found[]> {
   // BR-CMP-021: entries keep their status on cancellation, so these are the ones affected.
@@ -52,7 +52,7 @@ async function recipients(
 }
 
 export const competitionCancelled: NotificationDefinition<
-  EventOf<"NTF-CMP-001">,
+  EventOf<"competitionCancelled">,
   CancellationFacts
 > = {
   recipients,
@@ -69,7 +69,7 @@ export const competitionCancelled: NotificationDefinition<
          FROM competitions WHERE id = $1`,
       [records.competitionId?.[0]],
     );
-    if (!rows[0]) throw new Error("NTF-CMP-001: competition not found");
+    if (!rows[0]) throw new Error("competitionCancelled: competition not found");
     return {
       competitionName: rows[0].name,
       startsOn: rows[0].starts_on,
