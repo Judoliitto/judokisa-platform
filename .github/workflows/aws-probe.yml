@@ -225,5 +225,7 @@ jobs:
       - *select
       - name: Delete everything
         run: |
+          # The file isn't in the stack, and a bucket with a file can't be deleted.
+          aws s3 rm --only-show-errors "s3://judokisa-web-$STACK-$AWS_ACCOUNT_ID/probe.txt" || true
           pulumi destroy --yes --skip-preview --non-interactive --suppress-outputs
           pulumi stack rm "$STACK" --yes
