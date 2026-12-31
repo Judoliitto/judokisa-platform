@@ -123,6 +123,7 @@ if (name === "app") {
   // Builds the staging stack with mocks, as infra/test/stack.test.ts does. Nothing reaches AWS.
   const { runtime } = createRequire(resolve("infra/package.json"))("@pulumi/pulumi");
   process.env.AWS_ACCOUNT_ID = "000000000000";
+  process.env.COST_ALERT_EMAIL = "alerts@example.com";
   const resources = [];
   await runtime.setMocks(
     {
@@ -132,6 +133,11 @@ if (name === "app") {
           arn: `${type.split(":").at(-1)} ${id}`,
           identifier: id,
           region: "eu-north-1",
+          // The website reads these addresses of other resources.
+          executionArn: `execution:${id}`,
+          invokeUrl: `https://${id}.gateway.test/`,
+          domainName: `${id}.cloudfront.test`,
+          bucketRegionalDomainName: `${id}.s3.test`,
         };
         return { id, state: { ...state, ...inputs } };
       },
