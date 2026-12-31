@@ -45,17 +45,22 @@ for (const environment of environments) {
       })
       .sort();
     const database = "arn:aws:dsql/cluster:Cluster:database";
+    const logs = (use: string) => `arn:aws:cloudwatch/logGroup:LogGroup:${use}-logs`;
     assert.deepEqual(rights, [
       ["api", "dsql:DbConnect", database],
       ["database-setup", "dsql:DbConnectAdmin", database],
+      // The website writes its log and nothing else: it reads through the API.
+      ["web", ["logs:CreateLogStream", "logs:PutLogEvents"], `${logs("web")}:*`],
     ]);
     const functions = ofType("aws:lambda/function:Function");
     assert.deepEqual(functions.map(({ name, props }) => [name, props.role]).sort(), [
       ["api", "arn:aws:iam/role:Role:api"],
       ["database-check", "arn:aws:iam/role:Role:api"],
       ["database-setup", "arn:aws:iam/role:Role:database-setup"],
+      ["web", "arn:aws:iam/role:Role:web"],
     ]);
-    // Only our API Gateway can start the API, and nothing but CI's own right the other functions.
+    // Only our API Gateway can start the API and the website, and nothing but CI's own right the
+    // other functions.
     assert.deepEqual(
       ofType("aws:lambda/permission:Permission").map(({ props }) => props),
       [
@@ -64,6 +69,12 @@ for (const environment of environments) {
           action: "lambda:InvokeFunction",
           principal: "apigateway.amazonaws.com",
           sourceArn: "execution:api/*/*",
+        },
+        {
+          function: `judokisa-${environment}-web`,
+          action: "lambda:InvokeFunction",
+          principal: "apigateway.amazonaws.com",
+          sourceArn: "execution:web/*/*",
         },
       ],
     );
@@ -75,14 +86,19 @@ for (const environment of environments) {
 
     assert.deepEqual(
       ofType("aws:apigatewayv2/api:Api").map(({ name, protect }) => [name, protect]),
-      [["api", true]],
+      [
+        ["api", true],
+        ["web", false],
+      ],
     );
-    const [stage, ...others] = ofType("aws:apigatewayv2/stage:Stage");
-    assert.equal(others.length, 0);
-    assert.deepEqual(stage?.props.defaultRouteSettings, {
-      throttlingRateLimit: 20,
-      throttlingBurstLimit: 40,
-    });
+    const stages = ofType("aws:apigatewayv2/stage:Stage");
+    assert.equal(stages.length, 2);
+    for (const { props } of stages) {
+      assert.deepEqual(props.defaultRouteSettings, {
+        throttlingRateLimit: 20,
+        throttlingBurstLimit: 40,
+      });
+    }
     const api = ofType("aws:lambda/function:Function").find(({ name }) => name === "api");
     const { variables } = api?.props.environment as { variables: Record<string, string> };
     assert.deepEqual(variables, {

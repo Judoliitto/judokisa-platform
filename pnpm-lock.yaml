@@ -367,6 +367,9 @@ importers:
       '@judokisa/db':
         specifier: workspace:*
         version: link:../packages/db
+      '@judokisa/web':
+        specifier: workspace:*
+        version: link:../apps/web
       '@pulumi/aws':
         specifier: 7.58.0
         version: 7.58.0(supports-color@10.2.2)(typescript@6.0.3)
@@ -3385,6 +3388,7 @@ packages:
 
   openapi-typescript@7.13.0:
     resolution: {integrity: sha512-EFP392gcqXS7ntPvbhBzbF8TyBA+baIYEm791Hy5YkjDYKTnk/Tn5OQeKm5BIZvJihpp8Zzr4hzx0Irde1LNGQ==}
+    deprecated: openapi-typescript is in maintenance mode, and will not be getting any new updates or security fixes. please move to an alternative package.
     hasBin: true
     peerDependencies:
       typescript: ^5.x

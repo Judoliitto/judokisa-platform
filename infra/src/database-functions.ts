@@ -19,7 +19,7 @@ const schema = "judokisa";
 const withSampleData: readonly string[] = ["staging"];
 
 /** An IAM role for our functions. CI may make it only with the boundary. */
-function functionRole(stack: string, accountId: string, use: string): Role {
+export function functionRole(stack: string, accountId: string, use: string): Role {
   return new Role(use, {
     name: `judokisa-app-${stack}-${use}`,
     permissionsBoundary: `arn:aws:iam::${accountId}:policy/judokisa-app-boundary`,

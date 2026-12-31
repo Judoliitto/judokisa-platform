@@ -36,7 +36,7 @@
     "app-key": "node --env-file-if-exists=.env.local apps/api/bin/app-key.ts",
     "first-administrator": "node --env-file-if-exists=.env.local apps/api/bin/first-administrator.ts",
     "results:import": "node --env-file-if-exists=.env.local apps/api/bin/import-results.ts",
-    "infra:check": "pnpm --filter @judokisa/infra --fail-if-no-match check",
+    "infra:check": "pnpm --filter @judokisa/web build && pnpm --filter @judokisa/infra --fail-if-no-match check",
     "infra:package": "pnpm --filter @judokisa/api --filter @judokisa/web --fail-if-no-match test:package"
   },
   "devDependencies": {
