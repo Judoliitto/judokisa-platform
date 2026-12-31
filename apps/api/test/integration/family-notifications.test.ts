@@ -2,6 +2,7 @@
 // and when the message is sent later (features/notifications.md BR-NTF-013 to BR-NTF-017). The
 // tests write the rows directly. claim-invitations.test.ts tests invitations from the API on.
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { before, beforeEach, describe, it } from "node:test";
 import {
@@ -14,6 +15,7 @@ import {
 } from "@judokisa/db";
 import { throwAwayDatabase } from "@judokisa/db/testing";
 import { createLogger } from "@judokisa/log";
+import { createClaimInvitation } from "../../src/accounts/claim-invitations.ts";
 import type { Email } from "../../src/notifications/email.ts";
 import type { NotificationEvent } from "../../src/notifications/events.ts";
 import { recipientId } from "../../src/notifications/message.ts";
@@ -42,6 +44,8 @@ const people = {
   petri: "4007",
   kaisa: "4008",
   tiina: "4013",
+  veeti: "4018",
+  lauri: "4024",
   joel: "4032",
 } as const;
 type Name = keyof typeof people;
@@ -50,7 +54,12 @@ const account = (name: Name) => id(people[name].replace(/^40/, "41"));
 const nameOf = new Map((Object.keys(people) as Name[]).map((name) => [account(name), name]));
 
 /** Sanna is the guardian of Eetu (born 14.3.2017) and Iida (2.8.2012). Tiina asked for Aino. */
-const [eetuLink, iidaLink, ainoRequest] = [id("4600"), id("4601"), id("4602")];
+const [eetuLink, iidaLink, ainoRequest, veetiRequest] = [
+  id("4600"),
+  id("4601"),
+  id("4602"),
+  id("4607"),
+];
 const [second, invitation, token] = [id("4991"), id("4992"), id("4993")];
 const iidaEve = new Date("2030-08-01T23:59:00+03:00");
 const iida18 = new Date("2030-08-02T00:00:00+03:00");
@@ -75,6 +84,8 @@ const born = (name: Name, date: string | null) => (tx: Tx) =>
   tx.query("UPDATE persons SET date_of_birth = $2 WHERE id = $1", [person(name), date]);
 const disabled = (name: Name) => (tx: Tx) =>
   tx.query("UPDATE accounts SET status = 'deactivated' WHERE id = $1", [account(name)]);
+const reenabled = (name: Name) => (tx: Tx) =>
+  tx.query("UPDATE accounts SET status = 'active' WHERE id = $1", [account(name)]);
 const administrator = (name: Name) => (tx: Tx) =>
   tx.query("INSERT INTO federation_roles (id, account_id, role) VALUES ($1, $2, 'administrator')", [
     id("4996"),
@@ -108,6 +119,11 @@ async function sentLater(event: NotificationEvent, at: Date, change: Change = no
   );
   await transactions.write("test.change", change);
   clock.set(at);
+  return sendCaptured();
+}
+
+async function sendCaptured() {
+  const transactions = createTransactionRunner(db.pool());
   const emails: Email[] = [];
   const email = {
     send: (sent: Email) => {
@@ -148,30 +164,42 @@ describe("family notifications", () => {
     const event = { id: "NTF-ID-009", delegationId: ainoRequest } as const;
     const administrators = ["joel childDelegationId", "kaisa childDelegationId"];
 
-    it("AC-NTF-012: everyone who may approve is told, and never the requester", async () => {
-      assert.deepEqual(await told(event), ["aino ownDelegationId", ...administrators]);
+    it("AC-NTF-012: the family is told when it can decide, except the requester", async () => {
+      assert.deepEqual(await told(event), ["aino ownDelegationId"]);
       assert.deepEqual(await told(event, guardian("sanna", "aino")), [
         "aino ownDelegationId",
-        ...administrators,
         "sanna childDelegationId",
       ]);
-      // Also when the requester is an Administrator.
-      assert.deepEqual(await told(event, administrator("tiina")), [
-        "aino ownDelegationId",
-        ...administrators,
-      ]);
-      // One message to an Administrator who is a guardian as well.
+      assert.deepEqual(await told(event, administrator("tiina")), ["aino ownDelegationId"]);
+      // An Administrator who is an effective guardian is still told as a guardian.
       assert.deepEqual(await told(event, guardian("kaisa", "aino")), [
         "aino ownDelegationId",
-        ...administrators,
+        "kaisa childDelegationId",
       ]);
     });
 
+    it("AC-NTF-012: waiting requests are told to uninvolved Administrators only", async () => {
+      const waiting = { id: "NTF-ID-009", delegationId: veetiRequest } as const;
+      assert.deepEqual(await told(waiting), administrators);
+      for (const status of ["requested", "revoked"] as const) {
+        const involved: Change = (tx) =>
+          insertDelegation(tx, second, person("kaisa"), person("veeti"), { status });
+        assert.deepEqual(await told(waiting, involved), ["joel childDelegationId"], status);
+      }
+      assert.deepEqual(await told(waiting, disabled("joel")), ["kaisa childDelegationId"]);
+      const emails = await sentLater(waiting, START);
+      assert.deepEqual(to(emails), ["joel.karppinen", "kaisa.nieminen"]);
+      for (const { text } of emails)
+        assert.match(text, /^Heidi Laine pyytää.*\nLapsi: Veeti Laine\n/);
+    });
+
+    it("AC-NTF-012: an Administrator is no longer told if the family can decide before sending", async () => {
+      const waiting = { id: "NTF-ID-009", delegationId: veetiRequest } as const;
+      assert.deepEqual(await sentLater(waiting, START, guardian("sanna", "veeti")), []);
+    });
+
     it("AC-NTF-012: a child is told from the 13th birthday, never with an unknown date", async () => {
-      assert.deepEqual(await told(event, born("aino", "2013-11-22")), [
-        "aino ownDelegationId",
-        ...administrators,
-      ]);
+      assert.deepEqual(await told(event, born("aino", "2013-11-22")), ["aino ownDelegationId"]);
       for (const date of ["2013-11-23", null])
         assert.deepEqual(await told(event, born("aino", date)), administrators);
     });
@@ -189,20 +217,23 @@ describe("family notifications", () => {
           ),
           administrators,
         );
-      assert.deepEqual(await told(event, disabled("kaisa")), [
-        "aino ownDelegationId",
-        "joel childDelegationId",
-      ]);
+      assert.deepEqual(await told(event, disabled("kaisa")), ["aino ownDelegationId"]);
     });
 
     it("AC-NTF-012: nobody is told once the request is not open or the child is 18", async () => {
       for (const set of [APPROVED, ended("rejected", "rejected"), ended("revoked", "stepped_down")])
         assert.deepEqual(await told(event, setLink(ainoRequest, set)), [], set);
       assert.deepEqual(await told(event, born("aino", "2008-11-22")), []);
-      assert.deepEqual(await told(event, born("aino", "2008-11-23")), [
-        "aino ownDelegationId",
-        ...administrators,
-      ]);
+      assert.deepEqual(await told(event, born("aino", "2008-11-23")), ["aino ownDelegationId"]);
+      assert.deepEqual(await sentLater(event, new Date("2026-12-18T09:00:00Z")), []);
+    });
+
+    it("AC-NTF-012: a family that can no longer decide gets no retroactive Administrator message", async () => {
+      try {
+        assert.deepEqual(await sentLater(event, START, disabled("aino")), []);
+      } finally {
+        await run(reenabled("aino"));
+      }
     });
 
     it("AC-NTF-012: decided before it is sent, nobody gets it", async () => {
@@ -213,13 +244,10 @@ describe("family notifications", () => {
     });
 
     it("the text names the requester", async () => {
-      const [aino, ...admins] = await sentLater(event, START);
-      assert.equal(admins.length, administrators.length);
+      const [aino, ...others] = await sentLater(event, START);
+      assert.equal(others.length, 0);
       assert.match(aino?.text ?? "", /^Tiina Koskinen pyytää päästä huoltajaksesi/);
       assert.doesNotMatch(aino?.text ?? "", /Aino/);
-      for (const admin of admins) {
-        assert.match(admin.text, /^Tiina Koskinen pyytää.*\nLapsi: Aino Koskinen\n/);
-      }
     });
   });
 
@@ -477,6 +505,85 @@ describe("family notifications", () => {
     const admin = invite({ kind: "admin_invite", by: "kaisa" });
     const at18 = invite({ kind: "turned_18", by: null });
     const steppedDown = setLink(eetuLink, ended("revoked", "stepped_down"));
+
+    const guardianNotice = { id: "NTF-ID-016", invitationId: invitation } as const;
+
+    const createInvitation = (by: "kaisa" | "sanna", child: "eetu" | "lauri", key: string) =>
+      createClaimInvitation(
+        {
+          transactions: createTransactionRunner(db.pool()),
+          clock,
+          notifications: createNotifications({
+            clock,
+            delivery: outboxDelivery({ clock, siteUrl }),
+          }),
+        },
+        {
+          principal: {
+            kind: "account",
+            accountId: account(by),
+            personId: person(by),
+            age: null,
+            referee: false,
+            federationRoles: [],
+            competitionRoles: [],
+            clubRoles: [],
+          },
+          personId: person(child),
+          email: `${child === "eetu" ? "eetu.lehtinen" : "lauri.peltonen"}@example.com`,
+          idempotencyKey: key,
+          verification: by === "kaisa" ? { check: "other", checkNote: "Tarkistettu" } : {},
+        },
+      );
+
+    it("AC-NTF-017: a replacement Administrator invitation tells the guardian once", async () => {
+      const replacement = randomUUID();
+      for (const key of [randomUUID(), replacement, replacement])
+        assert.equal((await createInvitation("kaisa", "eetu", key)).outcome, "created");
+
+      const emails = await sendCaptured();
+      assert.deepEqual(to(emails), ["eetu.lehtinen", "sanna.lehtinen"]);
+      const notice = emails.find(({ to }) => to === "sanna.lehtinen@example.com");
+      assert.ok(notice);
+      assert.match(notice.text, /Lapsi: Eetu Lehtinen/);
+      assert.match(notice.text, /Voit perua kutsun Judokisassa/);
+      assert.doesNotMatch(notice.subject, /Eetu|Lehtinen/);
+      assert.doesNotMatch(notice.text, /@|Tarkistettu|\/kutsu#/);
+    });
+
+    it("AC-NTF-017: a guardian invitation and an adult invitation do not tell guardians", async () => {
+      await run(administrator("sanna"));
+      try {
+        assert.equal((await createInvitation("sanna", "eetu", randomUUID())).outcome, "created");
+        assert.equal((await createInvitation("kaisa", "lauri", randomUUID())).outcome, "created");
+        assert.deepEqual(to(await sendCaptured()), ["eetu.lehtinen", "lauri.peltonen"]);
+      } finally {
+        await run((tx) => tx.query("DELETE FROM federation_roles WHERE id = $1", [id("4996")]));
+      }
+    });
+
+    it("AC-NTF-017: the guardian must have an active account while the invitation works", async () => {
+      assert.deepEqual(await told(guardianNotice, admin), ["sanna invitationId"]);
+      assert.deepEqual(await told(guardianNotice, admin, disabled("sanna")), []);
+      assert.deepEqual(await told(guardianNotice, invite()), []);
+      assert.deepEqual(await told(guardianNotice, admin, accept), []);
+      assert.deepEqual(await told(guardianNotice, admin, born("eetu", "2008-11-22")), []);
+    });
+
+    for (const [why, change] of [
+      ["the invitation is revoked", end("revoked")],
+      ["the guardian steps down", steppedDown],
+      ["the guardian account is disabled", disabled("sanna")],
+    ] as const) {
+      it(`AC-NTF-017: no message is sent after ${why}`, async () => {
+        await run(admin);
+        try {
+          assert.deepEqual(await sentLater(guardianNotice, new Date(+START + HOUR), change), []);
+        } finally {
+          await run(reenabled("sanna"));
+        }
+      });
+    }
 
     it("AC-NTF-011: the invited address is told while the invitation is pending", async () => {
       assert.deepEqual(await told(made, invite()), invited);

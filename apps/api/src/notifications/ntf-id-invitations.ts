@@ -1,5 +1,5 @@
-// NTF-ID-007 and NTF-ID-008: a claim invitation was made or accepted (features/identity-accounts.md
-// BR-ID-018 to BR-ID-020, features/notifications.md BR-NTF-013).
+// NTF-ID-007, NTF-ID-008 and NTF-ID-016: a claim invitation was made or accepted
+// (features/notifications.md BR-NTF-013 and BR-NTF-019).
 import type { Tx } from "@judokisa/db";
 import {
   inviterMay,
@@ -8,6 +8,7 @@ import {
   makeClaimLink,
   type InvitationKind,
 } from "../accounts/claim-invitation-repository.ts";
+import { loadGuardianLinks } from "../delegations/effective.ts";
 import type { NotificationDefinition } from "./definition.ts";
 import type { EventOf } from "./events.ts";
 import type { RecordRefs } from "./message.ts";
@@ -111,6 +112,41 @@ export const invitationAccepted: NotificationDefinition<EventOf<"NTF-ID-008">, I
     en: ({ kind, person }) => ({
       subject: "Your invitation to Judokisa was accepted",
       text: `${person.full} has created their own login for Judokisa.${kind === "guardian_invite" ? " You are still their guardian." : ""}`,
+    }),
+  },
+};
+
+/** Tell the child's effective guardians while an Administrator's invitation still works. */
+export const guardianToldOfInvitation: NotificationDefinition<
+  EventOf<"NTF-ID-016">,
+  InvitationFacts
+> = {
+  recipients: async (tx, { invitationId }, today, now) => {
+    const invitation = await loadClaimInvitation(tx, { id: invitationId });
+    if (invitation?.kind !== "admin_invite" || invitation.hasAccount) return [];
+    if ((await invitationState(tx, invitation, now)) !== "usable") return [];
+    const links = await loadGuardianLinks(tx, [invitation.personId], today);
+    if (!links.length) return [];
+
+    const { rows } = await tx.query<{ id: string }>(
+      "SELECT id FROM accounts WHERE person_id = ANY($1::uuid[]) AND status = 'active' ORDER BY id",
+      [links.map(({ guardianId }) => guardianId)],
+    );
+    return rows.map(({ id }) => ({
+      recipient: { kind: "account", accountId: id },
+      records: { invitationId: [invitationId] },
+    }));
+  },
+  tellsEntrySide: false,
+  facts,
+  templates: {
+    fi: ({ person }) => ({
+      subject: "Lapselle on tehty kutsu Judokisaan",
+      text: `Judokisan pääkäyttäjä kutsui lapsen tekemään omat tunnukset Judokisaan.\nLapsi: ${person.full}\n\nVoit perua kutsun Judokisassa.`,
+    }),
+    en: ({ person }) => ({
+      subject: "A child has been invited to Judokisa",
+      text: `A Judokisa administrator invited the child to create their own login.\nChild: ${person.full}\n\nYou can cancel the invitation in Judokisa.`,
     }),
   },
 };

@@ -262,7 +262,7 @@ Then the page says so, and nothing is sent
 
 ## 8. Notifications
 
-- **`NTF-ID-009`** (a guardian request was made) goes to Administrators only when the request waits for one (BR-NTF-014, Q213). Today it goes to them about every request. It is sent when the request is made; one that starts to wait later shows only in the highlight.
+- **`NTF-ID-009`** (a guardian request was made) goes to Administrators only when the request waits for one (BR-NTF-014, Q213). It is sent when the request is made; one that starts to wait later shows only in the highlight.
 - **`NTF-ID-016`** (new) tells a minor's guardians that an Administrator has invited the child to their own login (BR-NTF-019, Q214).
 - **As today:** `NTF-ID-010` tells the requester the outcome, `NTF-ID-013` tells of a guardian link that began or ended, and `NTF-ID-007` and `NTF-ID-008` belong to the invitation.
 

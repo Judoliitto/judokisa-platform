@@ -175,9 +175,11 @@ async function send() {
   clock.advance(1000);
 }
 
-/** The token of the last message's link. */
+/** The token of the last message that contained an invitation link. */
 function lastToken(): string {
-  const link = /^http:\/\/localhost:5445\/kutsu#([\w-]{43})$/m.exec(emails.at(-1)?.text ?? "");
+  const pattern = /^http:\/\/localhost:5445\/kutsu#([\w-]{43})$/m;
+  const lastInvitation = emails.findLast(({ text }) => pattern.test(text));
+  const link = pattern.exec(lastInvitation?.text ?? "");
   assert.ok(link?.[1], "the message has a link");
   return link[1];
 }

@@ -11,7 +11,12 @@ import {
   guardiansEndedAt18,
   type GuardianLinkFacts,
 } from "./ntf-id-delegations.ts";
-import { invitationAccepted, invitedToClaim, type InvitationFacts } from "./ntf-id-invitations.ts";
+import {
+  guardianToldOfInvitation,
+  invitationAccepted,
+  invitedToClaim,
+  type InvitationFacts,
+} from "./ntf-id-invitations.ts";
 import {
   entriesPromoted,
   entriesSubmitted,
@@ -31,6 +36,7 @@ export interface Facts {
   "NTF-ID-010": GuardianLinkFacts;
   "NTF-ID-013": GuardianLinkFacts;
   "NTF-ID-015": GuardianLinkFacts;
+  "NTF-ID-016": InvitationFacts;
 }
 
 export type Catalog = {
@@ -49,4 +55,5 @@ export const catalog: Catalog = {
   "NTF-ID-010": guardianRequestDecided,
   "NTF-ID-013": guardianLinkChanged,
   "NTF-ID-015": guardiansEndedAt18,
+  "NTF-ID-016": guardianToldOfInvitation,
 };
