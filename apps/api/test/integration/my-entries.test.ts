@@ -89,7 +89,7 @@ async function send(accountId: string, method: string, path: string, body?: unkn
     services: { ...testIntegrations(clock), clock, db: db.pool(), identity, transactions },
     logSink: (line) => logs.push(line),
   });
-  const { accessToken } = await identity.signIn(accountId);
+  const { accessToken } = await identity.signInAccount(accountId);
   return app.request(`/api/v1${path}`, {
     method,
     headers: {

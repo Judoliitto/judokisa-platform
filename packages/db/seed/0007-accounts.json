@@ -42,9 +42,9 @@
       "id": "0193a5c0-0000-7000-8000-000000004105",
       "person_id": "0193a5c0-0000-7000-8000-000000004005",
       "local_subject": "0193a5c0-0000-7000-8000-000000004205",
-      "persona_shortcut": true,
-      "persona_description_fi": "Tuomari, B-lisenssi",
-      "persona_description_en": "Referee, licence B",
+      "persona_shortcut": false,
+      "persona_description_fi": null,
+      "persona_description_en": null,
       "status": "active"
     },
     {
@@ -60,9 +60,9 @@
       "id": "0193a5c0-0000-7000-8000-000000004107",
       "person_id": "0193a5c0-0000-7000-8000-000000004007",
       "local_subject": "0193a5c0-0000-7000-8000-000000004207",
-      "persona_shortcut": true,
-      "persona_description_fi": "Koordinaattori",
-      "persona_description_en": "Coordinator",
+      "persona_shortcut": false,
+      "persona_description_fi": null,
+      "persona_description_en": null,
       "status": "active"
     },
     {
@@ -87,27 +87,27 @@
       "id": "0193a5c0-0000-7000-8000-000000004110",
       "person_id": "0193a5c0-0000-7000-8000-000000004010",
       "local_subject": "0193a5c0-0000-7000-8000-000000004210",
-      "persona_shortcut": true,
-      "persona_description_fi": "Kilpailuvastaava, Espoon Kevätjudo 2027",
-      "persona_description_en": "Competition Responsible of Espoon Kevätjudo 2027",
+      "persona_shortcut": false,
+      "persona_description_fi": null,
+      "persona_description_en": null,
       "status": "active"
     },
     {
       "id": "0193a5c0-0000-7000-8000-000000004111",
       "person_id": "0193a5c0-0000-7000-8000-000000004011",
       "local_subject": "0193a5c0-0000-7000-8000-000000004211",
-      "persona_shortcut": true,
-      "persona_description_fi": "Tekninen ylläpitäjä",
-      "persona_description_en": "Maintainer",
+      "persona_shortcut": false,
+      "persona_description_fi": null,
+      "persona_description_en": null,
       "status": "active"
     },
     {
       "id": "0193a5c0-0000-7000-8000-000000004112",
       "person_id": "0193a5c0-0000-7000-8000-000000004012",
       "local_subject": "0193a5c0-0000-7000-8000-000000004212",
-      "persona_shortcut": true,
-      "persona_description_fi": "Siirretty tuomari ilman syntymäaikaa",
-      "persona_description_en": "Referee migrated without a date of birth",
+      "persona_shortcut": false,
+      "persona_description_fi": null,
+      "persona_description_en": null,
       "status": "active"
     },
     {

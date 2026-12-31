@@ -241,7 +241,7 @@ Verifies: `BR-DEV-003`, `BR-DEV-006`, `BR-DEV-010`
 
 ```gherkin
 Given the local stack is running
-When a developer signs in with the shortcut for Jari Mäkelä
+When a developer signs in as Jari Mäkelä with "Sign in with another email"
 And opens Iida Lehtinen's entry in Tampereen Talvijudo 2026 by its ID
 Then the answer is 404
 When the developer switches persona to Sanna Lehtinen

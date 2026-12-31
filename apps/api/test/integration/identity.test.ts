@@ -276,12 +276,12 @@ describe("local sign-in", () => {
     assert.equal((await app().request("/api/v1/audit", bearer(token))).status, 401);
   });
 
-  it("only the twelve shortcuts can sign in and their roles come from the seed", async () => {
+  it("only the seven shortcuts can sign in by ID, and roles come from the seed", async () => {
     const response = await app().request("/api/v1/auth/local/personas");
     const { items } = (await response.json()) as {
       items: { id: string; firstName: string; description: { fi: string; en: string } | null }[];
     };
-    assert.equal(items.length, 12);
+    assert.equal(items.length, 7);
     for (const { description } of items) assert.ok(description?.fi && description.en);
     assert.deepEqual(items.find(({ firstName }) => firstName === "Leena")?.description, {
       fi: "Kilpailunjohtaja, Espoon Kevätjudo 2027",
@@ -304,14 +304,26 @@ describe("local sign-in", () => {
       Kaisa: ["administrator"],
       Ville: ["maintainer"],
     };
-    for (const item of items) {
-      const { accessToken } = (await (await signIn(item.id)).json()) as { accessToken: string };
+    const roles = async (accessToken: string) => {
       const me = await app().request("/api/v1/me", bearer(accessToken));
       assert.equal(me.status, 200);
-      assert.deepEqual(
-        ((await me.json()) as { roles: string[] }).roles.sort(),
-        (expected[item.firstName] ?? []).sort(),
-      );
+      return ((await me.json()) as { roles: string[] }).roles.sort();
+    };
+    for (const item of items) {
+      const { accessToken } = (await (await signIn(item.id)).json()) as { accessToken: string };
+      assert.deepEqual(await roles(accessToken), (expected[item.firstName] ?? []).sort());
+    }
+    // Without a shortcut they sign in by email only (sample-data.md §1.1).
+    for (const [firstName, email, suffix] of [
+      ["Jari", "jari.makela@example.com", "4105"],
+      ["Petri", "petri.honkanen@example.com", "4107"],
+      ["Heidi", "heidi.laine@example.com", "4110"],
+      ["Ville", "ville.mattila@example.com", "4111"],
+      ["Sami", "sami.vuorinen@example.com", "4112"],
+    ] as const) {
+      assert.equal((await signIn("0193a5c0-0000-7000-8000-00000000" + suffix)).status, 401);
+      const { accessToken } = await identity.signInEmail(email);
+      assert.deepEqual(await roles(accessToken), (expected[firstName] ?? []).sort());
     }
     assert.equal((await signIn("0193a5c0-0000-7000-8000-000000004113")).status, 401);
   });

@@ -8,6 +8,7 @@ import { chromium } from "playwright";
 import { derivedUrls, localEnv, port } from "../dev/lib.mjs";
 import { createPool } from "../../packages/db/src/pool.ts";
 import { layoutProblems, setTextSize } from "./checks.mjs";
+import { choosePersona } from "./sign-in.mjs";
 
 const origin = `http://localhost:${String(port(localEnv(), "JUDOKISA_WEB_PORT"))}`;
 let browser;
@@ -50,7 +51,7 @@ async function signedIn(persona, options, run) {
     const page = await context.newPage();
     if (options.text) await setTextSize(page, options.text);
     await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: persona }).click();
+    await choosePersona(page, persona);
     await page.waitForURL(origin + "/omat");
     await run(page);
   } finally {

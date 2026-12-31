@@ -121,7 +121,7 @@ async function post(accountId: string, body: unknown, options: Send = {}) {
     },
     logSink: (line) => logs.push(line),
   });
-  const { accessToken } = await identity.signIn(accountId);
+  const { accessToken } = await identity.signInAccount(accountId);
   return app.request(`/api/v1/competitions/${competitionId}/entries${query}`, {
     method: "POST",
     headers: {

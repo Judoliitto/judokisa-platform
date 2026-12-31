@@ -8,6 +8,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { chromium } from "playwright";
 import { localEnv, port } from "../dev/lib.mjs";
 import { layoutProblems } from "./checks.mjs";
+import { choosePersona } from "./sign-in.mjs";
 
 const origin = `http://localhost:${String(port(localEnv(), "JUDOKISA_WEB_PORT"))}`;
 const axePath = createRequire(import.meta.url).resolve("axe-core");
@@ -52,7 +53,7 @@ async function signedInAs(persona, viewport, run) {
       if (request.url().endsWith("/api/v1/users/search")) searches.push(request.postDataJSON());
     });
     await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: persona }).click();
+    await choosePersona(page, persona);
     await page.waitForURL(origin + "/omat");
     await run(page, { searches, addresses });
   } finally {
