@@ -973,7 +973,7 @@
   "signIn": {
     "link": "Kirjaudu",
     "madeUpTitle": "Käytä keksittyjä tietoja.",
-    "madeUpText": "Älä anna oikeaa nimeäsi, sähköpostiosoitettasi tai syntymäaikaasi. Kuka tahansa voi kirjautua millä tahansa osoitteella ja nähdä annetut tiedot. Ne poistetaan joka maanantai.",
+    "madeUpText": "Älä syötä palveluun oikeita tietoja, kuten nimeäsi, sähköpostiosoitettasi tai syntymäaikaasi. Kuka tahansa voi kirjautua millä tahansa osoitteella ja nähdä annetut tiedot. Ne poistetaan joka maanantai.",
     "heading": "Kirjaudu Judokisaan",
     "account": "Oma tili",
     "choose": "Valitse testikäyttäjä.",

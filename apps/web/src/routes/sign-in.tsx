@@ -189,11 +189,6 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
         </>
       ) : (
         <>
-          {askForMadeUp && (
-            <Notice tone="warning" isLead title={t("madeUpTitle")}>
-              {t("madeUpText")}
-            </Notice>
-          )}
           <p>{t("choose")}</p>
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3" aria-busy={pending}>
             {personas.map(({ id, firstName, lastName, description }) => (
@@ -220,6 +215,11 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
               void signInEmail(typeof email === "string" ? email : "");
             }}
           >
+            {askForMadeUp && (
+              <Notice tone="warning" size="compact" title={t("madeUpTitle")}>
+                {t("madeUpText")}
+              </Notice>
+            )}
             <TextField
               label={t("email")}
               name="email"

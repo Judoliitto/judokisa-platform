@@ -973,7 +973,7 @@
   "signIn": {
     "link": "Sign in",
     "madeUpTitle": "Use made-up details.",
-    "madeUpText": "Don’t enter your real name, email address or date of birth. Anyone can sign in with any address and see what has been entered. It is deleted every Monday.",
+    "madeUpText": "Don’t enter any real data in the service, such as your name, email address or date of birth. Anyone can sign in with any address and see what has been entered. It is deleted every Monday.",
     "heading": "Sign in to Judokisa",
     "account": "My account",
     "choose": "Choose a test user.",
