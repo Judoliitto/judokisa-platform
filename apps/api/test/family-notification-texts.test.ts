@@ -70,7 +70,7 @@ const cases = (["fi", "en"] as const).flatMap((language) => {
       ),
     ),
     text(
-      "guardianToldOfInvitation",
+      "NTF-ID-016",
       catalog.guardianToldOfInvitation.templates[language]({ ...invitation, kind: "admin_invite" }),
     ),
     ...KINDS.flatMap((kind) => [
