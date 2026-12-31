@@ -248,11 +248,16 @@ export function PageShell(props: PageShellProps) {
               hasBar ? "hidden max-lg:short:inline-flex" : "inline-flex",
             )}
           >
-            <Menu aria-hidden="true" className="size-5" />
-            {menuCount && (
-              <span className="absolute top-1/2 right-full -mr-2 -translate-y-1/2">
-                <CountBadge {...menuCount} variant="onNavy" />
+            {adminCount ? (
+              <span className="inline-flex w-8 shrink-0 items-center justify-center">
+                {menuCount ? (
+                  <CountBadge {...menuCount} variant="onNavy" />
+                ) : (
+                  <Menu aria-hidden="true" className="size-5" />
+                )}
               </span>
+            ) : (
+              <Menu aria-hidden="true" className="size-5" />
             )}
             {props.labels.menu}
           </AriaButton>

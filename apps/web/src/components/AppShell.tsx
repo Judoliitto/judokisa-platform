@@ -4,6 +4,7 @@ import { useHref, useLocation, useMatches, useNavigate, useParams } from "react-
 import { Link, PageShell, RouterProvider, type NavigationSession } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
 import { isLocale, languageSwitchHref, pathInLocale, type Locale } from "../i18n/locale";
+import { AdminTasksContext, useAdminTasks } from "../lib/admin-tasks";
 import { browserApi } from "../lib/api";
 import { MyTasksContext, useMyTasks } from "../lib/my-tasks";
 import {
@@ -30,7 +31,8 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
   const current = useLocale();
   const locale: Locale = isLocale(current) ? current : "fi";
   const navigate = useNavigate();
-  const { pathname, search } = useLocation();
+  const location = useLocation();
+  const { pathname, search } = location;
   const matches = useMatches();
   const page = pageHandle(matches);
   const params = useParams();
@@ -50,6 +52,9 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
   const [taskBar, setTaskBar] = useState(false);
   // Omat reads the tasks again on arrival, so that it shows what was just changed.
   const tasks = useMyTasks(account.session, pathname === omatPath(locale));
+  const adminTasks = useAdminTasks(account.session, location);
+  const count = adminTasks.items.reduce((total, item) => total + item.count, 0);
+  const waitingLabel = (count: number) => t("nav.waitingDecisions", { count });
   const other: Locale = locale === "fi" ? "en" : "fi";
   const dateOfBirth = locale === "fi" ? "/syntymaaika" : "/en/syntymaaika";
   const askBirth = account.session?.account.accountState === "needs_date_of_birth";
@@ -135,10 +140,25 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
             }
           : {})}
         {...(session ? { session } : {})}
+        adminCount={
+          adminTasks.enabled
+            ? {
+                count,
+                label: waitingLabel(count),
+                menuLabel: t("nav.adminWaitingDecisions", { count }),
+              }
+            : undefined
+        }
         {...(page.section === "admin" &&
           session?.state === "signedIn" &&
           session.mayAdminister && {
-            subNavigation: <AdminTabs locale={locale} pathname={pathname} />,
+            subNavigation: (
+              <AdminTabs
+                locale={locale}
+                pathname={pathname}
+                requestsCount={{ count, label: waitingLabel(count) }}
+              />
+            ),
           })}
         language={{
           current: { lang: locale, label: t("common.languageName") },
@@ -173,7 +193,9 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
       >
         <SessionContext.Provider value={account}>
           <MyTasksContext.Provider value={tasks}>
-            <TaskBarContext.Provider value={setTaskBar}>{children}</TaskBarContext.Provider>
+            <AdminTasksContext.Provider value={adminTasks}>
+              <TaskBarContext.Provider value={setTaskBar}>{children}</TaskBarContext.Provider>
+            </AdminTasksContext.Provider>
           </MyTasksContext.Provider>
         </SessionContext.Provider>
       </PageShell>

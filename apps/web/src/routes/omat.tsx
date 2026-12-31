@@ -3,12 +3,14 @@
 // (BR-UI-015). Signed out, an invitation to sign in. Rendered in the browser: everything on it
 // depends on the session, and the server sends the same page to everyone.
 import { useContext, useEffect, useRef, useState } from "react";
-import { Avatar, Card, CardRow, CompetitionCard, Link, Skeleton } from "@judokisa/ui";
+import { Avatar, Card, CardRow, CompetitionCard, Link, Notice, Skeleton } from "@judokisa/ui";
+import { useLocation } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
 import { NewCompetitionLink } from "../components/NewCompetitionLink";
 import { EntryBadge } from "../components/my-registrations/EntryBadge";
 import { PeopleBlock } from "../components/omat/PeopleBlock";
 import { OmatRow, SECTION_HEADING } from "../components/omat/parts";
+import { AdminTasksContext } from "../lib/admin-tasks";
 import { browserApi } from "../lib/api";
 import { useAuthorized } from "../lib/authorized";
 import { webConfig } from "../lib/config.server";
@@ -22,7 +24,13 @@ import {
 import { managedCard, mayCreate, myCompetitionsPath } from "../lib/manage";
 import { useManagedCardTexts } from "../lib/managed-card-texts";
 import { MyTasksContext } from "../lib/my-tasks";
-import { accountPath, profilePath, recordPath, type PageHandle } from "../lib/navigation";
+import {
+  accountPath,
+  adminRequestsPath,
+  profilePath,
+  recordPath,
+  type PageHandle,
+} from "../lib/navigation";
 import type { Person } from "../lib/profile";
 import { SessionContext } from "../lib/session";
 import { useStateOnce } from "../lib/state-once";
@@ -46,14 +54,9 @@ export default function Omat({ loaderData }: Route.ComponentProps) {
   const signIn = useTranslations("signIn");
   const locale = useLocale() === "en" ? "en" : "fi";
   const context = useContext(SessionContext);
+  const { key: visit } = useLocation();
   const person = context?.session?.account.person;
   const accountId = context?.session?.account.accountId;
-  // On a phone Tehtävät is above Henkilöt and Tili: they wait until it is known whether it is
-  // there and how tall it is, so that no row moves under the user's finger. Once shown, they stay.
-  const tasks = useContext(MyTasksContext);
-  const [settledFor, setSettledFor] = useState<string>();
-  if (accountId && tasks.state !== "loading" && settledFor !== accountId) setSettledFor(accountId);
-  const waiting = settledFor !== accountId;
 
   if (context?.restoring || !person) {
     return (
@@ -102,17 +105,70 @@ export default function Omat({ loaderData }: Route.ComponentProps) {
         firstName={person.firstName}
         lastName={person.lastName}
       />
-      <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10">
+      <OmatContent key={`${accountId ?? ""}:${visit}`} />
+    </div>
+  );
+}
+
+// BR-ADM-020: if the first count takes too long, the content gets the same layout for
+// the rest of the visit even if the navigation badge can show the eventual result.
+const ADMIN_NOTICE_WAIT_MS = 1000;
+
+function OmatContent() {
+  const t = useTranslations("omat");
+  const locale = useLocale() === "en" ? "en" : "fi";
+  const tasks = useContext(MyTasksContext);
+  const { enabled, freshItems } = useContext(AdminTasksContext);
+  const [settled, setSettled] = useState(false);
+  const [notice, setNotice] = useState<"waiting" | "show" | "skip">("waiting");
+
+  // On a phone Tehtävät is above Henkilöt and Tili. Once shown, they stay.
+  if (!settled && tasks.state !== "loading") setSettled(true);
+
+  if (enabled && notice === "waiting" && freshItems !== null) {
+    setNotice(freshItems.length > 0 ? "show" : "skip");
+  }
+  const waiting = enabled && notice === "waiting";
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(() => {
+      setNotice("skip");
+    }, ADMIN_NOTICE_WAIT_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [waiting]);
+
+  return (
+    <>
+      {enabled && notice === "show" && freshItems && freshItems.length > 0 && (
+        <section aria-label={t("adminTasks.title")}>
+          <Notice tone="info" size="compact" title={t("adminTasks.title")}>
+            <ul>
+              {freshItems.map(({ kind, count }) => (
+                <li key={kind}>
+                  <Link variant="standalone" href={adminRequestsPath(locale)}>
+                    {t(`adminTasks.${kind}`, { count })}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Notice>
+        </section>
+      )}
+      <div
+        className={waiting ? "hidden" : "flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10"}
+      >
         <div className="flex min-w-0 flex-col gap-8 lg:w-3/5">
-          <MyRegistrationsBlock key={context.session?.account.accountId} />
+          <MyRegistrationsBlock />
           <TasksBlock />
         </div>
-        <div className={`min-w-0 flex-col gap-8 lg:flex lg:flex-1 ${waiting ? "hidden" : "flex"}`}>
-          <PeopleBlock key={context.session?.account.accountId} />
+        <div className={`min-w-0 flex-col gap-8 lg:flex lg:flex-1 ${settled ? "flex" : "hidden"}`}>
+          <PeopleBlock />
           <AccountBlock />
         </div>
       </div>
-    </div>
+    </>
   );
 }
 
