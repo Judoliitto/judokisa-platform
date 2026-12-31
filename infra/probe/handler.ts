@@ -43,9 +43,11 @@ async function parameterWorks(): Promise<boolean> {
   return Parameter?.Value === "probe";
 }
 
+const PROBE_FILE = "probe.txt";
+
 async function filesWork(): Promise<boolean> {
   const client = new S3Client();
-  const file = { Bucket: setting("FILES_BUCKET"), Key: "probe.txt" };
+  const file = { Bucket: setting("FILES_BUCKET"), Key: PROBE_FILE };
   await client.send(new PutObjectCommand({ ...file, Body: "probe" }));
   const { Body } = await client.send(new GetObjectCommand(file));
   const text = await Body?.transformToString();
@@ -69,7 +71,11 @@ async function changeKeptFile(change: "keep" | "delete"): Promise<void> {
   const file = { Bucket: setting("FILES_BUCKET"), Key: "kept.txt" };
   const client = new S3Client();
   if (change === "keep") await client.send(new PutObjectCommand({ ...file, Body: "probe" }));
-  else await client.send(new DeleteObjectCommand(file));
+  else {
+    await client.send(new DeleteObjectCommand(file));
+    // A check that stopped halfway leaves its file, and CI can't delete it itself.
+    await client.send(new DeleteObjectCommand({ ...file, Key: PROBE_FILE }));
+  }
 }
 
 /** API Gateway starts it without `file`, and the workflow straight, with one. */
