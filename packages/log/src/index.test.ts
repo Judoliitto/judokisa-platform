@@ -191,6 +191,9 @@ describe("logging helper", () => {
     const error = Object.assign(new Error("connect"), { code: "ECONNREFUSED" });
     error.stack = "Error: connect\n    at Socket.x (/app/node_modules/pg/lib/client.js:7:9)";
     assert.deepEqual(errorFields(error), { errorType: "Error", errorAt: "client.js:7:9" });
+    // Five characters with a digit, but from Node.js.
+    error.code = "E2BIG";
+    assert.equal(errorFields(error).sqlState, undefined);
   });
 
   it("errorFields() handles values that are not errors", () => {

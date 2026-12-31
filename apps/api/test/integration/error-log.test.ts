@@ -8,7 +8,8 @@ import { createApp } from "../../src/app.ts";
 import { routes } from "../../src/routes/index.ts";
 import { testIntegrations } from "../services.ts";
 
-const db = throwAwayDatabase();
+// On DSQL the test files share a schema that has the tables, so this one needs its own.
+const db = throwAwayDatabase({ ownTables: true });
 
 describe("an unexpected database error", () => {
   it("BR-PRV-010: is logged with its SQLSTATE and the place in our code, without its message", async () => {

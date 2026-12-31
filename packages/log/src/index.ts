@@ -50,8 +50,11 @@ const CODE = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$/;
 const CODE_MAX = 64;
 /** Error class names such as `TypeError`. */
 const ERROR_TYPE = /^[A-Z][A-Za-z0-9]{0,63}$/;
-/** What PostgreSQL calls an error: five characters. Each has a digit, so no name can pass for one. */
-const SQL_STATE = /^(?=.*\d)[0-9A-Z]{5}$/;
+/**
+ * What PostgreSQL calls an error: five characters. Each has a digit, so no name can pass for one.
+ * None starts with E, as Node.js's own codes do (E2BIG).
+ */
+const SQL_STATE = /^(?!E)(?=.*\d)[0-9A-Z]{5}$/;
 /** A stack location reduced to `file.ts:12:5`. */
 const LOCATION = /^[A-Za-z0-9_.-]{1,100}:\d{1,6}:\d{1,6}$/;
 /** A line of a stack trace that has a place. */
