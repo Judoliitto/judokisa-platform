@@ -184,7 +184,7 @@ The website's static files are uploaded before Pulumi updates the pages, because
 
 The budget is $20 a month for the whole staging account. The federation's IT admin gets an email when the forecast for the month passes 80 % or 100 % of it, and when 80 % has been spent. The last one is there because AWS makes no forecast before it has about five weeks of costs. The alert stops nothing, and AWS updates the costs only a few times a day.
 
-**The receiver's address** is the GitHub secret `STAGING_COST_ALERT_EMAIL`, so it isn't in the repository or the logs, and it is encrypted in the state. To change it, change the secret and run Deploy staging by hand.
+**The receiver's address** is the GitHub secret `STAGING_COST_ALERT_EMAIL`, so it isn't in the repository or the logs, and it is encrypted in the state. To change it, change the secret and run Deploy staging by hand. Use a role mailbox, not a person's own address: AWS Budgets is a global service, so the address may be kept outside the EU ([architecture.md §4](../specs/architecture.md#4-service-mapping)).
 
 ## The database
 

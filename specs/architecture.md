@@ -132,7 +132,7 @@ Use **AWS eu-north-1 (Stockholm)** and copy backups to a second EU region ([ADR-
 | File storage | S3 + Lambda image processing | |
 | Audit log | Database table (append-only) | Separate store only if retention or volume demands it |
 | Secrets | SSM Parameter Store (free tier) or Secrets Manager | |
-| Monitoring | CloudWatch logs, alarms and dashboards; Route 53 health checks; AWS Budgets for the cost alert | Log retention limited (§7 Privacy); details in operations.md. AWS Budgets follows the bill of a whole account and sends email itself, and costs nothing without budget actions |
+| Monitoring | CloudWatch logs, alarms and dashboards; Route 53 health checks; AWS Budgets for the cost alert | Log retention limited (§7 Privacy); details in operations.md. AWS Budgets follows the bill of a whole account and sends email itself, and costs nothing without budget actions. It is a global service (`budgets.amazonaws.com`): we can't choose an EU region for it, and the `eu-region` policy checks only the provider's region. It keeps the receiver's email address, so this is an accepted exception to keeping data in the EU, and the address is a role mailbox, not a person's own |
 | Usage analytics | Level 0: CloudWatch metrics and log queries. Level 1–2: CloudWatch RUM (cookie-less) or an EU cookie-less analytics service | ADR-0009; levels and rules in privacy-and-data.md §9.1 |
 | Backups | Database point-in-time recovery; AWS Backup copy to a second EU region | Quarterly restore test (§7) |
 
