@@ -17,7 +17,7 @@ Environment:
 |---|---|---|
 | `API_ORIGIN` | `http://localhost:3000` in the dev server; none in a built server, which refuses to start without it | Where the dev server proxies `/api/`, and where server-side code calls the API |
 | `WEB_PORT` | `5173` | Dev server port |
-| `JUDOKISA_ENV` | `local` in the dev server; `production` in a built server | `local`, `preview`, `staging` or `production`. Decides which development features may run |
+| `JUDOKISA_ENV` | `local` in the dev server; `production` in a built server | `local`, `preview`, `staging` or `production`. Decides which development features may run. In `preview` and `staging` every page says that this is a test site and asks search engines not to index it |
 | `JUDOKISA_DEV_UI_CATALOGUE` | `on` locally and in preview, else `off` | The component catalogue at `/_dev/ui`. Set to `on` in staging or production, the server refuses to start (BR-UI-010) |
 
 - **Languages:** Finnish at `/`, English under `/en` (ADR-0007, slice-0 results). Texts live

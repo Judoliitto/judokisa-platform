@@ -573,6 +573,10 @@
     "people": "People",
     "profile": "My profile"
   },
+  "testSite": {
+    "title": "Test site.",
+    "text": "All data is made up. You can’t register for real competitions here."
+  },
   "footer": {
     "organisation": "Judokisa · Finnish Judo Federation",
     "timeNote": "Times in Finnish time · dates d.m.yyyy",
@@ -608,6 +612,7 @@
       "requests": "Requests",
       "showCount": "Show {count, number} waiting",
       "bottomNav": "Bottom navigation",
+      "siteNotice": "Test site notice",
       "materials": "Materials",
       "roles": "Federation roles",
       "history": "Change history",

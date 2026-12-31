@@ -25,7 +25,15 @@ import { TaskBarContext } from "../lib/task-bar";
  * The site's page frame around every page, error pages included. Links in
  * packages/ui navigate on the client through React Router (RouterProvider).
  */
-export function AppShell({ children, local }: { children: ReactNode; local: boolean }) {
+export function AppShell({
+  children,
+  local,
+  testSite,
+}: {
+  children: ReactNode;
+  local: boolean;
+  testSite: boolean;
+}) {
   const account = useSession(local);
   const t = useTranslations();
   const current = useLocale();
@@ -115,6 +123,7 @@ export function AppShell({ children, local }: { children: ReactNode; local: bool
         skipLinkLabel={t("common.skipToContent")}
         home={{ href: homePath(locale), label: t("common.homeLink") }}
         navLabel={t("common.mainNav")}
+        siteNotice={testSite ? { title: t("testSite.title"), text: t("testSite.text") } : undefined}
         links={navigationLinks(
           locale,
           (key) =>

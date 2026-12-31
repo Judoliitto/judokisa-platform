@@ -101,6 +101,7 @@ describe("AC-UI-007: catalogue only in development", () => {
     assert.deepEqual(config, {
       environment: "production",
       devUiCatalogue: false,
+      testSite: false,
       apiOrigin,
       clock: systemClock,
     });
