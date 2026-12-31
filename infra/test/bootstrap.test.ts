@@ -1,0 +1,146 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { parse } from "yaml";
+
+// The rights that a person gives CI (bootstrap/account.yaml). CI can't change them, so a mistake
+// here is found only after somebody has run the setup again.
+
+type Text = string | { "Fn::Sub": string } | { "Fn::GetAtt": string[] } | { Ref: string };
+interface Statement {
+  Sid: string;
+  Effect: string;
+  Action: string | string[];
+  Resource: Text | Text[];
+}
+interface Policy {
+  Statement: Statement[];
+}
+interface Template {
+  Resources: Record<
+    string,
+    {
+      Properties: {
+        BucketName?: Text;
+        PolicyDocument?: Policy;
+        Policies?: { PolicyDocument: Policy }[];
+      };
+    }
+  >;
+}
+
+const account = "000000000000";
+const { Resources } = parse(
+  readFileSync(new URL("../bootstrap/account.yaml", import.meta.url), "utf8"),
+) as Template;
+
+/** The value that CloudFormation puts in place of a reference. */
+function resolve(text: Text): string {
+  if (typeof text === "string") return text;
+  if ("Ref" in text) return `ref:${text.Ref}`;
+  if ("Fn::GetAtt" in text) return `arn:aws:${text["Fn::GetAtt"].join(".")}`;
+  return text["Fn::Sub"]
+    .replaceAll("${AWS::Partition}", "aws")
+    .replaceAll("${AWS::Region}", "eu-north-1")
+    .replaceAll("${AWS::AccountId}", account)
+    .replaceAll("${StateBucket.Arn}", `arn:aws:s3:::judokisa-pulumi-state-${account}`);
+}
+
+const list = <T>(value: T | T[]): T[] => (Array.isArray(value) ? value : [value]);
+const matches = (pattern: string, value: string) =>
+  new RegExp(
+    `^${pattern
+      .split("*")
+      .map((part) => part.replace(/[\\^$.|?+()[\]{}]/g, "\\$&"))
+      .join(".*")}$`,
+    "i",
+  ).test(value);
+
+function policyOf(resource: string): Policy {
+  const { PolicyDocument, Policies } = Resources[resource]?.Properties ?? {};
+  const policy = PolicyDocument ?? Policies?.[0]?.PolicyDocument;
+  assert.ok(policy, `${resource} has no policy.`);
+  return policy;
+}
+
+/** Whether a policy allows an action on a resource, without looking at conditions. */
+function allows(resource: string, action: string, arn: string): boolean {
+  return policyOf(resource).Statement.some(
+    ({ Effect, Action, Resource }) =>
+      Effect === "Allow" &&
+      list(Action).some((pattern) => matches(pattern, action)) &&
+      list(Resource).some((pattern) => matches(resolve(pattern), arn)),
+  );
+}
+
+const web = `arn:aws:s3:::judokisa-web-staging-${account}`;
+const files = `arn:aws:s3:::judokisa-files-staging-${account}`;
+const state = `arn:aws:s3:::judokisa-pulumi-state-${account}`;
+
+test("the deploy role manages the app's buckets, but not the state bucket", () => {
+  for (const action of ["s3:CreateBucket", "s3:DeleteBucket", "s3:PutBucketPublicAccessBlock"]) {
+    assert.ok(allows("DeployRole", action, web), `${action} on the website's bucket`);
+    assert.ok(allows("DeployRole", action, files), `${action} on the bucket for files`);
+    assert.ok(!allows("DeployRole", action, state), `${action} on the state bucket`);
+  }
+  assert.ok(!allows("DeployRole", "s3:PutBucketPolicy", state));
+});
+
+test("the deploy role writes the website's files and has no right to uploaded ones", () => {
+  for (const action of ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]) {
+    assert.ok(allows("DeployRole", action, `${web}/assets/app.js`), action);
+    assert.ok(!allows("DeployRole", action, `${files}/results/1/info.json`), action);
+  }
+  assert.ok(!allows("DeployRole", "s3:PutBucketPolicy", files));
+  assert.ok(!allows("DeployRole", "s3:PutBucketAcl", files));
+});
+
+test("the preview role reads settings, but no files and no changes", () => {
+  for (const bucket of [web, files]) {
+    assert.ok(allows("PreviewRole", "s3:GetBucketPolicy", bucket));
+    assert.ok(allows("PreviewRole", "s3:ListBucket", bucket));
+    for (const action of ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]) {
+      assert.ok(!allows("PreviewRole", action, `${bucket}/results/1/info.json`), action);
+    }
+    assert.ok(!allows("PreviewRole", "s3:PutBucketPolicy", bucket));
+  }
+  const budget = `arn:aws:budgets::${account}:budget/judokisa-staging`;
+  const distribution = `arn:aws:cloudfront::${account}:distribution/E1`;
+  assert.ok(allows("PreviewRole", "budgets:ViewBudget", budget));
+  assert.ok(!allows("PreviewRole", "budgets:ModifyBudget", budget));
+  assert.ok(allows("PreviewRole", "cloudfront:GetDistribution", distribution));
+  assert.ok(!allows("PreviewRole", "cloudfront:UpdateDistribution", distribution));
+});
+
+test("an app role can use uploaded files and no other bucket", () => {
+  for (const action of ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]) {
+    assert.ok(allows("AppBoundary", action, `${files}/results/1/info.json`), action);
+    assert.ok(!allows("AppBoundary", action, `${web}/assets/app.js`), action);
+    assert.ok(!allows("AppBoundary", action, `${state}/.pulumi/stacks/staging.json`), action);
+  }
+  for (const action of ["s3:DeleteBucket", "s3:PutBucketPolicy", "s3:PutBucketVersioning"]) {
+    assert.ok(!allows("AppBoundary", action, files), action);
+  }
+});
+
+test("budget actions, which could change access rights, are not allowed", () => {
+  const action = `arn:aws:budgets::${account}:budget/judokisa-staging/action/1`;
+  assert.ok(!allows("DeployRole", "budgets:CreateBudgetAction", action));
+  assert.ok(!allows("DeployRole", "budgets:ExecuteBudgetAction", action));
+});
+
+// IAM refuses a longer policy, and that would show only when a person runs the setup.
+test("each policy fits in IAM's limit", () => {
+  const size = (resource: string) => {
+    const { Statement } = policyOf(resource);
+    const resolved = Statement.map((statement) => ({
+      ...statement,
+      Resource: list(statement.Resource).map(resolve),
+    }));
+    return JSON.stringify(resolved).length;
+  };
+  const tooLong = Object.entries({ AppBoundary: 6_144, DeployRole: 10_240, PreviewRole: 10_240 })
+    .map(([name, limit]) => ({ name, limit, length: size(name) }))
+    .filter(({ limit, length }) => length > limit);
+  assert.deepEqual(tooLong, []);
+});

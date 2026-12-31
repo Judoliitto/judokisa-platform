@@ -39,11 +39,11 @@ In **Actions → AWS probe → Run workflow**, run it on `main`. It deploys a sm
 
 | Job | Shows that |
 |---|---|
-| Deploy and check | CI can sign in without stored keys and deploy with Pulumi and the S3 state. API Gateway, Lambda, Aurora DSQL, Parameter Store, EventBridge Scheduler and SQS work together. A second deploy of the same stack at the same time is refused. The deploy role can't change its own role, create a role without the boundary or work in another region |
-| Preview role | A preview works against the S3 state without the right to change resources, overwrite the state or read values from Parameter Store. It can read the secret values that Pulumi keeps in the state. A change that breaks a policy is stopped |
+| Deploy and check | CI can sign in without stored keys and deploy with Pulumi and the S3 state. API Gateway, Lambda, Aurora DSQL, Parameter Store, S3, EventBridge Scheduler and SQS work together, and CloudFront reads a private bucket. A budget can be made. A second deploy of the same stack at the same time is refused. The deploy role can't change its own role or the state bucket, create a role without the boundary, use the files that users upload or work in another region |
+| Preview role | A preview works against the S3 state without the right to change resources, overwrite the state or read files or values from Parameter Store. It can read the secret values that Pulumi keeps in the state. A change that breaks a policy is stopped |
 | No environment, no access | A job outside the `staging` environment can't sign in |
 | Delete the test stack | Nothing is left behind |
 
-If a job reports "Allowed, but must be refused", the refused action went through and may have left a role or a queue with `judokisa-` and `probe-` in its name. Delete it by hand.
+If a job reports "Allowed, but must be refused", the refused action went through and may have left a role, a queue or a bucket with `judokisa-` and `probe-` in its name. Delete it by hand.
 
-If the last job fails, the test resources stay. Run the failed job again. All of them have `judokisa-probe-` in their names, except the database cluster, which has it in its `Name` tag.
+If the last job fails, the test resources stay. Run the failed job again. All of them have `probe-` and the number of the run in their names, except the database cluster and the CloudFront distribution, which have it in their `Name` tag.

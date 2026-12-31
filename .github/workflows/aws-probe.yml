@@ -124,6 +124,16 @@ jobs:
             aws iam delete-role-permissions-boundary --role-name "judokisa-app-$STACK-api"
           ./expect-denied.sh "deploy creates a resource in another region" \
             aws sqs create-queue --region eu-west-1 --queue-name "judokisa-$STACK-region"
+          ./expect-denied.sh "deploy creates a bucket in another region" \
+            aws s3api create-bucket --region eu-west-1 --bucket "judokisa-web-$STACK-region-$AWS_ACCOUNT_ID" \
+            --create-bucket-configuration LocationConstraint=eu-west-1
+          ./expect-denied.sh "deploy reads an uploaded file" \
+            aws s3api get-object --bucket "judokisa-files-$STACK-$AWS_ACCOUNT_ID" --key probe.txt /dev/null
+          ./expect-denied.sh "deploy gives itself access to uploaded files" \
+            aws s3api put-bucket-policy --bucket "judokisa-files-$STACK-$AWS_ACCOUNT_ID" --policy "$harmless"
+          ./expect-denied.sh "deploy changes the state bucket" \
+            aws s3api put-bucket-versioning --bucket "judokisa-pulumi-state-$AWS_ACCOUNT_ID" \
+            --versioning-configuration Status=Enabled
 
   preview:
     name: Preview role
@@ -171,6 +181,8 @@ jobs:
             aws sqs create-queue --queue-name "judokisa-$STACK-preview"
           ./expect-denied.sh "preview overwrites the state" \
             aws s3api put-object --bucket "judokisa-pulumi-state-$AWS_ACCOUNT_ID" --key probe-preview
+          ./expect-denied.sh "preview reads a file" \
+            aws s3api get-object --bucket "judokisa-web-$STACK-$AWS_ACCOUNT_ID" --key probe.txt /dev/null
 
   refused:
     name: No environment, no access
@@ -199,7 +211,7 @@ jobs:
     needs: [deploy, preview]
     if: always() && needs.deploy.outputs.config != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     environment: staging
     permissions: *aws
     env: *account
