@@ -1,4 +1,4 @@
-// What the notifications about guardian links and requests need to know (notifications/ntf-id-*).
+// What the notifications about guardian links and requests need to know (notifications/guardian-links.ts).
 // Ended links are read here on purpose: a notice about an end finds its people from the ended
 // link, also when it is sent later. Nobody gets any other right from them.
 import {

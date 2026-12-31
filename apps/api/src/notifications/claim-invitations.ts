@@ -36,19 +36,19 @@ async function facts(tx: Tx, records: RecordRefs): Promise<InvitationFacts> {
       WHERE v.id = $1`,
     [records["invitationId"]?.[0]],
   );
-  if (!rows[0]) throw new Error("NTF-ID: invitation not found");
+  if (!rows[0]) throw new Error("Notification: invitation not found");
   const { kind, first, full, inviter } = rows[0];
   return { kind, person: { first, full }, inviter };
 }
 
 /** A message without its link is useless, so it is not sent. */
 function required(link: string | undefined) {
-  if (!link) throw new Error("NTF-ID-007: no link");
+  if (!link) throw new Error("invitedToClaim: no link");
   return link;
 }
 
 /** The invited address, while the invitation can still be used. */
-export const invitedToClaim: NotificationDefinition<EventOf<"NTF-ID-007">, InvitationFacts> = {
+export const invitedToClaim: NotificationDefinition<EventOf<"invitedToClaim">, InvitationFacts> = {
   recipients: async (tx, { invitationId }, _today, now) => {
     const invitation = await loadClaimInvitation(tx, { id: invitationId });
     if (!invitation || invitation.hasAccount) return [];
@@ -92,7 +92,10 @@ export const invitedToClaim: NotificationDefinition<EventOf<"NTF-ID-007">, Invit
 };
 
 /** Whoever invited, while they could still do it. Nobody when the system invited at 18. */
-export const invitationAccepted: NotificationDefinition<EventOf<"NTF-ID-008">, InvitationFacts> = {
+export const invitationAccepted: NotificationDefinition<
+  EventOf<"invitationAccepted">,
+  InvitationFacts
+> = {
   recipients: async (tx, { invitationId }, today) => {
     const invitation = await loadClaimInvitation(tx, { id: invitationId });
     const accountId = invitation?.inviterAccountId;
@@ -118,7 +121,7 @@ export const invitationAccepted: NotificationDefinition<EventOf<"NTF-ID-008">, I
 
 /** Tell the child's effective guardians while an Administrator's invitation still works. */
 export const guardianToldOfInvitation: NotificationDefinition<
-  EventOf<"NTF-ID-016">,
+  EventOf<"guardianToldOfInvitation">,
   InvitationFacts
 > = {
   recipients: async (tx, { invitationId }, today, now) => {

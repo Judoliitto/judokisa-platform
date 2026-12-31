@@ -57,7 +57,7 @@ async function rights() {
   });
   const status = async (path: string) =>
     (await app.request(`/api/v1${path}`, { headers })).status === 200;
-  const notices = await noticesAfter(pool, clock, { id: "NTF-REG-001", changed: [entry] }, () =>
+  const notices = await noticesAfter(pool, clock, { id: "entriesChanged", changed: [entry] }, () =>
     Promise.resolve(),
   );
   return {

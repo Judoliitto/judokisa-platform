@@ -161,7 +161,7 @@ export function changeStatus(
 
       const delta = await cancel(tx, current, now, edit.actor.accountId, change.reason);
       if (current.status === "published") {
-        await notifications.notify(tx, { id: "NTF-CMP-001", competitionId: current.id });
+        await notifications.notify(tx, { id: "competitionCancelled", competitionId: current.id });
       }
       return delta;
     },

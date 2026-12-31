@@ -240,8 +240,8 @@ async function save(
           after: { status: "active", ...check },
           verificationMethod: method,
         });
-        await notifications.notify(tx, { id: "NTF-ID-010", delegationId: id });
-        await notifications.notify(tx, { id: "NTF-ID-013", created: id });
+        await notifications.notify(tx, { id: "guardianRequestDecided", delegationId: id });
+        await notifications.notify(tx, { id: "guardianLinkChanged", created: id });
         return state("active", null);
       }
       await endDelegation(tx, { ...end, status: "rejected", endReason: "rejected" });
@@ -249,7 +249,7 @@ async function save(
         action: "delegation_rejected",
         after: { status: "rejected", endReason: "rejected" },
       });
-      await notifications.notify(tx, { id: "NTF-ID-010", delegationId: id });
+      await notifications.notify(tx, { id: "guardianRequestDecided", delegationId: id });
       return state("rejected", "rejected");
     }
     case "cancel":
@@ -262,7 +262,8 @@ async function save(
         after: { status: "revoked", endReason },
       });
       // A cancelled request never was a link: nobody is told.
-      if (action !== "cancel") await notifications.notify(tx, { id: "NTF-ID-013", ended: id });
+      if (action !== "cancel")
+        await notifications.notify(tx, { id: "guardianLinkChanged", ended: id });
       return state("revoked", endReason);
     }
   }
@@ -300,5 +301,5 @@ export async function endOverdueRequest(
     before: { status: "requested" },
     after: { status: "rejected", endReason },
   });
-  await notifications.notify(tx, { id: "NTF-ID-010", delegationId: id });
+  await notifications.notify(tx, { id: "guardianRequestDecided", delegationId: id });
 }

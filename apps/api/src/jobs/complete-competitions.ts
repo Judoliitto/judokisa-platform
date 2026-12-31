@@ -28,7 +28,7 @@ export const completeCompetitions: Job = {
             },
           ]);
           await run.notifications.notify(tx, {
-            id: "NTF-CMP-004",
+            id: "competitionAutoCompleted",
             competitionId: competition.id,
           });
         }

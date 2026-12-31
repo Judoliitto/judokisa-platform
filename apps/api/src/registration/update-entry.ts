@@ -174,7 +174,7 @@ async function change(
       actorAccountId: principal.accountId,
       now,
     });
-  await notifications.notify(tx, { id: "NTF-REG-001", changed: [entryId] });
+  await notifications.notify(tx, { id: "entriesChanged", changed: [entryId] });
 
   const changed = await loadChanged(tx, principal, entryId, now);
   if (dryRun) throw new DryRunResult({ ...changed, view: { ...changed.view, version: ifMatch } });

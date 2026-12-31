@@ -7,12 +7,12 @@ import { describe, it } from "node:test";
 import { testClock } from "@judokisa/db";
 import { catalog } from "../src/notifications/catalog.ts";
 import type { NotificationDelivery } from "../src/notifications/delivery.ts";
-import type { EntryFacts } from "../src/notifications/ntf-reg.ts";
+import type { EntryFacts } from "../src/notifications/registration.ts";
 import { createNotifications, groupByRecipient } from "../src/notifications/service.ts";
 
 describe("grouping", () => {
   it("AC-NTF-002: one message per recipient with every record once, Finnish unless known", () => {
-    const messages = groupByRecipient("NTF-CMP-001", [
+    const messages = groupByRecipient("competitionCancelled", [
       { recipient: { kind: "account", accountId: "a" }, records: { entryId: ["2"] } },
       { recipient: { kind: "entry_contact", entryId: "a" }, records: { entryId: ["a"] } },
       { recipient: { kind: "account", accountId: "a" }, records: { entryId: ["1", "2"] } },
@@ -20,13 +20,13 @@ describe("grouping", () => {
     ]);
     assert.deepEqual(messages, [
       {
-        notificationId: "NTF-CMP-001",
+        notificationId: "competitionCancelled",
         recipient: { kind: "account", accountId: "a" },
         language: "en",
         records: { entryId: ["1", "2"] },
       },
       {
-        notificationId: "NTF-CMP-001",
+        notificationId: "competitionCancelled",
         recipient: { kind: "entry_contact", entryId: "a" },
         language: "fi",
         records: { entryId: ["a"] },
@@ -42,7 +42,7 @@ describe("texts", () => {
     reasonFi: "Kilpailupaikka ei ole käytettävissä.",
     reasonEn: "The venue is not available.",
   };
-  const { templates } = catalog["NTF-CMP-001"];
+  const { templates } = catalog.competitionCancelled;
 
   it("AC-NTF-005: NTF-CMP-001 in Finnish and English", () => {
     assert.deepEqual(templates.fi(facts), {
@@ -83,7 +83,7 @@ describe("registration texts", () => {
   });
 
   it("AC-NTF-005: NTF-REG-001 lists the batch, with waitlisted entries (NTF-REG-002)", () => {
-    const { templates } = catalog["NTF-REG-001"];
+    const { templates } = catalog.entriesChanged;
     const batch = facts({ createdEntryId: [eetu, entry], withdrawnEntryId: [entry] });
     assert.deepEqual(templates.fi(batch), {
       subject: "Ilmoittautumiset: Tampereen Talvijudo 2026",
@@ -97,7 +97,7 @@ describe("registration texts", () => {
 
   it("BR-REG-119: NTF-REG-001 gives a moved entry its old and new class", () => {
     const from = { categoryCode: "T13", weightClass: "+52" };
-    const { templates } = catalog["NTF-REG-001"];
+    const { templates } = catalog.entriesChanged;
     const moved = facts({ movedEntryId: [{ ...entry, status: "registered", from }] });
     assert.match(
       templates.fi(moved).text,
@@ -111,7 +111,7 @@ describe("registration texts", () => {
 
   it("AC-NTF-005: NTF-REG-003 and NTF-REG-004 in Finnish and English", () => {
     const one = facts({ entryId: [entry] });
-    const promoted = catalog["NTF-REG-003"].templates;
+    const promoted = catalog.entriesPromoted.templates;
     assert.deepEqual(promoted.fi(one), {
       subject: "Paikka jonotuslistalta: Tampereen Talvijudo 2026",
       text: "Jonotuslistalta on saatu paikka kilpailuun Tampereen Talvijudo 2026 (12.12.2026):\n\n- Iida Lehtinen, T15 U15 tytöt, −44 kg",
@@ -120,7 +120,7 @@ describe("registration texts", () => {
       subject: "Place from the waiting list: Tampereen Talvijudo 2026",
       text: "Moved from the waiting list into Tampereen Talvijudo 2026 (12 December 2026):\n\n- Iida Lehtinen, T15 U15 girls, −44 kg",
     });
-    const late = catalog["NTF-REG-004"].templates;
+    const late = catalog.entriesWithdrawnLate.templates;
     assert.deepEqual(late.fi(one), {
       subject: "Peruminen ilmoittautumisajan jälkeen: Tampereen Talvijudo 2026",
       text: "Kilpailusta Tampereen Talvijudo 2026 (12.12.2026) on peruttu ilmoittautumisajan päätyttyä:\n\n- Iida Lehtinen, T15 U15 tytöt, −44 kg",

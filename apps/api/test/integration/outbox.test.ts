@@ -114,7 +114,7 @@ const storeOne = async (site = siteUrl) => {
     by: mikkoAccount,
     via: "self",
   });
-  await store({ id: "NTF-REG-001", created: [mikkoEntry] }, site);
+  await store({ id: "entriesChanged", created: [mikkoEntry] }, site);
 };
 
 interface Row extends Record<string, unknown> {
@@ -270,7 +270,7 @@ describe("email outbox", () => {
 
     it("AC-NTF-006: a row holds IDs and the address only, and a rolled-back change stores none", async () => {
       await addEntry(iidaEntry, iida, CLUB);
-      await store({ id: "NTF-REG-001", created: [iidaEntry] });
+      await store({ id: "entriesChanged", created: [iidaEntry] });
       for (const { recipient_email, ...row } of await rows()) {
         assert.match(String(recipient_email), /@example\.com$/);
         assert.doesNotMatch(JSON.stringify(row), /@|Iida|Lehtinen/);
@@ -282,7 +282,7 @@ describe("email outbox", () => {
       });
       await assert.rejects(
         createTransactionRunner(db.pool()).write("test.notify", async (tx) => {
-          await notifications.notify(tx, { id: "NTF-REG-001", created: [iidaEntry] });
+          await notifications.notify(tx, { id: "entriesChanged", created: [iidaEntry] });
           throw new Error("rolled back");
         }),
         /rolled back/,
@@ -338,7 +338,7 @@ describe("email outbox", () => {
 
     it("AC-NTF-006: two senders share many messages, and each is sent once", async () => {
       await addEntry(iidaEntry, iida, CLUB);
-      for (let n = 0; n < 8; n += 1) await store({ id: "NTF-REG-001", created: [iidaEntry] });
+      for (let n = 0; n < 8; n += 1) await store({ id: "entriesChanged", created: [iidaEntry] });
       const mail = recorder();
       const [a, b] = await Promise.all([
         sender(mail.email).sendDue(),
@@ -458,7 +458,7 @@ describe("email outbox", () => {
 
     it("one message that can't be made doesn't stop the others", async () => {
       await storeOne();
-      await store({ id: "NTF-REG-001", created: [mikkoEntry] });
+      await store({ id: "entriesChanged", created: [mikkoEntry] });
       const [bad] = await rows();
       await db.pool().query("UPDATE outbound_messages SET event = '{}' WHERE id = $1", [bad?.id]);
       const mail = recorder();
@@ -490,7 +490,7 @@ describe("email outbox", () => {
     it("AC-NTF-007: a guardian gets nothing from the 18th birthday; the child and the contact do", async () => {
       clock.set(eveOf18);
       await addEntry(iidaEntry, iida, CLUB);
-      await store({ id: "NTF-REG-001", created: [iidaEntry] });
+      await store({ id: "entriesChanged", created: [iidaEntry] });
       assert.equal((await rows()).length, 3);
       clock.set(midnight);
       const mail = recorder();
@@ -506,7 +506,7 @@ describe("email outbox", () => {
     it("AC-NTF-007: a minute earlier the guardian still gets it", async () => {
       clock.set(eveOf18);
       await addEntry(iidaEntry, iida, CLUB);
-      await store({ id: "NTF-REG-001", created: [iidaEntry] });
+      await store({ id: "entriesChanged", created: [iidaEntry] });
       clock.advance(MINUTE);
       const mail = recorder();
       await sender(mail.email).sendDue();
@@ -516,7 +516,7 @@ describe("email outbox", () => {
     it("AC-NTF-007: the child's own cancellation notice is kept although the rule finds minors only", async () => {
       clock.set(eveOf18);
       await addEntry(iidaEntry, iida, CLUB);
-      const event = { id: "NTF-CMP-001", competitionId: competition } as const;
+      const event = { id: "competitionCancelled", competitionId: competition } as const;
       await store(event);
       const mail = recorder();
       clock.set(midnight);
@@ -529,7 +529,7 @@ describe("email outbox", () => {
       clock.set(eveOf18);
       await addEntry(iidaEntry, iida, "Sanna.Lehtinen@example.com");
       await addEntry(eetuEntry, eetu, CLUB);
-      await store({ id: "NTF-REG-001", created: [iidaEntry, eetuEntry] });
+      await store({ id: "entriesChanged", created: [iidaEntry, eetuEntry] });
       clock.set(midnight);
       await setDelegationStatus(db.pool(), eetu, "revoked");
       const mail = recorder();
@@ -543,7 +543,7 @@ describe("email outbox", () => {
     it("AC-NTF-007: one still found is told only of the records found now", async () => {
       await addEntry(iidaEntry, iida, CLUB);
       await addEntry(eetuEntry, eetu, CLUB);
-      await store({ id: "NTF-REG-001", created: [iidaEntry, eetuEntry] });
+      await store({ id: "entriesChanged", created: [iidaEntry, eetuEntry] });
       await setDelegationStatus(db.pool(), iida, "revoked");
       const mail = recorder();
       await sender(mail.email).sendDue();
@@ -557,7 +557,7 @@ describe("email outbox", () => {
       for (const status of ["requested", "rejected", "revoked", "expired"] as const) {
         await db.pool().query("DELETE FROM outbound_messages");
         await setDelegationStatus(db.pool(), eetu, "active");
-        await store({ id: "NTF-REG-001", created: [eetuEntry] });
+        await store({ id: "entriesChanged", created: [eetuEntry] });
         await setDelegationStatus(db.pool(), eetu, status);
         const mail = recorder();
         await sender(mail.email).sendDue();
@@ -567,7 +567,7 @@ describe("email outbox", () => {
 
     it("BR-NTF-009: the rule runs again on every attempt", async () => {
       await addEntry(eetuEntry, eetu, CLUB);
-      await store({ id: "NTF-REG-001", created: [eetuEntry] });
+      await store({ id: "entriesChanged", created: [eetuEntry] });
       await sender(failing).sendDue();
       await setDelegationStatus(db.pool(), eetu, "revoked");
       clock.advance(MINUTE);
@@ -579,7 +579,7 @@ describe("email outbox", () => {
     it("BR-NTF-009: a disabled account gets nothing, and nobody is added", async () => {
       await setDelegationStatus(db.pool(), iida, "revoked");
       await addEntry(iidaEntry, iida, CLUB);
-      await store({ id: "NTF-REG-001", created: [iidaEntry] });
+      await store({ id: "entriesChanged", created: [iidaEntry] });
       await setDelegationStatus(db.pool(), iida, "active");
       await db
         .pool()
@@ -594,7 +594,7 @@ describe("email outbox", () => {
         by: mikkoAccount,
         via: "self",
       });
-      await store({ id: "NTF-REG-004", entryIds: [mikkoEntry] });
+      await store({ id: "entriesWithdrawnLate", entryIds: [mikkoEntry] });
       const before = await rows();
       assert.ok(before.some((row) => row.recipient_id === leena));
       const removed = "UPDATE competition_staff SET removed_at = $1 WHERE account_id = $2";
@@ -617,8 +617,8 @@ describe("email outbox", () => {
     /** Test only: a small invitation notice. claim-invitations.test.ts tests the real one. */
     const definitions: Catalog = {
       ...catalog,
-      "NTF-CMP-001": {
-        ...catalog["NTF-CMP-001"],
+      competitionCancelled: {
+        ...catalog.competitionCancelled,
         recipients: async (tx) =>
           (
             await tx.query<{ id: string }>(
@@ -674,10 +674,10 @@ describe("email outbox", () => {
       await createTransactionRunner(db.pool()).write("test.enqueue", (tx) =>
         outboxDelivery({ clock, siteUrl }).enqueue(
           tx,
-          { id: "NTF-CMP-001", competitionId: competition },
+          { id: "competitionCancelled", competitionId: competition },
           [
             {
-              notificationId: "NTF-CMP-001",
+              notificationId: "competitionCancelled",
               recipient: { kind: "invitation", invitationId: invitation },
               language: "fi",
               records: { invitationId: [invitation] },

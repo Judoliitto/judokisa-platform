@@ -34,10 +34,10 @@ const found = (rows: readonly EntryRecipient[], kind: string): Found[] =>
 async function facts(
   tx: Tx,
   records: RecordRefs,
-  event: EventOf<"NTF-REG-001" | "NTF-REG-003" | "NTF-REG-004">,
+  event: EventOf<"entriesChanged" | "entriesPromoted" | "entriesWithdrawnLate">,
 ): Promise<RegistrationFacts> {
   const movedFrom = new Map(
-    (event.id === "NTF-REG-001" ? (event.moved ?? []) : []).flatMap(
+    (event.id === "entriesChanged" ? (event.moved ?? []) : []).flatMap(
       ({ entryIds, categoryCode, weightClass }) =>
         entryIds.map((entryId) => [entryId, { categoryCode, weightClass }] as const),
     ),
@@ -64,7 +64,7 @@ async function facts(
       WHERE e.id = ANY($1::uuid[])`,
     [Object.values(records).flat()],
   );
-  if (!rows[0]) throw new Error("NTF-REG: entries not found");
+  if (!rows[0]) throw new Error("Notification: entries not found");
   const byId = new Map(
     rows.map((row): [string, EntryFacts] => {
       const from = movedFrom.get(row.id);
@@ -145,7 +145,10 @@ const summary = (
     .map(({ heading, list }) => `${heading}:\n${list}`)
     .join("\n\n");
 
-export const entriesSubmitted: NotificationDefinition<EventOf<"NTF-REG-001">, RegistrationFacts> = {
+export const entriesChanged: NotificationDefinition<
+  EventOf<"entriesChanged">,
+  RegistrationFacts
+> = {
   recipients: async (tx, { created = [], changed = [], withdrawn = [], moved = [] }, today) => {
     const movedIds = moved.flatMap(({ entryIds }) => entryIds);
     const entryIds = [...created, ...changed, ...movedIds, ...withdrawn];
@@ -172,7 +175,10 @@ export const entriesSubmitted: NotificationDefinition<EventOf<"NTF-REG-001">, Re
   },
 };
 
-export const entriesPromoted: NotificationDefinition<EventOf<"NTF-REG-003">, RegistrationFacts> = {
+export const entriesPromoted: NotificationDefinition<
+  EventOf<"entriesPromoted">,
+  RegistrationFacts
+> = {
   recipients: async (tx, { entryIds }, today) =>
     found(await registrantSideAndContacts(tx, entryIds, today), "entryId"),
   tellsEntrySide: true,
@@ -190,7 +196,7 @@ export const entriesPromoted: NotificationDefinition<EventOf<"NTF-REG-003">, Reg
 };
 
 export const entriesWithdrawnLate: NotificationDefinition<
-  EventOf<"NTF-REG-004">,
+  EventOf<"entriesWithdrawnLate">,
   RegistrationFacts
 > = {
   recipients: async (tx, { entryIds }) => {

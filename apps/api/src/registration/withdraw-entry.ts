@@ -51,10 +51,10 @@ function withdraw(
       before: { status },
       after: { status: "withdrawn" },
     });
-    await notifications.notify(tx, { id: "NTF-REG-001", withdrawn: [entryId] });
+    await notifications.notify(tx, { id: "entriesChanged", withdrawn: [entryId] });
     const late = registrationClosesAt !== null && deadlinePassed(registrationClosesAt, now);
     if (late && via !== "staff")
-      await notifications.notify(tx, { id: "NTF-REG-004", entryIds: [entryId] });
+      await notifications.notify(tx, { id: "entriesWithdrawnLate", entryIds: [entryId] });
     if (freesPlace)
       await promoteWaitlisted(tx, notifications, { competitionId, actorAccountId, now });
 

@@ -11,7 +11,7 @@ export interface CompletionFacts {
 }
 
 export const competitionAutoCompleted: NotificationDefinition<
-  EventOf<"NTF-CMP-004">,
+  EventOf<"competitionAutoCompleted">,
   CompletionFacts
 > = {
   recipients: async (tx, { competitionId }) => {
@@ -33,7 +33,7 @@ export const competitionAutoCompleted: NotificationDefinition<
       "SELECT name, ends_on::text AS ends_on FROM competitions WHERE id = $1",
       [records.competitionId?.[0]],
     );
-    if (!rows[0]) throw new Error("NTF-CMP-004: competition not found");
+    if (!rows[0]) throw new Error("competitionAutoCompleted: competition not found");
     return { competitionName: rows[0].name, endsOn: rows[0].ends_on };
   },
   templates: {

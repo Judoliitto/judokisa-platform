@@ -177,9 +177,12 @@ export function createClaimInvitation(
     } as const;
     await insertClaimInvitation(tx, invitation, now);
     await auditInvitation(tx, "claim_invitation_created", invitation, actor, now, checked.value);
-    await notifications.notify(tx, { id: "NTF-ID-007", invitationId: invitation.id });
+    await notifications.notify(tx, { id: "invitedToClaim", invitationId: invitation.id });
     if (kind === "admin_invite")
-      await notifications.notify(tx, { id: "NTF-ID-016", invitationId: invitation.id });
+      await notifications.notify(tx, {
+        id: "guardianToldOfInvitation",
+        invitationId: invitation.id,
+      });
     const response = JSON.stringify({ invitationId: invitation.id });
     await rememberCreation(tx, key, nextId, previous?.id, requestHash, response, now);
     const saved = await loadClaimInvitation(tx, { id: invitation.id });
@@ -286,7 +289,7 @@ export function redeemClaimInvitation(
     await endClaimInvitation(tx, invitation, { status: "accepted", accountId }, now);
     const actor = { accountId, via: "self" };
     await auditInvitation(tx, "claim_invitation_accepted", invitation, actor, now);
-    await notifications.notify(tx, { id: "NTF-ID-008", invitationId });
+    await notifications.notify(tx, { id: "invitationAccepted", invitationId });
     return { outcome: "created", accountId, personId, invitationId };
   });
 }

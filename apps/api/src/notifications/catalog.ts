@@ -2,41 +2,41 @@
 // and its definition here; the service does not change.
 import type { NotificationDefinition } from "./definition.ts";
 import type { EventOf, NotificationId } from "./events.ts";
-import { competitionCancelled, type CancellationFacts } from "./ntf-cmp-001.ts";
-import { competitionAutoCompleted, type CompletionFacts } from "./ntf-cmp-004.ts";
+import { competitionCancelled, type CancellationFacts } from "./competition-cancelled.ts";
+import { competitionAutoCompleted, type CompletionFacts } from "./competition-auto-completed.ts";
 import {
   guardianLinkChanged,
   guardianRequestDecided,
   guardianRequested,
   guardiansEndedAt18,
   type GuardianLinkFacts,
-} from "./ntf-id-delegations.ts";
+} from "./guardian-links.ts";
 import {
   guardianToldOfInvitation,
   invitationAccepted,
   invitedToClaim,
   type InvitationFacts,
-} from "./ntf-id-invitations.ts";
+} from "./claim-invitations.ts";
 import {
+  entriesChanged,
   entriesPromoted,
-  entriesSubmitted,
   entriesWithdrawnLate,
   type RegistrationFacts,
-} from "./ntf-reg.ts";
+} from "./registration.ts";
 
 export interface Facts {
-  "NTF-CMP-001": CancellationFacts;
-  "NTF-CMP-004": CompletionFacts;
-  "NTF-REG-001": RegistrationFacts;
-  "NTF-REG-003": RegistrationFacts;
-  "NTF-REG-004": RegistrationFacts;
-  "NTF-ID-007": InvitationFacts;
-  "NTF-ID-008": InvitationFacts;
-  "NTF-ID-009": GuardianLinkFacts;
-  "NTF-ID-010": GuardianLinkFacts;
-  "NTF-ID-013": GuardianLinkFacts;
-  "NTF-ID-015": GuardianLinkFacts;
-  "NTF-ID-016": InvitationFacts;
+  competitionCancelled: CancellationFacts;
+  competitionAutoCompleted: CompletionFacts;
+  entriesChanged: RegistrationFacts;
+  entriesPromoted: RegistrationFacts;
+  entriesWithdrawnLate: RegistrationFacts;
+  invitedToClaim: InvitationFacts;
+  invitationAccepted: InvitationFacts;
+  guardianRequested: GuardianLinkFacts;
+  guardianRequestDecided: GuardianLinkFacts;
+  guardianLinkChanged: GuardianLinkFacts;
+  guardiansEndedAt18: GuardianLinkFacts;
+  guardianToldOfInvitation: InvitationFacts;
 }
 
 export type Catalog = {
@@ -44,16 +44,16 @@ export type Catalog = {
 };
 
 export const catalog: Catalog = {
-  "NTF-CMP-001": competitionCancelled,
-  "NTF-CMP-004": competitionAutoCompleted,
-  "NTF-REG-001": entriesSubmitted,
-  "NTF-REG-003": entriesPromoted,
-  "NTF-REG-004": entriesWithdrawnLate,
-  "NTF-ID-007": invitedToClaim,
-  "NTF-ID-008": invitationAccepted,
-  "NTF-ID-009": guardianRequested,
-  "NTF-ID-010": guardianRequestDecided,
-  "NTF-ID-013": guardianLinkChanged,
-  "NTF-ID-015": guardiansEndedAt18,
-  "NTF-ID-016": guardianToldOfInvitation,
+  competitionCancelled,
+  competitionAutoCompleted,
+  entriesChanged,
+  entriesPromoted,
+  entriesWithdrawnLate,
+  invitedToClaim,
+  invitationAccepted,
+  guardianRequested,
+  guardianRequestDecided,
+  guardianLinkChanged,
+  guardiansEndedAt18,
+  guardianToldOfInvitation,
 };
