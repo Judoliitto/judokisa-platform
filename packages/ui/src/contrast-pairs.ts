@@ -126,7 +126,12 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   { foreground: "navy-600", background: "bg", kind: "non-text", use: "TabNav current underline" },
   // Notice
   { foreground: "on-navy", background: "error-banner", kind: "text", use: "Notice error banner" },
-  { foreground: "warning-notice", background: "warning-bg", kind: "text", use: "Notice warning" },
+  {
+    foreground: "warning-notice",
+    background: "warning-bg",
+    kind: "text",
+    use: "Notice warning, siteNotice",
+  },
   { foreground: "ink", background: "surface", kind: "text", use: "Notice info" },
   // RegistrationPanel
   { foreground: "success-fg", background: "bg", kind: "large-text", use: "RegistrationPanel open" },

@@ -122,6 +122,18 @@ Resources:
             Action: lambda:InvokeFunction
             Resource:
               Fn::Sub: arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:judokisa-*
+          # Uploaded files, not the website's (judokisa-web-*). The list tells a missing file from
+          # a refused one, and lets staging's reset find what to delete.
+          - Sid: Files
+            Effect: Allow
+            Action: [s3:DeleteObject, s3:GetObject, s3:PutObject]
+            Resource:
+              Fn::Sub: arn:${AWS::Partition}:s3:::judokisa-files-*-${AWS::AccountId}/*
+          - Sid: ListFiles
+            Effect: Allow
+            Action: s3:ListBucket
+            Resource:
+              Fn::Sub: arn:${AWS::Partition}:s3:::judokisa-files-*-${AWS::AccountId}
 
   DeployRole:
     Type: AWS::IAM::Role
@@ -231,6 +243,95 @@ Resources:
                   - dsql:UpdateCluster
                 Resource:
                   Fn::Sub: arn:${AWS::Partition}:dsql:${AWS::Region}:${AWS::AccountId}:cluster/*
+              # Two kinds of buckets: judokisa-web-* has the website's static files, and
+              # judokisa-files-* what users upload. The state bucket matches neither.
+              - Sid: CreateBuckets
+                Effect: Allow
+                Action: s3:CreateBucket
+                Resource:
+                  - Fn::Sub: arn:${AWS::Partition}:s3:::judokisa-web-*-${AWS::AccountId}
+                  - Fn::Sub: arn:${AWS::Partition}:s3:::judokisa-files-*-${AWS::AccountId}
+                Condition: { StringEquals: { s3:LocationConstraint: { Ref: AWS::Region } } }
+              - Sid: Buckets
+                Effect: Allow
+                Action:
+                  - s3:DeleteBucket
+                  - s3:GetAccelerateConfiguration
+                  - s3:GetBucket*
+                  - s3:GetEncryptionConfiguration
+                  - s3:GetLifecycleConfiguration
+                  - s3:GetReplicationConfiguration
+                  - s3:ListBucket
+                  - s3:ListTagsForResource
+                  - s3:PutBucketOwnershipControls
+                  - s3:PutBucketPublicAccessBlock
+                  - s3:PutBucketTagging
+                  - s3:PutBucketVersioning
+                  - s3:PutEncryptionConfiguration
+                  - s3:PutLifecycleConfiguration
+                  - s3:TagResource
+                  - s3:UntagResource
+                Resource:
+                  - Fn::Sub: arn:${AWS::Partition}:s3:::judokisa-web-*-${AWS::AccountId}
+                  - Fn::Sub: arn:${AWS::Partition}:s3:::judokisa-files-*-${AWS::AccountId}
+              # Only for the website: no right to uploaded files, nor to a bucket policy that
+              # would give one. It isn't a hard limit: see AppBoundary.
+              - Sid: WebsiteBucketPolicy
+                Effect: Allow
+                Action: [s3:DeleteBucketPolicy, s3:PutBucketPolicy]
+                Resource:
+                  Fn::Sub: arn:${AWS::Partition}:s3:::judokisa-web-*-${AWS::AccountId}
+              - Sid: WebsiteFiles
+                Effect: Allow
+                Action: [s3:DeleteObject, s3:GetObject, s3:PutObject]
+                Resource:
+                  Fn::Sub: arn:${AWS::Partition}:s3:::judokisa-web-*-${AWS::AccountId}/*
+              # AWS gives these their IDs, and creating them can't be limited at all.
+              - Sid: CreateCdn
+                Effect: Allow
+                Action:
+                  - cloudfront:CreateCachePolicy
+                  - cloudfront:CreateDistribution
+                  - cloudfront:CreateFunction
+                  - cloudfront:CreateOriginAccessControl
+                  - cloudfront:CreateOriginRequestPolicy
+                  - cloudfront:CreateResponseHeadersPolicy
+                Resource: "*"
+              - Sid: Cdn
+                Effect: Allow
+                Action:
+                  - cloudfront:CreateInvalidation
+                  - cloudfront:DeleteCachePolicy
+                  - cloudfront:DeleteDistribution
+                  - cloudfront:DeleteFunction
+                  - cloudfront:DeleteOriginAccessControl
+                  - cloudfront:DeleteOriginRequestPolicy
+                  - cloudfront:DeleteResponseHeadersPolicy
+                  - cloudfront:DescribeFunction
+                  - cloudfront:Get*
+                  - cloudfront:ListTagsForResource
+                  - cloudfront:PublishFunction
+                  - cloudfront:TagResource
+                  - cloudfront:UntagResource
+                  - cloudfront:UpdateCachePolicy
+                  - cloudfront:UpdateDistribution
+                  - cloudfront:UpdateFunction
+                  - cloudfront:UpdateOriginAccessControl
+                  - cloudfront:UpdateOriginRequestPolicy
+                  - cloudfront:UpdateResponseHeadersPolicy
+                Resource:
+                  Fn::Sub: arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:*
+              # Without budget actions, which could change access rights when a limit is passed.
+              - Sid: CostAlert
+                Effect: Allow
+                Action:
+                  - budgets:ListTagsForResource
+                  - budgets:ModifyBudget
+                  - budgets:TagResource
+                  - budgets:UntagResource
+                  - budgets:ViewBudget
+                Resource:
+                  Fn::Sub: arn:${AWS::Partition}:budgets::${AWS::AccountId}:budget/judokisa-*
               # These read actions can't be limited to our own names.
               - Sid: Describe
                 Effect: Allow
@@ -283,7 +384,7 @@ Resources:
                     iam:PassedToService: [lambda.amazonaws.com, scheduler.amazonaws.com]
 
   # Reads settings and the Pulumi state, including the secret values Pulumi keeps in it. Has no
-  # right to read parameter values, log lines, messages or rows from the services themselves.
+  # right to read parameter values, log lines, messages, rows or files from the services themselves.
   PreviewRole:
     Type: AWS::IAM::Role
     Properties:
@@ -326,6 +427,16 @@ Resources:
                 Effect: Allow
                 Action:
                   - apigateway:GET
+                  - budgets:ListTagsForResource
+                  - budgets:ViewBudget
+                  - cloudfront:DescribeFunction
+                  - cloudfront:GetCachePolicy
+                  - cloudfront:GetDistribution
+                  - cloudfront:GetFunction
+                  - cloudfront:GetOriginAccessControl
+                  - cloudfront:GetOriginRequestPolicy
+                  - cloudfront:GetResponseHeadersPolicy
+                  - cloudfront:ListTagsForResource
                   - dsql:GetCluster
                   - dsql:GetVpcEndpointServiceName
                   - dsql:ListTagsForResource
@@ -338,9 +449,23 @@ Resources:
                   - lambda:ListTags
                   - logs:DescribeLogGroups
                   - logs:ListTagsForResource
+                  - s3:GetAccelerateConfiguration
+                  - s3:GetBucket*
+                  - s3:GetEncryptionConfiguration
+                  - s3:GetLifecycleConfiguration
+                  - s3:GetReplicationConfiguration
+                  - s3:ListTagsForResource
                   - scheduler:GetSchedule
                   - sqs:GetQueueAttributes
                   - sqs:ListQueueTags
                   - ssm:DescribeParameters
                   - ssm:ListTagsForResource
                 Resource: "*"
+              # Reading a bucket's settings starts by asking whether the bucket exists, which needs
+              # the right to list the names of its files. Not their contents.
+              - Sid: FindBuckets
+                Effect: Allow
+                Action: s3:ListBucket
+                Resource:
+                  - Fn::Sub: arn:${AWS::Partition}:s3:::judokisa-web-*-${AWS::AccountId}
+                  - Fn::Sub: arn:${AWS::Partition}:s3:::judokisa-files-*-${AWS::AccountId}

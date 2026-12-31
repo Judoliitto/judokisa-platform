@@ -1,5 +1,5 @@
-// A throwaway stack with the smallest version of everything the API pilot needs. It shows
-// whether the account, the CI roles and Pulumi work together. It holds no data.
+// A throwaway stack with the smallest version of everything that staging needs. It shows whether
+// the account, the CI roles and Pulumi work together. It holds no data.
 import { fileURLToPath } from "node:url";
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
@@ -22,7 +22,7 @@ const appRole = (use: string, service: string) =>
     }),
   });
 
-const allow = (action: string, resource: pulumi.Input<string>) => ({
+const allow = (action: string | string[], resource: pulumi.Input<string>) => ({
   Effect: "Allow",
   Action: action,
   Resource: resource,
@@ -47,6 +47,48 @@ const parameter = new aws.ssm.Parameter("parameter", {
   value: pulumi.secret("probe"),
 });
 
+/** A bucket that nobody outside the account can read. AWS encrypts it without being asked. */
+function privateBucket(use: string, bucketName: string) {
+  const bucket = new aws.s3.Bucket(use, {
+    bucket: bucketName,
+    tags: { Name: name },
+  });
+  new aws.s3.BucketPublicAccessBlock(use, {
+    bucket: bucket.id,
+    blockPublicAcls: true,
+    blockPublicPolicy: true,
+    ignorePublicAcls: true,
+    restrictPublicBuckets: true,
+  });
+  return bucket;
+}
+
+// Uploaded files: only the function uses them.
+const files = privateBucket("files", `judokisa-files-${stack}-${accountId}`);
+
+// Staging's bucket for files keeps old versions, and CI has no right to delete them. So the probe
+// tries the settings on a bucket that stays empty, because it couldn't delete another one.
+const versioned = privateBucket("versioned", `judokisa-files-${stack}-versioned-${accountId}`);
+const versioning = new aws.s3.BucketVersioning("versioned", {
+  bucket: versioned.id,
+  versioningConfiguration: { status: "Enabled" },
+});
+new aws.s3.BucketLifecycleConfiguration(
+  "versioned",
+  {
+    bucket: versioned.id,
+    rules: [
+      {
+        id: "old-versions",
+        status: "Enabled",
+        filter: { prefix: "" },
+        noncurrentVersionExpiration: { noncurrentDays: 1 },
+      },
+    ],
+  },
+  { dependsOn: versioning },
+);
+
 const apiRole = appRole("api", "lambda.amazonaws.com");
 const apiPolicy = new aws.iam.RolePolicy("api", {
   role: apiRole.name,
@@ -57,6 +99,11 @@ const apiPolicy = new aws.iam.RolePolicy("api", {
       allow("logs:PutLogEvents", pulumi.interpolate`${logs.arn}:*`),
       allow("dsql:DbConnectAdmin", database.arn),
       allow("ssm:GetParameter", parameter.arn),
+      allow(
+        ["s3:DeleteObject", "s3:GetObject", "s3:PutObject"],
+        pulumi.interpolate`${files.arn}/*`,
+      ),
+      allow("s3:ListBucket", files.arn),
     ],
   }),
 });
@@ -89,6 +136,7 @@ const handler = new aws.lambda.Function(
       variables: {
         DATABASE_HOST: pulumi.interpolate`${database.identifier}.dsql.eu-north-1.on.aws`,
         PARAMETER_NAME: parameter.name,
+        FILES_BUCKET: files.bucket,
       },
     },
   },
@@ -147,6 +195,80 @@ new aws.scheduler.Schedule(
   { dependsOn: schedulerPolicy },
 );
 
+// The website's static files: CloudFront reads a private bucket.
+const web = privateBucket("web", `judokisa-web-${stack}-${accountId}`);
+const page = new aws.s3.BucketObjectv2("web", {
+  bucket: web.id,
+  key: "probe.txt",
+  content: "probe",
+  contentType: "text/plain",
+});
+const access = new aws.cloudfront.OriginAccessControl("web", {
+  name,
+  originAccessControlOriginType: "s3",
+  signingBehavior: "always",
+  signingProtocol: "sigv4",
+});
+const cache = new aws.cloudfront.CachePolicy("web", {
+  name,
+  minTtl: 0,
+  defaultTtl: 60,
+  maxTtl: 60,
+  parametersInCacheKeyAndForwardedToOrigin: {
+    cookiesConfig: { cookieBehavior: "none" },
+    headersConfig: { headerBehavior: "none" },
+    queryStringsConfig: { queryStringBehavior: "none" },
+  },
+});
+const site = new aws.cloudfront.Distribution("web", {
+  enabled: true,
+  comment: name,
+  priceClass: "PriceClass_100",
+  origins: [
+    {
+      originId: "files",
+      domainName: web.bucketRegionalDomainName,
+      originAccessControlId: access.id,
+    },
+  ],
+  defaultCacheBehavior: {
+    targetOriginId: "files",
+    viewerProtocolPolicy: "redirect-to-https",
+    allowedMethods: ["GET", "HEAD"],
+    cachedMethods: ["GET", "HEAD"],
+    cachePolicyId: cache.id,
+  },
+  restrictions: { geoRestriction: { restrictionType: "none" } },
+  viewerCertificate: { cloudfrontDefaultCertificate: true },
+  tags: { Name: name },
+});
+new aws.s3.BucketPolicy("web", {
+  bucket: web.id,
+  policy: pulumi.jsonStringify({
+    Version: "2012-10-17",
+    Statement: [
+      {
+        Effect: "Allow",
+        Principal: { Service: "cloudfront.amazonaws.com" },
+        Action: "s3:GetObject",
+        Resource: pulumi.interpolate`${web.arn}/*`,
+        Condition: { StringEquals: { "AWS:SourceArn": site.arn } },
+      },
+    ],
+  }),
+});
+
+// The cost alert without a receiver.
+new aws.budgets.Budget("cost", {
+  name,
+  budgetType: "COST",
+  timeUnit: "MONTHLY",
+  limitAmount: "1",
+  limitUnit: "USD",
+});
+
 export const url = stage.invokeUrl;
 export const queueUrl = queue.url;
 export const parameterName = parameter.name;
+export const siteUrl = pulumi.interpolate`https://${site.domainName}/${page.key}`;
+export const bucketUrl = pulumi.interpolate`https://${web.bucketRegionalDomainName}/${page.key}`;

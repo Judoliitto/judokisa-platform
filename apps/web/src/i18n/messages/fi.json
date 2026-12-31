@@ -573,6 +573,10 @@
     "people": "Henkilöt",
     "profile": "Omat tiedot"
   },
+  "testSite": {
+    "title": "Testisivusto.",
+    "text": "Kaikki tiedot ovat keksittyjä. Täällä ei voi ilmoittautua oikeisiin kilpailuihin."
+  },
   "footer": {
     "organisation": "Judokisa · Suomen Judoliitto",
     "timeNote": "Ajat Suomen aikaa · päivämäärät p.k.vvvv",
@@ -608,6 +612,7 @@
       "requests": "Pyynnöt",
       "showCount": "Näytä {count, number} odottavaa",
       "bottomNav": "Alapalkki",
+      "siteNotice": "Testisivuston ilmoitus",
       "materials": "Materiaalit",
       "roles": "Liiton roolit",
       "history": "Muutoshistoria",
