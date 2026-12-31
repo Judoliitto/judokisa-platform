@@ -1,5 +1,5 @@
 # Previews and deploys the infrastructure in infra/ to staging (ADR-0008).
-# The logs are public. AWS_ACCOUNT_ID is a secret only so that GitHub masks it.
+# The logs are public. AWS_ACCOUNT_ID and COST_ALERT_EMAIL are secrets only so that GitHub masks them.
 name: Deploy staging
 
 on:
@@ -30,6 +30,7 @@ permissions:
 env:
   AWS_REGION: eu-north-1
   AWS_ACCOUNT_ID: ${{ secrets.AWS_STAGING_ACCOUNT_ID }}
+  COST_ALERT_EMAIL: ${{ secrets.STAGING_COST_ALERT_EMAIL }}
   PULUMI_VERSION: 3.283.0
   PULUMI_SKIP_UPDATE_CHECK: "true"
   # Pulumi.staging.yaml has no encrypted key, so Pulumi reads it from the state.

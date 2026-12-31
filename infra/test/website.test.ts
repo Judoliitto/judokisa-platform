@@ -6,6 +6,7 @@ import { STATIC_FILES } from "@judokisa/web/lambda-package";
 import { offlineStack } from "./support/offline-stack.ts";
 
 process.env["AWS_ACCOUNT_ID"] = "000000000000";
+process.env["COST_ALERT_EMAIL"] = "alerts@example.com";
 
 interface Behavior {
   pathPattern?: string;
