@@ -1,7 +1,13 @@
 // The functions that prepare, check and reset the database (README.md "The database"). They take no
 // input. What they answer is public, so it is only yes or no, a step and a code: a message could have an address.
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
+import {
+  loadSampleResults,
+  RESULT_FILE_NAMES,
+  SampleResultsError,
+} from "@judokisa/api/sample-results";
 import { systemClock } from "@judokisa/db/clock";
 import { emptyTables } from "@judokisa/db/empty";
 import { migrate, MigrationError } from "@judokisa/db/migrate";
@@ -40,9 +46,19 @@ async function answer(work: (pool: Pool) => Promise<Answer>): Promise<Answer> {
 
 /** Migrations and seed files have only file names, rows and columns in their messages. */
 function reasonOf(error: unknown): string {
-  return error instanceof MigrationError || error instanceof SeedError
+  return error instanceof MigrationError ||
+    error instanceof SeedError ||
+    error instanceof SampleResultsError
     ? error.message
     : codeOf(error);
+}
+
+/** The result files of the demo competition in the package. */
+async function readSampleResults(files: string): Promise<Map<string, Uint8Array>> {
+  const read = RESULT_FILE_NAMES.map(
+    async (name) => [name, await readFile(join(files, "results", name))] as const,
+  );
+  return new Map(await Promise.all(read));
 }
 
 /** A new IAM role, or a new right, can take a while to work everywhere. */
@@ -94,11 +110,19 @@ export async function setUp(): Promise<{ ok: true }> {
     const seeded = sampleData
       ? await seed(runner, join(files, "seed"), await readSeedSources(files))
       : undefined;
+    step = "sample results";
+    const resultClasses = sampleData
+      ? await loadSampleResults(
+          { db: pool, transactions: runner, clock: systemClock },
+          await readSampleResults(files),
+        )
+      : 0;
     console.log({
       event: "database_prepared",
       migrations: applied.length,
       changes,
       sampleRows: seeded?.rows ?? 0,
+      resultClasses,
     });
     return { ok: true };
   } catch (error) {
@@ -115,7 +139,8 @@ export async function setUp(): Promise<{ ok: true }> {
  * and loads the sample data again. If it stops halfway, it can be run again.
  */
 export async function reset(): Promise<
-  { ok: true; tables: number; deleted: number; loaded: number } | { ok: false; code: string }
+  | { ok: true; tables: number; deleted: number; loaded: number; resultClasses: number }
+  | { ok: false; code: string }
 > {
   let step = "settings";
   let pool: Pool | undefined;
@@ -123,13 +148,19 @@ export async function reset(): Promise<
     const files = setting("LAMBDA_TASK_ROOT");
     // Read before anything is deleted, so that a broken package leaves the rows in place.
     const sources = await readSeedSources(files);
+    const results = await readSampleResults(files);
     pool = createPool(process.env, 1);
     const runner = createTransactionRunner(pool, { timeLimitMs: 60_000 });
     step = "empty";
     const { tables, rows } = await emptyTables(runner, process.env);
     step = "load";
     const { rows: loaded } = await seed(runner, join(files, "seed"), sources);
-    const counts = { tables, deleted: rows, loaded };
+    step = "results";
+    const resultClasses = await loadSampleResults(
+      { db: pool, transactions: runner, clock: systemClock },
+      results,
+    );
+    const counts = { tables, deleted: rows, loaded, resultClasses };
     console.log({ event: "database_reset", ...counts });
     return { ok: true, ...counts };
   } catch (error) {

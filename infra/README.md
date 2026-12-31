@@ -201,7 +201,7 @@ The budget is $20 a month for the whole staging account. The federation's IT adm
 - **A merged migration can't be edited.** The next deploy would stop, because the database already has the old one. Add a new migration instead.
 - **The sample data only adds rows.** Rows that are there already stay as they are, so an edit in the seed files reaches staging with the next [reset](#resetting-the-database).
 - **Only staging gets sample data.** The code names the environment, and the function refuses it everywhere else.
-- **The results of Turun Syysjudo 2026** are imported only on the local stack.
+- **The results of Turun Syysjudo 2026** are imported after the sample data, through the same import service as an upload. If the competition shows results already, they stay until the next reset.
 
 ### Resetting the database
 

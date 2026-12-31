@@ -5,7 +5,8 @@
   "type": "module",
   "license": "EUPL-1.2",
   "exports": {
-    "./lambda-package": "./bundle/lambda-package.ts"
+    "./lambda-package": "./bundle/lambda-package.ts",
+    "./sample-results": "./src/results/sample-results.ts"
   },
   "scripts": {
     "dev": "node --watch --inspect=127.0.0.1:${JUDOKISA_INSPECT_PORT:-9230} src/main.ts",

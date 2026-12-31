@@ -53,11 +53,12 @@ function bundle(): string {
 
 const repository = new URL("../../", import.meta.url);
 
-/** The migrations and the sample data by their path in the package of `database-setup`. */
+/** The migrations, the sample data and its results by their path in the package of `database-setup`. */
 export function databaseFiles(): Record<string, string> {
   const paths = [
     ["packages/db/migrations/", "migrations/", ".sql"],
     ["packages/db/seed/", "seed/", ".json"],
+    ["packages/db/seed/judoshiai/demo/", "results/", ".json"],
   ].flatMap(([from = "", to = "", ending = ""]) =>
     readdirSync(new URL(from, repository))
       .filter((name) => name.endsWith(ending))

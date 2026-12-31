@@ -18,4 +18,4 @@ if ! jq -e '.ok == true' "$answer" >/dev/null 2>&1; then
   echo "::error::The reset failed. Code: ${code:-none}"
   exit 1
 fi
-jq -r '"Emptied \(.tables | numbers) tables: deleted \(.deleted | numbers) rows, loaded \(.loaded | numbers)"' "$answer"
+jq -r '"Emptied \(.tables | numbers) tables: deleted \(.deleted | numbers) rows, loaded \(.loaded | numbers), and results of \(.resultClasses | numbers) classes"' "$answer"

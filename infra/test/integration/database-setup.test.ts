@@ -64,14 +64,32 @@ describe("database-setup", () => {
     await setUp();
     const competitions = await count("competitions");
     assert.ok(competitions > 0);
+    assert.equal(await count("result_classes"), 18);
+    assert.equal(await count("competition_results"), 1);
+    const shown = async () => {
+      const { rows } = await db
+        .pool()
+        .query<{ id: string }>("SELECT current_result_set_id AS id FROM competition_results");
+      return rows;
+    };
+    const set = await shown();
     await db.pool().query("UPDATE competitions SET city = 'Changed'");
     await setUp();
     assert.equal(await count("competitions"), competitions);
     assert.equal(await count("competitions WHERE city = 'Changed'"), competitions);
+    assert.deepEqual(await shown(), set);
+    assert.equal(await count("result_classes"), 18);
   });
 
   it("resets staging: the testers' rows go, and their keys and the migrations stay", async () => {
-    const tables = ["competitions", "persons", "entries", "clubs", "schema_migrations"];
+    const tables = [
+      "competitions",
+      "persons",
+      "entries",
+      "clubs",
+      "result_classes",
+      "schema_migrations",
+    ];
     const before = await Promise.all(tables.map(count));
     const id = "0193a5c0-0000-7000-8000-0000000fff01";
     await db.pool().query(
@@ -93,6 +111,7 @@ describe("database-setup", () => {
     const answer = await reset();
     assert.ok(answer.ok);
     assert.ok(answer.deleted > 0 && answer.loaded > 0);
+    assert.equal(answer.resultClasses, 18);
     assert.deepEqual(await Promise.all(tables.map(count)), before);
     assert.equal(await count(`clubs WHERE id = '${id}'`), 0);
     assert.equal(await count("competitions WHERE city = 'Changed'"), 0);

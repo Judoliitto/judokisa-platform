@@ -28,6 +28,6 @@ count and the rows follow; `pnpm db:reset` applies a changed count to an existin
 
 The results of Turun Syysjudo 2026 (sample-data.md §2.8) are not rows here. After the seed,
 `pnpm db:seed` and `pnpm db:reset` import [`judoshiai/demo`](judoshiai/README.md) through the import
-service, on the local stack only. When they are shown already nothing changes; other results that
+service on the local stack. On staging the deploy and the reset do it. When they are shown already nothing changes; other results that
 were imported for that competition are replaced. Tests that call `seed()` get the competition and
 its entries without results.
