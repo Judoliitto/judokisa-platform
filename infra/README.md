@@ -43,7 +43,7 @@ A broken rule stops the check, the preview and the deploy, and the message names
 
 ## What runs on staging
 
-The API at a public address, its database with the sample data, and the functions that prepare, check and reset the database. The website isn't there yet.
+The API at a public address, its database with the sample data, and the functions that prepare, check and reset the database. An email tells when the costs grow. The website isn't there yet.
 
 ```mermaid
 flowchart LR
@@ -58,7 +58,9 @@ flowchart LR
     reset[database-reset<br/>Lambda]
     db[(Database<br/>Aurora DSQL)]
     logs[(Logs<br/>CloudWatch)]
+    cost[Cost alert<br/>AWS Budgets]
   end
+  admin([Federation IT])
   internet -- HTTPS --> gateway
   gateway -- starts --> api
   api -- as judokisa_api --> db
@@ -72,6 +74,7 @@ flowchart LR
   setup -- writes --> logs
   check -- writes --> logs
   reset -- writes --> logs
+  cost -- email --> admin
 ```
 
 | Resource | What it is for | Who can use it | Code |
@@ -83,6 +86,7 @@ flowchart LR
 | `database-check` | Shows that the API's role can connect, and can't make tables. It uses the IAM role of `api` | The deploy role | [database-functions.ts](src/database-functions.ts) |
 | `database-reset` | [Empties the database](#resetting-the-database) and loads the sample data again. Exists only on staging. It uses the IAM role of `database-setup` | The deploy role | [database-functions.ts](src/database-functions.ts) |
 | Logs | Two log groups, kept for 30 days: `/judokisa/staging/api` (`api-logs` in the code) and `/judokisa/staging/database` (`database-logs`) | `api` and `database-check` write to the first, with the API's role, and `database-setup` and `database-reset` to the second. People with access to the account read them | [logging.ts](src/logging.ts) |
+| Cost alert | [Sends an email](#the-cost-alert) when the account's costs grow | Nobody calls it. AWS Budgets follows the bill of the whole account | [cost-alert.ts](src/cost-alert.ts) |
 
 **Not built yet:** the website with CloudFront, sign-in, email and nightly jobs ([slices 0b to 0d](../specs/delivery-plan.md#slice-0b--cloud-foundation)).
 
@@ -144,6 +148,12 @@ For the exact resources, see the log of the last run of Deploy staging, or `.pul
 **Who gets an answer.** Everybody, because staging is in open mode (Q208). The API itself authorizes each request. A new environment needs its own mode in [api.ts](src/api.ts), and can't be deployed without one.
 
 **Limit.** Over the limit, API Gateway answers 429 before the API starts. AWS doesn't promise the exact number. The limit also caps the cost ([architecture.md §7](../specs/architecture.md#7-cost-guardrails)).
+
+## The cost alert
+
+The budget is $20 a month for the whole staging account. The federation's IT admin gets an email when the forecast for the month passes 80 % or 100 % of it, and when 80 % has been spent. The last one is there because AWS makes no forecast before it has about five weeks of costs. The alert stops nothing, and AWS updates the costs only a few times a day.
+
+**The receiver's address** is the GitHub secret `STAGING_COST_ALERT_EMAIL`, so it isn't in the repository or the logs, and it is encrypted in the state. To change it, change the secret and run Deploy staging by hand.
 
 ## The database
 
