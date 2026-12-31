@@ -22,8 +22,8 @@
 | Coordinator | **Petri Honkanen** | 12.4.1968 | Helsingin Judosport | Coordinator (federation role) |
 | Administrator | **Kaisa Nieminen** | 8.8.1976 | — | Administrator (federation role); added for development sign-in |
 | Commission member | **Antti Salo** | 30.1.1970 | Oulun JK | Competition Commission member; can create competitions at any level; Competition Manager and primary contact of *Aurajoen Judo Open 2027 (testi: jonosta käsin)*; added for development sign-in |
-| Competition Responsible | **Heidi Laine** | 5.5.1988 | Espoon JK | Competition Responsible of *Espoon Kevätjudo 2027* and *Lahden Marraskuun Judo 2026*; added for development sign-in |
-| Maintainer | **Ville Mattila** | 19.10.1990 | — | Maintainer only: no access to personal data; added for development sign-in |
+| Competition Responsible | **Heidi Laine** | 5.5.1988 | Espoon JK | Competition Responsible of *Espoon Kevätjudo 2027* and *Lahden Marraskuun Judo 2026* |
+| Maintainer | **Ville Mattila** | 19.10.1990 | — | Maintainer only: no access to personal data |
 
 Email addresses, where a flow needs one, are `firstname.lastname@example.com` without Finnish letters (e.g. `jari.makela@example.com`). `example.com` is reserved and never delivers mail.
 
@@ -41,16 +41,20 @@ While sign-in is mocked (developer-experience.md §5.4), the sign-in screen offe
 | Iida Lehtinen | 14-year-old with her own login; guardian Sanna |
 | Aino Koskinen | 15-year-old with her own login; Tiina Koskinen's guardian request is pending |
 | Mikko Rantanen | Club Representative of Tampereen Judo; JudoShiai Operator of *Lahden Marraskuun Judo 2026* |
-| Jari Mäkelä | Referee, licence B |
 | Leena Virtanen | Competition Manager of Espoon Kevätjudo 2027, Lahden Marraskuun Judo 2026, Savon Judo 2026 and Rovaniemen Joulujudo 2026 |
-| Heidi Laine | Competition Responsible of Espoon Kevätjudo 2027 and Lahden Marraskuun Judo 2026 |
-| Petri Honkanen | Coordinator |
 | Antti Salo | Competition Commission member; Competition Manager of Aurajoen Judo Open 2027 (testi: jonosta käsin) |
 | Kaisa Nieminen | Administrator |
-| Ville Mattila | Maintainer |
-| Sami Vuorinen | Referee migrated without a date of birth |
 
-Joel Karppinen is the second Administrator in the seed. Enter `joel.karppinen@example.com` on the local sign-in page to check his account alongside Kaisa's development shortcut.
+Others in the seed have accounts but no shortcut. Enter their address on the sign-in page, under "Sign in with another email":
+
+| Person | Address | What they can do (from the seed) |
+|---|---|---|
+| Jari Mäkelä | `jari.makela@example.com` | Referee, licence B |
+| Heidi Laine | `heidi.laine@example.com` | Competition Responsible of Espoon Kevätjudo 2027 and Lahden Marraskuun Judo 2026 |
+| Petri Honkanen | `petri.honkanen@example.com` | Coordinator |
+| Ville Mattila | `ville.mattila@example.com` | Maintainer |
+| Sami Vuorinen | `sami.vuorinen@example.com` | Referee migrated without a date of birth |
+| Joel Karppinen | `joel.karppinen@example.com` | The second Administrator in the seed |
 
 ### 1.2 Competition staff (seed)
 

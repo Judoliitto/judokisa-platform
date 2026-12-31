@@ -44,7 +44,7 @@ function app() {
 }
 
 async function as(accountId: string) {
-  const { accessToken } = await identity.signIn(accountId);
+  const { accessToken } = await identity.signInAccount(accountId);
   const authorization = "Bearer " + accessToken;
   const api = app();
   const json = { authorization, "content-type": "application/json" };
@@ -101,7 +101,7 @@ async function staff(competitionId = ESPOO) {
 }
 
 async function principalOf(accountId: string) {
-  const { accessToken } = await identity.signIn(accountId);
+  const { accessToken } = await identity.signInAccount(accountId);
   const principal = await credentialResolver({ clock, db: db.pool(), identity })(
     new Request("http://localhost/api/v1/me", {
       headers: { authorization: "Bearer " + accessToken },

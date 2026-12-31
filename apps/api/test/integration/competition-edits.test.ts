@@ -48,7 +48,7 @@ async function changeVenue(tx: Tx, id: string, venueName: string) {
 }
 
 async function manager(accountId: string, runner = transactions) {
-  const { accessToken } = await identity.signIn(accountId);
+  const { accessToken } = await identity.signInAccount(accountId);
   const authorization = "Bearer " + accessToken;
   const app = createApp({
     routes,
@@ -291,7 +291,7 @@ describe("versioned and audited competition edits", () => {
       let writers = 0;
       const resolve = credentialResolver({ identity, clock, db: db.pool() });
       const save = async (accountId: string, venue: string) => {
-        const { accessToken } = await identity.signIn(accountId);
+        const { accessToken } = await identity.signInAccount(accountId);
         const actor = await resolve(
           new Request("http://localhost", { headers: { authorization: "Bearer " + accessToken } }),
         );

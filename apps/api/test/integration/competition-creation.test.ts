@@ -44,7 +44,7 @@ async function client(actor: string | null, runner = transactions) {
     logSink: () => undefined,
   });
   const headers: Record<string, string> = {};
-  if (actor) headers.authorization = "Bearer " + (await identity.signIn(actor)).accessToken;
+  if (actor) headers.authorization = "Bearer " + (await identity.signInAccount(actor)).accessToken;
   return {
     post: async (body: unknown, key: string | null = randomUUID(), path = "") => {
       return app.request("/api/v1/competitions" + path, {

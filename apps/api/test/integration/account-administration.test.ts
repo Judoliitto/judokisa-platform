@@ -605,7 +605,7 @@ describe("federation roles and account status", () => {
   it("every sign-in saves its time, and a refused one or a refresh doesn't", async () => {
     const lastSignIn = async () => (await accountRow("jari"))?.["lastSignInAt"];
     assert.equal(await lastSignIn(), null);
-    const { refreshToken } = await identity.signIn(account("jari"));
+    const { refreshToken } = await identity.signInAccount(account("jari"));
     assert.deepEqual(await lastSignIn(), start);
     clock.advance(60_000);
     await identity.refresh(refreshToken);
@@ -616,7 +616,7 @@ describe("federation roles and account status", () => {
 
     await post(await signIn("kaisa"), operations.deactivate(account("jari")));
     clock.advance(60_000);
-    await assert.rejects(identity.signIn(account("jari")));
+    await assert.rejects(identity.signInAccount(account("jari")));
     assert.deepEqual(await lastSignIn(), second);
   });
 });
