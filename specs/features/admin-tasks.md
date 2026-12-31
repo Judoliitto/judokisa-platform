@@ -50,7 +50,7 @@ Existing operations that change:
 - **Approving a request** (`approveDelegationRequest`, delegations.md §4): an Administrator who approves as one sends `check` and, when needed, `checkNote`; otherwise the answer is 422. From anybody else the fields are refused with 422.
 - **Inviting to an own login** (`createClaimInvitation`, identity-accounts.md §4): the same fields and answers (BR-ADM-027).
 - **Removing a guardian** (`revokeDelegation`), and **approving or rejecting** in the Administrator role (delegations.md §4): 403 for an Administrator who has a part in the child's family (BR-ADM-025).
-- **Opening a person** (`getUser`, admin.md §4): each guardian link has its `version`, whether the caller may remove it, and whether removing it would leave the child as in BR-ADM-026. An invitation that still works has its ID and dates, without the address.
+- **Opening a person** (`getUser`, admin.md §4): each guardian link has its `version`, whether the caller may remove it, and whether removing it would leave the child as in BR-ADM-026. When removal would end a working invitation, the guardian row says so. A pending guardian request shows when it expires and who can decide it. An invitation that still works has its ID and dates, without the address.
 
 Otherwise rejecting a request stays as it is, and so does cancelling an invitation.
 

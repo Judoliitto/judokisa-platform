@@ -311,7 +311,48 @@
         "requested": "Guardian request {date}",
         "waiting": "Waiting for confirmation",
         "representative": "Club representative, {club}",
-        "representsMembers": "As a club representative, for all members of: {clubs}."
+        "representsMembers": "As a club representative, for all members of: {clubs}.",
+        "requestedUntil": "Guardian request {date} · valid until {expiry}",
+        "openRequests": "Go to requests",
+        "approver": {
+          "administrator": "Only an Administrator can decide this request.",
+          "child": "{child} can decide the request.",
+          "guardian": "The child's guardian can decide the request.",
+          "child_or_guardian": "{child} or their guardian can decide the request."
+        },
+        "remove": {
+          "label": "Remove guardian: {guardian}",
+          "action": "Remove guardian",
+          "title": "Remove the guardian?",
+          "close": "Close",
+          "cancel": "Cancel",
+          "guardianRole": "Guardian",
+          "childRole": "Child",
+          "alone": {
+            "title": "{child} will have no guardian who can sign in.",
+            "text": "Nobody in the family will be able to handle the child's affairs in Judokisa."
+          },
+          "rightsEnd": "Guardianship ends immediately. {guardian} will no longer see the child's details or act on their behalf.",
+          "entriesStay": "The child's registrations stay as they are.",
+          "invitationEnds": "The guardian's invitation for the child's own login will stop working.",
+          "told": "Judokisa will tell {recipients} if they have an active account.",
+          "removedGuardian": "the removed guardian",
+          "otherGuardians": "the child's other guardians",
+          "child": "the child",
+          "requestAgain": "A new request is needed to restore guardianship.",
+          "familyConflict": "You cannot remove this child's guardians because you are or have been their guardian, or have requested guardianship. Ask another Administrator.",
+          "ownLink": "You can end your own guardianship through My pages.",
+          "ownRecord": "You cannot remove your guardians as an Administrator. Ask another Administrator.",
+          "failed": "The guardian could not be removed. Try again.",
+          "reloadFailed": "The family details could not be refreshed.",
+          "retry": "Reload family details",
+          "outcome": {
+            "done": "The guardian was removed.",
+            "changed": "The guardian link changed. Check the current family details before trying again.",
+            "ended": "The guardian link has already ended.",
+            "refused": "You cannot remove this guardian. Ask another Administrator."
+          }
+        }
       },
       "history": {
         "title": "Change history",

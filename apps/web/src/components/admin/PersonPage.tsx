@@ -22,7 +22,15 @@ import { PersonRoles } from "./PersonRoles";
 
 type Read = UserPage | "missing" | "failed";
 
-export function PersonPage({ personId, today }: { personId: string; today: string }) {
+export function PersonPage({
+  personId,
+  today,
+  viewerId,
+}: {
+  personId: string;
+  today: string;
+  viewerId: string;
+}) {
   const t = useTranslations("admin.person");
   const call = useAuthorized();
   const [state, setState] = useState<Read | "savedNotRead" | null>(null);
@@ -149,7 +157,7 @@ export function PersonPage({ personId, today }: { personId: string; today: strin
           </div>
           <div className="flex min-w-0 flex-col gap-8">
             <CompetitionRoles page={state} />
-            <PersonFamily page={state} today={today} />
+            <PersonFamily page={state} today={today} viewerId={viewerId} onReload={reload} />
           </div>
         </div>
       )}

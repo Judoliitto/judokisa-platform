@@ -311,6 +311,19 @@ describe("a person's page and history for Administrators", () => {
         (await open("tiina")).actsFor.map((row) => [name(row.person), row.status]),
         [["Aino Koskinen", "requested"]],
       );
+      const approval = async () =>
+        (await open("aino")).delegates.find(({ status }) => status === "requested")?.pendingRequest;
+      assert.deepEqual(await approval(), {
+        approver: "child",
+        expiresAt: "2026-12-18T09:00:00.000Z",
+      });
+      await insertDelegation(db.pool(), link, person("sanna"), person("aino"));
+      assert.equal((await approval())?.approver, "child_or_guardian");
+      await query("UPDATE accounts SET status = 'deactivated' WHERE id = $1", [account("aino")]);
+      assert.equal((await approval())?.approver, "guardian");
+      await query("UPDATE accounts SET status = 'deactivated' WHERE id = $1", [account("sanna")]);
+      assert.equal((await approval())?.approver, "administrator");
+      await query("DELETE FROM delegations WHERE id = $1", [link]);
       clock.set(new Date("2026-12-19T10:00:00Z"));
       assert.deepEqual((await open("aino")).delegates, []);
     });

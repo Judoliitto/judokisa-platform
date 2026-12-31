@@ -26,8 +26,7 @@ const time = (at: Date | null) => at?.toISOString() ?? null;
 async function loadCurrentInvitation(db: Tx, personId: string, now: Date) {
   const invitation = await loadClaimInvitation(db, { pendingFor: personId });
   if (!invitation || (await invitationState(db, invitation, now)) !== "usable") return null;
-  const { id, createdAt, expiresAt } = invitation;
-  return { id, createdAt: createdAt.toISOString(), expiresAt: expiresAt.toISOString() };
+  return invitation;
 }
 
 async function loadAccount(db: Tx, personId: string) {
@@ -191,16 +190,30 @@ export async function loadPersonPage(
   const person = await viewPerson(db, principal, personId);
   if (!person) return null;
   const account = await loadAccount(db, personId);
+  const invitation = account ? null : await loadCurrentInvitation(db, personId, now);
+  const { delegates, actsFor } = await loadAdministeredLinks(db, principal, personId, now);
   return {
     person,
     isMe: principal.personId === personId,
     erasedAt: await loadErasedAt(db, personId),
     account,
-    claimInvitation: account ? null : await loadCurrentInvitation(db, personId, now),
+    claimInvitation: invitation && {
+      id: invitation.id,
+      createdAt: invitation.createdAt.toISOString(),
+      expiresAt: invitation.expiresAt.toISOString(),
+    },
     federationRoles: account ? await loadFederationRoles(db, account.id) : [],
     competitionRoles: account ? await loadCompetitionRoles(db, account.id) : [],
     representedClubs: await loadRepresentedClubs(db, personId),
-    ...(await loadAdministeredLinks(db, principal, personId, now)),
+    delegates: delegates.map((link) =>
+      link.type === "guardian" &&
+      link.status === "active" &&
+      invitation?.kind === "guardian_invite" &&
+      invitation.inviterPersonId === link.person.id
+        ? { ...link, invalidatesClaimInvitation: true }
+        : link,
+    ),
+    actsFor,
     clubRepresentatives: await loadRepresentatives(db, personId),
     childrenLeftAlone: account ? await loadChildrenLeftAlone(db, personId, finnishToday(now)) : [],
   };

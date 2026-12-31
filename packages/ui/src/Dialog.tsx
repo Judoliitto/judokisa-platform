@@ -20,6 +20,8 @@ export interface DialogProps {
   tone?: DialogTone;
   /** `alertdialog` when the reader must answer before going on. */
   role?: "dialog" | "alertdialog";
+  /** Keyboard scroll target for long read-only content. */
+  isContentFocusable?: boolean;
   children: ReactNode;
   /**
    * The footer's buttons, the primary one last: it is on the right on the web and on top on
@@ -41,6 +43,7 @@ export function Dialog({
   uppercaseTitle = false,
   tone = "default",
   role = "dialog",
+  isContentFocusable = false,
   children,
   actions,
 }: DialogProps) {
@@ -79,7 +82,10 @@ export function Dialog({
               }}
             />
           </div>
-          <div className="flex flex-col gap-4 px-5 py-4 tall:min-h-0 tall:overflow-auto lg:px-6">
+          <div
+            tabIndex={isContentFocusable ? 0 : undefined}
+            className="flex flex-col gap-4 px-5 py-4 focus-visible:-outline-offset-2 tall:min-h-0 tall:overflow-auto lg:px-6"
+          >
             {children}
           </div>
           {actions && (

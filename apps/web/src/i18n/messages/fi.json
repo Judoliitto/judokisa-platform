@@ -311,7 +311,48 @@
         "requested": "Huoltajapyyntö {date}",
         "waiting": "Odottaa vahvistusta",
         "representative": "Seuran edustaja, {club}",
-        "representsMembers": "Seuran edustajana kaikkien jäsenten puolesta: {clubs}."
+        "representsMembers": "Seuran edustajana kaikkien jäsenten puolesta: {clubs}.",
+        "requestedUntil": "Huoltajapyyntö {date} · voimassa {expiry} asti",
+        "openRequests": "Siirry pyyntöihin",
+        "approver": {
+          "administrator": "Vain pääkäyttäjä voi päättää tästä pyynnöstä.",
+          "child": "{child} voi päättää pyynnöstä itse.",
+          "guardian": "Lapsen huoltaja voi päättää pyynnöstä.",
+          "child_or_guardian": "{child} tai hänen huoltajansa voi päättää pyynnöstä."
+        },
+        "remove": {
+          "label": "Poista huoltaja: {guardian}",
+          "action": "Poista huoltaja",
+          "title": "Poistetaanko huoltaja?",
+          "close": "Sulje",
+          "cancel": "Peruuta",
+          "guardianRole": "Huoltaja",
+          "childRole": "Lapsi",
+          "alone": {
+            "title": "{child} jää ilman huoltajaa, joka voi kirjautua.",
+            "text": "Sen jälkeen kukaan perheestä ei voi hoitaa lapsen asioita Judokisassa."
+          },
+          "rightsEnd": "Huoltajuus päättyy heti. {guardian} ei enää näe lapsen tietoja eikä voi toimia hänen puolestaan.",
+          "entriesStay": "Lapsen ilmoittautumiset pysyvät ennallaan.",
+          "invitationEnds": "Huoltajan tekemä kutsu lapsen omiin tunnuksiin lakkaa toimimasta.",
+          "told": "Poistosta kerrotaan {recipients}, jos heillä on käytössä oleva tunnus.",
+          "removedGuardian": "poistetulle huoltajalle",
+          "otherGuardians": "lapsen muille huoltajille",
+          "child": "lapselle itselleen",
+          "requestAgain": "Jos huoltajuus halutaan takaisin, siitä täytyy tehdä uusi pyyntö.",
+          "familyConflict": "Et voi poistaa tämän lapsen huoltajia, koska olet tai olet ollut itse hänen huoltajansa tai olet pyytänyt huoltajuutta. Pyydä toista pääkäyttäjää.",
+          "ownLink": "Oman huoltajuutesi voit lopettaa Omat-sivun kautta.",
+          "ownRecord": "Et voi poistaa omia huoltajiasi pääkäyttäjänä. Pyydä toista pääkäyttäjää.",
+          "failed": "Huoltajaa ei voitu poistaa. Yritä uudelleen.",
+          "reloadFailed": "Perhetietoja ei voitu päivittää.",
+          "retry": "Lue perhetiedot uudelleen",
+          "outcome": {
+            "done": "Huoltaja poistettiin.",
+            "changed": "Huoltajuus muuttui. Tarkista ajantasaiset perhetiedot ennen kuin yrität uudelleen.",
+            "ended": "Huoltajuus ei ole enää voimassa.",
+            "refused": "Et voi poistaa tätä huoltajaa. Pyydä toista pääkäyttäjää."
+          }
+        }
       },
       "history": {
         "title": "Muutoshistoria",
