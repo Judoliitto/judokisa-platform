@@ -38,7 +38,7 @@ Every request is resolved to exactly one principal before authorization.
 | **Visitor** | No credential | role `public` | |
 | **Public-read app** | App key (AppClient kind `public_read`) | role `public` | The key only identifies the app and sets its rate limit tier; it adds no permissions (§4.19) |
 | **Account** | Identity-service access token, verified (signature, issuer, audience, expiry), mapped to the account through IdentityLink | the account's roles and relationships (section 4) | Group or role claims inside the token are ignored: Cognito never decides permissions (ADR-0004). A blacklisted or deactivated account is treated as no credential (401) |
-| **Results client** | App credential of an AppClient of kind `competition_results` | role `judoshiai_operator` on that one competition, nothing else | Only `results.upload` and `results.view_upload_status`. Ends when the credential is revoked or the competition is completed or cancelled (§4.7, features/competitions.md BR-CMP-021, BR-CMP-022) |
+| **Results client** | App credential of an AppClient of kind `competition_results` | no role: two actions on that one competition, nothing else | Issued by a Competition Manager (§4.7, Q225). Only `results.upload` and `results.view_upload_status`. Ends when the credential is revoked or the competition is completed or cancelled (§4.7, features/competitions.md BR-CMP-021, BR-CMP-022) |
 | **New identity** | Verified identity-service access token with no IdentityLink yet | role `public`, plus `account.create` | Only between first sign-in and account creation (features/identity-accounts.md BR-ID-010) |
 | **Action token** | Single-purpose link token (ActionToken) | the one operation the token was issued for, on that one record | `referee_response` → `referee_invitation.respond` for one invitation. `claim_invitation` tokens are not a principal: a New identity sends the token in the body of `createAccount`, and the token decides which Person the account is linked to. Only the hash is stored. Expired, revoked or used tokens give 401, except `claim_invitation` tokens, whose answers are those of `previewClaimInvitation` (404 or 409) |
 
@@ -56,7 +56,7 @@ For an Account principal, the backend loads once per request:
 |---|---|---|
 | `account_id`, `person_id` | Account | `self` scope; "own" records |
 | Federation roles | AccountRole | `all` grants |
-| Competition roles | CompetitionStaff rows with `removed_at` null | `competition` scope and the Competition Manager creation grants |
+| Competition roles | CompetitionStaff rows with `removed_at` null | `competition` scope |
 | Club roles | ClubRepresentative rows with `removed_at` null | `club` scope |
 | Referee | Person `referee_license_level` set | role `referee` (§2.5) |
 | Acts-for set | Effective Delegations where the caller is the delegate (section 6) | `own` scope and capabilities |
@@ -72,7 +72,7 @@ No part of this context is cached across requests in the first version: a remove
 2. **Status:** action `on_hold` or `legacy` → deny for everyone.
 3. **Principal restriction:** Results client and Action token principals are allowed only their listed actions on their one record (section 3); anything else → deny.
 4. **Roles:** expand the caller's roles with inheritance (`public` ⊂ `signed_in` ⊂ every other role). `open` entries count as not granted.
-5. **Scope:** allow if **any** granted (role, scope) pair covers the resource (section 5.1). Competition and club roles normally cover their own competition or club. The two competition creation actions grant `all` scope to anyone with at least one current Competition Manager assignment (BR-CMP-006). The assignment is effective while its staff row has no removal timestamp.
+5. **Scope:** allow if **any** granted (role, scope) pair covers the resource (section 5.1). Competition and club roles normally cover their own competition or club. A competition role never covers creating a competition (BR-CMP-006). An assignment is effective while its staff row has no removal timestamp.
 6. **Capability:** if the only covering grant is `own` through a delegation, or `club`, the relationship must also have the capability the action needs (section 6).
 7. **Age rules:** apply section 7 to the caller and the subject person.
 8. **Conditions:** the feature's `conditions` for the action (time windows, visibility…) are checked last by the feature module, through the same layer, and produce their own reason codes. One is decided here, from the scope facts: access that ends when the competition is completed or cancelled (`BR-AUTH-017`). If the facts don't tell whether it has ended, a competition role or results client doesn't get it.
@@ -137,13 +137,13 @@ The §2.6 table as capabilities. A relationship gives only the capabilities tick
 |---|---|
 | Request to become a guardian of a person | Separate action `delegation.request`: any signed-in adult (it gives no access until verified) |
 | Accept an invitation to act for a person | Separate action `delegation_invitation.accept`: the holder of the invitation link, signed in, 18+ |
-| Approve a guardian request | The athlete if 13+; an existing guardian (`add_guardian`); a Club Representative of the athlete's club (vouch, `guardian_link.vouch`); an Administrator, for somebody else, and not in a family that they have a part in (features/admin-tasks.md `BR-ADM-025`, slice 9b) |
+| Approve a guardian request | The athlete if 13+; an existing guardian (`add_guardian`); a Club Representative of the athlete's club who is 18 or over (vouch, `guardian_link.vouch`, BR-CLB-020); an Administrator, for somebody else, and not in a family that they have a part in (features/admin-tasks.md `BR-ADM-025`, slice 9b) |
 | Revoke a guardian | Administrator only, and never one's own (section 7), nor in a family that they have a part in (features/admin-tasks.md `BR-ADM-025`, slice 9b) — a guardian cannot revoke another guardian, and the athlete cannot revoke a guardian before 18 |
 | Add or revoke a coach | A guardian; the athlete if 13+ |
 | Add or revoke a trusted helper | The athlete (18+; the subject of a trusted helper is always an adult) |
 | Block or unblock a club's representatives | A guardian; the athlete if 13+ |
 | End one's own role as delegate (step down) | The delegate, for any type |
-| Approve a 13+ identity claim | Separate action `identity_claim.approve`: a guardian, a Club Representative of the person's club, or an Administrator (§4.16, features/identity-accounts.md BR-ID-015) |
+| Approve a 13+ identity claim | Separate action `identity_claim.approve`: a guardian, a Club Representative of the person's club who is 18 or over (BR-CLB-020), or an Administrator (§4.16, features/identity-accounts.md BR-ID-015) |
 | Invite a person to their own login | Separate action `claim_invitation.create`: a guardian (`add_guardian`) or an Administrator |
 
 Nobody can approve a request they made themselves, or approve themselves as a Club Representative.
@@ -158,6 +158,7 @@ All ages use the exact date of birth, evaluated in Europe/Helsinki; a person bor
 | Subject reaches 18 | Guardian delegations stop being effective that day (00:00 Finnish time), whether or not the expiry job has run |
 | Athlete under 13 with a login (created by a guardian) | May register themselves and edit their contact details; cannot change their picture or the visibility of their public page (only a guardian or an Administrator, `BR-REC-010`), manage helpers, block clubs, approve requests or approve apps |
 | Athlete 13–17 | May also change their picture and visibility, manage coaches, block clubs and approve guardian requests; cannot edit identity fields or remove a guardian |
+| Club Representative 13–17 | `club` scope gives only registering, entries, the member list, previous competitors and full records; nothing that decides on other people's access (BR-CLB-020) |
 | Athlete 18+ | Full control of their own data; guardians gone; may add trusted helpers |
 | Minor's contacts | Where a feature sends to "the person", a minor's notifications go to guardians (and the athlete if they have a login) — defined in `features/notifications.md`, not here |
 
@@ -232,7 +233,7 @@ Lists are filtered **in the query** by the caller's scope, not by loading everyt
 | `BR-AUTH-014` | Personal data fields are returned only per the views in section 8 | §4.14, §2.7 |
 | `BR-AUTH-015` | A resource the caller may not see returns 404, identical to a non-existent one | Org security rules (IDOR) |
 | `BR-AUTH-016` | Lists contain only items the caller may see, filtered in the query | Section 10 |
-| `BR-AUTH-017` | A results client acts only on its own competition, only for results actions, and stops working when the competition is completed. The JudoShiai Operator's right to upload ends then too; Administrators can still upload corrections (features/results-interface.md BR-RES-015) | §4.7, Q161 |
+| `BR-AUTH-017` | A results client acts only on its own competition, only for results actions, and stops working when the competition is completed. The Competition Managers' right to upload ends then too; Administrators can still upload corrections (features/results-interface.md BR-RES-015) | §4.7, Q161, Q225 |
 | `BR-AUTH-018` | An action token allows only its one operation on its one record, until it expires, is used (where single-use) or is revoked | §4.14 |
 | `BR-AUTH-019` | The Maintainer role gives no access to competition, registration or personal data | §2.2 |
 | `BR-AUTH-020` | A profile change containing any field the caller may not change is refused as a whole | Section 6.3 |

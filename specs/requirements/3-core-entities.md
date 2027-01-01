@@ -78,7 +78,7 @@ A Person can be created by: migration from the current system, self sign-up, a g
 ## Account
 A way to sign in. An Account is linked to exactly one Person; a Person has at most one Account. A Person without an Account (e.g. a young child, or a foreign athlete) can still be registered by others.
 
-**Fields:** linked person, sign-in methods (verified email one-time code / magic link, passkeys, Google, Apple, Microsoft — no passwords), notification email, language preference, federation roles (zero or more of Administrator, Commission, Coordinator, Course Instructor, Content Editor, Maintainer — see [§2.2](2-roles-and-permissions.md#22-federation-roles)), created by (self / guardian / administrator), blacklist flag (blocks sign-in), last sign-in.
+**Fields:** linked person, sign-in methods (verified email one-time code / magic link, passkeys, Google, Apple, Microsoft — no passwords), notification email, language preference, federation roles (zero or more of Administrator, Commission, Competition Organizer, Coordinator, Course Instructor, Content Editor, Maintainer — see [§2.2](2-roles-and-permissions.md#22-federation-roles)), created by (self / guardian / administrator), blacklist flag (blocks sign-in), last sign-in.
 
 Competition roles are stored on the competition's staff list and Club Representative roles on the club, not on the account. Whether a person is a referee follows from their referee license level (see [§2.5](2-roles-and-permissions.md#25-profile-attributes-not-permissions)).
 

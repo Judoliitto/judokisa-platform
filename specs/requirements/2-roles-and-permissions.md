@@ -28,6 +28,7 @@ A federation role has no age limit. It never changes the age and guardian rules 
 |---|---|
 | **Administrator** | Full access to everything, including user management, role assignment, GDPR operations, identity merge review, clubs, SuomiSport sync *(on hold)* and system configuration |
 | **Commission** | Create competitions at any level and oversee international (KV-level) competitions; add referees to the system; assign competition staff |
+| **Competition Organizer** | Create competitions at any level, and become the Competition Manager of each one they create. Gives no access to other competitions (Q226) |
 | **Coordinator** | Manage the competition calendar; add referees to the system; maintain referee license levels and expiry dates; use the referee directory, career pages and season statistics |
 | **Course Instructor** | Manage referee training courses and their participant lists |
 | **Content Editor** | Edit the global materials library (e.g. the Federation's communications staff), without other admin rights |
@@ -35,14 +36,14 @@ A federation role has no age limit. It never changes the age and guardian rules 
 
 ## 2.3 Competition roles
 
-Assigned per competition (stored as the competition's **staff list**). A competition role gives management rights **only for that competition**. A Competition Manager with a current assignment can also create a new competition at any level.
+Assigned per competition (stored as the competition's **staff list**). A competition role gives management rights **only for that competition**. It doesn't give the right to create competitions: that comes only from a federation role (§2.2, Q226).
 
 | Role | Purpose |
 |---|---|
-| **Competition Manager** | Runs the competition: recruits referees, manages registrations, edits competition details and info pages, and assigns the Competition Responsible, JudoShiai Operator and Video Operator of their competition (Q82). One manager can be marked as **primary contact**; their email is the reply address of the competition's emails (Q83). (Replaces the former separate Manager and Assistant roles, which had identical capabilities.) |
-| **Competition Responsible** | Local organizer: edits logistics and sees invited/confirmed referees and their contact details |
-| **JudoShiai Operator** | Runs JudoShiai at the venue and uploads live and final results for the competition through the results interface |
-| **Video Operator** | Manages the competition's video stream links and video page layout |
+| **Competition Manager** | Runs the competition: recruits referees, manages registrations, edits competition details, info pages and video, uploads the results, and decides who else works on the competition: adds Competition Managers and Competition Responsibles, and removes Responsibles (Q225, Q226). Only an Administrator or Commission removes a Competition Manager or sets the primary contact (working assumption, Q229). One manager can be marked as **primary contact**; their email is the reply address of the competition's emails (Q83). (Replaces the former separate Manager and Assistant roles, which had identical capabilities.) |
+| **Competition Responsible** | Local organizer with wide rights to run the competition: edits logistics, info pages and video, sees all registrations and adds, changes, moves and withdraws them, and invites referees and sees their contact details. Doesn't change the settings or categories, publish, cancel or complete, upload results or assign staff (Q225) |
+
+The person who runs JudoShiai at the venue needs no role. A Competition Manager gives them an **upload credential** that can only upload the results of that competition and read the upload status ([§4.7](4.07-results-and-video.md)). The former JudoShiai Operator and Video Operator roles are dropped (Q225).
 
 Because the role is tied to a specific competition, the former rule "managers recruit referees for competitions in their region" is no longer needed — a manager acts on the competitions they are assigned to.
 
@@ -50,13 +51,17 @@ Because the role is tied to a specific competition, the former rule "managers re
 
 | Role | Purpose |
 |---|---|
-| **Club Representative** | Acts for one club — typically a coach. Can register any **member of their club** (club membership as recorded in Judokisa — confirmed by a Club Representative in the first version, see [§5 First Version Without SuomiSport Sync](5-business-rules.md#first-version-without-suomisport-sync)) for competitions without a per-athlete link, see the club's previous competitors, vouch for guardian links of club members, and approve new representatives for the same club. |
+| **Club Representative** | Acts for one club — typically a coach. Can register any **member of their club** (club membership as recorded in Judokisa — confirmed by a Club Representative in the first version, see [§5 First Version Without SuomiSport Sync](5-business-rules.md#first-version-without-suomisport-sync)) for competitions without a per-athlete link, see the club's previous competitors, vouch for guardian links of club members (18+), and approve new representatives for the same club (18+). |
 
-A signed-in adult (18+) asks to become a Club Representative of an approved club; an existing representative of the same club or an Administrator approves the request, and an undecided request expires after 30 days. A representative can step down, and an Administrator can remove one; representatives cannot remove each other. The role has no end date and does not require membership in the club (Q77, Q78). A guardian (or an athlete aged 13+) can **block** a club's representatives from acting for that athlete.
+A signed-in person aged 13 or over asks to become a Club Representative of an approved club; an existing representative of the same club who is 18 or over, or an Administrator, approves the request, and an undecided request expires after 30 days. A representative can step down, and an Administrator can remove one; representatives cannot remove each other. The role has no end date and does not require membership in the club (Q77, Q78).
+
+A Club Representative **aged 13–17** can register the club's members, see and change those entries, and see the member list, the members' full competitor records and the club's previous competitors. They can't add members or decide on memberships, vouch for guardian links, decide identity claims or approve representatives, because those decide who gets access to children's data. The limits end on their 18th birthday. Somebody without a date of birth can't be a representative until it is entered (Q227).
+
+A guardian (or an athlete aged 13+) can **block** a club's representatives from acting for that athlete.
 
 ## 2.5 Profile attributes (not permissions)
 
-- **Referee** — a user is a referee when they hold a referee license level (D / C / B / A / INT B / INT A), set by an Administrator or Coordinator (synced from SuomiSport once the sync is in place). Referees can see and respond to their own invitations and see their own competition and course history. Active/inactive status is kept on the profile.
+- **Referee** — a user is a referee when they hold a referee license level (D / C / B / A / INT B / INT A), set by an Administrator or Coordinator (synced from SuomiSport once the sync is in place). Referees can see and respond to their own invitations and see their own competition and course history. They also see the names and license levels of the referees who have **accepted** an invitation to a published competition, but not contact details or anyone's other answers (Q228). Active/inactive status is kept on the profile.
 - **Registrant** — not a role. "Registrant" is simply the account recorded as having made a registration.
 
 ## 2.6 Acting on behalf of others (delegations)
@@ -85,56 +90,57 @@ How delegations are requested, verified and ended is described in [§4.16](4.16-
 
 ## 2.7 Permission matrix
 
-Legend: ✓ = allowed · **own** = records the user created, records about themselves, or records about persons they may act for (§2.6) · **club** = members of the club they represent · **?** = to be confirmed (see [open questions](../open-questions.md)). Competition- and club-role columns apply only to competitions or clubs where the user holds that role. The two creation rows apply to a Competition Manager who holds a current assignment on any competition.
+Legend: ✓ = allowed · **own** = records the user created, records about themselves, or records about persons they may act for (§2.6) · **club** = members of the club they represent · **?** = to be confirmed (see [open questions](../open-questions.md)). Competition- and club-role columns apply only to competitions or clubs where the user holds that role. "18+" = a Club Representative under 18 doesn't have it (§2.4).
 
-| Action | Public | Signed-in | Referee | Course Instr. | Coordinator | Commission | Admin | Comp. Manager | Comp. Responsible | JudoShiai Op. | Video Op. | Club Rep. |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| View public competition pages, results, video, documents | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| View public competitor pages (competition record) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| View full competitor record (match history, head-to-head) | | own | own | own | own | own | ✓ | | | | | own + club |
-| Follow competitors (not signed in: on this device only) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Report a wrong or missing result | | own | own | own | own | own | ✓ | | | | | |
-| Report an inappropriate profile picture | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Remove a profile picture (moderation) | | | | | | | ✓ | | | | | |
-| Edit own profile; manage own delegations | | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Register competitors / kata pairs / teams (registration open) | | own | own | own | own | own | ✓ | ✓ | own | own | own | own + club |
-| Edit / remove registrations | | own | own | own | own | own | ✓ | ✓ | own | own | own | own + club |
-| View all registrations incl. contact details and validation flags | | | | | | | ✓ | ✓ | ✓ | | | |
-| Run Analyze; close / reopen registration | | | | | | | ✓ | ✓ | | | | |
-| Create competition (non-KV) | | | | | ? (Q6) | ✓ | ✓ | ✓ | | | | |
-| Create KV competition | | | | | | ✓ | ✓ | ✓ | | | | |
-| Edit competition logistics (venue, tatami, duration, referee target) | | | | | | | ✓ | ✓ | ✓ | | | |
-| Edit level, categories and registration settings | | | | | | | ✓ | ✓ | | | | |
-| Publish, cancel or complete a competition | | | | | | | ✓ | ✓ | | | | |
-| Assign competition staff | | | | | ? (Q7) | ✓ | ✓ | ✓ (not managers, Q82) | | | | |
-| Invite referees; record responses on a referee's behalf; record attendance | | | | | | | ✓ | ✓ | | | | |
-| View invited / offered referees of the competition and their contact details | | | | | | | ✓ | ✓ | ✓ | | | |
-| Publish an open call; approve or decline offers | | | | | | | ✓ | ✓ | | | | |
-| Respond to own referee invitations; mark own availability; offer self for open calls | | | ✓ | | | | ✓ | | | | | |
-| Browse referee directory and suggestions (without contact details) | | | | | ✓ | ✓ | ✓ | ✓ | | | | |
-| View all referees' contact details | | | | | ✓ | ✓ | ✓ | | | | | |
-| Add referees to the system | | | | | ✓ | ✓ | ✓ | | | | | |
-| Maintain referee license levels and expiry dates | | | | | ✓ | | ✓ | | | | | |
-| Mark a competitor's license as checked | | | | | | | ✓ | ✓ | | | | |
-| Referee directory export, career pages and season statistics | | | own career page | | ✓ | ✓ | ✓ | | | | | |
-| Manage training courses and participants | | | | ✓ | | | ✓ | | | | | |
-| Edit competition info pages & files; copy from previous year | | | | | ✓ | ✓ | ✓ | ✓ | | | | |
-| Notify registered competitors of an info change | | | | | ✓ | ✓ | ✓ | ✓ | | | | |
-| Edit global materials library (also Content Editor) | | | | | | | ✓ | | | | | |
-| Upload results through the results interface | | | | | | | ✓ | | | ✓ | | |
-| View results upload status | | | | | | | ✓ | ✓ | ✓ | ✓ | | |
-| Manage video links / video page layout | | | | | | | ✓ | | | | ✓ | |
-| Manage SFTP users and keys *(legacy, on hold)* | | | | | | | ✓ | | | | | |
-| Generate Samurai Cup standings *(on hold)* | ? (Q8) | | | | ? (Q8) | | ✓ | | | | | |
-| View club members and club's previous competitors; add members and confirm club memberships | | | | | | | ✓ | | | | | club |
-| Approve Club Representatives | | | | | | | ✓ | | | | | club |
-| Vouch for a guardian link | | | | | | | ✓ | | | | | club |
-| Review possible duplicate persons; merge persons | | | | | | | ✓ | | | | | |
-| Manage users, assign federation roles, GDPR deletion, blacklist | | | | | | | ✓ | | | | | |
-| Manage clubs | | | | | | | ✓ | | | | | |
-| Trigger SuomiSport sync *(on hold)* | | | | | | | ✓ | | | | | |
-| View audit log | | | | | | | ✓ | | | | | |
-| View system status page: health, logs, integrations, background jobs *(on hold; also Maintainer)* | | | | | | | ✓ | | | | | |
+| Action | Public | Signed-in | Referee | Course Instr. | Coordinator | Commission | Organizer | Admin | Comp. Manager | Comp. Responsible | Club Rep. |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| View public competition pages, results, video, documents | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| View public competitor pages (competition record) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| View full competitor record (match history, head-to-head) | | own | own | own | own | own | own | ✓ | | | own + club |
+| Follow competitors (not signed in: on this device only) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Report a wrong or missing result | | own | own | own | own | own | own | ✓ | | | |
+| Report an inappropriate profile picture | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Remove a profile picture (moderation) | | | | | | | | ✓ | | | |
+| Edit own profile; manage own delegations | | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Register competitors / kata pairs / teams (registration open) | | own | own | own | own | own | own | ✓ | ✓ | ✓ | own + club |
+| Edit / remove registrations | | own | own | own | own | own | own | ✓ | ✓ | ✓ (no removing, Q47) | own + club |
+| View all registrations incl. contact details and validation flags | | | | | | | | ✓ | ✓ | ✓ | |
+| Run Analyze; close / reopen registration | | | | | | | | ✓ | ✓ | | |
+| Create competition (non-KV) | | | | | ? (Q6) | ✓ | ✓ | ✓ | | | |
+| Create KV competition | | | | | | ✓ | ✓ | ✓ | | | |
+| Edit competition logistics (venue, tatami, duration, referee target) | | | | | | | | ✓ | ✓ | ✓ | |
+| Edit level, categories and registration settings | | | | | | | | ✓ | ✓ | | |
+| Publish, cancel or complete a competition | | | | | | | | ✓ | ✓ | | |
+| Assign competition staff | | | | | ? (Q7) | ✓ | | ✓ | ✓ (removes only Responsibles, Q229) | | |
+| Invite referees; record responses on a referee's behalf; record attendance | | | | | | | | ✓ | ✓ | ✓ | |
+| View invited / offered referees of the competition and their contact details | | | | | | | | ✓ | ✓ | ✓ | |
+| View the names and license levels of a published competition's accepted referees | | | ✓ | | ✓ | ✓ | | ✓ | ✓ | ✓ | |
+| Publish an open call; approve or decline offers | | | | | | | | ✓ | ✓ | ✓ | |
+| Respond to own referee invitations; mark own availability; offer self for open calls | | | ✓ | | | | | ✓ | | | |
+| Browse referee directory and suggestions (without contact details) | | | | | ✓ | ✓ | | ✓ | ✓ | ✓ | |
+| View all referees' contact details | | | | | ✓ | ✓ | | ✓ | | | |
+| Add referees to the system | | | | | ✓ | ✓ | | ✓ | | | |
+| Maintain referee license levels and expiry dates | | | | | ✓ | | | ✓ | | | |
+| Mark a competitor's license as checked | | | | | | | | ✓ | ✓ | | |
+| Referee directory export, career pages and season statistics | | | own career page | | ✓ | ✓ | | ✓ | | | |
+| Manage training courses and participants | | | | ✓ | | | | ✓ | | | |
+| Edit competition info pages & files; copy from previous year | | | | | ✓ | ✓ | | ✓ | ✓ | ✓ | |
+| Notify registered competitors of an info change | | | | | ✓ | ✓ | | ✓ | ✓ | ✓ | |
+| Edit global materials library (also Content Editor) | | | | | | | | ✓ | | | |
+| Upload results through the results interface | | | | | | | | ✓ | ✓ (until completed) | | |
+| View results upload status | | | | | | | | ✓ | ✓ | ✓ | |
+| Manage video links / video page layout | | | | | | | | ✓ | ✓ | ✓ | |
+| Manage SFTP users and keys *(legacy, on hold)* | | | | | | | | ✓ | | | |
+| Generate Samurai Cup standings *(on hold)* | ? (Q8) | | | | ? (Q8) | | | ✓ | | | |
+| View club members and club's previous competitors; add members and confirm club memberships | | | | | | | | ✓ | | | club (adding and confirming 18+) |
+| Approve Club Representatives | | | | | | | | ✓ | | | club (18+) |
+| Vouch for a guardian link | | | | | | | | ✓ | | | club (18+) |
+| Review possible duplicate persons; merge persons | | | | | | | | ✓ | | | |
+| Manage users, assign federation roles, GDPR deletion, blacklist | | | | | | | | ✓ | | | |
+| Manage clubs | | | | | | | | ✓ | | | |
+| Trigger SuomiSport sync *(on hold)* | | | | | | | | ✓ | | | |
+| View audit log | | | | | | | | ✓ | | | |
+| View system status page: health, logs, integrations, background jobs *(on hold; also Maintainer)* | | | | | | | | ✓ | | | |
 
 ## 2.8 Audit log
 
@@ -150,7 +156,7 @@ The system records an audit entry (who, what, when, before/after values) for:
 - Registration opened/closed, Analyze runs
 - GDPR operations (sync opt-out, data export, data deletion)
 - Competition status changes (published, cancelled, completed)
-- Granting and revoking results upload access (JudoShiai Operator assignments and their credentials)
+- Granting and revoking results upload access (upload credentials)
 - Viewing system logs on the system status page (§4.20, on hold)
 
 Audit entries are read-only and visible to Administrators. Retention period: see [open questions](../open-questions.md) (Q9).

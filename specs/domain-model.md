@@ -135,7 +135,7 @@ Federation roles (§2.2). One row per role held.
 | Field | Type | Req | Notes |
 |---|---|---|---|
 | account_id | id | ✓ | |
-| role | enum(administrator, commission, coordinator, course_instructor, content_editor, maintainer) | ✓ | Unique with account_id; names match `permissions.yaml` |
+| role | enum(administrator, commission, competition_organizer, coordinator, course_instructor, content_editor, maintainer) | ✓ | Unique with account_id; names match `permissions.yaml` |
 | granted_by_account_id | id | | Audit-logged. Null for the first Administrator, made by a command (features/admin.md BR-ADM-012), and for seeded roles |
 | created_at | timestamp | | When the role was given. Null for seeded roles |
 
@@ -274,7 +274,7 @@ Child tables:
 
 | Table | Fields | Notes |
 |---|---|---|
-| CompetitionStaff | competition_id, account_id, role enum(competition_manager, competition_responsible, judoshiai_operator, video_operator), is_primary_contact, assigned_by_account_id, removed_at | One primary contact among managers (§2.3) |
+| CompetitionStaff | competition_id, account_id, role enum(competition_manager, competition_responsible), is_primary_contact, assigned_by_account_id, removed_at | One primary contact among managers (§2.3) |
 | CompetitionRefereeNeed | competition_id, min_license_level, min_count | Optional per-level need (§4.2, Q17) |
 | CompetitionVideoStream | competition_id, tatami_number (1–4), url | URL host must be YouTube or Vimeo (§6) |
 | ExtraFieldDefinition | competition_id, key, label (ltext), type enum(text, number, select, checkbox), options (json), required, position | Per-competition extra data (§3) |

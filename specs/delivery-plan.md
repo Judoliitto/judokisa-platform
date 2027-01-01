@@ -39,6 +39,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 4d | F8 Merging classes | The manager moves entries from classes with too few competitors to another class in one action | 25.12.2026 | Delivered |
 | 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets their own login, and guardian rights end at 18. The job runner and local email | 23.12.2026 | Delivered |
 | 5b | Omat navigation | Omat is the hub of the personal pages, with a shorter menu and a way back from every subpage (Q144) | 25.12.2026 | Delivered |
+| 5c | Simpler roles | A competition has two roles, and only people with a federation role create competitions (Q225, Q226) | 1.1.2027 | Not started. The built app has the old roles until this slice |
 | 0b | Cloud foundation | The current app works end to end on staging: website, API, database and files, with sample data and mock sign-in | 28.12.2026 (P1 to P4, A1 to A6), changed 31.12.2026 (A10 to A13 added) | P1, P2, P4 and A1 to A4 delivered: the API answers on staging with sample data. Next: A5 and the website (A6) |
 | 0c | Sign-in and email on staging | People sign in with email codes through Cognito, and the app's emails are delivered. Mock sign-in leaves staging | Not yet | After 0b |
 | 0d | Operations on staging | Nightly jobs run by themselves, a PR can get its own sandbox, and the tests run on Aurora DSQL every week | Not yet | After 0b. Doesn't need 0c |
@@ -131,7 +132,7 @@ Sections of delivered slices keep only their acceptance criteria and what still 
 
 **Acceptance criteria:** `AC-REG-101`, `AC-REG-102`, `AC-REG-103`
 
-**Still applies:** a Competition Responsible only reads. The table is the same component as in slice 4b.
+**Still applies:** a Competition Responsible only reads, until slice 5c. The table is the same component as in slice 4b.
 
 ### Slice 4d — F8 Merging classes
 
@@ -156,6 +157,32 @@ Sections of delivered slices keep only their acceptance criteria and what still 
 **Acceptance criteria:** `AC-UI-011`, `AC-UI-012`, `AC-UI-013`
 
 **Still applies:** the sections of "Kuka voi toimia puolestani" for coaches and helpers stay empty until those slices.
+
+### Slice 5c — Simpler roles
+
+**Outcome:** a competition's staff are Competition Managers and Competition Responsibles. The JudoShiai Operator and Video Operator roles are gone, and managing one competition no longer lets anybody create others (Q225, Q226).
+
+**Agreed for build:** 1.1.2027.
+
+**Acceptance criteria:** the changed `AC-CMP-005`, `AC-CMP-008`, `AC-CMP-016`, `AC-CMP-017`, `AC-CMP-018`, `AC-REG-102`, `AC-REG-111`, `AC-REG-112` and `AC-RES-012`. Until the slice is built, their tests check the old rules.
+
+**Changes with the code**, because the authorization layer and its tests are generated from `permissions.yaml`, and the API's types from `openapi.yaml`:
+
+| `permissions.yaml` | Change |
+|---|---|
+| Roles | Add `competition_organizer` (federation). Remove `judoshiai_operator` and `video_operator` |
+| `competition.create`, `competition.create_kv` | Add `competition_organizer: all`, remove `competition_manager` |
+| `registration.create`, `registration.edit`, `registration.move`, `registration.manage_waitlist`, `registration.create_person` | Add `competition_responsible: competition` |
+| `video.manage` | Add `competition_manager: competition` and `competition_responsible: competition` |
+| `results.upload` | Add `competition_manager: competition`, which ends with the competition |
+| `referee_invitation.manage`, `open_call.manage`, `referee_directory.browse`, `info_page.edit`, `info_page.notify_registrants` | Add `competition_responsible: competition`. They have no endpoints yet |
+| `competition_staff.assign` | The same grants. Its condition follows BR-CMP-024 |
+
+**Notes for building**
+- A results client gets its two actions without a role. Issuing upload credentials needs an action of its own, and comes with them in the live results slice. Until then a Competition Manager or an Administrator uploads.
+- Existing operator rows are wiped with the development data; there is no conversion. In the seed and sample-data.md, Sanna Lehtinen becomes a Competition Responsible of Lahden Marraskuun Judo 2026, and Mikko Rantanen has no competition role (Markus, 1.1.2027). The captions of design/results-upload-mockup.html and design/navigation-prototype.html, which name their old roles, change too.
+- The page for federation roles gets a row for Competition Organizer, in Finnish "Kilpailujen perustaja" (Markus, 1.1.2027).
+- The other decisions of the same day come with their own features: representatives aged 13–17 (Q227, `AC-CLB-015`, `AC-CLB-021`) with the club representatives' tools, and the list of accepted referees (Q228) with referees, as a new action.
 
 ### Slice 0b — Cloud foundation
 
@@ -263,7 +290,7 @@ Local development and the checks of a pull request stay on PostgreSQL within the
 **Decided** (Markus, 26.12.2026):
 - **Results are our own model, not JudoShiai's files.** One adapter knows the file format and hands neutral results to one import service. A real-time API can later be a second adapter (`BR-RES-029`).
 - **Real JudoShiai files never enter the repository.** Trial runs use invented people (`BR-RES-032`). The importer may be tested against the old site's real files on a developer's computer and in memory only, never in CI (`BR-RES-033`).
-- Matches and brackets are public, with limits (Q159). The operator uploads until completion, then an Administrator (Q161). Classes made in JudoShiai are published with a warning to the uploader (Q163).
+- Matches and brackets are public, with limits (Q159). The operator uploads until completion (the Competition Manager from slice 5c), then an Administrator (Q161). Classes made in JudoShiai are published with a warning to the uploader (Q163).
 - Results is the first tab once the competition is over (Q169).
 
 **Before real use:**
@@ -530,7 +557,7 @@ The limits of each key are built (slice 8b), and API Gateway's throttling covers
 |---|---|---|---|
 | Clubs from SuomiSport | A person's club comes from SuomiSport and is shown as such | Written when the sync is taken off hold (§4.9, Q21) | Built only if SuomiSport provides the clubs |
 | My clubs | The person, if 13 or older, or their guardian sees the person's clubs, asks to join an approved club, cancels a request and leaves a club | `AC-CLB-007`, `AC-CLB-009`, `AC-CLB-010`, `AC-CLB-011`, `AC-CLB-019`, `AC-CLB-020` | Built if SuomiSport doesn't provide the clubs, or comes too late. Otherwise perhaps only for people who aren't in SuomiSport |
-| Club representatives' tools | Becoming a representative, the member and previous competitor lists, adding and confirming members, club names typed in by users, vouching for guardians and club blocks | `AC-CLB-002` to `AC-CLB-006`, `AC-CLB-008`, `AC-CLB-012` to `AC-CLB-017`, `AC-ID-020`, `AC-ID-029` | Representatives are needed either way. Adding and confirming members may not be |
+| Club representatives' tools | Becoming a representative, the member and previous competitor lists, adding and confirming members, club names typed in by users, vouching for guardians and club blocks | `AC-CLB-002` to `AC-CLB-006`, `AC-CLB-008`, `AC-CLB-012` to `AC-CLB-017`, `AC-CLB-021`, `AC-ID-020`, `AC-ID-029` | Representatives are needed either way. Adding and confirming members may not be |
 
 **If "My clubs" is taken up as it is**, decide first:
 - Confirming and rejecting would work only through the API, for representatives and Administrators, until the representatives' tools are built. Nobody is notified (`NTF-CLB-001` to `NTF-CLB-003`), so a request can wait long. The person can compete for the club meanwhile (BR-CLB-008); its representatives can't act for them.

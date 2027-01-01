@@ -355,7 +355,7 @@ None in slice 9a. Whether Administrators are told about a new Administrator is Q
 - **A blacklisted account is deactivated, or the other way round:** the later choice replaces the earlier one. Reactivating ends both. Blacklisting again with another reason replaces the reason and the time.
 - **An account with competition or club roles is shut out:** the roles stay but can't be used. The page lists the competitions, so that somebody else can be made responsible.
 - **Two last Administrators act on each other at the same moment:** every change of a role or an account's status first updates one shared row (`administration_locks`), so the second one runs again and finds what the first one saved. It gets 409 `last_administrator`.
-- **Somebody who created a competition loses the role Commission:** they are still its Competition Manager, and so may create more competitions (BR-CMP-006) until that place is removed too.
+- **Somebody who created a competition loses the role Commission:** they are still its Competition Manager, but can't create more competitions (BR-CMP-006).
 - **All Administrators have lost their access:** they are still active, so the command refuses. One of their accounts is recovered through its email or, if that is lost, by somebody with approved access to production (operations.md §11).
 
 ## 11. Open questions
