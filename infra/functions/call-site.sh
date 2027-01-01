@@ -38,9 +38,11 @@ echo "The site is at $site"
 expect "the calendar in Finnish, with rows from the database" 200 'shows "<html lang=\"fi\"" && shows "/kilpailut/"' "/?menneet=1"
 # The quote ends the name: a preloaded .json file would also match "/assets/….js".
 file=$(grep -o '/assets/[^"]*\.js"' "$body" | head -1 | tr -d '"')
+texts=$(grep -o '/assets/[^"]*\.json"' "$body" | head -1 | tr -d '"')
 expect "the calendar in English" 200 'shows "<html lang=\"en\"" && shows "/en/kilpailut/"' "/en?menneet=1"
 expect "search engines are asked to stay away" 200 'has "^x-robots-tag: noindex"' /
 expect "a static file from the private bucket, kept for a year" 200 'has "^cache-control:.*immutable"' "$file"
+expect "the texts that the page preloads" 200 'has "^cache-control:.*immutable"' "$texts"
 expect "a posted search without JavaScript" 200 true /haku -H "Origin: $site" --data "q=judo"
 expect "/api-docs is a page of the site" 200 'shows "<html"' /api-docs
 expect "an unknown page is refused by the site itself" 404 'shows "<html"' /not-there
