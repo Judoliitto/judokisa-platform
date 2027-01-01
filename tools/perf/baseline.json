@@ -1,0 +1,54 @@
+{
+  "staging": {
+    "js": {
+      "calendar": 322523,
+      "competition": 325288,
+      "competitors": 325696,
+      "results": 325786,
+      "class": 324391,
+      "competitor": 323326,
+      "clubs": 320077,
+      "search": 322225
+    },
+    "times": {
+      "darwin-arm64": {
+        "content:calendar": 896,
+        "jumps:calendar": 0,
+        "attached:calendar": 2901,
+        "content:competition": 916,
+        "jumps:competition": 0.025,
+        "attached:competition": 2929,
+        "content:competitors": 1116,
+        "jumps:competitors": 0.001,
+        "attached:competitors": 3197,
+        "content:results": 948,
+        "jumps:results": 0.001,
+        "attached:results": 3098,
+        "content:class": 916,
+        "jumps:class": 0.006,
+        "attached:class": 2925,
+        "content:competitor": 896,
+        "jumps:competitor": 0,
+        "attached:competitor": 2901,
+        "content:clubs": 856,
+        "jumps:clubs": 0,
+        "attached:clubs": 2746,
+        "content:search": 876,
+        "jumps:search": 0,
+        "attached:search": 2761,
+        "tap:calendar-competition": 543,
+        "tap:competition-competitors": 591,
+        "tap:results-class": 541,
+        "ttfb:competitions": 209,
+        "ttfb:competition": 132,
+        "ttfb:competitors": 204,
+        "ttfb:results": 207,
+        "ttfb:class-results": 180,
+        "ttfb:competitor": 191,
+        "ttfb:clubs": 129,
+        "ttfb:competition-search": 59,
+        "ttfb:competitor-search": 439
+      }
+    }
+  }
+}

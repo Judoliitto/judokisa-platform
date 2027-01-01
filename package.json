@@ -10,7 +10,7 @@
   "scripts": {
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm specs && pnpm sql-lint && pnpm secrets && pnpm licence-check && pnpm translations",
     "typecheck": "pnpm -r --parallel typecheck",
-    "test": "pnpm -r --if-present test && node --test \"tools/dev/lib.test.mjs\" \"tools/ci/*.test.mjs\"",
+    "test": "pnpm -r --if-present test && node --test \"tools/dev/lib.test.mjs\" \"tools/ci/*.test.mjs\" \"tools/perf/*.test.mjs\"",
     "test:integration": "pnpm -r --if-present test:integration",
     "test:stack": "node --test tools/dev/local-stack.test.mjs",
     "test:e2e": "node --test --test-concurrency=1 \"tools/e2e/*.test.mjs\"",
@@ -37,7 +37,8 @@
     "first-administrator": "node --env-file-if-exists=.env.local apps/api/bin/first-administrator.ts",
     "results:import": "node --env-file-if-exists=.env.local apps/api/bin/import-results.ts",
     "infra:check": "pnpm --filter @judokisa/web build && pnpm --filter @judokisa/infra --fail-if-no-match check",
-    "infra:package": "pnpm --filter @judokisa/api --filter @judokisa/web --fail-if-no-match test:package"
+    "infra:package": "pnpm --filter @judokisa/api --filter @judokisa/web --fail-if-no-match test:package",
+    "perf": "node tools/perf/run.mjs"
   },
   "devDependencies": {
     "@eslint/css": "^2.0.1",

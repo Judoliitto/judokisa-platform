@@ -1,0 +1,65 @@
+# Measures the performance of staging after a deploy, and by hand (tools/perf/README.md).
+# It only reports: it is no required check, and nothing waits for it. It reads the public site as
+# any visitor does, with no secrets and no AWS sign-in.
+# Third-party actions are pinned to a full commit hash (operations.md §5.1).
+name: Performance
+
+on:
+  workflow_run:
+    workflows: [Deploy staging]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # "Deploy staging" also succeeds when it skips the deploy.
+  gate:
+    name: Was staging deployed?
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      # To read the jobs of the deploy's run.
+      actions: read
+    outputs:
+      deployed: ${{ steps.deploy.outputs.deployed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: deploy
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_RUN: ${{ github.event.workflow_run.id }}
+        run: node tools/perf/deployed.mjs
+
+  measure:
+    name: Measure staging
+    needs: gate
+    if: github.event_name == 'workflow_dispatch' || needs.gate.outputs.deployed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # One measurement at a time: two would disturb each other, and the newer deploy is the one to
+    # measure. On the job, so that a run with nothing to measure never stops one that is measuring.
+    concurrency:
+      group: performance
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install the browser
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Measure
+        run: pnpm perf staging
