@@ -169,6 +169,14 @@
     "navigation": "Administration pages",
     "requests": {
       "title": "Requests",
+      "administratorTitle": "Waiting for an Administrator",
+      "family": {
+        "title": "Waiting for the family",
+        "lead": "The family or an Administrator can decide these guardian requests.",
+        "loading": "Loading requests the family can decide",
+        "empty": "No requests the family can decide",
+        "approvers": "Can approve: {names}"
+      },
       "lead": "Only an Administrator can decide these guardian requests. A request expires if nobody decides in time.",
       "list": "Guardian requests",
       "loading": "Loading guardian requests",
