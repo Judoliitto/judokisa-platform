@@ -209,9 +209,6 @@ describe("the first texts of a page fail to arrive", () => {
 
   it("keeps trying, and loads the page again only once", async () => {
     // Fails well past the reload, as a network that stays bad for a while does.
-    assert.equal(
-      await arriveWith(({ documents, failures }) => documents < 2 || failures < 6),
-      2,
-    );
+    assert.equal(await arriveWith(({ documents, failures }) => documents < 2 || failures < 6), 2);
   });
 });
