@@ -158,6 +158,12 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
     kind: "non-text",
     use: "focus ring on the error banner",
   },
+  {
+    foreground: "sky-300",
+    background: "navy-800",
+    kind: "non-text",
+    use: "NavigationProgress bar on its track",
+  },
   // DateBlock
   { foreground: "on-navy", background: "navy-600", kind: "large-text", use: "DateBlock day" },
   { foreground: "sky-200", background: "navy-600", kind: "text", use: "DateBlock month" },

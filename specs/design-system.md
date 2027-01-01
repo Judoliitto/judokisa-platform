@@ -7,7 +7,7 @@
 | **Requirements** | [§7](requirements/7-non-functional.md) Accessibility, Performance, Maintainability; [§4.15](requirements/4.15-language-support.md) |
 | **UX flows** | F1–F10 |
 | **Depends on** | ux-brief.md §3, §3a, §6; the prototype in design/; ADR-0007 (React Router v8); developer-experience.md |
-| **Last updated** | 29.12.2026 |
+| **Last updated** | 1.1.2027 |
 
 ## 1. Goal
 
@@ -135,6 +135,7 @@ Where the prototype gives a range, slice 0a fixes one value per token and record
 | Layout | Max width 1240 px; phone frame 390 px | `max-w-page`, `max-w-phone` |
 | Video | 16:9, a minimum height for video players | `aspect-video` |
 | Live indicator | The pulse above | `animate-live-pulse` |
+| Loading bar | 4 px `sky-300` over `navy-800`, 2/5 of the width, crossing in 1.2 s; still when the user prefers reduced motion | `animate-navigation-progress` |
 | Focus ring | 2 px, offset 2 px | Global in packages/ui `styles.css` |
 
 **Fixed in slice 1** (#44):
@@ -222,6 +223,7 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 |---|---|---|---|
 | Page shell: header, account menu, language switch, footer, skip link | Base | — | 0a; the account menu with navigation (§5.3) |
 | Navigation: `BottomNav`, Valikko sheet, account menu (§5.3) | Base | Navigation | Navigation, before slice 4 |
+| Loading bar between pages: `NavigationProgress` | Base | — | Site performance (#1066) |
 | Today band (front page), Omat blocks | Domain | Navigation | Navigation, then each slice adds its Omat block |
 | Button, Link, IconButton | Base | — | 0a |
 | Tabs (sticky): `TabNav`, a navigation of links, one per subpage | Base | — | 1 |
@@ -278,6 +280,7 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | `DateBlock` | 1 | Skewed −10°, 64 × 64 px on the phone and 80 × 72 px on the web; day in `section` size, month in `label` capitals. `navy` (`sky-200` month) for upcoming, `muted` (`on-navy-muted` month) for cancelled and past. Hidden from screen readers: the card states the date in text |
 | `CompetitionCard` | 1 | Date block, name (struck through when cancelled), details line, `StatusBadge`, an optional warning line (e.g. missing publish requirements), chevron. The name is the link and covers the card; heading level set by the page |
 | `Skeleton` | 3 | Placeholder bars while a page loads, announced once to screen readers |
+| `NavigationProgress` | Site performance (#1066) | A thin bar along the top of the window while the next page is on its way, shown at once after a tap on a link. It lies over the page, so nothing moves. Screen readers hear `label` only if the wait passes half a second. `AppShell` draws it from the router's state; a form or list that loads in place has its own sign |
 | `SetupChecklist` | 3 | What a draft still needs before publishing: done and missing items, missing ones linking to where they are filled in |
 | `TextField` | 1 | React Aria TextField with a visible label above; `type` `text`, `search`, `email` or (slice 4) `tel`; optional leading icon; optional `description` (a hint below, read with the field) and `errorMessage` (shown below in `error-fg`, marks the field invalid and turns the border `error-fg`); `border-strong` 1.5 px border, 3 px radius, at least 44 px high Slice 3 adds `textBefore` and `textAfter` (fixed text or a unit inside the box, read with the field), `successText` (a check mark and a word, e.g. "YouTube"; hidden when there is an error, announced when it appears), `placeholder`, `labelHidden`, and `note` and `flag` after the label ("valinnainen"; the warning chip "Tarvitaan julkaisuun"), both part of the field's name. `Select`, `TextArea`, `RadioGroup`, `DateField`, `DateTimeField` and `BilingualField` take `note` and `flag` too |
 | `Select` | 1 | A styled native `<select>` with a visible label and a chevron, same box as `TextField`. Slice 4 adds option groups and `describedBy`, for text elsewhere that is read with it. Native rather than React Aria's Select: it works in a plain GET form before JavaScript loads, the phone's own picker is the most usable one, and it adds no JavaScript. Optional `errorMessage`, as in `TextField`, linked with `aria-describedby`; `value` and `onChange` when the screen keeps the choice. Slice 3 adds an optional `description` |
