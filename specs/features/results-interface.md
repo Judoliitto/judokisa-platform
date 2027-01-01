@@ -101,7 +101,7 @@ Matches in `rounds` are listed from the top of the bracket down, byes included. 
 
 Added to `api/openapi.yaml` by the issues that build them.
 
-**Permissions:** every action exists already. Q161 changed one condition of `results.upload`: access ends at completion for the JudoShiai Operator and results clients, not for Administrators.
+**Permissions:** every action exists already. Q161 changed one condition of `results.upload`: access ends at completion for the competition's own staff and results clients, not for Administrators. Q225 gives the action to the Competition Manager instead of the JudoShiai Operator.
 
 ## 5. UI states
 
@@ -177,7 +177,7 @@ Mockup: [results-mockup.html](../design/results-mockup.html), with [screenshots]
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-RES-015` | The JudoShiai Operator of the competition, and Administrators, may upload. The operator's right ends when the competition is completed or cancelled; Administrators can still correct a completed one. The Competition Manager and Responsible see the uploads | §4.7, §2.7, Q161 |
+| `BR-RES-015` | The competition's Competition Managers, upload credentials that they issue for it, and Administrators may upload. The managers' and credentials' right ends when the competition is completed or cancelled; Administrators can still correct a completed one. The Competition Responsible sees the uploads | §4.7, §2.7, Q161, Q225 |
 | `BR-RES-016` | Uploading is possible from the first day of a `published` competition and for a `completed` one. Otherwise 409 `results_not_open` | §4.7 |
 | `BR-RES-018` | These are warnings, and publishing needs each to be accepted: placements that disagree with the matches (for example from an old file; in a pool only when someone with fewer counted wins is placed higher, since points, time and weight can explain the rest), a competitor who is in no file, competitors without a link, classes that match none in Judokisa, unfinished classes, a date that can't be read, and classes of the shown results that are missing from the new ones | §4.7 |
 | `BR-RES-021` | A competitor is linked when the received ID is the ID of an individual entry in this competition, in any status, and the received first or last name equals the entry's, ignoring case and accents. If neither name matches, or the ID is anything else, they are not linked and there is a warning. The unknown value is stored only in the kept upload, never in a table, answer or log. Names are never used to find a person. (tools/judoshiai-mock.md §8 still mentions matching by name and club; that belongs to a review queue.) | §4.17, Q62, assumption A1 |
@@ -353,12 +353,12 @@ And the page itself does not scroll sideways
 ### `AC-RES-012` — Who may upload
 Verifies: `BR-RES-015`, `BR-RES-016`
 ```gherkin
-Given Mikko Rantanen is the JudoShiai Operator of Lahden Marraskuun Judo 2026, which is held today
-When he uploads its files
+Given Leena Virtanen is the Competition Manager of Lahden Marraskuun Judo 2026, which is held today
+When she uploads its files
 Then the upload is accepted
-When Leena Virtanen, its Competition Manager, uploads them
-Then the answer is 403, but she sees Mikko's upload in the list
-When the competition has been completed and Mikko uploads again
+When Heidi Laine, its Competition Responsible, uploads them
+Then the answer is 403, but she sees Leena's upload in the list
+When the competition has been completed and Leena uploads again
 Then the answer is 403
 When Kaisa Nieminen uploads corrected files
 Then the upload is accepted
@@ -516,7 +516,7 @@ Assumptions about JudoShiai's files (A1 to A11): [results-judoshiai-files.md](re
 | Q159 — Are matches and brackets public? (answered) | Yes, on class pages that aren't indexed, and to outside apps with a key (features/open-api.md), with one place to limit them | BR-RES-003, BR-RES-007 |
 | Q160 — Medal table by club (answered) | Yes, as the last and optional step | BR-RES-028 |
 | Q182 — Which club a placement counts for when information is missing (answered) | The received name; with no club name at all, none | BR-RES-028 |
-| Q161 — Who uploads and corrects (answered) | Operator until completion, then Administrators | BR-RES-015 |
+| Q161 — Who uploads and corrects (answered) | Competition Managers until completion (changed by Q225), then Administrators | BR-RES-015 |
 | Q162 — Which draw systems are drawn (answered) | Pool, two pools, best of three, and knock-out up to 32. Others as a list | BR-RES-014 |
 | Q163 — Classes made or joined in JudoShiai (answered) | Shown under the name received after a warning, and counted in records | BR-RES-022 |
 | Q164 — Which scores count as standings points in a pool | Only the winner's deciding score | BR-RES-034 |

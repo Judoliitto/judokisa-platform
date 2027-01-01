@@ -11,7 +11,7 @@
 
 ## 1. Goal
 
-Publish the federation's competition calendar and let each competition be set up, staffed and run from Draft to Completed or Cancelled. Visitors find a competition and its essentials (F1) without signing in. Managers set it up once, or copy last year's edition, and change it as plans change (F8). Video Operators put the tatami streams on the competition's video page.
+Publish the federation's competition calendar and let each competition be set up, staffed and run from Draft to Completed or Cancelled. Visitors find a competition and its essentials (F1) without signing in. Managers set it up once, or copy last year's edition, and change it as plans change (F8). The competition's staff put the tatami streams on the competition's video page.
 
 ## 2. Scope
 
@@ -140,8 +140,8 @@ Staff and video screens are in [competition-staff-video.md](competition-staff-vi
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-CMP-006` | A new competition starts as `draft`. Administrators, Commission members and accounts with a current Competition Manager assignment can create any level. They use `createCompetition` for non-KV and `createKvCompetition` for KV. The same transaction assigns the creator as Competition Manager of the new draft, with the primary contact unset, and audits the creation and assignment. Whether Coordinators may create competitions is Q6 | §2.7, §5 Competition Levels, Q6 (working assumption) |
-| `BR-CMP-007` | Changing a competition's level to or from KV also needs `competition.create_kv`; without it the change is denied with 403 | §5 Competition Levels |
+| `BR-CMP-006` | A new competition starts as `draft`. Administrators, Commission members and Competition Organizers can create any level. A Competition Manager assignment gives no right to create (Q226). They use `createCompetition` for non-KV and `createKvCompetition` for KV. The same transaction assigns the creator as Competition Manager of the new draft, with the primary contact unset, and audits the creation and assignment. Whether Coordinators may create competitions is Q6 | §2.7, §5 Competition Levels, Q6 (working assumption), Q226 |
+| `BR-CMP-007` | Changing a competition's level to or from KV also needs `competition.create_kv`; without it the change is denied with 403, also for the competition's own Competition Manager | §5 Competition Levels |
 | `BR-CMP-008` | Creating needs name, level, `starts_on` and `ends_on`. Everything else may be filled in later (BR-CMP-020) | F8 |
 | `BR-CMP-009` | Whenever set, dates and times must be in order: `starts_on` ≤ `ends_on`; `registration_opens_at` < `registration_closes_at` ≤ `changes_allowed_until` ≤ the end of `ends_on` (Finnish time). Otherwise 422 naming the fields | §3 Competition |
 | `BR-CMP-010` | A new competition gets the default individual categories and weight classes of §3, except when it is copied or its level is Kata or Team; then it starts with the copied categories or none | §3 Competition Categories, Q4 |
@@ -153,7 +153,7 @@ Staff and video screens are in [competition-staff-video.md](competition-staff-vi
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-CMP-014` | Each field is edited only through the action that section 3 gives it. Administrators may edit every field; a Competition Responsible only logistics; a Video Operator only video | §2.3, §2.7 |
+| `BR-CMP-014` | Each field is edited only through the action that section 3 gives it. Administrators may edit every field; a Competition Manager every field of their competition, except that BR-CMP-007 limits changing the level to or from KV; a Competition Responsible only logistics and video | §2.3, §2.7, Q225 |
 | `BR-CMP-015` | The slug is made from the name (lowercase, ä→a, ö→o, å→a, other characters → `-`, a number added on collision; `kv` is reserved because `/competitions/kv` is an operation) and follows the name while the competition is a draft (Q105). After publishing it changes only when edited; the old address then redirects to the current one (308, including the API, language prefix and tab) | §4.12 |
 | `BR-CMP-016` | A category has a code (letters, digits, `-`; unique within the competition and entry type), a Finnish name, optional English name, optional minimum and maximum age (minimum ≤ maximum), gender (`men`, `women`, `both`), optional capacity. An individual category has at least one weight class: either `open` alone, or labels `-N` with N rising, optionally followed by one `+N` whose N equals the last `-N` (N may have one decimal). Kata and team categories have none | §5 Category Definition Rules, Q85 |
 | `BR-CMP-017` | A category or weight class that has entries in any status cannot be deleted (409 `category_has_entries`). Renaming, changing the code, ages, gender or capacity is allowed; existing entries stay where they are and their eligibility flags are evaluated again (warn, don't block). Lowering a capacity below the registered count moves nobody to the waiting list; new entries are waitlisted until places free up | §5 Category Definition Rules, Q80 |
@@ -236,8 +236,13 @@ Verifies: `BR-CMP-006`, `BR-CMP-007`, `BR-CMP-008`
 Given Petri Honkanen holds only the Coordinator role
 When he tries either competition creation operation
 Then the request is denied with 403
+Given Leena Virtanen is a Competition Manager of Espoon Kevätjudo 2027 and has no federation role
+When she tries either competition creation operation
+Then the request is denied with 403
+When she changes the level of Espoon Kevätjudo 2027 to or from KV
+Then the request is denied with 403
 Given Kaisa Nieminen is an Administrator, Antti Salo is a Commission member,
-and Leena Virtanen is a Competition Manager of Espoon Kevätjudo 2027
+and Kaisa gives Leena the role Competition Organizer
 When each opens the creation form
 Then they have the same competition levels available
 When each creates a Muu competition with createCompetition or a KV competition with createKvCompetition
@@ -248,8 +253,9 @@ When any of them sends level KV to createCompetition
 Then it is denied with 422 "kv_needs_kv_operation"
 When Leena changes the level of Espoon Kevätjudo 2027 to or from KV
 Then the change is saved
-When Leena no longer holds any Competition Manager assignments and has no other creation grant
+When Kaisa removes Leena's role Competition Organizer
 Then she can no longer create a competition
+And she is still a Competition Manager of the competitions she created
 ```
 
 ### `AC-CMP-006` — Default categories
@@ -282,13 +288,13 @@ Verifies: `BR-CMP-014`
 
 ```gherkin
 Given an account is Competition Responsible of Espoon Kevätjudo 2027
-When it changes the venue and the tatami count
+When it changes the venue, the tatami count and a stream address
 Then the changes are saved
 When it changes the entry fee or adds a category
 Then the request is denied with 403
-Given an account is Video Operator of Espoon Kevätjudo 2027
-When it changes the tatami count
-Then the request is denied with 403
+Given an account is Competition Manager of Espoon Kevätjudo 2027
+When it changes the entry fee, the venue and a stream address
+Then the changes are saved
 ```
 
 ### `AC-CMP-009` — Slug after publishing
@@ -446,7 +452,7 @@ Then NTF-CMP-001 goes to the 58 entries' contacts and to the competition's staff
 - **Time zones:** every date and time is entered and shown in Finnish time; `registration_closes_at` "1.12.2026 23:59" is stored in UTC. A deadline on the night clocks change (last Sunday of March and October) is still the entered local time.
 - **Competition across New Year:** category eligibility uses the year of `starts_on` (BR-CMP-019).
 - **Removing the last Competition Manager:** allowed, with a warning; Administrators can still act, and the job completes the competition (BR-CMP-022).
-- **No age limit for staff:** the requirements set none; a 16-year-old can be a Video Operator.
+- **No age limit for staff:** the requirements set none; a 16-year-old can be a Competition Responsible.
 - **Concurrent edits:** two managers editing the settings at once: the second save gets 412 and reloads (api/conventions.md).
 - **Previous edition is a draft or cancelled draft:** the link is shown only to staff (BR-CMP-004).
 - **Capacity raised after it was lowered:** waitlisted entries are promoted by the registration rules (features/registration.md).
@@ -459,11 +465,14 @@ Then NTF-CMP-001 goes to the 58 entries' contacts and to the competition's staff
 |---|---|---|
 | Q1, Q2 — What NSM and FJO mean (open) | Kept as level codes; only the labels are uncertain | BR-CMP-006 |
 | Q4 — N21 minimum age 15 vs M21 18 (open) | The default table is used as is | BR-CMP-010 |
-| Q6 — May Coordinators create competitions? (open) | Coordinators have no creation grant; Administrator, Commission and Competition Manager can create every level | BR-CMP-006 |
+| Q6 — May Coordinators create competitions? (open) | Coordinators have no creation grant; Administrator, Commission and Competition Organizer can create every level | BR-CMP-006 |
 | Q7 — May Coordinators assign staff? (open) | No | BR-CMP-024 |
 | Q80 — Editing categories that have entries (answered) | Used categories and weight classes can't be deleted; other changes allowed and flags re-evaluated; lower capacity moves nobody | BR-CMP-017 |
 | Q81 — Completing and changes afterwards (answered) | Manager completes from `ends_on`; job completes after 7 days; afterwards staff and Administrators keep their edit rights | BR-CMP-022, BR-CMP-023 |
-| Q82 — May Competition Managers assign other staff to their own competition? (answered) | Yes: Responsible, JudoShiai Operator and Video Operator; not managers | BR-CMP-024 |
+| Q82 — May Competition Managers assign other staff to their own competition? (answered) | Yes; changed by Q225 and Q226 | BR-CMP-024 |
+| Q225 — Which roles a competition has (answered) | Competition Manager and Competition Responsible | BR-CMP-014, BR-CMP-024 |
+| Q226 — Who creates competitions and adds managers (answered) | Creating needs a federation role; a manager may add managers to their own competition | BR-CMP-006, BR-CMP-024 |
+| Q229 — Who removes a Competition Manager (open) | Administrators and Commission | BR-CMP-024 |
 | Q83 — What the primary contact is used for (answered) | Reply-To of the competition's emails; not shown publicly | BR-CMP-025 |
 | Q84 — What copying the previous edition copies (answered) | Settings, categories, extra fields, key facts, referee need; dates +364 days; not staff, streams, invitation file, entries | BR-CMP-012 |
 | Q85 — Open-weight categories (answered) | An individual category may have the single weight class `open` | BR-CMP-016 |

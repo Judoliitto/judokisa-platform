@@ -36,7 +36,7 @@ When its Competition Responsible corrects its venue
 Then the change is saved and audit-logged
 When its Competition Manager corrects a category name
 Then the change is saved
-When its Video Operator replaces the tatami 1 stream with a recording
+When its Competition Responsible replaces the tatami 1 stream with a recording
 Then the change is saved
 ```
 
