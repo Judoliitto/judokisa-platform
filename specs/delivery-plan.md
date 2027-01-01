@@ -180,7 +180,7 @@ Sections of delivered slices keep only their acceptance criteria and what still 
 
 **Notes for building**
 - A results client gets its two actions without a role. Issuing upload credentials needs an action of its own, and comes with them in the live results slice. Until then a Competition Manager or an Administrator uploads.
-- Existing operator rows are wiped with the development data; there is no conversion. In the seed and sample-data.md, Sanna Lehtinen becomes a Competition Responsible of Lahden Marraskuun Judo 2026, and Mikko Rantanen has no competition role (Markus, 1.1.2027).
+- Existing operator rows are wiped with the development data; there is no conversion. In the seed and sample-data.md, Sanna Lehtinen becomes a Competition Responsible of Lahden Marraskuun Judo 2026, and Mikko Rantanen has no competition role (Markus, 1.1.2027). The captions of design/results-upload-mockup.html and design/navigation-prototype.html, which name their old roles, change too.
 - The page for federation roles gets a row for Competition Organizer, in Finnish "Kilpailujen perustaja" (Markus, 1.1.2027).
 - The other decisions of the same day come with their own features: representatives aged 13–17 (Q227, `AC-CLB-015`, `AC-CLB-021`) with the club representatives' tools, and the list of accepted referees (Q228) with referees, as a new action.
 
