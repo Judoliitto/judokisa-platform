@@ -15,11 +15,12 @@ import {
 } from "@judokisa/db";
 import { throwAwayDatabase } from "@judokisa/db/testing";
 import { createLogger } from "@judokisa/log";
-import { describeApi, readContract } from "../../src/api-description.ts";
+import { describeApi } from "../../src/api-description.ts";
 import { createApp } from "../../src/app.ts";
 import { appKeyHash, newAppKey } from "../../src/app-keys/key.ts";
 import { MAX_COMPETITOR_SEARCHES } from "../../src/app-keys/limits.ts";
 import { insertPilotCredential } from "../../src/app-keys/repository.ts";
+import { readContract } from "../../src/contract-source.ts";
 import { importResults } from "../../src/results/import.ts";
 import { readResultFiles } from "../../src/results/read-files.ts";
 import { routes } from "../../src/routes/index.ts";

@@ -1,5 +1,6 @@
-import { DESCRIPTION_PATH, describeApi, readContract, type Contract } from "../api-description.ts";
+import { DESCRIPTION_PATH, describeApi, type Contract } from "../api-description.ts";
 import type { ApiAccess } from "../config.ts";
+import { readContract } from "../contract-source.ts";
 import { defineRoute, type Route } from "../route.ts";
 
 /**
