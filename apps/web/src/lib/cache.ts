@@ -32,8 +32,12 @@ export function guardCache(request: Request, status: number, headers: Headers): 
     headers.set("Cache-Control", NOT_CACHED);
   } else if (declared === null) {
     if (!AS_THEY_ARE.test(new URL(request.url).pathname)) headers.set("Cache-Control", NOT_CACHED);
-  } else if (CREDENTIALS.some((name) => request.headers.has(name))) {
-    // The visitor's own browser may keep the page, the shared cache never.
-    headers.set("Cache-Control", declared.replace(/^public\b/, "private"));
+  } else if (declared.startsWith("public")) {
+    // The browser may not reuse a copy from before the user's own change (./changed.ts).
+    headers.append("Vary", "Cookie");
+    // With a credential the visitor's own browser may keep the page, the shared cache never.
+    if (CREDENTIALS.some((name) => request.headers.has(name))) {
+      headers.set("Cache-Control", declared.replace(/^public\b/, "private"));
+    }
   }
 }
