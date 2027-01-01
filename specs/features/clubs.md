@@ -135,11 +135,11 @@ These operations go into `api/openapi.yaml` when this spec is approved. The `clu
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-CLB-015` | Any signed-in user aged 13 or over may request to represent an approved club. Pending and merged clubs have no representatives. An account has at most one request or role per club that is not ended | §2.4, Q77, Q227 |
+| `BR-CLB-015` | Any signed-in user aged 13 or over may request to represent an approved club. Without a date of birth nobody can: the request is refused until it is entered (BR-ID-023). Pending and merged clubs have no representatives. An account has at most one request or role per club that is not ended | §2.4, Q77, Q227 |
 | `BR-CLB-016` | A request is approved or rejected by an active representative of the same club who is 18 or over, or by an Administrator, never by the person who made it. A request nobody decides expires after 30 days. When the club has no active representative aged 18 or over, Administrators are notified | §2.4, BR-AUTH-012, Q77 |
 | `BR-CLB-017` | A representative may step down at any time, and an Administrator may remove one. Other representatives of the club cannot remove each other. The role has no end date and does not need a membership in the club. Approval and removal take effect on the next request | §2.4, Q78 |
 | `BR-CLB-018` | The club's active representatives are not shown publicly. Their names are shown to the club's other representatives, to Administrators, and to the club's members and their families in "Who can act for me" (BR-ID-047). Nobody is shown a representative's contact details | §2.6, Q48 |
-| `BR-CLB-020` | A Club Representative under 18 registers the club's members, sees and changes those entries, and sees the member list, the members' full records and the previous competitors. They don't add members, confirm, reject or end memberships on the club side, vouch for guardian requests (BR-ID-033), decide identity claims (BR-ID-015), or see or decide requests to represent the club. Age is the exact date of birth at request time; a missing one counts as a minor (BR-AUTH-011). Their own rights on the person side, and as the athlete, don't change. Their guardians are told of the request and its approval (Q230, working assumption) | §2.4, Q227, hard rule 4 |
+| `BR-CLB-020` | A Club Representative under 18 registers the club's members, sees and changes those entries, and sees the member list, the members' full records and the previous competitors. They don't add members, confirm, reject or end memberships on the club side, vouch for guardian requests (BR-ID-033), decide identity claims (BR-ID-015), or see or decide requests to represent the club. Age is the exact date of birth at request time; a missing one counts as under 13, so the role gives nothing until it is entered (BR-AUTH-011, BR-ID-023). Their own rights on the person side, and as the athlete, don't change. Their guardians are told of the request and its approval (Q230, working assumption) | §2.4, Q227, hard rule 4 |
 
 ### Migration
 
@@ -330,6 +330,8 @@ Verifies: `BR-CLB-015`
 Given a child of 12 has their own login
 When the child requests to represent Seinäjoen JS
 Then the request is denied with 422 "representative_too_young"
+When Sami Vuorinen, who has no date of birth, requests to represent Seinäjoen JS
+Then the request is denied with 409 "date_of_birth_required"
 When Leena Virtanen requests to represent the pending club "Jukara Vantaa"
 Then the request is denied with 422 "club_not_approved"
 ```

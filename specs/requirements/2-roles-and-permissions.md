@@ -51,11 +51,11 @@ Because the role is tied to a specific competition, the former rule "managers re
 
 | Role | Purpose |
 |---|---|
-| **Club Representative** | Acts for one club — typically a coach. Can register any **member of their club** (club membership as recorded in Judokisa — confirmed by a Club Representative in the first version, see [§5 First Version Without SuomiSport Sync](5-business-rules.md#first-version-without-suomisport-sync)) for competitions without a per-athlete link, see the club's previous competitors, vouch for guardian links of club members, and approve new representatives for the same club. |
+| **Club Representative** | Acts for one club — typically a coach. Can register any **member of their club** (club membership as recorded in Judokisa — confirmed by a Club Representative in the first version, see [§5 First Version Without SuomiSport Sync](5-business-rules.md#first-version-without-suomisport-sync)) for competitions without a per-athlete link, see the club's previous competitors, vouch for guardian links of club members (18+), and approve new representatives for the same club (18+). |
 
 A signed-in person aged 13 or over asks to become a Club Representative of an approved club; an existing representative of the same club who is 18 or over, or an Administrator, approves the request, and an undecided request expires after 30 days. A representative can step down, and an Administrator can remove one; representatives cannot remove each other. The role has no end date and does not require membership in the club (Q77, Q78).
 
-A Club Representative **aged 13–17** can register the club's members, see and change those entries, and see the member list, the members' full competitor records and the club's previous competitors. They can't add members or decide on memberships, vouch for guardian links, decide identity claims or approve representatives, because those decide who gets access to children's data. The limits end on their 18th birthday. A missing date of birth counts as a minor (Q227).
+A Club Representative **aged 13–17** can register the club's members, see and change those entries, and see the member list, the members' full competitor records and the club's previous competitors. They can't add members or decide on memberships, vouch for guardian links, decide identity claims or approve representatives, because those decide who gets access to children's data. The limits end on their 18th birthday. Somebody without a date of birth can't be a representative until it is entered (Q227).
 
 A guardian (or an athlete aged 13+) can **block** a club's representatives from acting for that athlete.
 
