@@ -1,6 +1,6 @@
 // The setup function against the local stack's PostgreSQL, with the files that the deploy packs.
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, before, describe, it, mock } from "node:test";
@@ -130,6 +130,28 @@ describe("database-setup", () => {
     assert.deepEqual(await reset(), { ok: false, code: "empty_unknown" });
     await db.pool().query("ALTER TABLE moved RENAME TO app_clients");
     assert.equal(await count("competitions"), competitions);
+  });
+
+  it("tells why the sample data or its results were refused in a reset", async () => {
+    const results = readdirSync(join(folder, "results")).map((name) =>
+      join(folder, "results", name),
+    );
+    const texts = results.map((path) => readFileSync(path, "utf8"));
+    for (const path of results) writeFileSync(path, "{}");
+    assert.deepEqual(await reset(), { ok: false, code: "results_files_refused" });
+    results.forEach((path, index) => {
+      writeFileSync(path, texts[index] ?? "");
+    });
+
+    const seedFile = join(folder, "seed", "9999-fails.json");
+    writeFileSync(seedFile, "[]");
+    const answer = await reset();
+    rmSync(seedFile);
+    assert.ok(!answer.ok);
+    assert.match(answer.code, /^load_9999-fails\.json: /);
+
+    // Stopped halfway, so the next run continues.
+    assert.ok((await reset()).ok);
   });
 
   it("tells which migration failed, and nothing about the data", async () => {
