@@ -6,7 +6,7 @@
 | **Area code** | `OPS` |
 | **Requirements** | [§7 Availability, Security, Monitoring & Operations, Cost, Maintainability](requirements/7-non-functional.md), [§4.20](requirements/4.20-status-page.md) (on hold) |
 | **Depends on** | [architecture.md](architecture.md), [privacy-and-data.md](privacy-and-data.md), [authorization.md](authorization.md), ADR-0002, ADR-0003, ADR-0004; ADR-0008 (planned) decides tools |
-| **Last updated** | 29.12.2026 |
+| **Last updated** | 1.1.2027 |
 
 How Judokisa is built, deployed, watched, backed up and recovered by a small volunteer team. Tool choices (IaC, CI service) are made in ADR-0008; this spec states what they must do.
 
@@ -38,7 +38,7 @@ Keep the service reliable on competition days and registration deadlines with li
 | Availability | 99.5 % per month (§7) | Route 53 health checks every minute from several locations on (a) the public competition list and (b) the API health endpoint; a minute counts as down when both of two consecutive checks fail |
 | Recovery point (data loss) | 1 hour | Database point-in-time recovery; S3 versioning |
 | Recovery time (back online) | 4 hours | Quarterly restore test (section 9) |
-| Public page speed | Main content within 2.5 s on 4G, response to a tap within 200 ms, no layout jumps: Cumulative Layout Shift ≤ 0.1, the Core Web Vitals "good" limit (§7, Q94) | Lighthouse CI on every change; real-user Core Web Vitals at analytics level 1, with the same limit at the 75th percentile. Known shifts below the limit are still fixed as bugs |
+| Public page speed | Main content within 2.5 s on 4G, response to a tap within 200 ms, no layout jumps: Cumulative Layout Shift ≤ 0.1, the Core Web Vitals "good" limit (§7, Q94) | The speed check after each staging deploy and before a production release, not on every change (section 6); real-user Core Web Vitals at analytics level 1, with the same limit at the 75th percentile. Known shifts below the limit are still fixed as bugs |
 
 The health endpoint checks that the API runs and can reach the database; it returns no data and needs no credential.
 
@@ -98,12 +98,16 @@ The integration tests and the parts of the browser tests run at the same time, e
 | Analytics payload test | An analytics payload contains a UUID, email address or long number | privacy-and-data.md §9.1 |
 | Accessibility | Automated WCAG 2.2 AA checks find a violation on any page in the preview | §7 Accessibility |
 | Translations | A user-visible text key lacks Finnish or English | §4.15 |
-| Performance budget | Lighthouse CI misses the section 3 page-speed targets on key public pages | §7 Performance |
 | Infrastructure policy | A log group has no retention or more than 30 days; a Lambda has no declared log group or is attached to a VPC; a database isn't locked against deletion; a resource is outside the EU; an S3 bucket doesn't block public access; an IAM permission covers every action or every resource | privacy-and-data.md §8, architecture.md §4 |
 | Agent review | The review agent reports an open P0 or P1, or produces no result; P2 and P3 findings are filed as issues (`.github/workflows/agent-review.yml`, `REVIEW.md`) | AGENTS.md Review |
 | Secret scanning | A secret-like value is committed | Hard rule 5 |
 | Dependency scanning | A dependency has a known Moderate, High or Critical vulnerability without a recorded exception | §7 Security |
 | Test data check | Fixtures or seeds contain names not in sample-data.md | Hard rule 3 |
+
+**The speed check** isn't one of the checks in the table: it doesn't run on a pull request, and it blocks neither a merge nor an ordinary deploy. It measures the speed of the key public pages (section 3, §7 Performance):
+
+- **After each staging deploy** it only reports ([#1063](https://github.com/Judoliitto/judokisa-platform/issues/1063)).
+- **Before a production release** a clear regression stops the release until a person accepts it. This is built with the release workflow ([#938](https://github.com/Judoliitto/judokisa-platform/issues/938)).
 
 ## 7. Monitoring and alerts
 
@@ -119,7 +123,7 @@ Alerts go to the operator contact (Q18) by email; the competition-day alerts als
 | Backup | No successful backup or copy in the last 26 hours | High |
 | Results upload failing | A results client of a live competition gets errors for 5 minutes, or a live competition receives no upload for 15 minutes | Critical (competition day) |
 | Email | Bounce rate over 4 % or complaint rate over 0.08 % (below the levels where Amazon SES suspends sending) | High |
-| Cost | Monthly forecast over 80 % and 100 % of the budget per account | Medium |
+| Cost | Monthly forecast over 80 % and 100 % of the budget per account, or 80 % of it spent: AWS has no forecast for about the first five weeks | Medium |
 | Security | Root account sign-in; changes to IAM or to the audit table's grants; WAF blocking an unusual volume | High |
 
 **Competition-day dashboard:** one CloudWatch dashboard with availability, error rate, latency, results uploads per live competition, email delivery and job queues. It stands in for the status page (§4.20) until that is built.
@@ -190,7 +194,7 @@ Cached public pages served by CloudFront do not count against the API limits.
 
 ## 12. Cost monitoring
 
-- A budget with alerts per AWS account (section 7).
+- A budget with alerts per AWS account (section 7). Staging has $20 a month, and the federation's IT admin gets the alerts (Markus, 31.12.2026).
 - Fixed monthly costs are listed with their reason in [architecture.md §7](architecture.md#7-cost-guardrails).
 - A monthly cost review by the operator; any new fixed cost needs a reason in architecture.md before it is added.
 - Preview environments must cost close to nothing when idle; a preview stack older than 14 days without a commit is deleted.
@@ -200,7 +204,7 @@ Cached public pages served by CloudFront do not count against the API limits.
 | ID | Rule | Source |
 |---|---|---|
 | `BR-OPS-001` | *Retired:* automated deploy freeze removed | — |
-| `BR-OPS-002` | Every check in section 6 must pass before a change can merge; a test skipped under BR-OPS-013 counts as passed | §7 Maintainability, AGENTS.md |
+| `BR-OPS-002` | Every check in the table of section 6 must pass before a change can merge; a test skipped under BR-OPS-013 counts as passed | §7 Maintainability, AGENTS.md |
 | `BR-OPS-003` | After production, every migration keeps the previous release working | AGENTS.md Compatibility |
 | `BR-OPS-004` | Production deploys run smoke tests and roll back the code automatically on failure | §7 Availability |
 | `BR-OPS-005` | Every alert in section 7 reaches the operator contact | §7 Monitoring |

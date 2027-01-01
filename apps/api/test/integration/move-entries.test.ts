@@ -115,7 +115,7 @@ async function send(
     },
     logSink: (line) => logs.push(line),
   });
-  const { accessToken } = await identity.signIn(accountId);
+  const { accessToken } = await identity.signInAccount(accountId);
   return app.request(`/api/v1${path}`, {
     method: "POST",
     headers: {
@@ -229,7 +229,7 @@ const audits = async (action = "entry_moved") =>
     before: JSON.parse(row.before) as unknown,
     after: JSON.parse(row.after) as Record<string, unknown>,
   }));
-const outbox = (notificationId = "NTF-REG-001") =>
+const outbox = (notificationId = "entriesChanged") =>
   query<{ recipient_id: string; records: string }>(
     "SELECT recipient_id, records FROM outbound_messages WHERE notification_id = $1 ORDER BY id",
     [notificationId],
@@ -746,7 +746,7 @@ describe("moveEntries", () => {
       assert.deepEqual(promoted, [waitsInOld, moves]);
       // One event: Eetu's guardian and Elias's each hear of their own child.
       assert.deepEqual(
-        (await outbox("NTF-REG-003")).map(({ records }) => records).sort(),
+        (await outbox("entriesPromoted")).map(({ records }) => records).sort(),
         [waitsInOld, moves].map((entryId) => JSON.stringify({ entryId: [entryId] })).sort(),
       );
     });

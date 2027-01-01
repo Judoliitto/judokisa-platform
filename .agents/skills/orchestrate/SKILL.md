@@ -5,7 +5,7 @@ description: Run a slice as an orchestrator. Start implementation sessions for u
 
 # Orchestrate a slice
 
-You coordinate; you don't implement. Implementation, fixes and spec edits happen in sessions you start. The argument is the slice (e.g. `1`, `2`).
+You coordinate; you don't implement. Implementation, fixes and spec edits happen in sessions you start. The argument is the slice (e.g. `1`, `2`), or the tracking issue of a work package (e.g. `#1060`), which the [plan-work skill](../plan-work/SKILL.md) makes for improvements without a slice.
 
 **Infrastructure is not orchestrated.** Work on AWS, Pulumi or the deploy workflows, which is most of slice 0b, goes through the [infra skill](../infra/SKILL.md), one change at a time. If an issue in your slice needs it, treat that part as a blocker and tell Markus. The one exception is a [sweep of review findings](#sweep-of-infrastructure-findings) that Markus asks for.
 
@@ -17,16 +17,18 @@ A **session** here is whatever your tool uses to run a separate agent. See [Tool
 2. Check that the slice is *agreed for build* in `delivery-plan.md`. If it isn't, stop and ask Markus.
 3. List the open issues for the slice (`gh issue list --label slice-<n>`) and which of them are blocked, and by what.
 
+**For a work package,** the tracking issue replaces the slice: it holds the scope, the date Markus agreed it and the list of issues. Without that date, stop and ask Markus.
+
 ## Starting sessions
 
 - **At most 3 sessions at once, counting every session you have started that hasn't finished.** This keeps the usage limit from being hit mid-merge. Start the next one only when an earlier one finishes.
 - **Start only unblocked issues.** Don't queue a session that waits for a blocker.
 - **When CI or something else blocks merging, start nothing new** except the session that fixes it.
 - **Parallel work** follows AGENTS.md "Picking up work" 5: issues that only add to a shared file (`openapi.yaml`, seed, route lists) may run in parallel. Each owns its own files, keeps shared edits additive, and merges main before merging.
-- **Cheapest model that fits,** by the grades in AGENTS.md "Model selection and context use":
-  - Lightweight: docs, test data, one-file fixes.
+- **Cheapest model that fits,** with the same criteria for every provider:
+  - Lightweight: docs, test data, one-file fixes, screenshots, CI monitoring and mechanical edits.
   - General-purpose: most issues, and batches of small fixes.
-  - Stronger reasoning: features that cut across API, database, UI and specs.
+  - Stronger reasoning: features that cut across API, database, UI and specs, and anything in authorization, age rules, session expiry or concurrency.
 - **Batch small fixes.** All P3 issues, plus P2s that are one-line fixes, go to one session as one PR. Every session first pays a fixed cost reading AGENTS.md and the specs.
 - Every session gets its own worktree and a branch named after the issue.
 

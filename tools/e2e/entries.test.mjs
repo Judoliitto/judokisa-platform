@@ -11,6 +11,7 @@ import { chromium } from "playwright";
 import { derivedUrls, localEnv, port } from "../dev/lib.mjs";
 import { createPool } from "../../packages/db/src/pool.ts";
 import { layoutProblems, setTextSize } from "./checks.mjs";
+import { choosePersona } from "./sign-in.mjs";
 
 const origin = `http://localhost:${String(port(localEnv(), "JUDOKISA_WEB_PORT"))}`;
 const id = (number) => `0193a5c0-0000-7000-8000-${String(number).padStart(12, "0")}`;
@@ -165,7 +166,7 @@ async function openTab(persona, competitionId, run, { context: options, text, ar
     const page = await context.newPage();
     if (text) await setTextSize(page, text);
     await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: persona }).click();
+    await choosePersona(page, persona);
     await page.waitForURL(origin + "/omat");
     await arrange?.(page);
     await page.goto(`${origin}/hallinta/kilpailut/${competitionId}/kilpailijat`, {

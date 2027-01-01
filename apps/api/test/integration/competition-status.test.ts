@@ -56,7 +56,8 @@ function fixture() {
       logSink: () => undefined,
     });
     const headers: Record<string, string> = {};
-    if (actor) headers.authorization = "Bearer " + (await identity.signIn(actor)).accessToken;
+    if (actor)
+      headers.authorization = "Bearer " + (await identity.signInAccount(actor)).accessToken;
     const write = (
       id: string,
       operation: string,
@@ -308,7 +309,7 @@ describe("cancelling competitions", () => {
     const admin = await client(ADMIN, {
       notifications: {
         notify: async (tx, event) => {
-          assert.equal(event.id, "NTF-CMP-001");
+          assert.equal(event.id, "competitionCancelled");
           const { rows } = await tx.query(
             "SELECT status, cancelled_by_account_id FROM competitions WHERE id = $1",
             [event.competitionId],

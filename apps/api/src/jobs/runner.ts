@@ -41,17 +41,6 @@ class OutOfTimeError extends Error {
 /** Job and step names are written in the source code; `code` checks the format again. */
 const nameCode = (name: string): LogCode => code(name.replaceAll("-", "_") as "source_name");
 
-/** The error's type and place, and the SQLSTATE of a database error. */
-function failureFields(error: unknown) {
-  const value = typeof error === "object" && error !== null && "code" in error ? error.code : null;
-  // Every SQLSTATE has a digit, so no name can pass for one.
-  const isSqlState = typeof value === "string" && /^(?=.*\d)[0-9A-Z]{5}$/.test(value);
-  return {
-    ...errorFields(error),
-    sqlState: isSqlState ? code(`sqlstate_${value.toLowerCase()}`) : undefined,
-  };
-}
-
 /**
  * Runs the jobs in order. A failing job doesn't stop the next ones. Never throws: the caller must
  * fail the run if any result is not `ok`.
@@ -107,7 +96,7 @@ async function runJob(job: Job, options: RunOptions): Promise<JobResult> {
       } catch (error) {
         if (error instanceof OutOfTimeError) throw error;
         counts.failed += 1;
-        stepLog.error("job.record_failed", { recordId: logId(id), ...failureFields(error) });
+        stepLog.error("job.record_failed", { recordId: logId(id), ...errorFields(error) });
       }
     };
 
@@ -119,7 +108,7 @@ async function runJob(job: Job, options: RunOptions): Promise<JobResult> {
           continue;
         } catch (error) {
           if (error instanceof OutOfTimeError) throw error;
-          stepLog.warn("job.batch_failed", { records: ids.length, ...failureFields(error) });
+          stepLog.warn("job.batch_failed", { records: ids.length, ...errorFields(error) });
         }
       }
       for (const id of ids) await changeOne(id);
@@ -145,7 +134,7 @@ async function runJob(job: Job, options: RunOptions): Promise<JobResult> {
     completed = true;
   } catch (error) {
     if (error instanceof OutOfTimeError) log.error("job.out_of_time");
-    else log.error("job.stopped", failureFields(error));
+    else log.error("job.stopped", errorFields(error));
   }
   const ok = completed && counts.failed === 0;
   if (ok) log.info("job.finished", counts);

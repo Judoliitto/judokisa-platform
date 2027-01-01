@@ -13,6 +13,8 @@ export default tseslint.config(
       "**/build/",
       "**/coverage/",
       "**/.react-router/",
+      // Other checkouts of this repository, each linted on its own.
+      ".claude/worktrees/",
       "specs/",
       "design/",
     ],

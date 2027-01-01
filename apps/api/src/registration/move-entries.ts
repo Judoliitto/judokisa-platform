@@ -314,7 +314,7 @@ async function run(
     JSON.stringify([entry.categoryId, entry.weightClass]),
   );
   await notifications.notify(tx, {
-    id: "NTF-REG-001",
+    id: "entriesChanged",
     moved: [...left.values()].flatMap((group) => {
       const [first] = group;
       if (!first) return [];

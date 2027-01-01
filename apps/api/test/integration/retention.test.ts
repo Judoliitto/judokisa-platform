@@ -22,7 +22,7 @@ async function add(status: string, createdAt: Date, finishedAt: Date | null) {
     `INSERT INTO outbound_messages (id, event_id, notification_id, event, site_url, records,
        language, channel, recipient_kind, recipient_id, recipient_email, status, attempts,
        next_attempt_at, finished_at, created_at, updated_at)
-     VALUES ($1, $1, 'NTF-REG-001', '{}', 'http://localhost:5442', '{}', 'fi', 'email', 'account',
+     VALUES ($1, $1, 'entriesChanged', '{}', 'http://localhost:5442', '{}', 'fi', 'email', 'account',
              $1, 'sanna.lehtinen@example.com', $2, 1, $3, $4, $5, $5)`,
     [id, status, finishedAt ? null : createdAt, finishedAt, createdAt],
   );
@@ -159,7 +159,7 @@ describe("retention job", () => {
       `INSERT INTO outbound_messages (id, event_id, notification_id, event, site_url, records,
          language, channel, recipient_kind, recipient_id, recipient_email, status, attempts,
          finished_at, created_at, updated_at)
-       SELECT gen_random_uuid(), gen_random_uuid(), 'NTF-REG-001', '{}', 'http://localhost:5442',
+       SELECT gen_random_uuid(), gen_random_uuid(), 'entriesChanged', '{}', 'http://localhost:5442',
               '{}', 'fi', 'email', 'account', gen_random_uuid(), 'sanna.lehtinen@example.com',
               'sent', 1, $1, $1, $1 FROM generate_series(1, 501)`,
       [ago(30)],

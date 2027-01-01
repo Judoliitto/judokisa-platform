@@ -45,7 +45,7 @@ export const family: Job = {
           })),
         );
         await notifications.notify(tx, {
-          id: "NTF-ID-015",
+          id: "guardiansEndedAt18",
           delegationIds: links.map(({ id }) => id),
         });
         for (const personId of new Set(links.map((link) => link.personId)))

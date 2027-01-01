@@ -4,8 +4,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { catalog } from "../src/notifications/catalog.ts";
-import type { GuardianLinkFacts } from "../src/notifications/ntf-id-delegations.ts";
-import type { InvitationFacts } from "../src/notifications/ntf-id-invitations.ts";
+import type { GuardianLinkFacts } from "../src/notifications/guardian-links.ts";
+import type { InvitationFacts } from "../src/notifications/claim-invitations.ts";
 
 const link: GuardianLinkFacts = {
   status: "active",
@@ -37,7 +37,7 @@ const cases = (["fi", "en"] as const).flatMap((language) => {
     ...ROLES.slice(0, 2).map((toldAs) =>
       text(
         `NTF-ID-009 ${toldAs}`,
-        catalog["NTF-ID-009"].templates[language]({ ...link, status: "requested", toldAs }),
+        catalog.guardianRequested.templates[language]({ ...link, status: "requested", toldAs }),
       ),
     ),
     ...[
@@ -47,21 +47,21 @@ const cases = (["fi", "en"] as const).flatMap((language) => {
     ].map((facts) =>
       text(
         `NTF-ID-010 ${String(facts.endReason)}`,
-        catalog["NTF-ID-010"].templates[language](facts as GuardianLinkFacts),
+        catalog.guardianRequestDecided.templates[language](facts as GuardianLinkFacts),
       ),
     ),
     ...ROLES.flatMap((toldAs) =>
       [link, { ...link, ...revoked }].map((facts) =>
         text(
           `NTF-ID-013 ${facts.status} ${toldAs}`,
-          catalog["NTF-ID-013"].templates[language]({ ...facts, toldAs }),
+          catalog.guardianLinkChanged.templates[language]({ ...facts, toldAs }),
         ),
       ),
     ),
     ...(["ownDelegationId", "delegateDelegationId"] as const).map((toldAs) =>
       text(
         `NTF-ID-015 ${toldAs}`,
-        catalog["NTF-ID-015"].templates[language]({
+        catalog.guardiansEndedAt18.templates[language]({
           ...link,
           status: "expired",
           endReason: "turned_18",
@@ -71,16 +71,16 @@ const cases = (["fi", "en"] as const).flatMap((language) => {
     ),
     text(
       "NTF-ID-016",
-      catalog["NTF-ID-016"].templates[language]({ ...invitation, kind: "admin_invite" }),
+      catalog.guardianToldOfInvitation.templates[language]({ ...invitation, kind: "admin_invite" }),
     ),
     ...KINDS.flatMap((kind) => [
       text(
         `NTF-ID-007 ${kind}`,
-        catalog["NTF-ID-007"].templates[language]({ ...invitation, kind }, LINK),
+        catalog.invitedToClaim.templates[language]({ ...invitation, kind }, LINK),
       ),
       text(
         `NTF-ID-008 ${kind}`,
-        catalog["NTF-ID-008"].templates[language]({ ...invitation, kind }),
+        catalog.invitationAccepted.templates[language]({ ...invitation, kind }),
       ),
     ]),
   ];
@@ -105,10 +105,10 @@ describe("family notification texts", () => {
   });
 
   it("AC-NTF-011: the invitation holds the link and can't be made without it", () => {
-    const { templates } = catalog["NTF-ID-007"];
+    const { templates } = catalog.invitedToClaim;
     for (const language of ["fi", "en"] as const) {
       assert.ok(templates[language](invitation, LINK).text.includes(`\n${LINK}\n`));
-      assert.throws(() => templates[language](invitation), /^Error: NTF-ID-007: no link$/);
+      assert.throws(() => templates[language](invitation), /^Error: invitedToClaim: no link$/);
     }
   });
 

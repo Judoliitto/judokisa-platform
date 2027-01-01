@@ -120,8 +120,8 @@ Use **AWS eu-north-1 (Stockholm)** and copy backups to a second EU region ([ADR-
 
 | Building block | AWS service | Notes |
 |---|---|---|
-| CDN + WAF | CloudFront, AWS WAF | WAF has a fixed base cost — keep the rule set small |
-| Web frontend | Static assets on S3 via CloudFront; public pages server-rendered in Lambda (Lambda Web Adapter) and cached by CloudFront; signed-in screens rendered in the browser | ADR-0007 (React Router v8) |
+| CDN + WAF | CloudFront, AWS WAF | One address for pages, static files and the API. Billed by use, with no fixed cost. WAF comes later (slice 11) and has a fixed base cost — keep the rule set small |
+| Web frontend | Static assets on S3 via CloudFront; public pages server-rendered in Lambda behind API Gateway and cached by CloudFront; signed-in screens rendered in the browser | ADR-0007 (React Router v8) |
 | API, authorization, domain modules | API Gateway HTTP API + Lambda | One backend codebase |
 | Identity service | Cognito Essentials, behind our own sign-in screens; email one-time code, passkeys, Google, Apple, Microsoft (OpenID Connect federation) | ADR-0004 |
 | Results ingest | Same API (separate route group and credentials); raw uploads to S3 with versioning | ADR-0006 |
@@ -132,7 +132,7 @@ Use **AWS eu-north-1 (Stockholm)** and copy backups to a second EU region ([ADR-
 | File storage | S3 + Lambda image processing | |
 | Audit log | Database table (append-only) | Separate store only if retention or volume demands it |
 | Secrets | SSM Parameter Store (free tier) or Secrets Manager | |
-| Monitoring | CloudWatch logs, alarms and dashboards; Route 53 health checks; budget alerts | Log retention limited (§7 Privacy); details in operations.md |
+| Monitoring | CloudWatch logs, alarms and dashboards; Route 53 health checks; AWS Budgets for the cost alert | Log retention limited (§7 Privacy); details in operations.md. AWS Budgets follows the bill of a whole account and sends email itself, and costs nothing without budget actions. It is a global service (`budgets.amazonaws.com`): we can't choose an EU region for it, and the `eu-region` policy checks only the provider's region. It keeps the receiver's email address, so this is an accepted exception to keeping data in the EU, and the address is a role mailbox, not a person's own |
 | Usage analytics | Level 0: CloudWatch metrics and log queries. Level 1–2: CloudWatch RUM (cookie-less) or an EU cookie-less analytics service | ADR-0009; levels and rules in privacy-and-data.md §9.1 |
 | Backups | Database point-in-time recovery; AWS Backup copy to a second EU region | Quarterly restore test (§7) |
 
@@ -148,6 +148,8 @@ How the current site is used, and what it means for caching, limits and the data
 | Production | Real use | Real data | Permanent; created when we prepare to go live, possibly with the API before the website |
 
 Each environment is a separate, fully code-defined stack in its own cloud account or project, so a mistake in preview can never touch production data. No production data ever leaves production.
+
+**Simultaneous Lambda runs:** every account needs AWS's normal quota of **1,000**, production included. All functions of an account share it, and a page made on the server uses two runs. A new account can start with only 10, and above that visitors get 503 before our code runs. Staging has 1,000 (read 1.1.2027). The quota belongs to one account, so it is requested separately for production (step B9 of the [delivery plan](delivery-plan.md)).
 
 ## 6. Security baseline
 
@@ -171,7 +173,7 @@ OWASP ASVS level 2 (§7). Architecture-level controls:
 | One KMS key per account | Encrypts the secret values in the Pulumi state (ADR-0008) | About $1 a month |
 | *(more after ADR-0002–0004)* | | |
 
-**The API's usage cost has a ceiling:** API Gateway lets through about 20 requests a second in staging, which would be 52 million a month. At that rate all month, API Gateway, Lambda and logs would cost very roughly $100 to $200, from AWS's example prices for the US (30.12.2026), without the database. Normal use costs cents. The cost alert comes with A5 of slice 0b.
+**The API's usage cost has a ceiling:** API Gateway lets through about 20 requests a second in staging, which would be 52 million a month. At that rate all month, API Gateway, Lambda and logs would cost very roughly $100 to $200, from AWS's example prices for the US (30.12.2026), without the database. Normal use costs cents. The website has the same limit of its own, so the two together could cost about twice that. CloudFront's own traffic has no ceiling before WAF (slice 11), but its first 1 TB and 10 million requests a month are free. An email tells when the costs of staging approach $20 a month ([infra/README.md](../infra/README.md#the-cost-alert)).
 
 ## 8. Decisions
 

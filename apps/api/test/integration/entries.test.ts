@@ -71,6 +71,18 @@ describe("entries", () => {
     const { accessToken } = (await response.json()) as { accessToken: string };
     return { accessToken, cookie };
   }
+  /** For Jari, who has no sign-in shortcut (sample-data.md §1.1). */
+  async function signInEmail(api: ReturnType<typeof app>, email: string) {
+    const response = await api.request("/api/v1/auth/local/email", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email }),
+    });
+    assert.equal(response.status, 200);
+    const cookie = response.headers.get("set-cookie")?.split(";")[0] ?? "";
+    const { accessToken } = (await response.json()) as { accessToken: string };
+    return { accessToken, cookie };
+  }
   async function readEntry(accountId: string, entryId = iidaEntry) {
     const api = app();
     const { accessToken } = await signIn(api, accountId);
@@ -81,7 +93,7 @@ describe("entries", () => {
     const lines: string[] = [];
     const api = app([], lines);
 
-    const jari = await signIn(api, accounts.jari);
+    const jari = await signInEmail(api, "jari.makela@example.com");
     const denied = await api.request(`/api/v1/entries/${iidaEntry}`, bearer(jari.accessToken));
     assert.equal(denied.status, 404);
     const deniedBody = await denied.text();
@@ -207,7 +219,7 @@ describe("entries", () => {
     it("AC-AUTH-015: person, registration, referee invitation and audit reads are 404 or 403 with no personal data", async () => {
       const lines: string[] = [];
       const api = app(standIns, lines);
-      const { accessToken } = await signIn(api, accounts.ville);
+      const { accessToken } = await signInEmail(api, "ville.mattila@example.com");
       for (const path of [
         `/entries/${iidaEntry}`,
         `/test/persons/${iidaPerson}`,
@@ -230,7 +242,7 @@ describe("entries", () => {
 
     it("AC-AUTH-015: the layer denies the Maintainer every person, registration, referee invitation and audit action, whatever the facts", async () => {
       const resolve = credentialResolver({ clock, db: db.pool(), identity });
-      const { accessToken } = await identity.signIn(accounts.ville);
+      const { accessToken } = await identity.signInAccount(accounts.ville);
       const ville = await resolve(new Request("http://localhost/api/v1/me", bearer(accessToken)));
       assert.ok(ville.kind === "account");
       assert.deepEqual(ville.federationRoles, ["maintainer"]);

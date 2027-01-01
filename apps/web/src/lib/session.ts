@@ -22,9 +22,9 @@ export async function restoreSession() {
   return readAccount(data.accessToken);
 }
 
-export function useSession(local: boolean) {
+export function useSession(canSignIn: boolean) {
   const [session, setSession] = useState<Session | null>(null);
-  const [restoring, setRestoring] = useState(local);
+  const [restoring, setRestoring] = useState(canSignIn);
   const revision = useRef(0);
 
   function signedIn(next: Session | null) {
@@ -34,7 +34,7 @@ export function useSession(local: boolean) {
   }
 
   useEffect(() => {
-    if (!local) return;
+    if (!canSignIn) return;
     let active = true;
     let refreshing = false;
     async function refresh() {
@@ -62,7 +62,7 @@ export function useSession(local: boolean) {
       document.removeEventListener("visibilitychange", resume);
       window.removeEventListener("pageshow", resume);
     };
-  }, [local]);
+  }, [canSignIn]);
   return { session, restoring, signedIn };
 }
 

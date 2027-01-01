@@ -10,6 +10,7 @@ import { Function as LambdaFunction } from "@pulumi/aws/lambda/function.js";
 import { Invocation } from "@pulumi/aws/lambda/invocation.js";
 import { asset, type Input, interpolate, jsonStringify } from "@pulumi/pulumi";
 import { buildSync } from "esbuild";
+import { mockSignInKey } from "./mock-sign-in.ts";
 
 /** The database role that the API connects as, and the schema of our tables. */
 const apiRole = "judokisa_api";
@@ -19,7 +20,7 @@ const schema = "judokisa";
 const withSampleData: readonly string[] = ["staging"];
 
 /** An IAM role for our functions. CI may make it only with the boundary. */
-function functionRole(stack: string, accountId: string, use: string): Role {
+export function functionRole(stack: string, accountId: string, use: string): Role {
   return new Role(use, {
     name: `judokisa-app-${stack}-${use}`,
     permissionsBoundary: `arn:aws:iam::${accountId}:policy/judokisa-app-boundary`,
@@ -53,11 +54,12 @@ function bundle(): string {
 
 const repository = new URL("../../", import.meta.url);
 
-/** The migrations and the sample data by their path in the package of `database-setup`. */
+/** The migrations, the sample data and its results by their path in the package of `database-setup`. */
 export function databaseFiles(): Record<string, string> {
   const paths = [
     ["packages/db/migrations/", "migrations/", ".sql"],
     ["packages/db/seed/", "seed/", ".json"],
+    ["packages/db/seed/judoshiai/demo/", "results/", ".json"],
   ].flatMap(([from = "", to = "", ending = ""]) =>
     readdirSync(new URL(from, repository))
       .filter((name) => name.endsWith(ending))
@@ -95,7 +97,13 @@ export function createDatabaseFunctions(
   const setupCode = { ...code, ...databaseFiles() };
   const host = interpolate`${database.identifier}.dsql.${database.region}.on.aws`;
 
-  const rights = (role: Role, use: string, action: string, group: LogGroup) =>
+  const rights = (
+    role: Role,
+    use: string,
+    action: string,
+    group: LogGroup,
+    more: { Effect: "Allow"; Action: string; Resource: Input<string> }[] = [],
+  ) =>
     new RolePolicy(use, {
       role: role.name,
       policy: jsonStringify({
@@ -107,6 +115,7 @@ export function createDatabaseFunctions(
             Action: ["logs:CreateLogStream", "logs:PutLogEvents"],
             Resource: interpolate`${group.arn}:*`,
           },
+          ...more,
         ],
       }),
     });
@@ -138,7 +147,13 @@ export function createDatabaseFunctions(
     );
 
   const api = functionRole(stack, accountId, "api");
-  const apiRights = rights(api, "api", "dsql:DbConnect", logs.api);
+  const signInKey = mockSignInKey(stack);
+  const readsKey = signInKey && {
+    Effect: "Allow" as const,
+    Action: "ssm:GetParameter",
+    Resource: interpolate`arn:aws:ssm:${database.region}:${accountId}:parameter${signInKey}`,
+  };
+  const apiRights = rights(api, "api", "dsql:DbConnect", logs.api, readsKey ? [readsKey] : []);
   const setup = functionRole(stack, accountId, "database-setup");
   const setupRights = rights(setup, "database-setup", "dsql:DbConnectAdmin", logs.database);
 
@@ -172,6 +187,11 @@ export function createDatabaseFunctions(
       settings: jsonStringify(settings),
     },
   });
+
+  // Where nothing but sample data is kept. The workflow Reset staging starts it.
+  if (withSampleData.includes(stack)) {
+    run("database-reset", "reset", setup, setupRights, logs.database, setupCode, 600, settings);
+  }
 
   const asApi = { DSQL_USER: apiRole, DSQL_SCHEMA: schema };
   run("database-check", "check", api, apiRights, logs.api, code, 120, asApi);

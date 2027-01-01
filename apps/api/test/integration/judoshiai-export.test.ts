@@ -63,7 +63,7 @@ async function send(accountId: string | null, method: string, path: string, body
   });
   const headers: Record<string, string> = {};
   if (accountId !== null)
-    headers["authorization"] = `Bearer ${(await identity.signIn(accountId)).accessToken}`;
+    headers["authorization"] = `Bearer ${(await identity.signInAccount(accountId)).accessToken}`;
   if (body !== undefined) headers["content-type"] = "application/json";
   return app.request(`/api/v1${path}`, {
     method,

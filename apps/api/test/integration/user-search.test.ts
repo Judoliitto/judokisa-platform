@@ -35,7 +35,7 @@ interface Page {
 }
 
 async function as(accountId: string) {
-  const { accessToken } = await identity.signIn(accountId);
+  const { accessToken } = await identity.signInAccount(accountId);
   const api = createApp({
     routes,
     services: { ...testIntegrations(clock), clock, identity, db: db.pool(), transactions },

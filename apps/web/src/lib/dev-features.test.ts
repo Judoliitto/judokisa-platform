@@ -4,7 +4,12 @@ import { existsSync } from "node:fs";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { systemClock } from "@judokisa/db/clock";
-import { CATALOGUE_SETTING, ConfigError, readWebConfig } from "./dev-features.ts";
+import {
+  CATALOGUE_SETTING,
+  ConfigError,
+  MOCK_SIGN_IN_SETTING,
+  readWebConfig,
+} from "./dev-features.ts";
 
 const app = fileURLToPath(new URL("../../", import.meta.url));
 const serverBuild = `${app}build/server/index.js`;
@@ -101,6 +106,8 @@ describe("AC-UI-007: catalogue only in development", () => {
     assert.deepEqual(config, {
       environment: "production",
       devUiCatalogue: false,
+      mockSignIn: false,
+      testSite: false,
       apiOrigin,
       clock: systemClock,
     });
@@ -118,6 +125,44 @@ describe("AC-UI-007: catalogue only in development", () => {
     assert.throws(
       () => readWebConfig({ [CATALOGUE_SETTING]: "yes" }, { devServer: true }),
       new RegExp(`^ConfigError: ${CATALOGUE_SETTING} `),
+    );
+  });
+});
+
+describe("BR-DEV-005: mock sign-in", () => {
+  const read = (environment: string, value?: string) =>
+    readWebConfig(
+      { JUDOKISA_ENV: environment, API_ORIGIN: apiOrigin, [MOCK_SIGN_IN_SETTING]: value },
+      { devServer: false },
+    ).mockSignIn;
+
+  it("AC-DEV-009: is on in staging only when its setting says so, and always on locally", () => {
+    assert.equal(read("staging", "on"), true);
+    assert.equal(read("staging"), false);
+    assert.equal(read("staging", "off"), false);
+    assert.equal(read("local"), true);
+  });
+
+  it("AC-DEV-010: is refused in production and preview stacks, naming the setting", async () => {
+    for (const environment of ["production", "preview"]) {
+      assert.throws(
+        () => read(environment, "on"),
+        new RegExp(`^ConfigError: ${MOCK_SIGN_IN_SETTING} `),
+      );
+      assert.equal(read(environment), false);
+    }
+    const { outcome, output } = await startServer({
+      JUDOKISA_ENV: "production",
+      [MOCK_SIGN_IN_SETTING]: "on",
+    });
+    assert.notEqual(outcome, "started");
+    assert.match(output, new RegExp(`ConfigError: ${MOCK_SIGN_IN_SETTING} `));
+  });
+
+  it("refuses an unknown value", () => {
+    assert.throws(
+      () => read("staging", "yes"),
+      new RegExp(`^ConfigError: ${MOCK_SIGN_IN_SETTING} `),
     );
   });
 });

@@ -7,6 +7,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { chromium } from "playwright";
 import { localEnv, port } from "../dev/lib.mjs";
 import { layoutProblems } from "./checks.mjs";
+import { choosePersona } from "./sign-in.mjs";
 
 const origin = `http://localhost:${String(port(localEnv(), "JUDOKISA_WEB_PORT"))}`;
 let browser;
@@ -43,7 +44,7 @@ async function onOmat(persona, run, { prepare } = {}) {
     const page = await context.newPage();
     await prepare?.(page);
     await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: persona }).click();
+    await choosePersona(page, persona);
     await page.waitForURL(origin + "/omat");
     const main = page.getByRole("main");
     await main.getByRole("heading", { level: 2, name: "Henkilöt" }).waitFor();
@@ -292,7 +293,7 @@ describe("Omat while the tasks load (BR-UI-015)", () => {
       try {
         const page = await context.newPage();
         await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
-        await page.getByRole("button", { name: persona }).click();
+        await choosePersona(page, persona);
         await page.waitForURL(origin + "/omat");
         await page.getByRole("heading", { level: 2, name: "Henkilöt" }).waitFor();
 

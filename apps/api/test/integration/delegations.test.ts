@@ -39,7 +39,7 @@ let identity: LocalIdentity;
 async function rights() {
   const pool = db.pool();
   const today = finnishToday(clock.now());
-  const { accessToken } = await identity.signIn(villeAccount);
+  const { accessToken } = await identity.signInAccount(villeAccount);
   const headers = { authorization: `Bearer ${accessToken}` };
   const principal = await credentialResolver({ identity, db: pool, clock })(
     new Request("http://localhost/api/v1/me", { headers }),
@@ -57,7 +57,7 @@ async function rights() {
   });
   const status = async (path: string) =>
     (await app.request(`/api/v1${path}`, { headers })).status === 200;
-  const notices = await noticesAfter(pool, clock, { id: "NTF-REG-001", changed: [entry] }, () =>
+  const notices = await noticesAfter(pool, clock, { id: "entriesChanged", changed: [entry] }, () =>
     Promise.resolve(),
   );
   return {

@@ -115,7 +115,7 @@ async function send(
     },
     logSink: (line) => logs.push(line),
   });
-  const { accessToken } = await identity.signIn(accountId);
+  const { accessToken } = await identity.signInAccount(accountId);
   return app.request(`/api/v1${path}`, {
     method,
     headers: {
@@ -343,7 +343,7 @@ describe("changing, withdrawing and promoting entries", () => {
         5,
       );
 
-      assert.deepEqual(messages("NTF-REG-003"), {
+      assert.deepEqual(messages("entriesPromoted"), {
         [`account:${account.riku}`]: { entryId: [queue.riku] },
       });
       assert.deepEqual(await audits("entry_promoted"), [
@@ -418,7 +418,7 @@ describe("changing, withdrawing and promoting entries", () => {
       };
       assert.equal(await raise(183), 183);
       assert.deepEqual(await promoted(), [queue.riku, queue.anni, queue.iida]);
-      assert.deepEqual(messages("NTF-REG-003")[`account:${account.riku}`], {
+      assert.deepEqual(messages("entriesPromoted")[`account:${account.riku}`], {
         entryId: [queue.riku],
       });
       assert.equal(await raise(181), 183);
@@ -552,7 +552,7 @@ describe("changing, withdrawing and promoting entries", () => {
         assert.deepEqual(await promoted(), [queue.riku, queue.anni]);
         assert.equal(await count("competitions", POHJOINEN), 182);
 
-        const told = messages("NTF-REG-003");
+        const told = messages("entriesPromoted");
         assert.deepEqual(told[`account:${account.riku}`], { entryId: [queue.riku] });
         assert.deepEqual(
           Object.values(told)
@@ -664,7 +664,7 @@ describe("changing, withdrawing and promoting entries", () => {
         await changed(patch);
         assert.deepEqual(await promoted(), []);
         assert.equal(await count("competitions", POHJOINEN), 180);
-        assert.deepEqual(messages("NTF-REG-003"), {});
+        assert.deepEqual(messages("entriesPromoted"), {});
         assert.deepEqual(await audits("entry_promoted"), []);
       });
 
@@ -752,7 +752,7 @@ describe("changing, withdrawing and promoting entries", () => {
       assert.equal(entry.canChangeCategory, false);
       assert.equal(entry.canChangeContact, true);
       assert.equal(entry.canWithdraw, false);
-      assert.deepEqual(messages("NTF-REG-001")[`account:${account.sanna}`], {
+      assert.deepEqual(messages("entriesChanged")[`account:${account.sanna}`], {
         changedEntryId: [entryId],
       });
       assert.deepEqual(await audits("entry_changed"), [
@@ -801,7 +801,7 @@ describe("changing, withdrawing and promoting entries", () => {
       await saved(await update(account.kaisa, entryId, { weightClass: "-34" }));
       assert.equal((await saved(await withdraw(account.kaisa, entryId))).status, "withdrawn");
       // The managers are told only of withdrawals by the registrant side.
-      assert.deepEqual(messages("NTF-REG-004"), {});
+      assert.deepEqual(messages("entriesWithdrawnLate"), {});
     });
   });
 
@@ -1070,10 +1070,10 @@ describe("changing, withdrawing and promoting entries", () => {
         updated_at: now,
       });
       assert.equal(await count("competitions", TALVIJUDO), 231);
-      assert.deepEqual(messages("NTF-REG-001")[`account:${account.sanna}`], {
+      assert.deepEqual(messages("entriesChanged")[`account:${account.sanna}`], {
         withdrawnEntryId: [entryId],
       });
-      assert.deepEqual(messages("NTF-REG-004"), {
+      assert.deepEqual(messages("entriesWithdrawnLate"), {
         [`account:${account.leena}`]: { entryId: [entryId] },
       });
       assert.deepEqual(await audits("entry_withdrawn"), [
@@ -1110,7 +1110,7 @@ describe("changing, withdrawing and promoting entries", () => {
     it("AC-REG-016: before registration closes the managers are not told, and he can enter again", async () => {
       const entryId = await registerEetu();
       await saved(await withdraw(account.sanna, entryId));
-      assert.deepEqual(messages("NTF-REG-004"), {});
+      assert.deepEqual(messages("entriesWithdrawnLate"), {});
       assert.notEqual(await registerEetu(), entryId);
     });
 
@@ -1123,12 +1123,12 @@ describe("changing, withdrawing and promoting entries", () => {
       const inTime = await registerEetu();
       clock.set(new Date("2026-12-01T23:59:59.5+02:00"));
       await saved(await withdraw(account.sanna, inTime));
-      assert.deepEqual(messages("NTF-REG-004"), {});
+      assert.deepEqual(messages("entriesWithdrawnLate"), {});
 
       const late = await registerEetu();
       clock.set(new Date("2026-12-02T00:00:00+02:00"));
       await saved(await withdraw(account.sanna, late));
-      assert.deepEqual(messages("NTF-REG-004"), {
+      assert.deepEqual(messages("entriesWithdrawnLate"), {
         [`account:${account.leena}`]: { entryId: [late] },
       });
     });
@@ -1231,10 +1231,10 @@ describe("changing, withdrawing and promoting entries", () => {
         before.filter((row) => row.id !== queue.iida),
       );
       assert.equal(await count("competitions", POHJOINEN), 181);
-      assert.deepEqual(messages("NTF-REG-003")[`account:${account.sanna}`], {
+      assert.deepEqual(messages("entriesPromoted")[`account:${account.sanna}`], {
         entryId: [queue.iida],
       });
-      assert.deepEqual(messages("NTF-REG-001"), {});
+      assert.deepEqual(messages("entriesChanged"), {});
       assert.deepEqual(await audits("entry_promoted"), [
         {
           entityId: queue.iida,
@@ -1397,7 +1397,7 @@ describe("changing, withdrawing and promoting entries", () => {
       clock.set(new Date("2026-12-08T10:00:00+02:00"));
       const entry = await saved(await update(account.leena, entryId, { weightClass: "-34" }));
       assert.deepEqual([entry.category.code, entry.weightClass], ["P11", "-34"]);
-      assert.deepEqual(messages("NTF-REG-001")[`account:${account.sanna}`], {
+      assert.deepEqual(messages("entriesChanged")[`account:${account.sanna}`], {
         changedEntryId: [entryId],
       });
       assert.deepEqual(
@@ -1506,10 +1506,10 @@ describe("changing, withdrawing and promoting entries", () => {
           await saved(await withdraw(account.sanna, entryId));
           assert.deepEqual(await roles("entry_withdrawn"), [[account.sanna, via, person.eetu]]);
           assert.deepEqual(
-            messages("NTF-REG-004"),
+            messages("entriesWithdrawnLate"),
             isTold ? { [`account:${account.sanna}`]: { entryId: [entryId] } } : {},
           );
-          assert.deepEqual(messages("NTF-REG-001")[`account:${account.sanna}`], {
+          assert.deepEqual(messages("entriesChanged")[`account:${account.sanna}`], {
             withdrawnEntryId: [entryId],
           });
         });
@@ -1529,7 +1529,7 @@ describe("changing, withdrawing and promoting entries", () => {
           [account.noora, "staff", noora],
         ]);
         assert.deepEqual(await roles("entry_withdrawn"), [[account.noora, "staff", noora]]);
-        assert.deepEqual(messages("NTF-REG-004"), {});
+        assert.deepEqual(messages("entriesWithdrawnLate"), {});
       });
 
       it("a manager who competes withdraws as themselves before the deadline", async () => {
@@ -1618,7 +1618,7 @@ describe("changing, withdrawing and promoting entries", () => {
           [account.leena, "staff", person.sofia],
           asStaff,
         ]);
-        assert.deepEqual(messages("NTF-REG-004"), {});
+        assert.deepEqual(messages("entriesWithdrawnLate"), {});
       });
 
       it("BR-AUTH-008: a manager whose guardian rights have ended acts only as staff", async () => {

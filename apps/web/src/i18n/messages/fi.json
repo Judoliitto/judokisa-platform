@@ -11,7 +11,8 @@
     "otherLanguageName": "English",
     "back": "Takaisin",
     "backTo": "Takaisin: {name}",
-    "competition": "Kilpailu"
+    "competition": "Kilpailu",
+    "loadingPage": "Ladataan sivua"
   },
   "home": {
     "title": "Judokisa – Suomen Judoliiton kilpailut",
@@ -603,6 +604,10 @@
     "people": "Henkilöt",
     "profile": "Omat tiedot"
   },
+  "testSite": {
+    "title": "Testisivusto.",
+    "text": "Kaikki tiedot ovat keksittyjä. Täällä ei voi ilmoittautua oikeisiin kilpailuihin."
+  },
   "footer": {
     "organisation": "Judokisa · Suomen Judoliitto",
     "timeNote": "Ajat Suomen aikaa · päivämäärät p.k.vvvv",
@@ -638,6 +643,7 @@
       "requests": "Pyynnöt",
       "showCount": "Näytä {count, number} odottavaa",
       "bottomNav": "Alapalkki",
+      "siteNotice": "Testisivuston ilmoitus",
       "materials": "Materiaalit",
       "roles": "Liiton roolit",
       "history": "Muutoshistoria",
@@ -997,6 +1003,8 @@
   },
   "signIn": {
     "link": "Kirjaudu",
+    "madeUpTitle": "Käytä keksittyjä tietoja.",
+    "madeUpText": "Älä syötä palveluun oikeita tietoja, kuten nimeäsi, sähköpostiosoitettasi tai syntymäaikaasi. Kuka tahansa voi kirjautua millä tahansa osoitteella ja nähdä annetut tiedot. Ne poistetaan joka maanantai.",
     "heading": "Kirjaudu Judokisaan",
     "account": "Oma tili",
     "choose": "Valitse testikäyttäjä.",
@@ -1011,7 +1019,7 @@
     "signOutFailed": "Uloskirjautuminen epäonnistui. Yritä uudelleen.",
     "anotherEmail": "Kirjaudu toisella sähköpostilla",
     "email": "Sähköpostiosoite",
-    "emailHint": "Paikallisesti kirjautumiskoodia ei tarvita.",
+    "emailHint": "Kirjautumiskoodia ei tarvita.",
     "emailInvalid": "Anna sähköpostiosoite muodossa nimi@esimerkki.fi.",
     "continue": "Jatka"
   },
@@ -3060,7 +3068,7 @@
       "invitedByFederation": "Judoliitto kutsui sinut Judokisaan, <b>{name}</b>.",
       "what": "Omilla tunnuksilla näet omat ilmoittautumisesi.",
       "email": "Sähköpostiosoite",
-      "emailHint": "Paikallisesti kirjautumiskoodia ei tarvita.",
+      "emailHint": "Kirjautumiskoodia ei tarvita.",
       "continue": "Jatka sähköpostilla",
       "once": "Kutsu toimii vain kerran. Salasanaa ei tarvita.",
       "checking": "Tarkistetaan kutsua…",

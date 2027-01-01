@@ -16,5 +16,7 @@ if (process.env["JUDOKISA_ENV"] === "local") {
     },
   });
 } else {
-  console.log(`  No results for ${demoCompetition}: they are imported on the local stack only`);
+  console.log(
+    `  No results for ${demoCompetition}: this command imports them on the local stack only`,
+  );
 }

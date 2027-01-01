@@ -59,7 +59,7 @@ Stop `pnpm dev` with Ctrl+C. Change ports in `.env.local`.
 | `pnpm dev` | Starts every workspace package that has a `dev` script and prints the local addresses and debugger ports |
 | `pnpm stack:down` | Stops the local containers (`--volumes` also deletes the local data) |
 | `pnpm db:migrate` | Applies new migrations from `packages/db/migrations` (one DDL statement per file) |
-| `pnpm db:seed` | Loads `packages/db/seed` (data copied from sample-data.md), and imports the results of Turun Syysjudo 2026 on the local stack; refused in staging, where the deploy loads the data, and in production |
+| `pnpm db:seed` | Loads `packages/db/seed` (data copied from sample-data.md), and imports the results of Turun Syysjudo 2026; refused in staging, where the deploy loads both, and in production |
 | `pnpm db:reset` | Drops the local tables, migrates and seeds again: the fix for schema drift between branches. Local only |
 | `pnpm job <name>` | Runs one scheduled job now; `pnpm job nightly` runs them all in order ([how to add one](apps/api/README.md#adding-a-scheduled-job)). Refused unless `JUDOKISA_ENV` is `local` |
 | `pnpm results:import <competition> <folder>` | Imports a folder of JudoShiai's result files for one competition (ID or slug) and prints counts and warning codes. Publishes only with `--accept-warnings` when there are warnings. Put the files in `local-imports/`, which git ignores, or outside the repository. Local only |
@@ -70,6 +70,7 @@ Stop `pnpm dev` with Ctrl+C. Change ports in `.env.local`.
 | `pnpm test` | Unit tests; no database needed |
 | `pnpm test:integration` | Tests against the local stack's PostgreSQL, each in a throw-away database (run `pnpm bootstrap` first) |
 | `pnpm test:e2e` | Browser tests of the public pages against the running local stack (run `pnpm dev` first); add a new public page to `tools/e2e/routes.mjs` ([README](tools/e2e/README.md)) |
+| `pnpm perf <staging\|local\|address>` | Measures the public pages and API reads on a simulated phone, and flags what is worse than recorded ([README](tools/perf/README.md)) |
 
 ### Targeted search
 

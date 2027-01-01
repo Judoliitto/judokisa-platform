@@ -11,7 +11,8 @@
     "otherLanguageName": "Suomi",
     "back": "Back",
     "backTo": "Back: {name}",
-    "competition": "Competition"
+    "competition": "Competition",
+    "loadingPage": "Loading page"
   },
   "home": {
     "title": "Judokisa – Finnish Judo Federation competitions",
@@ -603,6 +604,10 @@
     "people": "People",
     "profile": "My profile"
   },
+  "testSite": {
+    "title": "Test site.",
+    "text": "All data is made up. You can’t register for real competitions here."
+  },
   "footer": {
     "organisation": "Judokisa · Finnish Judo Federation",
     "timeNote": "Times in Finnish time · dates d.m.yyyy",
@@ -638,6 +643,7 @@
       "requests": "Requests",
       "showCount": "Show {count, number} waiting",
       "bottomNav": "Bottom navigation",
+      "siteNotice": "Test site notice",
       "materials": "Materials",
       "roles": "Federation roles",
       "history": "Change history",
@@ -997,6 +1003,8 @@
   },
   "signIn": {
     "link": "Sign in",
+    "madeUpTitle": "Use made-up details.",
+    "madeUpText": "Don’t enter any real data in the service, such as your name, email address or date of birth. Anyone can sign in with any address and see what has been entered. It is deleted every Monday.",
     "heading": "Sign in to Judokisa",
     "account": "My account",
     "choose": "Choose a test user.",
@@ -1011,7 +1019,7 @@
     "signOutFailed": "Sign-out failed. Try again.",
     "anotherEmail": "Sign in with another email",
     "email": "Email address",
-    "emailHint": "No sign-in code is needed locally.",
+    "emailHint": "No sign-in code is needed.",
     "emailInvalid": "Enter an email address like name@example.com.",
     "continue": "Continue"
   },
@@ -3060,7 +3068,7 @@
       "invitedByFederation": "The Judo Federation invited you to Judokisa, <b>{name}</b>.",
       "what": "With your own login you see your own registrations.",
       "email": "Email address",
-      "emailHint": "No sign-in code is needed locally.",
+      "emailHint": "No sign-in code is needed.",
       "continue": "Continue with email",
       "once": "The invitation works only once. No password is needed.",
       "checking": "Checking the invitation…",

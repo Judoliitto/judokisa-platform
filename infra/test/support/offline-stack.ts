@@ -49,6 +49,9 @@ export async function offlineStack(environment: string): Promise<Declared[]> {
           executionArn: `execution:${name}`,
           identifier: "offline",
           region: "eu-north-1",
+          invokeUrl: `https://${name}.gateway.test/`,
+          domainName: `${name}.cloudfront.test`,
+          bucketRegionalDomainName: `${name}.s3.test`,
         };
         return { id: name, state: { ...state, ...(inputs as Record<string, unknown>) } };
       },

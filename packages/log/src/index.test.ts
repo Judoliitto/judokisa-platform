@@ -164,6 +164,38 @@ describe("logging helper", () => {
     assert.equal(lines()[0]?.["rejectedFields"], undefined);
   });
 
+  it("errorFields() gives a database error's code and the place in our own code", () => {
+    const { log, raw, lines } = capture();
+    const error = Object.assign(new Error(`Key (email)=(${eetu.contactEmail}) already exists.`), {
+      name: "error",
+      code: "23505",
+      detail: `Failing row contains (${eetu.firstName}, ${eetu.lastName}).`,
+    });
+    error.stack = [
+      `error: ${eetu.contactEmail}`,
+      "    at /app/node_modules/pg-pool/index.js:45:11",
+      "    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)",
+      "    at async retryConflicts (file:///app/packages/db/src/transaction.ts:166:14)",
+      "    at async list (/app/apps/api/src/competitions/list.ts:12:5)",
+      "    at async /app/apps/api/src/app.ts:207:22",
+    ].join("\n");
+    log.error("request.failed", errorFields(error));
+    assertNoPersonalData(raw);
+    assert.equal(lines()[0]?.["errorType"], "DatabaseError");
+    assert.equal(lines()[0]?.["sqlState"], "sqlstate_23505");
+    assert.equal(lines()[0]?.["errorAt"], "list.ts:12:5");
+    assert.equal(lines()[0]?.["rejectedFields"], undefined);
+  });
+
+  it("errorFields() gives the library's place if none is ours, and only a real SQLSTATE", () => {
+    const error = Object.assign(new Error("connect"), { code: "ECONNREFUSED" });
+    error.stack = "Error: connect\n    at Socket.x (/app/node_modules/pg/lib/client.js:7:9)";
+    assert.deepEqual(errorFields(error), { errorType: "Error", errorAt: "client.js:7:9" });
+    // Five characters with a digit, but from Node.js.
+    error.code = "E2BIG";
+    assert.equal(errorFields(error).sqlState, undefined);
+  });
+
   it("errorFields() handles values that are not errors", () => {
     assert.deepEqual(errorFields(eetu.contactEmail), { errorType: "NonError", errorAt: null });
   });

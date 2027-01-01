@@ -200,7 +200,10 @@ function registerBatch(
         nextId,
         now,
       });
-      await notifications.notify(tx, { id: "NTF-REG-001", created: accepted.map(({ id }) => id) });
+      await notifications.notify(tx, {
+        id: "entriesChanged",
+        created: accepted.map(({ id }) => id),
+      });
     }
     await rememberCreation(
       tx,

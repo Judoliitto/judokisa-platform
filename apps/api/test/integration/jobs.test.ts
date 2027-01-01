@@ -58,7 +58,10 @@ function closeItems(options: Partial<DueStep<{ id: string }>> = {}): Job {
             })),
           );
           for (const row of rows) {
-            await run.notifications.notify(tx, { id: "NTF-CMP-001", competitionId: row.id });
+            await run.notifications.notify(tx, {
+              id: "competitionCancelled",
+              competitionId: row.id,
+            });
           }
         },
         ...options,
@@ -71,7 +74,7 @@ const notifications: Notifications = {
   notify: async (tx: Tx, event) => {
     await tx.query("INSERT INTO test_notices (id, item_id) VALUES ($1, $2)", [
       randomUUID(),
-      event.id === "NTF-CMP-001" ? event.competitionId : null,
+      event.id === "competitionCancelled" ? event.competitionId : null,
     ]);
   },
 };

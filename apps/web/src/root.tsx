@@ -24,7 +24,7 @@ export const links: Route.LinksFunction = () => [
 ];
 
 export function loader() {
-  return { local: webConfig.environment === "local" };
+  return { canSignIn: webConfig.mockSignIn, testSite: webConfig.testSite };
 }
 
 /** What a page sets on the error it throws, e.g. its 404: the error page is drawn here. */
@@ -35,17 +35,20 @@ export function headers({ errorHeaders }: Route.HeadersArgs) {
 export function Layout({ children }: { children: ReactNode }) {
   // The language comes from the address, so the error page is translated too.
   const locale = localeFromPath(useLocation().pathname);
+  const site = useRouteLoaderData<typeof loader>("root");
+  const testSite = site?.testSite ?? false;
   return (
     <html lang={locale}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        {testSite && <meta name="robots" content="noindex, nofollow" />}
         <Meta />
         <Links />
       </head>
       <body>
         <IntlProvider locale={locale} messages={MESSAGES[locale]} timeZone={TIME_ZONE}>
-          <AppShell local={useRouteLoaderData<typeof loader>("root")?.local ?? false}>
+          <AppShell canSignIn={site?.canSignIn ?? false} testSite={testSite}>
             {children}
           </AppShell>
         </IntlProvider>

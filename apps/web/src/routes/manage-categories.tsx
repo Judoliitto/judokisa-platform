@@ -17,7 +17,7 @@ import { useManagedCompetition, useVersionedSave } from "../lib/managed-competit
 export const handle = { manageTab: "categories" };
 
 export function loader() {
-  if (webConfig.environment !== "local") throw data(null, { status: 404 });
+  if (!webConfig.mockSignIn) throw data(null, { status: 404 });
   return null;
 }
 

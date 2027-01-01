@@ -1,7 +1,7 @@
 // Starts the API as a plain Node HTTP server (ADR-0007), locally with `pnpm dev`. On Lambda it
 // starts from lambda.ts. Settings are checked before the port is opened (settings.ts).
 import { serve } from "@hono/node-server";
-import { localIdentity } from "./local-identity.ts";
+import { mockSignIn } from "./mock-sign-in.ts";
 import { createTransactionRunner } from "@judokisa/db";
 import { code, createLogger } from "@judokisa/log";
 import { createApp } from "./app.ts";
@@ -19,7 +19,7 @@ const { config, db } = readSettings(log);
 
 const local = config.environment === "local";
 const transactions = createTransactionRunner(db, { forcedConflicts: config.forcedConflicts });
-const identity = local ? await localIdentity(config.clock, transactions) : undefined;
+const identity = await mockSignIn(config, transactions, log);
 const app = createApp({
   routes,
   access: config.access,

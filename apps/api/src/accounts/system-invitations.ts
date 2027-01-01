@@ -61,7 +61,7 @@ export async function inviteAt18(
   } as const;
   await insertClaimInvitation(tx, invitation, now);
   await auditInvitation(tx, "claim_invitation_created", invitation, actor(via), now);
-  await notifications.notify(tx, { id: "NTF-ID-007", invitationId: invitation.id });
+  await notifications.notify(tx, { id: "invitedToClaim", invitationId: invitation.id });
 }
 
 export async function findOverdueInvitations(db: Database, now: Date): Promise<string[]> {
