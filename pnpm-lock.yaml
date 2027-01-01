@@ -370,6 +370,9 @@ importers:
       '@judokisa/db':
         specifier: workspace:*
         version: link:../packages/db
+      '@judokisa/log':
+        specifier: workspace:*
+        version: link:../packages/log
       '@judokisa/web':
         specifier: workspace:*
         version: link:../apps/web

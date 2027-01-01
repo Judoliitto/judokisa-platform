@@ -55,6 +55,13 @@ for (const environment of environments) {
     assert.deepEqual(rights, [
       ["api", "dsql:DbConnect", database],
       ["database-setup", "dsql:DbConnectAdmin", database],
+      // The site's check writes its log, and its schedule only starts it.
+      ["site-check", ["logs:CreateLogStream", "logs:PutLogEvents"], `${logs("site-check")}:*`],
+      [
+        "site-check-schedule",
+        "lambda:InvokeFunction",
+        "arn:aws:lambda/function:Function:site-check",
+      ],
       // The website writes its log and nothing else: it reads through the API.
       ["web", ["logs:CreateLogStream", "logs:PutLogEvents"], `${logs("web")}:*`],
     ]);
@@ -66,6 +73,7 @@ for (const environment of environments) {
         ? [["database-reset", "arn:aws:iam/role:Role:database-setup"]]
         : []),
       ["database-setup", "arn:aws:iam/role:Role:database-setup"],
+      ["site-check", "arn:aws:iam/role:Role:site-check"],
       ["web", "arn:aws:iam/role:Role:web"],
     ]);
     // Only our API Gateway can start the API and the website, and nothing but CI's own right the
@@ -138,49 +146,48 @@ test("the website and the API have a whole processor, and the database functions
       api: 1769,
       web: 1769,
       "database-check": 512,
+      "site-check": 128,
       "database-setup": 512,
       ...(environment === "staging" && { "database-reset": 512 }),
     });
   }
 });
 
-test("the site's checks and alarms are on or off by the environment's settings", async () => {
-  const kinds = async (setting: string) =>
-    (await offlineStack("staging", { "judokisa:siteChecks": setting })).filter(({ type }) =>
-      /route53|metricAlarm|sns\//.test(type),
-    );
-  assert.deepEqual(await kinds("false"), []);
-
-  const on = await kinds("true");
-  assert.deepEqual(
-    on
-      .filter(({ type }) => type === "aws:route53/healthCheck:HealthCheck")
-      .map(({ props }) => [props.fqdn, props.resourcePath, props.type, props.regions]),
-    [
-      // The website's own address, so that CloudFront's cache can't answer for it.
-      ["web.gateway.test", "/?menneet=1", "HTTPS", ["eu-west-1", "us-east-1", "ap-southeast-1"]],
-      [
-        "web.cloudfront.test",
-        "/api/v1/health",
-        "HTTPS",
-        ["eu-west-1", "us-east-1", "ap-southeast-1"],
-      ],
-    ],
+test("the site's check, alarm and email list are on or off by the environment's settings", async () => {
+  const all = (setting: string) => offlineStack("staging", { "judokisa:siteCheck": setting });
+  const [off, on] = [await all("false"), await all("true")];
+  const added = on.filter(
+    ({ type, name }) => !off.some((other) => other.type === type && other.name === name),
   );
-  const alarms = on.filter(({ type }) => type === "aws:cloudwatch/metricAlarm:MetricAlarm");
-  assert.equal(alarms.length, 2);
-  for (const { props, providerRegion } of alarms) {
-    assert.equal(providerRegion, "us-east-1");
-    // Down for 3 minutes, also when nothing is reported, and an email both ways.
-    assert.deepEqual(
-      [props.evaluationPeriods, props.period, props.treatMissingData],
-      [3, 60, "breaching"],
-    );
-    assert.deepEqual(props.alarmActions, ["arn:aws:sns/topic:Topic:alerts"]);
-    assert.deepEqual(props.okActions, props.alarmActions);
-  }
-  const receiver = on.find(({ type }) => type.endsWith(":TopicSubscription"));
-  assert.deepEqual(receiver?.props.endpoint, {
+  assert.deepEqual(added.map(({ type }) => type.split("/")[1]?.split(":")[0]).sort(), [
+    "function",
+    "functionEventInvokeConfig",
+    "logGroup",
+    "metricAlarm",
+    "role",
+    "role",
+    "rolePolicy",
+    "rolePolicy",
+    "schedule",
+    "topic",
+    "topicSubscription",
+  ]);
+
+  const props = (kind: string) => added.find(({ type }) => type.endsWith(`:${kind}`))?.props ?? {};
+  assert.equal(props("Schedule").scheduleExpression, "rate(1 minute)");
+  // Neither the schedule nor Lambda tries a failed run again.
+  assert.equal(props("FunctionEventInvokeConfig").maximumRetryAttempts, 0);
+  const target = props("Schedule").target as { retryPolicy: { maximumRetryAttempts: number } };
+  assert.equal(target.retryPolicy.maximumRetryAttempts, 0);
+  const alarm = props("MetricAlarm");
+  // 5 failed minutes in a row, also when the function didn't run, and an email both ways.
+  assert.deepEqual(
+    [alarm.metricName, alarm.period, alarm.evaluationPeriods, alarm.treatMissingData],
+    ["Errors", 60, 5, "breaching"],
+  );
+  assert.deepEqual(alarm.alarmActions, ["arn:aws:sns/topic:Topic:alerts"]);
+  assert.deepEqual(alarm.okActions, alarm.alarmActions);
+  assert.deepEqual(props("TopicSubscription").endpoint, {
     [secretMark]: "1b47061264138c4ac30d75fd1eb44270",
     value: "alerts@example.com",
   });

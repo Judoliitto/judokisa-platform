@@ -11,7 +11,7 @@ import { Bucket } from "@pulumi/aws/s3/bucket.js";
 import { BucketPolicy } from "@pulumi/aws/s3/bucketPolicy.js";
 import { BucketPublicAccessBlock } from "@pulumi/aws/s3/bucketPublicAccessBlock.js";
 import { interpolate, jsonStringify, type Output } from "@pulumi/pulumi";
-import { functionRole } from "./database-functions.ts";
+import { appRole } from "./database-functions.ts";
 import { mockSignInKey } from "./mock-sign-in.ts";
 import { createAddress, createServer } from "./public-address.ts";
 
@@ -40,7 +40,7 @@ function createPages(
   apiAddress: Output<string>,
   logs: LogGroup,
 ): Output<string> {
-  const role = functionRole(stack, accountId, "web");
+  const role = appRole(stack, accountId, "web", "lambda.amazonaws.com");
   const rights = new RolePolicy("web", {
     role: role.name,
     policy: jsonStringify({
@@ -233,9 +233,5 @@ export function createWebsite(
     { dependsOn: blocked },
   );
 
-  return {
-    address: interpolate`https://${distribution.domainName}`,
-    pagesAddress,
-    bucket: bucket.bucket,
-  };
+  return { address: interpolate`https://${distribution.domainName}`, bucket: bucket.bucket };
 }
