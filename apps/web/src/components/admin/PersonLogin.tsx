@@ -82,7 +82,7 @@ function NoLogin({ page, today, onChanged, onReload }: Props) {
           <div className="flex">
             <StatusBadge tone="warning">{inv("pending")}</StatusBadge>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2">
             <ReadOnlyField
               label={inv("created")}
               emptyText=""

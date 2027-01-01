@@ -107,6 +107,8 @@ export async function createAdminInvitation(
     }
     const problem = error as
       { code?: string; errors?: { pointer?: string; code: string }[] } | undefined;
+    if (response.status === 409 && problem?.code === "invitation_not_pending")
+      return { kind: "ended" } as const;
     if (response.status === 422) {
       const field = problem?.errors?.[0];
       if (field?.pointer === "/check" && field.code === "invalid_value")

@@ -62,10 +62,8 @@ async function cleanLauri() {
   await db.query("DELETE FROM local_identities WHERE email = $1", [EMAIL]);
 }
 
-async function captured() {
-  const response = await fetch(
-    `${capture}/api/v1/search?query=${encodeURIComponent(`to:${EMAIL}`)}`,
-  );
+async function captured(to = EMAIL) {
+  const response = await fetch(`${capture}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`);
   assert.ok(response.ok);
   return (await response.json()).messages ?? [];
 }
@@ -114,7 +112,9 @@ async function checkLanding(token, heading, accept = false) {
 it("AC-ADM-024 and AC-ADM-028: the request, verification, invitation and own-login flow", async () => {
   await withRequestRestored(db, VEETI_REQUEST, () =>
     signedInAs(browser, "Kaisa Nieminen", web, async (page) => {
-      await page.goto(`${origin}/yllapito/pyynnot`, { waitUntil: "networkidle" });
+      await section(page, "Pääkäyttäjän päätöstä odottaa")
+        .getByRole("link", { name: "2 huoltajapyyntöä" })
+        .click();
       await page.getByRole("button", { name: /Hyväksy.*Veeti Laine/ }).click();
       const box = page.getByRole("dialog", { name: "Hyväksytäänkö Heidi Laine huoltajaksi?" });
       await box.getByText("Puhelimitse", { exact: true }).click();
@@ -162,6 +162,14 @@ it("AC-ADM-024 and AC-ADM-028: the request, verification, invitation and own-log
       await login(page).getByText("22.11.2026", { exact: true }).waitFor();
       await login(page).getByText("6.12.2026", { exact: true }).waitFor();
       assert.ok(!(await login(page).innerText()).includes(EMAIL));
+      if (snapshots) {
+        await mkdir(snapshots, { recursive: true });
+        for (const viewport of [phone, web]) {
+          await page.setViewportSize(viewport);
+          await login(page).evaluate((element) => element.scrollIntoView({ block: "center" }));
+          await page.screenshot({ path: `${snapshots}/kutsu-odottaa-${viewport.width}.png` });
+        }
+      }
 
       const next = await capturedLink(() => create(page, "Uusi kutsu"));
       await checkLanding(first, "Kutsu on peruttu");
@@ -189,6 +197,7 @@ it("AC-ADM-024 and AC-ADM-028: the request, verification, invitation and own-log
       }
       assert.equal(
         await history(page)
+          .getByRole("table")
           .getByText(/Kutsu omiin tunnuksiin tehtiin.*Puhelimitse/)
           .count(),
         4,
@@ -196,6 +205,7 @@ it("AC-ADM-024 and AC-ADM-028: the request, verification, invitation and own-log
       assert.ok(!(await history(page).innerText()).includes(EMAIL));
 
       await openPerson(page, SOFIA, "Sofia Lindqvist");
+      const usedBefore = (await captured(USED)).length;
       await button(login(page), "Kutsu omiin tunnuksiin").click();
       await box
         .getByText("Huoltajien oikeudet säilyvät. Huoltajille kerrotaan kutsusta.")
@@ -208,6 +218,7 @@ it("AC-ADM-024 and AC-ADM-028: the request, verification, invitation and own-log
         .getByText("Tällä osoitteella on jo tunnus. Anna osoite, jolla ei ole tunnusta.")
         .waitFor();
       assert.equal((await api(`users/${SOFIA}`)).data.claimInvitation, null);
+      assert.equal((await captured(USED)).length, usedBefore);
     });
   } finally {
     await cleanLauri();
@@ -220,11 +231,6 @@ for (const viewport of [phone, web]) {
       await openPerson(page, SOFIA, "Sofia Lindqvist");
       const trigger = button(login(page), "Kutsu omiin tunnuksiin");
       await assertFineAt(page);
-      if (snapshots) {
-        await mkdir(snapshots, { recursive: true });
-        await trigger.scrollIntoViewIfNeeded();
-        await page.screenshot({ path: `${snapshots}/tunnus-${viewport.width}.png` });
-      }
       await trigger.press("Enter");
       const box = dialog(page);
       await box.getByLabel("Miten tarkistit osoitteen?").first().waitFor();

@@ -282,6 +282,8 @@ When she uses an address that belongs to an account for Sofia Lindqvist
 Then the page says so, and nothing is sent
 ```
 
+The [browser tests](../../tools/e2e/admin-invitations.test.mjs) follow the highlight to Pyynnöt, check the approval in the person's change history, and make, replace, revoke, expire and accept an invitation. The Administrator enters an address for each replacement because the previous address is hidden. The invitation link is read only from the local test capture. The [notification tests](../../apps/api/test/integration/family-notifications.test.ts) check the recipient rules using the captured transport.
+
 ## 8. Notifications
 
 - **`NTF-ID-009`** (a guardian request was made) goes to Administrators only when the request waits for one (BR-NTF-014, Q213). It is sent when the request is made; one that starts to wait later shows only in the highlight.
