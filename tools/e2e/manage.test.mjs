@@ -1143,6 +1143,7 @@ describe("competition staff", () => {
 
       await page.getByRole("button", { name: "Lisää JudoShiai-operaattori" }).press("Enter");
       const dialog = page.getByRole("dialog", { name: "Lisää henkilö henkilöstöön" });
+      await dialog.waitFor();
       assert.deepEqual(await dialog.getByLabel("Rooli").locator("option").allTextContents(), [
         "Kilpailuvastaava",
         "JudoShiai-operaattori",

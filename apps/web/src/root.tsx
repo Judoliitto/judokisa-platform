@@ -17,6 +17,7 @@ import { TIME_ZONE, localeFromPath } from "./i18n/locale";
 import { loadTexts, messagesFor, textUrls } from "./i18n/texts";
 import type { Route } from "./+types/root";
 import styles from "./app.css?url";
+import keptFonts from "./kept-fonts.js?url&no-inline";
 
 export const links: Route.LinksFunction = () => [
   { rel: "stylesheet", href: styles },
@@ -53,12 +54,15 @@ export function Layout({ children }: { children: ReactNode }) {
   const site = useRouteLoaderData<typeof loader>("root");
   const testSite = site?.testSite ?? false;
   return (
-    <html lang={locale}>
+    // `data-fonts` may be there before React is (kept-fonts.js).
+    <html lang={locale} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         {testSite && <meta name="robots" content="noindex, nofollow" />}
         <Meta />
+        {/* `async` puts it first in the head, and a first visit doesn't wait for it. */}
+        <script async src={keptFonts} />
         <Links />
         {textUrls(pathname).map((href) => (
           <link key={href} rel="preload" as="fetch" crossOrigin="anonymous" href={href} />

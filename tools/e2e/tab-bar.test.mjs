@@ -6,7 +6,7 @@ import { after, before, describe, it } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import { chromium } from "playwright";
 import { localEnv, port } from "../dev/lib.mjs";
-import { setTextSize } from "./checks.mjs";
+import { fontsReady, setTextSize } from "./checks.mjs";
 
 const origin = `http://localhost:${String(port(localEnv(), "JUDOKISA_WEB_PORT"))}`;
 const path = "/kilpailut/tampereen-talvijudo-2026/kilpailijat";
@@ -41,7 +41,7 @@ async function withList({ width, height, text }, run) {
     await setTextSize(page, text);
     await page.goto(origin + path, { waitUntil: "networkidle" });
     await page.getByRole("searchbox", { name: "Hae nimellä" }).waitFor();
-    await page.evaluate(() => document.fonts.ready);
+    await fontsReady(page);
     await run(page);
   } finally {
     await context.close();
@@ -149,7 +149,7 @@ async function withEntries({ width, height }, run) {
     await page.waitForURL(origin + "/omat");
     await page.goto(origin + entries, { waitUntil: "networkidle" });
     await page.getByRole("table", { name: "Kilpailijat" }).waitFor();
-    await page.evaluate(() => document.fonts.ready);
+    await fontsReady(page);
     await run(page);
   } finally {
     await context.close();
