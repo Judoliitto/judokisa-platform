@@ -7,10 +7,19 @@ import { fileURLToPath } from "node:url";
 
 const e2e = fileURLToPath(new URL("../e2e", import.meta.url));
 
-/** Files grouped to take about as long; the last part runs every file not named here. */
+/**
+ * Files grouped so that the parts take about as long, by their times in CI's logs (#1090).
+ * The last part runs every file not named here: new files land there, so it starts lighter.
+ */
 const named = [
-  ["pages.test.mjs"],
-  ["registration.test.mjs", "entries.test.mjs", "navigation.test.mjs"],
+  ["pages.test.mjs", "manage.test.mjs", "profile.test.mjs", "search.test.mjs"],
+  [
+    "entries.test.mjs",
+    "registration.test.mjs",
+    "competitor-slice.test.mjs",
+    "navigation.test.mjs",
+    "back-to-list.test.mjs",
+  ],
 ];
 
 export const shardCount = named.length + 1;
