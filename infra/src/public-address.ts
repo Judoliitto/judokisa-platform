@@ -38,7 +38,8 @@ export function createServer(
       architectures: ["arm64"],
       handler: settings.handler,
       code: new asset.AssetArchive(files),
-      memorySize: 1024,
+      // One whole processor (#1083).
+      memorySize: 1769,
       // Less than the 30 seconds that API Gateway waits.
       timeout: 25,
       loggingConfig: { logFormat: "JSON", logGroup: settings.logs.name },

@@ -125,6 +125,25 @@ for (const environment of environments) {
   });
 }
 
+// 1769 MB gives a function one whole processor, which shortens a cold start (#1083).
+test("the website and the API have a whole processor, and the database functions keep 512 MB", async () => {
+  for (const environment of environments) {
+    const resources = await offlineStack(environment);
+    const sizes = Object.fromEntries(
+      resources
+        .filter(({ type }) => type === "aws:lambda/function:Function")
+        .map(({ name, props }) => [name, props.memorySize]),
+    );
+    assert.deepEqual(sizes, {
+      api: 1769,
+      web: 1769,
+      "database-check": 512,
+      "database-setup": 512,
+      ...(environment === "staging" && { "database-reset": 512 }),
+    });
+  }
+});
+
 test("staging tells about its costs, and the receiver's address is a secret", async () => {
   const resources = await offlineStack("staging");
   const [budget, ...others] = resources.filter(({ type }) => type === "aws:budgets/budget:Budget");
