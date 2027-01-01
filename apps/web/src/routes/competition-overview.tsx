@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { CapacityBar, Link, Notice, RegistrationPanel } from "@judokisa/ui";
 import { data, useRouteLoaderData } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
+import { PAGE_CACHE } from "../lib/cache";
 import {
   PANEL_TONE,
   competitionPath,
@@ -27,6 +28,10 @@ import type { Route } from "./+types/competition-overview";
 // competition comes from the page's layout route (routes/competition.tsx).
 
 export const handle = { tab: "overview" };
+
+export function headers() {
+  return { "Cache-Control": PAGE_CACHE.minute };
+}
 
 export async function loader({ params }: Route.LoaderArgs) {
   const [{ data: categories, response }, resultCounts] = await Promise.all([

@@ -11,6 +11,7 @@ import { useEffect, useRef } from "react";
 import { Form, useLocation, useNavigate } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
 import { LinkPreview } from "../components/LinkPreview";
+import { PAGE_CACHE } from "../lib/cache";
 import { webConfig } from "../lib/config.server";
 import { serverApi } from "../lib/api.server";
 import {
@@ -66,6 +67,10 @@ async function listPast(filters: FilterQuery, all: boolean) {
   });
   if (!data) throw new Error(`listCompetitions answered ${String(response.status)}`);
   return { items: data.items, more: data.nextCursor !== null };
+}
+
+export function headers() {
+  return { "Cache-Control": PAGE_CACHE.minute };
 }
 
 export async function loader({ request }: Route.LoaderArgs) {

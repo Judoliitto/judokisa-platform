@@ -691,6 +691,8 @@ describe("The family's registration", () => {
     const competitors = "/kilpailut/tampereen-talvijudo-2026/kilpailijat";
     const publicText = async (page) => {
       await page.goto(origin + competitors, { waitUntil: "networkidle" });
+      // The browser may keep the page for a minute (api/conventions.md §10): read what it is now.
+      await page.reload({ waitUntil: "networkidle" });
       // The table and the phone's list are both in the page's text.
       return page.getByRole("main").textContent();
     };
