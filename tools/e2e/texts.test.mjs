@@ -126,6 +126,31 @@ describe("the texts that a page loads", () => {
     });
   });
 
+  it("are asked for once when the page's data was fetched before the tap", async () => {
+    await withPage(async (page) => {
+      await open(page, "/kirjaudu");
+      await choosePersona(page, "Leena Virtanen");
+      await page.waitForURL(origin + "/omat");
+      await open(page, "/seurat");
+      await mark(page);
+      const asked = [];
+      page.on("request", (request) => asked.push(new URL(request.url())));
+      const manageTexts = () =>
+        asked.filter((url) => /\/fi\.manage(-[\w-]{8})?\.json$/.test(url.pathname)).length;
+
+      const link = banner(page).getByRole("link", { name: "Omat" });
+      const prefetched = page.waitForResponse((response) => response.url().includes("/omat.data"));
+      await link.hover();
+      await prefetched;
+      assert.equal(manageTexts(), 0, "the texts come with the move, not with the early fetch");
+      await link.click();
+      await page.waitForURL(origin + "/omat");
+      await page.waitForLoadState("networkidle");
+      assert.equal(manageTexts(), 1);
+      assert.ok(await sameDocument(page), "the page changed in the browser");
+    });
+  });
+
   it("come with an administration page that is moved to in the browser", async () => {
     await withPage(async (page, { texts }) => {
       await open(page, "/kirjaudu");

@@ -11,7 +11,8 @@
     "otherLanguageName": "Suomi",
     "back": "Back",
     "backTo": "Back: {name}",
-    "competition": "Competition"
+    "competition": "Competition",
+    "loadingPage": "Loading page"
   },
   "home": {
     "title": "Judokisa – Finnish Judo Federation competitions",

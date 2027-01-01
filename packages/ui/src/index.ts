@@ -74,6 +74,7 @@ export { isoFromFinnishDate } from "./finnish-date.ts";
 export { HiddenField, type HiddenFieldProps } from "./HiddenField.tsx";
 export { IconButton, type IconButtonProps, type IconButtonVariant } from "./IconButton.tsx";
 export { Link, type LinkProps, type LinkVariant } from "./Link.tsx";
+export { NavigationProgress, type NavigationProgressProps } from "./NavigationProgress.tsx";
 export { Notice, type NoticeProps, type NoticeTone } from "./Notice.tsx";
 export { PageShell, type PageBack, type PageShellProps } from "./PageShell.tsx";
 export { BottomNav, type BottomNavProps } from "./BottomNav.tsx";

@@ -1,7 +1,21 @@
 import { SessionContext, useSession } from "../lib/session";
 import { type ReactNode, useEffect, useState } from "react";
-import { useHref, useLocation, useMatches, useNavigate, useParams } from "react-router";
-import { Link, PageShell, RouterProvider, type NavigationSession } from "@judokisa/ui";
+import {
+  PrefetchPageLinks,
+  useHref,
+  useLocation,
+  useMatches,
+  useNavigate,
+  useNavigation,
+  useParams,
+} from "react-router";
+import {
+  Link,
+  NavigationProgress,
+  PageShell,
+  RouterProvider,
+  type NavigationSession,
+} from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
 import { isLocale, languageSwitchHref, pathInLocale, type Locale } from "../i18n/locale";
 import { AdminTasksContext, useAdminTasks } from "../lib/admin-tasks";
@@ -18,6 +32,7 @@ import {
   staffTask,
 } from "../lib/navigation";
 import { useCameFrom } from "./use-came-from";
+import { useLinkIntent } from "./use-link-intent";
 import { AdminTabs } from "./admin/AdminTabs";
 import { TaskBarContext } from "../lib/task-bar";
 
@@ -41,6 +56,9 @@ export function AppShell({
   const navigate = useNavigate();
   const location = useLocation();
   const { pathname, search } = location;
+  // The next page is loading: `location` is its address until it is shown.
+  const isPending = useNavigation().location !== undefined;
+  const intended = useLinkIntent(location.key);
   const matches = useMatches();
   const page = pageHandle(matches);
   const params = useParams();
@@ -109,9 +127,19 @@ export function AppShell({
           createAccountHref: accountPath(locale),
         };
 
+  // Beside the frame: the sign that a tapped page is on its way, and the early fetch of the page
+  // of a link that the reader has reached for.
+  const navigation = (
+    <>
+      <NavigationProgress isPending={isPending} label={t("common.loadingPage")} />
+      {intended !== null && <PrefetchPageLinks key={intended} page={intended} />}
+    </>
+  );
+
   if (page.ownFrame) {
     return (
       <RouterProvider navigate={(path, options) => void navigate(path, options)} useHref={useHref}>
+        {navigation}
         {children}
       </RouterProvider>
     );
@@ -119,6 +147,7 @@ export function AppShell({
 
   return (
     <RouterProvider navigate={(path, options) => void navigate(path, options)} useHref={useHref}>
+      {navigation}
       <PageShell
         skipLinkLabel={t("common.skipToContent")}
         home={{ href: homePath(locale), label: t("common.homeLink") }}

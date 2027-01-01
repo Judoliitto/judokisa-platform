@@ -1,14 +1,14 @@
 {
   "staging": {
     "js": {
-      "calendar": 264782,
-      "competition": 267565,
-      "competitors": 267966,
-      "results": 268070,
-      "class": 266696,
-      "competitor": 265616,
-      "clubs": 262432,
-      "search": 264532
+      "calendar": 269008,
+      "competition": 271781,
+      "competitors": 272186,
+      "results": 272292,
+      "class": 270917,
+      "competitor": 269837,
+      "clubs": 266649,
+      "search": 268751
     },
     "times": {
       "darwin-arm64": {
@@ -48,6 +48,44 @@
         "ttfb:clubs": 129,
         "ttfb:competition-search": 59,
         "ttfb:competitor-search": 439
+      },
+      "github-actions": {
+        "content:calendar": 1000,
+        "jumps:calendar": 0,
+        "attached:calendar": 3193,
+        "content:competition": 1240,
+        "jumps:competition": 0.001,
+        "attached:competition": 3392,
+        "content:competitors": 1340,
+        "jumps:competitors": 0.001,
+        "attached:competitors": 3758,
+        "content:results": 1400,
+        "jumps:results": 0.002,
+        "attached:results": 3769,
+        "content:class": 992,
+        "jumps:class": 0.001,
+        "attached:class": 3184,
+        "content:competitor": 968,
+        "jumps:competitor": 0.001,
+        "attached:competitor": 3095,
+        "content:clubs": 952,
+        "jumps:clubs": 0,
+        "attached:clubs": 3026,
+        "content:search": 1132,
+        "jumps:search": 0,
+        "attached:search": 3148,
+        "tap:calendar-competition": 769,
+        "tap:competition-competitors": 1099,
+        "tap:results-class": 812,
+        "ttfb:competitions": 399,
+        "ttfb:competition": 172,
+        "ttfb:competitors": 437,
+        "ttfb:results": 427,
+        "ttfb:class-results": 183,
+        "ttfb:competitor": 238,
+        "ttfb:clubs": 189,
+        "ttfb:competition-search": 366,
+        "ttfb:competitor-search": 732
       }
     }
   }

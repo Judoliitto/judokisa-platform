@@ -1,6 +1,7 @@
 // AC-UI-008 to AC-UI-012 (design-system.md §8): the navigation in a real
 // browser, against the running local stack started with the sample data's "today" (README.md).
-/* global fetch, AbortSignal, document -- Node.js 24 globals; document in the browser */
+/* global fetch, AbortSignal, document, window, performance, MutationObserver, getComputedStyle
+   -- Node.js 24 globals; the rest in the browser */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { after, before, describe, it } from "node:test";
@@ -479,4 +480,124 @@ describe("AC-UI-012 — the account page leads back to Omat only when signed in"
       });
     });
   }
+});
+
+describe("a tap is answered at once (design-system.md §5)", () => {
+  const competition = "/kilpailut/turun-syysjudo-2026";
+  const link = (page) => page.locator(`main a[href="${competition}"]`).first();
+  const sign = (page) => page.locator("[data-navigation-progress]");
+
+  /**
+   * Opens the calendar on a phone and lists what asks for the next page's data. With `isSlow`,
+   * the answer is held back until `answer()`.
+   */
+  async function withCalendar({ isSlow = true, ...options }, run) {
+    const context = await browser.newContext({ viewport: phone, hasTouch: true, ...options });
+    context.setDefaultTimeout(30_000);
+    try {
+      const page = await context.newPage();
+      await open(page, "/?menneet=1");
+      // A prefetch passes Playwright's routes by, so the requests are listened for instead.
+      const asked = [];
+      page.on("request", (request) => {
+        if (new URL(request.url()).pathname === `${competition}.data`) asked.push(request.url());
+      });
+      let answer;
+      const answered = new Promise((resolve) => (answer = resolve));
+      // Playwright's routing stops early fetching, so it is on only where it is needed.
+      if (isSlow) {
+        await page.route(
+          (url) => url.pathname === `${competition}.data`,
+          async (route) => {
+            await answered;
+            await route.continue();
+          },
+        );
+      }
+      return await run(page, { asked, answer });
+    } finally {
+      await context.close();
+    }
+  }
+
+  it("shows the loading sign until the next page is there, and moves nothing", async () => {
+    await withCalendar({}, async (page, { answer }) => {
+      const heading = page.locator("main h1");
+      // Before measuring, so that the tap itself doesn't scroll.
+      await link(page).scrollIntoViewIfNeeded();
+      const before = await heading.boundingBox();
+      await page.evaluate(() => {
+        document.addEventListener("click", () => {
+          const tapped = performance.now();
+          new MutationObserver((records, observer) => {
+            if (!document.querySelector("[data-navigation-progress]")) return;
+            window.signAfter = performance.now() - tapped;
+            observer.disconnect();
+          }).observe(document.body, { childList: true, subtree: true });
+        });
+      });
+
+      await link(page).tap();
+      await sign(page).waitFor();
+      const after = await page.evaluate(() => window.signAfter);
+      assert.ok(after < 200, `the sign came ${String(after)} ms after the tap`);
+      assert.deepEqual(await heading.boundingBox(), before);
+      // A wait that is long enough to notice is said to a screen reader too.
+      const announced = page.locator("[aria-live=polite]", { hasText: fi.common.loadingPage });
+      await announced.waitFor();
+
+      answer();
+      await page.getByRole("heading", { level: 1, name: "Turun Syysjudo 2026" }).waitFor();
+      await sign(page).waitFor({ state: "detached" });
+      assert.equal(await announced.count(), 0);
+    });
+  });
+
+  it("keeps the sign still for who prefers reduced motion", async () => {
+    for (const [reducedMotion, moves] of [
+      ["no-preference", true],
+      ["reduce", false],
+    ]) {
+      await withCalendar({ reducedMotion }, async (page, { answer }) => {
+        await link(page).tap();
+        await sign(page).waitFor();
+        const name = await sign(page)
+          .locator("div")
+          .evaluate((part) => getComputedStyle(part).animationName);
+        assert.equal(name !== "none", moves, `${reducedMotion}: ${name}`);
+        answer();
+      });
+    }
+  });
+
+  it("fetches the next page for a finger held on its link, but not for a swipe", async () => {
+    await withCalendar({ isSlow: false }, async (page, { asked }) => {
+      const session = await page.context().newCDPSession(page);
+      await link(page).scrollIntoViewIfNeeded();
+      const box = await link(page).boundingBox();
+      const point = { x: box.x + 20, y: box.y + box.height / 2 };
+      const touch = (type, ...touchPoints) =>
+        session.send("Input.dispatchTouchEvent", { type, touchPoints });
+
+      // A swipe that starts on the link, as when scrolling the list.
+      await touch("touchStart", point);
+      for (let step = 1; step <= 6; step += 1) {
+        await touch("touchMove", { x: point.x, y: point.y - step * 30 });
+      }
+      await touch("touchEnd");
+      await sleep(500);
+      assert.deepEqual(asked, []);
+
+      await link(page).scrollIntoViewIfNeeded();
+      const again = await link(page).boundingBox();
+      await touch("touchStart", { x: again.x + 20, y: again.y + again.height / 2 });
+      const deadline = Date.now() + 10_000;
+      while (asked.length === 0) {
+        assert.ok(Date.now() < deadline, "nothing was fetched while the finger was on the link");
+        await sleep(50);
+      }
+      assert.equal(new URL(page.url()).pathname, "/");
+      await touch("touchCancel");
+    });
+  });
 });
