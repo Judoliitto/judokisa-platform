@@ -134,6 +134,25 @@ describe("The code of the dialogs", () => {
       await valikko(page).waitFor();
     });
   });
+
+  it("brings the account menu by itself once there is a connection again", async () => {
+    await withPage(web, async (page) => {
+      const account = page.getByRole("banner").getByRole("button", { name: /Leena Virtanen/ });
+      let refused = 0;
+      await page.route(/AccountMenu/, (route) => {
+        refused += 1;
+        return route.abort();
+      });
+      await open(page, "/kirjaudu");
+      await page.getByRole("button", { name: "Leena Virtanen" }).click();
+      await arriveOnOmat(page);
+      assert.equal(await account.count(), 0);
+      assert.ok(refused > 0);
+      await page.unroute(/AccountMenu/);
+      await account.click();
+      await page.getByRole("menuitem", { name: "Kirjaudu ulos" }).waitFor();
+    });
+  });
 });
 
 describe("AC-UI-009 — Valikko by keyboard", () => {
