@@ -1,14 +1,14 @@
 {
   "staging": {
     "js": {
-      "calendar": 173392,
-      "competition": 174914,
-      "competitors": 183437,
-      "results": 177248,
-      "class": 183741,
-      "competitor": 177045,
-      "clubs": 169232,
-      "search": 175827
+      "calendar": 175224,
+      "competition": 176754,
+      "competitors": 186076,
+      "results": 179289,
+      "class": 185925,
+      "competitor": 179347,
+      "clubs": 170623,
+      "search": 177747
     },
     "times": {
       "darwin-arm64": {
