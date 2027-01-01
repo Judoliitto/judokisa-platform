@@ -59,7 +59,7 @@ describe("ConfirmDialog", () => {
     await keyboard.tab();
     const opener = screen.getByRole("button", { name: "Avaa" });
     await keyboard.keyboard("{Enter}");
-    const dialog = screen.getByRole("alertdialog", { name: labels.title });
+    const dialog = await screen.findByRole("alertdialog", { name: labels.title });
     await waitFor(() => {
       assert.ok(dialog.contains(document.activeElement));
     });
@@ -80,6 +80,7 @@ describe("ConfirmDialog", () => {
     render(h(Page, { onConfirm: () => (confirmed += 1) }));
     const keyboard = user();
     await keyboard.click(screen.getByRole("button", { name: "Avaa" }));
+    await screen.findByRole("alertdialog");
     const confirm = () => button(screen.getByRole("button", { name: labels.confirmLabel }));
     const field = () => screen.getByRole("textbox", { name: /Vahvista/ });
 

@@ -85,7 +85,7 @@ describe("The administration in the navigation", () => {
       const [menu] = screen.getAllByRole("button", { name: "Valikko" });
       assert.ok(menu);
       await user().click(menu);
-      assert.ok(screen.getByRole("dialog", { name: "Valikko" }));
+      assert.ok(await screen.findByRole("dialog", { name: "Valikko" }));
       assert.equal(screen.queryByRole("link", { name: "Ylläpito" }), null);
     });
   }
@@ -99,7 +99,7 @@ describe("The administration in the navigation", () => {
     assert.ok(opener);
     opener.focus();
     await keyboard.keyboard("{Enter}");
-    const dialog = within(screen.getByRole("dialog", { name: "Valikko" }));
+    const dialog = within(await screen.findByRole("dialog", { name: "Valikko" }));
     const [first] = dialog.getAllByRole("list");
     assert.ok(first);
     const rows = within(first).getAllByRole("link");

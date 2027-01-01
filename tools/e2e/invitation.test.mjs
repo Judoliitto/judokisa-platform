@@ -120,9 +120,12 @@ async function invite(page) {
   await open(page, "/omat/henkilot");
   return newToken(async () => {
     const card = eetusCard(page);
-    await card.getByRole("button", { name: /^(Kutsu omiin tunnuksiin|Uusi kutsu)/ }).click();
-    const dialog = page.getByRole("dialog");
-    if (await dialog.isVisible()) {
+    const opener = card.getByRole("button", { name: /^(Kutsu omiin tunnuksiin|Uusi kutsu)/ });
+    // A new invitation in place of an earlier one goes to the same address, without the form.
+    const asksAddress = !(await opener.innerText()).startsWith("Uusi kutsu");
+    await opener.click();
+    if (asksAddress) {
+      const dialog = page.getByRole("dialog");
       await dialog.getByLabel("Kutsuttavan sähköpostiosoite").fill(EMAIL);
       await button(dialog, "Tee kutsu").click();
     }

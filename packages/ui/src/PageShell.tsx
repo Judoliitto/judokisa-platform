@@ -2,11 +2,11 @@ import { useState, type ReactNode } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import logoColour from "../assets/brand/judoliitto-logo-rgb.svg";
 import logoWhite from "../assets/brand/judoliitto-logo-white.svg";
-import { AccountMenu } from "./AccountMenu.tsx";
 import { BottomNav } from "./BottomNav.tsx";
 import { CountBadge, type CountBadgeProps } from "./CountBadge.tsx";
 import { cx } from "./classes.ts";
 import { ChevronLeft, Menu, Search } from "./icons.ts";
+import { lazyPart, useLazyPart } from "./lazy-part.ts";
 import { Link } from "./Link.tsx";
 import {
   visibleLinks,
@@ -98,12 +98,17 @@ function Logo({ className }: { className: string }) {
   );
 }
 
+// Only a signed-in reader has it. Until its code is here, its room in the header is empty, as it
+// is until the session is restored.
+const accountMenu = lazyPart(async () => (await import("./AccountMenu.tsx")).AccountMenu);
+
 const CONTAINER =
   "mx-auto flex min-h-14 max-w-page flex-wrap items-center gap-x-6 px-4 lg:min-h-18 lg:px-10 lg:max-xl:gap-x-4";
 
 /** The web header's links, Haku, language and account (§5.3). The same signed in and out. */
 function WebNavigation(props: NavigationProps & { navLabel: string }) {
   const { links, section, currentHref, session, language, labels, navLabel, adminCount } = props;
+  const AccountMenu = useLazyPart(accountMenu, session?.state === "signedIn");
   // The header is the same for every visitor, so the cached page is right for all. Only the
   // administration is added once the session is known, last, so that no other link moves.
   const everyone = visibleLinks(links, undefined);
@@ -164,12 +169,14 @@ function WebNavigation(props: NavigationProps & { navLabel: string }) {
         {session && (
           <div className="@container flex max-w-account min-w-20 flex-1 justify-end">
             {session.state === "signedIn" ? (
-              <AccountMenu
-                links={links}
-                currentHref={currentHref}
-                session={session}
-                labels={labels}
-              />
+              AccountMenu && (
+                <AccountMenu
+                  links={links}
+                  currentHref={currentHref}
+                  session={session}
+                  labels={labels}
+                />
+              )
             ) : (
               <Link variant="accent" href={session.signInHref}>
                 <span className="unskew-control">{labels.signIn}</span>

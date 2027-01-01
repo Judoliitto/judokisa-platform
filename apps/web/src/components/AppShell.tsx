@@ -33,6 +33,7 @@ import {
 } from "../lib/navigation";
 import { useCameFrom } from "./use-came-from";
 import { useLinkIntent } from "./use-link-intent";
+import { usePageScripts } from "./use-page-scripts";
 import { AdminTabs } from "./admin/AdminTabs";
 import { TaskBarContext } from "../lib/task-bar";
 
@@ -57,8 +58,10 @@ export function AppShell({
   const location = useLocation();
   const { pathname, search } = location;
   // The next page is loading: `location` is its address until it is shown.
-  const isPending = useNavigation().location !== undefined;
+  const opening = useNavigation().location?.pathname;
+  const isPending = opening !== undefined;
   const intended = useLinkIntent(location.key);
+  usePageScripts(opening);
   const matches = useMatches();
   const page = pageHandle(matches);
   const params = useParams();
