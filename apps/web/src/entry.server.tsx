@@ -9,8 +9,10 @@ import {
   isRouteErrorResponse,
   ServerRouter,
   type EntryContext,
+  type HandleDataRequestFunction,
   type HandleErrorFunction,
 } from "react-router";
+import { guardCache } from "./lib/cache";
 import { webConfig } from "./lib/config.server";
 
 export const streamTimeout = 5_000;
@@ -31,13 +33,22 @@ export const handleError: HandleErrorFunction = (error, { request }) => {
   logError(error);
 };
 
+/** The data that React Router fetches on a move between pages is cached as the page is. */
+export const handleDataRequest: HandleDataRequestFunction = (response, { request }) => {
+  guardCache(request, response.status, response.headers);
+  return response;
+};
+
 export default function handleRequest(
   request: Request,
   status: number,
   headers: Headers,
   context: EntryContext,
 ): Response | Promise<Response> {
-  if (request.method.toUpperCase() === "HEAD") return new Response(null, { status, headers });
+  if (request.method.toUpperCase() === "HEAD") {
+    guardCache(request, status, headers);
+    return new Response(null, { status, headers });
+  }
 
   return new Promise((resolve, reject) => {
     let responseStatus = status;
@@ -56,6 +67,7 @@ export default function handleRequest(
             },
           });
           headers.set("Content-Type", "text/html");
+          guardCache(request, responseStatus, headers);
           pipe(body);
           resolve(
             new Response(createReadableStreamFromReadable(body), {

@@ -18,6 +18,7 @@ import { useLocale, useTranslations } from "use-intl";
 import { LinkPreview } from "../components/LinkPreview";
 import { pathInLocale } from "../i18n/locale";
 import { serverApi } from "../lib/api.server";
+import { PAGE_CACHE } from "../lib/cache";
 import { useViewKey } from "../lib/came-from";
 import { competitionPath, inLocale } from "../lib/competition";
 import { competitionBack, type PageHandle } from "../lib/navigation";
@@ -51,6 +52,10 @@ export const handle: PageHandle & { tab: "results" } = {
   back: competitionBack,
   listName: () => "competitionResults.heading",
 };
+
+export function headers() {
+  return { "Cache-Control": PAGE_CACHE.live };
+}
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const competition = await serverApi.GET("/competitions/{competitionKey}", {
