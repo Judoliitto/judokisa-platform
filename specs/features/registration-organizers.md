@@ -95,11 +95,11 @@ Late entries and staff changes use `createEntries` and `updateEntry` from regist
 |---|---|---|
 | `BR-REG-101` | Holders of `registration.view_all` (Administrators, the competition's Competition Managers and Competition Responsibles) see every entry of the competition in every status, with contact details, extra values, flags, registrant and `registered_via` | §4.3, §2.7 |
 | `BR-REG-102` | Flags are shown to organizers on each entry and never block anything. Eligibility, licence, missing date of birth, missing required extra values and pending kata confirmation are always current; duplicate and reversed-name findings come from the latest Analyze minus dismissed ones | §4.3, §5 License Validation |
-| `BR-REG-103` | The competition's Competition Managers and Administrators may change any field of an entry and withdraw it at any time until the competition is completed, regardless of the registrant-side deadlines. A Competition Responsible sees but doesn't change entries (Q47). When they are also the registrant side of the entry (their own, their child's, their club member's), they act as the registrant side while it may make the change (registration.md BR-REG-017, BR-REG-019, BR-REG-020), and as staff only when nobody but staff may. Everything that depends on the role follows from that: the audit entry's `via`, NTF-REG-004 and required extra fields | §4.3, §2.7, §2.8, Q47 |
-| `BR-REG-104` | In manual promotion mode, and in automatic mode after `changes_allowed_until`, a Competition Manager or Administrator promotes waitlisted entries by hand, in any order, while a place is free. Promotion sends NTF-REG-003 | §4.3, Q86 |
-| `BR-REG-105` | Competition Managers and Administrators may create entries in a published competition at any time until it is completed, whether registration is open or not (late entries). Extra fields are not required for staff entries | §4.3 |
-| `BR-REG-106` | A Competition Manager or Administrator may add a person who is not in Judokisa, to register them in their competition: name, date of birth, gender, nationality and club (a typed club creates a pending club, BR-CLB-002). The details are matched like a sign-up (BR-ID-013); on a match the staff member chooses the existing person or confirms a new one, and several matches open a `duplicate_person` review item. The new Person has `created_via = staff`; the staff member gets no rights over them beyond their competition | §4.3, Q89 |
-| `BR-REG-107` | When the competition or category is full, a Competition Manager or Administrator may still register or promote an entry by saying so (`overCapacity`). The entry is registered, marked `over_capacity`, and counts towards capacity from then on | §4.3, Q87 |
+| `BR-REG-103` | The competition's Competition Managers and Competition Responsibles, and Administrators, may change any field of an entry and withdraw it at any time until the competition is completed, regardless of the registrant-side deadlines. When they are also the registrant side of the entry (their own, their child's, their club member's), they act as the registrant side while it may make the change (registration.md BR-REG-017, BR-REG-019, BR-REG-020), and as staff only when nobody but staff may. Everything that depends on the role follows from that: the audit entry's `via`, NTF-REG-004 and required extra fields | §4.3, §2.7, §2.8, Q225 |
+| `BR-REG-104` | In manual promotion mode, and in automatic mode after `changes_allowed_until`, a Competition Manager, Competition Responsible or Administrator promotes waitlisted entries by hand, in any order, while a place is free. Promotion sends NTF-REG-003 | §4.3, Q86, Q225 |
+| `BR-REG-105` | Competition Managers, Competition Responsibles and Administrators may create entries in a published competition at any time until it is completed, whether registration is open or not (late entries). Extra fields are not required for staff entries | §4.3 |
+| `BR-REG-106` | A Competition Manager, Competition Responsible or Administrator may add a person who is not in Judokisa, to register them in their competition: name, date of birth, gender, nationality and club (a typed club creates a pending club, BR-CLB-002). The details are matched like a sign-up (BR-ID-013); on a match the staff member chooses the existing person or confirms a new one, and several matches open a `duplicate_person` review item. The new Person has `created_via = staff`; the staff member gets no rights over them beyond their competition | §4.3, Q89 |
+| `BR-REG-107` | When the competition or category is full, a Competition Manager or Administrator may still register or promote an entry by saying so (`overCapacity`). A Competition Responsible may not. The entry is registered, marked `over_capacity`, and counts towards capacity from then on | §4.3, Q87 |
 | `BR-REG-108` | Removing is for entries made by mistake: a Competition Manager or Administrator may remove a registered, waitlisted or pending entry. Removed is final, frees its place (BR-REG-015) and sends NTF-REG-101. The entry stays visible to staff and in the audit log | §3 Competitor, Q47 |
 | `BR-REG-109` | A Competition Manager or Administrator marks each participant's licence `valid` or `invalid` (or back to `unchecked`), one or many at a time; who and when are recorded. The mark applies to that entry only. The latest mark from another competition is shown as a hint, never copied | §5 First Version Without SuomiSport Sync |
 | `BR-REG-110` | The manager or an Administrator may close registration (`closed`) or open it (`open`) regardless of the configured times, and return it to the schedule (`none`). The change takes effect at once and is audit-logged. Registrant-side change deadlines are not affected | §4.3 |
@@ -107,7 +107,7 @@ Late entries and staff changes use `createEntries` and `updateEntry` from regist
 | `BR-REG-112` | An organizer may dismiss a duplicate or reversed-name finding for an entry. It stays dismissed until the names, birth date or club it was based on change | §4.3 |
 | `BR-REG-113` | The Excel export holds every entry with status, category, weight class, name, date of birth, gender, nationality, club, grade, licence status, flags, contacts, extra values, registrant and dates. It is generated on request and never stored | §4.4 |
 | `BR-REG-114` | The JudoShiai import file is CSV with the columns of tools/judoshiai-mock.md (last name, first name, birth year, grade, club, country, category, weight class, ID, gender). It holds registered entries of individual categories; the ID column is the entry ID (Q62) in its short form. Names are not hidden in the file; what is shown publicly is decided by Judokisa (Q67). The category column is JudoShiai's class name, the code and weight class without a space (`T18-57`). The ID column holds the entry ID as 26 symbols of Crockford base32, because JudoShiai cuts an ID to 30 characters (results-judoshiai-files.md `BR-RES-036`). Format: UTF-8 without BOM, comma-separated with a header line; typed text can't start a spreadsheet formula (openapi `exportJudoShiaiFile`) | §4.4, §6 JudoShiai, Q62, Q67, Q70 |
-| `BR-REG-115` | A Competition Manager or Administrator may move several individual entries at once to one category and weight class of the same competition. This is how classes with too few competitors are merged. It is possible whenever they may change entries (BR-REG-103), before and after registration closes. Registered and waitlisted entries can be moved and keep their status. Either every entry is moved or none; one changed version refuses the whole move with 412. Selected entries that are already in the target class stay as they are: they get no message and no audit entry | §4.3; Markus, 25.12.2026 |
+| `BR-REG-115` | A Competition Manager, Competition Responsible or Administrator may move several individual entries at once to one category and weight class of the same competition. This is how classes with too few competitors are merged. It is possible whenever they may change entries (BR-REG-103), before and after registration closes. Registered and waitlisted entries can be moved and keep their status. Either every entry is moved or none; one changed version refuses the whole move with 412. Selected entries that are already in the target class stay as they are: they get no message and no audit entry | §4.3; Markus, 25.12.2026 |
 | `BR-REG-116` | The target must exist. A new category or weight class is first added in the category editor (BR-CMP-016). Classes left empty are not deleted, and nothing marks them as merged | §3 Competition Categories, §5 Category Definition Rules |
 | `BR-REG-117` | A move to another category checks eligibility as for a single entry (BR-REG-007): ineligible people need one `acceptWarnings` for the whole move, and their entries are flagged. A person who already has an entry in the target category (BR-REG-010) can't be moved there: 409 `already_entered` names the entries, and the organizer leaves them out or withdraws one of the two entries first. Of two selected entries of one person that would both come to the target category, the one registered later is named (Q149) | §4.3, §5 Category Definition Rules |
 | `BR-REG-118` | When the registered entries moved don't fit the target category's capacity, the move is refused with 409 `category_full` unless it says `overCapacity`; then those beyond it are marked `over_capacity` (BR-REG-107). The free places go to the entries registered first, and an entry that fits in its new category loses an earlier mark (Q149). A move never puts a registered entry on the waiting list. Waitlisted entries moved take no place and keep their place in the queue. After the move, free places are filled as in BR-REG-015, in the old categories and the target alike: under automatic promotion a moved waitlisted entry may be registered at once when its turn comes, otherwise it waits for BR-REG-104 | §4.3, Q87 |
@@ -144,8 +144,8 @@ Verifies: `BR-REG-103`
 Given today is 8.12.2026
 When Leena moves Eetu Lehtinen from P11 -30 to P11 -34
 Then the change is saved and Sanna receives NTF-REG-001
-When a Competition Responsible of the competition tries the same
-Then the request is denied with 403
+When a Competition Responsible of the competition moves him back to P11 -30
+Then the change is saved
 ```
 
 ### `AC-REG-103` — Manual promotion
@@ -253,7 +253,7 @@ Verifies: `BR-REG-114`
 When Leena downloads the JudoShiai file for Tampereen Talvijudo 2026
 Then it has one row per registered individual entry and none for waitlisted or withdrawn ones
 And Eetu Lehtinen's row has his entry ID in the ID column and birth year 2017
-When the JudoShiai Operator of the competition asks for the JudoShiai file
+When Mikko Rantanen, who has no role in the competition, asks for the JudoShiai file
 Then the request is denied with 403
 ```
 
@@ -282,7 +282,9 @@ And the weight classes P11 -30 and P11 -34 still exist
 Given Veeti Laine is registered in P11 -42
 When Leena selects Eetu again together with Veeti and moves them to P11 -38
 Then only Veeti's entry changes, and Sanna receives no new message
-When Mikko or a Competition Responsible tries to move several entries
+When a Competition Responsible moves Veeti back to P11 -42
+Then his entry changes
+When Mikko tries to move several entries
 Then the request is denied with 403
 ```
 
@@ -426,7 +428,8 @@ Promotions by staff send NTF-REG-003; staff changes send NTF-REG-001. A move of 
 
 | Question | Working assumption built | Affects |
 |---|---|---|
-| Q47 — Who removes entries (answered) | Competition Manager and Administrator | BR-REG-103, BR-REG-108 |
+| Q47 — Who removes entries (answered) | Competition Manager and Administrator | BR-REG-108 |
+| Q225 — What a Competition Responsible does with entries (answered) | Adds, changes, moves, promotes and withdraws; doesn't remove or go over capacity | BR-REG-103 to BR-REG-107, BR-REG-115 |
 | Q62 — Entry ID in the JudoShiai file (answered) | Yes | BR-REG-114 |
 | Q67 — Hidden names in JudoShiai (answered) | Judokisa decides; the file carries names | BR-REG-114 |
 | Q70 — Who downloads the JudoShiai file (answered) | Same as `registration.view_all` | BR-REG-114 |

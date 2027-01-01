@@ -40,14 +40,14 @@ Authenticated — Club Representative
 ├── Pending guardian-link vouch requests
 └── Club representatives (approve new)
 
-Authenticated — Competition staff (Manager / Responsible / Video Operator) and Admin
+Authenticated — Competition staff (Manager / Responsible) and Admin
 ├── Competition management
 │   ├── Create competition; publish / cancel / complete
 │   ├── Edit competition details, key facts & categories
 │   ├── Staffing view & referees (suggestions, invite, open calls, responses, attendance)
 │   ├── Competitor registrations (view, flag, license check, analyze, waiting list, close / reopen)
 │   ├── Info pages & files (standard set, copy from previous year, notify registrants)
-│   ├── Video streams & layout (Video Operator)
+│   ├── Video streams & layout
 │   ├── Results upload status (JudoShiai connection, last update, errors)
 │   └── SFTP users & SSH keys — legacy, on hold
 ├── Referee management (Coordinator / Commission / Admin)

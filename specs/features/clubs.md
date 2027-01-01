@@ -100,7 +100,8 @@ These operations go into `api/openapi.yaml` when this spec is approved. The `clu
 | Join a club | Form | Club picker with search. "My club isn't listed" lets the user type a name (BR-CLB-002); it comes with the club representatives' tools, not with "My clubs" (delivery-plan.md, Parked slices) | F4, F6 |
 | Join a club | Pending club | "We've added [name] to the club list. The federation will check it." | F4, F6 |
 | Become a club representative | Form and sent | Club picker (approved clubs only) and an optional message. Sent: "The club's representatives or the federation will confirm your request." | F5 |
-| Become a club representative | Under 18 | The form is not offered. "Club representatives must be at least 18." | F5 |
+| Become a club representative | Under 13 | The form is not offered. "Club representatives must be at least 13." | F5 |
+| Any club screen | Representative aged 13–17 | The member list, previous competitors and registering work. Adding members, deciding requests and approving representatives are not offered: "You can do this when you're 18." | F5 |
 | Any club screen | Permission denied | "You're not a representative of this club." Link to "Become a club representative" | — |
 | Any club screen | Loading / error | Skeleton rows / "Couldn't load the club. Try again." | — |
 
@@ -120,11 +121,11 @@ These operations go into `api/openapi.yaml` when this spec is approved. The `clu
 | ID | Rule | Source |
 |---|---|---|
 | `BR-CLB-005` | A person may be a member of several clubs. A person has at most one membership per club that is not ended | §3 Person |
-| `BR-CLB-006` | A membership has a person side (the person if 13 or older with an account; guardians; Administrators) and a club side (the club's active representatives; Administrators). Whichever side starts it, only the other side confirms or rejects it. Only a `confirmed` membership puts the person in the club's `club` scope | §5 First Version, Q75 |
+| `BR-CLB-006` | A membership has a person side (the person if 13 or older with an account; guardians; Administrators) and a club side (the club's active representatives aged 18 or over; Administrators). Whichever side starts it, only the other side confirms or rejects it. Only a `confirmed` membership puts the person in the club's `club` scope | §5 First Version, Q75 |
 | `BR-CLB-007` | When nobody on the person side can act in Judokisa (the person has no account or is under 13, and has no effective guardian), a membership that the club side starts is confirmed at once | §5 First Version, Q75 |
 | `BR-CLB-008` | A `requested` membership gives the club's representatives nothing. It still counts as the person's club where a club is shown or chosen (profile, registration), so an athlete can compete for the club before it is confirmed | §5 First Version, Q76 |
-| `BR-CLB-009` | Membership requests do not expire. A person-side request in a club that has had no active representative for 14 days goes to the Administrator review queue (`pending_membership`). A request in a pending club is decided together with that club's review item | Q76 |
-| `BR-CLB-010` | A Club Representative adds a member either by person ID from the previous competitors list, or by details (name, date of birth, gender, grade). Details are matched like a new Person (features/identity-accounts.md BR-ID-013). No match: a new Person is created (`created_via = club_representative`) with a confirmed membership. One match: a club-side request on that Person, which BR-CLB-007 may confirm at once. Several matches: a `duplicate_person` review item, and no Person is created. Until the membership is confirmed, the representative sees no details of a matched Person | §3 Person, §4.16, Q75 |
+| `BR-CLB-009` | Membership requests do not expire. A person-side request in a club that has had no active representative aged 18 or over for 14 days goes to the Administrator review queue (`pending_membership`). A request in a pending club is decided together with that club's review item | Q76 |
+| `BR-CLB-010` | A Club Representative aged 18 or over adds a member either by person ID from the previous competitors list, or by details (name, date of birth, gender, grade). Details are matched like a new Person (features/identity-accounts.md BR-ID-013). No match: a new Person is created (`created_via = club_representative`) with a confirmed membership. One match: a club-side request on that Person, which BR-CLB-007 may confirm at once. Several matches: a `duplicate_person` review item, and no Person is created. Until the membership is confirmed, the representative sees no details of a matched Person | §3 Person, §4.16, Q75 |
 | `BR-CLB-011` | Either side may end a membership at any time. The person side's reason is `left`; the club side's is `removed_by_club`. Either side may also cancel a request it started itself. When a membership ends, the club's `club` scope over the person ends at once, including over entries the club's representatives made (BR-AUTH-021). The entries themselves and their club snapshot stay unchanged | §5 Delegation Rules, Q46 |
 | `BR-CLB-012` | On the person side, the person needs `manage_helpers` for the person (a guardian, or the athlete if 13 or older). Nobody confirms a membership they requested themselves, so a representative who joins their own club as an athlete needs another representative or an Administrator | §2.6, BR-AUTH-012 |
 | `BR-CLB-013` | The club member list shows each confirmed member's Basic fields (authorization.md §8: name, date of birth, gender, grade, licence status, memberships), never contact details. A member who has blocked the club's representatives appears by name only, marked as blocked | §2.6, §2.7, Q48 |
@@ -134,10 +135,11 @@ These operations go into `api/openapi.yaml` when this spec is approved. The `clu
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-CLB-015` | Any signed-in user aged 18 or over may request to represent an approved club. Pending and merged clubs have no representatives. An account has at most one request or role per club that is not ended | §2.4, Q77 |
-| `BR-CLB-016` | A request is approved or rejected by an active representative of the same club or by an Administrator, never by the person who made it. A request nobody decides expires after 30 days. When the club has no active representative, Administrators are notified | §2.4, BR-AUTH-012, Q77 |
+| `BR-CLB-015` | Any signed-in user aged 13 or over may request to represent an approved club. Without a date of birth nobody can: the request is refused until it is entered (BR-ID-023). Pending and merged clubs have no representatives. An account has at most one request or role per club that is not ended | §2.4, Q77, Q227 |
+| `BR-CLB-016` | A request is approved or rejected by an active representative of the same club who is 18 or over, or by an Administrator, never by the person who made it. A request nobody decides expires after 30 days. When the club has no active representative aged 18 or over, Administrators are notified | §2.4, BR-AUTH-012, Q77 |
 | `BR-CLB-017` | A representative may step down at any time, and an Administrator may remove one. Other representatives of the club cannot remove each other. The role has no end date and does not need a membership in the club. Approval and removal take effect on the next request | §2.4, Q78 |
 | `BR-CLB-018` | The club's active representatives are not shown publicly. Their names are shown to the club's other representatives, to Administrators, and to the club's members and their families in "Who can act for me" (BR-ID-047). Nobody is shown a representative's contact details | §2.6, Q48 |
+| `BR-CLB-020` | A Club Representative under 18 registers the club's members, sees and changes those entries, and sees the member list, the members' full records and the previous competitors. They don't add members, confirm, reject or end memberships on the club side, vouch for guardian requests (BR-ID-033), decide identity claims (BR-ID-015), or see or decide requests to represent the club. Age comes from the exact date of birth and is checked on every API request, in Finnish time, so the limits end on the 18th birthday. A missing date of birth counts as under 13, so the role gives nothing until it is entered (BR-AUTH-011, BR-ID-023). Their own rights on the person side, and as the athlete, don't change. Their guardians are told of the request and its approval (Q230, working assumption) | §2.4, Q227, hard rule 4 |
 
 ### Migration
 
@@ -320,14 +322,16 @@ When an Administrator approves it
 Then Leena can open Espoon JK's member list
 ```
 
-### `AC-CLB-015` — Minors and pending clubs cannot have representatives
+### `AC-CLB-015` — Children under 13 and pending clubs
 
 Verifies: `BR-CLB-015`
 
 ```gherkin
-Given Aino Koskinen is 15
-When she requests to represent Seinäjoen JS
+Given Eetu Lehtinen is 9 and has accepted his guardian's invitation to his own login
+When he requests to represent Seinäjoen JS
 Then the request is denied with 422 "representative_too_young"
+When Sami Vuorinen, who has no date of birth, requests to represent Seinäjoen JS
+Then the request is denied with 409 "date_of_birth_required"
 When Leena Virtanen requests to represent the pending club "Jukara Vantaa"
 Then the request is denied with 422 "club_not_approved"
 ```
@@ -397,6 +401,20 @@ When she asks to join Tampereen Judo for him again
 Then the membership is requested, started by the person
 ```
 
+### `AC-CLB-021` — A representative aged 13–17
+
+Verifies: `BR-CLB-015`, `BR-CLB-016`, `BR-CLB-020`
+
+```gherkin
+Given Aino Koskinen is 15 and asks to represent Seinäjoen JS
+When an Administrator approves her request
+Then she sees the club's member list and can register its members
+When she tries to add a member, confirm a membership, vouch for a guardian request, decide an identity claim or approve a representative
+Then each request is denied with 403
+When she turns 18
+Then she can do all of these from 00:00 Finnish time, without a new approval
+```
+
 ## 8. Notifications
 
 | ID | Trigger | Recipients |
@@ -436,7 +454,9 @@ Then the membership is requested, started by the person
 | Q29 — How new clubs are added (open) | Typed names are usable at once as pending clubs; an Administrator approves or merges them | BR-CLB-002, BR-CLB-003 |
 | Q75 — Who confirms a membership (answered) | Both sides: the side that did not start it confirms; the club alone when nobody can answer for the athlete | BR-CLB-006, BR-CLB-007, BR-CLB-010 |
 | Q76 — What a requested membership does, and who decides when the club has no representative (answered) | Shown as the club and usable in registration, no authority; Administrator queue after 14 days | BR-CLB-008, BR-CLB-009 |
-| Q77 — Who may become a Club Representative (answered) | Any signed-in adult may request it; approved by a representative of the club or by an Administrator; 30-day expiry | BR-CLB-015, BR-CLB-016 |
+| Q77 — Who may become a Club Representative (answered) | Approved by a representative of the club or by an Administrator; 30-day expiry. The age limit is changed by Q227 | BR-CLB-015, BR-CLB-016 |
+| Q227 — Representatives aged 13–17 (answered) | Allowed, without the decisions that give access to people's data | BR-CLB-015, BR-CLB-016, BR-CLB-020 |
+| Q230 — Are their guardians told? (open) | Told of the request and the approval; they don't approve it | BR-CLB-020 |
 | Q78 — Ending the representative role (answered) | Step down or Administrator removal; no end date; no membership needed | BR-CLB-017 |
 | Q79 — Club memberships from migrated data (open, Later) | None are created; previous competitors from the last three calendar years | BR-CLB-014, BR-CLB-019 |
 | Q146 — Whether clubs come from SuomiSport (open) | None is built; the clubs slices are parked | BR-CLB-005 to BR-CLB-014 |
