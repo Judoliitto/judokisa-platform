@@ -7,7 +7,7 @@
 | **Requirements** | [§7](requirements/7-non-functional.md) Maintainability, Cost |
 | **UX flows** | None |
 | **Depends on** | architecture.md, ADR-0003 (database), ADR-0004 (identity), ADR-0007 (language and frontend), ADR-0008 (IaC and CI/CD), operations.md §6, sample-data.md, tools/judoshiai-mock.md |
-| **Last updated** | 31.12.2026 |
+| **Last updated** | 1.1.2027 |
 
 ## 1. Goal
 
@@ -190,7 +190,7 @@ Decided in [ADR-0012](adr/0012-email-outbox-and-secret-links.md); the rules are 
 | DSQL integration and registration burst | — | Weekly and by hand (section 6.1, proposed) | — (a throwaway cluster) |
 | Cognito sign-in, triggers, SES delivery | — | Yes (smoke test) | Yes |
 | CloudFront cache headers and routing, IAM permissions | — | Yes (smoke test) | Yes |
-| Lighthouse performance budget | Possible | Yes | Yes (on the preview) |
+| Speed check (operations.md §6) | Possible | After each staging deploy and before a production release, not on every change | — |
 
 ### 6.1 Tests on Aurora DSQL
 

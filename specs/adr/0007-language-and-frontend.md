@@ -43,7 +43,7 @@ Every page uses the same public API (ADR-0005, §4.19). The developer experience
 
 **Decision (agreed 19.12.2026): C.**
 
-- **Public HTML is identical for every visitor.** Anything personal ("you are registered", "followed") is added in the browser after the page loads. This matches BR-API-007 for API responses, and lets CloudFront cache public pages like public API responses (`x-cache: public-slow` / `public-live`).
+- **Public HTML is identical for every visitor.** Anything personal ("you are registered", "followed") is added in the browser after the page loads. This matches BR-API-007 for API responses, and lets CloudFront cache public pages as it caches public API responses. The pages' cache times are in [api/conventions.md §10](../api/conventions.md#10-caching).
 - **Signed-in screens** render in the browser. They have no cached HTML and are never indexed (`noindex`).
 - **The rendering server reads data only through the public API,** like any other client. It has no direct database access, so the authorization layer is not bypassed (hard rule 1).
 - Pages still work as plain links and forms where practical; this is a progressive enhancement, not a no-JavaScript requirement for signed-in screens.
@@ -71,7 +71,7 @@ The framework must render on the server, take over in the browser, run as a plai
 
 - React Router v8 was released on 17.6.2026. All the v7 opt-in features (middleware, split route modules, the Vite environment API) are on by default, it is ESM-only, and it needs Node.js 22+, React 19 and Vite 7+. Imports come from `react-router` (`react-router-dom` is gone).
 - **Pin the current minor version** when the code starts.
-- **React's larger runtime is made acceptable by the rendering decision:** public pages arrive as cached HTML, and the performance budget in CI (operations.md §6) guards the JavaScript size.
+- **React's larger runtime is made acceptable by the rendering decision:** public pages arrive as cached HTML, and the speed check (operations.md §6) watches the JavaScript size.
 
 ### Check in slice 0 (one day)
 
@@ -93,7 +93,7 @@ If the check shows a blocker, this ADR is superseded by a new one, as ADR-0001 r
 - Two Lambda functions behind CloudFront:
   - **web:** server rendering for public pages; static assets come from S3;
   - **api:** `/api/v1`.
-- Public-page cache rules follow the same classes as the API (`public-slow`, `public-live`). A page's cache class is declared in the page's route, and is tested like `x-cache`.
+- A public page's cache time is declared in the page's route, and is tested like `x-cache`. The times are in [api/conventions.md §10](../api/conventions.md#10-caching). The calendar and competition pages differ from the API's `public-slow`: they are never served stale.
 - The OpenAPI file generates the TypeScript client and types used by both the rendering server and the browser.
 - The UI's Finnish and English texts live in one message catalogue per language. The translations check in CI (operations.md §6) reads it.
 

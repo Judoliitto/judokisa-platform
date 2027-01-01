@@ -6,7 +6,7 @@
 | **Area code** | `API` |
 | **Requirements** | [§4.19](../requirements/4.19-open-api.md), [§4.15](../requirements/4.15-language-support.md), [§7 Security](../requirements/7-non-functional.md#security) |
 | **Depends on** | [ADR-0005](../adr/0005-api-style.md) (Accepted), [authorization.md](../authorization.md), [privacy-and-data.md](../privacy-and-data.md), [operations.md](../operations.md) |
-| **Last updated** | 29.12.2026 |
+| **Last updated** | 1.1.2027 |
 
 Rules every operation in [openapi.yaml](openapi.yaml) follows, so feature specs only describe what is specific to them. Built on ADR-0005 (REST-style HTTP + JSON, OpenAPI 3.1, `/api/v1`); if that ADR changes, this file changes with it.
 
@@ -132,6 +132,18 @@ Public operations accept requests with no credential at all (authorization.md §
 | Anything else that depends on who asks, and every error | `private, no-store` | Never cached by CloudFront |
 
 Public responses never depend on who is asking, so they are identical for all visitors and safe to cache: a signed-in user or app reading a public operation gets the same body and headers as a visitor. The exception is a request with an app key: its key and limit are checked every time, so its answer is `private` instead of `public`, and it may be 401, 403 or 429 (`BR-API-016`, `BR-API-017`, `BR-API-026`). A response never sets a cookie or `Vary` when it is public. Each operation's cache class is set with `x-cache: public-slow | public-live | private` in openapi.yaml.
+
+**Public pages** of the website ([ADR-0007](../adr/0007-language-and-frontend.md)) have these times, in Finnish and, under `/en`, in English:
+
+| Page | `Cache-Control` | Notes |
+|---|---|---|
+| Calendar (`/`) | `public, max-age=60` | Without `stale-while-revalidate`, so that free places and cancellations are at most about a minute old |
+| Competition page (`/kilpailut/<slug>`) with its overview, competitors (`/kilpailijat`), video (`/video`) and registration (`/ilmoittautuminen`) tabs | `public, max-age=60` | As the calendar |
+| Results: the Tulokset tab (`/kilpailut/<slug>/tulokset`) with its medal table, and the class pages (`…/tulokset/<classKey>`) | `public, max-age=5` | So that results of a running competition are fresh, as the API's results are |
+| Competitor page (`/kilpailijat/<personId>`) | `public, max-age=5` | `BR-REC-008` |
+| Club list (`/seurat`) | `public, max-age=60, stale-while-revalidate=300` | `public-slow`, as above |
+
+These are times of pages only: the API's answers keep the times of the first table. An error page, "not found" included, is `private, no-store`, like every error.
 
 The times may change: #909 decides them from the [current site's traffic](../research/current-site-usage.md), for example a longer one for old results.
 
