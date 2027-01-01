@@ -134,6 +134,13 @@ actions:
     grants: { public: all }
     notes: "Lists only operations offered to outside apps. Contains no personal data. Markus, 27.12.2026 (#737)."
 
+  # --- Health check (not a §2.7 row; operations.md §3) ---------------------
+
+  - id: health.view
+    prd_row: "§7 Availability: read whether the service is up"
+    grants: { public: all }
+    notes: "Says only whether the API runs and reaches the database. Markus, 1.1.2027 (#973)."
+
   # --- Sign-in and accounts (not §2.7 rows; features/identity-accounts.md) --
 
   - id: session.manage

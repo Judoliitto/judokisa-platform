@@ -62,6 +62,7 @@ export const actions = {
     open: [],
     conditions: false,
   },
+  "health.view": { status: "active", grants: { public: "all" }, open: [], conditions: false },
   "session.manage": { status: "active", grants: { public: "all" }, open: [], conditions: true },
   "account.create": { status: "active", grants: { public: "all" }, open: [], conditions: true },
   "account.manage": {

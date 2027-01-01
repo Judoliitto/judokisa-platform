@@ -100,6 +100,13 @@ describe("the API's Lambda package", () => {
     assert.ok((JSON.parse(body) as { openapi: string }).openapi.startsWith("3."));
   });
 
+  it("AC-OPS-010: answers the health check", async () => {
+    const { statusCode, headers, body } = await get("/api/v1/health");
+    assert.equal(statusCode, 200, body);
+    assert.equal(headers["cache-control"], "private, no-store");
+    assert.equal(body, "");
+  });
+
   it("answers with rows from the database", async () => {
     const { statusCode, headers, body } = await get("/api/v1/competitions?limit=1");
     assert.equal(statusCode, 200, body);

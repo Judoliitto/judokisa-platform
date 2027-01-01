@@ -126,6 +126,11 @@ interface RouteBase {
    * `public-read`; anything else without it isn't offered.
    */
   readonly publicApi?: "app-key" | "first-party";
+  /**
+   * Writes no log line for a 200. For an operation that a machine calls every few seconds, whose
+   * lines would hide the others.
+   */
+  readonly logOnlyFailures?: true;
   /** Runs only after the authorization layer allowed the request. */
   readonly handler: (context: RequestContext) => Promise<ApiResult>;
 }

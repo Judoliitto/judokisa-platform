@@ -1,7 +1,8 @@
 // The API router: one place where every operation is authorized (AGENTS.md hard rule 1,
 // specs/authorization.md §11). For each request, in this order:
 //   0. in closed mode, refuse with the same 401 every request without a valid app key, whatever its
-//      address, method or body (BR-API-024), except reading the API description (`needsNoKey`).
+//      address, method or body (BR-API-024), except reading the API description and the health check
+//      (`needsNoKey`).
 //      This is before the route is known;
 //   1. resolve the principal from the credential, and refuse with 403 `operation_not_offered` a
 //      caller with an app key when the operation isn't offered to outside apps (BR-API-017);
@@ -139,8 +140,7 @@ export function createApp(options: AppOptions): Hono {
   };
 
   if (access === "closed") {
-    // On every address, also those that aren't there. The health check, which isn't built yet, will
-    // be the one exception: exempt that exact address and method, never a prefix.
+    // On every address, also those that aren't there.
     app.use("*", async (c: Context, next: Next) => {
       const principal = await principalOf(c);
       if (principal.kind !== "public_read_app" && !needsNoKey(c.req.raw)) {
@@ -330,7 +330,7 @@ function respond(route: Route, result: ApiResult, log: Logger, principal: Princi
   }
   if (isOpenToOtherSites(route)) headers.set("access-control-allow-origin", "*");
   headers.set("x-request-id", log.requestId);
-  log.info("api.response", { status });
+  if (!(route.logOnlyFailures && status === 200)) log.info("api.response", { status });
   if (result.file) {
     headers.set("content-type", result.file.type);
     return new Response(result.file.content, { status, headers });

@@ -7,6 +7,7 @@ import { findValidKey } from "./app-keys/repository.ts";
 import { problem } from "./problem.ts";
 import { isNewIdentity } from "./local-identity.ts";
 import { loadGuardedChildren } from "./delegations/effective.ts";
+import { HEALTH_PATH } from "./routes/health.ts";
 
 export type PrincipalResolver = (request: Request) => Promise<Principal>;
 
@@ -27,11 +28,13 @@ export function ageOn(birth: string | null, today: string) {
 }
 
 /**
- * The one request that a closed API answers without a key: reading its description, with exactly
- * this method and address (BR-API-024). It is then treated as in open mode.
+ * The two requests that a closed API answers without a key: reading its description and the health
+ * check, with exactly this method and address (BR-API-024). They are then treated as in open mode.
  */
 export function needsNoKey(request: Request): boolean {
-  return request.method === "GET" && new URL(request.url).pathname === API_BASE + DESCRIPTION_PATH;
+  if (request.method !== "GET") return false;
+  const { pathname } = new URL(request.url);
+  return pathname === API_BASE + DESCRIPTION_PATH || pathname === API_BASE + HEALTH_PATH;
 }
 
 export function credentialResolver(
