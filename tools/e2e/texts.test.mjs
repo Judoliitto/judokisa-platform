@@ -167,3 +167,51 @@ describe("the texts that a page loads", () => {
     });
   });
 });
+
+describe("the first texts of a page fail to arrive", () => {
+  /**
+   * Opens a public page with its text file failing while `isFailing` says so, and waits until the
+   * page has been taken over anyway. Returns how many times the document was loaded.
+   */
+  async function arriveWith(isFailing) {
+    const context = await browser.newContext();
+    context.setDefaultTimeout(30_000);
+    try {
+      const page = await context.newPage();
+      let documents = 0;
+      let failures = 0;
+      page.on("request", (request) => {
+        if (request.isNavigationRequest()) documents += 1;
+      });
+      await page.route(
+        (url) => !url.search.includes("import") && /\/fi(-[\w-]{8})?\.json$/.test(url.pathname),
+        async (route) => {
+          if (!isFailing({ documents, failures })) return route.continue();
+          failures += 1;
+          await route.fulfill({ status: 404 });
+        },
+      );
+      await page.goto(`${origin}/seurat`);
+      // React marks the elements that it has taken over.
+      await page.waitForFunction(() =>
+        Object.keys(document.body).some((key) => key.startsWith("__react")),
+      );
+      await heading(page, "Seurat").waitFor();
+      return documents;
+    } finally {
+      await context.close();
+    }
+  }
+
+  it("loads the page again when the file is gone", async () => {
+    assert.equal(await arriveWith(({ documents }) => documents === 1), 2);
+  });
+
+  it("keeps trying, and loads the page again only once", async () => {
+    // Fails well past the reload, as a network that stays bad for a while does.
+    assert.equal(
+      await arriveWith(({ documents, failures }) => documents < 2 || failures < 6),
+      2,
+    );
+  });
+});

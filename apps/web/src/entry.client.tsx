@@ -3,9 +3,9 @@
 import { startTransition, StrictMode } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { HydratedRouter } from "react-router/dom";
-import { loadTexts } from "./i18n/texts";
+import { loadFirstTexts } from "./i18n/first-texts";
 
-await loadTexts(window.location.pathname);
+await loadFirstTexts(window.location.pathname);
 
 startTransition(() => {
   hydrateRoot(
