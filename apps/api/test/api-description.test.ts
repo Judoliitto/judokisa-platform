@@ -2,8 +2,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { Validator } from "@seriousme/openapi-schema-validator";
-import { describeApi, readContract, type Contract } from "../src/api-description.ts";
+import { describeApi, type Contract } from "../src/api-description.ts";
 import { API_BASE, createApp } from "../src/app.ts";
+import { readContract } from "../src/contract-source.ts";
 import { routes } from "../src/routes/index.ts";
 import { testServices } from "./services.ts";
 

@@ -1,23 +1,34 @@
 // Builds the API into the files of its Lambda function. The deploy uses the same files as the
 // test of the package (test/package/lambda.test.ts).
-import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { build } from "esbuild";
+import { build, type Plugin } from "esbuild";
+import { readContract } from "../src/contract-source.ts";
+import { CONTRACT_JSON } from "./contract-source.ts";
 
 const root = join(import.meta.dirname, "../../..");
-const CONTRACT = "specs/api/openapi.yaml";
+/** The folder of the function's files in the package. */
+const FOLDER = "apps/api/src";
 
 /** The function's `handler` setting. */
 export const LAMBDA_HANDLER = "apps/api/src/lambda.handler";
+
+/** The package reads its contract as JSON, without the YAML parser (contract-source.ts). */
+const contractAsJson: Plugin = {
+  name: "contract-as-json",
+  setup(bundle) {
+    bundle.onResolve({ filter: /\/contract-source\.ts$/ }, () => ({
+      path: join(import.meta.dirname, "contract-source.ts"),
+    }));
+  },
+};
 
 /** The files of the package by their path in it. */
 export async function lambdaPackage(): Promise<Record<string, string>> {
   const { outputFiles } = await build({
     absWorkingDir: root,
     entryPoints: ["apps/api/src/lambda.ts"],
-    // The same folders as in the repository, because the API reads the contract by a path
-    // relative to its own file (src/api-description.ts).
-    outfile: "apps/api/src/lambda.mjs",
+    outfile: `${FOLDER}/lambda.mjs`,
+    plugins: [contractAsJson],
     bundle: true,
     write: false,
     platform: "node",
@@ -33,10 +44,10 @@ export async function lambdaPackage(): Promise<Record<string, string>> {
     sourcesContent: false,
   });
   const files: Record<string, string> = {
-    [CONTRACT]: readFileSync(join(root, CONTRACT), "utf8"),
+    [`${FOLDER}/${CONTRACT_JSON}`]: JSON.stringify(readContract()),
   };
   for (const { path, text } of outputFiles) {
-    files[`apps/api/src/${path.endsWith(".map") ? "lambda.mjs.map" : "lambda.mjs"}`] = text;
+    files[`${FOLDER}/${path.endsWith(".map") ? "lambda.mjs.map" : "lambda.mjs"}`] = text;
   }
   return files;
 }

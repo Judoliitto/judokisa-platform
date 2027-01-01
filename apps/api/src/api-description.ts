@@ -1,14 +1,6 @@
 // The API's own description (features/open-api.md): specs/api/openapi.yaml of the deployed code,
-// cut down to what an outside app can use. Anything that packages the API must keep the YAML file
-// at the same path relative to this one; without it the API doesn't start.
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { parse } from "yaml";
+// cut down to what an outside app can use. contract-source.ts reads it.
 import type { Route } from "./route.ts";
-
-export const CONTRACT_FILE = fileURLToPath(
-  new URL("../../../specs/api/openapi.yaml", import.meta.url),
-);
 
 type Json = Record<string, unknown>;
 
@@ -45,20 +37,6 @@ export const DESCRIPTION_PATH = "/openapi.json";
 
 /** Where `info` has the text for outside apps. */
 const APPS_TEXT = "x-description-for-apps";
-
-/**
- * `node --watch` follows imported modules only. This is the message with which the process reports
- * a module to its watcher, so that the dev server also restarts when another file changes
- * (test/api-description-watch.test.ts). Without a watcher there is nobody to tell.
- */
-export function watchInDev(file: string): void {
-  process.send?.({ "watch:require": [file] });
-}
-
-export function readContract(file: string = CONTRACT_FILE): Contract {
-  watchInDev(file);
-  return parse(readFileSync(file, "utf8")) as Contract;
-}
 
 /**
  * The description lists the operations that are built (they have a route) and offered to outside

@@ -95,9 +95,9 @@ Files are kept through `services.files` (`src/storage/`), never in a public plac
 
 `GET /api/v1/openapi.json` is made from `specs/api/openapi.yaml` by `src/api-description.ts`: the
 operations that have a route and are `public-read` or `app-key`, with the shared parts they use.
-The YAML is read at start-up, and `pnpm dev` restarts when it changes. Whatever packages the API for
-deployment must include that file, at the same path relative to `src/`: without it the API doesn't
-start.
+`src/contract-source.ts` reads the YAML at start-up, and `pnpm dev` restarts when it changes. The
+Lambda package has the same content as JSON and no YAML parser, for a shorter cold start: in it,
+`bundle/contract-source.ts` takes that module's place.
 
 ## On Lambda
 

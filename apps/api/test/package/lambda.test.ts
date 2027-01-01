@@ -94,7 +94,7 @@ describe("the API's Lambda package", () => {
     await db.end();
   });
 
-  it("answers with the API description, so openapi.yaml is in the package", async () => {
+  it("answers with the API description", async () => {
     const { statusCode, body } = await get("/api/v1/openapi.json");
     assert.equal(statusCode, 200);
     assert.ok((JSON.parse(body) as { openapi: string }).openapi.startsWith("3."));
