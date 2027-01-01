@@ -332,33 +332,17 @@ Resources:
                   - budgets:ViewBudget
                 Resource:
                   Fn::Sub: arn:${AWS::Partition}:budgets::${AWS::AccountId}:budget/judokisa-*
-              # The checks of the public site (#1084). AWS gives a health check a random ID, and
-              # creating one can't be limited at all: these reach every health check of the account.
-              - Sid: CreateHealthChecks
-                Effect: Allow
-                Action: route53:CreateHealthCheck
-                Resource: "*"
-              - Sid: HealthChecks
-                Effect: Allow
-                Action:
-                  - route53:ChangeTagsForResource
-                  - route53:DeleteHealthCheck
-                  - route53:GetHealthCheck
-                  - route53:ListTagsForResource
-                  - route53:UpdateHealthCheck
-                Resource:
-                  Fn::Sub: arn:${AWS::Partition}:route53:::healthcheck/*
-              # Route 53 publishes its numbers only in us-east-1, so the alarms and their email
-              # list are there. An alarm may only tell our own lists.
+              # The alarm of the site's check (#1084) and its email list. An alarm may only tell
+              # our own lists.
               - Sid: SetAlarms
                 Effect: Allow
                 Action: cloudwatch:PutMetricAlarm
                 Resource:
-                  Fn::Sub: arn:${AWS::Partition}:cloudwatch:us-east-1:${AWS::AccountId}:alarm:judokisa-*
+                  Fn::Sub: arn:${AWS::Partition}:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:judokisa-*
                 Condition:
                   ForAllValues:ArnLike:
                     cloudwatch:AlarmActions:
-                      Fn::Sub: arn:${AWS::Partition}:sns:us-east-1:${AWS::AccountId}:judokisa-*
+                      Fn::Sub: arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:judokisa-*
               - Sid: Alarms
                 Effect: Allow
                 Action:
@@ -367,7 +351,7 @@ Resources:
                   - cloudwatch:TagResource
                   - cloudwatch:UntagResource
                 Resource:
-                  Fn::Sub: arn:${AWS::Partition}:cloudwatch:us-east-1:${AWS::AccountId}:alarm:judokisa-*
+                  Fn::Sub: arn:${AWS::Partition}:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:judokisa-*
               - Sid: AlertLists
                 Effect: Allow
                 Action:
@@ -381,13 +365,13 @@ Resources:
                   - sns:UntagResource
                   - sns:Unsubscribe
                 Resource:
-                  Fn::Sub: arn:${AWS::Partition}:sns:us-east-1:${AWS::AccountId}:judokisa-*
+                  Fn::Sub: arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:judokisa-*
               # Email only: an alert can't be sent on to another system.
               - Sid: AlertReceivers
                 Effect: Allow
                 Action: sns:Subscribe
                 Resource:
-                  Fn::Sub: arn:${AWS::Partition}:sns:us-east-1:${AWS::AccountId}:judokisa-*
+                  Fn::Sub: arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:judokisa-*
                 Condition: { StringEquals: { sns:Protocol: email } }
               # These read actions can't be limited to our own names.
               - Sid: Describe
@@ -504,12 +488,11 @@ Resources:
                   - iam:ListAttachedRolePolicies
                   - iam:ListRolePolicies
                   - lambda:GetFunctionConfiguration
+                  - lambda:GetFunctionEventInvokeConfig
                   - lambda:GetPolicy
                   - lambda:ListTags
                   - logs:DescribeLogGroups
                   - logs:ListTagsForResource
-                  - route53:GetHealthCheck
-                  - route53:ListTagsForResource
                   - s3:GetAccelerateConfiguration
                   - s3:GetBucket*
                   - s3:GetEncryptionConfiguration

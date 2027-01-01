@@ -130,25 +130,21 @@ test("budget actions, which could change access rights, are not allowed", () => 
   assert.ok(!allows("DeployRole", "budgets:ExecuteBudgetAction", action));
 });
 
-const alarm = `arn:aws:cloudwatch:us-east-1:${account}:alarm:judokisa-staging-site`;
-const topic = `arn:aws:sns:us-east-1:${account}:judokisa-staging-alerts`;
-const healthCheck = "arn:aws:route53:::healthcheck/0000";
+const alarm = `arn:aws:cloudwatch:eu-north-1:${account}:alarm:judokisa-staging-site`;
+const topic = `arn:aws:sns:eu-north-1:${account}:judokisa-staging-alerts`;
 
-test("the deploy role manages the site's checks, alarms and email list, and only ours", () => {
-  assert.ok(allows("DeployRole", "route53:CreateHealthCheck", "*"));
-  assert.ok(allows("DeployRole", "route53:DeleteHealthCheck", healthCheck));
+test("the deploy role manages the site check's alarm and email list, and only ours", () => {
   assert.ok(allows("DeployRole", "cloudwatch:PutMetricAlarm", alarm));
   assert.ok(allows("DeployRole", "sns:CreateTopic", topic));
   assert.ok(allows("DeployRole", "sns:Unsubscribe", `${topic}:1234`));
   for (const [action, arn] of [
     ["cloudwatch:PutMetricAlarm", alarm.replace("judokisa-", "other-")],
-    ["cloudwatch:DeleteAlarms", alarm.replace("us-east-1", "eu-west-1")],
+    ["cloudwatch:DeleteAlarms", alarm.replace("eu-north-1", "us-east-1")],
     ["sns:CreateTopic", topic.replace("judokisa-", "other-")],
-    ["sns:Subscribe", topic.replace("us-east-1", "eu-west-1")],
+    ["sns:Subscribe", topic.replace("eu-north-1", "us-east-1")],
     ["sns:Publish", topic],
     // Would let a topic's own policy get around "email only" (#1118).
     ["sns:SetTopicAttributes", topic],
-    ["route53:ChangeResourceRecordSets", "arn:aws:route53:::hostedzone/Z1"],
   ] as const) {
     assert.ok(!allows("DeployRole", action, arn), `${action} on ${arn}`);
   }
@@ -161,15 +157,14 @@ test("an alert goes only by email, and an alarm tells only our own lists", () =>
   assert.deepEqual(condition("SetAlarms"), {
     "ForAllValues:ArnLike": {
       "cloudwatch:AlarmActions": {
-        "Fn::Sub": "arn:${AWS::Partition}:sns:us-east-1:${AWS::AccountId}:judokisa-*",
+        "Fn::Sub": "arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:judokisa-*",
       },
     },
   });
 });
 
-test("the preview role reads the checks, alarms and email list, and changes none", () => {
+test("the preview role reads the alarm and email list, and changes none", () => {
   for (const [action, arn] of [
-    ["route53:GetHealthCheck", healthCheck],
     ["cloudwatch:DescribeAlarms", alarm],
     ["sns:GetTopicAttributes", topic],
     ["sns:GetSubscriptionAttributes", `${topic}:1234`],
@@ -177,7 +172,6 @@ test("the preview role reads the checks, alarms and email list, and changes none
     assert.ok(allows("PreviewRole", action, arn), action);
   }
   for (const [action, arn] of [
-    ["route53:UpdateHealthCheck", healthCheck],
     ["cloudwatch:PutMetricAlarm", alarm],
     ["sns:Subscribe", topic],
     ["sns:Unsubscribe", topic],
