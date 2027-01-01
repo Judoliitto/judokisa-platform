@@ -163,6 +163,19 @@ The 1.75 s is the page-speed target of 2.5 s less about 0.75 s for showing the p
 - **Why so little from minifying:** it halved both packages, but on the same Mac loading took only a few milliseconds less.
 - **To find out cheaply what is left:** time a cold page again after each step; log each API call's duration in the website and in `api.response` (numbers only); and read API Gateway's `Latency` and `IntegrationLatency` metrics for the time outside the functions.
 
+**Steps 1 and 2 were then tried** (#1082 and #1083, 1.1.2027). The same page, `/?menneet=1`, timed to the first byte from Finland after a quiet time, each request with a query value of its own so that CloudFront passed it on:
+
+| Staging had | Cold page | Warm page |
+|---|---|---|
+| 1024 MB, the API parsing YAML (the measurement above) | 2.57 s | 0.25 s |
+| 1024 MB, the description as JSON (#1082) | 2.04 s | 0.26 to 0.28 s |
+| 1769 MB and JSON (#1083) | 1.91 s | 0.15 to 0.25 s |
+
+- **#1082 helped:** the logs show the API's median start going from 851 to 449 ms (23 cold starts). The website's stayed at 334 ms. Other changes were deployed between the first two page timings, so not all of that difference need be from #1082.
+- **1769 MB hasn't been shown to help.** 0.13 s between one cold page and another is within what chance can give, and less than the 0.3 to 0.8 s expected. The start and run times at 1769 MB haven't been read from the logs.
+- **Recommendation, not yet decided:** keep 1769 MB until those logs are read (the query is on [#1083](https://github.com/Judoliitto/judokisa-platform/issues/1083)). It costs nothing within the free tier at today's traffic. Go back to 1024 MB if the website's start and first run, and the API's, are about as long as before.
+- The cold page is still over 1.75 s, so step 3 remains open.
+
 ## To verify in slice 0
 
 - Node.js LTS version supported by Lambda in eu-north-1; Lambda Web Adapter layer availability and licence (Apache-2.0) in eu-north-1.
