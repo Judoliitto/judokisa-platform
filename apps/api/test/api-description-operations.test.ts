@@ -4,8 +4,9 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
-import { describeApi, readContract, type Contract } from "../src/api-description.ts";
+import { describeApi, type Contract } from "../src/api-description.ts";
 import { API_BASE, createApp } from "../src/app.ts";
+import { readContract } from "../src/contract-source.ts";
 import { routes } from "../src/routes/index.ts";
 import { testServices } from "./services.ts";
 
