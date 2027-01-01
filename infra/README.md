@@ -172,7 +172,7 @@ The website's static files are uploaded before Pulumi updates the pages, because
 
 **Static files are never deleted,** so a page that is already open keeps working after a deploy. The names in `assets/` change with the contents, and a version has under 8 MB. They can be deleted by hand if they ever add up.
 
-**Limits.** The pages and the API each let through 20 requests a second, for all visitors together. A page that reads from the API counts in both, and uses two of the account's simultaneous Lambda runs ([#977](https://github.com/Judoliitto/judokisa-platform/issues/977)).
+**Limits.** The pages and the API each let through 20 requests a second, for all visitors together. A page that reads from the API counts in both, and uses two of the account's 1,000 simultaneous Lambda runs ([architecture.md §5](../specs/architecture.md#5-environments)).
 
 ## The API
 

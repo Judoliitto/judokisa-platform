@@ -149,6 +149,8 @@ How the current site is used, and what it means for caching, limits and the data
 
 Each environment is a separate, fully code-defined stack in its own cloud account or project, so a mistake in preview can never touch production data. No production data ever leaves production.
 
+**Simultaneous Lambda runs:** every account needs AWS's normal quota of **1,000**, production included. All functions of an account share it, and a page made on the server uses two runs. A new account can start with only 10, and above that visitors get 503 before our code runs. Staging has 1,000 (read 1.1.2027). The quota belongs to one account, so it is requested separately for production (step B9 of the [delivery plan](delivery-plan.md)).
+
 ## 6. Security baseline
 
 OWASP ASVS level 2 (§7). Architecture-level controls:
