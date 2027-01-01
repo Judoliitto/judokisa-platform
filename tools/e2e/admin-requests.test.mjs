@@ -3,6 +3,7 @@
 /* global document */
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { mkdir } from "node:fs/promises";
 import { after, before, it } from "node:test";
 import {
   assertAccessible,
@@ -283,4 +284,99 @@ it("shows the empty state when neither seeded request is live", async () => {
       });
     }),
   );
+});
+
+it("AC-ADM-030: a separate family group supports verified approval and refreshes after a family decision", async () => {
+  const ainoRequest = id(4602);
+  const aino = id(4004);
+  const topiasRequest = id(4691);
+  const topias = id(4029);
+  const responseGroup = (page) => page.getByRole("list", { name: "Odottaa perhettä" });
+  await db.query(
+    `INSERT INTO delegations (id, delegate_person_id, subject_person_id, type, status,
+       requested_by_account_id, requested_at, created_at, updated_at)
+     VALUES ($1, $2, $3, 'guardian', 'requested', $4, $5, $5, $5)`,
+    [topiasRequest, HEIDI, topias, id(4110), "2026-11-20T10:00:00Z"],
+  );
+  try {
+    await withRequestRestored(db, ainoRequest, async () => {
+      const screenshotDir = process.env.JUDOKISA_1087_SCREENSHOTS;
+      if (screenshotDir) {
+        await mkdir(screenshotDir, { recursive: true });
+        for (const viewport of [phone, web]) {
+          await signedInAs(browser, "Kaisa Nieminen", viewport, async (page) => {
+            await openRequests(page);
+            await responseGroup(page).getByText("Voi hyväksyä: Juha Räsänen").waitFor();
+            await assertFineAt(page);
+            await page.screenshot({
+              path: `${screenshotDir}/family-requests-${viewport.width}.png`,
+              fullPage: true,
+            });
+          });
+        }
+      }
+      await signedInAs(browser, "Kaisa Nieminen", phone, async (page, { api }) => {
+        await openRequests(page);
+        const family = responseGroup(page);
+        const ainoRow = family.getByRole("listitem").filter({ hasText: "Tiina Koskinen" });
+        const topiasRow = family.getByRole("listitem").filter({ hasText: "Heidi Laine" });
+        await ainoRow.getByText("Voi hyväksyä: Aino Koskinen", { exact: true }).waitFor();
+        await ainoRow.getByText("Päättyy 18.12.2026").waitFor();
+        await topiasRow.getByText("Voi hyväksyä: Juha Räsänen", { exact: true }).waitFor();
+        await topiasRow.getByText("Päättyy 20.12.2026").waitFor();
+        assert.doesNotMatch(await family.innerText(), /@|Sähköposti|Puhelinnumero/);
+        assert.deepEqual((await api("admin/tasks")).data.items, [
+          { kind: "guardian_request", count: 2 },
+        ]);
+        await assertFineAt(page);
+
+        await approve(page, "Aino Koskinen").press("Enter");
+        const box = dialog(page);
+        const confirm = box.getByRole("button", { name: "Hyväksy huoltajaksi" });
+        await confirm.click();
+        await box.getByText("Valitse, miten tarkistit asian.").waitFor();
+        await box.getByText("Puhelimitse", { exact: true }).click();
+        await confirm.click();
+        await page.getByText("Huoltajapyyntö hyväksyttiin.").waitFor();
+        await ainoRow.waitFor({ state: "hidden" });
+        const { data: history } = await api(`users/${aino}/history`);
+        assert.ok(
+          history.items.some(
+            ({ action, actor, after, occurredAt }) =>
+              action === "delegation_approved" &&
+              actor.id === KAISA &&
+              after?.check === "phone" &&
+              occurredAt.startsWith("2026-11-22T08:"),
+          ),
+        );
+
+        const before = (await api("admin/guardian-requests?group=family")).data;
+        const request = before.items.find(({ id: requestId }) => requestId === topiasRequest);
+        assert.ok(request);
+        await signedInAs(browser, "Juha Räsänen", web, async (_page, { api: familyApi }) => {
+          assert.equal(
+            (
+              await familyApi(`delegations/${topiasRequest}/approve`, {
+                method: "POST",
+                version: request.version,
+              })
+            ).status,
+            200,
+          );
+        });
+        await family.getByRole("button", { name: /Hylkää: .*Topias Räsänen/ }).click();
+        await page.getByRole("alertdialog").getByRole("button", { name: "Hylkää pyyntö" }).click();
+        await dialog(page).getByText("Pyyntö on jo ratkaistu tai päättynyt.").waitFor();
+        await page.keyboard.press("Escape");
+        await page.getByText("Ei perheen päätettävissä olevia pyyntöjä").waitFor();
+        await list(page).waitFor();
+        assert.equal(await focused(heading(page)), true);
+        assert.deepEqual((await api("admin/tasks")).data.items, [
+          { kind: "guardian_request", count: 2 },
+        ]);
+      });
+    });
+  } finally {
+    await db.query("DELETE FROM delegations WHERE id = $1", [topiasRequest]);
+  }
 });

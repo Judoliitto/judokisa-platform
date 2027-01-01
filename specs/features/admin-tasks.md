@@ -45,7 +45,7 @@ Some families can't go on without an Administrator. When a child has no guardian
 | operationId | Method and path | Permission action | Public API (§4.19)? | Notes |
 |---|---|---|---|---|
 | `getAdminTasks` | `GET /admin/tasks` | `user.manage` | No | `items`: `kind` (`guardian_request`) and `count`, only for kinds with something waiting. No names or IDs |
-| `listAdminGuardianRequests` | `GET /admin/guardian-requests` | `user.manage` | No | BR-ADM-021, BR-ADM-022. The one that ends first comes first; cursor pagination, 50 to a page. Each has the request's ID and `version`. For BR-ADM-029 it gains a choice between the requests that wait for an Administrator (the default) and those that wait for the family, which also have the approvers' names |
+| `listAdminGuardianRequests` | `GET /admin/guardian-requests` | `user.manage` | No | BR-ADM-021, BR-ADM-022. The one that ends first comes first; cursor pagination, 50 to a page. Each has the request's ID and `version`. For BR-ADM-029, `group=administrator` (the default) lists requests that wait for an Administrator, and `group=family` lists those the family can decide, with the approvers' names. Each group has its own cursor |
 
 Existing operations that change:
 - **Approving a request** (`approveDelegationRequest`, delegations.md §4): an Administrator who approves as one sends `check` and, when needed, `checkNote`; otherwise the answer is 422. From anybody else the fields are refused with 422.

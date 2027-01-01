@@ -2110,18 +2110,22 @@ paths:
     get:
       operationId: listAdminGuardianRequests
       tags: [admin]
-      summary: List guardian requests waiting for the caller
+      summary: List open guardian requests the caller can decide as an Administrator
       description: |
-        Pending, unexpired guardian requests that nobody in the family can approve now and that
-        the caller may decide as an Administrator (features/admin-tasks.md BR-ADM-021).
-        Ordered by effective expiry and then ID, 50 to a page. Returns the names, the child's
-        birth year and confirmed club, and why the request waits. Reading writes no audit entry
-        (BR-ADM-022).
+        Defaults to pending, unexpired guardian requests that nobody in the family can approve now
+        (BR-ADM-021). Select the family group to see the other requests the caller may decide as an
+        Administrator, with the current family approvers' names instead of the reason (BR-ADM-029).
+        Each group is separately ordered by effective expiry and then ID, 50 to a page. Returns
+        no contact details and writes no read audit entry (BR-ADM-022).
       x-permission: user.manage
       x-public-api: first-party
       x-cache: private
       security: [{ accountToken: [] }]
       parameters:
+        - name: group
+          in: query
+          description: The requests waiting for an Administrator, or those the family can approve.
+          schema: { type: string, enum: [administrator, family], default: administrator }
         - $ref: '#/components/parameters/Cursor'
       responses:
         '200':
@@ -5638,9 +5642,46 @@ components:
               count: { type: integer, minimum: 1 }
 
     AdminGuardianRequest:
+      oneOf:
+        - allOf:
+            - $ref: '#/components/schemas/AdminGuardianRequestDetails'
+            - type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: object
+                  required: [child, guardian]
+                  additionalProperties: false
+                  properties:
+                    child:
+                      type: string
+                      description: Under 13 (also when the date of birth is unknown), or no active account.
+                      enum: [under_13, no_active_account]
+                    guardian:
+                      type: string
+                      description: No effective guardian, or none with an active account.
+                      enum: [no_guardian, no_active_guardian]
+          unevaluatedProperties: false
+        - allOf:
+            - $ref: '#/components/schemas/AdminGuardianRequestDetails'
+            - type: object
+              required: [familyApprovers]
+              properties:
+                familyApprovers:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [firstName, lastName]
+                    additionalProperties: false
+                    properties:
+                      firstName: { type: string }
+                      lastName: { type: string }
+          unevaluatedProperties: false
+
+    AdminGuardianRequestDetails:
       type: object
-      required: [id, version, subject, requester, requestedAt, expiresAt, reason]
-      additionalProperties: false
+      required: [id, version, subject, requester, requestedAt, expiresAt]
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
         version: { type: string, description: The `If-Match` for approving or rejecting the request. }
@@ -5666,19 +5707,6 @@ components:
         expiresAt:
           $ref: '#/components/schemas/Timestamp'
           description: Thirty days after the request or the child's 18th birthday in Finland, whichever comes first.
-        reason:
-          type: object
-          required: [child, guardian]
-          additionalProperties: false
-          properties:
-            child:
-              type: string
-              description: Under 13 (also when the date of birth is unknown), or no active account.
-              enum: [under_13, no_active_account]
-            guardian:
-              type: string
-              description: No effective guardian, or none with an active account.
-              enum: [no_guardian, no_active_guardian]
 
     AdminGuardianRequestList:
       allOf:

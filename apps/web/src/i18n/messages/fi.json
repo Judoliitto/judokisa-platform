@@ -169,6 +169,14 @@
     "navigation": "Ylläpidon sivut",
     "requests": {
       "title": "Pyynnöt",
+      "administratorTitle": "Odottaa pääkäyttäjää",
+      "family": {
+        "title": "Odottaa perhettä",
+        "lead": "Perhe tai pääkäyttäjä voi päättää näistä huoltajapyynnöistä.",
+        "loading": "Ladataan perheen päätettävissä olevia pyyntöjä",
+        "empty": "Ei perheen päätettävissä olevia pyyntöjä",
+        "approvers": "Voi hyväksyä: {names}"
+      },
       "lead": "Näistä huoltajapyynnöistä voi päättää vain pääkäyttäjä. Pyyntö raukeaa, jos kukaan ei päätä siitä ajoissa.",
       "list": "Huoltajapyynnöt",
       "loading": "Ladataan huoltajapyyntöjä",

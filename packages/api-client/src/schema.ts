@@ -176,12 +176,12 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * List guardian requests waiting for the caller
-     * @description Pending, unexpired guardian requests that nobody in the family can approve now and that
-     *     the caller may decide as an Administrator (features/admin-tasks.md BR-ADM-021).
-     *     Ordered by effective expiry and then ID, 50 to a page. Returns the names, the child's
-     *     birth year and confirmed club, and why the request waits. Reading writes no audit entry
-     *     (BR-ADM-022).
+     * List open guardian requests the caller can decide as an Administrator
+     * @description Defaults to pending, unexpired guardian requests that nobody in the family can approve now
+     *     (BR-ADM-021). Select the family group to see the other requests the caller may decide as an
+     *     Administrator, with the current family approvers' names instead of the reason (BR-ADM-029).
+     *     Each group is separately ordered by effective expiry and then ID, 50 to a page. Returns
+     *     no contact details and writes no read audit entry (BR-ADM-022).
      */
     get: operations["listAdminGuardianRequests"];
     put?: never;
@@ -2025,22 +2025,31 @@ export interface components {
     };
     AddChildResult:
       components["schemas"]["ChildCreated"] | components["schemas"]["GuardianRequested"];
-    AdminGuardianRequest: {
+    AdminGuardianRequest:
+      | (components["schemas"]["AdminGuardianRequestDetails"] & {
+          reason: {
+            /**
+             * @description Under 13 (also when the date of birth is unknown), or no active account.
+             * @enum {string}
+             */
+            child: "under_13" | "no_active_account";
+            /**
+             * @description No effective guardian, or none with an active account.
+             * @enum {string}
+             */
+            guardian: "no_guardian" | "no_active_guardian";
+          };
+        })
+      | (components["schemas"]["AdminGuardianRequestDetails"] & {
+          familyApprovers: {
+            firstName: string;
+            lastName: string;
+          }[];
+        });
+    AdminGuardianRequestDetails: {
       /** @description Thirty days after the request or the child's 18th birthday in Finland, whichever comes first. */
       expiresAt: components["schemas"]["Timestamp"];
       id: components["schemas"]["Uuid"];
-      reason: {
-        /**
-         * @description Under 13 (also when the date of birth is unknown), or no active account.
-         * @enum {string}
-         */
-        child: "under_13" | "no_active_account";
-        /**
-         * @description No effective guardian, or none with an active account.
-         * @enum {string}
-         */
-        guardian: "no_guardian" | "no_active_guardian";
-      };
       requestedAt: components["schemas"]["Timestamp"];
       requester: {
         firstName: string;
@@ -4570,6 +4579,8 @@ export interface operations {
       query?: {
         /** @description The `nextCursor` of the previous page. Expires after 24 hours. */
         cursor?: components["parameters"]["Cursor"];
+        /** @description The requests waiting for an Administrator, or those the family can approve. */
+        group?: "administrator" | "family";
       };
       header?: never;
       path?: never;

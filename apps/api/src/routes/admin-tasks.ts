@@ -48,12 +48,15 @@ export const adminTaskRoutes = [
     handler: async ({ principal, query, services }) => {
       const caller = account(principal);
       const now = services.clock.now();
-      const filters = ["admin-guardian-requests", caller.accountId];
+      const group = query.get("group") ?? "administrator";
+      if (group !== "administrator" && group !== "family") throw badRequest();
+      const filters = ["admin-guardian-requests", caller.accountId, group];
       const { items, next } = await listAdminGuardianRequests(
         services.db,
         caller,
         now,
         requestKey(query, filters, now),
+        group,
       );
       return {
         body: { items, nextCursor: next && encodeCursor(filters, [next.expiresAt, next.id], now) },
