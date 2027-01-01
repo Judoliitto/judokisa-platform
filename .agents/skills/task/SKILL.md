@@ -31,9 +31,11 @@ Read the issue, the specs and the code it touches first, so that you only ask wh
 **A new screen, or a visible change to the layout or flow of one:** ask in the same round whether Markus wants to see a mock first or have it built straight through, and recommend one. Recommend a mock when there is no prototype, or when there are several good layouts. Recommend building when the prototype settles it. Don't ask about a changed text, a small visual fix or a bug with one right look, or when the request already says which.
 
 **If a mock is wanted:**
-1. Build it as one HTML file with the look of the design system and people from `specs/sample-data.md`. Make it as `specs/design/<name>-mockup.html` like the others there, or extend the one that covers the screen. Write no application code yet.
-2. Show Finnish screenshots at 390 and 1440 px, with the states that matter, such as empty, error and full. Show two or three variants only when the choice is real, and say which you recommend.
-3. Change it until Markus approves it. Then build to it without asking again, and commit the mock in the same pull request.
+1. Pick the lightest form that answers the question:
+   - **Screenshots, the usual choice:** draft the look quickly, in the running app or on a throwaway page, and show pictures of it. Leave logic, API and tests for later. Don't commit the draft or the pictures.
+   - **An interactive HTML file,** only when the task is larger: a new screen with several states, or a flow that has to be clicked through to judge. Make it as `specs/design/<name>-mockup.html` like the others there, or extend the one that covers the screen. Commit it in the same pull request.
+2. Use the look of the design system and people from `specs/sample-data.md`. Show it in Finnish at 390 and 1440 px, with the states that matter, such as empty, error and full. Show two or three variants only when the choice is real, and say which you recommend.
+3. Change it until Markus approves it. Then build to it without asking again.
 
 **If another session started you,** nobody can answer: go by the brief, take your own recommendation where a wrong guess is easy to undo, and list these in the report. Otherwise stop and report the question.
 
