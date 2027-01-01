@@ -61,8 +61,8 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         {testSite && <meta name="robots" content="noindex, nofollow" />}
         <Meta />
-        {/* Before the style sheet, which it would otherwise wait for, and before the first paint. */}
-        <script src={keptFonts} />
+        {/* `async` puts it first in the head, and a first visit doesn't wait for it. */}
+        <script async src={keptFonts} />
         <Links />
         {textUrls(pathname).map((href) => (
           <link key={href} rel="preload" as="fetch" crossOrigin="anonymous" href={href} />

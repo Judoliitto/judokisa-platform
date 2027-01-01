@@ -92,6 +92,8 @@ Starting values come from the prototype's "Design tokens" sheet. Ratios are agai
 
 Weights are `font-regular` 400, `font-medium` 500, `font-semibold` 600, `font-bold` 700, `font-extrabold` 800; `tracking-wide` (0.04em) is for capitals.
 
+**When the fonts load:** on a first visit, after the page works, so that they don't share a slow connection with the JavaScript. Until they arrive, text is in `Barlow Fallback` and `Barlow Condensed Fallback`: Arial, scaled to Barlow's width and line height (`fonts.css`), so most lines break at the same words. A line that only just fits may still break differently and move what is below it. The page asks for the fonts by setting `data-fonts` on `<html>`, and only then do `--font-body` and `--font-display` name Barlow. A browser that has loaded the fonts before sets it before the page is drawn, so Barlow shows at once from its cache. A page without JavaScript asks for the fonts straight away.
+
 | Token | Example | Phone (px) | Web (px) | Fixed (phone / web) |
 |---|---|---|---|---|
 | `display` | Judokilpailut | 42 | 72 | |

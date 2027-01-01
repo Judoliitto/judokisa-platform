@@ -56,12 +56,22 @@ export async function scrollThrough(page) {
   await page.waitForLoadState("networkidle");
 }
 
+/** Waits for the web fonts, which one of our own pages asks for only once it works (#1116). */
+export async function fontsReady(page) {
+  await page.waitForFunction(
+    () =>
+      document.documentElement.dataset.fonts !== undefined ||
+      !document.querySelector('script[src*="kept-fonts"]'),
+  );
+  await page.evaluate(() => document.fonts.ready);
+}
+
 /**
  * AC-UI-006, BR-UI-008: what is clipped, overflows or overlaps on the page as it is now.
  * Returns one line per problem; an empty list means everything fits.
  */
 export async function layoutProblems(page) {
-  await page.evaluate(() => document.fonts.ready);
+  await fontsReady(page);
   return page.evaluate(() => {
     const problems = new Set();
     const width = document.documentElement.clientWidth;

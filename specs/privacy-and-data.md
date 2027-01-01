@@ -207,6 +207,7 @@ Rules for every level:
 
 - Only what the service needs to work: the sign-in session and saved preferences (language, the last chosen view of a bracket, followed competitors for visitors).
 - `judokisa-changed` is a strictly functional first-party marker: it holds only the time of the person's latest change, no identifier, and lives for 6 minutes ([api/conventions.md §10](api/conventions.md#10-caching)).
+- `judokisa.fonts` in the browser's local storage is strictly functional too: it says only that this browser has loaded the site's fonts ([design-system.md §4.2](design-system.md#42-typefaces-and-scale)). It is never sent.
 - No tracking cookies and no analytics storage (section 9.1), so no consent banner is needed — provided video embeds load only on click (Q51).
 - Followed competitors of visitors who are not signed in stay in the browser's storage only (§4.18).
 
