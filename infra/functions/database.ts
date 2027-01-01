@@ -44,7 +44,10 @@ async function answer(work: (pool: Pool) => Promise<Answer>): Promise<Answer> {
   }
 }
 
-/** Migrations and seed files have only file names, rows and columns in their messages. */
+/**
+ * Safe in a public answer: migrations and seed files have only file names, rows and columns in
+ * their messages, and the sample results only a code.
+ */
 function reasonOf(error: unknown): string {
   return error instanceof MigrationError ||
     error instanceof SeedError ||
@@ -164,7 +167,7 @@ export async function reset(): Promise<
     console.log({ event: "database_reset", ...counts });
     return { ok: true, ...counts };
   } catch (error) {
-    const code = `${step}_${codeOf(error)}`;
+    const code = `${step}_${reasonOf(error)}`;
     console.error({ event: "database_reset_failed", code });
     return { ok: false, code };
   } finally {
