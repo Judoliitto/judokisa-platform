@@ -18,7 +18,7 @@ Part of the competition area. Its IDs stay in that area (`BR-CMP-024` to `BR-CMP
 | Staff | Normal | Rows by role: name, role, primary contact star. "Add", "Remove" for those who may assign | F8 |
 | Staff | No manager | Warning: "This competition has no competition manager." | F8 |
 | Video settings | Normal | Layout choice, one URL field per tatami (up to 4), block editor, preview | F8 |
-| Video settings | Read-only | For those who may not edit the video: the layout and the addresses as text, with "Only the video operator can change this" | F8 |
+| Video settings | Read-only | For those who may not edit the video: the layout and the addresses as text, with "Only the competition's staff can change this" | F8 |
 | Video settings | Invalid URL | "Use a YouTube or Vimeo address." | F8 |
 
 ## 2. Business rules
@@ -27,7 +27,7 @@ Part of the competition area. Its IDs stay in that area (`BR-CMP-024` to `BR-CMP
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-CMP-024` | Competition roles are given to accounts by holders of `competition_staff.assign` (Administrators and Commission, any role; Coordinators Q7). On creation the creator is assigned as Competition Manager under BR-CMP-006. A Competition Manager assigns and removes the Competition Responsible, JudoShiai Operator and Video Operator roles of their own competition, but not Competition Manager roles or the primary contact. One account may hold several roles in the same competition, each role once. A role takes effect, and a removal ends it, at the account's next request. At most one Competition Manager is the primary contact; removing that manager clears it | §2.3, Q7 (working assumption), Q82 |
+| `BR-CMP-024` | Competition roles are given to accounts by holders of `competition_staff.assign` (Administrators and Commission, any role; Coordinators Q7). On creation the creator is assigned as Competition Manager under BR-CMP-006. A Competition Manager adds Competition Managers and Competition Responsibles to their own competition and removes Competition Responsibles, but doesn't remove Competition Managers or set the primary contact (Q229). An added Competition Manager has the same rights in that competition, and no right to create competitions (BR-CMP-006). One account may hold several roles in the same competition, each role once. A role takes effect, and a removal ends it, at the account's next request. At most one Competition Manager is the primary contact; removing that manager clears it | §2.3, Q7 and Q229 (working assumptions), Q225, Q226 |
 | `BR-CMP-025` | The staff list (names and roles) is shown to holders of `competition.view_manage` for the competition. It is not public, and no staff contact details are shown. The primary contact's notification email is the Reply-To of the competition's emails; public contact information belongs on the Contacts info page | §2.3, Q83 |
 
 ### Video
@@ -44,16 +44,19 @@ Part of the competition area. Its IDs stay in that area (`BR-CMP-024` to `BR-CMP
 Verifies: `BR-CMP-024`, `BR-CMP-025`
 
 ```gherkin
-Given an Administrator adds Leena Virtanen as Competition Manager and Video Operator of Espoon Kevätjudo 2027
+Given an Administrator adds Leena Virtanen as Competition Manager of Espoon Kevätjudo 2027
 And marks her as primary contact
 Then she can edit its settings and its video at her next request
-When Leena adds a JudoShiai Operator
-Then the role is saved
-When Leena tries to add another Competition Manager
+When Leena adds Mikko Rantanen as Competition Responsible and Heidi Laine as Competition Manager
+Then both roles are saved
+And Heidi can edit the settings of Espoon Kevätjudo 2027, but can't create a competition
+When Heidi tries to remove Leena, or to make herself the primary contact
 Then the request is denied with 403
+When Heidi removes Mikko
+Then he has no role in the competition at his next request
 When the Administrator removes Leena's manager role
 Then the competition has no primary contact
-And she keeps the Video Operator role
+And Leena can't edit it at her next request
 When a visitor reads the competition
 Then no staff member is named
 ```
@@ -64,7 +67,7 @@ Verifies: `BR-CMP-026`, `BR-CMP-027`
 
 ```gherkin
 Given Lahden Marraskuun Judo 2026 has 3 tatami
-When its Video Operator sets a YouTube URL for tatami 1 and layout single_with_selector
+When its Competition Responsible sets a YouTube URL for tatami 1 and layout single_with_selector
 Then the video page shows one large stream with a tatami selector
 When they set a stream for tatami 4
 Then the request is denied with 422
