@@ -1,5 +1,5 @@
 import { createApiClient } from "@judokisa/api-client";
-import { changedCookie, isChange } from "./changed";
+import { changedCookie, isChange } from "./changed.ts";
 
 // API client for browser code: requests go to /api/v1 on the page's own origin
 // (proxied to the local API in development, routed by CloudFront when deployed).
