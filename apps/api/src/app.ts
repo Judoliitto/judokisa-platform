@@ -179,7 +179,8 @@ export function createApp(options: AppOptions): Hono {
         principal: isPublicRead(route) ? EVERY_CALLER : principal,
         access,
         params: c.req.param(),
-        ifMatch: c.req.header("if-match"),
+        // CloudFront marks a compressed answer's ETag as weak (conventions §7).
+        ifMatch: c.req.header("if-match")?.replace(/^W\//, ""),
         idempotencyKey: c.req.header("idempotency-key"),
         query: new URL(c.req.url).searchParams,
         body,
