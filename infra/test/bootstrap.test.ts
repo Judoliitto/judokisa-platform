@@ -146,6 +146,8 @@ test("the deploy role manages the site's checks, alarms and email list, and only
     ["sns:CreateTopic", topic.replace("judokisa-", "other-")],
     ["sns:Subscribe", topic.replace("us-east-1", "eu-west-1")],
     ["sns:Publish", topic],
+    // Would let a topic's own policy get around "email only" (#1118).
+    ["sns:SetTopicAttributes", topic],
     ["route53:ChangeResourceRecordSets", "arn:aws:route53:::hostedzone/Z1"],
   ] as const) {
     assert.ok(!allows("DeployRole", action, arn), `${action} on ${arn}`);

@@ -377,7 +377,6 @@ Resources:
                   - sns:GetTopicAttributes
                   - sns:ListSubscriptionsByTopic
                   - sns:ListTagsForResource
-                  - sns:SetTopicAttributes
                   - sns:TagResource
                   - sns:UntagResource
                   - sns:Unsubscribe
