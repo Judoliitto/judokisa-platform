@@ -187,7 +187,7 @@ Steps keep their numbers when they move to another slice. A7 is in slice 0c, A8 
 | A10 | Storage for uploaded result files in a private S3 bucket | Without it, publishing results answers 503. Only the API can use the bucket. The step also lowers the limit of an upload from 5 MB to 4 MB, in the code and in `BR-RES-017`, because a request through Lambda holds about 4.5 MB (Markus, 31.12.2026) |
 | A11 | A reset every week, and by hand whenever it is needed: empty the database, delete the uploaded files and load the sample data again (#980) | Both start the same workflow. Keeps the testers' keys and the list of migrations. Never runs at the same time as a deploy. Exists only on staging, so production has nothing that can wipe data |
 | A12 | Mock sign-in on staging, open to everyone (Q220, BR-DEV-005) | **After A11.** Anybody can act as any sample person, Administrators included, so the sign-in page asks people to use made-up details. Any email address can sign in, and the weekly reset deletes the accounts that people make (Q222, BR-DEV-013). The key that signs its tokens is made for staging and kept in the secret store |
-| A13 | More simultaneous Lambda runs on staging (#977) | The last step, but it blocks nothing and can be done in parallel with the others. The account runs only 10 at once, all functions together, and a page made on the server uses two. A person asks AWS for the normal quota of 1,000 and the result is checked with a burst of requests |
+| A13 | More simultaneous Lambda runs on staging | Delivered (#977). The account's quota is 1,000 instead of 10, and 35 requests at the same moment all got an answer (1.1.2027) |
 
 **Done when** a visitor can use the public pages on staging, sign in as a sample person, register for a competition, and publish results as an organizer.
 
@@ -480,7 +480,7 @@ Changing the sign-in email of somebody who can't use the old one any more (BR-ID
 | B6 | The API and its database in production | Same code as on staging, in closed mode and without sample data, mock sign-in or the weekly reset. The key command works against it |
 | B7 | Point-in-time recovery from the start (#920) | Only in production. The steps of a restore are written down and tried once |
 | B8 | Alerts and a health check: service down, errors and cost (#973, operations.md §7) | The health check needs a public permission from Markus |
-| B9 | Enough simultaneous Lambda runs (#977) | Ask AWS well before the release |
+| B9 | Enough simultaneous Lambda runs | A person asks AWS for 1,000 ([architecture.md §5](architecture.md#5-environments)) as soon as the production account exists (B1), and a burst of requests checks it. Staging's higher quota doesn't cover production |
 | A8 | Indexes, and cheaper queries on DSQL (#917, then #918) | Before the import loads real data |
 | H1 | Narrower CI roles in AWS | The deploy role can reach the database as admin through an app role (#820), and the preview role can read secret values in the Pulumi state (#821). A person runs the account setup again |
 | H2 | An approved release for production, with a smoke test and rollback (`AC-OPS-003`) | operations.md §5: a release tag, approved by a Maintainer. Agents can merge to `main` without a person, so a merge must never be enough to change production |
