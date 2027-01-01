@@ -207,6 +207,44 @@ describe("the first texts of a page fail to arrive", () => {
     assert.equal(await arriveWith(({ documents }) => documents === 1), 2);
   });
 
+  it("loads the page again also on a later visit, after one that was left while failing", async () => {
+    const context = await browser.newContext();
+    context.setDefaultTimeout(30_000);
+    try {
+      const page = await context.newPage();
+      let documents = 0;
+      // The visit that is left fails throughout, the later one only on the page as it first came.
+      let isFailing = () => true;
+      page.on("request", (request) => {
+        if (request.isNavigationRequest() && request.url().endsWith("/seurat")) documents += 1;
+      });
+      await page.route(
+        (url) => !url.search.includes("import") && /\/fi(-[\w-]{8})?\.json$/.test(url.pathname),
+        (route) => (isFailing() ? route.fulfill({ status: 404 }) : route.continue()),
+      );
+      const reloaded = page.waitForEvent("request", {
+        predicate: (request) => request.isNavigationRequest() && documents === 2,
+      });
+      await page.goto(`${origin}/seurat`);
+      await reloaded;
+      // Away from the site's pages before any retry succeeds, and back some minutes later.
+      await page.goto(`${origin}/favicon.svg`);
+      await page.addInitScript(() => {
+        const now = Date.now;
+        Date.now = () => now() + 10 * 60_000;
+      });
+      documents = 0;
+      isFailing = () => documents < 2;
+      await page.goto(`${origin}/seurat`);
+      await page.waitForFunction(() =>
+        Object.keys(document.body).some((key) => key.startsWith("__react")),
+      );
+      assert.equal(documents, 2);
+    } finally {
+      await context.close();
+    }
+  });
+
   it("keeps trying, and loads the page again only once", async () => {
     // Fails well past the reload, as a network that stays bad for a while does.
     assert.equal(await arriveWith(({ documents, failures }) => documents < 2 || failures < 6), 2);

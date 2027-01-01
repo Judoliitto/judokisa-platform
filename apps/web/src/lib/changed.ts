@@ -1,10 +1,11 @@
 // After the user's own change, their browser reads the public pages anew (api/conventions.md §10).
 // A cookie that holds only a time says so: the public pages send `Vary: Cookie`, so a copy kept
 // without it, or with an earlier time, is not used, and CloudFront keeps nothing for a request
-// with a cookie. It lives as long as a page may be kept.
+// with a cookie. It lives as long as a copy of a page may be served, a stale one too: the club
+// list's `max-age` and `stale-while-revalidate` together (./cache.ts).
 
 const COOKIE = "judokisa-changed";
-const SECONDS = 60;
+const SECONDS = 360;
 
 /** POSTs that only read, and the session's own requests, which change no page. */
 const READS = /\/(search|preview)$|\/auth\//;
