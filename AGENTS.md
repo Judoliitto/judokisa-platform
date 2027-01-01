@@ -6,7 +6,7 @@ Shared instructions for agents and contributors to Judokisa, the Finnish Judo Fe
 
 For implementation, read the issue, its [delivery slice](specs/delivery-plan.md), listed ACs, business rules and relevant [requirements](specs/requirements/README.md). Build only **Approved** specs or Drafts agreed by Markus. An *agreed for build* slice authorizes only its listed ACs. For screens, see [Building UI](#building-ui). Use the [spec index](specs/README.md) for IDs, conventions and terminology.
 
-Read only the relevant sections of the sources listed for tasks that apply. Running a check or test alone does not require reading the documentation for that area. Consult additional sources as the work requires.
+Read only the relevant sections of the sources for your task. Running a check or test needs none of them.
 
 | Task | Required sources |
 |---|---|
@@ -16,7 +16,7 @@ Read only the relevant sections of the sources listed for tasks that apply. Runn
 | Identity | [ADR-0004](specs/adr/0004-identity-service.md), [account rules](specs/features/identity-accounts.md) and [identity conventions](specs/backend-conventions.md#identity) |
 | Infrastructure and AWS services | [Infra skill](.agents/skills/infra/SKILL.md), [infrastructure README](infra/README.md) and [architecture §4](specs/architecture.md#4-service-mapping) |
 | Test and seed data | [Sample data](specs/sample-data.md) |
-| Documentation | Source requirements and affected specs |
+| Writing specs | [Spec conventions](specs/README.md#conventions), [template](specs/_template.md), source requirements and affected specs |
 | Review | [Review instructions](REVIEW.md) and the sources they require |
 
 ## Working agreement
@@ -28,13 +28,7 @@ Read only the relevant sections of the sources listed for tasks that apply. Runn
 
 ## Model selection and context use
 
-When model choice is available, use the least costly model that reliably handles the hardest part of the task. Reassess as complexity changes. Apply the same criteria across providers.
-
-- **Lightweight** for agreed tickets, screenshots, CI monitoring and mechanical edits.
-- **General-purpose** for bounded implementation and tests of clear rules.
-- **Stronger reasoning** for authorization, age rules, session expiry, concurrency and cross-layer fixes.
-
-Follow existing delegation and review restrictions. With any model, read required material, search for relevant sections and reuse findings. Run all checks, capture verbose output locally and report failures and status changes concisely. Prefer CI watchers. Hand off through the issue or PR with revision, results, open decisions and next step. Verify live state when resuming.
+Use the least costly model that reliably handles the hardest part of the task; use stronger reasoning for authorization, age rules, session expiry, concurrency and cross-layer fixes. Keep verbose output in local files and report only failures and status changes. Hand off through the issue or PR with revision, results, open decisions and next step, and verify live state when resuming.
 
 ## Boundaries
 
@@ -46,16 +40,7 @@ Some changes are never merged by an agent, however small, and whatever the revie
    - checked-in agent settings and skills (`.claude/`, `.agents/`, `.codex/`);
    - CI checks or branch rules that gate merging.
 2. **Product decisions:** changes to the requirements (`specs/requirements/`), setting a spec's status to **Approved** (in the spec or the [spec index](specs/README.md)), marking a slice *agreed for build* in `delivery-plan.md` or adding, removing or replacing ACs in an agreed slice, `permissions.yaml` grants, and answers in `open-questions.md`. Agents may otherwise shape the delivery plan: slices, their scope and their order.
-3. **Significant infrastructure changes:** a change that
-   - gives, widens or moves access rights, or changes who can assume a role;
-   - makes something reachable from the internet, or changes how it is protected;
-   - adds, replaces or removes a store of data, or changes its locks, backups or encryption;
-   - adds an AWS service or a fixed monthly cost;
-   - changes how deploys work: the workflows that sign in to AWS, the deploy gate or the Pulumi state;
-   - removes or loosens a policy in `infra/policy/`;
-   - changes the account setup in `infra/bootstrap/`. Markus also runs it himself.
-
-   Other infrastructure changes, such as log settings, tags, tests and stricter policies, follow the normal review.
+3. **Significant infrastructure changes:** access rights, internet exposure, data stores, new AWS services or fixed monthly costs, how deploys work, loosened policies and `infra/bootstrap/`. The [exact list](infra/REVIEW.md#significant-changes) decides. Other infrastructure changes follow the normal review.
 
 A PR that mixes one of these with other work is split, and only the other part may merge on its own. Splitting a change out doesn't move it out of these boundaries.
 
@@ -75,8 +60,8 @@ Labels: `slice-<n>` (e.g. `slice-0b`), `in progress`, `blocked`, `needs-decision
 
 Every PR requires independent agent review via [the workflow](.github/workflows/agent-review.yml) following [REVIEW.md](REVIEW.md). Routine PRs need no human review.
 
-- A separate session that did not author the change reviews the diff, issue and cited specs without the author’s reasoning. Use the same model grade or higher, never a smaller or cheaper model.
-- Check ACs, business rules and hard rules. Apply [priorities and follow-up rules](REVIEW.md#priorities). Fix P0/P1 and obtain re-review before merge. Track P2/P3 in issues.
+- The reviewer is a separate session that did not author the change and doesn't see the author's reasoning. Use the same model grade or higher, never a smaller or cheaper model.
+- Fix P0/P1 and obtain re-review before merge. Track P2/P3 in issues ([priorities](REVIEW.md#priorities)).
 - A changed review workflow cannot review itself. The check stays red with “Agent review skipped (expected)”. Markus checks against `REVIEW.md` and decides.
 
 ## Building UI
@@ -88,7 +73,7 @@ Every PR requires independent agent review via [the workflow](.github/workflows/
 
 ## Licences and contributions
 
-Contributions use [EUPL-1.2](LICENSE) for code and [CC BY 4.0](LICENSE-docs) for documents. No sign-off or contributor agreement required. Copy code only when licensed to do so and credit the source in the commit. Dependencies must pass `pnpm licence-check` under [§5.7](specs/developer-experience.md#57-dependency-licences).
+Copy code only when licensed to do so and credit the source in the commit. Dependencies must pass `pnpm licence-check` under [§5.7](specs/developer-experience.md#57-dependency-licences).
 
 ## Hard rules
 
@@ -102,27 +87,16 @@ These are never traded off for speed. A change that breaks one is not done.
 
 ## Compatibility
 
-- **Until production** (the first real competition on Judokisa): breaking changes are allowed in the data model, API and URLs. Prefer the simplest correct design; don't add compatibility shims. Dev and beta data can be wiped and re-seeded.
-- **After production:** changes are backwards compatible — versioned public API, forward-only database migrations, old addresses keep working or redirect.
-- Spec IDs (`BR-`, `AC-`, `NTF-`, permission actions) are stable from the start: never renumber or reuse them.
-
-## Writing specs
-
-- Use [specs/_template.md](specs/_template.md); keep each file under ~500 lines.
-- Give every business rule and acceptance criterion a stable ID (see specs/README.md) and link it to the requirements section it comes from.
-- Acceptance criteria are Given / When / Then and become tests named after their ID.
-- When a spec changes a permission, update `specs/permissions.yaml` in the same change.
+Until production (the first real competition on Judokisa), breaking changes are allowed: prefer the simplest correct design and add no compatibility shims. After it, changes are backwards compatible. See [the full rule](specs/README.md#breaking-changes-and-compatibility). Spec IDs (`BR-`, `AC-`, `NTF-`, permission actions) are stable from the start: never renumber or reuse them.
 
 ## Commands
 
-Use Node.js 24+ and the pinned pnpm. Start with `pnpm bootstrap`, then `pnpm dev`. Run `pnpm specs` after every specs change. Run `pnpm check` before opening a PR. Use `pnpm test`, `pnpm test:integration` and `pnpm test:e2e` as applicable. See the [command reference](README.md#commands).
+Use Node.js 24+ and the pinned pnpm. Start with `pnpm bootstrap`, then `pnpm dev`. Run `pnpm specs` after every specs change and `pnpm check` before opening a PR. Use `pnpm test`, `pnpm test:integration` and `pnpm test:e2e` as applicable. See the [command reference](README.md#commands).
 
 ## Definition of done
 
-A change is done when:
-- it implements an Approved spec (or an agreed Draft), and the spec is updated if the implementation taught us something;
-- acceptance criteria it touches have passing tests; authorization tests generated from `permissions.yaml` pass;
-- every new endpoint has `x-permission` and is in `specs/api/openapi.yaml`;
-- UI changes meet WCAG 2.2 AA (automated checks pass; keyboard and screen reader usable) and have Finnish and English texts;
-- the hard rules above hold;
-- CI is green, and the review agent has found no open P0 or P1 bug (see "Review").
+- The change implements an Approved spec (or an agreed Draft), and the spec is updated if the implementation taught us something.
+- The ACs it touches have passing tests named after their IDs. Authorization tests generated from `permissions.yaml` pass.
+- Every new endpoint is in `specs/api/openapi.yaml`, and a changed permission is in `specs/permissions.yaml`.
+- UI changes meet WCAG 2.2 AA (automated checks pass; keyboard and screen reader usable) and have Finnish and English texts.
+- The hard rules hold, CI is green, and the review agent has found no open P0 or P1 bug.

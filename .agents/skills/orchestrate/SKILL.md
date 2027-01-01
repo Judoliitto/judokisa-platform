@@ -23,10 +23,10 @@ A **session** here is whatever your tool uses to run a separate agent. See [Tool
 - **Start only unblocked issues.** Don't queue a session that waits for a blocker.
 - **When CI or something else blocks merging, start nothing new** except the session that fixes it.
 - **Parallel work** follows AGENTS.md "Picking up work" 5: issues that only add to a shared file (`openapi.yaml`, seed, route lists) may run in parallel. Each owns its own files, keeps shared edits additive, and merges main before merging.
-- **Cheapest model that fits,** by the grades in AGENTS.md "Model selection and context use":
-  - Lightweight: docs, test data, one-file fixes.
+- **Cheapest model that fits,** with the same criteria for every provider:
+  - Lightweight: docs, test data, one-file fixes, screenshots, CI monitoring and mechanical edits.
   - General-purpose: most issues, and batches of small fixes.
-  - Stronger reasoning: features that cut across API, database, UI and specs.
+  - Stronger reasoning: features that cut across API, database, UI and specs, and anything in authorization, age rules, session expiry or concurrency.
 - **Batch small fixes.** All P3 issues, plus P2s that are one-line fixes, go to one session as one PR. Every session first pays a fixed cost reading AGENTS.md and the specs.
 - Every session gets its own worktree and a branch named after the issue.
 
