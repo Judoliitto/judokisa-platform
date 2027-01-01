@@ -55,8 +55,16 @@ export function useLinkIntent(locationKey: string): string | null {
       if (event.pointerType === "mouse") reach(event);
     }
 
+    // The link is being opened, so its page is already fetched. It stays reached: the mouse
+    // still moving over it starts no new wait.
+    function open() {
+      window.clearTimeout(timer);
+    }
+
     const listeners = new AbortController();
     const options = { passive: true, signal: listeners.signal };
+    // In the capture phase, as a link may keep its click from bubbling.
+    document.addEventListener("click", open, { ...options, capture: true });
     document.addEventListener("touchstart", reach, options);
     document.addEventListener("focusin", reach, options);
     document.addEventListener("pointerover", reachByMouse, options);
