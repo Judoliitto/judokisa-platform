@@ -26,4 +26,16 @@ Additions to [REVIEW.md](../REVIEW.md) for pull requests that touch infrastructu
 | **P2** | A right slightly wider than needed, inside the boundary and without access to data; a missing test for a new rule; a cost not named; an incomplete description or map |
 | **P3** | Naming, structure, duplication |
 
-**Significant changes** (AGENTS.md "Boundaries" 3) also get the P1 "Needs Markus: boundary change", even when nothing is wrong with them.
+## Significant changes
+
+Only Markus approves and merges these ([AGENTS.md](../AGENTS.md#boundaries) "Boundaries" 3). They get the P1 "Needs Markus: boundary change", even when nothing is wrong with them. A change is significant if it
+
+- gives, widens or moves access rights, or changes who can assume a role;
+- makes something reachable from the internet, or changes how it is protected;
+- adds, replaces or removes a store of data, or changes its locks, backups or encryption;
+- adds an AWS service or a fixed monthly cost;
+- changes how deploys work: the workflows that sign in to AWS, the deploy gate or the Pulumi state;
+- removes or loosens a policy in `infra/policy/`;
+- changes the account setup in `infra/bootstrap/`. Markus also runs it himself.
+
+Other infrastructure changes, such as log settings, tags, tests and stricter policies, follow the normal review.

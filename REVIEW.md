@@ -13,7 +13,7 @@ You did not write this change. Judge it only against the repository: the issue i
 1. The pull request description and diff (`gh pr view`, `gh pr diff`).
 2. The issue it closes (`gh issue view`): its slice, AC IDs, files and out-of-scope list.
 3. The spec sections behind those AC IDs and the business rules they verify.
-4. `AGENTS.md`: hard rules, technical conventions, "Building UI", "Review" and the Definition of done.
+4. `AGENTS.md`: hard rules, "Building UI", "Review" and the Definition of done.
 5. For permission changes: `specs/permissions.yaml` and `specs/authorization.md`.
 6. For infrastructure changes: [infra/REVIEW.md](infra/REVIEW.md), and follow it together with this file. A change is an infrastructure change if it touches `infra/`, a workflow that signs in to AWS, or `tools/ci/deploy-gate.mjs`.
 
