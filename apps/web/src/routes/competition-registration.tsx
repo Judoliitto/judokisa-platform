@@ -7,6 +7,7 @@ import { useRouteLoaderData } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
 import { LinkPreview } from "../components/LinkPreview";
 import { RegistrationForm } from "../components/registration/RegistrationForm";
+import { PAGE_CACHE } from "../lib/cache";
 import {
   competitionPath,
   dateAndTime,
@@ -25,6 +26,10 @@ export const handle: PageHandle & { tab: CompetitionTab } = {
   tab: "registration",
   back: competitionBack,
 };
+
+export function headers() {
+  return { "Cache-Control": PAGE_CACHE.minute };
+}
 
 export function loader() {
   return {

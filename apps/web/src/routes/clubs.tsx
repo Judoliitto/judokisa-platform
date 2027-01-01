@@ -4,6 +4,7 @@ import { Form, useLocation, useNavigate } from "react-router";
 import { useLocale, useTranslations } from "use-intl";
 import { pathInLocale } from "../i18n/locale";
 import { serverApi } from "../lib/api.server";
+import { PAGE_CACHE } from "../lib/cache";
 import {
   CLUB_PAGE_SIZE,
   MAX_SEARCH,
@@ -23,6 +24,10 @@ export const handle: PageHandle = {
   section: "competitions",
   back: ({ locale }) => ({ href: homePath(locale), name: "nav.competitions" }),
 };
+
+export function headers() {
+  return { "Cache-Control": PAGE_CACHE.slow };
+}
 
 export async function loader({ request }: Route.LoaderArgs) {
   const q = readSearch(new URL(request.url).searchParams);
