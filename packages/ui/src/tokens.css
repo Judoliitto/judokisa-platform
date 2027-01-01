@@ -162,6 +162,17 @@
 
   /* §4.3 Motion */
   --animate-live-pulse: live-pulse 1.6s ease-in-out infinite;
+  --animate-navigation-progress: navigation-progress 1.2s ease-in-out infinite;
+
+  /* From just outside one side to just outside the other; the moving part is 2/5 wide. */
+  @keyframes navigation-progress {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(250%);
+    }
+  }
 
   @keyframes live-pulse {
     0%,
