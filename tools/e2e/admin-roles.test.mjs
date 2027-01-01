@@ -180,7 +180,13 @@ describe("AC-ADM-009 — Roles for anyone with a login, within the age rules", (
       await openPerson(page, EETU, "Eetu Lehtinen");
       await login(page).getByText("Liiton rooleja voi antaa vain henkilölle").waitFor();
       assert.equal(await roles(page).count(), 0);
-      assert.equal(await login(page).getByRole("button").count(), 0);
+      assert.equal(await login(page).getByRole("button").count(), 1);
+      assert.equal(
+        await login(page)
+          .getByRole("button", { name: "Kutsu omiin tunnuksiin", exact: true })
+          .count(),
+        1,
+      );
       await assertFineAt(page);
     });
     await signedInAs(browser, "Iida Lehtinen", web, async (page, { api }) => {
