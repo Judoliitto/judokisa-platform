@@ -40,7 +40,7 @@ Assigned per competition (stored as the competition's **staff list**). A competi
 
 | Role | Purpose |
 |---|---|
-| **Competition Manager** | Runs the competition: recruits referees, manages registrations, edits competition details, info pages and video, uploads the results, and decides who else works on the competition: adds Competition Managers and Competition Responsibles, and removes Responsibles (Q225, Q226). Only an Administrator or Commission removes a Competition Manager or sets the primary contact. One manager can be marked as **primary contact**; their email is the reply address of the competition's emails (Q83). (Replaces the former separate Manager and Assistant roles, which had identical capabilities.) |
+| **Competition Manager** | Runs the competition: recruits referees, manages registrations, edits competition details, info pages and video, uploads the results, and decides who else works on the competition: adds Competition Managers and Competition Responsibles, and removes Responsibles (Q225, Q226). Only an Administrator or Commission removes a Competition Manager or sets the primary contact (working assumption, Q229). One manager can be marked as **primary contact**; their email is the reply address of the competition's emails (Q83). (Replaces the former separate Manager and Assistant roles, which had identical capabilities.) |
 | **Competition Responsible** | Local organizer with wide rights to run the competition: edits logistics, info pages and video, sees all registrations and adds, changes, moves and withdraws them, and invites referees and sees their contact details. Doesn't change the settings or categories, publish, cancel or complete, upload results or assign staff (Q225) |
 
 The person who runs JudoShiai at the venue needs no role. A Competition Manager gives them an **upload credential** that can only upload the results of that competition and read the upload status ([§4.7](4.07-results-and-video.md)). The former JudoShiai Operator and Video Operator roles are dropped (Q225).
@@ -111,7 +111,7 @@ Legend: ✓ = allowed · **own** = records the user created, records about thems
 | Edit competition logistics (venue, tatami, duration, referee target) | | | | | | | | ✓ | ✓ | ✓ | |
 | Edit level, categories and registration settings | | | | | | | | ✓ | ✓ | | |
 | Publish, cancel or complete a competition | | | | | | | | ✓ | ✓ | | |
-| Assign competition staff | | | | | ? (Q7) | ✓ | | ✓ | ✓ (removes only Responsibles, Q226) | | |
+| Assign competition staff | | | | | ? (Q7) | ✓ | | ✓ | ✓ (removes only Responsibles, Q229) | | |
 | Invite referees; record responses on a referee's behalf; record attendance | | | | | | | | ✓ | ✓ | ✓ | |
 | View invited / offered referees of the competition and their contact details | | | | | | | | ✓ | ✓ | ✓ | |
 | View the names and license levels of a published competition's accepted referees | | | ✓ | | ✓ | ✓ | | ✓ | ✓ | ✓ | |
