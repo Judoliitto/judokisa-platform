@@ -570,6 +570,21 @@ describe("a tap is answered at once (design-system.md §5)", () => {
     }
   });
 
+  it("fetches nothing early for a link that is already being opened", async () => {
+    // Both are quicker than the wait before an early fetch.
+    for (const how of ["tap", "click"]) {
+      await withCalendar({}, async (page, { answer }) => {
+        await link(page)[how]();
+        await sign(page).waitFor();
+        await sleep(500);
+        // Playwright's routing hides an early fetch from the requests, so its tag is looked for.
+        const early = page.locator(`link[rel=prefetch][href*="${competition}.data"]`);
+        assert.equal(await early.count(), 0, `a ${how} fetched the page a second time`);
+        answer();
+      });
+    }
+  });
+
   it("fetches the next page for a finger held on its link, but not for a swipe", async () => {
     await withCalendar({ isSlow: false }, async (page, { asked }) => {
       const session = await page.context().newCDPSession(page);
