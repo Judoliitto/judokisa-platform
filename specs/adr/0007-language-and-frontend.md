@@ -116,14 +116,57 @@ Recorded as each part of the check is done.
 
 - **The website on staging, measured through CloudFront** (#994, 31.12.2026, from Finland, a few requests each, so these show the size and not an average):
   - **Pages, when the functions are awake:** first byte in 0.09 to 0.35 seconds, and the whole page at most 0.05 seconds later. A page is 7 to 9 KB compressed.
-  - **Cold start:** of four pages opened at once, two took 1.2 seconds and two 0.3. The slow ones most likely waited for new copies of the website and the API to start. The start times in the functions' own logs (`initDurationMs`) haven't been read yet.
+  - **Cold start:** of four pages opened at once, two took 1.2 seconds and two 0.3. The slow ones most likely waited for new copies of the website and the API to start. The start times in the functions' own logs were read on 1.1.2027 (below).
   - **The shared cache doesn't hide a cold start yet,** because the pages send no `Cache-Control` (#909). Only static files (a year) and the API's public answers (60 seconds for the competition list) come from it, in 0.03 to 0.16 seconds.
   - **Cache headers work as planned:** the same list is a `Hit from cloudfront` for a visitor, and goes to the API with an app key, `Authorization` or a cookie. Each deploy tries this.
+
+### Cold starts on staging (#1068, 1.1.2027)
+
+From the Lambda report lines of the last days (`initDurationMs` and `durationMs`), and timed `curl` calls from Finland after quiet times. The queries and full results are on [#1068](https://github.com/Judoliitto/judokisa-platform/issues/1068). Both functions have 1024 MB on arm64.
+
+| | Website | API |
+|---|---|---|
+| Start, median (longest) | 0.33 s (0.44) | 0.85 s (1.08) |
+| A copy's first request, run time, median | 0.51 s | 0.27 s |
+| A later request, run time, median | 0.08 s | 0.009 s |
+| Share of invocations that started a copy | about 4 % | about 4 % |
+
+- **A cold calendar page took 2.57 s to the first byte,** warm 0.25 s (`/?menneet=1`, once, after 31 quiet minutes). It asks the API twice at once, and both calls started a new copy:
+
+  | Part | Seconds |
+  |---|---|
+  | The browser's connection | 0.04 |
+  | The website's function starts | 0.33 |
+  | It waits for the slower API call (start 0.88, run 0.38) | 1.26 |
+  | The rest of the website's run | 0.61 |
+  | Outside both functions (CloudFront, API Gateway, network) | 0.33 (warm: 0.14) |
+
+- **A new database connection in a running copy** added about 30 to 40 ms (two samples). The first connection of a new copy is part of its first run and wasn't measured alone.
+- **How long a copy lives** varies. One call after a pause of a minute started a new copy, the website started one after 7 quiet minutes, and both did after about 15. AWS promises no time.
+- **The rest of the website's run** is mostly its own first request: when a new copy didn't also wait for the API to start, its first page took 0.52 to 0.62 s, and a later page 0.08 to 0.09 s. Which part of that is loading code, rendering or the connection to the API isn't known.
+- **Limits:** one cold page, a handful of cold copies, and staging's traffic is mostly deploys and tests, so the share of cold starts says nothing about visitors. Staging's API also reads the mock sign-in key while it starts, which production won't do. The public pages are cached for at most about a minute (conventions §10), so the cache doesn't hide a cold start after a quiet time.
+
+**Recommendation, not yet decided.** Costs are per environment and month, at the [prices on #1068](https://github.com/Judoliitto/judokisa-platform/issues/1068); savings are **estimates** for a cold calendar page, not measurements, and don't add up.
+
+| Step | Saves (estimate) | Cost |
+|---|---|---|
+| 1. Give the API its OpenAPI description ready as JSON instead of parsing YAML at every start | 0.15 to 0.35 s | $0 |
+| 2. Try 1769 MB (one vCPU instead of about 0.6) | 0.3 to 0.8 s | $0 within the free tier at today's traffic |
+| 3. If a cold page's first byte still takes over 1.75 s: open the calendar with its past list (`/?menneet=1`) every 5 minutes, which keeps one website and two API copies awake | up to about 2 s, less when AWS has replaced a copy or more visitors come at once | under $0.10. A new AWS service, so Markus approves it |
+| Not now: provisioned concurrency, one website and one API copy | about 1.2 s on the plain calendar (one API call), about 0.3 s where a page makes two at once | $18.61 |
+| Not now: provisioned concurrency, one website and two API copies | about 1.2 s with one or two calls | $27.92 |
+| Not worth it alone: minified packages | 0 to 0.1 s | $0 |
+
+The 1.75 s is the page-speed target of 2.5 s less about 0.75 s for showing the page. Provisioned copies start ahead, but each still runs its first request slowly, and they cost the most at the quiet times they are for. Keeping the database connection longer would save too little to matter.
+
+- **Why step 1:** the API's package is smaller than the website's, but it starts 0.5 s slower. It parses 0.31 MB of YAML while it starts (`apps/api/src/api-description.ts`). On a developer's Mac, loading the API's package took about 0.12 s, of which the parse was about 0.05 s and the same content as JSON under 0.001 s. The function's processor is much slower.
+- **Why so little from minifying:** it halved both packages, but on the same Mac loading took only a few milliseconds less.
+- **To find out cheaply what is left:** time a cold page again after each step; log each API call's duration in the website and in `api.response` (numbers only); and read API Gateway's `Latency` and `IntegrationLatency` metrics for the time outside the functions.
 
 ## To verify in slice 0
 
 - Node.js LTS version supported by Lambda in eu-north-1; Lambda Web Adapter layer availability and licence (Apache-2.0) in eu-north-1.
-- Cold start of the website's function from its own log. The effect on a visitor is measured above.
+- Cold start of the website's function from its own log: done (#1068, above).
 
 ## Sources (to re-check in slice 0 unless dated)
 
