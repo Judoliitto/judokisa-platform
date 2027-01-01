@@ -70,6 +70,7 @@ Stop `pnpm dev` with Ctrl+C. Change ports in `.env.local`.
 | `pnpm test` | Unit tests; no database needed |
 | `pnpm test:integration` | Tests against the local stack's PostgreSQL, each in a throw-away database (run `pnpm bootstrap` first) |
 | `pnpm test:e2e` | Browser tests of the public pages against the running local stack (run `pnpm dev` first); add a new public page to `tools/e2e/routes.mjs` ([README](tools/e2e/README.md)) |
+| `pnpm perf <staging\|local\|address>` | Measures the public pages and API reads on a simulated phone, and flags what is worse than recorded ([README](tools/perf/README.md)) |
 
 ### Targeted search
 
