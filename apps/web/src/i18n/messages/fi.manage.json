@@ -1,0 +1,1103 @@
+{
+  "manage": {
+    "shell": {
+      "heading": "Tehtävät",
+      "intro": "Kilpailut, joiden valmisteluun tai järjestämiseen sinulla on rooli. Luonnokset näkyvät vain kilpailun henkilöstölle.",
+      "signInFirst": "Kirjaudu ensin sisään.",
+      "toSignIn": "Kirjautumiseen",
+      "none": "Sinulla ei ole hallittavia kilpailuja.",
+      "loadingList": "Ladataan kilpailuja",
+      "listFailed": "Kilpailujen lataaminen ei onnistunut. Yritä uudelleen.",
+      "loading": "Ladataan kilpailua",
+      "loadFailed": "Kilpailun lataaminen ei onnistunut. Yritä uudelleen.",
+      "retry": "Yritä uudelleen",
+      "notManaged": "Et hallinnoi tätä kilpailua.",
+      "toMyCompetitions": "Tehtäviin",
+      "filtersLabel": "Rajaa tehtäviä",
+      "statusFilter": "Tila",
+      "allStatuses": "Kaikki",
+      "search": "Hae",
+      "searchPlaceholder": "Kilpailun nimi tai paikkakunta",
+      "resultCount": "{count, plural, one {# kilpailu} other {# kilpailua}}",
+      "count": "{count, plural, one {# kilpailu} other {# kilpailua}}",
+      "upcoming": "Tulevat",
+      "past": "Menneet",
+      "noUpcoming": "Ei tulevia kilpailuja.",
+      "noPast": "Ei menneitä kilpailuja.",
+      "noMatches": "Yksikään kilpailu ei vastaa rajausta.",
+      "missing": "{count, plural, one {# kohta puuttuu julkaisusta} other {# kohtaa puuttuu julkaisusta}}",
+      "breadcrumbLabel": "Murupolku",
+      "tabsLabel": "Kilpailun hallinta",
+      "comingSoon": "Tämä osio ei ole vielä käytössä.",
+      "tabs": {
+        "settings": "Asetukset",
+        "categories": "Sarjat",
+        "extraFields": "Lisäkentät",
+        "competitors": "Kilpailijat",
+        "staff": "Henkilöstö",
+        "video": "Video",
+        "results": "Tulokset"
+      },
+      "more": "Näytä lisää",
+      "countMore": "{count}+ kilpailua",
+      "resultCountMore": "{count}+ kilpailua",
+      "moreFailed": "Lisää ei saatu ladattua. Yritä uudelleen."
+    },
+    "extraFields": {
+      "heading": "Lisäkentät",
+      "count": "{count, plural, one {# kenttä} other {# kenttää}}",
+      "intro": "Lisäkysymykset ilmoittautumislomakkeella, kysytään jokaiselta kilpailijalta.",
+      "empty": "Ei lisäkenttiä.",
+      "listLabel": "Lisäkentät järjestyksessä",
+      "moveUp": "Siirrä {name} ylös",
+      "moveDown": "Siirrä {name} alas",
+      "moved": "{name} siirretty sijalle {position}/{count}",
+      "edit": "Muokkaa",
+      "editNamed": "Muokkaa {name}",
+      "remove": "Poista",
+      "removeNamed": "Poista {name}",
+      "required": "Pakollinen",
+      "optional": "Valinnainen",
+      "add": "Lisää lisäkenttä",
+      "newField": "Uusi lisäkenttä",
+      "editField": "Muokkaa lisäkenttää",
+      "question": "Kysymys",
+      "finnish": "Suomeksi",
+      "english": "Englanniksi",
+      "missingHint": "Näytetään suomeksi, jos englanninkielistä tekstiä ei ole.",
+      "type": "Vastaustyyppi",
+      "types": {
+        "text": "Teksti",
+        "number": "Numero",
+        "select": "Valinta listasta",
+        "checkbox": "Valintaruutu"
+      },
+      "options": "Vaihtoehdot",
+      "optionLabel": "Vaihtoehto {number}",
+      "removeOption": "Poista vaihtoehto",
+      "removeOptionNamed": "Poista vaihtoehto {number}",
+      "addOption": "Lisää vaihtoehto",
+      "done": "Valmis",
+      "cancel": "Peruuta",
+      "limitReached": "Lisäkenttiä voi olla enintään {max}.",
+      "finishEditingFirst": "Tallenna tai peruuta muokattava kenttä ensin.",
+      "problemsTitle": "Kenttää ei voi vielä tallentaa",
+      "problems": {
+        "questionRequired": "Kirjoita kysymys suomeksi.",
+        "optionRequired": "Kirjoita vaihtoehdon teksti suomeksi.",
+        "optionsRequired": "Lisää vähintään yksi vaihtoehto.",
+        "optionsDuplicate": "Kaksi vaihtoehtoa on samannimisiä suomeksi."
+      },
+      "save": "Tallenna lisäkentät",
+      "saveHint": "Tallentaa koko listan järjestyksineen.",
+      "saved": "Lisäkentät tallennettu.",
+      "notice": {
+        "title": "Kun ilmoittautumisia on tullut",
+        "text": "Kenttää tai vaihtoehtoa, jolla on jo vastauksia, ei voi poistaa. Uusi pakollinen kenttä näkyy aiemmissa ilmoittautumisissa puuttuvana; ne pysyvät voimassa."
+      },
+      "errors": {
+        "title": "Lisäkenttiä ei tallennettu",
+        "invalid": "Tarkista kentät: jokin arvo ei kelpaa.",
+        "denied": "Sinulla ei ole oikeutta muokata lisäkenttiä.",
+        "hasValues": "Kenttää tai vaihtoehtoa, jolla on jo vastauksia, ei voi poistaa.",
+        "failed": "Tallennus ei onnistunut. Yritä uudelleen."
+      }
+    },
+    "create": {
+      "heading": "Uusi kilpailu",
+      "intro": "Kilpailu luodaan luonnokseksi. Se näkyy vain henkilöstölle, kunnes julkaiset sen. Muut tiedot voit täydentää myöhemmin.",
+      "loading": "Ladataan",
+      "signInFirst": "Kirjaudu ensin sisään.",
+      "toSignIn": "Kirjautumiseen",
+      "notAllowed": "Sinulla ei ole oikeutta luoda kilpailuja.",
+      "toMyCompetitions": "Tehtäviin",
+      "name": "Nimi",
+      "address": "Kilpailun osoite tehdään nimestä: {address}",
+      "addressHint": "Kilpailun osoite tehdään nimestä.",
+      "level": "Taso",
+      "levelHint": "Kata- ja Joukkue-tasolle ei lisätä oletussarjoja.",
+      "startsOn": "Alkaa (p.k.vvvv)",
+      "endsOn": "Päättyy (p.k.vvvv)",
+      "submit": "Luo luonnos",
+      "cancel": "Peruuta",
+      "denied": "Sinulla ei ole oikeutta luoda tätä kilpailua.",
+      "failed": "Kilpailun luominen ei onnistunut. Yritä uudelleen.",
+      "errors": {
+        "required": "Tämä tieto tarvitaan.",
+        "too_long": "Enintään 200 merkkiä.",
+        "invalid_value": "Tarkista tämä tieto.",
+        "invalid_date": "Anna päivämäärä muodossa p.k.vvvv.",
+        "date_order": "Päättymispäivä ei voi olla ennen alkamispäivää."
+      }
+    },
+    "settings": {
+      "save": "Tallenna",
+      "saved": "Tallennettu",
+      "sections": "Osiot",
+      "managerOnly": "Vain kilpailunjohtaja voi muuttaa tätä.",
+      "notSet": "Ei asetettu",
+      "noLimit": "Ei rajaa",
+      "neededToPublish": "Tarvitaan julkaisuun",
+      "basics": "Perustiedot",
+      "dates": "Päivät ja ilmoittautuminen",
+      "capacity": "Kapasiteetti",
+      "keyFacts": "Tärkeimmät tiedot",
+      "logistics": "Logistiikka",
+      "referees": "Tuomaritarve",
+      "name": "Nimi",
+      "slug": "Osoite",
+      "slugFollowsName": "Seuraa nimeä, kunnes kilpailu julkaistaan.",
+      "slugRedirects": "Vanha osoite ohjaa tallennuksen jälkeen uuteen.",
+      "level": "Taso",
+      "area": "Alue",
+      "chooseArea": "Valitse alue",
+      "previous": "Edellinen kilpailu",
+      "noPrevious": "Ei edellistä kilpailua",
+      "currentChoice": "Nykyinen valinta",
+      "previousHint": "Julkisella sivulla näkyy linkki edelliseen kilpailuun.",
+      "startsOn": "Alkaa",
+      "endsOn": "Päättyy",
+      "startsOnFormat": "Alkaa (p.k.vvvv)",
+      "endsOnFormat": "Päättyy (p.k.vvvv)",
+      "opens": "Ilmoittautuminen alkaa",
+      "closes": "Ilmoittautuminen päättyy",
+      "changes": "Muutokset ja peruutukset sallittu asti",
+      "dateInput": "Päivä (p.k.vvvv)",
+      "timeInput": "Kellonaika",
+      "timeText": "klo",
+      "datePlaceholder": "p.k.vvvv",
+      "timePlaceholder": "hh.mm",
+      "dateAndTime": "{date} klo {time}",
+      "maxEntries": "Kilpailijoita enintään",
+      "competitors": "kilpailijaa",
+      "maxEntriesHint": "Tyhjä = ei rajaa. Sarjakohtaiset rajat asetetaan sarjoissa.",
+      "promotion": "Kun paikka vapautuu",
+      "automatic": "Seuraava jonosta siirtyy automaattisesti",
+      "automaticHint": "Ennen muutosten määräaikaa vapaat paikat täytetään jonosta heti, kun tallennat.",
+      "manual": "Kilpailunjohtaja siirtää jonosta käsin",
+      "weighIn": "Punnitus",
+      "entryFee": "Osallistumismaksu",
+      "paymentInstructions": "Maksuohjeet",
+      "inFinnish": "Suomeksi",
+      "inEnglish": "Englanniksi",
+      "optional": "valinnainen",
+      "shownInFinnish": "Jos tyhjä, näytetään suomeksi",
+      "noPersonalData": "Tiedot näkyvät julkisesti. Älä kirjoita niihin henkilötietoja.",
+      "venueName": "Kilpailupaikka",
+      "streetAddress": "Katuosoite",
+      "city": "Kaupunki",
+      "tatamiCount": "Tatamien määrä",
+      "matchDuration": "Ottelun kesto",
+      "minutes": "min",
+      "refereeTarget": "Tuomareita tarvitaan",
+      "levels": "Vähimmäistasot",
+      "minLevel": "Taso vähintään",
+      "minCount": "Tuomareita",
+      "levelCount": "{level}: {count}",
+      "addLevel": "Lisää vähimmäistaso",
+      "removeLevel": "Poista vähimmäistaso {number}",
+      "categorySummary": "{categories, plural, one {# sarja} other {# sarjaa}} · {weights, plural, one {# painoluokka} other {# painoluokkaa}} · {entries, plural, one {# ilmoittautunut} other {# ilmoittautunutta}}",
+      "extraFieldSummary": "{count, plural, =0 {Ei lisäkenttiä} one {# lisäkenttä} other {# lisäkenttää}} ilmoittautumislomakkeella",
+      "videoSummary": "Asettelu: {layout, select, grid {ruudukko} other {yksi lähetys ja valitsin}} · {count, plural, =0 {ei videolinkkejä} one {# videolinkki} other {# videolinkkiä}}",
+      "editTab": "{tab, select, categories {Muokkaa sarjoja} extraFields {Muokkaa lisäkenttiä} other {Muokkaa videota}}",
+      "viewTab": "{tab, select, categories {Näytä sarjat} extraFields {Näytä lisäkentät} other {Näytä video}}",
+      "errors": {
+        "required": "Tämä tieto tarvitaan.",
+        "invalid_value": "Tarkista tämä tieto.",
+        "invalid_date": "Anna päivä muodossa p.k.vvvv ja kellonaika muodossa hh.mm.",
+        "date_order": "Päivät ja ajat ovat väärässä järjestyksessä.",
+        "slug_taken": "Osoite on jo toisen kilpailun käytössä.",
+        "number": "Anna kokonaisluku sallituissa rajoissa."
+      },
+      "failures": {
+        "denied": "Sinulla ei ole oikeutta tehdä tätä muutosta.",
+        "failed": "Tallennus ei onnistunut. Yritä uudelleen.",
+        "tatami": "Tatamilla, jonka poistaisit, on videolähetys. Poista lähetys ensin."
+      },
+      "checklist": {
+        "label": "Julkaisu",
+        "complete": "Valmis julkaistavaksi",
+        "missing": "{count, plural, one {# kohta puuttuu} other {# kohtaa puuttuu}}",
+        "missingWord": "Puuttuu",
+        "doneWord": "Valmis",
+        "marker": "puuttuu",
+        "venue_name": "Kilpailupaikka",
+        "street_address": "Katuosoite",
+        "city": "Kaupunki",
+        "area": "Alue",
+        "registration_opens_at": "Ilmoittautuminen alkaa",
+        "registration_closes_at": "Ilmoittautuminen päättyy",
+        "changes_allowed_until": "Muutokset sallittu asti",
+        "tatami_count": "Tatamien määrä",
+        "categories": "Vähintään yksi sarja",
+        "dates_in_order": "Päivien järjestys",
+        "categories_valid": "Sarjojen tiedot",
+        "done": {
+          "basics": "Nimi, taso ja päivät",
+          "place": "Kilpailupaikka ja kaupunki",
+          "registration": "Ilmoittautuminen alkaa ja päättyy",
+          "tatami": "Tatamien määrä",
+          "categories": "Vähintään yksi sarja"
+        }
+      }
+    },
+    "video": {
+      "layoutHeading": "Asettelu",
+      "layoutLabel": "Miten videot näytetään",
+      "layouts": {
+        "grid": "Ruudukko",
+        "gridDescription": "Kaikki tatamit näkyvät yhtä aikaa.",
+        "single": "Yksi kerrallaan",
+        "singleDescription": "Iso video ja tatamivalitsin. Sopii puhelimelle."
+      },
+      "linksHeading": "Videolinkit",
+      "linksIntro": "YouTube- tai Vimeo-osoite, yksi tatamia kohden.",
+      "noTatami": "Kilpailulla ei ole tatamien määrää. Lisää se Asetuksissa.",
+      "tatami": "Tatami {number}",
+      "placeholder": "https://www.youtube.com/…",
+      "invalidAddress": {
+        "host": "Käytä YouTube- tai Vimeo-osoitetta.",
+        "video": "Osoitteen pitää viitata yhteen videoon."
+      },
+      "tatamiInvalid": {
+        "host": "Tatami {number}: osoite ei kelpaa.",
+        "video": "Tatami {number}: osoitteen pitää viitata yhteen videoon."
+      },
+      "tatamiCount": "{count, plural, one {Kilpailussa on # tatami. Tatamien määrää muutetaan Asetuksissa.} other {Kilpailussa on # tatamia. Tatamien määrää muutetaan Asetuksissa.}}",
+      "operatorOnly": "Vain videovastaava voi muuttaa tätä.",
+      "noAddress": "Ei videolinkkiä",
+      "noTatamiCount": "Tatamien määrää ei ole asetettu.",
+      "playNote": "Videot latautuvat katsojalle vasta, kun hän käynnistää ne. Linkkejä voi vaihtaa tallenteisiin myös kilpailun jälkeen.",
+      "checkFields": "{count, plural, one {Tarkista # kenttä} other {Tarkista # kenttää}}",
+      "save": "Tallenna video",
+      "saved": "Video tallennettu.",
+      "errors": {
+        "title": "Videota ei tallennettu",
+        "invalid": "Tarkista osoitteet: jokin ei kelpaa.",
+        "denied": "Sinulla ei ole oikeutta muokata videota.",
+        "failed": "Tallennus ei onnistunut. Yritä uudelleen."
+      }
+    },
+    "categories": {
+      "title": "Sarjat",
+      "summaryDraft": "{categories, plural, one {# sarja} other {# sarjaa}} · järjestys on kilpailujärjestyksessä",
+      "summaryEntries": "{categories, plural, one {# sarja} other {# sarjaa}} · {entries, plural, one {# ilmoittautunut} other {# ilmoittautunutta}}",
+      "help": "Siirrä sarjaa vetämällä tai nuolipainikkeilla. Ikä lasketaan syntymävuodesta kilpailuvuonna {year}.",
+      "ageHelp": "Ikä lasketaan syntymävuodesta kilpailuvuonna {year}.",
+      "locked": "Sarjaa, jossa on ilmoittautumisia, ei voi poistaa.",
+      "none": "Kilpailulla ei ole vielä sarjoja.",
+      "list": "Sarjat kilpailujärjestyksessä",
+      "add": "Lisää sarja",
+      "edit": "Muokkaa sarjaa {code}",
+      "delete": "Poista sarja {code}",
+      "moveUp": "Siirrä {code} ylös",
+      "moveDown": "Siirrä {code} alas",
+      "moved": "{code} siirretty sijalle {position}/{count}",
+      "age": "{min}–{max} v",
+      "ageFrom": "{min}– v",
+      "ageTo": "–{max} v",
+      "entries": "{count} ilm.",
+      "gender": {
+        "men": "Miehet",
+        "women": "Naiset",
+        "both": "Molemmat"
+      },
+      "type": {
+        "label": "Sarjan tyyppi",
+        "individual": "Henkilökohtainen",
+        "kata": "Kata",
+        "team": "Joukkue"
+      },
+      "editTitle": "Muokkaa sarjaa {code}",
+      "addTitle": "Uusi sarja",
+      "registered": "{count, plural, one {# ilmoittautunut} other {# ilmoittautunutta}}",
+      "keepTitle": "Ilmoittautuneet pysyvät sarjassa",
+      "keepText": "Jos muutat ikää tai sukupuolta, ilmoittautuneiden kelpoisuus tarkistetaan uudelleen ja ristiriidat merkitään. Ketään ei siirretä eikä poisteta.",
+      "code": "Koodi",
+      "codeHint": "Kirjaimet, numerot ja yhdysmerkki.",
+      "names": "Sarjan nimi",
+      "nameFi": "Nimi suomeksi",
+      "nameEn": "Nimi englanniksi",
+      "optional": "valinnainen",
+      "missingName": "Näytetään suomeksi",
+      "minAge": "Ikä vähintään",
+      "maxAge": "Ikä enintään",
+      "years": "vuotta",
+      "capacity": "Kapasiteetti",
+      "noLimit": "Ei rajaa",
+      "capacityHint": "Rajan alittaminen ei siirrä ketään jonoon.",
+      "genderLabel": "Sukupuoli",
+      "save": "Tallenna sarja",
+      "create": "Lisää sarja",
+      "cancel": "Peruuta",
+      "remove": "Poista sarja",
+      "hasEntries": "{count, plural, =0 {Sarjassa on ilmoittautumisia. Ne pitää siirtää toiseen sarjaan ennen poistamista. Peruminen ei riitä: myös perutut ilmoittautumiset estävät poistamisen.} one {# ilmoittautuminen. Se pitää siirtää toiseen sarjaan ennen poistamista. Peruminen ei riitä: myös perutut ilmoittautumiset estävät poistamisen.} other {# ilmoittautumista. Ne pitää siirtää toiseen sarjaan ennen poistamista. Peruminen ei riitä: myös perutut ilmoittautumiset estävät poistamisen.}}",
+      "saved": "Tallennettu",
+      "added": "Sarja lisätty",
+      "deleted": "Sarja poistettu",
+      "weights": {
+        "title": "Painoluokat",
+        "list": "Sarjan painoluokat",
+        "remove": "Poista painoluokka {label}",
+        "locked": "Lukittua painoluokkaa ei voi poistaa, koska siinä on ilmoittautumisia.",
+        "new": "Lisää painoluokka",
+        "placeholder": "esim. -70",
+        "add": "Lisää",
+        "help": "Painoluokat järjestetään nousevaan järjestykseen. Viimeinen voi olla +-luokka, jonka raja on sama kuin edellisen. Avoin sarja: kirjoita open.",
+        "added": "{label} lisätty",
+        "removed": "{label} poistettu",
+        "lockedMark": "Lukittu",
+        "onlyEnded": "Vain peruttuja tai poistettuja ilmoittautumisia: {classes}.",
+        "count": "{count, plural, one {# ilmoittautunut} other {# ilmoittautunutta}}"
+      },
+      "errors": {
+        "required": "Täytä tämä kenttä.",
+        "number": "Anna kokonaisluku.",
+        "invalid_value": "Tarkista arvo.",
+        "code_format": "Käytä enintään 20 merkkiä: kirjaimia, numeroita ja yhdysmerkkiä.",
+        "duplicate_code": "Koodi on jo käytössä tässä kilpailussa.",
+        "age_order": "Ylärajan pitää olla vähintään alaraja.",
+        "format": "Kirjoita esimerkiksi -70, +70 tai open.",
+        "duplicate": "Painoluokka on jo listalla.",
+        "open": "Avoimessa sarjassa ei ole muita painoluokkia.",
+        "plus": "Sarjassa voi olla vain yksi +-luokka.",
+        "weights_required": "Lisää vähintään yksi painoluokka.",
+        "plus_limit": "+-luokan rajan pitää olla sama kuin edellisen luokan, ja sen pitää olla viimeinen.",
+        "weights_invalid": "Tarkista painoluokat: rajojen pitää nousta."
+      },
+      "confirm": {
+        "title": "Poista sarja {code}?",
+        "text": "Sarja ja sen painoluokat poistetaan. Tätä ei voi perua.",
+        "confirm": "Poista sarja",
+        "close": "Sulje"
+      },
+      "failures": {
+        "denied": "Sinulla ei ole oikeutta tähän muutokseen.",
+        "failed": "Tallennus ei onnistunut. Yritä uudelleen.",
+        "entries": "Sarjassa on ilmoittautumisia. Ne pitää siirtää toiseen sarjaan ennen poistamista. Peruminen ei riitä: myös perutut ilmoittautumiset estävät poistamisen.",
+        "classEntries": "Ilmoittautuminen ehti painoluokkaan {classes}, joten sitä ei voi poistaa. Luokka palautettiin listalle. Muutoksiasi ei ole vielä tallennettu: tallenna uudelleen."
+      },
+      "entriesCapacity": "{count} / {max} ilm.",
+      "classes": {
+        "list": "{code}: painoluokat",
+        "unit": "kg",
+        "open": "Avoin paino",
+        "competitors": "{count, plural, one {# kilpailija} other {# kilpailijaa}}",
+        "few": "{count, plural, one {# kilpailija} other {# kilpailijaa}}, vähän kilpailijoita",
+        "empty": "ei kilpailijoita",
+        "waiting": "ei ilmoittautuneita, {count} jonossa"
+      },
+      "unfinished": {
+        "label": "Kesken oleva siirto",
+        "title": "Siirto on kesken: {count, plural, one {# kilpailija} other {# kilpailijaa}} valittu",
+        "add": "Lisää sarja tai painoluokka ja jatka sitten siirtoa.",
+        "ready": "Voit nyt siirtää heidät sarjaan {code}.",
+        "back": "Palaa siirtoon",
+        "continue": "Jatka siirtoa"
+      },
+      "maxOnly": "enintään {max}",
+      "helpClasses": "Valitse painoluokka, niin näet sen kilpailijat.",
+      "legend": {
+        "label": "Selite",
+        "count": "Paino ja kilpailijoiden määrä",
+        "fewRange": "1–2",
+        "few": "Vähän kilpailijoita ({count, plural, one {# luokka} other {# luokkaa}})",
+        "none": "Ei kilpailijoita",
+        "waiting": "Vain jonossa olevia"
+      }
+    },
+    "staff": {
+      "title": "Henkilöstö",
+      "intro": "Lista näkyy vain kilpailun henkilöstölle ja pääkäyttäjille. Julkiset yhteystiedot kuuluvat Yhteystiedot-infosivulle.",
+      "loading": "Ladataan henkilöstöä",
+      "loadFailed": "Henkilöstön lataaminen ei onnistunut. Yritä uudelleen.",
+      "retry": "Yritä uudelleen",
+      "roles": {
+        "competition_manager": "Kilpailunjohtajat",
+        "competition_responsible": "Kilpailuvastaavat",
+        "judoshiai_operator": "JudoShiai-operaattorit",
+        "video_operator": "Videovastaavat"
+      },
+      "roleOne": {
+        "competition_manager": "kilpailunjohtaja",
+        "competition_responsible": "kilpailuvastaava",
+        "judoshiai_operator": "JudoShiai-operaattori",
+        "video_operator": "videovastaava"
+      },
+      "roleInto": {
+        "competition_manager": "kilpailunjohtajaksi",
+        "competition_responsible": "kilpailuvastaavaksi",
+        "judoshiai_operator": "JudoShiai-operaattoriksi",
+        "video_operator": "videovastaavaksi"
+      },
+      "roleHelp": {
+        "competition_manager": "Muokkaavat kaikkia asetuksia, julkaisevat, peruvat ja päättävät kilpailun. Ensisijainen yhteyshenkilö saa vastaukset kilpailun sähköposteihin. Kilpailunjohtajat ja yhteyshenkilön valitsevat pääkäyttäjät ja komissio.",
+        "competition_responsible": "Muokkaavat logistiikkaa ja tuomaritarvetta.",
+        "judoshiai_operator": "Lähettävät tulokset JudoShiaista kilpailupäivänä.",
+        "video_operator": "Asettavat videolinkit ja videosivun."
+      },
+      "none": "Ei ketään.",
+      "noneManager": "Ei kilpailunjohtajaa.",
+      "add": "Lisää",
+      "addTo": "Lisää {role}",
+      "remove": "Poista",
+      "removeOne": "Poista {name}, {role}",
+      "primary": "Ensisijainen yhteyshenkilö",
+      "makePrimary": "Tee ensisijaiseksi",
+      "makePrimaryOne": "Tee {name} ensisijaiseksi yhteyshenkilöksi",
+      "list": "{role}",
+      "noManager": {
+        "title": "Kilpailulla ei ole kilpailunjohtajaa",
+        "text": "Kukaan ei vastaa kilpailun asetuksista eikä saa sen sähköpostien vastauksia. Pääkäyttäjät voivat toimia sillä välin. Lisää kilpailunjohtaja ja valitse ensisijainen yhteyshenkilö.",
+        "add": "Lisää kilpailunjohtaja"
+      },
+      "dialog": {
+        "title": "Lisää henkilö henkilöstöön",
+        "close": "Sulje",
+        "role": "Rooli",
+        "roleHelp": "Voit lisätä kaikkia rooleja.",
+        "search": "Hae nimellä tai sähköpostiosoitteella",
+        "searchHelp": "Henkilöllä on oltava Judokisa-tili. Sähköpostilla haku löytää vain täsmälleen saman osoitteen.",
+        "searching": "Haetaan",
+        "results": "{count, plural, =0 {Ei tuloksia} one {# tulos} other {# tulosta}}",
+        "candidates": "Hakutulokset",
+        "candidate": "{club} · s. {year}",
+        "candidateYear": "s. {year}",
+        "notice": "Henkilö saa ilmoituksen roolista ja oikeudet seuraavalla käynnillään.",
+        "cancel": "Peruuta",
+        "confirm": "Lisää {role}",
+        "searchFailed": "Haku ei onnistunut. Yritä uudelleen.",
+        "pick": "Valitse henkilö hakutuloksista.",
+        "roleHelpLimited": "Voit lisätä kilpailuvastaavia, JudoShiai-operaattoreita ja videovastaavia."
+      },
+      "failures": {
+        "exists": "Henkilöllä on jo tämä rooli.",
+        "unknown": "Tiliä ei löytynyt tai se ei ole käytössä.",
+        "denied": "Sinulla ei ole oikeutta tähän muutokseen.",
+        "failed": "Tallennus ei onnistunut. Yritä uudelleen.",
+        "gone": "Rooli oli jo poistettu."
+      },
+      "added": "{name} lisätty: {role}",
+      "removed": "{name} poistettu: {role}",
+      "primarySet": "{name} on nyt ensisijainen yhteyshenkilö",
+      "confirm": {
+        "title": "Poistetaanko {name} rooleista: {role}?",
+        "text": "Rooli päättyy henkilön seuraavalla käynnillä.",
+        "textPrimary": "Rooli päättyy henkilön seuraavalla käynnillä. Kilpailulla ei ole sen jälkeen ensisijaista yhteyshenkilöä.",
+        "confirm": "Poista",
+        "close": "Sulje"
+      },
+      "roleName": {
+        "competition_manager": "Kilpailunjohtaja",
+        "competition_responsible": "Kilpailuvastaava",
+        "judoshiai_operator": "JudoShiai-operaattori",
+        "video_operator": "Videovastaava"
+      }
+    },
+    "status": {
+      "label": "Tila",
+      "labelPublish": "Julkaisu",
+      "heading": {
+        "draft": "Luonnos",
+        "published": "Julkaistu",
+        "cancelled": "Peruttu",
+        "completed": "Päättynyt"
+      },
+      "ongoing": "Käynnissä tänään",
+      "publishedAt": "Julkaistu",
+      "registration": "Ilmoittautuminen",
+      "entries": "Ilmoittautuneita",
+      "cancelledAt": "Peruttu",
+      "completedAt": "Päättynyt",
+      "reason": "Syy",
+      "publicPage": "Julkinen sivu",
+      "registrationOpens": "aukeaa {date} klo {time}",
+      "registrationState": {
+        "not_open_yet": "ei vielä auki",
+        "open": "auki",
+        "full": "täynnä, jonotuslista",
+        "closed": "suljettu"
+      },
+      "entriesValue": "{count} / {max}",
+      "entriesNoMax": "{count}",
+      "publish": "Julkaise kilpailu",
+      "publishWhy": "Täydennä puuttuvat kohdat, niin voit julkaista kilpailun. Julkaistu kilpailu näkyy heti kaikille.",
+      "publishLater": "Julkaistu kilpailu näkyy heti kaikille.",
+      "cancel": "Peru kilpailu",
+      "complete": "Merkitse päättyneeksi",
+      "finish": {
+        "title": "Päättäminen",
+        "early": "Voit merkitä kilpailun päättyneeksi {date} alkaen.",
+        "now": "Kilpailu päättyi {date}. Merkitse se päättyneeksi, kun tulokset ovat valmiit."
+      },
+      "publishDialog": {
+        "title": "Julkaistaanko {name}?",
+        "text": "Se tulee heti julkiseksi: kilpailukalenteriin, hakuun ja osoitteeseen {address}.",
+        "competition": "Kilpailu",
+        "registration": "Ilmoittautuminen",
+        "categories": "Sarjoja",
+        "noticeTitle": "Julkaistu kilpailu ei voi palata luonnokseksi.",
+        "noticeText": "Voit muokata tietoja edelleen. Infosivut julkaistaan erikseen.",
+        "back": "Takaisin",
+        "confirm": "Julkaise",
+        "close": "Sulje",
+        "timeRange": "{from} klo {fromTime} – {to} klo {toTime}"
+      },
+      "cancelDialog": {
+        "title": "Perutaanko {name}?",
+        "publishedTitle": "{entries, plural, one {# ilmoittautunut} other {# ilmoittautunutta}} saa ilmoituksen",
+        "publishedText": "Ilmoitus menee myös kilpailun henkilöstölle. Alaikäisten puolesta sen saavat huoltajat tai ilmoittanut seura.",
+        "draftTitle": "Kukaan ei saa ilmoitusta.",
+        "draftText": "Kilpailua ei ole julkaistu, joten se ei näy julkisesti nytkään.",
+        "reasonLabel": "Syy",
+        "reasonFi": "Syy suomeksi",
+        "reasonEn": "Syy englanniksi",
+        "reasonHintPublic": "Näkyy kilpailun sivulla ja ilmoituksessa. Älä kirjoita henkilötietoja.",
+        "reasonHintDraft": "Näkyy henkilöstölle. Älä kirjoita henkilötietoja.",
+        "missingEn": "Jos tyhjä, näytetään suomeksi",
+        "optional": "valinnainen",
+        "final": "Peruminen on lopullista.",
+        "finalText": "Ilmoittautuminen suljetaan, jonosta ei siirretä ketään ja JudoShiai-tunnukset lakkaavat toimimasta.",
+        "typedLabel": "Vahvista kirjoittamalla kilpailun nimi",
+        "typedHint": "Kirjoita täsmälleen: {name}",
+        "typedMatch": "Täsmää",
+        "back": "Takaisin",
+        "confirm": "Peru kilpailu",
+        "close": "Sulje",
+        "required": "Kirjoita syy suomeksi."
+      },
+      "completeDialog": {
+        "title": "Merkitäänkö {name} päättyneeksi?",
+        "today": "Kilpailu päättyi tänään, {date}.",
+        "past": "Kilpailu päättyi {date}.",
+        "closes": "Ilmoittautuminen suljetaan.",
+        "credentials": "Kilpailun JudoShiai-tunnukset lakkaavat toimimasta, eikä tuloksia voi enää lähettää JudoShiaista.",
+        "past2": "Kilpailu siirtyy menneisiin kilpailuihin.",
+        "noticeTitle": "Päättämistä ei voi perua.",
+        "noticeText": "Voit silti korjata tietoja ja vaihtaa videolinkit tallenteisiin. Jos et merkitse kilpailua päättyneeksi, se päätetään automaattisesti {auto}.",
+        "back": "Takaisin",
+        "confirm": "Merkitse päättyneeksi",
+        "close": "Sulje"
+      },
+      "done": {
+        "published": "Kilpailu on julkaistu",
+        "cancelled": "Kilpailu on peruttu",
+        "completed": "Kilpailu on merkitty päättyneeksi",
+        "refreshed": "Kilpailun tiedot on päivitetty: {status}"
+      },
+      "failures": {
+        "incomplete": "Kilpailussa on vielä puuttuvia kohtia. Tiedot on päivitetty.",
+        "status": "Kilpailun tila on jo muuttunut. Tiedot on päivitetty.",
+        "notEnded": "Kilpailua ei voi vielä merkitä päättyneeksi.",
+        "denied": "Sinulla ei ole oikeutta tähän muutokseen.",
+        "failed": "Tallennus ei onnistunut. Yritä uudelleen."
+      }
+    },
+    "competitors": {
+      "heading": "Kilpailijat",
+      "loading": "Ladataan kilpailijoita",
+      "loadFailed": "Kilpailijoiden lataaminen ei onnistunut. Yritä uudelleen.",
+      "retry": "Yritä uudelleen",
+      "denied": "Et hallinnoi tämän kilpailun ilmoittautumisia.",
+      "places": "{registered} / {max} paikkaa käytössä",
+      "none": "Ei vielä ilmoittautumisia.",
+      "noneOpens": "Ei vielä ilmoittautumisia. Ilmoittautuminen avautuu {date}.",
+      "free": "{count, plural, one {# paikka vapaana.} other {# paikkaa vapaana.}}",
+      "full": "Kilpailu on täynnä. Jonosta voi nostaa, kun paikka vapautuu.",
+      "automatic": "Jonosta nostetaan automaattisesti muutosten määräaikaan asti.",
+      "categoryFull": "Sarja on täynnä",
+      "status": "Tila",
+      "statusOption": {
+        "registered": "Ilmoittautuneet ({count})",
+        "waitlisted": "Jonossa ({count})",
+        "withdrawn": "Perutut ({count})",
+        "pending_confirmation": "Odottaa vahvistusta ({count})",
+        "removed": "Poistetut ({count})"
+      },
+      "statusName": {
+        "registered": "Ilmoittautunut",
+        "waitlisted": "Jonossa",
+        "withdrawn": "Peruttu",
+        "pending_confirmation": "Odottaa vahvistusta",
+        "removed": "Poistettu"
+      },
+      "queuedAt": "Jonossa sijalla {position}",
+      "queue": "Jono",
+      "queuePosition": "{position}.",
+      "flags": "Huomiot",
+      "allFlags": "Kaikki",
+      "anyFlag": "Mikä tahansa huomio",
+      "flagOption": "{flag} ({count})",
+      "flag": {
+        "age": "Ikä",
+        "gender": "Sukupuoli",
+        "dob_missing": "Syntymäaika puuttuu",
+        "licence_invalid": "Lisenssi ei voimassa",
+        "licence_unchecked": "Lisenssi tarkistamatta",
+        "extra_missing": "Lisätietoja puuttuu",
+        "pending_confirmation": "Vahvistus puuttuu"
+      },
+      "contact": "Yhteystiedot",
+      "registeredBy": "Ilmoittaja: {name} ({via})",
+      "via": {
+        "self": "itse",
+        "guardian": "huoltaja",
+        "coach": "valmentaja",
+        "trusted_helper": "luotettu avustaja",
+        "club_representative": "seuran edustaja",
+        "staff": "järjestäjä"
+      },
+      "extraValue": "{label}: {value}",
+      "actions": "Toiminnot",
+      "edit": "Muokkaa",
+      "editOf": "Muokkaa: {name}",
+      "promoteAction": "Nosta",
+      "promoteOf": "Nosta kilpailuun: {name}",
+      "promote": {
+        "done": "Nostettu jonosta kilpailuun: {name}",
+        "noFreePlace": "Kilpailussa tai sarjassa ei ole vapaata paikkaa.",
+        "automatic": "Jonosta nostetaan nyt automaattisesti, joten käsin ei voi nostaa.",
+        "conflict": "Ilmoittautuminen oli muuttunut, joten sitä ei nostettu. Tarkista tiedot ja yritä uudelleen.",
+        "statusChanged": "Ilmoittautuminen ei ole enää jonossa.",
+        "ended": "Kilpailu on päättynyt tai peruttu.",
+        "failed": "Nostaminen epäonnistui. Yritä uudelleen.",
+        "title": "Nostamista ei tehty"
+      },
+      "dialog": {
+        "close": "Sulje",
+        "cancel": "Kumoa",
+        "save": "Tallenna",
+        "registeredBy": "{club} · ilmoittanut {name} ({via})",
+        "identity": "Nimi, seura ja syntymäaika tulevat henkilön tiedoista, eikä niitä muuteta tässä.",
+        "category": "Sarja",
+        "weightClass": "Paino",
+        "email": "Yhteyssähköposti",
+        "phone": "Puhelin",
+        "optional": "valinnainen",
+        "withdraw": "Peru ilmoittautuminen",
+        "saved": "Muutokset tallennettu: {name}",
+        "saveFailed": "Muutoksia ei tallennettu",
+        "conflict": "Joku muu muutti ilmoittautumista, joten muutoksiasi ei tallennettu.",
+        "reload": "Lataa tallennetut tiedot"
+      },
+      "withdraw": {
+        "title": "Perutaanko ilmoittautuminen: {name}?",
+        "text": "Peruttua ilmoittautumista ei voi palauttaa.",
+        "confirm": "Kyllä, peru",
+        "keep": "Älä peru",
+        "done": "Ilmoittautuminen peruttu: {name}",
+        "conflict": "Ilmoittautuminen oli muuttunut, joten sitä ei peruttu. Sulje ja tarkista tiedot.",
+        "failed": "Peruminen epäonnistui. Yritä uudelleen."
+      },
+      "selection": {
+        "bar": "Valitut kilpailijat",
+        "row": "Valitse: {name}",
+        "all": "Valitse kaikki näkyvät ({count})",
+        "count": "{count, plural, one {# valittu} other {# valittua}}",
+        "hidden": "{count} ei näy nykyisillä suodattimilla",
+        "clear": "Tyhjennä valinta",
+        "move": "Siirrä luokkaan…"
+      },
+      "move": {
+        "title": "Siirrä luokkaan",
+        "selected": "{count, plural, one {# kilpailija} other {# kilpailijaa}} valittu{staying, plural, =0 {.} other {, joista # on jo tässä luokassa.}}",
+        "chosen": "Valitut",
+        "category": "Siirrä sarjaan",
+        "weightClass": "Painoluokka",
+        "weightOption": "{weight} (nyt {count})",
+        "missing": "Puuttuuko sopiva sarja tai painoluokka?",
+        "newCategory": "Uusi sarja",
+        "loading": "Haetaan luokkaa",
+        "previewFailed": "Luokan tarkistaminen ei onnistunut. Yritä uudelleen.",
+        "after": "{target} siirron jälkeen",
+        "count": "{count, plural, one {# kilpailija} other {# kilpailijaa}}",
+        "comes": "Siirtyy, nyt {from}",
+        "overChip": "Yli enimmäismäärän",
+        "empty": "Luokassa ei ole kilpailijoita.",
+        "open": "Ilmoittautuminen on vielä auki, joten tyhjäksi jäävään luokkaan voi tulla uusia ilmoittautumisia.",
+        "message": "Siirrosta lähtee ilmoittajille viesti, jossa on vanha ja uusi luokka. Tyhjäksi jäävät luokat säilyvät.",
+        "none": "Kaikki valitut ovat jo tässä luokassa. Valitse toinen luokka.",
+        "move": "Siirrä",
+        "moveCount": "Siirrä {count, plural, one {# kilpailija} other {# kilpailijaa}}",
+        "done": "{count, plural, one {# kilpailija siirretty} other {# kilpailijaa siirretty}} luokkaan {target}.",
+        "leftOut": "Siirtämättä jäi: {names}.",
+        "gone": "Valittuja ilmoittautumisia ei voi enää siirtää.",
+        "tooMany": {
+          "title": "Kerralla voi siirtää enintään {max} kilpailijaa",
+          "text": "Nyt on valittu {count}. Valitse vähemmän ja yritä uudelleen."
+        },
+        "entered": {
+          "title": "{count, plural, one {Yksi on jo ilmoittautunut} other {# on jo ilmoittautunut}} sarjaan {code}",
+          "text": "Samalla henkilöllä voi olla sarjassa vain yksi ilmoittautuminen.",
+          "leaveOut": "Jätä pois siirrosta: {name}, nyt {from}",
+          "required": "Jätä pois siirrosta tai valitse toinen sarja."
+        },
+        "warnings": {
+          "title": "{count, plural, one {# kilpailija ei vastaa} other {# kilpailijaa ei vastaa}} sarjan rajoja",
+          "person": "s. {year}, nyt {from}",
+          "accept": "Siirrä silti",
+          "required": "Hyväksy ensin varoitus tai vaihda sarja."
+        },
+        "over": {
+          "title": "Sarja {code} täyttyy",
+          "text": "{free, plural, =0 {Sarjassa ei ole vapaita paikkoja.} one {Sarjassa on # vapaa paikka, ja siihen siirtyy {incoming}.} other {Sarjassa on # vapaata paikkaa, ja siihen siirtyy {incoming}.}} Enimmäismäärä {max} ylittyy {over} kilpailijalla.",
+          "accept": "Siirrä yli enimmäismäärän",
+          "required": "Hyväksy ylitys tai vaihda sarja."
+        },
+        "summary": {
+          "after": "{target} siirron jälkeen: {count, plural, one {# kilpailija} other {# kilpailijaa}}.",
+          "warnings": "{count} ei vastaa sarjan rajoja.",
+          "entered": "{count} on jo ilmoittautunut.",
+          "over": "Enimmäismäärä ylittyy {count} kilpailijalla."
+        },
+        "problem": {
+          "title": "Ketään ei siirretty",
+          "changed": "Ilmoittautumiset ovat muuttuneet. Tarkista valinta ja yritä uudelleen.",
+          "check": "Luokan tilanne on muuttunut. Tarkista tiedot ja yritä uudelleen.",
+          "ended": "Kilpailu on päättynyt tai peruttu, joten kilpailijoita ei voi siirtää.",
+          "denied": "Sinulla ei ole oikeutta siirtää tämän kilpailun kilpailijoita.",
+          "failed": "Siirto ei onnistunut. Yritä uudelleen."
+        }
+      },
+      "judoshiai": {
+        "title": "Tiedosto JudoShiaihin",
+        "loading": "Ladataan latauksen tietoja",
+        "loadFailed": "Latauksen tietojen haku ei onnistunut, joten tiedoston ajantasaisuutta ei voitu tarkistaa.",
+        "retry": "Yritä uudelleen",
+        "last": "Ladattu viimeksi {date} klo {time}, lataaja {name}.",
+        "never": "Tiedostoa ei ole vielä ladattu.",
+        "outOfDate": "{date} klo {time} ladattu tiedosto on vanhentunut",
+        "outOfDateText": "Ilmoittautumiset ovat muuttuneet sen jälkeen. Lataa tiedosto uudelleen ja tuo se tyhjään JudoShiai-kilpailuun, tai tee samat muutokset JudoShiaissa.",
+        "personalData": "Tiedosto sisältää kilpailijoiden henkilötietoja.",
+        "download": "Lataa tiedosto",
+        "downloading": "Ladataan tiedostoa…",
+        "downloadFailed": "Tiedoston lataaminen ei onnistunut",
+        "downloadFailedText": "Yritä uudelleen.",
+        "tips": "Tuontiohjeet JudoShiaihin",
+        "tipHeader": "Valitse ”Ensimmäinen rivi on otsikko”.",
+        "tipId": "Liitä ID-sarake Id-kenttään. Ilman sitä tulokset eivät linkity kilpailijoihin.",
+        "tipGirls": "Liitä Sex-sarake Sukupuoli-kenttään. Tyttöteksti on F.",
+        "tipWeight": "Älä liitä painoluokkasaraketta (”Weight class (not weight)”) mihinkään kenttään.",
+        "tipPoints": "Aseta poolin pisteiksi 100/10/1/0.",
+        "tipOnce": "Tuo tiedosto kilpailuun, jossa ei ole vielä kilpailijoita. Uusi tuonti ei poista ketään ja lisää muuttuneet toiseen kertaan."
+      }
+    },
+    "results": {
+      "loading": "Ladataan julkaisuja",
+      "loadFailed": "Julkaisujen lataaminen ei onnistunut. Tarkista yhteys ja yritä uudelleen.",
+      "denied": "Et näe tämän kilpailun tulosten julkaisuja. Niitä näkevät JudoShiai-operaattori, kilpailunjohtaja, kilpailuvastaava ja pääkäyttäjä. Pyydä tarvittaessa tulokset heiltä.",
+      "retry": "Yritä uudelleen",
+      "refresh": "Päivitä sivu",
+      "startAgain": "Valitse tiedostot uudelleen",
+      "cancel": "Peruuta",
+      "checkAgain": "Tarkista uudelleen",
+      "title": {
+        "publish": "Julkaise tulokset",
+        "replace": "Julkaise uudet tulokset",
+        "correct": "Korjaa tulokset",
+        "checking": "Tarkistetaan…",
+        "summary": "Tarkista ennen julkaisua",
+        "unchanged": "Nämä tulokset näkyvät jo",
+        "refused": "Korjaa ja valitse uudelleen",
+        "published": "Julkaistu",
+        "recheck": "Tarkista uudelleen",
+        "failed": "Jokin meni vikaan"
+      },
+      "steps": {
+        "label": "Julkaisun vaiheet",
+        "choose": "Valitse",
+        "check": "Tarkista",
+        "publish": "Julkaise",
+        "done": "valmis"
+      },
+      "intro": "Mitään ei julkaista ennen kuin hyväksyt.",
+      "replaceIntro": "Uudet tulokset korvaavat kaikki julkaistut.",
+      "choose": "Valitse tiedostot",
+      "drop": "tai raahaa tiedostot tähän",
+      "chooseHint": "Valitse JudoShiain tuloskansion kaikki tiedostot.",
+      "howExport": "JudoShiaissa ensin: <b>Tulokset → Tulosta kaikki (Web ja PDF)</b>, rasti <b>Tee tilastot</b>. <b>Tulokset → GDPR</b>: ikärajat 0.",
+      "settings": "JudoShiain asetukset",
+      "allSettings": "Kaikki JudoShiain asetukset",
+      "prepare": "Valmistele JudoShiai: tarkistuslista",
+      "none": "Tuloksia ei ole vielä julkaistu.",
+      "selection": {
+        "none": {
+          "title": "Tulostiedostoja ei löytynyt",
+          "text": "Valitse JudoShiain tuloskansion kaikki tiedostot, ei pelkkää yhtä sivua tai pakattua kansiota."
+        },
+        "duplicates": {
+          "title": "Sama tiedosto on kahdesti",
+          "text": "Valitse vain yhden kilpailun tuloskansion tiedostot."
+        }
+      },
+      "checking": "Luetaan {count, plural, one {# tiedosto} other {# tiedostoa}}. Mitään ei julkaista vielä.",
+      "publishing": "Julkaistaan tuloksia.",
+      "completed": {
+        "title": "Kilpailu on päättynyt",
+        "text": "Vain pääkäyttäjä voi enää korjata tuloksia. Uudet tulokset korvaavat kaikki julkaistut."
+      },
+      "confirm": {
+        "title": "Julkaistaanko tulokset?",
+        "replaceTitle": "Korvataanko julkaistut tulokset?",
+        "text": "Tulokset näkyvät heti kaikille.",
+        "replaceText": "Uudet tulokset korvaavat kaikki nyt näkyvät ({at}, {name}). Niitä ei yhdistetä.",
+        "replaceAll": "Uudet tulokset korvaavat kaikki nyt näkyvät. Niitä ei yhdistetä.",
+        "local": "ylläpidon tuonti",
+        "counts": "{classes, plural, one {# painoluokka} other {# painoluokkaa}}, {competitors, plural, one {# kilpailija} other {# kilpailijaa}}, {matches, plural, one {# ottelu} other {# ottelua}}.",
+        "publish": "Julkaise",
+        "replace": "Korvaa tulokset"
+      },
+      "unchanged": {
+        "title": "Mikään ei muuttunut",
+        "text": "Valitsemasi tiedostot vastaavat julkaistuja tuloksia. Jos korjasit jotain, tee tuloskansio JudoShiaissa uudelleen ja valitse sen tiedostot."
+      },
+      "published": {
+        "title": "Tulokset on julkaistu",
+        "text": "{count, plural, one {# painoluokka näkyy} other {# painoluokkaa näkyy}} nyt kaikille.",
+        "correct": "Huomasitko virheen? Korjaa se JudoShiaissa, tee kansio uudelleen ja julkaise uudelleen.",
+        "again": "Julkaise uudet tulokset"
+      },
+      "conflict": {
+        "title": "Joku muu julkaisi ensin",
+        "text": "Tuloksiasi ei julkaistu. Katso alta, mitkä tulokset näkyvät, ja tarkista tiedostosi uudelleen."
+      },
+      "warnings": {
+        "title": "Huomiot muuttuivat",
+        "text": "Tuloksia ei julkaistu. Tarkista tiedostot uudelleen ja hyväksy huomiot."
+      },
+      "closed": {
+        "notAllowed": {
+          "title": "Et voi julkaista tuloksia",
+          "text": "{hasOperators, select, yes {Tulokset julkaisee JudoShiai-operaattori {operators} tai pääkäyttäjä. Pyydä jompaakumpaa.} other {Tulokset julkaisee kilpailun JudoShiai-operaattori tai pääkäyttäjä. Pyydä jompaakumpaa.}}"
+        },
+        "notYet": {
+          "title": "Ei vielä",
+          "text": "Tuloksia voi julkaista kilpailupäivästä {date} alkaen."
+        },
+        "draft": {
+          "title": "Kilpailu on luonnos",
+          "text": "Tuloksia voi julkaista, kun kilpailu on julkaistu ja kilpailupäivä {date} on alkanut."
+        },
+        "ended": {
+          "title": "Kilpailu on päättynyt",
+          "text": "Et voi enää julkaista tuloksia. Jos niissä on virhe, pyydä Judoliiton pääkäyttäjää korjaamaan."
+        },
+        "cancelled": {
+          "title": "Kilpailu on peruttu",
+          "text": "Perutun kilpailun tuloksia ei voi julkaista. Jos peruutus on virhe, ota yhteyttä Judoliiton pääkäyttäjään."
+        }
+      },
+      "failures": {
+        "connection": {
+          "title": "Tarkistus ei onnistunut",
+          "text": "Yhteys katkesi. Mitään ei julkaistu. Tarkista yhteys ja yritä uudelleen."
+        },
+        "unknown": {
+          "title": "Emme tiedä, menikö julkaisu läpi",
+          "text": "Yhteys katkesi tai palvelussa oli häiriö kesken julkaisun. Katso, mitkä tulokset näkyvät, ennen kuin julkaiset uudelleen."
+        },
+        "signed_out": {
+          "title": "Kirjautumisesi on päättynyt",
+          "text": "Mitään ei julkaistu. Kirjaudu uudelleen ja valitse tiedostot."
+        },
+        "forbidden": {
+          "title": "Et voi enää julkaista tuloksia",
+          "text": "Mitään ei julkaistu. Oikeutesi on päättynyt, esimerkiksi koska kilpailu merkittiin päättyneeksi. Pyydä Judoliiton pääkäyttäjää julkaisemaan tulokset."
+        },
+        "not_found": {
+          "title": "Kilpailua ei löytynyt",
+          "text": "Mitään ei julkaistu. Palaa Tehtävät-sivulle ja avaa kilpailu uudelleen."
+        },
+        "not_open": {
+          "title": "Tuloksia ei voi julkaista nyt",
+          "text": "Mitään ei julkaistu. Tuloksia voi julkaista julkaistuun kilpailuun kilpailupäivästä alkaen. Tarkista kilpailun tila."
+        },
+        "no_storage": {
+          "title": "Julkaisu ei ole vielä käytössä",
+          "text": "Mitään ei julkaistu. Tiedostot voi tarkistaa, mutta julkaiseminen ei onnistu tässä ympäristössä. Ota yhteyttä Judoliittoon."
+        },
+        "too_many_requests": {
+          "title": "Liian monta yritystä",
+          "text": "Mitään ei julkaistu. Odota minuutti ja yritä uudelleen."
+        },
+        "server": {
+          "title": "Tarkistus ei onnistunut",
+          "text": "Palvelussa oli häiriö. Mitään ei julkaistu. Yritä hetken päästä uudelleen."
+        },
+        "unsendable": {
+          "title": "Tiedostoja ei voitu lähettää",
+          "text": "Mitään ei julkaistu. Päivitä sivu selaimessa ja valitse tiedostot uudelleen. Jos sama toistuu, ota yhteyttä Judoliittoon."
+        }
+      },
+      "publicResults": "Näytä julkiset tulokset",
+      "warningsAgain": "Näet julkaistujen tulosten huomiot ja nimet uudelleen valitsemalla samat tiedostot. Mikään ei muutu ennen kuin julkaiset."
+    },
+    "resultsSummary": {
+      "notPublished": "Näitä tuloksia ei ole vielä julkaistu.",
+      "shownStay": "Nyt näkyvät tulokset pysyvät, kunnes julkaiset.",
+      "classes": "{count, plural, one {Painoluokka} other {Painoluokkaa}}",
+      "competitors": "{count, plural, one {Kilpailija} other {Kilpailijaa}}",
+      "matches": "{count, plural, one {Ottelu} other {Ottelua}}",
+      "linked": "Kilpailijaa linkittyy omalle sivulleen",
+      "linkedValue": "{linked} / {all}",
+      "warnings": "{count, plural, one {# huomio} other {# huomiota}}",
+      "accept": "Hyväksyn",
+      "acceptFirst": "Hyväksy ensin {count, plural, one {huomio} other {kaikki huomiot}}.",
+      "publish": "Julkaise tulokset",
+      "chooseOther": "Valitse muut tiedostot",
+      "warning": {
+        "unlinked_competitor": {
+          "title": "{count, plural, one {# kilpailija ei linkity} other {# kilpailijaa ei linkity}}",
+          "text": "{count, plural, one {Hänen tuloksensa näkyvät nimellä, mutta eivät hänen omalla sivullaan.} other {Heidän tuloksensa näkyvät nimellä, mutta eivät heidän omilla sivuillaan.}}",
+          "action": "Jos kilpailija on ilmoittautunut Judokisassa, tarkista JudoShiaissa, että Id-kentässä on Judokisasta ladatun tiedoston tunnus ja että nimi on oikein. Tee sitten tuloskansio uudelleen ja valitse sen tiedostot. Muita ei tarvitse korjata."
+        },
+        "unmatched_class": {
+          "title": "{classCount, plural, one {Painoluokkaa {classes} ei ole Judokisassa} other {# painoluokkaa ei ole Judokisassa}}",
+          "text": "{classCount, plural, one {Se julkaistaan tällä nimellä.} other {{classes} julkaistaan näillä nimillä.}}",
+          "action": "Jos painoluokan nimi on väärin, korjaa se JudoShiaissa, tee tuloskansio uudelleen ja valitse sen tiedostot. Jos teit tai yhdistit painoluokan kilpailupaikalla, mitään ei tarvitse korjata."
+        },
+        "unfinished_class": {
+          "title": "{count, plural, one {# painoluokka on kesken} other {# painoluokkaa on kesken}}",
+          "text": "{classes}: näkyy tekstillä ”Kesken”, ilman sijoituksia.",
+          "action": "Jos ottelut on jo käyty, kirjaa puuttuvat tulokset JudoShiaihin, tee tuloskansio uudelleen ja valitse sen tiedostot."
+        },
+        "unknown_competitor": {
+          "title": "{count, plural, one {# kilpailija puuttuu tiedostoista} other {# kilpailijaa puuttuu tiedostoista}}",
+          "text": "{count, plural, one {Hän näkyy} other {He näkyvät}} tekstillä ”Nimi ei saatavilla”, ilman seuraa.",
+          "action": "Aseta JudoShiaissa Tulokset → GDPR: ikärajat 0, tee tuloskansio uudelleen ja valitse sen tiedostot."
+        },
+        "placements_disagree": {
+          "title": "{classes}: sijoitukset ja ottelut eivät täsmää",
+          "text": "Painoluokan sijoitukset ovat ristiriidassa sen otteluiden kanssa.",
+          "action": "Tee tuloskansio JudoShiaissa uudelleen rasti Tee tilastot päällä ja valitse sen tiedostot. Näitä tiedostoja voi käyttää vain, jos sijoitukset ovat varmasti oikein."
+        },
+        "date_unreadable": {
+          "title": "Päiväystä ei voitu lukea",
+          "text": "Tiedostojen päiväystä ei voitu verrata kilpailun päivään.",
+          "action": "Varmista, että tiedostot ovat tästä kilpailusta. Jos eivät ole, valitse oikean kilpailun tuloskansio."
+        },
+        "missing_class": {
+          "title": "{classCount, plural, one {{classes} puuttuu uusista tuloksista} other {# painoluokkaa puuttuu uusista tuloksista}}",
+          "text": "{classCount, plural, one {Se poistuu julkisilta sivuilta.} other {{classes} poistuvat julkisilta sivuilta.}}",
+          "action": "Jos painoluokan pitää näkyä, tarkista, että se on JudoShiaissa, tee tuloskansio uudelleen ja valitse sen tiedostot."
+        }
+      },
+      "toDo": "Näin korjaat:",
+      "competitorsInClass": "{count, plural, one {# kilpailija} other {# kilpailijaa}}"
+    },
+    "resultsRefused": {
+      "unchanged": "Aiemmin julkaistut tulokset näkyvät ennallaan.",
+      "aFile": "tulostiedosto",
+      "no_matches": {
+        "title": "Tuloksia ei julkaistu: ottelut puuttuvat",
+        "text": "Tiedosto matches.json puuttuu. JudoShiai tekee sen vain, kun Tee tilastot on valittu."
+      },
+      "file_missing": {
+        "title": "Tiedosto {file} puuttuu",
+        "text": "Valitse tuloskansion kaikki tiedostot uudelleen."
+      },
+      "invalid_json": {
+        "title": "Tiedostoa {file} ei voi lukea",
+        "text": "Tee tuloskansio JudoShiaissa uudelleen ja valitse sen tiedostot."
+      },
+      "unexpected_form": {
+        "title": "Tiedoston {file} sisältö ei ole odotettu",
+        "text": "{hasItem, select, yes {Virhe on tiedoston kohdassa {item}. } other {}}Tee tuloskansio JudoShiaissa uudelleen. Jos sama toistuu, ota yhteyttä Judoliittoon."
+      },
+      "unknown_class": {
+        "title": "Painoluokka puuttuu tiedostoista",
+        "text": "{hasItem, select, yes {Tiedoston {file} kohta {item} viittaa painoluokkaan, jota ei ole. } other {Ottelu tai sijoitus viittaa painoluokkaan, jota ei ole. }}Tee tuloskansio JudoShiaissa uudelleen ja valitse sen tiedostot."
+      },
+      "wrong_date": {
+        "title": "Tiedostot ovat toiselta päivältä",
+        "text": "Tämä kilpailu on {date}. Valitse tämän kilpailun tuloskansio. Jos kansio on oikea, korjaa päivämäärä JudoShiain kilpailun tietoihin ja tee kansio uudelleen."
+      },
+      "files_too_large": {
+        "title": "Tiedostot ovat liian suuria (yli 5 Mt)",
+        "text": "Tarkista, että valitsit tämän kilpailun kansion. Jos valitsit, pyydä apua Judoliitosta."
+      },
+      "other": {
+        "title": "Tiedostoja ei voi käyttää",
+        "text": "Tee tuloskansio JudoShiaissa uudelleen. Jos sama toistuu, ota yhteyttä Judoliittoon."
+      },
+      "steps": {
+        "open": "Avaa JudoShiaissa Tulokset → Tulosta kaikki (Web ja PDF)",
+        "tick": "Rastita Tee tilastot ja tallenna kansio",
+        "choose": "Valitse tiedostot uudelleen"
+      }
+    },
+    "resultsHistory": {
+      "title": "Julkaisut",
+      "caption": "Tulosten julkaisut, uusin ensin",
+      "none": "Tuloksia ei ole vielä julkaistu.",
+      "at": "{day} klo {time}",
+      "local": "Ylläpidon tuonti",
+      "shown": "Näkyvissä",
+      "replaced": "Korvattu",
+      "more": "Näytä aiemmat",
+      "columns": {
+        "at": "Aika",
+        "by": "Julkaisija",
+        "content": "Sisältö",
+        "warnings": "Huomiot",
+        "state": "Tila"
+      },
+      "classes": "{count, plural, one {# painoluokka} other {# painoluokkaa}}",
+      "competitors": "{count, plural, one {# kilpailija} other {# kilpailijaa}}",
+      "matches": "{count, plural, one {# ottelu} other {# ottelua}}",
+      "noWarnings": "Ei huomioita",
+      "warnings": {
+        "unlinked_competitor": "{count} ei linkity",
+        "unmatched_class": "{count, plural, one {# painoluokka} other {# painoluokkaa}} ei Judokisassa",
+        "unfinished_class": "{count} kesken",
+        "unknown_competitor": "{count} puuttuu tiedostoista",
+        "placements_disagree": "sijoitukset eivät täsmää",
+        "date_unreadable": "päiväys epäselvä",
+        "missing_class": "{count, plural, one {# painoluokka} other {# painoluokkaa}} jäi pois"
+      }
+    },
+    "resultsChecklist": {
+      "back": "Tulokset",
+      "title": "JudoShiain asetukset",
+      "groups": {
+        "before": "Ennen ensimmäistä ottelua",
+        "during": "Kilpailun aikana",
+        "after": "Lopuksi"
+      },
+      "items": {
+        "system": {
+          "title": "Suomalainen järjestelmä ja sarjat",
+          "text": "Ennen kilpailijoiden tuontia: Kilpailu → Ominaisuudet → Alusta, valitse Suomalainen järjestelmä, Toteuta ja OK. Sitten Sarjat → Ominaisuudet: Palauta oletusarvot. Painoluokka, jonka nimi on punainen, ei kuulu mihinkään sarjaan."
+        },
+        "points": {
+          "title": "Poolien pisteet 100, 10, 1 ja 0",
+          "text": "Kilpailu → Ominaisuudet → Säännöt: Ippon value 100, Waza-ari value 10, Yuko value 1, Hantei value 0."
+        },
+        "id": {
+          "title": "Liitä ID-sarake Id-kenttään",
+          "text": "Vain sen avulla tulokset näkyvät kilpailijoiden omilla sivuilla."
+        },
+        "weight": {
+          "title": "Älä tuo painoluokkaa painoksi",
+          "text": "Kun tuot kilpailijat, älä liitä painoluokkaa Paino-kenttään. ”-66” luettaisiin 66 kg:n punnitukseksi."
+        },
+        "names": {
+          "title": "Pidä painoluokkien nimet ennallaan",
+          "text": "Esimerkiksi T18-57, ilman välilyöntiä."
+        },
+        "withdrawal": {
+          "title": "Luovutus tai hylkäys: rastita heti Hansoku-make",
+          "text": "Rasti on kilpailijan tiedoissa. Älä lisää sitä enää, kun painoluokan kaavio on päättynyt: sijoitukset voivat kadota."
+        },
+        "privacy": {
+          "title": "GDPR-ikärajat 0",
+          "text": "Tulokset → GDPR. Judokisa päättää, mitä näytetään."
+        },
+        "export": {
+          "title": "Tulosta kaikki, tilastot päällä",
+          "text": "Tulokset → Tulosta kaikki (Web ja PDF), rasti Tee tilastot. Tee se viimeisen ottelun jälkeen, ja uudelleen aina kun jokin muuttuu."
+        }
+      }
+    }
+  }
+}

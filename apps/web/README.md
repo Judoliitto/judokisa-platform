@@ -27,7 +27,11 @@ Environment:
   static files in `build/client` aren't in the package.
 - **Errors:** outside the local stack `src/entry.server.tsx` logs only an error's kind and place.
 - **Languages:** Finnish at `/`, English under `/en` (ADR-0007, slice-0 results). Texts live
-  in `src/i18n/messages/fi.json` and `en.json`; `pnpm translations` checks them.
+  in `src/i18n/messages/`, four files for each language: `fi.json` for what any page can show,
+  and `fi.manage.json`, `fi.admin.json` and `fi.devUi.json` for management, administration and
+  the component catalogue (the same for `en`). `pnpm translations` checks them. A page loads only
+  its language and the groups that its address needs (`src/i18n/text-groups.ts`), so a text that
+  a component shows elsewhere goes to `fi.json`; `pnpm test` fails if a page would miss one.
 - **API:** use `serverApi` (`src/lib/api.server.ts`) in loaders and actions, `browserApi`
   (`src/lib/api.ts`) in browser code. Both are the typed client from `@judokisa/api-client`,
   generated from `specs/api/openapi.yaml`.
