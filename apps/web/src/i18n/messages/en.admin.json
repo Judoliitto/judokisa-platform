@@ -300,6 +300,14 @@
           "turned_18": "Ended, turned 18",
           "revoked": "Removed",
           "stepped_down": "Ended at their own request"
+        },
+        "withCheck": "{label}. Verified: {check}.",
+        "withCheckNote": "{label}. Verified: {check}. {note}",
+        "invitation": {
+          "created": "Own-login invitation created",
+          "revoked": "Invitation cancelled",
+          "expired": "Invitation expired",
+          "accepted": "Invitation accepted"
         }
       },
       "login": {
@@ -341,6 +349,28 @@
           "blacklisted": "The account was blacklisted",
           "reactivated": "The account was reactivated",
           "unblocked": "The account was taken off the blacklist"
+        },
+        "invitation": {
+          "pending": "Invitation pending",
+          "created": "Invited on",
+          "expires": "Valid until",
+          "hiddenAddress": "The invited address is hidden. Create a new invitation if the address was wrong.",
+          "inviteHint": "The invitee can create an account to see their own information.",
+          "guardians": "Guardians keep their rights and are told about the invitation.",
+          "teen": "With their own login, they can decide who they accept as a guardian. Use their own email address.",
+          "replacement": "The previous invitation link stops working when you create a new invitation.",
+          "checkChild": "How did you verify the invitation?",
+          "checkAddress": "How did you verify the address?",
+          "checkChildHint": "Confirm outside Judokisa that a guardian asked for the child to have their own login.",
+          "checkAddressHint": "Confirm outside Judokisa that the address belongs to the invitee.",
+          "checkChildExample": "The guardian asked by phone",
+          "checkAddressExample": "The club chair confirmed it",
+          "guardianPath": "Use My pages to invite the person when acting as their guardian.",
+          "changed": "The person already has an account. Refresh their details.",
+          "ended": "The invitation has ended or the person could not be found.",
+          "refused": "You cannot create or cancel this invitation.",
+          "refresh": "Refresh details",
+          "reloadFailed": "The latest details could not be loaded."
         }
       },
       "roles": {
