@@ -40,7 +40,11 @@ Keep the service reliable on competition days and registration deadlines with li
 | Recovery time (back online) | 4 hours | Quarterly restore test (section 9) |
 | Public page speed | Main content within 2.5 s on 4G, response to a tap within 200 ms, no layout jumps: Cumulative Layout Shift ≤ 0.1, the Core Web Vitals "good" limit (§7, Q94) | The speed check after each staging deploy and before a production release, not on every change (section 6); real-user Core Web Vitals at analytics level 1, with the same limit at the 75th percentile. Known shifts below the limit are still fixed as bugs |
 
-The health endpoint checks that the API runs and can reach the database; it returns no data and needs no credential.
+The health endpoint checks that the API runs and can reach the database; it returns no data and needs no credential (`BR-OPS-015`).
+
+| operationId | Method and path | Permission action | `x-public-api` | Cache |
+|---|---|---|---|---|
+| `getHealth` | `GET /health` | `health.view` | `first-party`: not in the description for outside apps | `private` |
 
 ## 4. Release timing
 
@@ -217,6 +221,7 @@ Cached public pages served by CloudFront do not count against the API limits.
 | `BR-OPS-012` | Results uploads replayed after an outage are stored once each, and the match list ends up the same as without the outage | Section 8 |
 | `BR-OPS-013` | A pull request can skip a test suite if none of its inputs changed. A push to main can skip integration and browser tests only if both passed with the same inputs. Missing or ambiguous evidence runs the tests (section 6) | §7 Maintainability |
 | `BR-OPS-014` | Competitor searches without an app key have a lower limit of their own for each visitor's IP address, signed in or not: the number is in section 10. It counts `searchCompetitors` and searches posted to the search page, which works without JavaScript. Other public reads keep their limit. A search with a key counts against the key's limit instead (`BR-API-022`) | §7 Security, Q183 |
+| `BR-OPS-015` | `GET /api/v1/health` answers 200 when the database answers within 1 second, otherwise 503 `service_unavailable`. Anyone may read it, also in closed mode (`BR-API-024`). The answer never tells a reason or any data and is never cached. Checkers call it every few seconds, so it reads no table, and only failures are logged | §7 Availability, #973 |
 
 ## 14. Acceptance criteria
 
@@ -282,6 +287,17 @@ When they search for competitors again, through the API or the search page
 Then the response is 429 with a retry time
 And they can still get the competition list
 And a visitor at another IP address can still search
+```
+
+### `AC-OPS-010` — Health check
+Verifies: `BR-OPS-015`
+```gherkin
+Given the API runs in closed mode and its database answers
+When a checker without a credential reads GET /api/v1/health
+Then the answer is 200 without a body, with Cache-Control "private, no-store"
+When the database refuses or doesn't answer within 1 second
+Then the answer is 503 without the reason
+And GET /api/v1/openapi.json doesn't show the operation
 ```
 
 ## 15. Notifications

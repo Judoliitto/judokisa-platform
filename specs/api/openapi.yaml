@@ -126,6 +126,8 @@ tags:
     description: Info pages, library and files (features/info-pages.md)
   - name: notifications
     description: Notification preferences and push subscriptions (features/notifications.md)
+  - name: operations
+    description: Running the service (operations.md)
   - name: admin
     description: Users, roles, clubs, merges, reports, moderation, audit log (features/admin.md)
 
@@ -166,6 +168,25 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
+  /health:
+    get:
+      operationId: getHealth
+      tags: [operations]
+      summary: Whether the API runs and reaches its database
+      description: |
+        For the availability checks of operations.md §3 (BR-OPS-015). Needs no credential, also in
+        closed mode (BR-API-024). The answer has no data and no reason, and is never cached.
+      x-permission: health.view
+      x-public-api: first-party
+      x-cache: private
+      security: [{}]
+      responses:
+        '200':
+          description: The API runs and its database answers. No body.
+        '400': { $ref: '#/components/responses/BadCredentials' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
   /auth/refresh:
     post:

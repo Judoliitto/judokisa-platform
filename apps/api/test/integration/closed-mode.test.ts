@@ -117,14 +117,23 @@ describe("open and closed mode on the seeded database", () => {
         ["/"],
         ["/api/v1"],
         ["/api/v1/"],
-        ["/api/v1/health"],
         ["/api/v1/health/../competitions"],
+        // Next to the health check, which needs no key.
+        ["/health"],
+        ["/api/v1/health/"],
+        ["/api/v1/healthy"],
+        ["/api/v1/health/database"],
+        ["/api/v1//health"],
+        ["/api/v1/HEALTH"],
+        ["/api/v1/health", { method: "POST" }],
+        ["/api/v1/health", { method: "DELETE" }],
+        ["/api/v1/health", { method: "OPTIONS" }],
         ["/api/v1/competitions/"],
         ["/api/v1//competitions"],
         ["/api/v1/competitions/%E0%A4%A"],
         ["/api/v1/competitions?limit=wrong&cursor=wrong"],
         ["/api/v1/auth/local/jwks"],
-        // Next to the description, which is the one read without a key.
+        // Next to the description, which is read without a key.
         ["/openapi.json"],
         ["/api/v1/openapi"],
         ["/api/v1/openapi.json/"],
@@ -163,15 +172,28 @@ describe("open and closed mode on the seeded database", () => {
       assert.deepEqual(head, { ...REFUSED, body: "" });
       assert.deepEqual(await send("closed", "/api/v1/nothing-here", { method: "HEAD" }), head);
       assert.deepEqual(await send("closed", "/api/v1/openapi.json", { method: "HEAD" }), head);
+      assert.deepEqual(await send("closed", "/api/v1/health", { method: "HEAD" }), head);
     });
 
     it("BR-API-024: every built operation refuses a caller without a key", async () => {
       for (const { operationId, method, path } of routes) {
-        if (operationId === "getApiDescription") continue;
+        if (operationId === "getApiDescription" || operationId === "getHealth") continue;
         const address = path.replace(/\{\w+\}/g, "0193a5c0-0000-7000-8000-000000000207");
         const answer = await send("closed", `/api/v1${address}`, { method: method.toUpperCase() });
         assert.deepEqual(answer, REFUSED, `${method} ${path}`);
       }
+    });
+
+    it("AC-OPS-010: the health check is answered without a key, with one cheap question", async () => {
+      for (const access of ["closed", "open"] as const) {
+        assert.deepEqual(await send(access, "/api/v1/health"), {
+          status: 200,
+          headers: { "cache-control": "private, no-store" },
+          body: "",
+        });
+        assert.deepEqual(queries, ["SELECT 1"]);
+      }
+      assert.deepEqual(await send("closed", "/api/v1/health", withKey(newAppKey())), REFUSED);
     });
 
     it("AC-API-010: the description is read without a key, but not with one that doesn't work", async () => {
