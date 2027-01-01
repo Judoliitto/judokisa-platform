@@ -135,7 +135,7 @@ Federation roles (§2.2). One row per role held.
 | Field | Type | Req | Notes |
 |---|---|---|---|
 | account_id | id | ✓ | |
-| role | enum(administrator, commission, coordinator, course_instructor, content_editor, maintainer) | ✓ | Unique with account_id; names match `permissions.yaml` |
+| role | enum(administrator, commission, competition_organizer, coordinator, course_instructor, content_editor, maintainer) | ✓ | Unique with account_id; names match `permissions.yaml` |
 | granted_by_account_id | id | | Audit-logged. Null for the first Administrator, made by a command (features/admin.md BR-ADM-012), and for seeded roles |
 | created_at | timestamp | | When the role was given. Null for seeded roles |
 

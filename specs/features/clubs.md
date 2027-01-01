@@ -327,8 +327,8 @@ Then Leena can open Espoon JK's member list
 Verifies: `BR-CLB-015`
 
 ```gherkin
-Given a child of 12 has their own login
-When the child requests to represent Seinäjoen JS
+Given Eetu Lehtinen is 9 and has accepted his guardian's invitation to his own login
+When he requests to represent Seinäjoen JS
 Then the request is denied with 422 "representative_too_young"
 When Sami Vuorinen, who has no date of birth, requests to represent Seinäjoen JS
 Then the request is denied with 409 "date_of_birth_required"
