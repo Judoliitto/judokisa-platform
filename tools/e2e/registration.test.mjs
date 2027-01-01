@@ -689,12 +689,18 @@ describe("Registrations", () => {
 describe("The family's registration", () => {
   it("BR-REG-021, BR-REG-023: Sanna registers, changes and withdraws; Iida sees only her own entry", async () => {
     const competitors = "/kilpailut/tampereen-talvijudo-2026/kilpailijat";
-    const publicText = async (page) => {
-      await page.goto(origin + competitors, { waitUntil: "networkidle" });
-      // The browser may keep the page for a minute (api/conventions.md §10): read what it is now.
-      await page.reload({ waitUntil: "networkidle" });
-      // The table and the phone's list are both in the page's text.
-      return page.getByRole("main").textContent();
+    // A visitor of their own: a browser that has the page may keep it for a minute, and only the
+    // one that made the change reads it anew (api/conventions.md §10).
+    const publicText = async () => {
+      const context = await browser.newContext();
+      try {
+        const page = await context.newPage();
+        await page.goto(origin + competitors, { waitUntil: "networkidle" });
+        // The table and the phone's list are both in the page's text.
+        return await page.getByRole("main").textContent();
+      } finally {
+        await context.close();
+      }
     };
     await withSanna({}, async (page) => {
       await sending(page, async () => {
@@ -715,14 +721,14 @@ describe("The family's registration", () => {
         await page.getByText("Muutokset on tallennettu.").waitFor();
 
         await signedIn("Iida Lehtinen", {}, async (iidas) => {
-          let list = await publicText(iidas);
+          let list = await publicText();
           assert.match(list, /Lehtinen Eetu/);
           assert.match(list, /Lehtinen Iida/);
 
           await page.getByRole("button", { name: "Peru: Eetu Lehtinen" }).click();
           await page.getByRole("button", { name: "Kyllä, peru" }).click();
           await page.getByText("Ilmoittautuminen on peruttu.").waitFor();
-          list = await publicText(iidas);
+          list = await publicText();
           assert.doesNotMatch(list, /Lehtinen Eetu/);
           assert.match(list, /Lehtinen Iida/);
 
@@ -734,6 +740,54 @@ describe("The family's registration", () => {
           assert.match(hers, /Ilmoittaja: Sanna Lehtinen/);
           assert.doesNotMatch(hers, /Eetu/);
         });
+      });
+    });
+  });
+
+  it("BR-REG-021: after registering, the same browser shows the entry without a reload", async () => {
+    await withSanna({}, async (page) => {
+      // The tabs by their links, so that their data comes as when moving between pages.
+      const tab = async (name) => {
+        await page.getByRole("main").getByRole("link", { name, exact: true }).first().click();
+        await page.waitForLoadState("networkidle");
+      };
+      const main = () => page.getByRole("main").innerText();
+      const registered = async () =>
+        Number(/(\d+)(?: \/ \d+ paikkaa täynnä| ilmoittautunut)/.exec(await main())?.[1]);
+      const marker = async () =>
+        (await page.context().cookies()).find((cookie) => cookie.name === "judokisa-changed");
+
+      await sending(page, async () => {
+        await openForm(page, talvijudo);
+        await tab("Yleiskatsaus");
+        await page.getByRole("heading", { name: "Sarjat" }).first().waitFor();
+        const before = await registered();
+        await tab("Kilpailijat");
+        await page.getByRole("heading", { name: "Kilpailijat", exact: true }).waitFor();
+        assert.doesNotMatch(await main(), /Lehtinen Eetu/);
+        assert.equal(await marker(), undefined);
+
+        await tab("Ilmoittautuminen");
+        await persons(page).waitFor();
+        await choose(page, "Eetu");
+        await toReview(page);
+        // Signing in and the dry run changed nothing.
+        assert.equal(await marker(), undefined);
+        await page.getByRole("button", { name: /^Vahvista/ }).click();
+        await page.getByRole("heading", { name: "1 ilmoittautuminen vahvistettu" }).waitFor();
+        const cookie = await marker();
+        assert.match(cookie?.value ?? "", /^\d+$/);
+        assert.equal(cookie?.path, "/");
+        assert.equal(cookie?.sameSite, "Lax");
+
+        await tab("Kilpailijat");
+        await page
+          .getByText("Lehtinen Eetu")
+          .first()
+          .waitFor({ state: "attached", timeout: 5_000 });
+        await tab("Yleiskatsaus");
+        await page.getByRole("heading", { name: "Sarjat" }).first().waitFor();
+        assert.equal(await registered(), before + 1);
       });
     });
   });

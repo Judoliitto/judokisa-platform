@@ -131,7 +131,7 @@ Public operations accept requests with no credential at all (authorization.md §
 | A public read with an app key, or in closed mode (`BR-API-026`; not the API description read without a key) | As above, with `private` instead of `public` | Never cached by CloudFront; the app may cache it |
 | Anything else that depends on who asks, and every error | `private, no-store` | Never cached by CloudFront |
 
-Public responses never depend on who is asking, so they are identical for all visitors and safe to cache: a signed-in user or app reading a public operation gets the same body and headers as a visitor. The exception is a request with an app key: its key and limit are checked every time, so its answer is `private` instead of `public`, and it may be 401, 403 or 429 (`BR-API-016`, `BR-API-017`, `BR-API-026`). A response never sets a cookie or `Vary` when it is public. Each operation's cache class is set with `x-cache: public-slow | public-live | private` in openapi.yaml.
+Public responses never depend on who is asking, so they are identical for all visitors and safe to cache: a signed-in user or app reading a public operation gets the same body and headers as a visitor. The exception is a request with an app key: its key and limit are checked every time, so its answer is `private` instead of `public`, and it may be 401, 403 or 429 (`BR-API-016`, `BR-API-017`, `BR-API-026`). A public response never sets a cookie, and the API's never sets `Vary`; public pages set `Vary: Cookie`, as below. Each operation's cache class is set with `x-cache: public-slow | public-live | private` in openapi.yaml.
 
 **Public pages** of the website ([ADR-0007](../adr/0007-language-and-frontend.md)) have these times, in Finnish and, under `/en`, in English:
 
@@ -144,6 +144,13 @@ Public responses never depend on who is asking, so they are identical for all vi
 | Club list (`/seurat`) | `public, max-age=60, stale-while-revalidate=300` | `public-slow`, as above |
 
 These are times of pages only: the API's answers keep the times of the first table. An error page, "not found" included, is `private, no-store`, like every error.
+
+**The user's own changes show at once** (Markus, 1.1.2027, #1094). A visitor's own browser also keeps a public page, so without this the user would not see what they just changed:
+
+- After every successful write, the browser sets the cookie `judokisa-changed` with `Path=/`, `SameSite=Lax`, `Secure` on https, and a lifetime of 60 seconds. Its value is the time of the change and nothing else. A failed request, a dry run, a `POST` that only reads (searches, previews) and the session's own `/auth/` requests set none. The site's one browser API client does this, so that no form can forget it.
+- A public page and its data requests send `Vary: Cookie`, so the browser does not use a copy kept without the cookie, or with an earlier time. CloudFront keeps nothing for a request with a cookie, and such an answer is `private` instead of `public`. Visitors without a cookie are served from the cache as before.
+
+Only the browser that made the change reads anew: other visitors may see the earlier page for the times above.
 
 The times may change: #909 decides them from the [current site's traffic](../research/current-site-usage.md), for example a longer one for old results.
 

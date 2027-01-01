@@ -119,6 +119,7 @@ async function open(path: string, init: RequestInit = {}) {
     status: response.status,
     cache: response.headers.get("cache-control"),
     cookie: response.headers.get("set-cookie"),
+    vary: response.headers.get("vary"),
   };
 }
 
@@ -161,9 +162,11 @@ describe("The public pages' cache times (api/conventions.md §10)", () => {
   for (const [path, time] of PUBLIC_PAGES) {
     it(`${path}: ${time}, as a page and as data, in both languages`, async () => {
       for (const one of everyWay(path)) {
-        const { status, cache, cookie } = await open(one);
+        const { status, cache, cookie, vary } = await open(one);
         assert.equal(status, 200, one);
         assert.equal(cache, time, one);
+        // So that the browser reads the page anew once the user has changed something.
+        assert.equal(vary, "Cookie", one);
         assert.equal(cookie, null, one);
       }
       assert.equal((await open(path, { method: "HEAD" })).cache, time);
@@ -239,8 +242,9 @@ describe("A session or a key: the shared cache keeps nothing", () => {
     it(`${Object.keys(headers).join()}: every public page is private`, async () => {
       for (const [path, time] of PUBLIC_PAGES) {
         for (const one of [path, dataPath(path)]) {
-          const { cache, cookie } = await open(one, { headers });
+          const { cache, cookie, vary } = await open(one, { headers });
           assert.equal(cache, time.replace("public", "private"), one);
+          assert.equal(vary, "Cookie", one);
           assert.equal(cookie, null, one);
         }
       }
