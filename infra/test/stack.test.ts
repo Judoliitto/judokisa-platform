@@ -144,6 +144,48 @@ test("the website and the API have a whole processor, and the database functions
   }
 });
 
+test("the site's checks and alarms are on or off by the environment's settings", async () => {
+  const kinds = async (setting: string) =>
+    (await offlineStack("staging", { "judokisa:siteChecks": setting })).filter(({ type }) =>
+      /route53|metricAlarm|sns\//.test(type),
+    );
+  assert.deepEqual(await kinds("false"), []);
+
+  const on = await kinds("true");
+  assert.deepEqual(
+    on
+      .filter(({ type }) => type === "aws:route53/healthCheck:HealthCheck")
+      .map(({ props }) => [props.fqdn, props.resourcePath, props.type, props.regions]),
+    [
+      // The website's own address, so that CloudFront's cache can't answer for it.
+      ["web.gateway.test", "/?menneet=1", "HTTPS", ["eu-west-1", "us-east-1", "ap-southeast-1"]],
+      [
+        "web.cloudfront.test",
+        "/api/v1/health",
+        "HTTPS",
+        ["eu-west-1", "us-east-1", "ap-southeast-1"],
+      ],
+    ],
+  );
+  const alarms = on.filter(({ type }) => type === "aws:cloudwatch/metricAlarm:MetricAlarm");
+  assert.equal(alarms.length, 2);
+  for (const { props, providerRegion } of alarms) {
+    assert.equal(providerRegion, "us-east-1");
+    // Down for 3 minutes, also when nothing is reported, and an email both ways.
+    assert.deepEqual(
+      [props.evaluationPeriods, props.period, props.treatMissingData],
+      [3, 60, "breaching"],
+    );
+    assert.deepEqual(props.alarmActions, ["arn:aws:sns/topic:Topic:alerts"]);
+    assert.deepEqual(props.okActions, props.alarmActions);
+  }
+  const receiver = on.find(({ type }) => type.endsWith(":TopicSubscription"));
+  assert.deepEqual(receiver?.props.endpoint, {
+    [secretMark]: "1b47061264138c4ac30d75fd1eb44270",
+    value: "alerts@example.com",
+  });
+});
+
 test("staging tells about its costs, and the receiver's address is a secret", async () => {
   const resources = await offlineStack("staging");
   const [budget, ...others] = resources.filter(({ type }) => type === "aws:budgets/budget:Budget");

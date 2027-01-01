@@ -107,6 +107,26 @@ const cases: Record<string, { label: string; stack: Declared[]; reports: string[
         reports: [`logs must be in an EU region, not in ${region}.`],
       },
     ]),
+    // The site's alarms and their email list, and nothing else of those services (#1084).
+    ...(
+      [
+        ["cloudwatch/metricAlarm:MetricAlarm", { namespace: "AWS/Route53" }, true],
+        ["sns/topic:Topic", { name: "judokisa-staging-alerts" }, true],
+        ["sns/topicSubscription:TopicSubscription", { protocol: "email" }, true],
+        ["cloudwatch/metricAlarm:MetricAlarm", { namespace: "AWS/Lambda" }, false],
+        ["sns/topic:Topic", { name: "other" }, false],
+        ["sns/topicSubscription:TopicSubscription", { protocol: "https" }, false],
+      ] as const
+    ).flatMap(([type, props, allowed]) =>
+      ["us-east-1", "us-west-2"].map((region) => {
+        const passes = allowed && region === "us-east-1";
+        return {
+          label: `${passes ? "allows" : "rejects"} ${type} with ${JSON.stringify(props)} in ${region}`,
+          stack: [{ type: `aws:${type}`, name: "alerts", props, providerRegion: region }],
+          reports: passes ? [] : [`alerts must be in an EU region, not in ${region}.`],
+        };
+      }),
+    ),
   ],
   "private-buckets": [
     {

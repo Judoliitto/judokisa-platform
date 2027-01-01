@@ -233,5 +233,9 @@ export function createWebsite(
     { dependsOn: blocked },
   );
 
-  return { address: interpolate`https://${distribution.domainName}`, bucket: bucket.bucket };
+  return {
+    address: interpolate`https://${distribution.domainName}`,
+    pagesAddress,
+    bucket: bucket.bucket,
+  };
 }

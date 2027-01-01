@@ -175,7 +175,7 @@ AGENTS.md hard rule 2 in practice.
 
 | Service | Personal data it receives | Notes |
 |---|---|---|
-| AWS (all services, eu-north-1, backups in a second EU region; AWS Budgets is global and keeps the cost alert's receiver address) | Everything | Data processing agreement through AWS terms (§7) |
+| AWS (all services, eu-north-1, backups in a second EU region; AWS Budgets is global and keeps the cost alert's receiver address; the list of the site's alarms keeps the same address in the USA) | Everything | Data processing agreement through AWS terms (§7) |
 | Amazon Cognito | Email, sign-in methods | ADR-0004 |
 | Google, Apple, Microsoft sign-in | Only that the user chose to sign in with them; Judokisa receives their email and name | Separate controllers for their own sign-in |
 | Email delivery (Amazon SES, EU) | Recipient address, message content | |

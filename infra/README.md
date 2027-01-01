@@ -31,7 +31,7 @@ A broken rule stops the check, the preview and the deploy, and the message names
 | `lambda-names-log-group`, `lambda-log-group-declared` | Each function names a log group of the same stack. AWS makes a missing one, and it never expires |
 | `lambda-outside-vpc` | No function is in a VPC |
 | `protected-database` | [Both locks](#the-database) are on |
-| `eu-region` | Every AWS resource is in a region of an EU country. London and Zurich aren't |
+| `eu-region` | Every AWS resource is in a region of an EU country. London and Zurich aren't. The one exception, in us-east-1: [the site's alarms](#the-sites-checks) and their email list |
 | `private-buckets` | Every S3 bucket has a public access block with all four settings on. This holds for the website too: CloudFront reads a private bucket through origin access control |
 | `limited-permissions` | IAM permissions name their actions and resources, and policies made by AWS aren't used |
 
@@ -43,7 +43,7 @@ A broken rule stops the check, the preview and the deploy, and the message names
 
 ## What runs on staging
 
-The whole site at one public address, the API behind it, its database with the sample data, and the functions that prepare, check and reset the database. An email tells when the costs grow.
+The whole site at one public address, the API behind it, its database with the sample data, and the functions that prepare, check and reset the database. An email tells when the costs grow, and another when the site is down.
 
 ```mermaid
 flowchart LR
@@ -65,6 +65,8 @@ flowchart LR
     logs[(Logs<br/>CloudWatch)]
     cost[Cost alert<br/>AWS Budgets]
   end
+  checks[Health checks<br/>Route 53]
+  alarms[Alarms and email list<br/>us-east-1]
   admin([Federation IT])
   internet -- HTTPS --> cdn
   internet -- apps --> gateway
@@ -90,6 +92,10 @@ flowchart LR
   check -- writes --> logs
   reset -- writes --> logs
   cost -- email --> admin
+  checks -- calendar --> webgateway
+  checks -- health --> cdn
+  checks -- up or down --> alarms
+  alarms -- email --> admin
 ```
 
 | Resource | What it is for | Who can use it | Code |
@@ -106,6 +112,7 @@ flowchart LR
 | `database-reset` | [Empties the database](#resetting-the-database) and loads the sample data again. Exists only on staging. It uses the IAM role of `database-setup` | The deploy role | [database-functions.ts](src/database-functions.ts) |
 | Logs | Three log groups, kept for 30 days: `/judokisa/staging/api` (`api-logs` in the code), `/judokisa/staging/database` (`database-logs`) and `/judokisa/staging/web` (`web-logs`). CloudFront keeps no log of visits | `api` and `database-check` write to the first, with the API's role, `database-setup` and `database-reset` to the second and `web` to the third. People with access to the account read them | [logging.ts](src/logging.ts) |
 | Cost alert | [Sends an email](#the-cost-alert) when the account's costs grow | Nobody calls it. AWS Budgets follows the bill of the whole account | [cost-alert.ts](src/cost-alert.ts) |
+| Site checks | [Call the site from outside](#the-sites-checks), and send an email when it is down | AWS's checkers call. Only the deploy role changes them | [site-checks.ts](src/site-checks.ts) |
 
 **Not built yet:** sign-in with Cognito, email and nightly jobs ([slices 0b to 0d](../specs/delivery-plan.md#slice-0b--cloud-foundation)).
 
@@ -199,6 +206,21 @@ Anybody can sign in on staging as any sample person, Administrators included, un
 The budget is $20 a month for the whole staging account. The federation's IT admin gets an email when the forecast for the month passes 80 % or 100 % of it, and when 80 % has been spent. The last one is there because AWS makes no forecast before it has about five weeks of costs. The alert stops nothing, and AWS updates the costs only a few times a day.
 
 **The receiver's address** is the GitHub secret `STAGING_COST_ALERT_EMAIL`, so it isn't in the repository or the logs, and it is encrypted in the state. To change it, change the secret and run Deploy staging by hand. Use a role mailbox, not a person's own address: AWS Budgets is a global service, so the address may be kept outside the EU ([architecture.md §4](../specs/architecture.md#4-service-mapping)).
+
+## The site's checks
+
+Two Route 53 health checks call the site every 30 seconds from checkers in three regions. An email comes when one has failed for 3 minutes, and another when it answers again.
+
+| Check | Sees | Misses |
+|---|---|---|
+| `/?menneet=1` at the website's own address | The website, the API and the database | CloudFront and the static files |
+| `/api/v1/health` through CloudFront | CloudFront's `/api/` path, the API, and the database answering within 1 second | The website |
+
+The calendar isn't checked through CloudFront: when our server fails, CloudFront answers with the old copy. Neither check sees sign-in, registration, uploads or the JavaScript in the browser. The calls also keep one copy of the website and two of the API awake.
+
+**On or off** by `judokisa:siteChecks` in the environment's settings file. Turning it off and deploying removes the checks, the alarms and the email list.
+
+**The receiver** is the cost alert's mailbox (`STAGING_COST_ALERT_EMAIL`). AWS sends it a confirmation email, and nothing arrives before somebody clicks its link. The alarms and the list are in us-east-1, the only place where Route 53 publishes its numbers, so the address is kept in the USA.
 
 ## The database
 

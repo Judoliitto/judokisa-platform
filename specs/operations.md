@@ -35,7 +35,7 @@ Keep the service reliable on competition days and registration deadlines with li
 
 | Target | Value | Measured by |
 |---|---|---|
-| Availability | 99.5 % per month (§7) | Route 53 health checks every minute from several locations on (a) the public competition list and (b) the API health endpoint; a minute counts as down when both of two consecutive checks fail |
+| Availability | 99.5 % per month (§7) | Route 53 health checks, every 30 seconds from checkers in three regions, on (a) the calendar at the website's own address, past CloudFront's cache, and (b) the API health endpoint through CloudFront. A check is down after 3 failed calls in a row, while 18 % or fewer of the checkers succeed |
 | Recovery point (data loss) | 1 hour | Database point-in-time recovery; S3 versioning |
 | Recovery time (back online) | 4 hours | Quarterly restore test (section 9) |
 | Public page speed | Main content within 2.5 s on 4G, response to a tap within 200 ms, no layout jumps: Cumulative Layout Shift ≤ 0.1, the Core Web Vitals "good" limit (§7, Q94) | The speed check after each staging deploy and before a production release, not on every change (section 6); real-user Core Web Vitals at analytics level 1, with the same limit at the 75th percentile. Known shifts below the limit are still fixed as bugs |
@@ -119,7 +119,7 @@ Alerts go to the operator contact (Q18) by email; the competition-day alerts als
 
 | Alert | Condition | Severity |
 |---|---|---|
-| Service down | Availability check down 3 minutes in a row | Critical |
+| Service down | Availability check down 3 minutes in a row. A second email tells when it answers again | Critical |
 | Error rate | Server errors over 2 % of requests in 5 minutes, at least 20 errors | High |
 | Slow API | 95th percentile latency over 2 s for 10 minutes | Medium |
 | Failed jobs | Any message in a dead-letter queue | High |
