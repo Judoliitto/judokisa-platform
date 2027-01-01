@@ -16,7 +16,7 @@ Before the first question, read:
 - its open questions and decisions, and the open issues about it (`gh issue list --search`);
 - the code, far enough to say what is already built.
 
-**For an improvement, measure first.** Find the target in the specs (for performance, requirements §7) and where we are now, with numbers and how you got them. Without a baseline, the first issue is to measure, and the rest of the plan waits for its result. Don't plan fixes for causes that nobody has confirmed.
+**For an improvement, measure first.** Find the target in the specs (for performance, requirements §7) and where we are now, with numbers and how you got them. While planning, a quick baseline is enough: a few read-only runs of the main cases, with what you couldn't measure. If the measurement is worth repeating, the first issue makes it repeatable. If you can't get even a quick baseline, the first issue is to measure, and the rest of the plan waits for its result. Don't plan fixes for causes that nobody has confirmed: make finding the cause an issue or a spike.
 
 ## 2. Choose the form
 
@@ -29,7 +29,7 @@ Recommend one in the first round, and say why:
 | **Work package** | It makes something better without changing what users can do or any rule: performance, refactoring, tests, tooling | The tracking issue, with a measurable goal |
 | **One issue** | It fits one session | The issue. Stop here and suggest `/task` |
 
-A work package that turns out to need a new rule, a changed requirement or an AC is split: that part becomes a sub-slice. Infrastructure changes may be planned in any form, but each is built with the [infra skill](../infra/SKILL.md).
+A work package that turns out to need a new rule, a changed requirement or an AC is split: that part becomes a sub-slice. Another spec change that the work needs, such as a cache time or when a check runs, is an issue of its own in the package, and the issues that depend on it wait for it. If Markus has to approve it, its pull request gets `needs-decision`, not the issue. Infrastructure changes may be planned in any form, but each is built with the [infra skill](../infra/SKILL.md).
 
 ## 3. Agree the scope, in rounds
 
@@ -40,6 +40,8 @@ A work package that turns out to need a new rule, a changed requirement or an AC
 - numbered questions, each with your recommendation, so that "1 yes, 2 no" is an answer. Ask only what changes the plan and the repository doesn't answer. Explain a term the first time.
 
 **Later rounds** contain only what changed and what is still open. Record each answer as you go. When Markus doesn't know, keep it as an open question with a working assumption.
+
+For a work package, the last round shows the text of the tracking issue and the list of issues, so that one "yes" agrees both the plan and the text.
 
 **Before the plan is final, check:**
 - **Dependencies:** what it waits for, and what waits for it.
@@ -67,7 +69,7 @@ A small change to an existing screen needs only screenshots. No screens, no mock
 
 Run `pnpm check`. Add `needs-decision`, and list in the description what Markus approves. When Markus agrees the plan in the chat, add the date as *agreed for build* to the same pull request. Markus merges it, and the merge is the agreement.
 
-**A work package** needs no pull request. Show Markus the text of the tracking issue, and create it when they agree. Record the date there.
+**A work package** needs no pull request. Its plan is the tracking issue, whose text Markus agreed in the last round. Record the date there.
 
 ## 6. Create the issues
 
@@ -79,7 +81,7 @@ Only after the merge, or the agreement for a work package. Then go on without as
 - leaves `main` working. A link never leads to a page that doesn't exist yet;
 - has the fields of `.github/ISSUE_TEMPLATE/task.yml`, with the ACs it completes, `Blocked by` and what is out of scope.
 
-For a work package, each issue says what it should improve, and by how much or how we will see it. Order by effect for the effort. Measure again after each, and stop when the goal is met.
+For a work package, write "None (work package)" for the slice, and "None" for the UX flow and the ACs when there are none. Each issue says what it should improve, and by how much or how we will see it. Order by effect for the effort. Measure again after each, and stop when the goal is met.
 
 **Labels:** `slice-<n>` for a slice, and create it if it's missing. Issues of a work package have no slice label: their first line is `Part of #<tracking issue>`. Add `blocked` where it applies. Link issues that already exist instead of copying them.
 
@@ -94,6 +96,8 @@ Agreed by Markus on <date>.
 ```
 
 Add the build order, and which issues can run at the same time.
+
+**The tracking issue and its issues refer to each other.** Write all the texts first, with a name in place of each number. Create the issues, then replace the names with the real numbers, and check that no name is left.
 
 ## 7. Hand over
 
