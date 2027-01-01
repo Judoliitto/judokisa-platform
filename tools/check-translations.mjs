@@ -10,7 +10,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const SRC = "apps/web/src";
-const CATALOGUES = { fi: `${SRC}/i18n/messages/fi.json`, en: `${SRC}/i18n/messages/en.json` };
+const MESSAGES = `${SRC}/i18n/messages`;
 
 /** Flattens nested messages to "a.b.c" → text. */
 function flatten(node, prefix, out, errors, file) {
@@ -36,10 +36,20 @@ function placeholders(text) {
   return [...names].sort().join(", ");
 }
 
+// A language's texts are in several files, such as fi.json and fi.manage.json (apps/web/src/i18n).
 const errors = [];
 const flat = {};
-for (const [locale, file] of Object.entries(CATALOGUES)) {
-  flat[locale] = flatten(JSON.parse(readFileSync(file, "utf8")), "", new Map(), errors, file);
+for (const locale of ["fi", "en"]) {
+  flat[locale] = new Map();
+  for (const name of readdirSync(MESSAGES).sort()) {
+    if (!name.startsWith(`${locale}.`) || !name.endsWith(".json")) continue;
+    const file = join(MESSAGES, name);
+    const texts = JSON.parse(readFileSync(file, "utf8"));
+    for (const [key, text] of flatten(texts, "", new Map(), errors, file)) {
+      if (flat[locale].has(key)) errors.push(`${file}: "${key}" is in another file too`);
+      flat[locale].set(key, text);
+    }
+  }
 }
 
 for (const [locale, other] of [
