@@ -3,6 +3,7 @@
 const emails = {
   "Heidi Laine": "heidi.laine@example.com",
   "Jari Mäkelä": "jari.makela@example.com",
+  "Juha Räsänen": "juha.rasanen@example.com",
   "Petri Honkanen": "petri.honkanen@example.com",
   "Sami Vuorinen": "sami.vuorinen@example.com",
   "Ville Mattila": "ville.mattila@example.com",

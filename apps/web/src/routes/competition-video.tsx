@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "use-intl";
 import { LinkPreview } from "../components/LinkPreview";
 import { pathInLocale } from "../i18n/locale";
 import { serverApi } from "../lib/api.server";
+import { PAGE_CACHE } from "../lib/cache";
 import { competitionBack, type PageHandle } from "../lib/navigation";
 import type { Route } from "./+types/competition-video";
 
@@ -21,6 +22,10 @@ export const handle: PageHandle & { tab: "video" } = {
 
 /** The address parameter that picks the tatami in the `single_with_selector` layout. */
 const TATAMI_PARAM = "tatami";
+
+export function headers() {
+  return { "Cache-Control": PAGE_CACHE.minute };
+}
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const { data: video, response } = await serverApi.GET("/competitions/{competitionKey}/video", {

@@ -116,6 +116,14 @@
         "explanation": "Toinen pääkäyttäjä ehti päättää siitä, tai sen voimassaolo päättyi. Valintaasi ei tallennettu.",
         "unavailable": "Pyyntö ei ole enää käsiteltävissä tällä tilillä.",
         "refresh": "Lista päivitetään, kun suljet tämän."
+      },
+      "administratorTitle": "Odottaa pääkäyttäjää",
+      "family": {
+        "title": "Odottaa perhettä",
+        "lead": "Perhe tai pääkäyttäjä voi päättää näistä huoltajapyynnöistä.",
+        "loading": "Ladataan perheen päätettävissä olevia pyyntöjä",
+        "empty": "Ei perheen päätettävissä olevia pyyntöjä",
+        "approvers": "Voi hyväksyä: {names}"
       }
     },
     "verification": {

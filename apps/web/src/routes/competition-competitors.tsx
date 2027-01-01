@@ -3,6 +3,7 @@ import { useTranslations } from "use-intl";
 import { CompetitorList } from "../components/CompetitorList";
 import { LinkPreview } from "../components/LinkPreview";
 import { serverApi } from "../lib/api.server";
+import { PAGE_CACHE } from "../lib/cache";
 import { competitionBack, type PageHandle } from "../lib/navigation";
 import type { Route } from "./+types/competition-competitors";
 
@@ -16,6 +17,10 @@ export const handle: PageHandle & { tab: "competitors" } = {
   back: competitionBack,
   listName: () => "competition.tabs.competitors",
 };
+
+export function headers() {
+  return { "Cache-Control": PAGE_CACHE.minute };
+}
 
 export async function loader({ params }: Route.LoaderArgs) {
   const path = { competitionKey: params.slug };

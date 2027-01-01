@@ -116,6 +116,14 @@
         "explanation": "Another Administrator decided it first, or it expired. Your decision was not saved.",
         "unavailable": "This account can no longer decide the request.",
         "refresh": "The list will refresh when you close this dialog."
+      },
+      "administratorTitle": "Waiting for an Administrator",
+      "family": {
+        "title": "Waiting for the family",
+        "lead": "The family or an Administrator can decide these guardian requests.",
+        "loading": "Loading requests the family can decide",
+        "empty": "No requests the family can decide",
+        "approvers": "Can approve: {names}"
       }
     },
     "verification": {

@@ -7,8 +7,10 @@ import { throwAwayDatabase } from "@judokisa/db/testing";
 import type { components } from "../../../../packages/api-client/src/schema.ts";
 import { createApp } from "../../src/app.ts";
 import { localIdentity, type LocalIdentity } from "../../src/local-identity.ts";
+import { recipientId } from "../../src/notifications/message.ts";
 import { routes } from "../../src/routes/index.ts";
 import { insertDelegation } from "../delegation-rows.ts";
+import { noticesAfter } from "../notices.ts";
 import { restoreTables, snapshotTables } from "../seeded-tables.ts";
 import { testIntegrations } from "../services.ts";
 
@@ -26,12 +28,14 @@ const people = {
   antti: 4009,
   heidi: 4010,
   ville: 4011,
+  tiina: 4013,
   juha: 4014,
   veeti: 4018,
   aatu: 4022,
   emma: 4026,
   sofia: 4027,
   topias: 4029,
+  joel: 4032,
 } as const;
 type Person = keyof typeof people;
 const person = (name: Person) => id(people[name]);
@@ -84,8 +88,11 @@ async function send(
   });
 }
 
-async function list(as: Person = "kaisa", cursor?: string): Promise<Page> {
-  const path = cursor ? `${listPath}?cursor=${encodeURIComponent(cursor)}` : listPath;
+async function list(as: Person = "kaisa", cursor?: string, group?: "family"): Promise<Page> {
+  const params = new URLSearchParams();
+  if (cursor) params.set("cursor", cursor);
+  if (group) params.set("group", group);
+  const path = params.size > 0 ? `${listPath}?${params.toString()}` : listPath;
   const response = await send(as, path);
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("cache-control"), "private, no-store");
@@ -205,8 +212,10 @@ describe("Administrator waiting work", () => {
     const topias = items.find(({ id }) => id === topiasRequest);
     const veeti = items.find(({ id }) => id === veetiRequest);
     const aatu = items.find(({ id }) => id === aatuRequest);
-    assert.deepEqual(topias?.reason, { child: "under_13", guardian: "no_active_guardian" });
-    assert.equal(veeti?.subject.birthYear, null);
+    assert.ok(topias && "reason" in topias);
+    assert.deepEqual(topias.reason, { child: "under_13", guardian: "no_active_guardian" });
+    assert.ok(veeti && "reason" in veeti);
+    assert.equal(veeti.subject.birthYear, null);
     assert.equal(veeti.reason.child, "under_13");
     assert.equal(aatu?.expiresAt, "2026-12-11T22:00:00.000Z");
     await assertCount(5);
@@ -257,7 +266,112 @@ describe("Administrator waiting work", () => {
     assert.deepEqual(await viewed(), [person("heidi")]);
   });
 
-  it("continues after an expiry tie and refuses a cursor issued to another caller", async () => {
+  it("AC-ADM-030: family requests keep the count and notifications separate and require verification", async () => {
+    const topiasRequest = id(4691);
+    await request("heidi", "topias", topiasRequest);
+    const family = await list("kaisa", undefined, "family");
+    assert.deepEqual(
+      family.items.map(({ id }) => id),
+      [ainoRequest, topiasRequest],
+    );
+    const [aino, topias] = family.items;
+    assert.ok(aino && "familyApprovers" in aino && topias && "familyApprovers" in topias);
+    assert.deepEqual(aino.familyApprovers, [{ firstName: "Aino", lastName: "Koskinen" }]);
+    assert.deepEqual(topias.familyApprovers, [{ firstName: "Juha", lastName: "Räsänen" }]);
+    assert.deepEqual(topias.requester, {
+      id: person("heidi"),
+      firstName: "Heidi",
+      lastName: "Laine",
+    });
+    assert.equal(topias.expiresAt, "2026-12-20T10:00:00.000Z");
+    assert.doesNotMatch(JSON.stringify(family), /@|contact|phone|dateOfBirth/i);
+    assert.deepEqual(await viewed(), []);
+    await assertCount(2);
+    assert.deepEqual(await listedIds(), [veetiRequest, sofiaRequest]);
+    await query("UPDATE persons SET date_of_birth = $2 WHERE id = $1", [
+      person("tiina"),
+      "1985-03-01",
+    ]);
+
+    for (const [requestId, expected] of [
+      [ainoRequest, "aino"],
+      [topiasRequest, "juha"],
+    ] as const) {
+      const messages = await noticesAfter(
+        db.pool(),
+        clock,
+        { id: "guardianRequested", delegationId: requestId },
+        () => Promise.resolve(),
+      );
+      assert.deepEqual(
+        messages.map(({ recipient }) => recipientId(recipient)),
+        [account(expected)],
+      );
+    }
+
+    assert.equal((await send("kaisa", `/delegations/${aino.id}/approve`, aino)).status, 422);
+    assert.equal((await send("tiina", `/persons/${person("aino")}/delegations`)).status, 404);
+    assert.equal(
+      (
+        await send("kaisa", `/delegations/${aino.id}/approve`, {
+          ...aino,
+          body: { check: "phone" },
+        })
+      ).status,
+      200,
+    );
+    assert.equal((await send("tiina", `/persons/${person("aino")}/delegations`)).status, 200);
+    const {
+      rows: [audit],
+    } = await query<{ actor: string; occurredAt: Date; after: string }>(
+      `SELECT actor_account_id AS actor, occurred_at AS "occurredAt", after
+         FROM audit_entries WHERE action = 'delegation_approved' AND entity_id = $1`,
+      [aino.id],
+    );
+    assert.ok(audit);
+    assert.equal(audit.actor, account("kaisa"));
+    assert.deepEqual(audit.occurredAt, today);
+    assert.equal((JSON.parse(audit.after) as { check?: string }).check, "phone");
+    await assertCount(2);
+  });
+
+  it("AC-ADM-030: active approvers and Administrator exclusions are evaluated on each read", async () => {
+    const topiasRequest = id(4691);
+    await request("heidi", "topias", topiasRequest);
+    await query("UPDATE persons SET date_of_birth = $2 WHERE id = $1", [
+      person("tiina"),
+      "1985-03-01",
+    ]);
+    await makeAdmin("tiina");
+    await makeAdmin("juha");
+    await makeAdmin("aino");
+    const familyIds = async (as: Person) =>
+      (await list(as, undefined, "family")).items.map(({ id }) => id);
+    assert.deepEqual(await familyIds("tiina"), [topiasRequest]);
+    assert.deepEqual(await familyIds("juha"), [ainoRequest]);
+    assert.deepEqual(await familyIds("aino"), [topiasRequest]);
+    assert.equal((await send("heidi", `${listPath}?group=family`)).status, 403);
+    assert.equal((await send("kaisa", `${listPath}?group=other`)).status, 400);
+
+    await insertDelegation(db.pool(), id(4692), person("sanna"), person("aino"));
+    let { items } = await list("kaisa", undefined, "family");
+    let aino = items.find(({ id }) => id === ainoRequest);
+    assert.ok(aino && "familyApprovers" in aino);
+    assert.deepEqual(aino.familyApprovers, [
+      { firstName: "Sanna", lastName: "Lehtinen" },
+      { firstName: "Aino", lastName: "Koskinen" },
+    ]);
+    await setAccountStatus("sanna", "deactivated");
+    await setAccountStatus("juha", "deactivated");
+    ({ items } = await list("kaisa", undefined, "family"));
+    aino = items.find(({ id }) => id === ainoRequest);
+    assert.ok(aino && "familyApprovers" in aino);
+    assert.deepEqual(aino.familyApprovers, [{ firstName: "Aino", lastName: "Koskinen" }]);
+    assert.deepEqual(await familyIds("kaisa"), [ainoRequest]);
+    assert.ok((await listedIds()).includes(topiasRequest));
+  });
+
+  it("AC-ADM-030: both groups page independently and reject another group or caller’s cursor", async () => {
     await makeAdmin("leena");
     const adults = [4000, 4003, 4005, 4006, 4007, 4009, 4010, 4011, 4013, 4014, 4015];
     const children = [4018, 4019, 4021, 4022, 4025, 4026, 4027, 4028];
@@ -285,5 +399,25 @@ describe("Administrator waiting work", () => {
     await assertCount(all.length);
     assert.equal((await send("leena", `${listPath}?cursor=${first.nextCursor}`)).status, 400);
     assert.equal((await send("kaisa", `${listPath}?cursor=invalid`)).status, 400);
+    assert.equal(
+      (await send("kaisa", `${listPath}?group=family&cursor=${first.nextCursor}`)).status,
+      400,
+    );
+
+    for (const child of children) {
+      await insertDelegation(db.pool(), id(8000 + child), person("joel"), id(child));
+    }
+    const family = await list("kaisa", undefined, "family");
+    assert.equal(family.items.length, 50);
+    assert.ok(family.nextCursor);
+    const restOfFamily = await list("kaisa", family.nextCursor, "family");
+    assert.equal(restOfFamily.nextCursor, null);
+    const familyKeys = [...family.items, ...restOfFamily.items].map(
+      ({ expiresAt, id }) => `${expiresAt}/${id}`,
+    );
+    assert.deepEqual(familyKeys, [...new Set(familyKeys)].sort());
+    assert.equal(familyKeys.length, all.length + 1);
+    assert.equal((await send("kaisa", `${listPath}?cursor=${family.nextCursor}`)).status, 400);
+    await assertCount(0);
   });
 });
