@@ -27,7 +27,21 @@ export const isDocumentation = (path) =>
     path.startsWith("specs/design/") ||
     path.startsWith("tools/prototype-screenshots/"));
 
-const isInfrastructure = (path) => path.startsWith("infra/");
+/**
+ * Infrastructure files that the integration tests read, so they aren't infrastructure alone.
+ * ci.test.mjs compares the list with the tests' imports.
+ */
+const infrastructureInIntegrationTests = [
+  "infra/functions/database.ts",
+  "infra/package.json",
+  "infra/src/database-functions.ts",
+  "infra/src/mock-sign-in.ts",
+  "infra/test/integration/",
+];
+
+const isInfrastructure = (path) =>
+  path.startsWith("infra/") &&
+  !infrastructureInIntegrationTests.some((input) => path.startsWith(input));
 
 // These app inputs are independent of the offline Pulumi checks. Leave runtime entry points,
 // configuration, migrations, packaging, lockfiles and CI itself in scope for both suites.
