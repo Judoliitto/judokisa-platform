@@ -25,7 +25,8 @@ expect() {
 
 echo "The API is at $address/api/v1"
 expect 200 '.openapi | startswith("3.")' /api/v1/openapi.json "the API answers with its description"
-expect 200 '.items | length == 1' '/api/v1/competitions?limit=1' "the API answers with rows from the database"
+# The past list: the sample competitions all end in time, so the upcoming list runs out.
+expect 200 '.items | length == 1' '/api/v1/competitions?when=past&limit=1' "the API answers with rows from the database"
 # Turun Syysjudo 2026, whose results come with the sample data.
 expect 200 '.classes | length > 0' /api/v1/competitions/0193a5c0-0000-7000-8000-000000000217/results "the API answers with a competition's results"
 expect 401 '.code == "unauthenticated"' /api/v1/me "a request that needs sign-in is refused"
