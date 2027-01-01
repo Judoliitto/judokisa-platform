@@ -11,6 +11,7 @@ import {
 } from "@judokisa/ui";
 import { useLocale, useTranslations } from "use-intl";
 import { historyRows, type HistoryEntry, type HistoryRow } from "../../lib/admin-person";
+import { VERIFICATION_METHODS } from "../../lib/admin-verification";
 import { FEDERATION_ROLES } from "../../lib/admin-users";
 import { browserApi } from "../../lib/api";
 import { useAuthorized } from "../../lib/authorized";
@@ -143,6 +144,7 @@ const NONE = "–";
 function useHistoryTexts(): (row: HistoryRow) => ChangeHistoryEntry {
   const t = useTranslations("admin.person.history");
   const profile = useTranslations("profile");
+  const verification = useTranslations("admin.verification");
   const roleName = useTranslations("admin.roles");
   const loginStatus = useTranslations("admin.loginStatus");
   const avatars = useTranslations("avatar.names");
@@ -190,6 +192,16 @@ function useHistoryTexts(): (row: HistoryRow) => ChangeHistoryEntry {
     return t.has(`linkStatus.${code}` as never) ? t(`linkStatus.${code}` as never) : code;
   };
 
+  const withCheck = (label: string, entry: HistoryEntry) => {
+    const method = VERIFICATION_METHODS.find((each) => each === entry.after?.["check"]);
+    if (method === undefined) return label;
+    const check = verification(`methods.${method}`);
+    const note = entry.after?.["checkNote"];
+    return typeof note === "string" && note
+      ? t("withCheckNote", { label, check, note })
+      : t("withCheck", { label, check });
+  };
+
   const what = (row: HistoryRow): Pick<ChangeHistoryEntry, "what" | "values"> => {
     switch (row.kind) {
       case "viewed":
@@ -234,15 +246,29 @@ function useHistoryTexts(): (row: HistoryRow) => ChangeHistoryEntry {
       case "delegation": {
         const delegation = row.entry.delegation;
         return {
-          what: t(`delegation.${row.event}`, {
-            type: delegation?.type ?? "",
-            name: delegation ? fullName(delegation.delegate) : "",
-          }),
+          what: withCheck(
+            t(`delegation.${row.event}`, {
+              type: delegation?.type ?? "",
+              name: delegation ? fullName(delegation.delegate) : "",
+            }),
+            row.entry,
+          ),
           values: { before: link(row.before, null), after: link(row.after, row.endReason) },
         };
       }
       case "other":
-        return { what: row.entry.action };
+        switch (row.entry.action) {
+          case "claim_invitation_created":
+            return { what: withCheck(t("invitation.created"), row.entry) };
+          case "claim_invitation_revoked":
+            return { what: t("invitation.revoked") };
+          case "claim_invitation_expired":
+            return { what: t("invitation.expired") };
+          case "claim_invitation_accepted":
+            return { what: t("invitation.accepted") };
+          default:
+            return { what: row.entry.action };
+        }
     }
   };
 
