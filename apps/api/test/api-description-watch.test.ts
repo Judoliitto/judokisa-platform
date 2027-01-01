@@ -11,7 +11,7 @@ describe("watchInDev", () => {
     const folder = mkdtempSync(join(tmpdir(), "judokisa-watch-"));
     const watched = join(folder, "contract.yaml");
     const script = join(folder, "main.mjs");
-    const module = new URL("../src/api-description.ts", import.meta.url);
+    const module = new URL("../src/contract-source.ts", import.meta.url);
     writeFileSync(watched, "a: 1\n");
     writeFileSync(
       script,
