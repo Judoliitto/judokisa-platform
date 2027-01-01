@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { seedSources } from "../../packages/db/src/seed.ts";
 import { decide, isDocumentation, passedAll, testJobs } from "./scope.mjs";
@@ -11,6 +11,23 @@ const repo = (commits, passed = []) => ({
   commit: (ref) => commits[ref],
   passed: (sha) => passed.includes(sha),
 });
+
+const root = new URL("../../", import.meta.url);
+
+/** The integration tests in infra/, what they import from there, and the package they run in. */
+function infrastructureReadByIntegrationTests() {
+  const folder = "infra/test/integration/";
+  const found = new Set(["infra/package.json"]);
+  const add = (path) => {
+    if (found.has(path)) return;
+    found.add(path);
+    const url = new URL(path, root);
+    for (const [, file] of readFileSync(url, "utf8").matchAll(/from "(\.[^"]+)"/g))
+      add(new URL(file, url).href.slice(root.href.length));
+  };
+  for (const name of readdirSync(new URL(folder, root))) add(`${folder}${name}`);
+  return [...found];
+}
 
 describe("BR-OPS-013: which files are documentation", () => {
   for (const path of [
@@ -62,6 +79,9 @@ describe("BR-OPS-013: pull requests", () => {
     "unknown/a.ts",
   ])
     it(`runs both when ${path} changes`, () => assert.deepEqual(tests([path]), both));
+  for (const path of infrastructureReadByIntegrationTests())
+    it(`runs both when ${path} changes, which the integration tests read`, () =>
+      assert.deepEqual(tests([path]), both));
   it("runs both when nothing is listed", () => assert.deepEqual(tests([]), both));
 });
 
@@ -80,6 +100,10 @@ describe("BR-OPS-013: pushes to main", () => {
   });
   it("runs when the branch's tests did not pass or were skipped", () => {
     assert.equal(push({ HEAD: head, "HEAD^2": { sha: "pr", tree: "t1" } }), true);
+  });
+  it("runs when the files of infrastructure that the integration tests read have changed", () => {
+    const changed = ["infra/functions/database.ts"];
+    assert.equal(push({ HEAD: head, "HEAD~1": { ...docs, changed } }, ["one"]), true);
   });
   it("runs when main had moved on", () => {
     assert.equal(push({ HEAD: head, "HEAD^2": { sha: "pr", tree: "t2" } }, ["pr"]), true);
