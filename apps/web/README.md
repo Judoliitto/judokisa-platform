@@ -33,7 +33,8 @@ Environment:
   its language and the groups that its address needs (`src/i18n/text-groups.ts`), so a text that
   a component shows elsewhere goes to `fi.json`; `pnpm test` fails if a page would miss one.
 - **Scripts:** a page loads the code it uses. What most pages share is one file, and dialogs and
-  the account menu come when they are needed (`vite.config.ts`, `packages/ui/src/lazy-part.ts`).
+  the account menu come when they are needed (`vite.config.ts`, `packages/ui/src/lazy-part.ts`). On
+  the way to another page all its files are asked for at once (`src/components/use-page-scripts.ts`).
   A file in `packages/ui` must do nothing when it is only imported: its `package.json` says so,
   and without that every page would get every component. `pnpm perf` shows the sizes
   ([tools/perf](../../tools/perf/README.md)).
