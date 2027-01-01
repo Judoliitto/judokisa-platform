@@ -13,7 +13,8 @@ import {
 import { IntlProvider, useTranslations } from "use-intl";
 import { AppShell } from "./components/AppShell";
 import { ErrorPage } from "./components/ErrorPage";
-import { MESSAGES, TIME_ZONE, localeFromPath } from "./i18n/locale";
+import { TIME_ZONE, localeFromPath } from "./i18n/locale";
+import { loadTexts, messagesFor, textUrls } from "./i18n/texts";
 import type { Route } from "./+types/root";
 import styles from "./app.css?url";
 
@@ -27,6 +28,19 @@ export function loader() {
   return { canSignIn: webConfig.mockSignIn, testSite: webConfig.testSite };
 }
 
+// A page that needs texts of another language or group gets them before it is drawn.
+export const clientMiddleware: Route.ClientMiddlewareFunction[] = [
+  async ({ url }) => {
+    try {
+      await loadTexts(url.pathname);
+    } catch {
+      // Loading the whole page is the way left to show its texts.
+      window.location.assign(url);
+      await new Promise(() => undefined);
+    }
+  },
+];
+
 /** What a page sets on the error it throws, e.g. its 404: the error page is drawn here. */
 export function headers({ errorHeaders }: Route.HeadersArgs) {
   return errorHeaders ?? new Headers();
@@ -34,7 +48,8 @@ export function headers({ errorHeaders }: Route.HeadersArgs) {
 
 export function Layout({ children }: { children: ReactNode }) {
   // The language comes from the address, so the error page is translated too.
-  const locale = localeFromPath(useLocation().pathname);
+  const { pathname } = useLocation();
+  const locale = localeFromPath(pathname);
   const site = useRouteLoaderData<typeof loader>("root");
   const testSite = site?.testSite ?? false;
   return (
@@ -45,9 +60,12 @@ export function Layout({ children }: { children: ReactNode }) {
         {testSite && <meta name="robots" content="noindex, nofollow" />}
         <Meta />
         <Links />
+        {textUrls(pathname).map((href) => (
+          <link key={href} rel="preload" as="fetch" crossOrigin="anonymous" href={href} />
+        ))}
       </head>
       <body>
-        <IntlProvider locale={locale} messages={MESSAGES[locale]} timeZone={TIME_ZONE}>
+        <IntlProvider locale={locale} messages={messagesFor(locale)} timeZone={TIME_ZONE}>
           <AppShell canSignIn={site?.canSignIn ?? false} testSite={testSite}>
             {children}
           </AppShell>

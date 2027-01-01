@@ -1,0 +1,455 @@
+{
+  "admin": {
+    "loading": "Loading",
+    "roles": {
+      "administrator": "Administrator",
+      "commission": "Commission",
+      "coordinator": "Coordinator",
+      "course_instructor": "Course instructor",
+      "content_editor": "Content editor",
+      "maintainer": "Maintainer"
+    },
+    "loginStatus": {
+      "active": "Active",
+      "deactivated": "Deactivated",
+      "blacklisted": "Blacklisted",
+      "none": "No login"
+    },
+    "users": {
+      "title": "Users",
+      "lead": "Everyone in Judokisa, also people without a login of their own.",
+      "searchLabel": "Search for people",
+      "query": "Name or email",
+      "queryHint": "An email finds only exactly the same address.",
+      "account": "Login",
+      "accountFilter": {
+        "all": "All",
+        "any": "Has a login",
+        "active": "Active",
+        "deactivated": "Deactivated",
+        "blacklisted": "Blacklisted",
+        "none": "No login"
+      },
+      "role": "Role",
+      "allRoles": "All",
+      "submit": "Search",
+      "tooWide": "Type at least 2 characters, choose a role, or choose Deactivated or Blacklisted as the login.",
+      "introTitle": "Search for a person by name or email address.",
+      "introText": "You can also search by role alone, or for deactivated and blacklisted accounts.",
+      "searching": "Searching…",
+      "failed": "The search failed.",
+      "retry": "Try again",
+      "noneTitle": "No users found.",
+      "noneText": "Check the spelling or remove filters. An email address must be typed in full.",
+      "clear": "Clear search",
+      "count": "{count, plural, one {# person} other {# people}}",
+      "firstCount": "Showing the first {count} people",
+      "more": "Show more",
+      "results": "Search results",
+      "columns": {
+        "name": "Name",
+        "birthYear": "Year of birth",
+        "club": "Club",
+        "login": "Login",
+        "roles": "Roles"
+      },
+      "missing": "Missing",
+      "noClub": "No club",
+      "noBirthYear": "date of birth missing",
+      "noClubShort": "no club",
+      "born": "b. {year}"
+    },
+    "navigation": "Administration pages",
+    "requests": {
+      "title": "Requests",
+      "lead": "Only an Administrator can decide these guardian requests. A request expires if nobody decides in time.",
+      "list": "Guardian requests",
+      "loading": "Loading guardian requests",
+      "loadFailed": "Could not load requests.",
+      "more": "Show more",
+      "retry": "Try again",
+      "close": "Close",
+      "cancel": "Cancel",
+      "saveFailed": "Could not save the decision. Try again.",
+      "empty": {
+        "title": "No waiting requests",
+        "text": "Guardian requests that only an Administrator can decide appear here."
+      },
+      "child": "Child",
+      "requester": "Requesting guardianship",
+      "childDetails": "{year} · {club}",
+      "noClub": "No club",
+      "noBirthYear": "Birth year missing",
+      "requested": "Requested {date}",
+      "expires": "Expires {date}",
+      "remaining": "{count, plural, =0 {Last day} one {# day left} other {# days left}}",
+      "reason": {
+        "under_13": "The child cannot decide the request themselves.",
+        "no_active_account": "The child has no active account.",
+        "no_guardian": "The child has no guardian.",
+        "no_active_guardian": "None of the guardians has an active account."
+      },
+      "approve": {
+        "button": "Approve",
+        "rowLabel": "Approve: {requester}, child {child}",
+        "title": "Approve {requester} as a guardian?",
+        "confirm": "Approve as guardian",
+        "rights": "As a guardian, {requester} can enter the child in competitions, see and change their details (including contact details), and decide who else can act for them.",
+        "check": "How did you verify guardianship?",
+        "hint": "Check outside Judokisa that the requester is the child’s guardian.",
+        "example": "The club chair confirmed it",
+        "done": "Guardian request approved."
+      },
+      "reject": {
+        "button": "Reject",
+        "rowLabel": "Reject: {requester}, child {child}",
+        "title": "Reject the guardian request?",
+        "confirm": "Reject request",
+        "tellRequester": "The requester is told the request was rejected. They are not told who decided it or why.",
+        "noAccess": "The requester does not gain access to the child’s details.",
+        "askAgain": "They can make a new request.",
+        "done": "Guardian request rejected."
+      },
+      "stale": {
+        "title": "This request can no longer be decided",
+        "notice": "The request has already been decided or has expired.",
+        "explanation": "Another Administrator decided it first, or it expired. Your decision was not saved.",
+        "unavailable": "This account can no longer decide the request.",
+        "refresh": "The list will refresh when you close this dialog."
+      }
+    },
+    "verification": {
+      "methods": {
+        "club": "Through the club",
+        "phone": "By phone",
+        "in_person": "Met in person",
+        "other": "Another way"
+      },
+      "requiredNote": "Note (required)",
+      "optionalNote": "Note (optional)",
+      "noteHint": "Record just the facts, for example “{example}”. Only Administrators can see the note, which is saved in the change history.",
+      "missingMethod": "Choose how you verified it.",
+      "missingNote": "Describe how you verified it."
+    },
+    "person": {
+      "title": "Person",
+      "loading": "Loading the person's details…",
+      "loadFailed": "The person's details could not be loaded.",
+      "savedNotRead": "The details were saved, but the page could not be updated.",
+      "retry": "Try again",
+      "recorded": {
+        "title": "Opening this page is recorded.",
+        "text": "Open a person's details only when you need them for your work. The change history shows it, also for your own child."
+      },
+      "erased": {
+        "title": "The person's details were erased on {date}",
+        "text": "Nothing can be changed. The change history is below."
+      },
+      "born": "b. {date} (age {age})",
+      "noBirthDate": "Date of birth missing",
+      "noClub": "no club",
+      "isMe": "Your own page",
+      "details": {
+        "title": "Details",
+        "edit": "Edit",
+        "saved": "The details were saved",
+        "signInEmail": "Sign-in email",
+        "dateHint": "If the change crosses the age limit of 13 or 18, you are asked to confirm it.",
+        "ownDate": "The change crosses the age limit of 13 or 18. Ask another Administrator to make it."
+      },
+      "ageChange": {
+        "title": {
+          "adult": "The person becomes an adult",
+          "teen": "The person passes the age of 13",
+          "minor": "The person becomes a minor",
+          "child": "The person becomes under 13"
+        },
+        "check": "{name}: check the date of birth before saving.",
+        "now": "Now",
+        "new": "New",
+        "missing": "Missing",
+        "years": "{count, plural, one {# year} other {# years}}",
+        "happens": "What happens",
+        "close": "Close",
+        "back": "Back to editing",
+        "confirm": "Save the date of birth",
+        "points": {
+          "guardiansEnd": "{count, plural, one {Guardianship ends at once: {names} no longer sees the person's details and can't act for them.} other {Guardianships end at once: {names} no longer see the person's details and can't act for them.}}",
+          "noGuardians": "The person can no longer have a guardian.",
+          "decidesAlone": "The person decides who can act for them.",
+          "coachesStay": "Coaches keep their rights, and the person decides about them.",
+          "needsLogin": "They have no login, so they can't see their details until they create one.",
+          "guardiansReturn": "The person is a minor again. Guardianships that are otherwise in force give rights again.",
+          "helpersEnd": "Trusted helpers can no longer act for them.",
+          "ownLogin": "The person can create a login without a guardian's invitation.",
+          "ownChoices": "With a login they can approve guardian requests and choose their coaches.",
+          "guardiansStay": "{count, plural, one {The guardian {names} stays} other {The guardians {names} stay}} involved until the person is 18.",
+          "guardianDecides": "A guardian looks after the person's affairs. The person can't approve requests or choose coaches.",
+          "entriesStay": "Upcoming entries stay as they are. The competition manager sees a flag if the age no longer fits the category."
+        }
+      },
+      "competitions": {
+        "title": "Competition and club roles",
+        "none": "No competition or club roles.",
+        "representative": "Club representative",
+        "changeThere": "A competition's roles are changed on its Staff page."
+      },
+      "family": {
+        "title": "Family and representatives",
+        "delegates": "Can act for them",
+        "actsFor": "They can act for",
+        "nobody": "Nobody.",
+        "noGuardian": "Nobody. This minor has no guardian in Judokisa.",
+        "nobodyOwn": "Nobody personally.",
+        "until": "{type} until {date}",
+        "requested": "Guardian request {date}",
+        "waiting": "Waiting for confirmation",
+        "representative": "Club representative, {club}",
+        "representsMembers": "As a club representative, for all members of: {clubs}.",
+        "requestedUntil": "Guardian request {date} · valid until {expiry}",
+        "openRequests": "Go to requests",
+        "approver": {
+          "administrator": "Only an Administrator can decide this request.",
+          "child": "{child} can decide the request.",
+          "guardian": "The child's guardian can decide the request.",
+          "child_or_guardian": "{child} or their guardian can decide the request."
+        },
+        "remove": {
+          "label": "Remove guardian: {guardian}",
+          "action": "Remove guardian",
+          "title": "Remove the guardian?",
+          "close": "Close",
+          "cancel": "Cancel",
+          "guardianRole": "Guardian",
+          "childRole": "Child",
+          "alone": {
+            "title": "{child} will have no guardian who can sign in.",
+            "text": "Nobody in the family will be able to handle the child's affairs in Judokisa."
+          },
+          "rightsEnd": "Guardianship ends immediately. {guardian} will no longer see the child's details or act on their behalf.",
+          "entriesStay": "The child's registrations stay as they are.",
+          "invitationEnds": "The guardian's invitation for the child's own login will stop working.",
+          "told": "Judokisa will tell {recipients} if they have an active account.",
+          "removedGuardian": "the removed guardian",
+          "otherGuardians": "the child's other guardians",
+          "child": "the child",
+          "requestAgain": "A new request is needed to restore guardianship.",
+          "familyConflict": "You cannot remove this child's guardians because you are or have been their guardian, or have requested guardianship. Ask another Administrator.",
+          "ownLink": "You can end your own guardianship through My pages.",
+          "ownRecord": "You cannot remove your guardians as an Administrator. Ask another Administrator.",
+          "failed": "The guardian could not be removed. Try again.",
+          "reloadFailed": "The family details could not be refreshed.",
+          "retry": "Reload family details",
+          "outcome": {
+            "done": "The guardian was removed.",
+            "changed": "The guardian link changed. Check the current family details before trying again.",
+            "ended": "The guardian link has already ended.",
+            "refused": "You cannot remove this guardian. Ask another Administrator."
+          }
+        }
+      },
+      "history": {
+        "title": "Change history",
+        "loading": "Loading the change history…",
+        "withViews": "Also show when details were opened",
+        "lead": "Newest first. For contact details changed by an Administrator, only the field is shown. The history is kept for 2 years.",
+        "columns": {
+          "time": "Time",
+          "actor": "Who",
+          "what": "What",
+          "before": "Before",
+          "after": "After"
+        },
+        "none": "No changes.",
+        "noneYet": "There are no changes among these events. Show more to see older ones.",
+        "count": "{count, plural, one {# event} other {# events}}",
+        "failed": "The change history could not be loaded.",
+        "retry": "Try again",
+        "more": "Show more",
+        "at": "{date} at {time}",
+        "system": "System",
+        "command": "Maintenance command",
+        "viewed": "Opened the person's details",
+        "notStored": "Not kept",
+        "dateOfBirth": "Date of birth",
+        "roleGranted": "Role granted",
+        "roleRemoved": "Role removed",
+        "account": {
+          "deactivated": "Account deactivated",
+          "blacklisted": "Account blacklisted",
+          "unblocked": "Taken off the blacklist",
+          "reactivated": "Account reactivated"
+        },
+        "accountReason": "{what}. Reason: {reason}",
+        "delegation": {
+          "started": "{type, select, guardian {Guardianship began} coach {Coach's rights began} other {Trusted helper's rights began}}: {name}",
+          "requested": "{type, select, guardian {Guardian request} coach {Coach request} other {Trusted helper request}}: {name}",
+          "ended": "{type, select, guardian {Guardianship ended} coach {Coach's rights ended} other {Trusted helper's rights ended}}: {name}",
+          "requestEnded": "{type, select, guardian {Guardian request ended} coach {Coach request ended} other {Trusted helper request ended}}: {name}"
+        },
+        "linkStatus": {
+          "requested": "Waiting for confirmation",
+          "active": "In force",
+          "rejected": "Rejected",
+          "revoked": "Ended",
+          "expired": "Ended"
+        },
+        "linkEnds": {
+          "rejected": "Rejected",
+          "request_expired": "Expired",
+          "turned_18": "Ended, turned 18",
+          "revoked": "Removed",
+          "stepped_down": "Ended at their own request"
+        }
+      },
+      "login": {
+        "title": "Login",
+        "status": "Status",
+        "since": "since {date}",
+        "lastSignIn": "Last signed in",
+        "neverSeen": "Not known",
+        "at": "{date} at {time}",
+        "reason": "Reason for blacklisting",
+        "noReason": "Not known",
+        "own": "You can't deactivate or blacklist your own account. Ask another Administrator.",
+        "none": {
+          "title": "No login",
+          "text": "{first} can't sign in to Judokisa.",
+          "guardians": "{count, plural, one {The guardian {names} looks} other {The guardians {names} look}} after their affairs.",
+          "roles": "Federation roles can be given only to a person with a login."
+        },
+        "actions": {
+          "deactivate": {
+            "label": "Deactivate the account",
+            "text": "For example, if the account has fallen into the wrong hands. You can bring it back at any time."
+          },
+          "blacklist": {
+            "label": "Blacklist the account",
+            "text": "For misuse. Also prevents a new account with the same email address."
+          },
+          "reactivate": {
+            "label": "Reactivate the account",
+            "text": "The person can sign in again. Their roles and rights come back."
+          },
+          "unblock": {
+            "label": "Take off the blacklist",
+            "text": "The person can sign in again. Their roles and rights come back."
+          }
+        },
+        "done": {
+          "deactivated": "The account was deactivated",
+          "blacklisted": "The account was blacklisted",
+          "reactivated": "The account was reactivated",
+          "unblocked": "The account was taken off the blacklist"
+        }
+      },
+      "roles": {
+        "title": "Federation roles",
+        "lead": "These roles cover the whole of Judokisa. The roles of one competition are given on its Staff page.",
+        "about": {
+          "administrator": "Has access to everything: people, roles, competitions, results, clubs and system settings.",
+          "commission": "Creates competitions of every level, oversees international competitions, adds referees and chooses competitions' staff.",
+          "coordinator": "Looks after the competition calendar and referees: adds them, maintains licences, and sees the referee directory and statistics.",
+          "course_instructor": "Looks after referee courses and their lists of participants.",
+          "content_editor": "Edits the federation's shared materials. No other administration rights.",
+          "maintainer": "Sees the state of the system and gets technical alerts. Doesn't see personal data, competitions or registrations."
+        },
+        "granted": "Granted",
+        "grantedOn": "Granted {date}",
+        "grant": {
+          "label": "Grant",
+          "name": "Grant role: {role}"
+        },
+        "remove": {
+          "label": "Remove",
+          "name": "Remove role: {role}"
+        },
+        "own": "You can't remove your own Administrator role. Ask another Administrator.",
+        "shutOut": {
+          "title": "The account is not active",
+          "text": "The roles give no rights now, and new ones can't be granted."
+        },
+        "done": {
+          "grant": "Role granted: {role}",
+          "remove": "Role removed: {role}"
+        }
+      },
+      "actions": {
+        "close": "Close",
+        "cancel": "Cancel",
+        "born": "b. {year}",
+        "noBirthDate": "date of birth missing",
+        "noClub": "no club",
+        "grantAdministrator": {
+          "title": "Give full Administrator rights?",
+          "confirm": "Grant Administrator rights",
+          "warning": "An Administrator has access to everything in Judokisa.",
+          "people": "Sees and changes everyone's details, also children's.",
+          "roles": "Grants and removes roles, also yours.",
+          "everything": "Changes all competitions, results and clubs.",
+          "other": "If the person needs only some of these rights, grant another role.",
+          "typed": "Confirm by typing the person's name",
+          "typedHint": "Type exactly: {name}",
+          "matches": "Matches"
+        },
+        "grant": {
+          "title": "Grant the role {role}?",
+          "confirm": "Grant role",
+          "allows": "What the role allows",
+          "scope": "The role covers the whole of Judokisa and is in force until an Administrator removes it."
+        },
+        "remove": {
+          "title": "Remove the role {role}?",
+          "confirm": "Remove role",
+          "now": "The rights of the role end at once.",
+          "others": "Competition and club roles don't change.",
+          "again": "You can grant the role again later."
+        },
+        "shutOut": {
+          "signedOut": "{first} is signed out of every device at once and can't sign in.",
+          "data": "The person's details, entries and results don't change.",
+          "roles": "The roles stay but give no rights.",
+          "guardian": "Guardianships stay in force, but {first} can't use them before being able to sign in again.",
+          "alone": "{count, plural, one {{names} is left without a guardian who can sign in} other {{names} are left without a guardian who can sign in}}",
+          "aloneWhy": "{count, plural, one {The child has no other guardian who can sign in, and no active login of their own.} other {The children have no other guardian who can sign in, and no active logins of their own.}}"
+        },
+        "deactivate": {
+          "title": "Deactivate the account?",
+          "confirm": "Deactivate",
+          "undo": "You can undo this. When you reactivate the account, everything comes back as it was."
+        },
+        "blacklist": {
+          "title": "Blacklist the account?",
+          "confirm": "Blacklist",
+          "email": "A new account can't be created with {email}.",
+          "reason": "Reason for blacklisting (required)",
+          "hint": "Write only facts, at most {max, number} characters. Only Administrators see the reason, and it is kept in the change history. The person isn't shown it when trying to sign in.",
+          "missing": "Write the reason for blacklisting."
+        },
+        "reactivate": {
+          "title": "Reactivate the account?",
+          "confirm": "Reactivate",
+          "signIn": "{first} can sign in again with {email}.",
+          "rights": "Rights come back as they were.",
+          "rightsWithRoles": "Roles and rights come back as they were. Federation roles: {roles}."
+        },
+        "unblock": {
+          "title": "Take the account off the blacklist?",
+          "confirm": "Take off the blacklist",
+          "reason": "Reason for blacklisting: {reason}",
+          "kept": "The reason stays in the change history."
+        },
+        "refused": {
+          "title": "The change was not made",
+          "reload": "Load the new details",
+          "account_not_active": "Somebody has deactivated or blacklisted the account, so no roles can be granted to it.",
+          "last_administrator": "Judokisa must always have at least one Administrator who can sign in. Grant the role to somebody else first.",
+          "own_administrator_role": "You can't remove your own Administrator role. Ask another Administrator.",
+          "own_account": "You can't deactivate or blacklist your own account. Ask another Administrator.",
+          "reasonTooLong": "The reason is too long. Shorten it to at most {max, number} characters.",
+          "other": "Try again in a moment."
+        }
+      }
+    }
+  }
+}

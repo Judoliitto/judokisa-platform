@@ -1,0 +1,455 @@
+{
+  "admin": {
+    "loading": "Ladataan",
+    "roles": {
+      "administrator": "Pääkäyttäjä",
+      "commission": "Komissio",
+      "coordinator": "Koordinaattori",
+      "course_instructor": "Tuomarikouluttaja",
+      "content_editor": "Sisältötoimittaja",
+      "maintainer": "Tekninen ylläpitäjä"
+    },
+    "loginStatus": {
+      "active": "Käytössä",
+      "deactivated": "Poissa käytöstä",
+      "blacklisted": "Estetty",
+      "none": "Ei omaa tunnusta"
+    },
+    "users": {
+      "title": "Käyttäjät",
+      "lead": "Kaikki Judokisan henkilöt, myös ne, joilla ei ole omaa tunnusta.",
+      "searchLabel": "Hae henkilöitä",
+      "query": "Nimi tai sähköposti",
+      "queryHint": "Sähköpostilla haku löytää vain täsmälleen saman osoitteen.",
+      "account": "Tunnus",
+      "accountFilter": {
+        "all": "Kaikki",
+        "any": "On oma tunnus",
+        "active": "Käytössä",
+        "deactivated": "Poissa käytöstä",
+        "blacklisted": "Estetty",
+        "none": "Ei omaa tunnusta"
+      },
+      "role": "Rooli",
+      "allRoles": "Kaikki",
+      "submit": "Hae",
+      "tooWide": "Kirjoita vähintään 2 merkkiä, valitse rooli tai valitse tunnukseksi Poissa käytöstä tai Estetty.",
+      "introTitle": "Hae henkilöä nimellä tai sähköpostiosoitteella.",
+      "introText": "Voit myös hakea pelkällä roolilla tai käytöstä poistetut ja estetyt tunnukset.",
+      "searching": "Haetaan…",
+      "failed": "Haku ei onnistunut.",
+      "retry": "Yritä uudelleen",
+      "noneTitle": "Henkilöitä ei löytynyt.",
+      "noneText": "Tarkista kirjoitusasu tai poista suodattimia. Sähköpostiosoite on kirjoitettava kokonaan.",
+      "clear": "Tyhjennä haku",
+      "count": "{count, plural, one {# henkilö} other {# henkilöä}}",
+      "firstCount": "Näytetään {count} ensimmäistä henkilöä",
+      "more": "Näytä lisää",
+      "results": "Hakutulokset",
+      "columns": {
+        "name": "Nimi",
+        "birthYear": "Syntymävuosi",
+        "club": "Seura",
+        "login": "Tunnus",
+        "roles": "Roolit"
+      },
+      "missing": "Puuttuu",
+      "noClub": "Ei seuraa",
+      "noBirthYear": "syntymäaika puuttuu",
+      "noClubShort": "ei seuraa",
+      "born": "s. {year}"
+    },
+    "navigation": "Ylläpidon sivut",
+    "requests": {
+      "title": "Pyynnöt",
+      "lead": "Näistä huoltajapyynnöistä voi päättää vain pääkäyttäjä. Pyyntö raukeaa, jos kukaan ei päätä siitä ajoissa.",
+      "list": "Huoltajapyynnöt",
+      "loading": "Ladataan huoltajapyyntöjä",
+      "loadFailed": "Pyyntöjen lataaminen ei onnistunut.",
+      "more": "Näytä lisää",
+      "retry": "Yritä uudelleen",
+      "close": "Sulje",
+      "cancel": "Peruuta",
+      "saveFailed": "Päätöstä ei voitu tallentaa. Yritä uudelleen.",
+      "empty": {
+        "title": "Ei odottavia pyyntöjä",
+        "text": "Tähän tulevat huoltajapyynnöt, joista vain pääkäyttäjä voi päättää."
+      },
+      "child": "Lapsi",
+      "requester": "Pyytää huoltajaksi",
+      "childDetails": "{year} · {club}",
+      "noClub": "Ei seuraa",
+      "noBirthYear": "Syntymävuosi puuttuu",
+      "requested": "Pyydetty {date}",
+      "expires": "Päättyy {date}",
+      "remaining": "{count, plural, =0 {Viimeinen päivä} one {# päivä jäljellä} other {# päivää jäljellä}}",
+      "reason": {
+        "under_13": "Lapsi ei voi päättää pyynnöstä itse.",
+        "no_active_account": "Lapsella ei ole käytössä olevaa tunnusta.",
+        "no_guardian": "Lapsella ei ole huoltajaa.",
+        "no_active_guardian": "Yhdelläkään huoltajalla ei ole käytössä olevaa tunnusta."
+      },
+      "approve": {
+        "button": "Hyväksy",
+        "rowLabel": "Hyväksy: {requester}, lapsi {child}",
+        "title": "Hyväksytäänkö {requester} huoltajaksi?",
+        "confirm": "Hyväksy huoltajaksi",
+        "rights": "{requester} voi huoltajana ilmoittaa lapsen kilpailuihin, nähdä ja muuttaa lapsen tietoja (myös yhteystietoja) sekä päättää, kuka muu voi toimia lapsen puolesta.",
+        "check": "Miten tarkistit huoltajuuden?",
+        "hint": "Varmista Judokisan ulkopuolella, että pyytäjä on lapsen huoltaja.",
+        "example": "Seuran puheenjohtaja vahvisti",
+        "done": "Huoltajapyyntö hyväksyttiin."
+      },
+      "reject": {
+        "button": "Hylkää",
+        "rowLabel": "Hylkää: {requester}, lapsi {child}",
+        "title": "Hylätäänkö huoltajapyyntö?",
+        "confirm": "Hylkää pyyntö",
+        "tellRequester": "Pyytäjä saa tiedon, että pyyntöä ei hyväksytty. Syytä tai päätöksen tekijää ei kerrota.",
+        "noAccess": "Pyytäjä ei saa oikeuksia lapsen tietoihin.",
+        "askAgain": "Hän voi tehdä pyynnön uudelleen.",
+        "done": "Huoltajapyyntö hylättiin."
+      },
+      "stale": {
+        "title": "Pyyntöä ei voi enää käsitellä",
+        "notice": "Pyyntö on jo ratkaistu tai päättynyt.",
+        "explanation": "Toinen pääkäyttäjä ehti päättää siitä, tai sen voimassaolo päättyi. Valintaasi ei tallennettu.",
+        "unavailable": "Pyyntö ei ole enää käsiteltävissä tällä tilillä.",
+        "refresh": "Lista päivitetään, kun suljet tämän."
+      }
+    },
+    "verification": {
+      "methods": {
+        "club": "Seuran kautta",
+        "phone": "Puhelimitse",
+        "in_person": "Tavattu henkilökohtaisesti",
+        "other": "Muulla tavalla"
+      },
+      "requiredNote": "Lisätiedot (pakollinen)",
+      "optionalNote": "Lisätiedot (valinnainen)",
+      "noteHint": "Kirjoita vain tosiasiat, esimerkiksi ”{example}”. Teksti näkyy vain pääkäyttäjille ja tallentuu muutoshistoriaan.",
+      "missingMethod": "Valitse, miten tarkistit asian.",
+      "missingNote": "Kirjoita, miten tarkistit asian."
+    },
+    "person": {
+      "title": "Henkilö",
+      "loading": "Ladataan henkilön tietoja…",
+      "loadFailed": "Henkilön tietojen lataaminen ei onnistunut.",
+      "savedNotRead": "Tiedot tallennettiin, mutta sivun päivittäminen ei onnistunut.",
+      "retry": "Yritä uudelleen",
+      "recorded": {
+        "title": "Sivun avaaminen kirjataan.",
+        "text": "Avaa henkilön tiedot vain, kun tarvitset niitä tehtävässäsi. Avaaminen näkyy muutoshistoriassa, myös oman lapsen."
+      },
+      "erased": {
+        "title": "Henkilön tiedot on poistettu {date}",
+        "text": "Tietoja ei voi muuttaa. Muutoshistoria näkyy alla."
+      },
+      "born": "s. {date} ({age} v.)",
+      "noBirthDate": "Syntymäaika puuttuu",
+      "noClub": "ei seuraa",
+      "isMe": "Oma sivusi",
+      "details": {
+        "title": "Tiedot",
+        "edit": "Muokkaa",
+        "saved": "Tiedot tallennettiin",
+        "signInEmail": "Kirjautumissähköposti",
+        "dateHint": "Jos muutos ylittää 13 tai 18 vuoden rajan, sinulta pyydetään vahvistus.",
+        "ownDate": "Muutos ylittää 13 tai 18 vuoden ikärajan. Pyydä toista pääkäyttäjää tekemään se."
+      },
+      "ageChange": {
+        "title": {
+          "adult": "Henkilöstä tulee täysi-ikäinen",
+          "teen": "Henkilö ylittää 13 vuoden rajan",
+          "minor": "Henkilöstä tulee alaikäinen",
+          "child": "Henkilöstä tulee alle 13-vuotias"
+        },
+        "check": "{name}: tarkista syntymäaika ennen tallentamista.",
+        "now": "Nyt",
+        "new": "Uusi",
+        "missing": "Puuttuu",
+        "years": "{count, plural, one {# vuosi} other {# vuotta}}",
+        "happens": "Mitä tapahtuu",
+        "close": "Sulje",
+        "back": "Palaa muokkaamaan",
+        "confirm": "Tallenna syntymäaika",
+        "points": {
+          "guardiansEnd": "{count, plural, one {Huoltajuus päättyy heti: {names} ei enää näe henkilön tietoja eikä voi toimia hänen puolestaan.} other {Huoltajuudet päättyvät heti: {names} eivät enää näe henkilön tietoja eivätkä voi toimia hänen puolestaan.}}",
+          "noGuardians": "Henkilöllä ei voi enää olla huoltajaa.",
+          "decidesAlone": "Henkilö päättää itse, kuka voi toimia hänen puolestaan.",
+          "coachesStay": "Valmentajien oikeudet säilyvät, ja henkilö päättää niistä itse.",
+          "needsLogin": "Hänellä ei ole omaa tunnusta, joten hän ei pääse tietoihinsa ennen kuin tekee tunnuksen.",
+          "guardiansReturn": "Henkilö on taas alaikäinen. Huoltajuudet, jotka ovat muuten voimassa, antavat taas oikeudet.",
+          "helpersEnd": "Luotetut apulaiset eivät voi enää toimia hänen puolestaan.",
+          "ownLogin": "Henkilö voi luoda oman tunnuksen ilman huoltajan kutsua.",
+          "ownChoices": "Omalla tunnuksella hän voi hyväksyä huoltajapyyntöjä ja valita valmentajansa itse.",
+          "guardiansStay": "{count, plural, one {Huoltaja {names} pysyy} other {Huoltajat {names} pysyvät}} mukana 18 vuoden ikään asti.",
+          "guardianDecides": "Huoltaja hoitaa henkilön asiat. Henkilö ei voi itse hyväksyä pyyntöjä eikä valita valmentajia.",
+          "entriesStay": "Tulevat ilmoittautumiset pysyvät ennallaan. Kilpailunjohtaja näkee merkinnän, jos ikä ei enää sovi sarjaan."
+        }
+      },
+      "competitions": {
+        "title": "Kilpailu- ja seuraroolit",
+        "none": "Ei kilpailu- eikä seurarooleja.",
+        "representative": "Seuran edustaja",
+        "changeThere": "Kilpailun roolit muutetaan kilpailun Henkilöstö-sivulla."
+      },
+      "family": {
+        "title": "Perhe ja edustajat",
+        "delegates": "Voi toimia hänen puolestaan",
+        "actsFor": "Hän voi toimia näiden puolesta",
+        "nobody": "Ei ketään.",
+        "noGuardian": "Ei ketään. Alaikäisellä ei ole huoltajaa Judokisassa.",
+        "nobodyOwn": "Ei ketään henkilökohtaisesti.",
+        "until": "{type} {date} asti",
+        "requested": "Huoltajapyyntö {date}",
+        "waiting": "Odottaa vahvistusta",
+        "representative": "Seuran edustaja, {club}",
+        "representsMembers": "Seuran edustajana kaikkien jäsenten puolesta: {clubs}.",
+        "requestedUntil": "Huoltajapyyntö {date} · voimassa {expiry} asti",
+        "openRequests": "Siirry pyyntöihin",
+        "approver": {
+          "administrator": "Vain pääkäyttäjä voi päättää tästä pyynnöstä.",
+          "child": "{child} voi päättää pyynnöstä itse.",
+          "guardian": "Lapsen huoltaja voi päättää pyynnöstä.",
+          "child_or_guardian": "{child} tai hänen huoltajansa voi päättää pyynnöstä."
+        },
+        "remove": {
+          "label": "Poista huoltaja: {guardian}",
+          "action": "Poista huoltaja",
+          "title": "Poistetaanko huoltaja?",
+          "close": "Sulje",
+          "cancel": "Peruuta",
+          "guardianRole": "Huoltaja",
+          "childRole": "Lapsi",
+          "alone": {
+            "title": "{child} jää ilman huoltajaa, joka voi kirjautua.",
+            "text": "Sen jälkeen kukaan perheestä ei voi hoitaa lapsen asioita Judokisassa."
+          },
+          "rightsEnd": "Huoltajuus päättyy heti. {guardian} ei enää näe lapsen tietoja eikä voi toimia hänen puolestaan.",
+          "entriesStay": "Lapsen ilmoittautumiset pysyvät ennallaan.",
+          "invitationEnds": "Huoltajan tekemä kutsu lapsen omiin tunnuksiin lakkaa toimimasta.",
+          "told": "Poistosta kerrotaan {recipients}, jos heillä on käytössä oleva tunnus.",
+          "removedGuardian": "poistetulle huoltajalle",
+          "otherGuardians": "lapsen muille huoltajille",
+          "child": "lapselle itselleen",
+          "requestAgain": "Jos huoltajuus halutaan takaisin, siitä täytyy tehdä uusi pyyntö.",
+          "familyConflict": "Et voi poistaa tämän lapsen huoltajia, koska olet tai olet ollut itse hänen huoltajansa tai olet pyytänyt huoltajuutta. Pyydä toista pääkäyttäjää.",
+          "ownLink": "Oman huoltajuutesi voit lopettaa Omat-sivun kautta.",
+          "ownRecord": "Et voi poistaa omia huoltajiasi pääkäyttäjänä. Pyydä toista pääkäyttäjää.",
+          "failed": "Huoltajaa ei voitu poistaa. Yritä uudelleen.",
+          "reloadFailed": "Perhetietoja ei voitu päivittää.",
+          "retry": "Lue perhetiedot uudelleen",
+          "outcome": {
+            "done": "Huoltaja poistettiin.",
+            "changed": "Huoltajuus muuttui. Tarkista ajantasaiset perhetiedot ennen kuin yrität uudelleen.",
+            "ended": "Huoltajuus ei ole enää voimassa.",
+            "refused": "Et voi poistaa tätä huoltajaa. Pyydä toista pääkäyttäjää."
+          }
+        }
+      },
+      "history": {
+        "title": "Muutoshistoria",
+        "loading": "Ladataan muutoshistoriaa…",
+        "withViews": "Näytä myös tietojen avaamiset",
+        "lead": "Uusin ensin. Pääkäyttäjän muuttamista yhteystiedoista näkyy vain, mikä tieto muuttui. Historia säilyy 2 vuotta.",
+        "columns": {
+          "time": "Aika",
+          "actor": "Kuka",
+          "what": "Mitä",
+          "before": "Ennen",
+          "after": "Jälkeen"
+        },
+        "none": "Ei muutoksia.",
+        "noneYet": "Näissä tapahtumissa ei ole muutoksia. Näytä lisää nähdäksesi vanhemmat.",
+        "count": "{count, plural, one {# tapahtuma} other {# tapahtumaa}}",
+        "failed": "Muutoshistorian lataaminen ei onnistunut.",
+        "retry": "Yritä uudelleen",
+        "more": "Näytä lisää",
+        "at": "{date} klo {time}",
+        "system": "Järjestelmä",
+        "command": "Ylläpitokomento",
+        "viewed": "Avasi henkilön tiedot",
+        "notStored": "Ei tallenneta",
+        "dateOfBirth": "Syntymäaika",
+        "roleGranted": "Rooli myönnetty",
+        "roleRemoved": "Rooli poistettu",
+        "account": {
+          "deactivated": "Tunnus poistettu käytöstä",
+          "blacklisted": "Tunnus estetty",
+          "unblocked": "Esto poistettu",
+          "reactivated": "Tunnus otettu käyttöön"
+        },
+        "accountReason": "{what}. Syy: {reason}",
+        "delegation": {
+          "started": "{type, select, guardian {Huoltajuus alkoi} coach {Valmentajan oikeudet alkoivat} other {Luotetun apulaisen oikeudet alkoivat}}: {name}",
+          "requested": "{type, select, guardian {Huoltajapyyntö} coach {Valmentajan pyyntö} other {Luotetun apulaisen pyyntö}}: {name}",
+          "ended": "{type, select, guardian {Huoltajuus päättyi} coach {Valmentajan oikeudet päättyivät} other {Luotetun apulaisen oikeudet päättyivät}}: {name}",
+          "requestEnded": "{type, select, guardian {Huoltajapyyntö päättyi} coach {Valmentajan pyyntö päättyi} other {Luotetun apulaisen pyyntö päättyi}}: {name}"
+        },
+        "linkStatus": {
+          "requested": "Odottaa vahvistusta",
+          "active": "Voimassa",
+          "rejected": "Hylätty",
+          "revoked": "Päättynyt",
+          "expired": "Päättynyt"
+        },
+        "linkEnds": {
+          "rejected": "Hylätty",
+          "request_expired": "Vanhentunut",
+          "turned_18": "Päättynyt, täytti 18 vuotta",
+          "revoked": "Poistettu",
+          "stepped_down": "Päättynyt omasta pyynnöstä"
+        }
+      },
+      "login": {
+        "title": "Tunnus",
+        "status": "Tila",
+        "since": "{date} alkaen",
+        "lastSignIn": "Viimeksi kirjautunut",
+        "neverSeen": "Ei tiedossa",
+        "at": "{date} klo {time}",
+        "reason": "Eston syy",
+        "noReason": "Ei tiedossa",
+        "own": "Et voi poistaa käytöstä tai estää omaa tunnustasi. Pyydä toista pääkäyttäjää.",
+        "none": {
+          "title": "Ei omaa tunnusta",
+          "text": "{first} ei voi kirjautua Judokisaan.",
+          "guardians": "{count, plural, one {Huoltaja {names} hoitaa} other {Huoltajat {names} hoitavat}} hänen asioitaan.",
+          "roles": "Liiton rooleja voi antaa vain henkilölle, jolla on tunnus."
+        },
+        "actions": {
+          "deactivate": {
+            "label": "Poista tunnus käytöstä",
+            "text": "Esimerkiksi jos tunnus on joutunut vääriin käsiin. Voit palauttaa tunnuksen milloin tahansa."
+          },
+          "blacklist": {
+            "label": "Estä tunnus",
+            "text": "Väärinkäytöksiä varten. Estää myös uuden tunnuksen samalla sähköpostiosoitteella."
+          },
+          "reactivate": {
+            "label": "Ota tunnus käyttöön",
+            "text": "Henkilö voi taas kirjautua. Roolit ja oikeudet palautuvat."
+          },
+          "unblock": {
+            "label": "Poista esto",
+            "text": "Henkilö voi taas kirjautua. Roolit ja oikeudet palautuvat."
+          }
+        },
+        "done": {
+          "deactivated": "Tunnus poistettiin käytöstä",
+          "blacklisted": "Tunnus estettiin",
+          "reactivated": "Tunnus otettiin käyttöön",
+          "unblocked": "Esto poistettiin"
+        }
+      },
+      "roles": {
+        "title": "Liiton roolit",
+        "lead": "Roolit koskevat koko Judokisaa. Yhden kilpailun roolit annetaan kilpailun Henkilöstö-sivulla.",
+        "about": {
+          "administrator": "Pääsee kaikkeen: henkilöt, roolit, kilpailut, tulokset, seurat ja järjestelmän asetukset.",
+          "commission": "Luo kaikentasoisia kilpailuja, valvoo kansainvälisiä kilpailuja, lisää tuomareita ja valitsee kilpailujen henkilöstön.",
+          "coordinator": "Hoitaa kilpailukalenteria sekä tuomareita: lisää heitä, ylläpitää lisenssejä ja näkee tuomarihakemiston ja tilastot.",
+          "course_instructor": "Hoitaa tuomarikursseja ja niiden osallistujalistoja.",
+          "content_editor": "Muokkaa liiton yhteisiä materiaaleja. Ei muita ylläpidon oikeuksia.",
+          "maintainer": "Näkee järjestelmän tilan ja saa tekniset hälytykset. Ei näe henkilötietoja, kilpailuja eikä ilmoittautumisia."
+        },
+        "granted": "Myönnetty",
+        "grantedOn": "Myönnetty {date}",
+        "grant": {
+          "label": "Myönnä",
+          "name": "Myönnä rooli: {role}"
+        },
+        "remove": {
+          "label": "Poista",
+          "name": "Poista rooli: {role}"
+        },
+        "own": "Et voi poistaa omaa pääkäyttäjän rooliasi. Pyydä toista pääkäyttäjää.",
+        "shutOut": {
+          "title": "Tunnus ei ole käytössä",
+          "text": "Roolit eivät nyt anna oikeuksia, eikä uusia voi myöntää."
+        },
+        "done": {
+          "grant": "Rooli myönnettiin: {role}",
+          "remove": "Rooli poistettiin: {role}"
+        }
+      },
+      "actions": {
+        "close": "Sulje",
+        "cancel": "Peruuta",
+        "born": "s. {year}",
+        "noBirthDate": "syntymäaika puuttuu",
+        "noClub": "ei seuraa",
+        "grantAdministrator": {
+          "title": "Annetaanko täydet pääkäyttäjän oikeudet?",
+          "confirm": "Myönnä pääkäyttäjän oikeudet",
+          "warning": "Pääkäyttäjä pääsee kaikkeen Judokisassa.",
+          "people": "Näkee ja muuttaa kaikkien henkilöiden tietoja, myös lasten.",
+          "roles": "Myöntää ja poistaa rooleja, myös sinulta.",
+          "everything": "Muuttaa kaikkia kilpailuja, tuloksia ja seuroja.",
+          "other": "Jos henkilö tarvitsee vain osan oikeuksista, myönnä muu rooli.",
+          "typed": "Vahvista kirjoittamalla henkilön nimi",
+          "typedHint": "Kirjoita täsmälleen: {name}",
+          "matches": "Täsmää"
+        },
+        "grant": {
+          "title": "Myönnetäänkö rooli {role}?",
+          "confirm": "Myönnä rooli",
+          "allows": "Mitä rooli sallii",
+          "scope": "Rooli koskee koko Judokisaa ja on voimassa, kunnes pääkäyttäjä poistaa sen."
+        },
+        "remove": {
+          "title": "Poistetaanko rooli {role}?",
+          "confirm": "Poista rooli",
+          "now": "Roolin antamat oikeudet päättyvät heti.",
+          "others": "Kilpailu- ja seuraroolit eivät muutu.",
+          "again": "Voit myöntää roolin myöhemmin uudelleen."
+        },
+        "shutOut": {
+          "signedOut": "{first} kirjataan heti ulos kaikilta laitteilta eikä voi kirjautua.",
+          "data": "Henkilön tiedot, ilmoittautumiset ja tulokset eivät muutu.",
+          "roles": "Roolit säilyvät, mutta eivät anna oikeuksia.",
+          "guardian": "Huoltajuudet pysyvät voimassa, mutta {first} ei voi käyttää niitä ennen kuin pääsee taas kirjautumaan.",
+          "alone": "{count, plural, one {{names} jää ilman huoltajaa, joka voi kirjautua} other {{names} jäävät ilman huoltajaa, joka voi kirjautua}}",
+          "aloneWhy": "{count, plural, one {Lapsella ei ole muuta huoltajaa, joka voi kirjautua, eikä omaa käytössä olevaa tunnusta.} other {Lapsilla ei ole muuta huoltajaa, joka voi kirjautua, eikä omaa käytössä olevaa tunnusta.}}"
+        },
+        "deactivate": {
+          "title": "Poistetaanko tunnus käytöstä?",
+          "confirm": "Poista käytöstä",
+          "undo": "Voit perua tämän. Kun otat tunnuksen taas käyttöön, kaikki palautuu ennalleen."
+        },
+        "blacklist": {
+          "title": "Estetäänkö tunnus?",
+          "confirm": "Estä tunnus",
+          "email": "Uutta tunnusta ei voi luoda osoitteella {email}.",
+          "reason": "Eston syy (pakollinen)",
+          "hint": "Kirjoita vain tosiasiat, enintään {max, number} merkkiä. Syy näkyy vain pääkäyttäjille ja tallentuu muutoshistoriaan. Henkilölle sitä ei näytetä, kun hän yrittää kirjautua.",
+          "missing": "Kirjoita eston syy."
+        },
+        "reactivate": {
+          "title": "Otetaanko tunnus käyttöön?",
+          "confirm": "Ota käyttöön",
+          "signIn": "{first} voi taas kirjautua osoitteella {email}.",
+          "rights": "Oikeudet palautuvat sellaisina kuin ne olivat.",
+          "rightsWithRoles": "Roolit ja oikeudet palautuvat sellaisina kuin ne olivat. Liiton roolit: {roles}."
+        },
+        "unblock": {
+          "title": "Poistetaanko esto?",
+          "confirm": "Poista esto",
+          "reason": "Eston syy: {reason}",
+          "kept": "Eston syy jää muutoshistoriaan."
+        },
+        "refused": {
+          "title": "Muutosta ei tehty",
+          "reload": "Lataa uudet tiedot",
+          "account_not_active": "Joku on poistanut tunnuksen käytöstä tai estänyt sen, joten sille ei voi myöntää rooleja.",
+          "last_administrator": "Judokisassa on aina oltava vähintään yksi pääkäyttäjä, joka voi kirjautua. Myönnä rooli ensin toiselle henkilölle.",
+          "own_administrator_role": "Et voi poistaa omaa pääkäyttäjän rooliasi. Pyydä toista pääkäyttäjää.",
+          "own_account": "Et voi poistaa käytöstä tai estää omaa tunnustasi. Pyydä toista pääkäyttäjää.",
+          "reasonTooLong": "Syy on liian pitkä. Lyhennä se enintään {max, number} merkkiin.",
+          "other": "Yritä hetken kuluttua uudelleen."
+        }
+      }
+    }
+  }
+}
