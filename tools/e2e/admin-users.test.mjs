@@ -290,6 +290,7 @@ describe("AC-ADM-017 — The administration has its own tab", () => {
       assert.equal(await bar.locator("[aria-current]").count(), 0);
       await bar.getByRole("button", { name: "Valikko" }).click();
       const menu = page.getByRole("dialog", { name: "Valikko" });
+      await menu.waitFor();
       const first = menu.getByRole("list").first();
       assert.equal(await first.getByRole("link", { name: /^Ylläpito/ }).count(), 1);
       assert.equal(await first.getByRole("link").getAttribute("aria-current"), "page");
