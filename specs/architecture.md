@@ -171,7 +171,7 @@ OWASP ASVS level 2 (§7). Architecture-level controls:
 | Fixed cost | Reason | Estimate |
 |---|---|---|
 | One KMS key per account | Encrypts the secret values in the Pulumi state (ADR-0008) | About $1 a month |
-| The site's check, per environment that has it (#1084) | A function that calls the site every minute, its alarm and the calls that it makes. Route 53 health checks would cost $4 to $6 | About $1.10 a month at list prices (Stockholm, 1.1.2027), of which the check and alarm are $0.20. Most of it fits in AWS's free tiers |
+| The site's check, per environment that has it (#1084) | A function that calls the site every minute, its alarm and the calls that it makes. Route 53 health checks would cost $4 to $6 | About $1.30 a month at list prices (Stockholm, 1.1.2027), of which the check and alarm are $0.20. Most of it fits in AWS's free tiers |
 | *(more after ADR-0002–0004)* | | |
 
 **The API's usage cost has a ceiling:** API Gateway lets through about 20 requests a second in staging, which would be 52 million a month. At that rate all month, API Gateway, Lambda and logs would cost very roughly $100 to $200, from AWS's example prices for the US (30.12.2026), without the database. Normal use costs cents. The website has the same limit of its own, so the two together could cost about twice that. CloudFront's own traffic has no ceiling before WAF (slice 11), but its first 1 TB and 10 million requests a month are free. An email tells when the costs of staging approach $20 a month ([infra/README.md](../infra/README.md#the-cost-alert)).
