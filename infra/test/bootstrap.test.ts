@@ -12,6 +12,7 @@ interface Statement {
   Effect: string;
   Action: string | string[];
   Resource: Text | Text[];
+  Condition?: Record<string, unknown>;
 }
 interface Policy {
   Statement: Statement[];
@@ -127,6 +128,60 @@ test("budget actions, which could change access rights, are not allowed", () => 
   const action = `arn:aws:budgets::${account}:budget/judokisa-staging/action/1`;
   assert.ok(!allows("DeployRole", "budgets:CreateBudgetAction", action));
   assert.ok(!allows("DeployRole", "budgets:ExecuteBudgetAction", action));
+});
+
+const alarm = `arn:aws:cloudwatch:us-east-1:${account}:alarm:judokisa-staging-site`;
+const topic = `arn:aws:sns:us-east-1:${account}:judokisa-staging-alerts`;
+const healthCheck = "arn:aws:route53:::healthcheck/0000";
+
+test("the deploy role manages the site's checks, alarms and email list, and only ours", () => {
+  assert.ok(allows("DeployRole", "route53:CreateHealthCheck", "*"));
+  assert.ok(allows("DeployRole", "route53:DeleteHealthCheck", healthCheck));
+  assert.ok(allows("DeployRole", "cloudwatch:PutMetricAlarm", alarm));
+  assert.ok(allows("DeployRole", "sns:CreateTopic", topic));
+  assert.ok(allows("DeployRole", "sns:Unsubscribe", `${topic}:1234`));
+  for (const [action, arn] of [
+    ["cloudwatch:PutMetricAlarm", alarm.replace("judokisa-", "other-")],
+    ["cloudwatch:DeleteAlarms", alarm.replace("us-east-1", "eu-west-1")],
+    ["sns:CreateTopic", topic.replace("judokisa-", "other-")],
+    ["sns:Subscribe", topic.replace("us-east-1", "eu-west-1")],
+    ["sns:Publish", topic],
+    ["route53:ChangeResourceRecordSets", "arn:aws:route53:::hostedzone/Z1"],
+  ] as const) {
+    assert.ok(!allows("DeployRole", action, arn), `${action} on ${arn}`);
+  }
+});
+
+test("an alert goes only by email, and an alarm tells only our own lists", () => {
+  const condition = (sid: string) =>
+    policyOf("DeployRole").Statement.find((statement) => statement.Sid === sid)?.Condition;
+  assert.deepEqual(condition("AlertReceivers"), { StringEquals: { "sns:Protocol": "email" } });
+  assert.deepEqual(condition("SetAlarms"), {
+    "ForAllValues:ArnLike": {
+      "cloudwatch:AlarmActions": {
+        "Fn::Sub": "arn:${AWS::Partition}:sns:us-east-1:${AWS::AccountId}:judokisa-*",
+      },
+    },
+  });
+});
+
+test("the preview role reads the checks, alarms and email list, and changes none", () => {
+  for (const [action, arn] of [
+    ["route53:GetHealthCheck", healthCheck],
+    ["cloudwatch:DescribeAlarms", alarm],
+    ["sns:GetTopicAttributes", topic],
+    ["sns:GetSubscriptionAttributes", `${topic}:1234`],
+  ] as const) {
+    assert.ok(allows("PreviewRole", action, arn), action);
+  }
+  for (const [action, arn] of [
+    ["route53:UpdateHealthCheck", healthCheck],
+    ["cloudwatch:PutMetricAlarm", alarm],
+    ["sns:Subscribe", topic],
+    ["sns:Unsubscribe", topic],
+  ] as const) {
+    assert.ok(!allows("PreviewRole", action, arn), action);
+  }
 });
 
 // IAM refuses a longer policy, and that would show only when a person runs the setup.
