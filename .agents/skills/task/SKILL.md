@@ -14,7 +14,7 @@ The argument is the issue number, or several numbers for one batch of small fixe
 1. Read the issue with its comments, and run `pnpm context --issue <n>` for its ACs and rules. Read only the sections of other sources that AGENTS.md "Read first" names for this kind of work.
 2. Check that the way is clear:
    - it is open, not `blocked`, and nobody else has claimed it;
-   - a feature's ACs are in a slice that is *agreed for build*. Bugs and review findings don't need this;
+   - a feature's ACs are in a slice that is *agreed for build*. Bugs and review findings don't need this. An improvement needs a tracking issue that Markus has agreed, or Markus asking for it;
    - a bug or finding still holds on `main`. If not, comment with the evidence, close it and report;
    - it doesn't belong to `infra`. If it does, switch to that skill.
 3. Claim it: assign yourself and add `in progress`.

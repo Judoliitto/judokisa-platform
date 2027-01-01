@@ -5,7 +5,7 @@ description: Run a slice as an orchestrator. Start implementation sessions for u
 
 # Orchestrate a slice
 
-You coordinate; you don't implement. Implementation, fixes and spec edits happen in sessions you start. The argument is the slice (e.g. `1`, `2`).
+You coordinate; you don't implement. Implementation, fixes and spec edits happen in sessions you start. The argument is the slice (e.g. `1`, `2`), or the tracking issue of a work package (e.g. `#1060`), which the [plan-work skill](../plan-work/SKILL.md) makes for improvements without a slice.
 
 **Infrastructure is not orchestrated.** Work on AWS, Pulumi or the deploy workflows, which is most of slice 0b, goes through the [infra skill](../infra/SKILL.md), one change at a time. If an issue in your slice needs it, treat that part as a blocker and tell Markus. The one exception is a [sweep of review findings](#sweep-of-infrastructure-findings) that Markus asks for.
 
@@ -16,6 +16,8 @@ A **session** here is whatever your tool uses to run a separate agent. See [Tool
 1. Read `AGENTS.md`, the slice's section in `specs/delivery-plan.md`, and the slice's tracking issue: the open issue labelled `slice-<n>` whose title starts with "Slice <n> tracking". If it doesn't exist, create it from the template below.
 2. Check that the slice is *agreed for build* in `delivery-plan.md`. If it isn't, stop and ask Markus.
 3. List the open issues for the slice (`gh issue list --label slice-<n>`) and which of them are blocked, and by what.
+
+**For a work package,** the tracking issue replaces the slice: it holds the scope, the date Markus agreed it and the list of issues. Without that date, stop and ask Markus.
 
 ## Starting sessions
 
