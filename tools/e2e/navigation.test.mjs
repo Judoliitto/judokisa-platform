@@ -100,6 +100,42 @@ describe("AC-UI-008 — The bottom bar is the same signed out", () => {
   });
 });
 
+describe("The code of the dialogs", () => {
+  it("is not loaded with the page, but when a finger or the focus is on a button", async () => {
+    for (const reach of ["pointerdown", "focusin"]) {
+      await withPage(phone, async (page) => {
+        const asked = [];
+        page.on("request", (request) => {
+          if (request.url().includes("DialogFrame")) asked.push(request.url());
+        });
+        await open(page, "/");
+        await bar(page).getByRole("link", { name: "Haku" }).dispatchEvent(reach);
+        await sleep(300);
+        assert.deepEqual(asked, [], "not with the page, nor for a link");
+        const request = page.waitForRequest((request) => request.url().includes("DialogFrame"));
+        await barValikko(page).dispatchEvent(reach);
+        await request;
+        assert.equal(await valikko(page).count(), 0);
+      });
+    }
+  });
+
+  it("leaves the page working without a connection, and Valikko opens once there is one", async () => {
+    await withPage(phone, async (page) => {
+      await page.route(/DialogFrame/, (route) => route.abort());
+      await open(page, "/");
+      const failed = page.waitForEvent("requestfailed");
+      await barValikko(page).click();
+      await failed;
+      await bar(page).locator("button[aria-expanded=false]").waitFor();
+      assert.ok(await page.getByRole("heading", { level: 1 }).isVisible());
+      await page.unroute(/DialogFrame/);
+      await barValikko(page).click();
+      await valikko(page).waitFor();
+    });
+  });
+});
+
 describe("AC-UI-009 — Valikko by keyboard", () => {
   it("AC-UI-009: Sanna opens Valikko, stays in it, and Escape returns to its button", async () => {
     await withPage(phone, async (page) => {
@@ -232,6 +268,7 @@ describe("AC-UI-011 — The menus list shortcuts, not Omat itself", () => {
   async function assertValikko(page, { barLinks }) {
     const sheet = valikko(page);
     const mine = sheet.getByRole("list", { name: "Leena Virtanen" });
+    await mine.waitFor();
     assert.deepEqual(
       await mine.getByRole("link").allTextContents(),
       barLinks ? [fi.omat.title, ...personal] : personal,

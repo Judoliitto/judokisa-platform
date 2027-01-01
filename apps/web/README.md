@@ -32,6 +32,11 @@ Environment:
   the component catalogue (the same for `en`). `pnpm translations` checks them. A page loads only
   its language and the groups that its address needs (`src/i18n/text-groups.ts`), so a text that
   a component shows elsewhere goes to `fi.json`; `pnpm test` fails if a page would miss one.
+- **Scripts:** a page loads the code it uses. What most pages share is one file, and dialogs and
+  the account menu come when they are needed (`vite.config.ts`, `packages/ui/src/lazy-part.ts`).
+  A file in `packages/ui` must do nothing when it is only imported: its `package.json` says so,
+  and without that every page would get every component. `pnpm perf` shows the sizes
+  ([tools/perf](../../tools/perf/README.md)).
 - **API:** use `serverApi` (`src/lib/api.server.ts`) in loaders and actions, `browserApi`
   (`src/lib/api.ts`) in browser code. Both are the typed client from `@judokisa/api-client`,
   generated from `specs/api/openapi.yaml`.

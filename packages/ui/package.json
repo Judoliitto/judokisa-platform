@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "license": "EUPL-1.2",
+  "sideEffects": [
+    "*.css"
+  ],
   "exports": {
     ".": "./src/index.ts",
     "./values": "./src/values.ts",

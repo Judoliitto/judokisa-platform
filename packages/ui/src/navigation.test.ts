@@ -178,7 +178,7 @@ describe("Valikko (BR-UI-013)", () => {
       button.focus();
     });
     await keyboard.keyboard("{Enter}");
-    return { keyboard, button, dialog: screen.getByRole("dialog", { name: "Valikko" }) };
+    return { keyboard, button, dialog: await screen.findByRole("dialog", { name: "Valikko" }) };
   }
 
   it("keeps focus inside, closes with Escape and returns focus to its button", async () => {
@@ -233,7 +233,7 @@ describe("Valikko (BR-UI-013)", () => {
       headerValikko().focus();
     });
     await keyboard.keyboard("{Enter}");
-    return screen.getByRole("dialog", { name: "Valikko" });
+    return screen.findByRole("dialog", { name: "Valikko" });
   };
 
   it("BR-UI-011: opened from the header also lists the bar's links, as the bar is hidden", async () => {
@@ -353,7 +353,7 @@ describe("the web header (BR-UI-012)", () => {
       }),
     );
     const keyboard = user();
-    const button = header().getByRole("button", { name: "Sanna Lehtinen" });
+    const button = await header().findByRole("button", { name: "Sanna Lehtinen" });
     act(() => {
       button.focus();
     });
@@ -390,7 +390,7 @@ describe("the web header (BR-UI-012)", () => {
   it("signs out from the menu", async () => {
     render(shell({ session: signedIn }));
     const keyboard = user();
-    await keyboard.click(header().getByRole("button", { name: "Sanna Lehtinen" }));
+    await keyboard.click(await header().findByRole("button", { name: "Sanna Lehtinen" }));
     const before = signOuts;
     await keyboard.click(screen.getByRole("menuitem", { name: "Kirjaudu ulos" }));
     assert.equal(signOuts, before + 1);
