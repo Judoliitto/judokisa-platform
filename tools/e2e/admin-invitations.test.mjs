@@ -77,7 +77,13 @@ async function capturedLink(act) {
       const response = await fetch(`${capture}/api/v1/message/${ID}`);
       const { Text } = await response.json();
       const token = /\/kutsu#([\w-]+)/.exec(Text)?.[1];
-      if (token) return token;
+      if (token) {
+        assert.ok(
+          Text.includes(`${origin}/kutsu#${token}`),
+          "The invitation uses the current site origin.",
+        );
+        return token;
+      }
     }
     await sleep(500);
   }
