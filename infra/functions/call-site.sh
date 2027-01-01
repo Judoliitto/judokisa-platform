@@ -35,9 +35,9 @@ expect() {
 }
 
 echo "The site is at $site"
-expect "the calendar in Finnish, with rows from the database" 200 'shows "<html lang=\"fi\"" && shows "/kilpailut/"' /
+expect "the calendar in Finnish, with rows from the database" 200 'shows "<html lang=\"fi\"" && shows "/kilpailut/"' "/?menneet=1"
 file=$(grep -o '/assets/[^"]*\.js' "$body" | head -1)
-expect "the calendar in English" 200 'shows "<html lang=\"en\"" && shows "/en/kilpailut/"' /en
+expect "the calendar in English" 200 'shows "<html lang=\"en\"" && shows "/en/kilpailut/"' "/en?menneet=1"
 expect "search engines are asked to stay away" 200 'has "^x-robots-tag: noindex"' /
 expect "a static file from the private bucket, kept for a year" 200 'has "^cache-control:.*immutable"' "$file"
 expect "a posted search without JavaScript" 200 true /haku -H "Origin: $site" --data "q=judo"
