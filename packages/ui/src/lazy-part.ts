@@ -26,10 +26,13 @@ export function lazyPart<T>(get: () => Promise<T>): LazyPart<T> {
   return part;
 }
 
+const LONGEST_WAIT_MS = 30_000;
+
 /**
  * The component of `part` when it is `wanted`, and undefined until its code has arrived.
- * `onFailure` is called if it can't be loaded, e.g. without a connection: unlike with React's
- * own `lazy`, the rest of the page stays.
+ * If it can't be loaded, e.g. without a connection, the rest of the page stays, unlike with
+ * React's own `lazy`. `onFailure` is then called, for a part that the reader can ask for again;
+ * without it, loading is tried again after 1 s, 2 s and so on, until it succeeds.
  */
 export function useLazyPart<T>(
   part: LazyPart<T>,
@@ -37,20 +40,34 @@ export function useLazyPart<T>(
   onFailure?: () => void,
 ): T | undefined {
   const [, setLoaded] = useState(false);
-  const failed = useEffectEvent(() => onFailure?.());
+  const failed = useEffectEvent((attempt: number, tryAgain: () => void) => {
+    if (onFailure) {
+      onFailure();
+      return undefined;
+    }
+    return setTimeout(tryAgain, Math.min(1000 * 2 ** (attempt - 1), LONGEST_WAIT_MS));
+  });
   useEffect(() => {
     if (!wanted || part.current) return;
     let active = true;
-    part.load().then(
-      () => {
-        if (active) setLoaded(true);
-      },
-      () => {
-        if (active) failed();
-      },
-    );
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const load = (attempt: number) => {
+      part.load().then(
+        () => {
+          if (active) setLoaded(true);
+        },
+        () => {
+          if (!active) return;
+          timer = failed(attempt, () => {
+            load(attempt + 1);
+          });
+        },
+      );
+    };
+    load(1);
     return () => {
       active = false;
+      clearTimeout(timer);
     };
   }, [part, wanted]);
   return wanted ? part.current : undefined;

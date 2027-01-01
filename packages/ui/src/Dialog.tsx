@@ -29,11 +29,26 @@ export interface DialogProps {
 
 const frame = lazyPart(async () => (await import("./DialogFrame.tsx")).DialogFrame);
 
+const REACHES = ["pointerover", "pointerdown", "focusin"];
+let isListening = false;
+
 /** A button opens every dialog, so the frame is fetched when the reader reaches for one. */
 function fetchEarly({ target }: Event) {
   if (!(target instanceof Element) || !target.closest("button")) return;
-  // Opening the dialog tries again, and handles a failure.
-  frame.load().catch(() => undefined);
+  frame.load().then(
+    () => {
+      for (const event of REACHES) document.removeEventListener(event, fetchEarly);
+    },
+    // Opening the dialog tries again, and handles a failure.
+    () => undefined,
+  );
+}
+
+/** One set of listeners for all the dialogs of the page, until the frame is here. */
+function listenOnce() {
+  if (isListening || frame.current) return;
+  isListening = true;
+  for (const event of REACHES) document.addEventListener(event, fetchEarly);
 }
 
 /**
@@ -48,12 +63,6 @@ export function Dialog(props: DialogProps) {
   const Frame = useLazyPart(frame, isOpen, () => {
     onOpenChange(false);
   });
-  useEffect(() => {
-    const events = ["pointerover", "pointerdown", "focusin"];
-    for (const event of events) document.addEventListener(event, fetchEarly);
-    return () => {
-      for (const event of events) document.removeEventListener(event, fetchEarly);
-    };
-  }, []);
+  useEffect(listenOnce, []);
   return Frame && <Frame {...props} />;
 }
