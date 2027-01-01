@@ -406,6 +406,14 @@
           "turned_18": "Päättynyt, täytti 18 vuotta",
           "revoked": "Poistettu",
           "stepped_down": "Päättynyt omasta pyynnöstä"
+        },
+        "withCheck": "{label}. Tarkistettu: {check}.",
+        "withCheckNote": "{label}. Tarkistettu: {check}. {note}",
+        "invitation": {
+          "created": "Kutsu omiin tunnuksiin tehtiin",
+          "revoked": "Kutsu peruttiin",
+          "expired": "Kutsu vanhentui",
+          "accepted": "Kutsu hyväksyttiin"
         }
       },
       "login": {
@@ -447,6 +455,28 @@
           "blacklisted": "Tunnus estettiin",
           "reactivated": "Tunnus otettiin käyttöön",
           "unblocked": "Esto poistettiin"
+        },
+        "invitation": {
+          "pending": "Kutsu odottaa",
+          "created": "Kutsu tehty",
+          "expires": "Voimassa asti",
+          "hiddenAddress": "Kutsun osoitetta ei näytetä. Jos se oli väärä, tee uusi kutsu.",
+          "inviteHint": "Kutsun saanut voi tehdä itselleen tunnuksen ja näkee sen jälkeen omat tietonsa.",
+          "guardians": "Huoltajien oikeudet säilyvät. Huoltajille kerrotaan kutsusta.",
+          "teen": "Omilla tunnuksilla hän voi päättää itse, kenet hyväksyy huoltajakseen. Osoitteen täytyy olla hänen omansa.",
+          "replacement": "Aiemman kutsun linkki lakkaa toimimasta, kun teet uuden kutsun.",
+          "checkChild": "Miten tarkistit kutsun?",
+          "checkAddress": "Miten tarkistit osoitteen?",
+          "checkChildHint": "Varmista Judokisan ulkopuolella, että huoltaja on pyytänyt lapselle omaa tunnusta.",
+          "checkAddressHint": "Varmista Judokisan ulkopuolella, että osoite on kutsuttavan oma.",
+          "checkChildExample": "Huoltaja pyysi puhelimessa",
+          "checkAddressExample": "Seuran puheenjohtaja vahvisti",
+          "guardianPath": "Tee kutsu Omat-sivun kautta, kun toimit huoltajana.",
+          "changed": "Henkilöllä on jo oma tunnus. Päivitä tiedot.",
+          "ended": "Kutsu ei ole enää voimassa tai henkilöä ei löydy.",
+          "refused": "Et voi tehdä tai perua tätä kutsua.",
+          "refresh": "Päivitä tiedot",
+          "reloadFailed": "Ajantasaisten tietojen hakeminen ei onnistunut."
         }
       },
       "roles": {
