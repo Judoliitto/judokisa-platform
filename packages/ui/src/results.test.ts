@@ -146,7 +146,7 @@ describe("Results: every class", () => {
     const opener = button.getByRole("button", { name: /Näytä ottelun tiedot/ });
     opener.focus();
     await keyboard.keyboard("{Enter}");
-    const dialog = within(screen.getByRole("dialog", { name: "Ottelu 4, Puolivälierä" }));
+    const dialog = within(await screen.findByRole("dialog", { name: "Ottelu 4, Puolivälierä" }));
     assert.equal(dialog.getAllByRole("columnheader").length, 5);
     assert.ok(dialog.getByText("jatkoaika"));
     assert.ok(dialog.getByText("1:11"));
