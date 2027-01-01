@@ -176,7 +176,7 @@ Terms used in specs and code. Finnish terms are the federation's own vocabulary;
 | Weigh-in | Punnitus | Official weighing before the competition |
 | Competition Manager | Kilpailunjohtaja | Competition role that runs the competition (§2.3) |
 | Competition Responsible | — | Competition role: local organizer who runs the competition with its manager (§2.3) |
-| Competition Organizer | — | Federation role that may create competitions (§2.2) |
+| Competition Organizer | Kilpailujen perustaja | Federation role that may create competitions (§2.2) |
 | Administrator | Pääkäyttäjä | Federation role with full access (§2.2). The pages are under *Ylläpito* |
 | Guardian | Huoltaja | Delegation type for a minor's parent or legal guardian |
 | Club Representative | Seuran edustaja | Club role, typically a coach, acting for a club's members (§2.4) |

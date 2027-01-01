@@ -39,7 +39,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 4d | F8 Merging classes | The manager moves entries from classes with too few competitors to another class in one action | 25.12.2026 | Delivered |
 | 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets their own login, and guardian rights end at 18. The job runner and local email | 23.12.2026 | Delivered |
 | 5b | Omat navigation | Omat is the hub of the personal pages, with a shorter menu and a way back from every subpage (Q144) | 25.12.2026 | Delivered |
-| 5c | Simpler roles | A competition has two roles, and only people with a federation role create competitions (Q225, Q226) | Not yet | Specs first; the built app has the old roles until this slice |
+| 5c | Simpler roles | A competition has two roles, and only people with a federation role create competitions (Q225, Q226) | 1.1.2027 | Not started. The built app has the old roles until this slice |
 | 0b | Cloud foundation | The current app works end to end on staging: website, API, database and files, with sample data and mock sign-in | 28.12.2026 (P1 to P4, A1 to A6), changed 31.12.2026 (A10 to A13 added) | P1, P2, P4 and A1 to A4 delivered: the API answers on staging with sample data. Next: A5 and the website (A6) |
 | 0c | Sign-in and email on staging | People sign in with email codes through Cognito, and the app's emails are delivered. Mock sign-in leaves staging | Not yet | After 0b |
 | 0d | Operations on staging | Nightly jobs run by themselves, a PR can get its own sandbox, and the tests run on Aurora DSQL every week | Not yet | After 0b. Doesn't need 0c |
@@ -162,7 +162,7 @@ Sections of delivered slices keep only their acceptance criteria and what still 
 
 **Outcome:** a competition's staff are Competition Managers and Competition Responsibles. The JudoShiai Operator and Video Operator roles are gone, and managing one competition no longer lets anybody create others (Q225, Q226).
 
-**Agreed for build:** not yet.
+**Agreed for build:** 1.1.2027.
 
 **Acceptance criteria:** the changed `AC-CMP-005`, `AC-CMP-008`, `AC-CMP-016`, `AC-CMP-017`, `AC-CMP-018`, `AC-REG-102`, `AC-REG-111`, `AC-REG-112` and `AC-RES-012`. Until the slice is built, their tests check the old rules.
 
@@ -180,8 +180,8 @@ Sections of delivered slices keep only their acceptance criteria and what still 
 
 **Notes for building**
 - A results client gets its two actions without a role. Issuing upload credentials needs an action of its own, and comes with them in the live results slice. Until then a Competition Manager or an Administrator uploads.
-- Existing operator rows are wiped with the development data; there is no conversion. In the seed and sample-data.md, Sanna Lehtinen and Mikko Rantanen need a new role in Lahden Marraskuun Judo 2026, or none.
-- The page for federation roles gets a row for Competition Organizer, and its Finnish name is decided then.
+- Existing operator rows are wiped with the development data; there is no conversion. In the seed and sample-data.md, Sanna Lehtinen becomes a Competition Responsible of Lahden Marraskuun Judo 2026, and Mikko Rantanen has no competition role (Markus, 1.1.2027).
+- The page for federation roles gets a row for Competition Organizer, in Finnish "Kilpailujen perustaja" (Markus, 1.1.2027).
 - The other decisions of the same day come with their own features: representatives aged 13–17 (Q227, `AC-CLB-015`, `AC-CLB-021`) with the club representatives' tools, and the list of accepted referees (Q228) with referees, as a new action.
 
 ### Slice 0b — Cloud foundation
