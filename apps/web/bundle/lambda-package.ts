@@ -14,13 +14,15 @@ export const STATIC_FILES = join(web, "build/client");
 
 /**
  * Vite hides `require` behind a name of its own when a CommonJS dependency asks for React. With the
- * ordinary name, esbuild finds React and puts the same copy into the package.
+ * ordinary name, esbuild finds React and puts the same copy into the package. In a file split from
+ * index.js the name is a function that returns `require`.
  */
+const HIDDEN_REQUIRE = /(?:\(\/\* @__PURE__ \*\/ __require\(\)\)|\b__require)\((?=["'])/g;
 const visibleRequire: Plugin = {
   name: "visible-require",
   setup(bundler) {
-    bundler.onLoad({ filter: /build\/server\/index\.js$/ }, ({ path }) => ({
-      contents: readFileSync(path, "utf8").replaceAll("__require(", "require("),
+    bundler.onLoad({ filter: /build\/server\/(?:assets\/)?[^/]+\.js$/ }, ({ path }) => ({
+      contents: readFileSync(path, "utf8").replace(HIDDEN_REQUIRE, "require("),
       loader: "js",
     }));
   },
