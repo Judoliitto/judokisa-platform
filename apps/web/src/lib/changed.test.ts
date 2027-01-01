@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { PAGE_CACHE } from "./cache.ts";
 import { changedCookie, isChange } from "./changed.ts";
 
 const change = (method: string, path: string, status = 200) =>
@@ -39,10 +40,20 @@ describe("The mark of the user's own change (api/conventions.md §10)", () => {
     }
   });
 
-  it("the cookie holds only a time, for a minute, and is Secure on https", () => {
+  it("BR-REG-021: the cookie outlives every copy of a public page, a stale one too", () => {
+    const seconds = (value: string, directive: string) =>
+      Number(new RegExp(`(?:^|, )${directive}=(\\d+)`).exec(value)?.[1] ?? 0);
+    const lifetime = Number(/Max-Age=(\d+)/.exec(changedCookie(1, "https:"))?.[1]);
+    for (const time of Object.values(PAGE_CACHE)) {
+      const served = seconds(time, "max-age") + seconds(time, "stale-while-revalidate");
+      assert.ok(lifetime >= served, `${time} may be served for ${String(served)} s`);
+    }
+  });
+
+  it("the cookie holds only a time, for six minutes, and is Secure on https", () => {
     assert.equal(
       changedCookie(1_800_000_000_000, "https:"),
-      "judokisa-changed=1800000000000; Path=/; Max-Age=60; SameSite=Lax; Secure",
+      "judokisa-changed=1800000000000; Path=/; Max-Age=360; SameSite=Lax; Secure",
     );
     assert.doesNotMatch(changedCookie(1, "http:"), /Secure/);
   });

@@ -147,7 +147,7 @@ These are times of pages only: the API's answers keep the times of the first tab
 
 **The user's own changes show at once** (Markus, 1.1.2027, #1094). A visitor's own browser also keeps a public page, so without this the user would not see what they just changed:
 
-- After every successful write, the browser sets the cookie `judokisa-changed` with `Path=/`, `SameSite=Lax`, `Secure` on https, and a lifetime of 60 seconds. Its value is the time of the change and nothing else. A failed request, a dry run, a `POST` that only reads (searches, previews) and the session's own `/auth/` requests set none. The site's one browser API client does this, so that no form can forget it.
+- After every successful write, the browser sets the cookie `judokisa-changed` with `Path=/`, `SameSite=Lax`, `Secure` on https, and a lifetime of 6 minutes (360 seconds): as long as a copy of a public page may be served, which for the club list is `max-age` and `stale-while-revalidate` together. Its value is the time of the change and nothing else. A failed request, a dry run, a `POST` that only reads (searches, previews) and the session's own `/auth/` requests set none. The site's one browser API client does this, so that no form can forget it.
 - A public page and its data requests send `Vary: Cookie`, so the browser does not use a copy kept without the cookie, or with an earlier time. CloudFront keeps nothing for a request with a cookie, and such an answer is `private` instead of `public`. Visitors without a cookie are served from the cache as before.
 
 Only the browser that made the change reads anew: other visitors may see the earlier page for the times above.
