@@ -33,6 +33,7 @@ import {
 } from "../lib/navigation";
 import { useCameFrom } from "./use-came-from";
 import { useLinkIntent } from "./use-link-intent";
+import { useFonts } from "./use-fonts";
 import { usePageScripts } from "./use-page-scripts";
 import { AdminTabs } from "./admin/AdminTabs";
 import { TaskBarContext } from "../lib/task-bar";
@@ -62,6 +63,7 @@ export function AppShell({
   const isPending = opening !== undefined;
   const intended = useLinkIntent(location.key);
   usePageScripts(opening);
+  useFonts();
   const matches = useMatches();
   const page = pageHandle(matches);
   const params = useParams();

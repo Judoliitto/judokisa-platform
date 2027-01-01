@@ -84,9 +84,9 @@
   --color-avatar-eye-amber: #f2c230;
   --color-avatar-hair-tie: #f2c230;
 
-  /* §4.2 Typefaces (self-hosted, BR-UI-006) */
-  --font-body: "Barlow", "Barlow Fallback", system-ui, sans-serif;
-  --font-display: "Barlow Condensed", "Barlow Condensed Fallback", "Barlow", system-ui, sans-serif;
+  /* §4.2 Typefaces (self-hosted, BR-UI-006), until the web fonts are asked for below */
+  --font-body: "Barlow Fallback", system-ui, sans-serif;
+  --font-display: "Barlow Condensed Fallback", system-ui, sans-serif;
 
   --font-weight-regular: 400;
   --font-weight-medium: 500;
@@ -312,4 +312,21 @@
 /* On the web a pool alone is no wider than its cells and 18 rem for a name, so a row stays easy to follow. */
 @utility w-pool {
   width: min(100%, calc(var(--columns) * 3rem + 27.5rem));
+}
+
+/*
+ * The web fonts: a browser downloads a font only when a style names it, so nothing names them
+ * until the page works and has marked itself with `data-fonts` (design-system.md §4.2).
+ */
+:root[data-fonts] {
+  --font-body: "Barlow", "Barlow Fallback", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Barlow Condensed Fallback", "Barlow", system-ui, sans-serif;
+}
+/* Without JavaScript nothing would mark the page, and the fonts delay nothing. */
+@media (scripting: none) {
+  :root {
+    --font-body: "Barlow", "Barlow Fallback", system-ui, sans-serif;
+    --font-display:
+      "Barlow Condensed", "Barlow Condensed Fallback", "Barlow", system-ui, sans-serif;
+  }
 }
