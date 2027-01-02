@@ -6,7 +6,7 @@
 | **Area code** | `AUTH` |
 | **Requirements** | [§2](requirements/2-roles-and-permissions.md), [§4.14](requirements/4.14-accounts-and-sign-in.md), [§4.16](requirements/4.16-identity-and-delegation.md), [§4.19](requirements/4.19-open-api.md), [§5 Age Rules](requirements/5-business-rules.md#age-rules), [§5 Delegation Rules](requirements/5-business-rules.md#delegation-rules) |
 | **Depends on** | [permissions.yaml](permissions.yaml), [domain-model.md](domain-model.md), [ADR-0004](adr/0004-identity-service.md), [architecture.md](architecture.md) |
-| **Last updated** | 25.12.2026 |
+| **Last updated** | 2.1.2027 |
 
 How every request is decided: who the caller is, which roles and relationships they have, and how `permissions.yaml` plus the delegation and age rules turn that into allow or deny. Feature specs refer here for "who may"; they define only their own `conditions`.
 
@@ -299,12 +299,12 @@ When Leena opens the full registration list of Tampereen Talvijudo 2026
 Then the request is denied with 403
 ```
 
-### `AC-AUTH-007` — Open matrix cell is denied
+### `AC-AUTH-007` — What is not granted is denied
 Verifies: `BR-AUTH-002`
 ```gherkin
-Given Petri Honkanen holds only the Coordinator federation role
-When Petri tries to create a competition
-Then the request is denied, because Q6 is unanswered
+Given Ville Mattila holds only the Maintainer federation role
+When Ville tries to create a competition
+Then the request is denied with 403, because no role of his is granted it
 ```
 
 ### `AC-AUTH-008` — Coach cannot see or change contact details
@@ -424,7 +424,7 @@ Answered while writing this spec: Q46 (section 5.1, BR-AUTH-021), Q47 (permissio
 
 | Question | Working assumption built | Affects |
 |---|---|---|
-| Q6, Q7, Q8 | Denied (open cells) | permissions.yaml |
+| Q8 | Denied (open cells) | permissions.yaml |
 | Q93 — Missing ID on a 403 operation (answered) | Answered like an existing record the caller is not covered for | Section 10 |
 | Q25 | Every kata/team participant must be covered, otherwise the other side confirms | BR-AUTH-013 |
 | Q40 — Second factor for federation roles | Not required in the first version | Section 3 |

@@ -213,7 +213,7 @@ export const actions = {
   "competition.create": {
     status: "active",
     grants: { administrator: "all", commission: "all", competition_manager: "all" },
-    open: ["coordinator"],
+    open: [],
     conditions: false,
   },
   "competition.create_kv": {
@@ -261,7 +261,7 @@ export const actions = {
   "competition_staff.assign": {
     status: "active",
     grants: { administrator: "all", commission: "all", competition_manager: "competition" },
-    open: ["coordinator"],
+    open: [],
     conditions: true,
   },
   "video.manage": {

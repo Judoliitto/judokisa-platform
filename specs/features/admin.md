@@ -7,7 +7,7 @@
 | **Requirements** | [§2.2](../requirements/2-roles-and-permissions.md#22-federation-roles), [§2.7](../requirements/2-roles-and-permissions.md#27-permission-matrix) user rows, [§2.8](../requirements/2-roles-and-permissions.md#28-audit-log), [§4.14](../requirements/4.14-accounts-and-sign-in.md), [§8](../requirements/8-screens.md) User management |
 | **UX flows** | F10 (users and roles) |
 | **Depends on** | [authorization.md](../authorization.md) §6–§10, [domain-model.md](../domain-model.md) §3 and §8, [features/identity-accounts.md](identity-accounts.md) (profile, blacklist, deactivation), [features/delegations.md](delegations.md), [privacy-and-data.md](../privacy-and-data.md) §7, [design-system.md](../design-system.md) §5.3 |
-| **Last updated** | 29.12.2026 |
+| **Last updated** | 2.1.2027 |
 
 ## 1. Goal
 
@@ -68,7 +68,7 @@ The screens follow [design/admin-users-mockup.html](../design/admin-users-mockup
 | Web header | Administrator / anyone else | A tab "Ylläpito" after Omat, active on every admin page / no tab (BR-ADM-017) | F10 |
 | Valikko (phone) | Administrator / anyone else | "Ylläpito" as a group of its own at the top / nothing | F10 |
 | Any admin page | Not an Administrator | The same "not found" page as for an unknown address | F10 |
-| Users | Before a search | The search field, the filters and a short instruction. No people are listed. One filter covers `accountStatus` and `hasLogin`, because a person without a login has no status | F10 |
+| Users | Before a search | The search field, the filters and a short instruction. No people are listed. Under it, the federation roles with a short explanation of each (BR-ADM-031). One filter covers `accountStatus` and `hasLogin`, because a person without a login has no status | F10 |
 | Users | Results | Name, birth year, club, login (none, active, deactivated, blacklisted) and federation roles. "Show more" when there are more | F10 |
 | Users | No hits / error | "No users found", with a hint to check the spelling or the filters / an error with "try again" | F10 |
 | Person | Normal | A notice that opening the page is recorded. Details, login, federation roles, competition and club roles, family and change history | F10 |
@@ -109,6 +109,7 @@ The screens follow [design/admin-users-mockup.html](../design/admin-users-mockup
 | `BR-ADM-009` | A federation role is granted only to an active account. There is no age limit, but a role never changes the age and guardian rules for its holder's own record: a minor who is an Administrator still can't change their own identity fields, decide on their own guardians, or, under 13, manage their own helpers | §2.2, Q187, hard rule 4 |
 | `BR-ADM-010` | There is always at least one active Administrator. Removing the role, deactivating and blacklisting are refused if they would leave none, also when two Administrators act on each other at the same moment | §2.2, Q184 |
 | `BR-ADM-011` | An Administrator can't remove their own Administrator role, or deactivate or blacklist their own account | §2.2, Q184 |
+| `BR-ADM-031` | The Users page explains each federation role in one or two sentences: what its holder may do, and for Maintainer also what they can't see. The list stays on the page during and after a search, below the results. It has every role that can be given and no others, with the same texts as on the person's page | §2.2 (Markus, 2.1.2027) |
 | `BR-ADM-012` | A command makes the first Administrator of an environment. It is run by hand by somebody with approved access (operations.md §11). It asks for the sign-in email of an existing active account, and never prints or logs it. It refuses while there is an active Administrator. Its audit entry has no actor, and `via` is `command:first-administrator` | §2.2, Q185 |
 
 ### Account status and history
@@ -146,14 +147,26 @@ Verifies: `BR-ADM-002`
 ```gherkin
 When Kaisa searches with no text and no filter, or only with "no login"
 Then the answer is 422 and lists nobody
-When she searches with the role Coordinator and no text
-Then she finds Petri Honkanen
+When she searches with the role Maintainer and no text
+Then she finds Ville Mattila
+```
+
+### `AC-ADM-031` — The Users page explains the roles
+Verifies: `BR-ADM-031`
+```gherkin
+When Kaisa opens the Users page
+Then she sees Administrator, Commission, Competition Organizer and Maintainer, each with a short explanation
+And Coordinator, Course Instructor and Content Editor aren't there, nor in the role filter
+When she searches for "lehtinen"
+Then the explanations are still on the page, below the results
+When she opens Sanna Lehtinen's page
+Then the same four roles have the same explanations there
 ```
 
 ### `AC-ADM-003` — Only Administrators
 Verifies: `BR-ADM-008`
 ```gherkin
-Given Petri Honkanen (Coordinator), Antti Salo (Commission) and Ville Mattila (Maintainer)
+Given Antti Salo (Commission) and Ville Mattila (Maintainer)
 When each of them calls the operations of section 4
 Then every answer is 403, the same for an existing and an unknown ID
 And none of them sees "Ylläpito" in the header or in Valikko

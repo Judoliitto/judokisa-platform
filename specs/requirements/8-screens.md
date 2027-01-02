@@ -50,12 +50,12 @@ Authenticated — Competition staff (Manager / Responsible) and Admin
 │   ├── Video streams & layout
 │   ├── Results upload status (JudoShiai connection, last update, errors)
 │   └── SFTP users & SSH keys — legacy, on hold
-├── Referee management (Coordinator / Commission / Admin)
+├── Referee management (Commission / Admin)
 │   ├── Referee directory (filters, export) & season statistics
 │   ├── Career pages
 │   ├── Referee license levels & expiry (manual in first version)
-│   └── Course management (create, edit, participants, completions) — Course Instructor
-├── Global materials library editing — Content Editor / Admin
+│   └── Course management (create, edit, participants, completions) — Admin
+├── Global materials library editing — Admin
 ├── User management (admin only)
 │   ├── User list & search
 │   ├── Create / edit / deactivate user; assign federation roles
