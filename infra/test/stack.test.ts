@@ -185,8 +185,11 @@ test("the site's check, alarm and email list are on or off by the environment's 
     [alarm.metricName, alarm.period, alarm.evaluationPeriods, alarm.treatMissingData],
     ["Errors", 60, 5, "breaching"],
   );
-  assert.deepEqual(alarm.alarmActions, ["arn:aws:sns/topic:Topic:alerts"]);
+  // The list's ID, not its `arn`, which a half-made list lacks in the state (#1084). Here the
+  // two differ; in AWS a topic's ID is its ARN.
+  assert.deepEqual(alarm.alarmActions, ["alerts"]);
   assert.deepEqual(alarm.okActions, alarm.alarmActions);
+  assert.equal(props("TopicSubscription").topic, "alerts");
   assert.deepEqual(props("TopicSubscription").endpoint, {
     [secretMark]: "1b47061264138c4ac30d75fd1eb44270",
     value: "alerts@example.com",
