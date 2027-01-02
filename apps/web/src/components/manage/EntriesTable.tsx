@@ -77,7 +77,7 @@ export function EntriesTable({
   entries: readonly CompetitionEntry[];
   status: EntryStatus;
   onStatus: (status: EntryStatus) => void;
-  /** Competition Managers and Administrators; a Competition Responsible only reads. */
+  /** The competition's own staff and Administrators (BR-REG-103). Others only read. */
   canEdit: boolean;
   /** The entries that can be selected to be moved (BR-REG-115). */
   movable: ReadonlySet<string>;

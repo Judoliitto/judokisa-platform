@@ -117,7 +117,7 @@ describe("AC-REG-102 — Staff change entries after the deadlines", () => {
     assert.equal(organizerPatch(moved, organizerDraft(moved), [], false), null);
   });
 
-  it("AC-REG-102: a Competition Responsible changes nothing", () => {
+  it("AC-REG-102: nothing is sent of what the caller may not change", () => {
     const readOnly = entry("1", "Lehtinen", {
       canChangeCategory: false,
       canChangeContact: false,

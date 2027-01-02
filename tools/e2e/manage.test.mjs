@@ -387,9 +387,9 @@ describe("manager shell", () => {
   });
 
   // AC-CMP-018: the Video tab's part, a stream address per tatami (the API checks the rules).
-  // Sanna is the Video Operator of Lahden Marraskuun Judo 2026 (published), which may change its video.
-  it("AC-CMP-018: the Video Operator refuses an http address, saves a YouTube stream for tatami 1, and restores the address", async () => {
-    await signedIn("Sanna Lehtinen", {}, async (page) => {
+  // Heidi is the Competition Responsible of Lahden Marraskuun Judo 2026 (published).
+  it("AC-CMP-018: the Competition Responsible is refused an http address, saves a YouTube stream for tatami 1, and restores the address", async () => {
+    await signedIn("Heidi Laine", {}, async (page) => {
       const video = "/hallinta/kilpailut/0193a5c0-0000-7000-8000-000000000201/video";
       await page.goto(origin + video, { waitUntil: "networkidle" });
       const tatami1 = page.getByRole("textbox", { name: "Tatami 1" });
@@ -427,21 +427,21 @@ describe("manager shell", () => {
     });
   });
 
-  // AC-CMP-016: the Video Operator of a completed competition replaces its tatami 1 stream. Savon
-  // Judo 2026 has no Video Operator in the sample data, so the staff row is added here and removed
+  // AC-CMP-016: the Competition Responsible of a completed competition replaces its tatami 1 stream.
+  // Savon Judo 2026 has no Competition Responsible in the sample data, so the staff row is added here and removed
   // again, as the API tests do (BR-CMP-023 keeps the video editable after completion).
-  it("AC-CMP-016: a Video Operator replaces the tatami 1 stream of a completed competition", async () => {
+  it("AC-CMP-016: a Competition Responsible replaces the tatami 1 stream of a completed competition", async () => {
     const savo = "0193a5c0-0000-7000-8000-000000000207";
-    const sanna = "0193a5c0-0000-7000-8000-000000004100";
+    const heidi = "0193a5c0-0000-7000-8000-000000004110";
     const staffId = "0193a5c0-0000-7000-8000-000000004905";
     const db = createPool({ DATABASE_URL: derivedUrls(localEnv()).DATABASE_URL }, 1);
     try {
       await db.query("DELETE FROM competition_staff WHERE id = $1", [staffId]);
       await db.query(
-        "INSERT INTO competition_staff (id, account_id, competition_id, role) VALUES ($1, $2, $3, 'video_operator')",
-        [staffId, sanna, savo],
+        "INSERT INTO competition_staff (id, account_id, competition_id, role) VALUES ($1, $2, $3, 'competition_responsible')",
+        [staffId, heidi, savo],
       );
-      await signedIn("Sanna Lehtinen", {}, async (page) => {
+      await signedIn("Heidi Laine", {}, async (page) => {
         const video = `/hallinta/kilpailut/${savo}/video`;
         await page.goto(origin + video, { waitUntil: "networkidle" });
         const tatami1 = page.getByRole("textbox", { name: "Tatami 1" });
@@ -472,21 +472,21 @@ describe("manager shell", () => {
   });
 
   // BR-CMP-014: a tab that the person may open but not edit shows what is saved, with no editor.
-  // Leena manages Lahden Marraskuun Judo 2026 and so may not edit its video; Sanna, its Video
-  // Operator (the editor is AC-CMP-018 above), may not edit its extra fields.
-  it("BR-CMP-014: a Competition Manager sees the video settings read-only", async () => {
+  // Petri, of the Commission, sees the management pages of Lahden Marraskuun Judo 2026 but isn't
+  // its staff; Heidi, its Competition Responsible, may not edit its extra fields.
+  it("BR-CMP-014: a Commission member sees the video settings read-only", async () => {
     for (const { width, text } of [
       { width: 390, text: 100 },
       { width: 320, text: 200 },
     ]) {
       const context = { viewport: { width, height: 844 } };
-      await signedIn("Leena Virtanen", { context, text }, async (page) => {
+      await signedIn("Petri Honkanen", { context, text }, async (page) => {
         await page.goto(origin + "/hallinta/kilpailut/0193a5c0-0000-7000-8000-000000000201/video", {
           waitUntil: "networkidle",
         });
         const links = page.getByRole("region", { name: "Videolinkit" });
         await links.getByText("https://www.youtube.com/live/P2Rsiwl2RYE").waitFor();
-        await links.getByText("Vain videovastaava voi muuttaa tätä.").waitFor();
+        await links.getByText("Vain kilpailun henkilöstö voi muuttaa tätä.").waitFor();
         await page.getByRole("region", { name: "Asettelu" }).getByText("Ruudukko").waitFor();
         assert.equal(await page.getByRole("textbox").count(), 0);
         assert.equal(await page.getByRole("radio").count(), 0);
@@ -496,7 +496,7 @@ describe("manager shell", () => {
     }
   });
 
-  it("BR-CMP-014: a Video Operator sees the extra fields read-only", async () => {
+  it("BR-CMP-014: a Competition Responsible sees the extra fields read-only", async () => {
     const lahti = "0193a5c0-0000-7000-8000-000000000201";
     const fieldId = "0193a5c0-0000-7000-8000-000000004906";
     const db = createPool({ DATABASE_URL: derivedUrls(localEnv()).DATABASE_URL }, 1);
@@ -507,7 +507,7 @@ describe("manager shell", () => {
         "INSERT INTO extra_field_definitions (id, competition_id, key, label_fi, label_en, type, options, required, position, created_at, updated_at) VALUES ($1, $2, 'tatami', 'Tatami', 'Tatami', 'select', $3, false, 1, $4, $4)",
         [fieldId, lahti, JSON.stringify([{ fi: "1" }, { fi: "2" }]), "2026-11-22T08:00:00Z"],
       );
-      await signedIn("Sanna Lehtinen", {}, async (page) => {
+      await signedIn("Heidi Laine", {}, async (page) => {
         await page.goto(`${origin}/hallinta/kilpailut/${lahti}/lisakentat`, {
           waitUntil: "networkidle",
         });
@@ -693,7 +693,7 @@ describe("competition settings", () => {
     });
   });
 
-  it("AC-CMP-008: the Competition Responsible edits logistics only", async () => {
+  it("AC-CMP-008: of the settings, the Competition Responsible edits the logistics only", async () => {
     await signedIn("Heidi Laine", {}, async (page) => {
       await page.goto(origin + espoo, { waitUntil: "networkidle" });
       const basics = section(page, "Perustiedot");

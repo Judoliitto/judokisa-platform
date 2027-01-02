@@ -1,6 +1,6 @@
 // The results of a competition from end to end (delivery-plan.md step 7.12), in a browser against
 // the running local stack started with the sample data's "today" (README.md): Leena downloads the
-// file for JudoShiai, Mikko publishes what JudoShiai made of it, a parent finds the results on a
+// file for JudoShiai and publishes what JudoShiai made of it, a parent finds the results on a
 // phone, a mistake is corrected, and after the competition only the administrator can correct.
 // The files are the real ones of the trial run with that same file
 // (packages/db/seed/judoshiai/README.md). The steps build on each other; everything is put back.
@@ -202,15 +202,15 @@ describe("a competition's results from end to end", () => {
   });
 
   it("AC-RES-015 files saved too early warn about the unfinished classes", async () => {
-    await managing("Mikko Rantanen", "tulokset", async (page) => {
+    await managing("Leena Virtanen", "tulokset", async (page) => {
       await check(page, "trial-run-own-export-early");
       await page.getByText("4 painoluokkaa on kesken", { exact: true }).waitFor();
       await assertUsable(page);
     });
   });
 
-  it("AC-RES-013 the operator publishes the final files, with everyone linked", async () => {
-    await managing("Mikko Rantanen", "tulokset", async (page) => {
+  it("AC-RES-013 the manager publishes the final files, with everyone linked", async () => {
+    await managing("Leena Virtanen", "tulokset", async (page) => {
       await check(page, "trial-run-own-export");
       assert.deepEqual(await page.locator("dd").allTextContents(), [
         "61",
@@ -297,7 +297,7 @@ describe("a competition's results from end to end", () => {
       assert.equal(await placeInLahti(page, "Oskari Korpijoki"), "3. sija");
       assert.equal(await placeInLahti(page, "Oskari Koivuranta"), "5. sija");
     });
-    await managing("Mikko Rantanen", "tulokset", async (page) => {
+    await managing("Leena Virtanen", "tulokset", async (page) => {
       await check(page, "trial-run-own-export-corrected");
       await publish(page, "Korvaa tulokset");
     });
@@ -307,12 +307,12 @@ describe("a competition's results from end to end", () => {
     });
   });
 
-  it("AC-RES-012 after the competition the operator can't publish, the administrator can", async () => {
+  it("AC-RES-012 after the competition the manager can't publish, the administrator can", async () => {
     await db.query(
       "UPDATE competitions SET status = 'completed', completed_at = '2026-11-22T18:00:00Z' WHERE id = $1",
       [LAHTI],
     );
-    await managing("Mikko Rantanen", "tulokset", async (page) => {
+    await managing("Leena Virtanen", "tulokset", async (page) => {
       await page.getByText("Kilpailu on päättynyt", { exact: true }).waitFor();
       await page.getByText("Et voi enää julkaista tuloksia.").waitFor();
       assert.equal(await page.getByRole("button", { name: "Valitse tiedostot" }).count(), 0);

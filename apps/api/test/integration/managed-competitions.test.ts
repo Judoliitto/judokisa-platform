@@ -269,19 +269,16 @@ describe("management reads on the seeded database", () => {
       assert.equal(response.status, 200);
       return ((await response.json()) as { entryRights: unknown }).entryRights;
     };
-    const every = { canView: true, canEdit: true, canPromote: true };
+    const every = { canView: true, canEdit: true, canPromote: true, canExceedCapacity: true };
     assert.deepEqual(await rights(ADMIN, LAHTI), every);
     assert.deepEqual(await rights(LEENA, LAHTI), every);
-    assert.deepEqual(await rights(HEIDI, LAHTI), {
-      canView: true,
-      canEdit: false,
-      canPromote: false,
-    });
+    assert.deepEqual(await rights(HEIDI, LAHTI), { ...every, canExceedCapacity: false });
     // A Video Operator opens the management pages, but has no rights over the entries.
     assert.deepEqual(await rights(SANNA, LAHTI), {
       canView: false,
       canEdit: false,
       canPromote: false,
+      canExceedCapacity: false,
     });
   });
 

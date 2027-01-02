@@ -25,7 +25,9 @@ const LAHTI = "0193a5c0-0000-7000-8000-000000000201";
 // Rovaniemen Joulujudo 2026 is cancelled, Savon Judo 2026 completed.
 const ROVANIEMI = "0193a5c0-0000-7000-8000-000000000203";
 const SAVO = "0193a5c0-0000-7000-8000-000000000207";
+const TAMPERE = "0193a5c0-0000-7000-8000-000000000202";
 const LEENA = "0193a5c0-0000-7000-8000-000000004106"; // Manager of Lahti in these tests.
+const RESPONSIBLE = "0193a5c0-0000-7000-8000-000000004110"; // Of Lahti.
 const OPERATOR = "0193a5c0-0000-7000-8000-000000004100"; // Video Operator of Lahti and Savo.
 const ADMIN = "0193a5c0-0000-7000-8000-000000004108";
 const YOUTUBE = "https://www.youtube.com/watch?v=P2Rsiwl2RYE";
@@ -48,7 +50,7 @@ async function client(actor: string | null, runner: TransactionRunner = transact
     logSink: () => undefined,
   });
   const headers: Record<string, string> = {};
-  if (actor) headers.authorization = "Bearer " + (await identity.signIn(actor)).accessToken;
+  if (actor) headers.authorization = "Bearer " + (await identity.signInAccount(actor)).accessToken;
   const write = (path: string, method: string, version: string | undefined, body: unknown) =>
     app.request("/api/v1/competitions/" + path, {
       method,
@@ -124,14 +126,14 @@ describe("updateCompetitionVideo", () => {
   });
 
   it("AC-CMP-018: accepts only YouTube and Vimeo streams on the competition's tatamis", async () => {
-    const operator = await client(OPERATOR);
-    let current = await operator.read(LAHTI);
+    const responsible = await client(RESPONSIBLE);
+    let current = await responsible.read(LAHTI);
     const one = { tatamiNumber: 1, url: YOUTUBE };
     const save = (streams: unknown[]) =>
-      operator.video(LAHTI, current.version, { layout: "single_with_selector", streams });
+      responsible.video(LAHTI, current.version, { layout: "single_with_selector", streams });
 
     current = await managed(await save([one]));
-    const page = await operator.page(LAHTI);
+    const page = await responsible.page(LAHTI);
     assert.equal(page.layout, "single_with_selector");
     assert.deepEqual(
       page.streams.map(({ tatamiNumber, provider }) => [tatamiNumber, provider]),
@@ -150,7 +152,7 @@ describe("updateCompetitionVideo", () => {
       ),
       ["/streams/1/url"],
     );
-    assert.deepEqual(await operator.read(LAHTI), current);
+    assert.deepEqual(await responsible.read(LAHTI), current);
 
     // Sent out of order; stored and shown in tatami order.
     current = await managed(await save([{ tatamiNumber: 3, url: VIMEO }, one]));
@@ -166,8 +168,8 @@ describe("updateCompetitionVideo", () => {
   });
 
   it("AC-CMP-018: reports the request index and rolls back an unknown tatami", async () => {
-    const operator = await client(OPERATOR);
-    const current = await operator.read(LAHTI);
+    const responsible = await client(RESPONSIBLE);
+    const current = await responsible.read(LAHTI);
     const history = await audits(LAHTI);
     const body = {
       layout: "grid",
@@ -176,12 +178,16 @@ describe("updateCompetitionVideo", () => {
         { tatamiNumber: 1, url: YOUTUBE },
       ],
     };
-    await problem(await operator.video(LAHTI, '"1"', body), 412, "version_mismatch");
+    await problem(await responsible.video(LAHTI, '"1"', body), 412, "version_mismatch");
     assert.deepEqual(
-      await problem(await operator.video(LAHTI, current.version, body), 422, "validation_failed"),
+      await problem(
+        await responsible.video(LAHTI, current.version, body),
+        422,
+        "validation_failed",
+      ),
       ["/streams/0/tatamiNumber"],
     );
-    assert.deepEqual(await operator.read(LAHTI), current);
+    assert.deepEqual(await responsible.read(LAHTI), current);
     assert.deepEqual(await audits(LAHTI), history);
   });
 
@@ -252,14 +258,23 @@ describe("updateCompetitionVideo", () => {
     assert.deepEqual(await audits(LAHTI), history);
   });
 
-  it("BR-CMP-014: only Administrators and the competition's Video Operator may save", async () => {
+  it("BR-CMP-014: only Administrators and the competition's own staff may save", async () => {
     const body = { layout: "grid", streams: [] };
     const anonymous = await client(null);
     assert.equal((await anonymous.video(LAHTI, undefined, body)).status, 401);
-    const manager = await client(LEENA);
-    assert.equal((await manager.video(LAHTI, undefined, body)).status, 403);
-    const operator = await client(OPERATOR);
-    assert.equal((await operator.video(ROVANIEMI, undefined, body)).status, 403);
+    // Allowed, so the version is asked for. A role on one competition gives nothing on another.
+    for (const actor of [LEENA, RESPONSIBLE, OPERATOR])
+      await problem(
+        await (await client(actor)).video(LAHTI, undefined, body),
+        400,
+        "if_match_required",
+      );
+    for (const [actor, id] of [
+      [LEENA, TAMPERE],
+      [RESPONSIBLE, SAVO],
+      [OPERATOR, ROVANIEMI],
+    ] as const)
+      await problem(await (await client(actor)).video(id, undefined, body), 403, "forbidden");
     // The ID only, never the slug.
     const admin = await client(ADMIN);
     const { slug, version } = await admin.read(LAHTI);

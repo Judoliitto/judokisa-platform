@@ -2694,8 +2694,8 @@ paths:
         (BR-REG-008, BR-REG-009, BR-REG-011). Without `clubId`: the caller and the persons they act
         for. With `clubId`: the confirmed members of a club the caller represents who have not
         blocked it. With `personId`: that person only, if the caller may register them in any way,
-        also as a Club Representative, a Competition Manager of this competition or an
-        Administrator. `personId` and `clubId` together get 422; a person or club the caller does
+        also as a Club Representative, a Competition Manager or Competition Responsible of this
+        competition or an Administrator. `personId` and `clubId` together get 422; a person or club the caller does
         not cover gets 404. Only individual categories are offered.
         Also answered while registration is not open (`registrationState`), because changing an
         entry needs the same choices after it closes; `createEntries` enforces the window. A draft
@@ -3293,8 +3293,8 @@ paths:
       tags: [results-interface]
       summary: Check or publish the competition's results from files
       description: |
-        The JudoShiai Operator of the competition until it is completed or cancelled, and
-        Administrators (BR-RES-015). `dryRun=true` checks the files and keeps nothing. Without it the
+        A Competition Manager or JudoShiai Operator of the competition until it is completed or
+        cancelled, and Administrators (BR-RES-015). `dryRun=true` checks the files and keeps nothing. Without it the
         results replace everything the competition shows (BR-RES-023) and the files are kept
         (BR-RES-026). Send the `version` of the check as `If-Match`, so that nobody else's results
         are replaced unseen.
@@ -3414,8 +3414,8 @@ paths:
       tags: [registration]
       summary: Move several entries to one weight class
       description: |
-        A Competition Manager of the competition or an Administrator moves 1–100 individual entries
-        to one category and weight class of the same competition, also after registration has
+        A Competition Manager or Competition Responsible of the competition or an Administrator
+        moves 1–100 individual entries to one category and weight class of the same competition, also after registration has
         closed (BR-REG-115). Every entry is moved or none. Registered and waitlisted entries keep
         their status, and a waitlisted one its place in the queue. An entry that is already in the
         class is `unchanged`: no message and no audit entry. Afterwards free places are filled from
@@ -3436,6 +3436,9 @@ paths:
           an EntryWarning, and `entryId`.
         - 409 `category_full` at `/overCapacity` without `overCapacity` (BR-REG-118), with the
           params `freePlaces` and `entries`, how many need a place.
+
+        A Competition Responsible may not go over capacity: with `overCapacity` the move is refused
+        with 403 (BR-REG-107), whether the entries fit or not.
 
         With `dryRun=true` nothing is saved and nobody is told. The last three are then not refused
         but reported, whatever `acceptWarnings` and `overCapacity` say: see `EntryMoveItem`. The
@@ -3556,8 +3559,8 @@ paths:
         `changesAllowedUntil`, later 409 `changes_closed`, and contact details until the
         competition ends, later 409 `competition_ended` (BR-REG-017). Once the competition is
         completed or cancelled every change by the registrant side gets 409 `competition_ended`;
-        its Competition Managers and Administrators may still correct details, but nobody changes
-        the status (BR-REG-020). They are not bound by the deadlines (BR-REG-103). A request with
+        its Competition Managers, Competition Responsibles and Administrators may still correct
+        details, but nobody changes the status (BR-REG-020). They are not bound by the deadlines (BR-REG-103). A request with
         any field the caller may not change now is refused as a whole. A withdrawn or removed entry gets 409 `invalid_status_change`.
         Moving to a category without a free place gets 409 `category_full` (BR-REG-018; joining its
         waiting list is not offered yet), and to one the person is already in 409
@@ -3616,7 +3619,7 @@ paths:
       description: |
         The registrant side withdraws a registered entry until `changesAllowedUntil`, or a
         waitlisted entry until the competition starts (BR-REG-019), later 409 `changes_closed`;
-        Competition Managers and Administrators at any time (BR-REG-103). Everyone gets 409
+        Competition Managers, Competition Responsibles and Administrators at any time (BR-REG-103). Everyone gets 409
         `competition_ended` once the competition is completed or cancelled (BR-REG-020). An entry already withdrawn or
         removed gets 409 `invalid_status_change`. Withdrawn is final. A freed place may promote
         the first of the waiting list (BR-REG-015). A caller who sees the entry but may not change
@@ -3657,8 +3660,8 @@ paths:
       tags: [registration]
       summary: Promote an entry from the waiting list
       description: |
-        A Competition Manager of the entry's competition or an Administrator registers a waitlisted
-        entry, in any order, while both the competition and the category have a free place
+        A Competition Manager or Competition Responsible of the entry's competition or an
+        Administrator registers a waitlisted entry, in any order, while both the competition and the category have a free place
         (BR-REG-104). Otherwise 409 `no_free_place`; registering over capacity is not offered yet.
         While the competition promotes automatically and changes are open, 409
         `automatic_promotion`: the list's order decides (BR-REG-015). An entry that isn't
@@ -5575,12 +5578,13 @@ components:
         to show or leave out the entries and their actions. Not part of the competition's `version`.
         An entry's own state and the competition's can still refuse an action, and every operation
         checks its own permission.
-      required: [canView, canEdit, canPromote]
+      required: [canView, canEdit, canPromote, canExceedCapacity]
       additionalProperties: false
       properties:
         canView: { type: boolean, description: See every entry (BR-REG-101). }
         canEdit: { type: boolean, description: Change and withdraw entries (BR-REG-103). }
         canPromote: { type: boolean, description: Promote from the waiting list by hand (BR-REG-104). }
+        canExceedCapacity: { type: boolean, description: Move entries over capacity with `overCapacity` (BR-REG-107). }
     EditRights:
       type: object
       description: |

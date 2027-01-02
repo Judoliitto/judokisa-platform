@@ -134,7 +134,7 @@ describe("versioned and audited competition edits", () => {
     identity = await localIdentity(clock, transactions);
   });
 
-  it("AC-CMP-008: Responsible edits only logistics and Video Operator cannot edit them", async () => {
+  it("AC-CMP-008: a Responsible edits logistics and video only, and a manager every part", async () => {
     const heidi = await manager(HEIDI);
     const original = await heidi.read();
     const fee = { entryFee: { fi: "35 € kilpailijalta", en: null } };
@@ -166,6 +166,29 @@ describe("versioned and audited competition edits", () => {
     assert.equal(edited.tatamiCount, 3);
     // An edit answers with the whole competition, the caller's own rights included.
     assert.deepEqual(await saved.json(), edited);
+    const stream = (url: string) => ({
+      layout: "grid" as const,
+      streams: [{ tatamiNumber: 1, url }],
+    });
+    const live = stream("https://www.youtube.com/live/P2Rsiwl2RYE");
+    assert.equal((await heidi.putVideo(live, edited.version, ESPOO)).status, 200);
+    const leena = await manager(LEENA);
+    const streamed = await leena.read();
+    assert.deepEqual(streamed.video, live);
+
+    // Its manager changes the fee, the venue and a stream address.
+    const feeSaved = await leena.patch("settings", fee, streamed.version);
+    assert.equal(feeSaved.status, 200);
+    const venue = { venueName: "Espoon urheiluhalli" };
+    const venueSaved = await leena.patch("logistics", venue, feeSaved.headers.get("etag") ?? "");
+    assert.equal(venueSaved.status, 200);
+    const recording = stream("https://vimeo.com/123456789");
+    const videoVersion = venueSaved.headers.get("etag") ?? "";
+    assert.equal((await leena.putVideo(recording, videoVersion, ESPOO)).status, 200);
+    const final = await heidi.read();
+    assert.deepEqual(final.entryFee, fee.entryFee);
+    assert.equal(final.venueName, venue.venueName);
+    assert.deepEqual(final.video, recording);
     await transactions.write("test.video", (tx) =>
       tx.query(
         "INSERT INTO competition_staff (id, account_id, competition_id, role) VALUES ($1, $2, $3, 'video_operator')",
@@ -174,13 +197,18 @@ describe("versioned and audited competition edits", () => {
     );
     const operator = await manager(SANNA);
     assert.equal(
-      (await operator.patch("logistics", { tatamiCount: 4 }, edited.version)).status,
+      (await operator.patch("logistics", { tatamiCount: 4 }, final.version)).status,
       403,
     );
     // The same competition; only the caller's own rights differ.
     assert.deepEqual(await operator.read(), {
-      ...edited,
-      entryRights: { canView: false, canEdit: false, canPromote: false },
+      ...final,
+      entryRights: {
+        canView: false,
+        canEdit: false,
+        canPromote: false,
+        canExceedCapacity: false,
+      },
       editRights: {
         canEditSettings: false,
         canEditLogistics: false,
@@ -327,11 +355,16 @@ describe("versioned and audited competition edits", () => {
       for (const result of results) {
         if (result.outcome === "version_mismatch") assert.equal(result.etag, final.version);
         // The API adds Leena's rights when it answers.
-        const entryRights = { canView: true, canEdit: true, canPromote: true };
+        const entryRights = {
+          canView: true,
+          canEdit: true,
+          canPromote: true,
+          canExceedCapacity: true,
+        };
         const editRights = {
           canEditSettings: true,
           canEditLogistics: true,
-          canEditVideo: false,
+          canEditVideo: true,
           canChangeKvLevel: false,
           canChangeStatus: true,
         };
@@ -580,7 +613,7 @@ describe("versioned and audited competition edits", () => {
   );
 
   it("the caller's edit rights are what the edit operations allow them (BR-CMP-007, BR-CMP-014)", async () => {
-    const settings = { canEditSettings: true, canEditLogistics: true };
+    const settings = { canEditSettings: true, canEditLogistics: true, canEditVideo: true };
     const manages = { ...settings, canChangeStatus: true };
     const none = {
       canEditSettings: false,
@@ -590,9 +623,9 @@ describe("versioned and audited competition edits", () => {
       canChangeStatus: false,
     };
     const cases = [
-      [ADMIN, ESPOO, { ...manages, canEditVideo: true, canChangeKvLevel: true }],
+      [ADMIN, ESPOO, { ...manages, canChangeKvLevel: true }],
       [LEENA, ESPOO, { ...none, ...manages }],
-      [HEIDI, LAHTI, { ...none, canEditLogistics: true }],
+      [HEIDI, LAHTI, { ...none, canEditLogistics: true, canEditVideo: true }],
       [SANNA, LAHTI, { ...none, canEditVideo: true }],
       // A Commission member sees every competition, and edits the one they manage.
       [ANTTI, ESPOO, none],

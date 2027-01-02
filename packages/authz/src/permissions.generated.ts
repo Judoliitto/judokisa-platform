@@ -128,6 +128,7 @@ export const actions = {
       signed_in: "own",
       administrator: "all",
       competition_manager: "competition",
+      competition_responsible: "competition",
       club_representative: "club",
     },
     open: [],
@@ -139,6 +140,7 @@ export const actions = {
       signed_in: "own",
       administrator: "all",
       competition_manager: "competition",
+      competition_responsible: "competition",
       club_representative: "club",
     },
     open: [],
@@ -146,7 +148,11 @@ export const actions = {
   },
   "registration.move": {
     status: "active",
-    grants: { administrator: "all", competition_manager: "competition" },
+    grants: {
+      administrator: "all",
+      competition_manager: "competition",
+      competition_responsible: "competition",
+    },
     open: [],
     conditions: true,
   },
@@ -164,13 +170,21 @@ export const actions = {
   },
   "registration.manage_waitlist": {
     status: "active",
-    grants: { administrator: "all", competition_manager: "competition" },
+    grants: {
+      administrator: "all",
+      competition_manager: "competition",
+      competition_responsible: "competition",
+    },
     open: [],
     conditions: false,
   },
   "registration.create_person": {
     status: "active",
-    grants: { administrator: "all", competition_manager: "competition" },
+    grants: {
+      administrator: "all",
+      competition_manager: "competition",
+      competition_responsible: "competition",
+    },
     open: [],
     conditions: false,
   },
@@ -263,13 +277,22 @@ export const actions = {
   },
   "video.manage": {
     status: "active",
-    grants: { administrator: "all", video_operator: "competition" },
+    grants: {
+      administrator: "all",
+      competition_manager: "competition",
+      competition_responsible: "competition",
+      video_operator: "competition",
+    },
     open: [],
     conditions: false,
   },
   "referee_invitation.manage": {
     status: "active",
-    grants: { administrator: "all", competition_manager: "competition" },
+    grants: {
+      administrator: "all",
+      competition_manager: "competition",
+      competition_responsible: "competition",
+    },
     open: [],
     conditions: false,
   },
@@ -285,7 +308,11 @@ export const actions = {
   },
   "open_call.manage": {
     status: "active",
-    grants: { administrator: "all", competition_manager: "competition" },
+    grants: {
+      administrator: "all",
+      competition_manager: "competition",
+      competition_responsible: "competition",
+    },
     open: [],
     conditions: false,
   },
@@ -297,7 +324,12 @@ export const actions = {
   },
   "referee_directory.browse": {
     status: "active",
-    grants: { administrator: "all", commission: "all", competition_manager: "competition" },
+    grants: {
+      administrator: "all",
+      commission: "all",
+      competition_manager: "competition",
+      competition_responsible: "competition",
+    },
     open: [],
     conditions: false,
   },
@@ -333,13 +365,23 @@ export const actions = {
   },
   "info_page.edit": {
     status: "active",
-    grants: { administrator: "all", commission: "all", competition_manager: "competition" },
+    grants: {
+      administrator: "all",
+      commission: "all",
+      competition_manager: "competition",
+      competition_responsible: "competition",
+    },
     open: [],
     conditions: false,
   },
   "info_page.notify_registrants": {
     status: "active",
-    grants: { administrator: "all", commission: "all", competition_manager: "competition" },
+    grants: {
+      administrator: "all",
+      commission: "all",
+      competition_manager: "competition",
+      competition_responsible: "competition",
+    },
     open: [],
     conditions: false,
   },
@@ -351,7 +393,11 @@ export const actions = {
   },
   "results.upload": {
     status: "active",
-    grants: { administrator: "all", judoshiai_operator: "competition" },
+    grants: {
+      administrator: "all",
+      competition_manager: "competition",
+      judoshiai_operator: "competition",
+    },
     open: [],
     conditions: true,
   },

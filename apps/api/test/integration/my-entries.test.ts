@@ -264,7 +264,7 @@ describe("reading entries", () => {
       assert.equal((await get(account.mikko, `/entries/${entries.sofia}`)).status, 404);
     });
 
-    it("Q47: a Competition Responsible sees an entry with its contact, but may change nothing", async () => {
+    it("BR-REG-103: a Competition Responsible sees an entry with its contact, and may change it", async () => {
       await query(
         `INSERT INTO competition_staff (id, account_id, competition_id, role, is_primary_contact)
          VALUES ($1, $2, $3, 'competition_responsible', false)`,
@@ -273,7 +273,7 @@ describe("reading entries", () => {
       const entry = await read(account.heidi, entries.iidaQueue);
       assert.ok(entry.contact);
       const { canChangeCategory, canChangeContact, canWithdraw } = entry;
-      assert.deepEqual([canChangeCategory, canChangeContact, canWithdraw], [false, false, false]);
+      assert.deepEqual([canChangeCategory, canChangeContact, canWithdraw], [true, true, true]);
     });
   });
 

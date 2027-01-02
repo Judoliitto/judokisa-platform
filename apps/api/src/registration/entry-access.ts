@@ -88,7 +88,7 @@ export async function entryScope({
   return entry && entryResource(entry, await loadRegistrants(db, entry.personIds));
 }
 
-/** The competition's managers and Administrators: the deadlines don't bind them (BR-REG-103). */
+/** The competition's own staff and Administrators: the deadlines don't bind them (BR-REG-103). */
 export function isEntryStaff(principal: Principal, competitionId: string): boolean {
   return authorize(principal, "registration.edit", { competitionId }).allowed;
 }

@@ -480,13 +480,42 @@ describe("moveEntries", () => {
       assert.deepEqual(await everything(), before);
     });
 
-    it("AC-REG-112: only the competition's managers and Administrators may move entries", async () => {
+    it("AC-REG-112: a Competition Responsible moves Veeti back, as staff", async () => {
+      await add(third, person.veeti, category.P11, "-42");
+      await done(await move([first, third], [category.P11, "-38"]));
+      await query("DELETE FROM outbound_messages");
+      await done(await move([third, first], [category.P11, "-42"], { by: account.heidi }));
+      assert.deepEqual(await classes([first, third]), ["P11 -42 registered", "P11 -42 registered"]);
+      assert.deepEqual(
+        (await audits())
+          .filter(({ actor }) => actor === account.heidi)
+          .map(({ entityId, via, onBehalfOf }) => [entityId, via, onBehalfOf])
+          .toSorted(),
+        [
+          [first, "staff", person.eetu],
+          [third, "staff", person.veeti],
+        ],
+      );
+      assert.deepEqual(
+        (await outbox()).map((row) => [row.recipient_id, JSON.parse(row.records) as unknown]),
+        [[account.sanna, { movedEntryId: [first] }]],
+      );
+    });
+
+    it("AC-REG-112: nobody but the competition's staff and Administrators may move entries", async () => {
       const before = await everything();
-      for (const by of [account.mikko, account.heidi, account.sanna])
+      for (const by of [account.mikko, account.sanna])
         assert.deepEqual(await refused(await move([first], [category.P11, "-38"], { by })), [
           403,
           "forbidden",
         ]);
+      // A Responsible of another competition.
+      await query(
+        "UPDATE competition_staff SET competition_id = $2 WHERE account_id = $1 AND competition_id = $3",
+        [account.heidi, id(204), TALVIJUDO],
+      );
+      const elsewhereOnly = await move([first], [category.P11, "-38"], { by: account.heidi });
+      assert.deepEqual(await refused(elsewhereOnly), [403, "forbidden"]);
       assert.deepEqual(await everything(), before);
       await done(await move([first], [category.P11, "-38"], { by: account.kaisa }));
     });
@@ -678,6 +707,23 @@ describe("moveEntries", () => {
         "P15 -50 registered over",
       ]);
       assert.equal(await count(category.P15), counted + 3);
+    });
+
+    it("BR-REG-107: a Competition Responsible moves what fits, and never over capacity", async () => {
+      const by = account.heidi;
+      const before = await everything();
+      const [status, code] = await refused(await move(three, target, { by }));
+      assert.deepEqual([status, code], [409, "category_full"]);
+      for (const ids of [three, [first]])
+        assert.deepEqual(await refused(await move(ids, target, { by, overCapacity: true })), [
+          403,
+          "forbidden",
+        ]);
+      const preview = await done(await move(three, target, { by, dryRun: true }));
+      assert.equal(preview.entries.filter(({ overCapacity }) => overCapacity).length, 2);
+      assert.deepEqual(await everything(), before);
+      await done(await move([first], target, { by }));
+      assert.deepEqual(await classes([first]), ["P15 -50 registered"]);
     });
 
     it("BR-REG-118: a move within a full category takes no place and keeps the mark", async () => {

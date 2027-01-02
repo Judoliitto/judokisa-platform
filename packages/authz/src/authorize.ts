@@ -232,6 +232,17 @@ export interface EntryRights {
   readonly canEdit: boolean;
   /** Promote from the waiting list by hand (`registration.manage_waitlist`, BR-REG-104). */
   readonly canPromote: boolean;
+  /** Put more entries in than there is room for (`mayExceedCapacity`, BR-REG-107). */
+  readonly canExceedCapacity: boolean;
+}
+
+/**
+ * Whether the caller may register, promote or move entries beyond the capacity of the competition
+ * or a category (BR-REG-107): a condition of those actions, not an action of its own. Going over the
+ * capacity needs the right to set it, which a Competition Responsible doesn't have (Q225).
+ */
+export function mayExceedCapacity(principal: Principal, competitionId: string): boolean {
+  return authorize(principal, "competition.edit_settings", { competitionId }).allowed;
 }
 
 /**
@@ -245,6 +256,7 @@ export function entryRights(principal: Principal, competitionId: string): EntryR
     canView: may("registration.view_all"),
     canEdit: may("registration.edit"),
     canPromote: may("registration.manage_waitlist"),
+    canExceedCapacity: mayExceedCapacity(principal, competitionId),
   };
 }
 

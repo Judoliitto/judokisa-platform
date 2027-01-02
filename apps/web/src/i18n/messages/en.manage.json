@@ -264,7 +264,7 @@
         "video": "Tatami {number}: the address must name one video."
       },
       "tatamiCount": "{count, plural, one {The competition has # tatami. The number is changed in Settings.} other {The competition has # tatami. The number is changed in Settings.}}",
-      "operatorOnly": "Only the video operator can change this",
+      "staffOnly": "Only the competition's staff can change this",
       "noAddress": "No video link",
       "noTatamiCount": "The number of tatami has not been set.",
       "playNote": "Videos load for the viewer only when they start them. Links can be replaced with recordings after the competition too.",
@@ -431,8 +431,8 @@
         "video_operator": "Video Operator"
       },
       "roleHelp": {
-        "competition_manager": "Edit all settings, publish, cancel and complete the competition. The primary contact receives replies to the competition's emails. Administrators and the Commission choose the managers and the primary contact.",
-        "competition_responsible": "Edit logistics and the referee need.",
+        "competition_manager": "Edit all settings and the video, and handle registrations. Publish, cancel and complete the competition, and publish its results. The primary contact receives replies to the competition's emails. Administrators and the Commission choose the managers and the primary contact.",
+        "competition_responsible": "Edit logistics, the referee need and the video. Change, move and withdraw registrations and promote competitors from the waiting list. Can't change other settings or publish results.",
         "judoshiai_operator": "Send results from JudoShiai on the competition day.",
         "video_operator": "Set the video links and the video page."
       },
@@ -742,7 +742,8 @@
           "title": "{code} fills up",
           "text": "{free, plural, =0 {The category has no free places.} other {The category has room for # more, and {incoming} come into it.}} Its capacity of {max} is exceeded by {over}.",
           "accept": "Move over capacity",
-          "required": "Accept going over capacity or change the category."
+          "required": "Accept going over capacity or change the category.",
+          "notAllowed": "Only a competition manager or an administrator can move entries over the maximum. Change the category or choose fewer competitors."
         },
         "summary": {
           "after": "{target} after the move: {count, plural, one {# competitor} other {# competitors}}.",
@@ -868,7 +869,7 @@
       "closed": {
         "notAllowed": {
           "title": "You can't publish results",
-          "text": "{hasOperators, select, yes {The JudoShiai operator {operators} or an administrator publishes the results. Ask one of them.} other {The competition's JudoShiai operator or an administrator publishes the results. Ask one of them.}}"
+          "text": "{hasManagers, select, yes {The competition manager {managers} or an administrator publishes the results. Ask one of them.} other {The competition manager or an administrator publishes the results. Ask one of them.}}"
         },
         "notYet": {
           "title": "Not yet",

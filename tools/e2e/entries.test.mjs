@@ -19,13 +19,16 @@ const TAMPERE = id(202);
 const POHJOINEN = id(204);
 const LAHTI = id(201);
 const AURAJOKI = id(209);
+const SAVON = id(207);
 const LEENA = id(4106);
+const HEIDI = id(4110);
 const EETU = { person: id(4001), account: id(4100), club: id(1134), p11: id(40206) };
 // Made here and removed afterwards.
 const EETU_ENTRY = id(990001);
 const STAFF_ROWS = [
-  [id(990101), TAMPERE],
-  [id(990102), POHJOINEN],
+  [id(990101), TAMPERE, LEENA, "competition_manager"],
+  [id(990102), POHJOINEN, LEENA, "competition_manager"],
+  [id(990103), TAMPERE, HEIDI, "competition_responsible"],
 ];
 
 let browser;
@@ -69,11 +72,11 @@ before(async () => {
   ]);
   before204 = { competition: competition[0], categories, entries };
 
-  for (const [staffId, competitionId] of STAFF_ROWS) {
+  for (const [staffId, competitionId, accountId, role] of STAFF_ROWS) {
     await query(
       `INSERT INTO competition_staff (id, account_id, competition_id, role)
-       VALUES ($1, $2, $3, 'competition_manager') ON CONFLICT (id) DO NOTHING`,
-      [staffId, LEENA, competitionId],
+       VALUES ($1, $2, $3, $4) ON CONFLICT (id) DO NOTHING`,
+      [staffId, accountId, competitionId, role],
     );
   }
 });
@@ -435,16 +438,29 @@ describe("the organizers' competitors", () => {
     });
   }
 
-  it("AC-REG-102: a Competition Responsible only reads", async () => {
-    // Heidi Laine is Competition Responsible of Lahden Marraskuun Judo.
-    await onTab("Heidi Laine", LAHTI, async (page) => {
-      await shown(page, "164 kilpailijaa");
-      await table(page)
-        .getByText(/@example\.com/)
-        .first()
-        .waitFor();
-      assert.equal(await page.getByRole("button", { name: /^(Muokkaa|Nosta)/ }).count(), 0);
-    });
+  it("AC-REG-102: a Competition Responsible changes an entry and withdraws it", async () => {
+    await addEetu();
+    try {
+      await onTab("Heidi Laine", TAMPERE, async (page) => {
+        await row(page, "Lehtinen Eetu")
+          .getByText(/@example\.com/)
+          .waitFor();
+        const edit = page.getByRole("button", { name: /^Muokkaa: Lehtinen Eetu/ });
+        const dialog = page.getByRole("dialog", { name: /^Lehtinen Eetu, P11 · U11 pojat/ });
+        await edit.press("Enter");
+        await dialog.getByLabel("Paino").selectOption("-34");
+        await dialog.getByRole("button", { name: "Tallenna" }).click();
+        await shown(page, "Muutokset tallennettu: Lehtinen Eetu");
+        await row(page, "Lehtinen Eetu").getByText("P11 −34 kg").waitFor();
+
+        await edit.click();
+        await page.getByRole("button", { name: "Peru ilmoittautuminen" }).click();
+        await page.getByRole("button", { name: "Kyllä, peru" }).click();
+        await shown(page, /^Ilmoittautuminen peruttu: /);
+      });
+    } finally {
+      await removeEetu();
+    }
   });
 
   it("AC-REG-103: the manager promotes Iida Lehtinen, third on the waiting list", async () => {
@@ -621,9 +637,9 @@ describe("the organizers' competitors", () => {
     }
   });
 
-  it("AC-REG-119: a Competition Responsible has no checkboxes", async () => {
-    await onTab("Heidi Laine", LAHTI, async (page) => {
-      await shown(page, "164 kilpailijaa");
+  it("BR-REG-115: nobody is selected to be moved in a completed competition", async () => {
+    await onTab("Leena Virtanen", SAVON, async (page) => {
+      await table(page).locator("tbody tr").first().waitFor();
       assert.equal(await page.getByRole("checkbox").count(), 0);
     });
   });
@@ -871,9 +887,9 @@ describe("moving entries to another class", () => {
     await dialog(page).getByLabel("Painoluokka").selectOption(weight);
   };
   const done = (page, text) => page.getByRole("status").getByText(text).waitFor();
-  const onList = (run, options) =>
+  const onList = (run, { persona = "Leena Virtanen", ...options } = {}) =>
     onTab(
-      "Leena Virtanen",
+      persona,
       TAMPERE,
       async (page) => {
         await shown(page, "kilpailijaa");
@@ -929,6 +945,17 @@ describe("moving entries to another class", () => {
         await done(page, "1 kilpailija siirretty luokkaan P11 · U11 pojat −38 kg.");
         assert.equal((await classOf(veeti)).weight_class, "-38");
       });
+      await onList(
+        async (page) => {
+          await choose(page, "Laine Veeti");
+          await open(page);
+          await target(page, EETU.p11, "-42");
+          await moveButton(page).click();
+          await done(page, "1 kilpailija siirretty luokkaan P11 · U11 pojat −42 kg.");
+          assert.equal((await classOf(veeti)).weight_class, "-42");
+        },
+        { persona: "Heidi Laine" },
+      );
     });
   });
 
@@ -1028,6 +1055,39 @@ describe("moving entries to another class", () => {
         );
         assert.equal(moved.filter(({ over_capacity }) => over_capacity).length, 2);
       });
+    });
+  });
+
+  it("BR-REG-107: a Competition Responsible can't move over capacity, and is told who can", async () => {
+    await withClasses(async () => {
+      await query("UPDATE categories SET max_entries = registered_count WHERE id = $1", [P15]);
+      const sent = [];
+      await onList(
+        async (page) => {
+          page.on("request", (request) => {
+            if (/entry-moves$/.test(request.url())) sent.push(request.postDataJSON());
+          });
+          await choose(page, "Järvinen Leevi");
+          await open(page);
+          await target(page, P15, "-50");
+          await dialog(page)
+            .getByText("Vain kilpailunjohtaja tai pääkäyttäjä voi siirtää yli enimmäismäärän.")
+            .waitFor();
+          assert.equal(await moveButton(page).isDisabled(), true);
+          assert.equal(
+            await dialog(page).getByRole("checkbox", { name: "Siirrä yli enimmäismäärän" }).count(),
+            0,
+          );
+          assert.ok(sent.every((body) => body.dryRun !== false && !body.overCapacity));
+          assert.equal((await classOf(LEEVI_ENTRY)).category_id, P13);
+          // What fits is moved.
+          await target(page, P13, "-50");
+          await moveButton(page).click();
+          await done(page, "1 kilpailija siirretty luokkaan P13");
+        },
+        { persona: "Heidi Laine" },
+      );
+      assert.equal((await classOf(LEEVI_ENTRY)).weight_class, "-50");
     });
   });
 

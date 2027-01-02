@@ -204,8 +204,11 @@ export function MoveDialog({
 
   const isWarningAccepted = plan !== null && accepted.warnings === plan.warningsKey;
   const isExcessAccepted = plan !== null && accepted.excess === plan.excessKey;
+  // A Competition Responsible moves only what fits (BR-REG-107).
+  const { canExceedCapacity } = competition.entryRights;
   const canMove =
     plan !== null &&
+    (canExceedCapacity || plan.over.length === 0) &&
     problem !== "ended" &&
     problem !== "denied" &&
     (plan.going.length > 0 || plan.unresolved.length > 0);
@@ -546,16 +549,20 @@ export function MoveDialog({
                       over: plan.over.length,
                     })}
                   </p>
-                  <Checkbox
-                    label={t("over.accept")}
-                    isSelected={isExcessAccepted}
-                    onChange={(isSelected) => {
-                      setAccepted({ ...accepted, excess: isSelected ? plan.excessKey : null });
-                    }}
-                    errorMessage={
-                      showProblems && !isExcessAccepted ? t("over.required") : undefined
-                    }
-                  />
+                  {canExceedCapacity ? (
+                    <Checkbox
+                      label={t("over.accept")}
+                      isSelected={isExcessAccepted}
+                      onChange={(isSelected) => {
+                        setAccepted({ ...accepted, excess: isSelected ? plan.excessKey : null });
+                      }}
+                      errorMessage={
+                        showProblems && !isExcessAccepted ? t("over.required") : undefined
+                      }
+                    />
+                  ) : (
+                    <p>{t("over.notAllowed")}</p>
+                  )}
                 </Notice>
               )}
               <section

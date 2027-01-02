@@ -504,7 +504,7 @@ function Closed({ state }: { state: "not_open" | "ended" | "not_allowed" }) {
   const t = useTranslations("manage.results");
   const { competition } = useManagedCompetition();
   const call = useAuthorized();
-  const [operators, setOperators] = useState("");
+  const [managers, setManagers] = useState("");
   const locale = useLocale();
   const id = competition.id;
 
@@ -519,10 +519,10 @@ function Closed({ state }: { state: "not_open" | "ended" | "not_allowed" }) {
     ).then(
       ({ data: staff }) => {
         const names = (staff?.items ?? [])
-          .filter((member) => member.role === "judoshiai_operator")
+          .filter((member) => member.role === "competition_manager")
           .map((member) => member.name);
         const format = new Intl.ListFormat(locale, { type: "disjunction" });
-        if (active) setOperators(format.format(names));
+        if (active) setManagers(format.format(names));
       },
       // The text without names says enough.
       () => undefined,
@@ -550,8 +550,8 @@ function Closed({ state }: { state: "not_open" | "ended" | "not_allowed" }) {
     <Notice tone="info" size="compact" title={t(`closed.${reason}.title`)}>
       {t(`closed.${reason}.text`, {
         date: formatDay(competition.startsOn),
-        operators,
-        hasOperators: operators ? "yes" : "no",
+        managers,
+        hasManagers: managers ? "yes" : "no",
       })}
     </Notice>
   );

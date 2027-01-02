@@ -321,6 +321,18 @@ describe("registration notifications", () => {
     assert.deepEqual(disabled, {});
   });
 
+  it("BR-REG-025: staff who registered somebody are told while they still have a role that registers", async () => {
+    const madeBy = (role: string, removedAt?: Date) => async (tx: Tx) => {
+      await add(tx, first, lauri, heidi, "staff");
+      await staff(tx, "4954", heidi, role, removedAt);
+    };
+    for (const role of ["competition_manager", "competition_responsible"]) {
+      assert.deepEqual(Object.keys(await told(changed(first), madeBy(role))), [`account:${heidi}`]);
+      assert.deepEqual(await told(changed(first), madeBy(role, clock.now())), {});
+    }
+    assert.deepEqual(await told(changed(first), madeBy("video_operator")), {});
+  });
+
   it("AC-NTF-005: a registration message renders from its records", async () => {
     await assert.rejects(
       createTransactionRunner(db.pool()).write("test.render", async (tx) => {

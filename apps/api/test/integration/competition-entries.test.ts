@@ -260,15 +260,15 @@ describe("listCompetitionEntries", () => {
         assert.equal((await all(account.kaisa, POHJOINEN, `&status=${status}`)).length, 1);
     });
 
-    it("BR-REG-103: a Competition Responsible sees that they can't change the entries", async () => {
+    it("BR-REG-103: managers and Responsibles see that they can change the entries after the deadline", async () => {
       await staff(account.heidi, "competition_responsible");
       const allowed = async (caller: string) => {
         const entry = (await all(caller, TALVIJUDO)).find((item) => item.id === SOFIA);
         return [entry?.canChangeCategory, entry?.canChangeContact, entry?.canWithdraw];
       };
       clock.set(new Date("2026-12-08T10:00:00+02:00"));
-      assert.deepEqual(await allowed(account.leena), [true, true, true]);
-      assert.deepEqual(await allowed(account.heidi), [false, false, false]);
+      for (const caller of [account.leena, account.heidi])
+        assert.deepEqual(await allowed(caller), [true, true, true]);
     });
   });
 

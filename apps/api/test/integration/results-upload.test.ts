@@ -287,51 +287,49 @@ describe("results uploads", () => {
     const setStatus = (status: string, competitionId = LAHTI) =>
       query("UPDATE competitions SET status = $1 WHERE id = $2", [status, competitionId]);
 
-    it("the operator until the competition is completed, then Administrators", async () => {
+    it("AC-RES-012: the Competition Manager until the competition is completed, then Administrators", async () => {
       const [completed, corrected] = [
         await files("completed", "2026-11-22"),
         await files("corrected", "2026-11-22"),
       ];
-      const first = await upload(account.mikko, completed, lahti());
+      const first = await upload(account.leena, completed, lahti());
       assert.equal((await outcomeOf(first, 201)).outcome, "published");
 
-      assert.deepEqual(await problemOf(await upload(account.leena, corrected, lahti()), 403), [
+      assert.deepEqual(await problemOf(await upload(account.heidi, corrected, lahti()), 403), [
         "forbidden",
       ]);
-      for (const viewer of [account.leena, account.heidi]) {
-        const seen = await list(viewer, LAHTI);
-        assert.deepEqual(
-          seen.items.map((one) => [one.publishedBy?.name, one.isShown]),
-          [["Mikko Rantanen", true]],
-        );
-        assert.equal(seen.uploadState, "not_allowed");
-      }
-      assert.equal((await list(account.mikko, LAHTI)).uploadState, "open");
+      const seenByHeidi = await list(account.heidi, LAHTI);
+      assert.deepEqual(
+        seenByHeidi.items.map((one) => [one.publishedBy?.name, one.isShown]),
+        [["Leena Virtanen", true]],
+      );
+      assert.equal(seenByHeidi.uploadState, "not_allowed");
+      assert.equal((await list(account.leena, LAHTI)).uploadState, "open");
 
       await setStatus("completed");
       const before = await state();
       for (const dryRun of [false, true]) {
-        const late = await upload(account.mikko, corrected, lahti({ dryRun }));
+        const late = await upload(account.leena, corrected, lahti({ dryRun }));
         assert.deepEqual(await problemOf(late, 403), ["forbidden"]);
       }
       assert.equal(await state(), before);
-      const seen = await list(account.mikko, LAHTI);
+      const seen = await list(account.leena, LAHTI);
       assert.deepEqual([seen.items.length, seen.uploadState], [1, "ended"]);
 
       assert.equal((await list(account.kaisa, LAHTI)).uploadState, "open");
-      // Later than Mikko's: the history is in the order of the times.
+      // Later than Leena's: the history is in the order of the times.
       const later = testClock(new Date(clock.now().getTime() + 1000));
       await outcomeOf(await upload(account.kaisa, corrected, lahti({ at: later })), 201);
       assert.deepEqual(
         (await list(account.leena, LAHTI)).items.map((one) => [one.publishedBy?.name, one.isShown]),
         [
           ["Kaisa Nieminen", true],
-          ["Mikko Rantanen", false],
+          ["Leena Virtanen", false],
         ],
       );
     });
 
-    it("not before the first day, or for a draft or cancelled competition", async () => {
+    it("AC-RES-012: not before the first day, or for a draft or cancelled competition", async () => {
       const content = await files("completed", "2026-11-22");
       const refusedFor = async (accountId: string, options: Options) => {
         for (const dryRun of [false, true]) {
@@ -343,19 +341,19 @@ describe("results uploads", () => {
       await refusedFor(account.kaisa, { competitionId: ROVANIEMI });
       // The day changes in Finland, not in UTC.
       const eve = testClock(new Date("2026-11-21T23:59:59+02:00"));
-      await refusedFor(account.mikko, lahti({ at: eve }));
-      assert.equal((await list(account.mikko, LAHTI, "", eve)).uploadState, "not_open");
+      await refusedFor(account.leena, lahti({ at: eve }));
+      assert.equal((await list(account.leena, LAHTI, "", eve)).uploadState, "not_open");
       const midnight = testClock(new Date("2026-11-22T00:00:00+02:00"));
       await outcomeOf(
-        await upload(account.mikko, content, lahti({ at: midnight, dryRun: true })),
+        await upload(account.leena, content, lahti({ at: midnight, dryRun: true })),
         200,
       );
 
       await setStatus("draft");
-      await refusedFor(account.mikko, lahti());
+      await refusedFor(account.leena, lahti());
       await setStatus("cancelled");
       await refusedFor(account.kaisa, lahti());
-      assert.deepEqual(await problemOf(await upload(account.mikko, content, lahti()), 403), [
+      assert.deepEqual(await problemOf(await upload(account.leena, content, lahti()), 403), [
         "forbidden",
       ]);
       assert.deepEqual(await storedFiles(), []);
@@ -434,7 +432,7 @@ describe("results uploads", () => {
     it("the right is checked again when the results are to be shown", async () => {
       const content = await files("completed", "2026-11-22");
       for (const [accountId, status, answer] of [
-        [account.mikko, "completed", [403, "forbidden"]],
+        [account.leena, "completed", [403, "forbidden"]],
         [account.kaisa, "cancelled", [409, "results_not_open"]],
       ] as const) {
         await setStatus("published");
@@ -774,7 +772,7 @@ describe("results uploads", () => {
         const other = await upload(account.kaisa, await files("completed"), { at, storage: stuck });
         assert.equal(other.status, 201);
       });
-      const slow = await upload(account.mikko, await files("completed", "2026-11-22"), {
+      const slow = await upload(account.leena, await files("completed", "2026-11-22"), {
         competitionId: LAHTI,
         accept: ["unlinked_competitor", "unmatched_class"],
         transactions,

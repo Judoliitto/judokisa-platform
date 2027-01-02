@@ -25,7 +25,7 @@ export const changesOpen = (
 ): boolean => changesCloseAt !== null && !deadlinePassed(changesCloseAt, now);
 
 /**
- * Why the entry can't be changed now, or null. `staff` are the competition's managers and
+ * Why the entry can't be changed now, or null. `staff` are the competition's own staff and
  * Administrators, whom the deadlines don't bind (BR-REG-103). `contactOnly`: nothing but the
  * contact details changes.
  */
