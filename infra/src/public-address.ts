@@ -38,8 +38,8 @@ export function createServer(
       architectures: ["arm64"],
       handler: settings.handler,
       code: new asset.AssetArchive(files),
-      // One whole processor (#1083).
-      memorySize: 1769,
+      // The website has one whole processor. The API was as fast with less (ADR-0007, #1083).
+      memorySize: use === "web" ? 1769 : 1024,
       // Less than the 30 seconds that API Gateway waits.
       timeout: 25,
       loggingConfig: { logFormat: "JSON", logGroup: settings.logs.name },

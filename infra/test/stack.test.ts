@@ -133,8 +133,8 @@ for (const environment of environments) {
   });
 }
 
-// 1769 MB gives a function one whole processor, which shortens a cold start (#1083).
-test("the website and the API have a whole processor, and the database functions keep 512 MB", async () => {
+// 1769 MB gives a function one whole processor. Only the website gained from it (ADR-0007, #1083).
+test("the website has a whole processor, the API 1024 MB and the database functions 512 MB", async () => {
   for (const environment of environments) {
     const resources = await offlineStack(environment);
     const sizes = Object.fromEntries(
@@ -143,7 +143,7 @@ test("the website and the API have a whole processor, and the database functions
         .map(({ name, props }) => [name, props.memorySize]),
     );
     assert.deepEqual(sizes, {
-      api: 1769,
+      api: 1024,
       web: 1769,
       "database-check": 512,
       "site-check": 128,

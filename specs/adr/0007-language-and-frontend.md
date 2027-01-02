@@ -172,8 +172,16 @@ The 1.75 s is the page-speed target of 2.5 s less about 0.75 s for showing the p
 | 1769 MB and JSON (#1083) | 1.91 s | 0.15 to 0.25 s |
 
 - **#1082 helped:** the logs show the API's median start going from 851 to 449 ms (23 cold starts). The website's stayed at 334 ms. Other changes were deployed between the first two page timings, so not all of that difference need be from #1082.
-- **1769 MB hasn't been shown to help.** 0.13 s between one cold page and another is within what chance can give, and less than the 0.3 to 0.8 s expected. The start and run times at 1769 MB haven't been read from the logs.
-- **Recommendation, not yet decided:** keep 1769 MB until those logs are read (the query is on [#1083](https://github.com/Judoliitto/judokisa-platform/issues/1083)). It costs nothing within the free tier at today's traffic. Go back to 1024 MB if the website's start and first run, and the API's, are about as long as before.
+- **The logs at 1769 MB** (read 2.1.2027; medians, with the 1024 MB figures before them):
+
+  | Function | Cold starts | Start | First run | Warm run |
+  |---|---|---|---|---|
+  | API | 93 and 33 | 889 and 442 ms | 275 and 278 ms | 8.5 and 8.7 ms |
+  | Website | 32 and 11 | 332 and 326 ms | 537 and 323 ms | 78 and 48 ms |
+
+- **The API gained nothing.** Its 889 ms at 1024 MB seems to include starts from before #1082: after #1082 the median was already 449 ms at 1024 MB. Its first and warm runs didn't change.
+- **The website's runs got about 40 % shorter,** with the same start. Memory may explain only a part: caching (#1067), smaller texts (#1064), split JavaScript (#1065) and the fonts (#1116) changed between the two groups too, and there are only 11 cold starts at 1769 MB.
+- **Decided 2.1.2027:** the API goes back to 1024 MB, and the website stays at 1769 MB (#1083).
 - The cold page is still over 1.75 s, so step 3 remains open.
 
 ## To verify in slice 0
