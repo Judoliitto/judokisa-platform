@@ -69,7 +69,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
   - erasing contact details 3 months after a competition: `AC-PRV-001`, slice 11 (#959). The job runner exists.
 - **The API as a product, after the pilot (8a to 8e):** registering apps and getting keys without us, terms of use, "Sign in with Judokisa" and write access (§4.19).
 - **Following** in two tiers (§4.18), with its Omat blocks and "Show only followed". Needs a feature spec.
-- **Live results and match list** (F2, needs ADR-0006), including `AC-CMP-021` and "match coming up" notifications.
+- **Live results and match list** (F2, needs ADR-0006), including `AC-CMP-021`, "match coming up" notifications and the front page's "Käynnissä nyt" card.
 - **Organizer tools:** the Excel export (`AC-REG-121`), moving an entry into a full category (`AC-REG-015`), registering and promoting over capacity (`AC-REG-106`), licence checks (`AC-REG-108`), late entries, adding and removing entries, closing registration by hand, Analyze.
 - **Competition setup:** copying the previous edition (`AC-CMP-007`), info pages and their editor, content blocks on the video page, NTF-CMP-002 and NTF-CMP-003.
 - **Bulk, kata and team registration** (F5).
