@@ -1,6 +1,7 @@
 // Who an entry concerns, shared by the notifications about entries. Only active
 // accounts are found. Whoever acts for someone else is found only while they still may
 // (BR-AUTH-021, hard rule 4).
+import { grantsOf } from "@judokisa/authz";
 import type { Tx } from "@judokisa/db";
 import { effectiveDelegation } from "../delegations/effective.ts";
 import { ageOn } from "../principal.ts";
@@ -18,6 +19,11 @@ export interface EntryRecipient {
   readonly entryId: string | null;
 }
 type Row = EntryAccount & { birth: string | null } & Record<string, unknown>;
+
+/** The roles on a competition that let their holder register anyone in it (BR-REG-025). */
+const REGISTERING_ROLES = [...grantsOf("registration.create")].flatMap(([role, scope]) =>
+  scope === "competition" ? [role] : [],
+);
 
 /** By the exact date of birth. An unknown one counts as a minor. */
 const isMinor = (birth: string | null, today: string) => (ageOn(birth, today) ?? 0) < 18;
@@ -88,7 +94,7 @@ export async function registrants(tx: Tx, entryIds: readonly string[], today: st
             (EXISTS (
               SELECT 1 FROM competition_staff s
                WHERE s.account_id = a.id AND s.competition_id = e.competition_id
-                 AND s.role = 'competition_manager' AND s.removed_at IS NULL)
+                 AND s.role = ANY($3::text[]) AND s.removed_at IS NULL)
              OR EXISTS (
               SELECT 1 FROM federation_roles f
                WHERE f.account_id = a.id AND f.role = 'administrator')) AS staff
@@ -98,7 +104,7 @@ export async function registrants(tx: Tx, entryIds: readonly string[], today: st
        JOIN accounts a ON a.id = e.registered_by_account_id AND a.status = 'active'
        LEFT JOIN local_identities i ON i.id = a.local_subject
       WHERE e.id = ANY($1::uuid[])`,
-    [entryIds, today],
+    [entryIds, today, REGISTERING_ROLES],
   );
   return rows.map((row) => ({ ...row, minor: isMinor(row.birth, today) }));
 }

@@ -264,7 +264,7 @@
         "video": "Tatami {number}: osoitteen pitää viitata yhteen videoon."
       },
       "tatamiCount": "{count, plural, one {Kilpailussa on # tatami. Tatamien määrää muutetaan Asetuksissa.} other {Kilpailussa on # tatamia. Tatamien määrää muutetaan Asetuksissa.}}",
-      "operatorOnly": "Vain videovastaava voi muuttaa tätä.",
+      "staffOnly": "Vain kilpailun henkilöstö voi muuttaa tätä.",
       "noAddress": "Ei videolinkkiä",
       "noTatamiCount": "Tatamien määrää ei ole asetettu.",
       "playNote": "Videot latautuvat katsojalle vasta, kun hän käynnistää ne. Linkkejä voi vaihtaa tallenteisiin myös kilpailun jälkeen.",
@@ -431,8 +431,8 @@
         "video_operator": "videovastaavaksi"
       },
       "roleHelp": {
-        "competition_manager": "Muokkaavat kaikkia asetuksia, julkaisevat, peruvat ja päättävät kilpailun. Ensisijainen yhteyshenkilö saa vastaukset kilpailun sähköposteihin. Kilpailunjohtajat ja yhteyshenkilön valitsevat pääkäyttäjät ja komissio.",
-        "competition_responsible": "Muokkaavat logistiikkaa ja tuomaritarvetta.",
+        "competition_manager": "Muokkaavat kaikkia asetuksia ja videota ja hoitavat ilmoittautumisia. Julkaisevat, peruvat ja päättävät kilpailun ja julkaisevat sen tulokset. Ensisijainen yhteyshenkilö saa vastaukset kilpailun sähköposteihin. Kilpailunjohtajat ja yhteyshenkilön valitsevat pääkäyttäjät ja komissio.",
+        "competition_responsible": "Muokkaavat logistiikkaa, tuomaritarvetta ja videota. Muuttavat, siirtävät ja peruvat ilmoittautumisia ja nostavat kilpailijoita jonosta. Eivät muuta muita asetuksia eivätkä julkaise tuloksia.",
         "judoshiai_operator": "Lähettävät tulokset JudoShiaista kilpailupäivänä.",
         "video_operator": "Asettavat videolinkit ja videosivun."
       },
@@ -742,7 +742,8 @@
           "title": "Sarja {code} täyttyy",
           "text": "{free, plural, =0 {Sarjassa ei ole vapaita paikkoja.} one {Sarjassa on # vapaa paikka, ja siihen siirtyy {incoming}.} other {Sarjassa on # vapaata paikkaa, ja siihen siirtyy {incoming}.}} Enimmäismäärä {max} ylittyy {over} kilpailijalla.",
           "accept": "Siirrä yli enimmäismäärän",
-          "required": "Hyväksy ylitys tai vaihda sarja."
+          "required": "Hyväksy ylitys tai vaihda sarja.",
+          "notAllowed": "Vain kilpailunjohtaja tai pääkäyttäjä voi siirtää yli enimmäismäärän. Vaihda sarja tai valitse vähemmän kilpailijoita."
         },
         "summary": {
           "after": "{target} siirron jälkeen: {count, plural, one {# kilpailija} other {# kilpailijaa}}.",
@@ -868,7 +869,7 @@
       "closed": {
         "notAllowed": {
           "title": "Et voi julkaista tuloksia",
-          "text": "{hasOperators, select, yes {Tulokset julkaisee JudoShiai-operaattori {operators} tai pääkäyttäjä. Pyydä jompaakumpaa.} other {Tulokset julkaisee kilpailun JudoShiai-operaattori tai pääkäyttäjä. Pyydä jompaakumpaa.}}"
+          "text": "{hasManagers, select, yes {Tulokset julkaisee kilpailunjohtaja {managers} tai pääkäyttäjä. Pyydä jompaakumpaa.} other {Tulokset julkaisee kilpailunjohtaja tai pääkäyttäjä. Pyydä jompaakumpaa.}}"
         },
         "notYet": {
           "title": "Ei vielä",

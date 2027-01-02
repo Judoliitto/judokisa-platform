@@ -1,7 +1,7 @@
 // moveEntries (features/registration-organizers.md BR-REG-115 to BR-REG-119): staff move several
 // individual entries to one weight class, all of them or none. The number of queries doesn't
 // depend on the number of entries.
-import type { AccountPrincipal } from "@judokisa/authz";
+import { mayExceedCapacity, type AccountPrincipal } from "@judokisa/authz";
 import { uuidv7Generator, type Tx } from "@judokisa/db";
 import { appendAudits } from "../audit.ts";
 import { version } from "../competitions/version.ts";
@@ -348,6 +348,10 @@ export async function moveEntries(context: RequestContext): Promise<ApiResult> {
     dryRun: parseDryRun(query),
     move: parseEntryMove(body),
   };
+  // A dry run only reports, whatever it says. Not for a Competition Responsible (BR-REG-107).
+  const { competitionId, dryRun, move } = request;
+  if (move.overCapacity && !dryRun && !mayExceedCapacity(principal, competitionId))
+    throw problem(403, "forbidden");
   try {
     return {
       body: await services.transactions.write("entry.move", (tx) => run(services, request, tx)),

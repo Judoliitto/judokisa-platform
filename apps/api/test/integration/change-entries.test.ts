@@ -1247,6 +1247,24 @@ describe("changing, withdrawing and promoting entries", () => {
       ]);
     });
 
+    it("BR-REG-104, BR-REG-107: a Competition Responsible promotes while a place is free, never over capacity", async () => {
+      await manual(1);
+      await staff(account.jari, "competition_responsible");
+      await saved(await promote(account.jari, queue.iida));
+      assert.deepEqual(messages("entriesPromoted")[`account:${account.sanna}`], {
+        entryId: [queue.iida],
+      });
+      assert.deepEqual(
+        (await audits("entry_promoted")).map(({ actor, via }) => [actor, via]),
+        [[account.jari, "staff"]],
+      );
+      assert.deepEqual(await refused(await promote(account.jari, queue.riku)), [
+        409,
+        "no_free_place",
+      ]);
+      assert.deepEqual(await promoted(), [queue.iida]);
+    });
+
     it("BR-REG-104: no free place in the competition or in the category is 409 no_free_place", async () => {
       await manual(0);
       assert.deepEqual(await refused(await promote(account.heidi, queue.iida)), [
@@ -1311,9 +1329,9 @@ describe("changing, withdrawing and promoting entries", () => {
       assert.deepEqual(await promoted(), [queue.iida]);
     });
 
-    it("BR-REG-104: a Competition Responsible, another competition's manager and the registrant are refused", async () => {
+    it("BR-REG-104: another competition's staff and the registrant are refused", async () => {
       await set(POHJOINEN, "waitlist_promotion = 'manual', max_entries = NULL");
-      await staff(account.jari, "competition_responsible");
+      await staff(account.jari, "competition_responsible", TALVIJUDO);
       await staff(account.leena, "competition_manager", TALVIJUDO);
       const ifMatch = '"1"';
       for (const caller of [account.jari, account.leena, account.sanna, account.iida])
@@ -1406,16 +1424,43 @@ describe("changing, withdrawing and promoting entries", () => {
       );
     });
 
-    it("AC-REG-102: a Competition Responsible is denied with 403", async () => {
+    it("AC-REG-102: a Competition Responsible moves him back, and withdraws him as staff", async () => {
+      await staff(account.leena, "competition_manager");
       await staff(account.heidi, "competition_responsible");
       const entryId = await registerEetu();
       clock.set(new Date("2026-12-08T10:00:00+02:00"));
-      for (const response of [
-        await update(account.heidi, entryId, { weightClass: "-34" }),
-        await withdraw(account.heidi, entryId),
-      ])
-        assert.deepEqual(await refused(response), [403, "forbidden"]);
-      // They can't see an entry of another competition: the same as one that doesn't exist.
+      await saved(await update(account.leena, entryId, { weightClass: "-34" }));
+      // The audit log is read in the order of time.
+      clock.set(new Date("2026-12-08T10:01:00+02:00"));
+      sent = [];
+      const entry = await saved(await update(account.heidi, entryId, { weightClass: "-30" }));
+      assert.deepEqual([entry.category.code, entry.weightClass], ["P11", "-30"]);
+      assert.deepEqual(
+        [entry.canChangeCategory, entry.canChangeContact, entry.canWithdraw],
+        [true, true, true],
+      );
+      assert.deepEqual(messages("entriesChanged")[`account:${account.sanna}`], {
+        changedEntryId: [entryId],
+      });
+      sent = [];
+      assert.equal((await saved(await withdraw(account.heidi, entryId))).status, "withdrawn");
+      assert.deepEqual(messages("entriesChanged")[`account:${account.sanna}`], {
+        withdrawnEntryId: [entryId],
+      });
+      // Only the registrant side's late withdrawal is told to the managers (NTF-REG-004).
+      assert.deepEqual(messages("entriesWithdrawnLate"), {});
+      const asStaff = async (action: string) =>
+        (await audits(action)).map(({ actor, via, onBehalfOf }) => [actor, via, onBehalfOf]);
+      assert.deepEqual(await asStaff("entry_changed"), [
+        [account.leena, "staff", person.eetu],
+        [account.heidi, "staff", person.eetu],
+      ]);
+      assert.deepEqual(await asStaff("entry_withdrawn"), [[account.heidi, "staff", person.eetu]]);
+    });
+
+    it("AC-REG-102: a Competition Responsible changes nothing in another competition", async () => {
+      await staff(account.heidi, "competition_responsible");
+      // The same as an entry that doesn't exist.
       const ifMatch = '"1"';
       for (const hidden of [queue.iida, id(4799)])
         for (const response of [
@@ -1423,8 +1468,30 @@ describe("changing, withdrawing and promoting entries", () => {
           await withdraw(account.heidi, hidden, { ifMatch }),
         ])
           assert.deepEqual(await refused(response), [404, "not_found"]);
-      assert.deepEqual(await statuses([entryId]), ["registered"]);
       assert.deepEqual(sent, []);
+    });
+
+    it("BR-REG-103: a Competition Responsible changes their child's entry as the guardian until the deadline, then as staff", async () => {
+      await staff(account.sanna, "competition_responsible");
+      const entryId = await registerEetu();
+      await saved(await update(account.sanna, entryId, { weightClass: "-34" }));
+      clock.set(new Date("2026-12-08T10:00:00+02:00"));
+      await saved(await update(account.sanna, entryId, { weightClass: "-30" }));
+      assert.deepEqual(
+        (await audits("entry_changed")).map(({ via }) => via),
+        ["guardian", "staff"],
+      );
+    });
+
+    it("BR-REG-107: a Competition Responsible can't change an entry into a full category", async () => {
+      await staff(account.heidi, "competition_responsible");
+      const entryId = await registerEetu();
+      await limitCategory(category.P13, (await count("categories", category.P13)) ?? 0);
+      const patch = { categoryId: category.P13, weightClass: "-34", acceptWarnings: true };
+      assert.deepEqual(await refused(await update(account.heidi, entryId, patch)), [
+        409,
+        "category_full",
+      ]);
     });
 
     it("BR-REG-103: a manager changes any field and withdraws until the competition is completed", async () => {
@@ -1641,6 +1708,29 @@ describe("changing, withdrawing and promoting entries", () => {
         ]);
       });
     });
+  });
+
+  it("BR-REG-107: a Competition Responsible registers while there is room, then onto the waiting list", async () => {
+    await query(
+      `INSERT INTO competition_staff (id, account_id, competition_id, role, is_primary_contact)
+       VALUES ($1, $2, $3, 'competition_responsible', false)`,
+      [randomUUID(), account.heidi, TALVIJUDO],
+    );
+    const entry = { ...eetu, weightClass: "-30" };
+    const first = await register(account.heidi, TALVIJUDO, { ...entry, categoryId: category.P11 });
+    assert.equal(first.status, "registered");
+    const [row] = await query("SELECT registered_via AS via FROM entries WHERE id = $1", [
+      first.id,
+    ]);
+    assert.deepEqual(row, { via: "staff" });
+    await limitCategory(category.P13, (await count("categories", category.P13)) ?? 0);
+    const second = await register(account.heidi, TALVIJUDO, {
+      ...entry,
+      weightClass: "-34",
+      categoryId: category.P13,
+      acceptWarnings: true,
+    });
+    assert.equal(second.status, "waitlisted");
   });
 
   describe("who may change an entry", () => {

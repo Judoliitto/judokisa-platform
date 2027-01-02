@@ -191,8 +191,8 @@ export async function loadEntryViews(
     const entry = facts.get(entryId);
     const row = detailsById.get(entryId);
     if (!entry || !row) return [];
-    // canChange* and canWithdraw are for those who may edit the entry at all: a Competition
-    // Responsible only sees it (Q47).
+    // canChange* and canWithdraw are for those who may edit the entry at all, not for everyone who
+    // sees it.
     const resource = entryResource(entry, registrants);
     const mayEdit = authorize(principal, "registration.edit", resource).allowed;
     const stored: StoredEntry = {

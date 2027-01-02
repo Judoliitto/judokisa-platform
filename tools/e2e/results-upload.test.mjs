@@ -12,12 +12,13 @@ import { chromium } from "playwright";
 import { localEnv, port } from "../dev/lib.mjs";
 import { layoutProblems, setTextSize } from "./checks.mjs";
 import { resultsDatabase } from "./results-db.mjs";
+import { choosePersona } from "./sign-in.mjs";
 
 const origin = `http://localhost:${String(port(localEnv(), "JUDOKISA_WEB_PORT"))}`;
 const id = (number) => `0193a5c0-0000-7000-8000-${String(number).padStart(12, "0")}`;
 const SAVON = id(207);
-const MIKKO = id(4103);
 const LEENA = id(4106);
+const HEIDI = id(4110);
 // Made here and removed afterwards.
 const COPY = id(990661);
 const NAME = "Savon Judo 2026 (testi: julkaisu)";
@@ -60,7 +61,7 @@ async function thirdPlaces(results, name) {
   return (await response.json()).summary.thirdPlaces;
 }
 
-/** A published copy of Savon Judo 2026 and its categories, with Mikko as its JudoShiai operator. */
+/** A published copy of Savon Judo 2026 and its categories, with Leena as its manager and Heidi as its Responsible. */
 async function makeCopy() {
   const { rows } = await db.query("SELECT * FROM competitions WHERE id = $1", [SAVON]);
   await db.insert("competitions", {
@@ -87,8 +88,8 @@ async function makeCopy() {
     }
   }
   for (const [staffId, accountId, role] of [
-    [id(9906601), MIKKO, "judoshiai_operator"],
-    [id(9906602), LEENA, "competition_manager"],
+    [id(9906601), LEENA, "competition_manager"],
+    [id(9906602), HEIDI, "competition_responsible"],
   ]) {
     await db.query(
       `INSERT INTO competition_staff (id, account_id, competition_id, role)
@@ -145,7 +146,7 @@ async function resultsTab(persona, competitionId, run, { viewport, text } = {}) 
     const page = await context.newPage();
     if (text) await setTextSize(page, text);
     await page.goto(origin + "/kirjaudu", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: persona }).click();
+    await choosePersona(page, persona);
     await page.waitForURL(origin + "/omat");
     await page.goto(address(competitionId), { waitUntil: "networkidle" });
     await run(page);
@@ -247,7 +248,7 @@ describe("publishing results", () => {
   });
 
   it("AC-RES-014 files that can't be used are refused with what to do", async () => {
-    await resultsTab("Mikko Rantanen", COPY, async (page) => {
+    await resultsTab("Leena Virtanen", COPY, async (page) => {
       await choose(page, files("invalid-no-matches"));
       await page.getByText("Tuloksia ei julkaistu: ottelut puuttuvat").waitFor();
       await page.getByText("Rastita Tee tilastot ja tallenna kansio").waitFor();
@@ -263,7 +264,7 @@ describe("publishing results", () => {
   });
 
   it("AC-RES-015 files that need a second look come with warnings", async () => {
-    await resultsTab("Mikko Rantanen", COPY, async (page) => {
+    await resultsTab("Leena Virtanen", COPY, async (page) => {
       await choose(page, files("invalid-stale-matches"));
       await page.getByText(/^P15[ -]+50: sijoitukset ja ottelut eivät täsmää$/).waitFor();
       await page.getByRole("button", { name: "Valitse muut tiedostot" }).press("Enter");
@@ -312,7 +313,7 @@ describe("publishing results", () => {
   });
 
   it("says that it doesn't know, when the connection drops while publishing", async () => {
-    await resultsTab("Mikko Rantanen", COPY, async (page) => {
+    await resultsTab("Leena Virtanen", COPY, async (page) => {
       await choose(page, files("completed"));
       await heading(page, "Tarkista ennen julkaisua").waitFor();
       // The connection is gone for publishing and for reading the list after it.
@@ -329,7 +330,7 @@ describe("publishing results", () => {
   });
 
   it("asks to check again when someone else published first", async () => {
-    await resultsTab("Mikko Rantanen", COPY, async (page) => {
+    await resultsTab("Leena Virtanen", COPY, async (page) => {
       await page.route("**/results-uploads", (route) =>
         route.request().method() === "POST"
           ? route.fulfill({ status: 412, json: { code: "version_mismatch" } })
@@ -344,10 +345,10 @@ describe("publishing results", () => {
     });
   });
 
-  it("shows the manager the history and who can publish", async () => {
-    await resultsTab("Leena Virtanen", COPY, async (page) => {
+  it("AC-RES-012: a Competition Responsible sees the history and who can publish", async () => {
+    await resultsTab("Heidi Laine", COPY, async (page) => {
       await page.getByText("Et voi julkaista tuloksia").waitFor();
-      await page.getByText("JudoShiai-operaattori Mikko Rantanen tai pääkäyttäjä").waitFor();
+      await page.getByText("kilpailunjohtaja Leena Virtanen tai pääkäyttäjä").waitFor();
       await page.getByRole("table", { name: "Tulosten julkaisut, uusin ensin" }).waitFor();
       assert.equal(await page.getByRole("button", { name: "Valitse tiedostot" }).count(), 0);
     });
@@ -359,7 +360,7 @@ describe("publishing results", () => {
       [320, 200],
     ]) {
       await resultsTab(
-        "Mikko Rantanen",
+        "Leena Virtanen",
         COPY,
         async (page) => {
           const problems = async () => {
@@ -385,7 +386,7 @@ describe("publishing results", () => {
 
   // Last: it reads what the tests above left published in the copy.
   it("AC-RES-001: the published results show places 1–3 of every class", async () => {
-    await resultsTab("Mikko Rantanen", COPY, async (page) => {
+    await resultsTab("Leena Virtanen", COPY, async (page) => {
       await page.getByRole("link", { name: "Näytä julkiset tulokset" }).click();
       await page.waitForURL(/\/kilpailut\/savon-judo-2026-testi-julkaisu\/tulokset$/);
       await page.goto(`${page.url()}?sarja=kaikki`, { waitUntil: "networkidle" });

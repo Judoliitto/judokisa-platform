@@ -69,7 +69,7 @@ export function entryRows(
 
 /**
  * The entries the caller may move to another class (BR-REG-115), as a set of IDs: registered and
- * waitlisted individual ones, for the competition's managers and Administrators (`canEdit`, the
+ * waitlisted individual ones, for the competition's own staff and Administrators (`canEdit`, the
  * grants of `registration.move`) while the competition is neither completed nor cancelled.
  */
 export function movableEntries(

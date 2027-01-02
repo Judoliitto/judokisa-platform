@@ -86,10 +86,10 @@ function VideoReadOnly({ competition }: { competition: ManagedCompetition }) {
 
   return (
     <div className="mx-auto flex max-w-page flex-col gap-8 px-4 py-8 lg:px-10">
-      <SectionFrame id="video-layout" title={t("layoutHeading")} note={t("operatorOnly")}>
+      <SectionFrame id="video-layout" title={t("layoutHeading")} note={t("staffOnly")}>
         <ReadOnlyField label={t("layoutLabel")} value={t(layout)} emptyText="" />
       </SectionFrame>
-      <SectionFrame id="video-links" title={t("linksHeading")} note={t("operatorOnly")}>
+      <SectionFrame id="video-links" title={t("linksHeading")} note={t("staffOnly")}>
         {tatami.length === 0 ? (
           <p>{t("noTatamiCount")}</p>
         ) : (

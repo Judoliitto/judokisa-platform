@@ -19,6 +19,7 @@ import {
   hasPersonCapability,
   isCompetitionRole,
   isFederationRole,
+  mayExceedCapacity,
   type AccountPrincipal,
   type Principal,
   type ResourceFacts,
@@ -295,12 +296,18 @@ describe("principal restrictions (authorization.md §3)", () => {
       });
       return decision.allowed || decision.reason;
     };
-    const operator = principalWith("judoshiai_operator");
-    assert.equal(decide(operator, "results.upload", false), true);
+    const uploaders = (["competition_manager", "judoshiai_operator"] as const).map(principalWith);
+    for (const uploader of uploaders) assert.equal(decide(uploader, "results.upload", false), true);
+    assert.equal(
+      decide(principalWith("competition_responsible"), "results.upload", false),
+      "not_granted",
+    );
     // Unknown is never read as "not ended".
     for (const ended of [true, undefined]) {
-      assert.equal(decide(operator, "results.upload", ended), "competition_ended");
-      assert.equal(decide(operator, "results.view_upload_status", ended), true);
+      for (const uploader of uploaders) {
+        assert.equal(decide(uploader, "results.upload", ended), "competition_ended");
+        assert.equal(decide(uploader, "results.view_upload_status", ended), true);
+      }
       assert.equal(decide(principalWith("administrator"), "results.upload", ended), true);
       for (const action of ["results.upload", "results.view_upload_status"]) {
         assert.equal(decide(resultsClient, action, ended), "competition_ended");
@@ -372,6 +379,8 @@ describe("principal restrictions (authorization.md §3)", () => {
       canView: "registration.view_all",
       canEdit: "registration.edit",
       canPromote: "registration.manage_waitlist",
+      // Not an action of its own: whoever sets the capacity may go over it (BR-REG-107).
+      canExceedCapacity: "competition.edit_settings",
     };
     for (const role of roleIds) {
       // `own` and `club` grants are about single entries, not every entry of the competition.
@@ -422,11 +431,11 @@ describe("principal restrictions (authorization.md §3)", () => {
       Object.entries(editRights(principal, COMPETITION_A))
         .filter(([, may]) => may)
         .map(([part]) => part);
-    const settings = ["canEditSettings", "canEditLogistics"];
+    const settings = ["canEditSettings", "canEditLogistics", "canEditVideo"];
     const expected: Record<string, string[]> = {
-      administrator: [...settings, "canEditVideo", "canChangeKvLevel", "canChangeStatus"],
+      administrator: [...settings, "canChangeKvLevel", "canChangeStatus"],
       competition_manager: [...settings, "canChangeStatus"],
-      competition_responsible: ["canEditLogistics"],
+      competition_responsible: ["canEditLogistics", "canEditVideo"],
       video_operator: ["canEditVideo"],
     };
     for (const role of roleIds) {
@@ -441,6 +450,34 @@ describe("principal restrictions (authorization.md §3)", () => {
       assert.equal(editRights(both, COMPETITION_A).canChangeKvLevel, true, role);
       assert.equal(editRights(both, COMPETITION_B).canChangeKvLevel, false, role);
     }
+  });
+
+  it("BR-REG-107: only Competition Managers and Administrators go over capacity", () => {
+    for (const role of roleIds) {
+      const principal = principalWith(role);
+      const everywhere = role === "administrator";
+      const own = everywhere || role === "competition_manager";
+      assert.equal(mayExceedCapacity(principal, COMPETITION_A), own, role);
+      assert.equal(mayExceedCapacity(principal, COMPETITION_B), everywhere, role);
+    }
+  });
+
+  it("Q225: what a Competition Responsible is still refused on their own competition", () => {
+    for (const action of [
+      "registration.remove",
+      "registration.analyze",
+      "registration.set_open_state",
+      "competitor_license.mark_checked",
+      "competition.edit_settings",
+      "competition.change_status",
+      "competition_staff.assign",
+      "results.upload",
+    ])
+      assert.deepEqual(
+        authorize(principalWith("competition_responsible"), action, inside),
+        { allowed: false, reason: "not_granted" },
+        action,
+      );
   });
 
   it("a teen cannot manage their own club memberships before 13, and can at 13", () => {

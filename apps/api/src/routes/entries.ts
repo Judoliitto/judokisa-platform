@@ -1,7 +1,7 @@
 // Entries (features/registration.md §4). Reading one entry is `registration.view`: the caller
 // covers it through a participant (`own`, `club`), its competition (`competition`) or `all`
 // (authorization.md §5.1). Everyone else gets the same 404 as for an ID that does not exist.
-// Who sees an entry but may not change it, such as a Competition Responsible, gets 403 (§10).
+// Who sees an entry but may not change it gets 403 (§10).
 import { managedScope } from "../competitions/managed-http.ts";
 import { listCompetitionEntries } from "../registration/competition-entries.ts";
 import { createEntries, createEntriesScope } from "../registration/create-entries.ts";
@@ -117,7 +117,7 @@ export const entryRoutes = [
     method: "post",
     path: "/entries/{entryId}/promote",
     permission: "registration.manage_waitlist",
-    // Staff only, and a Competition Responsible sees the entry (authorization.md §10, Q93).
+    // Staff only, and the registrant side sees the entry (authorization.md §10, Q93).
     deniedStatus: 403,
     scope: entryScope,
     handler: promoteEntry,
