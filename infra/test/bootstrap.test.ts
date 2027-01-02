@@ -143,10 +143,44 @@ test("the deploy role manages the site check's alarm and email list, and only ou
     ["sns:CreateTopic", topic.replace("judokisa-", "other-")],
     ["sns:Subscribe", topic.replace("eu-north-1", "us-east-1")],
     ["sns:Publish", topic],
-    // Would let a topic's own policy get around "email only" (#1118).
-    ["sns:SetTopicAttributes", topic],
+    ["sns:SetTopicAttributes", topic.replace("judokisa-", "other-")],
+    ["sns:SetTopicAttributes", topic.replace("eu-north-1", "us-east-1")],
   ] as const) {
     assert.ok(!allows("DeployRole", action, arn), `${action} on ${arn}`);
+  }
+});
+
+// What Pulumi's AWS provider calls for the email list, its receiver and the alarm. Read from its
+// source by hand, so it says nothing about a new kind of resource. A preview calls none of the
+// writes: a missing right shows only in a deploy.
+test("CI has the rights for every call that the alarm and email list need", () => {
+  const calls = {
+    read: [
+      ["sns:GetTopicAttributes", topic],
+      ["sns:ListTagsForResource", topic],
+      ["sns:GetSubscriptionAttributes", `${topic}:1234`],
+      ["cloudwatch:DescribeAlarms", alarm],
+      ["cloudwatch:ListTagsForResource", alarm],
+    ],
+    write: [
+      ["sns:CreateTopic", topic],
+      ["sns:SetTopicAttributes", topic],
+      ["sns:DeleteTopic", topic],
+      ["sns:TagResource", topic],
+      ["sns:UntagResource", topic],
+      ["sns:Subscribe", topic],
+      ["sns:Unsubscribe", `${topic}:1234`],
+      ["cloudwatch:PutMetricAlarm", alarm],
+      ["cloudwatch:DeleteAlarms", alarm],
+      ["cloudwatch:TagResource", alarm],
+      ["cloudwatch:UntagResource", alarm],
+    ],
+  } as const;
+  for (const [action, arn] of [...calls.read, ...calls.write]) {
+    assert.ok(allows("DeployRole", action, arn), `DeployRole: ${action}`);
+  }
+  for (const [action, arn] of calls.read) {
+    assert.ok(allows("PreviewRole", action, arn), `PreviewRole: ${action}`);
   }
 });
 
