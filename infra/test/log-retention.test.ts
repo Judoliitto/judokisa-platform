@@ -19,7 +19,7 @@ const cases: { label: string; props: Record<string, unknown>; violates: boolean 
 ];
 
 for (const { label, props, violates } of cases) {
-  test(`log retention policy ${label}`, () => {
+  test(`AC-PRV-007: log retention policy ${label}`, () => {
     const violations: string[] = [];
     logRetention.validateResource(
       { type: "aws:cloudwatch/logGroup:LogGroup", name: "example-logs", props },

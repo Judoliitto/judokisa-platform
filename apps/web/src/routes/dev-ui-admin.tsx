@@ -6,13 +6,14 @@ import { DevUiAdmin } from "../components/DevUiAdmin";
 import { isLocale, languageSwitchHref, type Locale } from "../i18n/locale";
 import { webConfig } from "../lib/config.server";
 import { homePath, navigationLinks, type PageHandle } from "../lib/navigation";
+import type { Route } from "./+types/dev-ui-admin";
 
 // The catalogue's page of the administration (design-system.md §5.1, §5.3): PageShell as an
 // Administrator sees it, with all five header tabs.
 // Only locally and in preview stacks (BR-UI-010).
 export function loader() {
   if (!webConfig.devUiCatalogue) throw data(null, { status: 404 });
-  return null;
+  return { testSite: webConfig.testSite };
 }
 
 export const handle: PageHandle = { ownFrame: true };
@@ -20,7 +21,7 @@ export const handle: PageHandle = { ownFrame: true };
 // sample-data.md §6 and §8: the usual name, and one that doesn't fit the account button.
 const NAMES = { short: "Kaisa Nieminen", long: "Maximilian-Alexander Kuusikoski-Hämäläinen" };
 
-export default function DevUiAdminPage() {
+export default function DevUiAdminPage({ loaderData }: Route.ComponentProps) {
   const t = useTranslations();
   const current = useLocale();
   const locale: Locale = isLocale(current) ? current : "fi";
@@ -31,7 +32,7 @@ export default function DevUiAdminPage() {
   const isRequestsTab = parameters.has("pyynnot");
   const [count, setCount] = useState(2);
   const [bottomNav, setBottomNav] = useState(true);
-  const [siteNotice, setSiteNotice] = useState(false);
+  const [siteNotice, setSiteNotice] = useState(loaderData.testSite);
   const countBadge = { count, label: t("nav.waitingDecisions", { count }) };
   const tabHref = (requests: boolean) => {
     const query = new URLSearchParams(search);
