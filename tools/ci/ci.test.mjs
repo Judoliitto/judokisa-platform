@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { seedSources } from "../../packages/db/src/seed.ts";
 import { decide, isDocumentation, passedAll, testJobs } from "./scope.mjs";
@@ -161,5 +164,59 @@ describe("browser test parts", () => {
     assert.ok(workflow.includes(`part: [${parts.join(", ")}]`));
     assert.ok(workflow.includes("name: Browser tests ${{ matrix.part }}"));
     assert.ok(workflow.includes(`name: ${testJobs[0]}`));
+  });
+});
+
+describe("Agent review", () => {
+  const workflow = readFileSync(new URL(".github/workflows/agent-review.yml", root), "utf8");
+  const script = ".github/scripts/agent-review-result.sh";
+  const rules = ["REVIEW.md", "infra/REVIEW.md"];
+
+  it("judges a pull request by main's rules and script, not by its own", () => {
+    const step = /- name: Take the review rules from main\n {8}run: \|\n((?: {10}.*\n)+)/.exec(
+      workflow,
+    );
+    assert.ok(step, "the step is in the workflow");
+    const folder = mkdtempSync(join(tmpdir(), "agent-review-"));
+    try {
+      const [origin, checkout] = [join(folder, "origin"), join(folder, "checkout")];
+      const git = (cwd, ...args) =>
+        execFileSync(
+          "git",
+          ["-c", "user.name=Test", "-c", "user.email=test@example.com", ...args],
+          { cwd, stdio: "pipe" },
+        );
+      const commit = (text) => {
+        for (const path of [...rules, script]) {
+          mkdirSync(dirname(join(origin, path)), { recursive: true });
+          writeFileSync(join(origin, path), text);
+        }
+        git(origin, "add", ".");
+        git(origin, "commit", "--no-gpg-sign", "-m", text);
+      };
+      mkdirSync(origin);
+      git(origin, "init", "-b", "main");
+      commit("main");
+      git(origin, "switch", "-c", "change");
+      commit("pull request");
+      git(folder, "clone", "--depth=1", "--branch=change", `file://${origin}`, checkout);
+      assert.equal(readFileSync(join(checkout, "REVIEW.md"), "utf8"), "pull request");
+
+      execFileSync("bash", ["-eo", "pipefail", "-c", step[1]], {
+        cwd: checkout,
+        env: { ...process.env, RUNNER_TEMP: folder },
+        stdio: "pipe",
+      });
+      for (const path of rules)
+        assert.equal(readFileSync(join(checkout, path), "utf8"), "main", path);
+      assert.equal(readFileSync(join(folder, "agent-review-result.sh"), "utf8"), "main");
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+  it("takes the rules before the review, and runs only main's script", () => {
+    assert.ok(workflow.indexOf("Take the review rules from main") < workflow.indexOf("id: review"));
+    assert.ok(workflow.includes('run: bash "$RUNNER_TEMP/agent-review-result.sh"'));
+    assert.ok(!workflow.includes(`bash ${script}`));
   });
 });

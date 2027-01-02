@@ -1,6 +1,6 @@
 # Review instructions
 
-Instructions for the review agent that checks every pull request (AGENTS.md "Review"; workflow `.github/workflows/agent-review.yml`). Humans reviewing by hand can use the same list.
+Instructions for the review agent that checks every pull request (AGENTS.md "Review"; workflow `.github/workflows/agent-review.yml`). Humans reviewing by hand can use the same list. The workflow reads this file, `infra/REVIEW.md` and the script that decides the result from `main`, so a pull request can't change the rules it is judged by.
 
 ## Your role
 
