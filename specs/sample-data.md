@@ -3,6 +3,8 @@
 > **Purpose:** Realistic content for UX prototypes (Claude Design). **Clubs are real** (from [appendix-clubs.md](appendix-clubs.md)); **all people, competitions, addresses, results and payment details are made up**, except the video stream address in section 5. Any resemblance to real persons is coincidental. Do not use in production.
 >
 > **"Today"** in the prototypes is **Sunday 22.11.2026**. Category ages use birth year vs. competition year (§5 Category Definition Rules).
+>
+> **On staging** the real date decides. When the sample data is loaded there, each published competition that has ended by then is loaded as completed (`BR-CMP-022`). So Lahden Marraskuun Judo 2026 and Tampereen Talvijudo 2026 are completed there once their dates have passed. The seed files and the local stack keep the state of 22.11.2026; on the real date, `pnpm job complete-competitions` completes the ones that ended at least 7 days ago.
 
 ---
 

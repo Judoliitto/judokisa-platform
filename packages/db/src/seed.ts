@@ -181,12 +181,38 @@ export interface SeedResult {
   rows: number;
 }
 
+/** The Finnish calendar date, as the database has dates. */
+const finnishDay = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Helsinki" });
+
+/**
+ * The seed files tell of 22.11.2026 (sample-data.md). Where the real date is later, the published
+ * competitions that have ended by then become completed, as their last day ended. Otherwise the
+ * past list would have competitions that look unfinished (BR-CMP-022).
+ */
+export function completeEnded(files: readonly SeedFile[], now: Date): SeedFile[] {
+  const today = finnishDay.format(now);
+  return files.map((file) => {
+    if (file.table !== "competitions") return file;
+    const rows = file.rows.map((row) => {
+      const endsOn = String(row["ends_on"]);
+      if (row["status"] !== "published" || endsOn >= today) return row;
+      // Midnight in Finland (1.00 in summer), so a reset early the next morning is after it.
+      const completedAt = `${endsOn}T22:00:00Z`;
+      return { ...row, status: "completed", completed_at: completedAt, updated_at: completedAt };
+    });
+    return { ...file, rows };
+  });
+}
+
+/** With `now`, the competitions that have ended by then are completed (`completeEnded`). */
 export async function seed(
   runner: TransactionRunner,
   folder: string,
   sourceText: string,
+  { now }: { now?: Date } = {},
 ): Promise<SeedResult> {
-  const files = await readSeedFiles(folder);
+  const read = await readSeedFiles(folder);
+  const files = now ? completeEnded(read, now) : read;
   const problems = checkSeedData(files, sourceText);
   if (problems.length > 0) {
     const list = problems.map((p) => `  ${p.file} row ${String(p.row)} column ${p.column}`);

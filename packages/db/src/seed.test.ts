@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { checkSeedData, parseSeedFile, readSeedFiles, readSeedSources } from "./seed.ts";
+import {
+  checkSeedData,
+  completeEnded,
+  parseSeedFile,
+  readSeedFiles,
+  readSeedSources,
+} from "./seed.ts";
 
 const repositoryRoot = join(import.meta.dirname, "..", "..", "..");
 
@@ -24,6 +30,27 @@ describe("seed data", () => {
       assert.ok(row["persona_description_fi"], `no Finnish description: ${String(row["id"])}`);
       assert.ok(row["persona_description_en"], `no English description: ${String(row["id"])}`);
     }
+  });
+
+  it("BR-CMP-022: completes the published competitions that have ended, for a later date", async () => {
+    const files = await readSeedFiles(join(import.meta.dirname, "..", "seed"));
+    const changed = (now: string) => {
+      const before = files.flatMap(({ rows }) => rows);
+      return completeEnded(files, new Date(now))
+        .flatMap(({ rows }) => rows)
+        .filter((row, index) => row !== before[index])
+        .map((row) => [row["slug"], row["status"], row["completed_at"]]);
+    };
+    // The sample "today", and Lahti's own day up to midnight in Finland.
+    assert.deepEqual(changed("2026-11-22T10:00:00+02:00"), []);
+    assert.deepEqual(changed("2026-11-22T23:59:00+02:00"), []);
+    const lahti = ["lahden-marraskuun-judo-2026", "completed", "2026-11-22T22:00:00Z"];
+    assert.deepEqual(changed("2026-11-23T00:00:00+02:00"), [lahti]);
+    // The cancelled Rovaniemi stays as it is.
+    assert.deepEqual(changed("2027-01-02T12:00:00+02:00"), [
+      lahti,
+      ["tampereen-talvijudo-2026", "completed", "2026-12-12T22:00:00Z"],
+    ]);
   });
 
   it("accepts names from sample-data.md and example.com addresses", async () => {

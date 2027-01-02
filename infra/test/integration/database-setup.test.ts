@@ -26,6 +26,10 @@ describe("database-setup", () => {
     return rows[0]?.n ?? 0;
   };
 
+  /** Published competitions whose last day has passed in Finland. */
+  const unfinished =
+    "competitions WHERE status = 'published' AND ends_on < (now() AT TIME ZONE 'Europe/Helsinki')::date";
+
   before(() => {
     mock.method(console, "log", () => undefined);
     mock.method(console, "error", () => undefined);
@@ -66,6 +70,7 @@ describe("database-setup", () => {
     assert.ok(competitions > 0);
     assert.equal(await count("result_classes"), 18);
     assert.equal(await count("competition_results"), 1);
+    assert.equal(await count(unfinished), 0);
     const shown = async () => {
       const { rows } = await db
         .pool()
@@ -115,6 +120,7 @@ describe("database-setup", () => {
     assert.deepEqual(await Promise.all(tables.map(count)), before);
     assert.equal(await count(`clubs WHERE id = '${id}'`), 0);
     assert.equal(await count("competitions WHERE city = 'Changed'"), 0);
+    assert.equal(await count(unfinished), 0);
     assert.equal(await count("app_clients"), 1);
     assert.equal(await count("app_credentials"), 1);
     // The next deploy finds the same migrations.

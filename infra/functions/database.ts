@@ -111,7 +111,9 @@ export async function setUp(): Promise<{ ok: true }> {
     });
     step = "sample data";
     const seeded = sampleData
-      ? await seed(runner, join(files, "seed"), await readSeedSources(files))
+      ? await seed(runner, join(files, "seed"), await readSeedSources(files), {
+          now: systemClock.now(),
+        })
       : undefined;
     step = "sample results";
     const resultClasses = sampleData
@@ -157,7 +159,9 @@ export async function reset(): Promise<
     step = "empty";
     const { tables, rows } = await emptyTables(runner, process.env);
     step = "load";
-    const { rows: loaded } = await seed(runner, join(files, "seed"), sources);
+    const { rows: loaded } = await seed(runner, join(files, "seed"), sources, {
+      now: systemClock.now(),
+    });
     step = "results";
     const resultClasses = await loadSampleResults(
       { db: pool, transactions: runner, clock: systemClock },
