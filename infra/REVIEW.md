@@ -39,6 +39,8 @@ Only Markus approves and merges these ([AGENTS.md](../AGENTS.md#boundaries) "Bou
   - the deploy gate, the order of a deploy's steps, or the Pulumi state;
   - a check that a deploy must pass;
   - removing or loosening a probe test of what AWS must refuse;
+  - a new or updated third-party action or downloaded tool in a job that signs in to AWS, or a step there that sends credentials, secrets or values from the stack outside AWS;
+  - a step that deletes or replaces anything on staging;
   - anything in a workflow that can reach production or real data;
 - removes or loosens a policy in `infra/policy/`;
 - changes the account setup in `infra/bootstrap/`. Markus also runs it himself.
