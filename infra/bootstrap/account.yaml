@@ -334,6 +334,10 @@ Resources:
                   Fn::Sub: arn:${AWS::Partition}:budgets::${AWS::AccountId}:budget/judokisa-*
               # The alarm of the site's check (#1084) and its email list. An alarm may only tell
               # our own lists.
+              #
+              # A known gap (#1118): SetTopicAttributes, which Pulumi calls for every new list,
+              # can also change a list's access policy. So "email only" below is not a hard
+              # limit: a new policy could let another kind of receiver in.
               - Sid: SetAlarms
                 Effect: Allow
                 Action: cloudwatch:PutMetricAlarm
@@ -361,12 +365,13 @@ Resources:
                   - sns:GetTopicAttributes
                   - sns:ListSubscriptionsByTopic
                   - sns:ListTagsForResource
+                  - sns:SetTopicAttributes
                   - sns:TagResource
                   - sns:UntagResource
                   - sns:Unsubscribe
                 Resource:
                   Fn::Sub: arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:judokisa-*
-              # Email only: an alert can't be sent on to another system.
+              # CI's own subscriptions are email only. Not a hard limit: see above.
               - Sid: AlertReceivers
                 Effect: Allow
                 Action: sns:Subscribe
