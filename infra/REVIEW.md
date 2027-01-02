@@ -34,8 +34,15 @@ Only Markus approves and merges these ([AGENTS.md](../AGENTS.md#boundaries) "Bou
 - makes something reachable from the internet, or changes how it is protected;
 - adds, replaces or removes a store of data, or changes its locks, backups or encryption;
 - adds an AWS service or a fixed monthly cost;
-- changes how deploys work: the workflows that sign in to AWS, the deploy gate or the Pulumi state;
+- changes how deploys work:
+  - a new workflow that signs in to AWS, or the triggers, permissions, environments or AWS roles of one;
+  - the deploy gate, the order of a deploy's steps, or the Pulumi state;
+  - a check that a deploy must pass;
+  - removing or loosening a probe test of what AWS must refuse;
+  - a new or updated third-party action or downloaded tool in a job that signs in to AWS, or a step there that sends credentials, secrets or values from the stack outside AWS;
+  - a step that deletes or replaces anything on staging;
+  - anything in a workflow that can reach production or real data;
 - removes or loosens a policy in `infra/policy/`;
 - changes the account setup in `infra/bootstrap/`. Markus also runs it himself.
 
-Other infrastructure changes, such as log settings, tags, tests and stricter policies, follow the normal review.
+Other infrastructure changes, such as log settings, tags, tests, stricter policies and other steps in the workflows that sign in to AWS for staging or a trial, follow the normal review.
