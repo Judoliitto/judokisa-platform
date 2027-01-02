@@ -72,6 +72,7 @@
       "allMonths": "Kaikki kuukaudet",
       "monthOption": "{month} {year}",
       "submit": "Hae",
+      "active": "Rajaus: {filters}",
       "clear": "Tyhjennä haku",
       "resultCount": "{count, plural, =0 {Ei tulevia kilpailuja} one {# tuleva kilpailu} other {# tulevaa kilpailua}}",
       "noMatches": "Ei hakua vastaavia kilpailuja."

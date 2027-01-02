@@ -58,6 +58,18 @@ for (const javaScript of [true, false]) {
       });
     });
 
+    it("AC-CMP-002: on the phone, a filter of the address is named and can be cleared", async () => {
+      await calendar(async (page) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto(origin + "/?kuukausi=2027-04&alue=west", { waitUntil: "networkidle" });
+        assert.equal(await page.getByLabel("Kuukausi").isVisible(), false);
+        await page.getByText("Rajaus: Länsi-Suomi · huhtikuu 2027").waitFor();
+        await page.getByRole("link", { name: "Tyhjennä haku" }).click();
+        await page.getByText("Tampereen Talvijudo 2026").waitFor();
+        assert.equal(await page.getByText("Rajaus:").count(), 0);
+      });
+    });
+
     it('AC-CMP-002: searching "pohjoisen" finds Pohjoisen Judokisat 2027', async () => {
       await calendar(async (page) => {
         if (javaScript) {

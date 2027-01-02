@@ -97,7 +97,7 @@ These operations go into `api/openapi.yaml` when this spec is approved. Public r
 
 | Screen | State | What the user sees | Flow |
 |---|---|---|---|
-| Competition list | Normal | Running competitions first, then upcoming competitions. Cards show name, dates, city, level and registration state with its date (Q96); an open registration with no closing time ahead (reopened by hand) shows "Registration open" without a date. Search by name and town on every screen size; the area, level and month filters have fields from 1024 px up only, and an address that has them works on the phone too. "Show all" under the first 10. Expand or collapse past competitions below the upcoming list | F1 |
+| Competition list | Normal | Running competitions first, then upcoming competitions. Cards show name, dates, city, level and registration state with its date (Q96); an open registration with no closing time ahead (reopened by hand) shows "Registration open" without a date. Search by name and town on every screen size; the area, level and month filters have fields from 1024 px up only, and an address that has them works on the phone too, where the active filters are named beside the number of results. "Show all" under the first 10. Expand or collapse past competitions below the upcoming list | F1 |
 | Competition list | Empty / cancelled | "No upcoming competitions." / "No competitions match. Clear search." A cancelled competition keeps its card, with a "Cancelled" badge | F1 |
 | Past competitions | Normal | Newest first; "Results" on competitions that have them | F1 |
 | Overview | Registration not open yet | "Registration opens 1.2.2027 at 00:00" | F1 |

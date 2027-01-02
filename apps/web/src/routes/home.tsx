@@ -153,6 +153,12 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     completed: () => t("calendar.completed"),
   };
 
+  const shownFilters = [
+    filters.area && t(`calendar.areas.${filters.area}` as "calendar.areas.south"),
+    filters.level && texts.level(filters.level),
+    filters.month && monthLabel(filters.month),
+  ].filter((name) => name !== null);
+
   return (
     <div className="flex flex-col gap-8 pb-10">
       <LinkPreview title={t("home.title")} description={t("home.description")} />
@@ -252,6 +258,12 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 <span className="font-semibold">
                   {t("calendar.filters.resultCount", { count: upcoming.total })}
                 </span>
+                {/* The phone has no fields that show the filters of the address. */}
+                {shownFilters.length > 0 && (
+                  <span className="lg:hidden">
+                    {t("calendar.filters.active", { filters: shownFilters.join(" · ") })}
+                  </span>
+                )}
                 <Link
                   href={calendarHref(pathname, { filters: null, past: past !== null, all: false })}
                 >
