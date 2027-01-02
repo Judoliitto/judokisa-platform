@@ -82,10 +82,12 @@ export function createSiteCheck(
   );
 
   const topic = new Topic("alerts", { name: `judokisa-${stack}-alerts` });
+  // A topic's ID is its ARN. Use the ID, not `arn`: a topic whose creation stopped halfway is kept
+  // in the state without `arn`, and then no preview gets past it (#1084). The ID is always there.
   new TopicSubscription(
     "alerts",
     // A secret, so that the address is encrypted in the state. Its owner confirms it once.
-    { topic: topic.arn, protocol: "email", endpoint: secret(receiver) },
+    { topic: topic.id, protocol: "email", endpoint: secret(receiver) },
     { additionalSecretOutputs: ["endpoint"] },
   );
   new MetricAlarm("site-down", {
@@ -102,7 +104,7 @@ export function createSiteCheck(
     threshold: 1,
     // No number means that the check didn't run, which is no proof that the site is up.
     treatMissingData: "breaching",
-    alarmActions: [topic.arn],
-    okActions: [topic.arn],
+    alarmActions: [topic.id],
+    okActions: [topic.id],
   });
 }
