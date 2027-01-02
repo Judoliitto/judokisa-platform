@@ -603,7 +603,9 @@ describe("a tap is answered at once (design-system.md §5)", () => {
       await announced.waitFor();
 
       answer();
-      await page.getByRole("heading", { level: 1, name: "Turun Syysjudo 2026" }).waitFor();
+      await page
+        .getByRole("heading", { level: 1, name: "Turun Syysjudo 2026 (testi: tulokset)" })
+        .waitFor();
       await sign(page).waitFor({ state: "detached" });
       assert.equal(await announced.count(), 0);
     });
