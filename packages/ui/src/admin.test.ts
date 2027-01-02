@@ -203,10 +203,10 @@ describe("RoleRow", () => {
             onAction: () => (granted += 1),
           }),
           h(ui.RoleRow, {
-            name: "Koordinaattori",
-            description: "Hoitaa kalenteria.",
+            name: "Kilpailujen perustaja",
+            description: "Luo kilpailuja.",
             actionLabel: "Myönnä",
-            actionName: "Myönnä rooli: Koordinaattori",
+            actionName: "Myönnä rooli: Kilpailujen perustaja",
             onAction: () => (granted += 1),
             disabledBy: "why",
           }),
@@ -217,7 +217,7 @@ describe("RoleRow", () => {
     const remove = screen.getByRole("button", { name: "Poista rooli: Pääkäyttäjä" });
     assert.ok(remove.hasAttribute("disabled"));
     assert.match(description(remove), /Et voi poistaa omaa/);
-    const blocked = screen.getByRole("button", { name: "Myönnä rooli: Koordinaattori" });
+    const blocked = screen.getByRole("button", { name: "Myönnä rooli: Kilpailujen perustaja" });
     assert.ok(blocked.hasAttribute("disabled"));
     assert.equal(description(blocked), "Tunnus ei ole käytössä.");
     const keyboard = user();

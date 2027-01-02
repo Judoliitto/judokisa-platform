@@ -320,6 +320,22 @@ export function roleKind(role: RoleId): RoleKind {
   return roles[role].kind;
 }
 
+const hasKind = (role: string, kind: RoleKind) =>
+  Object.hasOwn(roles, role) && roleKind(role as RoleId) === kind;
+
+/**
+ * Whether a stored role is a federation role of the matrix. A dropped role can stay in the
+ * database: whoever loads roles leaves it out, so that it gives no rights and fails no request.
+ */
+export function isFederationRole(role: string): role is FederationRoleId {
+  return hasKind(role, "federation");
+}
+
+/** The same for a role on a competition's staff list. */
+export function isCompetitionRole(role: string): role is CompetitionRoleId {
+  return hasKind(role, "competition");
+}
+
 /**
  * Decides whether the principal may do the action on the resource (authorization.md §5,
  * steps 1–6). Feature `conditions` (step 8) are checked by the feature module afterwards.

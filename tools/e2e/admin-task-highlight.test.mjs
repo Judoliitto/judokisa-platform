@@ -118,7 +118,7 @@ it("AC-ADM-019: Administrators see the count and it clears after decisions and o
 });
 
 it("AC-ADM-020: other roles never read the count and both operations return 403", async () => {
-  for (const persona of ["Petri Honkanen", "Antti Salo", "Sanna Lehtinen"]) {
+  for (const persona of ["Ville Mattila", "Antti Salo", "Sanna Lehtinen"]) {
     await signedInAs(browser, persona, web, async (page, { adminTaskReads, api }) => {
       await page.goto(origin, { waitUntil: "networkidle" });
       await banner(page).getByRole("button", { name: persona }).waitFor();

@@ -4,9 +4,7 @@
     "roles": {
       "administrator": "Administrator",
       "commission": "Commission",
-      "coordinator": "Coordinator",
-      "course_instructor": "Course instructor",
-      "content_editor": "Content editor",
+      "competition_organizer": "Competition organizer",
       "maintainer": "Maintainer"
     },
     "loginStatus": {
@@ -386,10 +384,8 @@
         "lead": "These roles cover the whole of Judokisa. The roles of one competition are given on its Staff page.",
         "about": {
           "administrator": "Has access to everything: people, roles, competitions, results, clubs and system settings.",
-          "commission": "Creates competitions of every level, oversees international competitions, adds referees and chooses competitions' staff.",
-          "coordinator": "Looks after the competition calendar and referees: adds them, maintains licences, and sees the referee directory and statistics.",
-          "course_instructor": "Looks after referee courses and their lists of participants.",
-          "content_editor": "Edits the federation's shared materials. No other administration rights.",
+          "commission": "Creates competitions of every level, oversees international competitions and chooses competitions' staff. Adds referees, maintains their licences, and sees the referee directory and statistics.",
+          "competition_organizer": "Creates competitions of every level and is the Competition Manager of those they have created. No access to other people's competitions.",
           "maintainer": "Sees the state of the system and gets technical alerts. Doesn't see personal data, competitions or registrations."
         },
         "granted": "Granted",

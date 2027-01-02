@@ -55,8 +55,8 @@ describe("the administration", () => {
   });
 
   it("AC-ADM-003: is for the Administrator role only", () => {
-    assert.equal(mayAdminister(["coordinator", "administrator"]), true);
-    for (const role of ["coordinator", "commission", "maintainer", "content_editor"]) {
+    assert.equal(mayAdminister(["commission", "administrator"]), true);
+    for (const role of ["commission", "competition_organizer", "maintainer"]) {
       assert.equal(mayAdminister([role]), false, role);
     }
     assert.equal(mayAdminister([]), false);

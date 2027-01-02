@@ -22,7 +22,7 @@ const root = join(import.meta.dirname, "../../../..");
 const clock = testClock(new Date("2026-11-22T10:00:00+02:00"));
 const responsible = "0193a5c0-0000-7000-8000-000000004110";
 const manager = "0193a5c0-0000-7000-8000-000000004106";
-const coordinator = "0193a5c0-0000-7000-8000-000000004107";
+const maintainer = "0193a5c0-0000-7000-8000-000000004111";
 const admin = "0193a5c0-0000-7000-8000-000000004108";
 const commission = "0193a5c0-0000-7000-8000-000000004109";
 const dates = { name: "Espoon Syysjudo 2027", startsOn: "2027-10-02", endsOn: "2027-10-02" };
@@ -58,6 +58,12 @@ async function client(actor: string | null, runner = transactions) {
       });
     },
     get: (path: string) => app.request(path, { headers }),
+    send: (path: string, body?: unknown) =>
+      app.request(path, {
+        method: "POST",
+        headers: { ...headers, ...(body ? { "content-type": "application/json" } : {}) },
+        ...(body ? { body: JSON.stringify(body) } : {}),
+      }),
   };
 }
 
@@ -108,6 +114,27 @@ async function assignedManager(competitionId: string, accountId: string) {
   return row.id;
 }
 
+/** Kaisa gives Leena the role Competition Organizer for the time of `run`. */
+async function organizer(
+  run: (setRole: (to: "grant" | "remove") => Promise<void>) => Promise<void>,
+) {
+  const role = "competition_organizer";
+  const kaisa = await client(admin);
+  const setRole = async (to: "grant" | "remove") => {
+    const path = `/api/v1/accounts/${manager}/federation-roles`;
+    const response = await (to === "grant"
+      ? kaisa.send(path, { role })
+      : kaisa.send(`${path}/${role}/remove`));
+    assert.equal(response.status, 200);
+  };
+  await setRole("grant");
+  try {
+    await run(setRole);
+  } finally {
+    await setRole("remove");
+  }
+}
+
 describe("competition creation", () => {
   before(async () => {
     transactions = createTransactionRunner(db.pool());
@@ -116,10 +143,10 @@ describe("competition creation", () => {
     identity = await localIdentity(clock, transactions);
   });
 
-  it("AC-CMP-005 AC-AUTH-007: Coordinator and Competition Responsible cannot create, and visitors need sign-in", async () => {
+  it("AC-CMP-005 AC-AUTH-007: a Maintainer and a competition's own staff can't create, and visitors need sign-in", async () => {
     const initial = await counts();
     const visitor = await client(null);
-    const denied = [await client(coordinator), await client(responsible)];
+    const denied = await Promise.all([maintainer, manager, responsible].map((id) => client(id)));
     for (const [body, path] of [
       [draft, ""],
       [kv, "/kv"],
@@ -224,10 +251,10 @@ describe("competition creation", () => {
     );
   });
 
-  it("AC-CMP-005: Administrators, Commission and Managers create KV and non-KV and can edit their drafts", async () => {
+  it("AC-CMP-005: Administrators, Commission and Organizers create KV and non-KV and can edit their drafts", async () => {
     const key = randomUUID();
     const kvIds = new Set<string>();
-    for (const actor of [admin, commission, manager]) {
+    const create = async (actor: string) => {
       const caller = await client(actor);
       const response = await caller.post(kv);
       assert.equal(response.status, 422);
@@ -247,15 +274,18 @@ describe("competition creation", () => {
         assert.equal(payload.editRights.canEditSettings, true);
         assert.deepEqual(payload, competition);
       }
-    }
+    };
+    await create(admin);
+    await create(commission);
+    await organizer(() => create(manager));
     assert.equal(kvIds.size, 3);
   });
 
   it("AC-CMP-005: removing the draft assignment blocks replay access without restoring it", async () => {
     const key = randomUUID();
-    const caller = await client(manager);
+    const caller = await client(commission);
     const competition = await created(await caller.post(draft, key));
-    const staffId = await assignedManager(competition.id, manager);
+    const staffId = await assignedManager(competition.id, commission);
     await transactions.write("test.remove_creator_assignment", (tx) =>
       tx.query("UPDATE competition_staff SET removed_at = $2 WHERE id = $1", [
         staffId,
@@ -269,29 +299,31 @@ describe("competition creation", () => {
     assert.equal((await caller.get("/api/v1/manage/competitions/" + competition.id)).status, 404);
   });
 
-  it("AC-CMP-005: removing all Manager assignments ends creation rights on the next request", async () => {
-    const caller = await client(manager);
-    const { rows } = await transactions.write("test.remove_manager_assignments", (tx) =>
-      tx.query<{ id: string }>(
-        `UPDATE competition_staff SET removed_at = $2
-         WHERE account_id = $1 AND role = 'competition_manager' AND removed_at IS NULL RETURNING id`,
-        [manager, clock.now()],
-      ),
-    );
-    const initial = await counts();
-    try {
-      assert.ok(rows.length > 0);
+  it("AC-CMP-005: an organizer who loses the role can't create, but still manages their own", async () => {
+    await organizer(async (setRole) => {
+      const caller = await client(manager);
+      const own = await created(await caller.post(draft));
+      await setRole("remove");
+      const initial = await counts();
       assert.equal((await caller.post(draft)).status, 403);
       assert.equal((await caller.post(kv, undefined, "/kv")).status, 403);
       assert.deepEqual(await counts(), initial);
-    } finally {
-      await transactions.write("test.restore_manager_assignments", async (tx) => {
-        for (const { id } of rows) {
-          await tx.query("UPDATE competition_staff SET removed_at = NULL WHERE id = $1", [id]);
-        }
-      });
-    }
+      const managed = await caller.get("/api/v1/manage/competitions/" + own.id);
+      assert.equal(managed.status, 200);
+      const { editRights } = (await managed.json()) as { editRights: Record<string, boolean> };
+      assert.equal(editRights["canEditSettings"], true);
+      assert.equal(editRights["canChangeKvLevel"], false);
+    });
   });
+
+  it("AC-CMP-005: a Competition Organizer sees no competitions of others", async () => {
+    await organizer(async () => {
+      const own = await created(await (await client(admin)).post(draft));
+      const caller = await client(manager);
+      assert.equal((await caller.get("/api/v1/manage/competitions/" + own.id)).status, 404);
+    });
+  });
+
   it("AC-CMP-006: defaults follow §3 including the different M21 and N21 minima, with draft pages at every level", async () => {
     const { post } = await client(admin);
     for (const level of ["Muu", "Kata", "Team"]) {

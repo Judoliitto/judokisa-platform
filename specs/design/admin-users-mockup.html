@@ -172,10 +172,8 @@ const plain=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const ME="kaisa",TODAY=[2026,11,22];
 const ROLES=[
 ["administrator","Pääkäyttäjä","Pääsee kaikkeen: henkilöt, roolit, kilpailut, tulokset, seurat ja järjestelmän asetukset."],
-["commission","Komissio","Luo kaikentasoisia kilpailuja, valvoo kansainvälisiä kilpailuja, lisää tuomareita ja valitsee kilpailujen henkilöstön."],
-["coordinator","Koordinaattori","Hoitaa kilpailukalenteria sekä tuomareita: lisää heitä, ylläpitää lisenssejä ja näkee tuomarihakemiston ja tilastot."],
-["course_instructor","Tuomarikouluttaja","Hoitaa tuomarikursseja ja niiden osallistujalistoja."],
-["content_editor","Sisältötoimittaja","Muokkaa liiton yhteisiä materiaaleja. Ei muita ylläpidon oikeuksia."],
+["commission","Komissio","Luo kaikentasoisia kilpailuja, valvoo kansainvälisiä kilpailuja ja valitsee kilpailujen henkilöstön. Lisää tuomareita, ylläpitää heidän lisenssejään ja näkee tuomarihakemiston ja tilastot."],
+["competition_organizer","Kilpailujen perustaja","Luo kaikentasoisia kilpailuja ja on kilpailunjohtaja niissä, jotka on itse luonut. Ei pääsyä muiden kilpailuihin."],
 ["maintainer","Tekninen ylläpitäjä","Näkee järjestelmän tilan ja saa tekniset hälytykset. Ei näe henkilötietoja, kilpailuja eikä ilmoittautumisia."]];
 const roleName=r=>ROLES.find(x=>x[0]===r)[1],roleText=r=>ROLES.find(x=>x[0]===r)[2];
 const P={};
@@ -187,7 +185,7 @@ const P={};
 ["aino","Aino","Koskinen","21.5.2011","woman","1. kyu","Seinäjoen JS",1,{asked:["tiina"],weight:"-57"}],
 ["jari","Jari","Mäkelä","9.9.1972","man","","Turun Judoseura",1,{}],
 ["leena","Leena","Virtanen","27.1.1981","woman","","Espoon JK",1,{}],
-["petri","Petri","Honkanen","12.4.1968","man","","Helsingin Judosport",1,{roles:{coordinator:1},seen:"20.11.2026 klo 16.40"}],
+["petri","Petri","Honkanen","12.4.1968","man","","Helsingin Judosport",1,{roles:{commission:1},seen:"20.11.2026 klo 16.40"}],
 ["kaisa","Kaisa","Nieminen","8.8.1976","woman","","",1,{roles:{administrator:1},seen:"22.11.2026 klo 13.58"}],
 ["antti","Antti","Salo","30.1.1970","man","","Oulun JK",1,{roles:{commission:1}}],
 ["heidi","Heidi","Laine","5.5.1988","woman","","Espoon JK",1,{}],
@@ -219,7 +217,7 @@ const wards=id=>Object.values(P).filter(p=>p.guardians.includes(id));
 const HIST={
 sanna:[["16.9.2026 klo 13.20","Kaisa Nieminen","Puhelin",null,null],["14.9.2026 klo 10.02","Sanna Lehtinen","Etunimi","Sana","Sanna"],["1.9.2026 klo 12.15","Sanna Lehtinen","Tunnus luotu","–","Käytössä"]],
 eetu:[["1.9.2026 klo 12.24","Sanna Lehtinen","Huoltajuus alkoi: Sanna Lehtinen","–","Voimassa 14.3.2035 asti"]],
-petri:[["1.9.2026 klo 9.10","Kaisa Nieminen","Rooli myönnetty","–","Koordinaattori"]],
+petri:[["1.9.2026 klo 9.10","Kaisa Nieminen","Rooli myönnetty","–","Komissio"]],
 tero:[["12.11.2026 klo 15.45","Kaisa Nieminen","Tunnus estetty. Syy: Teki ilmoittautumisia toisten nimissä.","Käytössä","Estetty"]],
 riku:[["2.11.2026 klo 11.05","Kaisa Nieminen","Tunnus poistettu käytöstä","Käytössä","Poissa käytöstä"]]};
 let minute=5;const now=()=>`22.11.2026 klo 14.${String(minute).padStart(2,"0")}`;
@@ -266,7 +264,9 @@ function users(){const all=S.searched?found():[],rows=all.slice(0,S.shown),opt=(
  <div class="f"><label for="q">Nimi tai sähköposti</label><input id="q" name="q" type="search" autocomplete="off" value="${esc(S.q)}" aria-describedby="${S.err.q?"qe ":""}qh" ${S.err.q?'aria-invalid="true"':""}>${S.err.q?`<span class="errt" id="qe" role="alert">${S.err.q}</span>`:""}<span class="meta" id="qh">Sähköpostilla haku löytää vain täsmälleen saman osoitteen.</span></div>
  <div class="f"><label for="fl">Tunnus</label><select id="fl" name="login">${[["","Kaikki"],["any","On oma tunnus"],["active","– Käytössä"],["deactivated","– Poissa käytöstä"],["blacklisted","– Estetty"],["none","Ei omaa tunnusta"]].map(([v,l])=>opt(v,l,S.login)).join("")}</select></div>
  <div class="f"><label for="fr">Rooli</label><select id="fr" name="role">${opt("","Kaikki",S.role)}${opt("any","Jokin rooli",S.role)}${ROLES.map(([v,l])=>opt(v,l,S.role)).join("")}</select></div>
- <button class="btn p go">${i("search")}Hae</button></form>${result}`}
+ <button class="btn p go">${i("search")}Hae</button></form>${result}
+ <section class="sec" aria-labelledby="h-r"><header><h2 id="h-r">Liiton roolit</h2></header><p class="meta">Roolit koskevat koko Judokisaa. Yhden kilpailun roolit annetaan kilpailun Henkilöstö-sivulla.</p>
+ <ul class="rows roles" style="border-top:1px solid var(--line)">${ROLES.map(([,n,t])=>`<li><div class="g"><span class="b">${n}</span><span class="meta">${t}</span></div></li>`).join("")}</ul></section>`}
 
 function details(p){const e=S.edit,d=S.draft||p,own=p.status!=="none";
  const ro=(k,label,v,why)=>`<div class="f"><span class="lb">${label}</span><span class="ro ${v?"":"none"}">${esc(v)||"Ei asetettu"}</span>${why?lock(why):""}</div>`;
@@ -416,9 +416,9 @@ const SCREENS={
 "person-teen":["Person: under 18 with a login","Federation roles have no age limit, so Iida (14) can be given one like anyone else (BR-ADM-009). The guardian is shown too.",go("iida")],
 "person-deactivated":["Person: deactivated","The roles section says that roles give no rights now.",go("riku")],
 "person-blacklisted":["Person: blacklisted","The reason, who and when are shown to Administrators only.",go("tero")],
-"dialog-grant":["Dialog: grant a role","Year of birth, club and email help to tell apart two people with the same name.",go("sanna",{dlg:"grant:coordinator"}),1],
+"dialog-grant":["Dialog: grant a role","Year of birth, club and email help to tell apart two people with the same name.",go("sanna",{dlg:"grant:competition_organizer"}),1],
 "dialog-grant-admin":["Dialog: grant Administrator","Lists what it opens and asks for the person's name to be typed (ConfirmDialog's typed). The button is disabled until the name matches (BR-ADM-015).",go("petri",{dlg:"grant:administrator"}),1],
-"dialog-remove":["Dialog: remove a role","",go("petri",{dlg:"remove:coordinator"}),1],
+"dialog-remove":["Dialog: remove a role","",go("petri",{dlg:"remove:commission"}),1],
 "dialog-deactivate":["Dialog: deactivate","Guardian links stay (BR-ID-029). Warns when a child would be left with nobody who can sign in: Eetu, but not Iida, who has her own login (BR-ADM-016).",go("sanna",{dlg:"deactivate"}),1],
 "dialog-blacklist":["Dialog: blacklist","A reason is required. Shown with the error for an empty reason.",go("sanna",{dlg:"blacklist",err:{reason:"Kirjoita eston syy."}}),1],
 "dialog-reactivate":["Dialog: reactivate","",go("riku",{dlg:"reactivate"}),1],
@@ -436,7 +436,7 @@ if(SCREENS[wanted]){
  document.documentElement.lang="en";
  const frame=(k,w,h,s)=>`<div class="frame" data-k="?s=${k}" data-w="${w}" data-s="${s}" style="width:${w*s}px;height:${h*s}px"><iframe title="${SCREENS[k][0]}, ${w} px" src="?s=${k}" style="width:${w}px;height:${h}px;transform:scale(${s})"></iframe></div>`;
  document.body.innerHTML=`<div class="board"><h1>Admin: users and roles</h1><p>Draft mockup. Web at 1440 px, phone at 390 px. “Open” shows one screen at full size, where the search, links, dialogs and saving work until the page is reloaded.</p>
- <section><h2>Screens</h2><ul>${Object.entries(SCREENS).map(([k,[t]])=>`<li><a href="#${k}">${t}</a></li>`).join("")}</ul></section><section><h2>Finnish terms</h2><ul><li>Role names, settled unless Markus says otherwise: Pääkäyttäjä, Komissio, Koordinaattori, Tuomarikouluttaja, Sisältötoimittaja, Tekninen ylläpitäjä. The section is Ylläpito.</li><li>To confirm, account states and actions: Käytössä, Poissa käytöstä, Estetty; Poista tunnus käytöstä, Estä tunnus, Ota tunnus käyttöön, Poista esto.</li></ul></section>
+ <section><h2>Screens</h2><ul>${Object.entries(SCREENS).map(([k,[t]])=>`<li><a href="#${k}">${t}</a></li>`).join("")}</ul></section><section><h2>Finnish terms</h2><ul><li>Role names, settled unless Markus says otherwise: Pääkäyttäjä, Komissio, Kilpailujen perustaja, Tekninen ylläpitäjä. The section is Ylläpito.</li><li>To confirm, account states and actions: Käytössä, Poissa käytöstä, Estetty; Poista tunnus käytöstä, Estä tunnus, Ota tunnus käyttöön, Poista esto.</li></ul></section>
  ${Object.entries(SCREENS).map(([k,[t,d,,dlg]],n)=>`<section id="${k}"><h2>${n+1}. ${t}</h2>${d?`<p>${d}</p>`:""}<a href="?s=${k}">Open: ${k}</a><div class="frames" ${dlg?"":"data-fit"}>${frame(k,1440,900,.55)}${frame(k,390,844,.8)}</div></section>`).join("")}</div>`;
  /* Full-page screens tell their height, so that nothing is cut off. */
  addEventListener("message",e=>{if(!e.data?.h)return;for(const f of document.querySelectorAll("[data-fit] .frame"))if(f.firstChild.contentWindow===e.source){const h=Math.max(e.data.h,f.dataset.w>1000?700:844);f.firstChild.style.height=h+"px";f.style.height=h*f.dataset.s+"px"}});

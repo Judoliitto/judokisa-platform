@@ -19,8 +19,8 @@ describe("who assigns staff (BR-CMP-024)", () => {
     ]);
   });
 
-  it("others, Coordinators included, assign nothing", () => {
-    assert.deepEqual(assignRights(["coordinator"], ["video_operator"]), {
+  it("others, Competition Organizers included, assign nothing", () => {
+    assert.deepEqual(assignRights(["competition_organizer"], ["video_operator"]), {
       roles: [],
       primary: false,
     });

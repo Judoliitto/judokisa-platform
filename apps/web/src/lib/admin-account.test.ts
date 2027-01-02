@@ -12,7 +12,7 @@ import type { UserPage } from "./admin-person.ts";
 const today = "2026-11-22";
 const NOW = "2026-11-22T12:00:00.000Z";
 const EARLIER = "2026-09-01T08:00:00.000Z";
-const coordinator = { role: "coordinator" as const, grantedAt: EARLIER, grantedBy: null };
+const organizer = { role: "competition_organizer" as const, grantedAt: EARLIER, grantedBy: null };
 
 const account: UserAccount = {
   id: "account",
@@ -23,7 +23,7 @@ const account: UserAccount = {
   blacklistReason: null,
 };
 const page = (changes: Partial<UserAccount> = {}) =>
-  ({ account: { ...account, ...changes }, federationRoles: [coordinator] }) as unknown as UserPage;
+  ({ account: { ...account, ...changes }, federationRoles: [organizer] }) as unknown as UserPage;
 
 function after(
   before: UserPage,
@@ -33,7 +33,12 @@ function after(
 ) {
   const next = pageAfter(
     before,
-    { accountId: "account", status: "active", federationRoles: ["coordinator"], ...answer },
+    {
+      accountId: "account",
+      status: "active",
+      federationRoles: ["competition_organizer"],
+      ...answer,
+    },
     { action, reason, today },
   );
   return { account: next.account, roles: next.federationRoles };
@@ -44,13 +49,17 @@ describe("the page after an action on the account", () => {
     const granted = after(
       page(),
       { kind: "grant", role: "commission" },
-      { federationRoles: ["commission", "coordinator"] },
+      { federationRoles: ["commission", "competition_organizer"] },
     );
     assert.deepEqual(granted, {
       account,
-      roles: [{ role: "commission", grantedAt: NOW, grantedBy: null }, coordinator],
+      roles: [{ role: "commission", grantedAt: NOW, grantedBy: null }, organizer],
     });
-    const removed = after(page(), { kind: "remove", role: "coordinator" }, { federationRoles: [] });
+    const removed = after(
+      page(),
+      { kind: "remove", role: "competition_organizer" },
+      { federationRoles: [] },
+    );
     assert.deepEqual(removed.roles, []);
   });
 
@@ -58,7 +67,7 @@ describe("the page after an action on the account", () => {
     const { roles } = after(
       page(),
       { kind: "grant", role: "commission" },
-      { federationRoles: ["commission", "coordinator", "maintainer"] },
+      { federationRoles: ["commission", "competition_organizer", "maintainer"] },
     );
     assert.deepEqual(roles.at(-1), { role: "maintainer", grantedAt: null, grantedBy: null });
   });
@@ -67,7 +76,7 @@ describe("the page after an action on the account", () => {
     const out = after(page(), { kind: "deactivate" }, { status: "deactivated" });
     assert.deepEqual(out, {
       account: { ...account, status: "deactivated", deactivatedAt: NOW },
-      roles: [coordinator],
+      roles: [organizer],
     });
     const back = after(
       page({ status: "deactivated", deactivatedAt: EARLIER }),
@@ -93,7 +102,7 @@ describe("the page after an action on the account", () => {
     // Removing a role leaves it as it was.
     const removed = after(
       page({ ...blacklisted, blacklistedAt: EARLIER }),
-      { kind: "remove", role: "coordinator" },
+      { kind: "remove", role: "competition_organizer" },
       { status: "blacklisted", federationRoles: [] },
     );
     assert.deepEqual(removed.account, { ...account, ...blacklisted, blacklistedAt: EARLIER });

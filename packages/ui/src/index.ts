@@ -138,7 +138,7 @@ export {
 } from "./ClassTiles.tsx";
 export * from "./results/index.ts";
 export { DialogSubject, type DialogSubjectProps } from "./DialogSubject.tsx";
-export { RoleList, RoleRow, type RoleRowProps } from "./RoleList.tsx";
+export { RoleInfo, RoleList, RoleRow, type RoleRowProps } from "./RoleList.tsx";
 export {
   ChangeHistory,
   type ChangeHistoryEntry,

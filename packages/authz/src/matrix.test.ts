@@ -17,6 +17,8 @@ import {
   editRights,
   entryRights,
   hasPersonCapability,
+  isCompetitionRole,
+  isFederationRole,
   type AccountPrincipal,
   type Principal,
   type ResourceFacts,
@@ -172,6 +174,35 @@ describe("generated authorization tests from permissions.yaml", () => {
 });
 
 describe("invariants", () => {
+  it("AC-AUTH-007: only an Administrator, Commission and a Competition Organizer create competitions", () => {
+    for (const action of ["competition.create", "competition.create_kv"])
+      assert.deepEqual(
+        roleIds.filter((role) => authorize(principalWith(role), action, inside).allowed),
+        ["administrator", "commission", "competition_organizer"],
+        action,
+      );
+  });
+
+  it("a stored role is known only as its own kind, and a name of every object is not one", () => {
+    for (const role of roleIds) {
+      assert.equal(isFederationRole(role), matrix.roles[role]?.kind === "federation", role);
+      assert.equal(isCompetitionRole(role), matrix.roles[role]?.kind === "competition", role);
+    }
+    for (const role of ["coordinator", "course_instructor", "content_editor", "toString", ""]) {
+      assert.equal(isFederationRole(role), false, role);
+      assert.equal(isCompetitionRole(role), false, role);
+    }
+  });
+
+  it("a Maintainer gets nothing beyond a signed-in user", () => {
+    for (const { id } of matrix.actions)
+      assert.deepEqual(
+        authorize(principalWith("maintainer"), id, inside),
+        authorize(principalWith("signed_in"), id, inside),
+        id,
+      );
+  });
+
   it("an unknown action is denied to everyone", () => {
     for (const role of roleIds) {
       assert.deepEqual(authorize(principalWith(role), "competition.do_anything", inside), {
@@ -392,21 +423,24 @@ describe("principal restrictions (authorization.md §3)", () => {
         .filter(([, may]) => may)
         .map(([part]) => part);
     const settings = ["canEditSettings", "canEditLogistics"];
-    const manager = [...settings, "canChangeKvLevel", "canChangeStatus"];
     const expected: Record<string, string[]> = {
       administrator: [...settings, "canEditVideo", "canChangeKvLevel", "canChangeStatus"],
-      competition_manager: manager,
+      competition_manager: [...settings, "canChangeStatus"],
       competition_responsible: ["canEditLogistics"],
       video_operator: ["canEditVideo"],
     };
     for (const role of roleIds) {
       assert.deepEqual(rights(principalWith(role)), expected[role] ?? [], role);
     }
-    // Creation rights do not grant settings access on other competitions.
-    assert.equal(
-      editRights(principalWith("competition_manager"), COMPETITION_B).canChangeKvLevel,
-      false,
-    );
+    // Changing to or from KV takes both managing the competition and a role that creates KV ones.
+    for (const role of ["commission", "competition_organizer"] as const) {
+      const both = {
+        ...(principalWith("competition_manager") as AccountPrincipal),
+        federationRoles: [role],
+      };
+      assert.equal(editRights(both, COMPETITION_A).canChangeKvLevel, true, role);
+      assert.equal(editRights(both, COMPETITION_B).canChangeKvLevel, false, role);
+    }
   });
 
   it("a teen cannot manage their own club memberships before 13, and can at 13", () => {

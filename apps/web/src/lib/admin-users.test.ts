@@ -15,7 +15,7 @@ describe("AC-ADM-002 — The register is not listed by default", () => {
     }
     for (const criteria of [
       { q: "le" },
-      { role: "coordinator" as const },
+      { role: "competition_organizer" as const },
       { account: "deactivated" as const },
       { account: "blacklisted" as const },
     ]) {
@@ -27,8 +27,8 @@ describe("AC-ADM-002 — The register is not listed by default", () => {
 describe("searchBody", () => {
   it("leaves out what isn't chosen", () => {
     assert.deepEqual(searchBody({ ...NO_CRITERIA, q: " lehtinen " }), { q: "lehtinen" });
-    assert.deepEqual(searchBody({ ...NO_CRITERIA, role: "coordinator" }), {
-      role: "coordinator",
+    assert.deepEqual(searchBody({ ...NO_CRITERIA, role: "competition_organizer" }), {
+      role: "competition_organizer",
     });
   });
 

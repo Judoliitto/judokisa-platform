@@ -21,7 +21,7 @@ export interface AssignRights {
 
 /**
  * Administrators and Commission assign any role and the primary contact; a Competition
- * Manager the other three roles of their competition (BR-CMP-024, Q7: Coordinators can't).
+ * Manager the other three roles of their competition (BR-CMP-024).
  */
 export function assignRights(
   accountRoles: readonly string[],

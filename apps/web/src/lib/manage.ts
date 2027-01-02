@@ -110,10 +110,10 @@ export function saveResult(response: { ok: boolean; status: number }, problem?: 
   return { outcome: "failed", ...(code ? { code } : {}) } satisfies SaveResult;
 }
 
-/** Whether the account should see the creation flow. The API authorizes every request. */
+/** Whether the account should see the creation flow (BR-CMP-006). The API authorizes every request. */
 export function mayCreate(roles: readonly string[]): boolean {
   return roles.some(
-    (role) => role === "administrator" || role === "commission" || role === "competition_manager",
+    (role) => role === "administrator" || role === "commission" || role === "competition_organizer",
   );
 }
 

@@ -7,13 +7,11 @@ export type UserSearchResult = components["schemas"]["UserSearchResult"];
 export type FederationRole = components["schemas"]["FederationRole"];
 export type LoginStatus = UserSearchResult["loginStatus"];
 
-/** In the order the filter lists them. */
+/** In the order the filter and the lists of roles have them. */
 export const FEDERATION_ROLES: readonly FederationRole[] = [
   "administrator",
   "commission",
-  "coordinator",
-  "course_instructor",
-  "content_editor",
+  "competition_organizer",
   "maintainer",
 ];
 

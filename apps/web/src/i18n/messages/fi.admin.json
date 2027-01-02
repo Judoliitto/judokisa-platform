@@ -4,9 +4,7 @@
     "roles": {
       "administrator": "Pääkäyttäjä",
       "commission": "Komissio",
-      "coordinator": "Koordinaattori",
-      "course_instructor": "Tuomarikouluttaja",
-      "content_editor": "Sisältötoimittaja",
+      "competition_organizer": "Kilpailujen perustaja",
       "maintainer": "Tekninen ylläpitäjä"
     },
     "loginStatus": {
@@ -386,10 +384,8 @@
         "lead": "Roolit koskevat koko Judokisaa. Yhden kilpailun roolit annetaan kilpailun Henkilöstö-sivulla.",
         "about": {
           "administrator": "Pääsee kaikkeen: henkilöt, roolit, kilpailut, tulokset, seurat ja järjestelmän asetukset.",
-          "commission": "Luo kaikentasoisia kilpailuja, valvoo kansainvälisiä kilpailuja, lisää tuomareita ja valitsee kilpailujen henkilöstön.",
-          "coordinator": "Hoitaa kilpailukalenteria sekä tuomareita: lisää heitä, ylläpitää lisenssejä ja näkee tuomarihakemiston ja tilastot.",
-          "course_instructor": "Hoitaa tuomarikursseja ja niiden osallistujalistoja.",
-          "content_editor": "Muokkaa liiton yhteisiä materiaaleja. Ei muita ylläpidon oikeuksia.",
+          "commission": "Luo kaikentasoisia kilpailuja, valvoo kansainvälisiä kilpailuja ja valitsee kilpailujen henkilöstön. Lisää tuomareita, ylläpitää heidän lisenssejään ja näkee tuomarihakemiston ja tilastot.",
+          "competition_organizer": "Luo kaikentasoisia kilpailuja ja on kilpailunjohtaja niissä, jotka on itse luonut. Ei pääsyä muiden kilpailuihin.",
           "maintainer": "Näkee järjestelmän tilan ja saa tekniset hälytykset. Ei näe henkilötietoja, kilpailuja eikä ilmoittautumisia."
         },
         "granted": "Myönnetty",

@@ -106,9 +106,10 @@ describe("AC-ADM-014 — A person's change history", () => {
   });
 
   it("AC-ADM-014: roles, accounts and links have their own rows", () => {
-    assert.deepEqual(rows({ action: "federation_role_removed", before: { role: "coordinator" } }), [
-      { id: "e", kind: "role", isGranted: false, role: "coordinator" },
-    ]);
+    assert.deepEqual(
+      rows({ action: "federation_role_removed", before: { role: "competition_organizer" } }),
+      [{ id: "e", kind: "role", isGranted: false, role: "competition_organizer" }],
+    );
     assert.deepEqual(
       rows({
         action: "account_blacklisted",

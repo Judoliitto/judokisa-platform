@@ -180,7 +180,7 @@ describe("federation roles and account status", () => {
   });
 
   it("AC-ADM-003: only Administrators, and an unknown ID answers the same", async () => {
-    for (const name of ["petri", "antti", "ville"] as const) {
+    for (const name of ["antti", "ville"] as const) {
       const token = await signIn(name);
       for (const target of [account("jari"), unknownAccount, "x"]) {
         for (const request of [
@@ -212,8 +212,6 @@ describe("federation roles and account status", () => {
       { role: "commission", by: account("kaisa"), at: start },
     ]);
     assert.equal((await createCompetition(jari)).status, 201);
-    // Creating it made him its Competition Manager, who may create more (BR-CMP-006).
-    await query("DELETE FROM competition_staff WHERE account_id = $1", [account("jari")]);
 
     // Held already: nothing changes, and nothing is recorded again.
     const earlier = await everything();
@@ -258,7 +256,7 @@ describe("federation roles and account status", () => {
 
   it("AC-ADM-009: a 14-year-old can be an Administrator", async () => {
     const [kaisa, iida] = [await signIn("kaisa"), await signIn("iida")];
-    const grant = operations.grant(account("jari"), "coordinator");
+    const grant = operations.grant(account("jari"), "competition_organizer");
     assert.equal((await post(iida, grant)).status, 403);
     await done(await post(kaisa, operations.grant(account("iida"), "administrator")));
     await done(await post(iida, grant));
@@ -269,7 +267,7 @@ describe("federation roles and account status", () => {
     for (const shutOut of [operations.deactivate, operations.blacklist]) {
       await done(await post(kaisa, shutOut(account("antti"))));
       await assertRefused([409, "account_not_active"], () =>
-        post(kaisa, operations.grant(account("antti"), "coordinator")),
+        post(kaisa, operations.grant(account("antti"), "competition_organizer")),
       );
     }
     const removed = await done(

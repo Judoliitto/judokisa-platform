@@ -4,16 +4,37 @@ import { cx } from "./classes.ts";
 import { ReadOnlyNote } from "./ReadOnlyField.tsx";
 import { StatusBadge } from "./StatusBadge.tsx";
 
-/** The roles that a person has or can be given (design-system.md §5). */
+/** The roles that a person has or can be given, or that there are (design-system.md §5). */
 export function RoleList({ children }: { children: ReactNode }) {
   return <ul className="flex flex-col border-t border-line">{children}</ul>;
 }
 
-export interface RoleRowProps {
-  /** The role's name, e.g. "Koordinaattori". */
+export interface RoleInfoProps {
+  /** The role's name, e.g. "Komissio". */
   name: string;
   /** What the role allows. */
   description: string;
+}
+
+function RoleText({ name, description }: RoleInfoProps) {
+  return (
+    <>
+      <p className="font-bold">{name}</p>
+      <p className="text-meta text-muted">{description}</p>
+    </>
+  );
+}
+
+/** One role where it is only explained: its name and what it allows. */
+export function RoleInfo(props: RoleInfoProps) {
+  return (
+    <li className="border-b border-line py-3 wrap-anywhere hyphens-auto">
+      <RoleText {...props} />
+    </li>
+  );
+}
+
+export interface RoleRowProps extends RoleInfoProps {
   /** Set when the person holds the role: the words, e.g. "Myönnetty 1.9.2026". */
   granted?: string | undefined;
   /** The button's text, e.g. "Myönnä" or "Poista". */
@@ -52,8 +73,7 @@ export function RoleRow({
       )}
     >
       <div className="flex min-w-0 flex-1 basis-line-part flex-col items-start wrap-anywhere hyphens-auto">
-        <p className="font-bold">{name}</p>
-        <p className="text-meta text-muted">{description}</p>
+        <RoleText name={name} description={description} />
         {granted !== undefined && <StatusBadge tone="success">{granted}</StatusBadge>}
       </div>
       <Button

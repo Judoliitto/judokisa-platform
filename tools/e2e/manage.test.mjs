@@ -542,6 +542,24 @@ describe("manager shell", () => {
   }
 });
 
+/** Leena has the role Competition Organizer for the time of `run` (AC-CMP-005). */
+async function withLeenaOrganizer(run) {
+  const id = "0193a5c0-0000-7000-8000-000000004490";
+  const db = createPool({ DATABASE_URL: derivedUrls(localEnv()).DATABASE_URL }, 1);
+  const remove = () => db.query("DELETE FROM federation_roles WHERE id = $1", [id]);
+  try {
+    await remove();
+    await db.query(
+      "INSERT INTO federation_roles (id, account_id, role) VALUES ($1, $2, 'competition_organizer')",
+      [id, "0193a5c0-0000-7000-8000-000000004106"],
+    );
+    await run();
+  } finally {
+    await remove();
+    await db.end();
+  }
+}
+
 describe("create competition", () => {
   const form = async (page) => {
     await toMyCompetitions(page);
@@ -575,33 +593,37 @@ describe("create competition", () => {
     });
   });
 
-  for (const [persona, name, level, day] of [
-    ["Antti Salo", "Helsinki Open 2028", "KV", "5.2.2028"],
-    ["Leena Virtanen", "Espoon Syysjudo 2027", "Muu", "2.10.2027"],
+  for (const [persona, name, level, day, prepare] of [
+    ["Antti Salo", "Helsinki Open 2028", "KV", "5.2.2028", (run) => run()],
+    ["Leena Virtanen", "Espoon Syysjudo 2027", "Muu", "2.10.2027", withLeenaOrganizer],
   ]) {
     it(`AC-CMP-005: the creator of a ${level} draft can edit it immediately`, async () => {
-      await signedIn(persona, {}, async (page) => {
-        await form(page);
-        await page.getByRole("radio", { name: "KV", exact: true }).waitFor();
-        await page.getByRole("radio", { name: "Muu", exact: true }).waitFor();
-        await page.getByLabel("Nimi").fill(name);
-        await page.getByRole("radio", { name: level, exact: true }).check({ force: true });
-        await page.getByLabel("Alkaa (p.k.vvvv)").fill(day);
-        await page.getByLabel("Päättyy (p.k.vvvv)").fill(day);
-        await page.getByRole("button", { name: "Luo luonnos" }).click();
-        await page.getByRole("heading", { level: 1, name }).waitFor();
-        await section(page, "Perustiedot").getByRole("button", { name: "Tallenna" }).waitFor();
-      });
+      const create = () =>
+        signedIn(persona, {}, async (page) => {
+          await form(page);
+          await page.getByRole("radio", { name: "KV", exact: true }).waitFor();
+          await page.getByRole("radio", { name: "Muu", exact: true }).waitFor();
+          await page.getByLabel("Nimi").fill(name);
+          await page.getByRole("radio", { name: level, exact: true }).check({ force: true });
+          await page.getByLabel("Alkaa (p.k.vvvv)").fill(day);
+          await page.getByLabel("Päättyy (p.k.vvvv)").fill(day);
+          await page.getByRole("button", { name: "Luo luonnos" }).click();
+          await page.getByRole("heading", { level: 1, name }).waitFor();
+          await section(page, "Perustiedot").getByRole("button", { name: "Tallenna" }).waitFor();
+        });
+      await prepare(create);
     });
   }
 
-  it("AC-CMP-005: a Coordinator is not offered the form", async () => {
-    await signedIn("Petri Honkanen", {}, async (page) => {
-      await page.goto(origin + "/hallinta/kilpailut/uusi", { waitUntil: "networkidle" });
-      await page.getByText("Sinulla ei ole oikeutta luoda kilpailuja.").waitFor();
-      assert.equal(await page.getByRole("button", { name: "Luo luonnos" }).count(), 0);
+  for (const persona of ["Ville Mattila", "Leena Virtanen"]) {
+    it(`AC-CMP-005: ${persona}, without a role that creates, is not offered the form`, async () => {
+      await signedIn(persona, {}, async (page) => {
+        await page.goto(origin + "/hallinta/kilpailut/uusi", { waitUntil: "networkidle" });
+        await page.getByText("Sinulla ei ole oikeutta luoda kilpailuja.").waitFor();
+        assert.equal(await page.getByRole("button", { name: "Luo luonnos" }).count(), 0);
+      });
     });
-  });
+  }
 
   it("AC-UI-006: the create form fits at 320 px, text at 200 %", async () => {
     const context = { viewport: { width: 320, height: 844 } };
@@ -704,10 +726,10 @@ describe("competition settings", () => {
       await basics.getByRole("button", { name: "Tallenna" }).waitFor();
       await section(page, "Logistiikka").getByRole("button", { name: "Tallenna" }).waitFor();
       assert.equal(await page.getByText("Vain kilpailunjohtaja voi muuttaa tätä.").count(), 0);
-      // A Competition Manager can now change the level to KV on their competition (BR-CMP-007).
+      // Changing to KV needs a role that creates KV competitions (BR-CMP-007).
       const levels = await basics.getByLabel("Taso").locator("option").allTextContents();
       assert.ok(levels.length > 1);
-      assert.ok(levels.includes("KV"));
+      assert.ok(!levels.includes("KV"));
       await page.goto(`${origin}${espoo}/sarjat`, { waitUntil: "networkidle" });
       await page.getByRole("button", { name: "Lisää sarja" }).waitFor();
     });

@@ -54,7 +54,10 @@ async function loadAccount(db: Tx, personId: string) {
     : null;
 }
 
-/** In the order of FEDERATION_ROLES, each with who gave it and when, if that is known. */
+/**
+ * In the order of FEDERATION_ROLES, each with who gave it and when, if that is known. A stored role
+ * that isn't one of them any more is left out, as it gives no rights.
+ */
 async function loadFederationRoles(db: Tx, accountId: string) {
   const { rows } = await db.query<{
     role: FederationRoleId;
@@ -72,6 +75,7 @@ async function loadFederationRoles(db: Tx, accountId: string) {
     [accountId],
   );
   return rows
+    .filter(({ role }) => FEDERATION_ROLES.includes(role))
     .sort((a, b) => FEDERATION_ROLES.indexOf(a.role) - FEDERATION_ROLES.indexOf(b.role))
     .map(({ role, grantedAt, giverId, firstName, lastName }) => ({
       role,
@@ -80,7 +84,10 @@ async function loadFederationRoles(db: Tx, accountId: string) {
     }));
 }
 
-/** The roles held now, the latest competition first. Drafts too: the caller sees every one. */
+/**
+ * The roles held now, the latest competition first. Drafts too: the caller sees every one. A stored
+ * role that isn't one of STAFF_ROLES any more is left out, as it gives no rights.
+ */
 async function loadCompetitionRoles(db: Tx, accountId: string) {
   const { rows } = await db.query<{
     role: StaffRole;
@@ -96,7 +103,8 @@ async function loadCompetitionRoles(db: Tx, accountId: string) {
       ORDER BY c.starts_on DESC, c.id`,
     [accountId],
   );
-  return Array.from(Map.groupBy(rows, ({ id }) => id).values()).flatMap((held) =>
+  const known = rows.filter(({ role }) => STAFF_ROLES.includes(role));
+  return Array.from(Map.groupBy(known, ({ id }) => id).values()).flatMap((held) =>
     held
       .sort((a, b) => STAFF_ROLES.indexOf(a.role) - STAFF_ROLES.indexOf(b.role))
       .map(({ role, ...competition }) => ({ role, competition })),

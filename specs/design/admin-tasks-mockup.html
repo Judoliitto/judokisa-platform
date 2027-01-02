@@ -203,10 +203,8 @@ const plain=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const ME="kaisa",TODAY=[2026,11,22];
 const ROLES=[
 ["administrator","Pääkäyttäjä","Pääsee kaikkeen: henkilöt, roolit, kilpailut, tulokset, seurat ja järjestelmän asetukset."],
-["commission","Komissio","Luo kaikentasoisia kilpailuja, valvoo kansainvälisiä kilpailuja, lisää tuomareita ja valitsee kilpailujen henkilöstön."],
-["coordinator","Koordinaattori","Hoitaa kilpailukalenteria sekä tuomareita: lisää heitä, ylläpitää lisenssejä ja näkee tuomarihakemiston ja tilastot."],
-["course_instructor","Tuomarikouluttaja","Hoitaa tuomarikursseja ja niiden osallistujalistoja."],
-["content_editor","Sisältötoimittaja","Muokkaa liiton yhteisiä materiaaleja. Ei muita ylläpidon oikeuksia."],
+["commission","Komissio","Luo kaikentasoisia kilpailuja, valvoo kansainvälisiä kilpailuja ja valitsee kilpailujen henkilöstön. Lisää tuomareita, ylläpitää heidän lisenssejään ja näkee tuomarihakemiston ja tilastot."],
+["competition_organizer","Kilpailujen perustaja","Luo kaikentasoisia kilpailuja ja on kilpailunjohtaja niissä, jotka on itse luonut. Ei pääsyä muiden kilpailuihin."],
 ["maintainer","Tekninen ylläpitäjä","Näkee järjestelmän tilan ja saa tekniset hälytykset. Ei näe henkilötietoja, kilpailuja eikä ilmoittautumisia."]];
 const roleName=r=>ROLES.find(x=>x[0]===r)[1],roleText=r=>ROLES.find(x=>x[0]===r)[2];
 const P={};
@@ -218,7 +216,7 @@ const P={};
 ["aino","Aino","Koskinen","21.5.2011","woman","1. kyu","Seinäjoen JS",1,{weight:"-57"}],
 ["jari","Jari","Mäkelä","9.9.1972","man","","Turun Judoseura",1,{}],
 ["leena","Leena","Virtanen","27.1.1981","woman","","Espoon JK",1,{}],
-["petri","Petri","Honkanen","12.4.1968","man","","Helsingin Judosport",1,{roles:{coordinator:1},seen:"20.11.2026 klo 16.40"}],
+["petri","Petri","Honkanen","12.4.1968","man","","Helsingin Judosport",1,{roles:{commission:1},seen:"20.11.2026 klo 16.40"}],
 ["kaisa","Kaisa","Nieminen","8.8.1976","woman","","",1,{roles:{administrator:1},seen:"22.11.2026 klo 13.58"}],
 ["antti","Antti","Salo","30.1.1970","man","","Oulun JK",1,{roles:{commission:1}}],
 ["heidi","Heidi","Laine","5.5.1988","woman","","Espoon JK",1,{}],["sofia","Sofia","Lindqvist","11.10.2011","woman","3. kyu","Tampereen Judo",0,{weight:"-48"}],
@@ -250,7 +248,7 @@ const wards=id=>Object.values(P).filter(p=>p.guardians.includes(id));
 const HIST={
 sanna:[["16.9.2026 klo 13.20","Kaisa Nieminen","Puhelin",null,null],["14.9.2026 klo 10.02","Sanna Lehtinen","Etunimi","Sana","Sanna"],["1.9.2026 klo 12.15","Sanna Lehtinen","Tunnus luotu","–","Käytössä"]],
 eetu:[["1.9.2026 klo 12.24","Sanna Lehtinen","Huoltajuus alkoi: Sanna Lehtinen","–","Voimassa 14.3.2035 asti"]],
-petri:[["1.9.2026 klo 9.10","Kaisa Nieminen","Rooli myönnetty","–","Koordinaattori"]],
+petri:[["1.9.2026 klo 9.10","Kaisa Nieminen","Rooli myönnetty","–","Komissio"]],
 tero:[["12.11.2026 klo 15.45","Kaisa Nieminen","Tunnus estetty. Syy: Teki ilmoittautumisia toisten nimissä.","Käytössä","Estetty"]],
 riku:[["2.11.2026 klo 11.05","Kaisa Nieminen","Tunnus poistettu käytöstä","Käytössä","Poissa käytöstä"]]};
 let minute=5;const now=()=>`22.11.2026 klo 14.${String(minute).padStart(2,"0")}`;
@@ -327,7 +325,9 @@ function users(){const all=S.searched?found():[],rows=all.slice(0,S.shown),opt=(
  <div class="f"><label for="q">Nimi tai sähköposti</label><input id="q" name="q" type="search" autocomplete="off" value="${esc(S.q)}" aria-describedby="${S.err.q?"qe ":""}qh" ${S.err.q?'aria-invalid="true"':""}>${S.err.q?`<span class="errt" id="qe" role="alert">${S.err.q}</span>`:""}<span class="meta" id="qh">Sähköpostilla haku löytää vain täsmälleen saman osoitteen.</span></div>
  <div class="f"><label for="fl">Tunnus</label><select id="fl" name="login">${[["","Kaikki"],["any","On oma tunnus"],["active","– Käytössä"],["deactivated","– Poissa käytöstä"],["blacklisted","– Estetty"],["none","Ei omaa tunnusta"]].map(([v,l])=>opt(v,l,S.login)).join("")}</select></div>
  <div class="f"><label for="fr">Rooli</label><select id="fr" name="role">${opt("","Kaikki",S.role)}${opt("any","Jokin rooli",S.role)}${ROLES.map(([v,l])=>opt(v,l,S.role)).join("")}</select></div>
- <button class="btn p go">${i("search")}Hae</button></form>${result}`}
+ <button class="btn p go">${i("search")}Hae</button></form>${result}
+ <section class="sec" aria-labelledby="h-r"><header><h2 id="h-r">Liiton roolit</h2></header><p class="meta">Roolit koskevat koko Judokisaa. Yhden kilpailun roolit annetaan kilpailun Henkilöstö-sivulla.</p>
+ <ul class="rows roles" style="border-top:1px solid var(--line)">${ROLES.map(([,n,t])=>`<li><div class="g"><span class="b">${n}</span><span class="meta">${t}</span></div></li>`).join("")}</ul></section>`}
 
 function details(p){const own=p.status!=="none",f=(k,why,label)=>`<div class="f"><span class="lb">${label||FIELDS[k]}</span><span class="ro ${show(k,p[k])?"":"none"}">${esc(show(k,p[k]))||"Ei asetettu"}</span>${why?lock(why):""}</div>`;
  const group=(t,body)=>`<div class="sub"><h3 class="subh" style="font-style:normal">${t}</h3><div class="fields">${body}</div></div>`;

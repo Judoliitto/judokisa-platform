@@ -62,6 +62,8 @@ For an Account principal, the backend loads once per request:
 | Acts-for set | Effective Delegations where the caller is the delegate (section 6) | `own` scope and capabilities |
 | Caller's age | Person `date_of_birth` | Age rules (section 7) |
 
+A stored federation or competition role that `permissions.yaml` doesn't have, such as a dropped one, is left out of the context. It gives no rights and never fails the request.
+
 No part of this context is cached across requests in the first version: a removed role, revoked delegation or new block takes effect on the caller's next request. (Each fact is one indexed lookup; this is cheap enough on DSQL and avoids a cache-invalidation problem. Revisit only if measurements say so.)
 
 ## 5. Decision procedure

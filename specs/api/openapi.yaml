@@ -3901,7 +3901,7 @@ components:
     FederationRole:
       type: string
       # permissions.yaml, the roles of kind `federation`
-      enum: [administrator, commission, coordinator, course_instructor, content_editor, maintainer]
+      enum: [administrator, commission, competition_organizer, maintainer]
     FederationRoleGrant:
       type: object
       additionalProperties: false
@@ -5746,7 +5746,7 @@ components:
         q: { type: string, maxLength: 200 }
         role:
           type: string
-          enum: [administrator, commission, coordinator, course_instructor, content_editor, maintainer]
+          enum: [administrator, commission, competition_organizer, maintainer]
         accountStatus: { type: string, enum: [active, deactivated, blacklisted] }
         hasLogin: { type: boolean }
         cursor:
@@ -5765,7 +5765,7 @@ components:
           type: array
           items:
             type: string
-            enum: [administrator, commission, coordinator, course_instructor, content_editor, maintainer]
+            enum: [administrator, commission, competition_organizer, maintainer]
     UserSearchList:
       allOf:
         - $ref: '#/components/schemas/PageInfo'

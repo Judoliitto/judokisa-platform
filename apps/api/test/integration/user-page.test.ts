@@ -196,7 +196,7 @@ describe("a person's page and history for Administrators", () => {
 
   describe("who may", () => {
     it("AC-ADM-003: only Administrators, the same for an existing and an unknown ID", async () => {
-      for (const caller of ["petri", "antti", "ville", "sanna"] as const)
+      for (const caller of ["antti", "ville", "sanna"] as const)
         for (const path of ["", "/history"]) {
           const answers = [];
           for (const target of [person("eetu"), unknown, "not-an-id"]) {
@@ -362,7 +362,7 @@ describe("a person's page and history for Administrators", () => {
       ]);
       // A seeded role has neither.
       assert.deepEqual((await open("petri")).federationRoles, [
-        { role: "coordinator", grantedAt: null, grantedBy: null },
+        { role: "commission", grantedAt: null, grantedBy: null },
       ]);
       await post(`${jari}/deactivate`);
       const { account: deactivated } = await open("jari");
