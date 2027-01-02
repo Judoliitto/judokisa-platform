@@ -67,11 +67,11 @@ const saved = (page) => page.getByRole("status").getByText("Tiedot tallennettiin
 const birthDate = (page) => page.getByRole("textbox", { name: /^Syntymäaika/ });
 
 describe("AC-ADM-003 — Only Administrators", () => {
-  it("AC-ADM-003: Petri finds no page, and no request is sent for the person", async () => {
-    await signedInAs(browser, "Petri Honkanen", web, async (page, { reads }) => {
+  it("AC-ADM-003: Ville finds no page, and no request is sent for the person", async () => {
+    await signedInAs(browser, "Ville Mattila", web, async (page, { reads }) => {
       await page.goto(`${origin}/yllapito/henkilot/${EETU}`, { waitUntil: "networkidle" });
       await page.getByRole("heading", { level: 1, name: "Sivua ei löytynyt" }).waitFor();
-      await page.getByRole("banner").getByRole("button", { name: "Petri Honkanen" }).waitFor();
+      await page.getByRole("banner").getByRole("button", { name: "Ville Mattila" }).waitFor();
       assert.deepEqual(reads, []);
     });
   });

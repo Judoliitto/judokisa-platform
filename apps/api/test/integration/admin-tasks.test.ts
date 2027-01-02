@@ -158,7 +158,7 @@ describe("Administrator waiting work", () => {
   });
 
   it("AC-ADM-020: reading either API requires the Administrator role", async () => {
-    for (const as of ["petri", "antti", "sanna"] as const) {
+    for (const as of ["ville", "antti", "sanna"] as const) {
       for (const path of [tasksPath, listPath]) assert.equal((await send(as, path)).status, 403);
     }
     for (const path of [tasksPath, listPath]) assert.equal((await send(null, path)).status, 401);

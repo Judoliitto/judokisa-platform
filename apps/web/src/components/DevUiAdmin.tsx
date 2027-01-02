@@ -42,11 +42,11 @@ export function DevUiAdmin() {
     closeLabel: t("close"),
     cancelLabel: t("cancel"),
   });
-  const role = (key: "administrator" | "commission" | "coordinator") => ({
+  const role = (key: "administrator" | "commission" | "competition_organizer") => ({
     name: t(`roleNames.${key}`),
     description: t(`roleTexts.${key}`),
   });
-  const grant = (key: "commission" | "coordinator") => ({
+  const grant = (key: "commission" | "competition_organizer") => ({
     ...role(key),
     actionLabel: t("grant"),
     actionName: t("grantName", { role: t(`roleNames.${key}`) }),
@@ -65,11 +65,11 @@ export function DevUiAdmin() {
             onAction={close}
           />
           <RoleRow
-            {...role("coordinator")}
+            {...role("competition_organizer")}
             {...(granted && { granted: t("granted", { date: "1.9.2026" }) })}
             actionLabel={granted ? t("remove") : t("grant")}
             actionName={t(granted ? "removeName" : "grantName", {
-              role: t("roleNames.coordinator"),
+              role: t("roleNames.competition_organizer"),
             })}
             onAction={() => {
               setGranted((held) => !held);

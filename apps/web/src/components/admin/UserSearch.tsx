@@ -1,8 +1,18 @@
-// Finding people (features/admin.md BR-ADM-001 to BR-ADM-003; design/admin-users-mockup.html).
+// Finding people (features/admin.md BR-ADM-001 to BR-ADM-003; design/admin-users-mockup.html),
+// and what each federation role allows (BR-ADM-031).
 // What is typed is personal data: the form never submits itself, and the search is kept in
 // memory only, so that coming back to the page shows it again.
 import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from "react";
-import { Button, Notice, Search, Select, Skeleton, TextField } from "@judokisa/ui";
+import {
+  Button,
+  Notice,
+  RoleInfo,
+  RoleList,
+  Search,
+  Select,
+  Skeleton,
+  TextField,
+} from "@judokisa/ui";
 import { useTranslations } from "use-intl";
 import {
   ACCOUNT_FILTERS,
@@ -20,6 +30,7 @@ import { browserApi } from "../../lib/api";
 import { useAuthorized } from "../../lib/authorized";
 import { NotFoundPage } from "../ErrorPage";
 import { AdminPage } from "./AdminOnly";
+import { AdminSection } from "./AdminSection";
 import { UserList } from "./UserList";
 
 /** The last search of the signed-in Administrator, for coming back from a person's page. */
@@ -37,6 +48,8 @@ type Found =
 export function UserSearch({ accountId }: { accountId: string }) {
   const t = useTranslations("admin.users");
   const roleName = useTranslations("admin.roles");
+  // The same texts as on the person's page.
+  const aboutRoles = useTranslations("admin.person.roles");
   const call = useAuthorized();
   const [form, setForm] = useState<UserCriteria>(
     () => (remembered?.accountId === accountId ? remembered.criteria : null) ?? NO_CRITERIA,
@@ -285,6 +298,14 @@ export function UserSearch({ accountId }: { accountId: string }) {
           )}
         </div>
       )}
+      <AdminSection title={aboutRoles("title")}>
+        <p className="text-meta text-muted">{aboutRoles("lead")}</p>
+        <RoleList>
+          {FEDERATION_ROLES.map((role) => (
+            <RoleInfo key={role} name={roleName(role)} description={aboutRoles(`about.${role}`)} />
+          ))}
+        </RoleList>
+      </AdminSection>
     </AdminPage>
   );
 }

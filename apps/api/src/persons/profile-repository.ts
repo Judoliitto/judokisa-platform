@@ -1,6 +1,7 @@
 // SQL of a person's profile, and the scope facts of a Person (authorization.md §5.1).
 import {
   authorize,
+  isFederationRole,
   type AccountPrincipal,
   type Principal,
   type ResourceFacts,
@@ -115,14 +116,15 @@ export async function reloadCaller(
     "SELECT date_of_birth::text AS birth FROM persons WHERE id = $1",
     [principal.personId],
   );
-  const { rows: roles } = await tx.query<{
-    role: AccountPrincipal["federationRoles"][number];
-  }>("SELECT role FROM federation_roles WHERE account_id = $1", [principal.accountId]);
+  const { rows: roles } = await tx.query<{ role: string }>(
+    "SELECT role FROM federation_roles WHERE account_id = $1",
+    [principal.accountId],
+  );
   const guardian = await isEffectiveGuardian(tx, principal.personId, personId, today);
   return {
     ...principal,
     age: ageOn(caller[0]?.birth ?? null, today),
-    federationRoles: roles.map(({ role }) => role),
+    federationRoles: roles.map(({ role }) => role).filter(isFederationRole),
     guardianFor: guardian ? [personId] : [],
   };
 }

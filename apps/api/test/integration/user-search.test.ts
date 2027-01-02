@@ -21,7 +21,6 @@ const db = throwAwayDatabase();
 const root = join(import.meta.dirname, "../../../..");
 const clock = testClock(new Date("2026-11-22T10:00:00+02:00"));
 const account = (n: number) => `0193a5c0-0000-7000-8000-00000000${String(n)}`;
-const PETRI = account(4107);
 const KAISA = account(4108);
 const ANTTI = account(4109);
 const VILLE = account(4111);
@@ -121,27 +120,24 @@ describe("searching users", () => {
       assert.equal(response.status, 422, JSON.stringify(body));
       assert.ok(!(await response.text()).includes("items"));
     }
-    const coordinators = await found({ role: "coordinator" });
-    assert.deepEqual(names(coordinators), ["Petri Honkanen"]);
-    assert.deepEqual(coordinators.items[0]?.federationRoles, ["coordinator"]);
+    const maintainers = await found({ role: "maintainer" });
+    assert.deepEqual(names(maintainers), ["Ville Mattila"]);
+    assert.deepEqual(maintainers.items[0]?.federationRoles, ["maintainer"]);
   });
 
   it("BR-ADM-002: a shut-out status searches alone, and the filters narrow each other", async () => {
     const pool = db.pool();
-    await pool.query("UPDATE accounts SET status = 'blacklisted' WHERE id = $1", [PETRI]);
-    for (const body of [
-      { accountStatus: "blacklisted" },
-      { role: "coordinator", hasLogin: true },
-    ]) {
+    await pool.query("UPDATE accounts SET status = 'blacklisted' WHERE id = $1", [VILLE]);
+    for (const body of [{ accountStatus: "blacklisted" }, { role: "maintainer", hasLogin: true }]) {
       const page = await found(body);
-      assert.deepEqual(names(page), ["Petri Honkanen"]);
+      assert.deepEqual(names(page), ["Ville Mattila"]);
       assert.equal(page.items[0]?.loginStatus, "blacklisted");
     }
     assert.deepEqual(names(await found({ accountStatus: "deactivated" })), []);
-    assert.deepEqual(names(await found({ role: "coordinator", q: "kaisa" })), []);
-    assert.deepEqual(names(await found({ role: "coordinator", hasLogin: false })), []);
+    assert.deepEqual(names(await found({ role: "maintainer", q: "kaisa" })), []);
+    assert.deepEqual(names(await found({ role: "maintainer", hasLogin: false })), []);
     assert.deepEqual(names(await found({ q: "lehtinen", hasLogin: false })), ["Eetu Lehtinen"]);
-    await pool.query("UPDATE accounts SET status = 'active' WHERE id = $1", [PETRI]);
+    await pool.query("UPDATE accounts SET status = 'active' WHERE id = $1", [VILLE]);
   });
 
   it("refuses values it does not know", async () => {
@@ -207,7 +203,7 @@ describe("searching users", () => {
 
   it("AC-ADM-003: only Administrators search, and the text is never logged", async () => {
     logLines.length = 0;
-    for (const id of [PETRI, ANTTI, VILLE]) {
+    for (const id of [ANTTI, VILLE]) {
       const response = await (await as(id))({ q: "Lehtinen" });
       assert.equal(response.status, 403);
       assert.ok(!(await response.text()).includes("Lehtinen"));

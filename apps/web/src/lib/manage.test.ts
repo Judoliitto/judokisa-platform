@@ -38,11 +38,14 @@ const draft: ManagedSummary = {
 };
 
 describe("manage", () => {
-  it("AC-CMP-005: Administrators, Commission members and assigned Competition Managers can create", () => {
+  it("AC-CMP-005: Administrators, Commission members and Competition Organizers can create, Competition Managers can't", () => {
     assert.equal(mayCreate(["administrator"]), true);
     assert.equal(mayCreate(["commission"]), true);
-    assert.equal(mayCreate(["competition_manager"]), true);
-    assert.equal(mayCreate(["coordinator", "competition_responsible", "video_operator"]), false);
+    assert.equal(mayCreate(["competition_organizer"]), true);
+    assert.equal(
+      mayCreate(["maintainer", "competition_manager", "competition_responsible"]),
+      false,
+    );
     assert.equal(mayCreate([]), false);
   });
 

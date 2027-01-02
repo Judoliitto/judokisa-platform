@@ -1,4 +1,4 @@
-// AC-ADM-001 to AC-ADM-003 and AC-ADM-017 (features/admin.md §7) on screen, against the running
+// AC-ADM-001 to AC-ADM-003, AC-ADM-017 and AC-ADM-031 (features/admin.md §7) on screen, against the running
 // local stack started with the sample data's "today" (README.md). Only reads.
 /* global window, document, fetch, AbortSignal, localStorage, sessionStorage, history */
 import assert from "node:assert/strict";
@@ -213,17 +213,58 @@ describe("AC-ADM-002 — The register is not listed by default", () => {
     });
   });
 
-  it("AC-ADM-002: finds Petri Honkanen with the role Koordinaattori and no text", async () => {
+  it("AC-ADM-002: finds Ville Mattila with the role Tekninen ylläpitäjä and no text", async () => {
     await signedInAs("Kaisa Nieminen", web, async (page) => {
       await openUsers(page);
-      await search(page, { role: "coordinator" });
-      await row(page, "Petri Honkanen").getByText("Koordinaattori").waitFor();
+      await search(page, { role: "maintainer" });
+      await row(page, "Ville Mattila").getByText("Tekninen ylläpitäjä").waitFor();
     });
   });
 });
 
+describe("AC-ADM-031 — The Users page explains the roles", () => {
+  const ROLES = ["Pääkäyttäjä", "Komissio", "Kilpailujen perustaja", "Tekninen ylläpitäjä"];
+  const explained = (page) =>
+    page
+      .getByRole("region", { name: "Liiton roolit" })
+      .getByRole("listitem")
+      .evaluateAll((items) =>
+        items.map((item) => [...item.querySelectorAll("p")].map((text) => text.textContent)),
+      );
+
+  for (const viewport of [web, phone]) {
+    it(`AC-ADM-031: before, during and after a search, as on a person's page, at ${viewport.width} px`, async () => {
+      await signedInAs("Kaisa Nieminen", viewport, async (page) => {
+        await openUsers(page);
+        const roles = await explained(page);
+        assert.deepEqual(
+          roles.map(([name]) => name),
+          ROLES,
+        );
+        for (const [name, text] of roles) assert.ok(text.length > 20, name);
+        const filter = page.getByLabel("Rooli", { exact: true }).locator("option");
+        assert.deepEqual(await filter.allTextContents(), ["Kaikki", ...ROLES]);
+        await assertFineAt(page);
+
+        await search(page, { q: "lehtinen" });
+        const sanna = page.getByRole("link", { name: "Sanna Lehtinen" }).filter({ visible: true });
+        await sanna.waitFor();
+        assert.deepEqual(await explained(page), roles);
+        const list = page.getByRole("region", { name: "Liiton roolit" });
+        assert.ok((await list.boundingBox()).y > (await sanna.boundingBox()).y);
+        await assertFineAt(page);
+
+        await sanna.click();
+        await page.getByRole("heading", { level: 1, name: "Sanna Lehtinen" }).waitFor();
+        await page.getByRole("region", { name: "Liiton roolit" }).waitFor();
+        assert.deepEqual(await explained(page), roles);
+      });
+    });
+  }
+});
+
 describe("AC-ADM-003 — Only Administrators", () => {
-  for (const persona of ["Petri Honkanen", "Antti Salo", "Ville Mattila"]) {
+  for (const persona of ["Antti Salo", "Ville Mattila"]) {
     it(`AC-ADM-003: ${persona} has no Ylläpito and finds no page there`, async () => {
       await signedInAs(persona, web, async (page, { searches }) => {
         await page.goto(origin + "/yllapito", { waitUntil: "networkidle" });

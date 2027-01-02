@@ -23,17 +23,15 @@ source: requirements/2-roles-and-permissions.md §2.7
 #
 # Inheritance: every signed-in user also has `public`, and every other role
 # also has `signed_in`. A user's effective permission for an action is the
-# union of the grants of all roles they hold. So a Coordinator's "own" in the
-# §2.7 table is not repeated here: it comes from `signed_in`.
+# union of the grants of all roles they hold. So a Commission member's "own" in
+# the §2.7 table is not repeated here: it comes from `signed_in`.
 roles:
   public:                  { kind: baseline,    inherits: [] }
   signed_in:               { kind: baseline,    inherits: [public] }
   referee:                 { kind: attribute,   inherits: [signed_in], note: "Holds a referee license level (§2.5)" }
   administrator:           { kind: federation,  inherits: [signed_in] }
   commission:              { kind: federation,  inherits: [signed_in] }
-  coordinator:             { kind: federation,  inherits: [signed_in] }
-  course_instructor:       { kind: federation,  inherits: [signed_in] }
-  content_editor:          { kind: federation,  inherits: [signed_in] }
+  competition_organizer:   { kind: federation,  inherits: [signed_in] }
   maintainer:              { kind: federation,  inherits: [signed_in], note: "No access to competition, registration or personal data through this role (§2.2)" }
   competition_manager:     { kind: competition, inherits: [signed_in] }
   competition_responsible: { kind: competition, inherits: [signed_in] }
@@ -347,23 +345,20 @@ actions:
     grants:
       administrator: all
       commission: all
-      competition_manager: all
-    notes: A Competition Manager qualifies while any of their Competition Manager assignments is unremoved (BR-CMP-006).
+      competition_organizer: all
 
   - id: competition.create_kv
     prd_row: Create KV competition
     grants:
       administrator: all
       commission: all
-      competition_manager: all
-    notes: A Competition Manager qualifies while any of their Competition Manager assignments is unremoved (BR-CMP-006).
+      competition_organizer: all
 
   - id: competition.view_manage
     prd_row: "§4.1 View a competition's management pages, including drafts and the staff list"
     grants:
       administrator: all
       commission: all
-      coordinator: all
       competition_manager: competition
       competition_responsible: competition
       judoshiai_operator: competition
@@ -446,7 +441,6 @@ actions:
     grants:
       administrator: all
       commission: all
-      coordinator: all
       competition_manager: competition
     notes: >-
       Competition Managers browse in the context of their own competition
@@ -458,20 +452,18 @@ actions:
     grants:
       administrator: all
       commission: all
-      coordinator: all
 
   - id: referee.create
     prd_row: Add referees to the system
     grants:
       administrator: all
       commission: all
-      coordinator: all
 
   - id: referee_license.maintain
     prd_row: Maintain referee license levels and expiry dates
     grants:
       administrator: all
-      coordinator: all
+      commission: all
 
   - id: referee_reports.view
     prd_row: Referee directory export, career pages and season statistics
@@ -479,15 +471,12 @@ actions:
       referee: self
       administrator: all
       commission: all
-      coordinator: all
     notes: "Referees see and export only their own career page."
 
   - id: training_course.manage
     prd_row: Manage training courses and participants
     grants:
       administrator: all
-      course_instructor: all
-    notes: "Q10 (only own courses?) is on hold with course improvements (Q23)."
 
   # --- Info pages and materials library -----------------------------------
 
@@ -496,7 +485,6 @@ actions:
     grants:
       administrator: all
       commission: all
-      coordinator: all
       competition_manager: competition
 
   - id: info_page.notify_registrants
@@ -504,14 +492,12 @@ actions:
     grants:
       administrator: all
       commission: all
-      coordinator: all
       competition_manager: competition
 
   - id: library.edit
-    prd_row: Edit global materials library (also Content Editor)
+    prd_row: Edit global materials library
     grants:
       administrator: all
-      content_editor: all
 
   # --- Results interface --------------------------------------------------
 
@@ -631,7 +617,7 @@ actions:
       - role: public
         question: Q8
         if_allowed: all
-      - role: coordinator
+      - role: commission
         question: Q8
         if_allowed: all
 
@@ -657,8 +643,8 @@ actions:
 #   - not granted: denied
 #   - `open` entries: denied (working assumption)
 # Extra invariants:
-#   - maintainer and content_editor are denied every action not granted to
-#     them or to signed_in/public
+#   - maintainer is denied every action not granted to it or to
+#     signed_in/public
 #   - a competition role on competition A grants nothing on competition B
 #   - on_hold and legacy actions: every role denied until the action is activated
 # `conditions` are not generated; each is covered by acceptance criteria in

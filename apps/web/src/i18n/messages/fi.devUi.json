@@ -26,12 +26,12 @@
       "roleNames": {
         "administrator": "Pääkäyttäjä",
         "commission": "Komissio",
-        "coordinator": "Koordinaattori"
+        "competition_organizer": "Kilpailujen perustaja"
       },
       "roleTexts": {
         "administrator": "Pääsee kaikkeen: henkilöt, roolit, kilpailut, tulokset, seurat ja järjestelmän asetukset.",
-        "commission": "Luo kaikentasoisia kilpailuja, valvoo kansainvälisiä kilpailuja, lisää tuomareita ja valitsee kilpailujen henkilöstön.",
-        "coordinator": "Hoitaa kilpailukalenteria sekä tuomareita: lisää heitä, ylläpitää lisenssejä ja näkee tuomarihakemiston ja tilastot."
+        "commission": "Luo kaikentasoisia kilpailuja, valvoo kansainvälisiä kilpailuja ja valitsee kilpailujen henkilöstön. Lisää tuomareita, ylläpitää heidän lisenssejään ja näkee tuomarihakemiston ja tilastot.",
+        "competition_organizer": "Luo kaikentasoisia kilpailuja ja on kilpailunjohtaja niissä, jotka on itse luonut. Ei pääsyä muiden kilpailuihin."
       },
       "columns": {
         "time": "Aika",

@@ -21,7 +21,7 @@
 | Aino, teen athlete | **Aino Koskinen** | 21.5.2011 | Seinäjoen JS | 1st kyu (brown belt), -57 kg; own login; guardian: Tiina Koskinen |
 | Jari, referee | **Jari Mäkelä** | 9.9.1972 | Turun Judoseura | Referee license **B**, area **Southwest**, 7 competitions this season |
 | Leena, manager | **Leena Virtanen** | 27.1.1981 | Espoon JK | Competition Manager and primary contact of *Espoon Kevätjudo 2027* (draft), *Lahden Marraskuun Judo 2026* (published), *Savon Judo 2026* (completed) and *Rovaniemen Joulujudo 2026* (cancelled) |
-| Coordinator | **Petri Honkanen** | 12.4.1968 | Helsingin Judosport | Coordinator (federation role) |
+| Commission member | **Petri Honkanen** | 12.4.1968 | Helsingin Judosport | Commission (federation role); no competition role |
 | Administrator | **Kaisa Nieminen** | 8.8.1976 | — | Administrator (federation role); added for development sign-in |
 | Commission member | **Antti Salo** | 30.1.1970 | Oulun JK | Competition Commission member; can create competitions at any level; Competition Manager and primary contact of *Aurajoen Judo Open 2027 (testi: jonosta käsin)*; added for development sign-in |
 | Competition Responsible | **Heidi Laine** | 5.5.1988 | Espoon JK | Competition Responsible of *Espoon Kevätjudo 2027* and *Lahden Marraskuun Judo 2026* |
@@ -53,7 +53,7 @@ Others in the seed have accounts but no shortcut. Enter their address on the sig
 |---|---|---|
 | Jari Mäkelä | `jari.makela@example.com` | Referee, licence B |
 | Heidi Laine | `heidi.laine@example.com` | Competition Responsible of Espoon Kevätjudo 2027 and Lahden Marraskuun Judo 2026 |
-| Petri Honkanen | `petri.honkanen@example.com` | Coordinator |
+| Petri Honkanen | `petri.honkanen@example.com` | Commission member; no competition role |
 | Ville Mattila | `ville.mattila@example.com` | Maintainer |
 | Sami Vuorinen | `sami.vuorinen@example.com` | Referee migrated without a date of birth |
 | Joel Karppinen | `joel.karppinen@example.com` | The second Administrator in the seed |

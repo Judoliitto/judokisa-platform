@@ -1,4 +1,9 @@
-import type { Principal, FederationRoleId, CompetitionRoleId } from "@judokisa/authz";
+import {
+  isCompetitionRole,
+  isFederationRole,
+  type CompetitionRoleId,
+  type Principal,
+} from "@judokisa/authz";
 import { DESCRIPTION_PATH } from "./api-description.ts";
 import { API_BASE } from "./app.ts";
 import type { ApiAccess } from "./config.ts";
@@ -77,11 +82,10 @@ export function credentialResolver(
     if (!account) throw problem(401, "unauthenticated");
     const today = finnishToday(clock.now());
     const [roles, staff, clubs, children] = await Promise.all([
-      db.query<{ role: FederationRoleId }>(
-        "SELECT role FROM federation_roles WHERE account_id=$1",
-        [account.id],
-      ),
-      db.query<{ role: CompetitionRoleId; competitionId: string }>(
+      db.query<{ role: string }>("SELECT role FROM federation_roles WHERE account_id=$1", [
+        account.id,
+      ]),
+      db.query<{ role: string; competitionId: string }>(
         'SELECT role, competition_id AS "competitionId" FROM competition_staff WHERE account_id=$1 AND removed_at IS NULL',
         [account.id],
       ),
@@ -91,14 +95,18 @@ export function credentialResolver(
       ),
       loadGuardedChildren(db, account.person_id, today),
     ]);
+    // A stored role that the matrix doesn't have gives no rights and fails no request.
     return {
       kind: "account",
       accountId: account.id,
       personId: account.person_id,
       age: ageOn(account.birth, today),
       referee: account.referee,
-      federationRoles: roles.rows.map((row) => row.role),
-      competitionRoles: staff.rows,
+      federationRoles: roles.rows.map((row) => row.role).filter(isFederationRole),
+      competitionRoles: staff.rows.filter(
+        (row): row is { role: CompetitionRoleId; competitionId: string } =>
+          isCompetitionRole(row.role),
+      ),
       clubRoles: clubs.rows
         .filter((row) => row.representative)
         .map((row) => ({ role: "club_representative", clubId: row.club_id })),

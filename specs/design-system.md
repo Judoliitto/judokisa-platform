@@ -267,13 +267,13 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | File chooser with a drop area, and numbered instructions: `FileChooser`, `InstructionList` | Base | — | 7 |
 | Live indicator, match row, score badge | Domain | Match row | Later |
 | Info page blocks | Domain | Info page blocks | Later |
-| Administration: `RoleList` and `RoleRow`, `ChangeHistory`, `ValueChange`, `DialogSubject` | Domain | — | 9a |
+| Administration: `RoleList`, `RoleRow` and `RoleInfo`, `ChangeHistory`, `ValueChange`, `DialogSubject` | Domain | — | 9a |
 
 **Built so far** (`packages/ui`; every one up to slice 2 is in the catalogue, §5.1, the slice 3 components join it with the screens that use them, and the slice 4 and 5 ones are in it from the start):
 
 | Component | Slice | Notes |
 |---|---|---|
-| `RoleList`, `RoleRow` | 9a | The federation roles of a person: a row has the role's name, what it allows and one button, "Grant" or "Remove", named for the role (`actionName` starts with the button's text). A held role has a tint, a `sky-500` edge and the words of `granted` as a `success` `StatusBadge` (BR-UI-009). `lockedReason` disables the button and says why under the row; `disabledBy` disables it for a reason shown elsewhere, e.g. a `Notice` over the list. The button stays the same element when the role changes, so focus returns to it from the dialog |
+| `RoleList`, `RoleRow`, `RoleInfo` | 9a | The federation roles of a person: a row has the role's name, what it allows and one button, "Grant" or "Remove", named for the role (`actionName` starts with the button's text). A held role has a tint, a `sky-500` edge and the words of `granted` as a `success` `StatusBadge` (BR-UI-009). `lockedReason` disables the button and says why under the row; `disabledBy` disables it for a reason shown elsewhere, e.g. a `Notice` over the list. The button stays the same element when the role changes, so focus returns to it from the dialog. `RoleInfo` is a row with only the name and what the role allows, for the list on the Users page (BR-ADM-031) |
 | `ChangeHistory` | 9a | A change history, newest first as given: from `lg` a `Table` of time, actor, what, before and after; below it a list with what first, then the time and actor, then before and after. An entry without `values`, such as opening a page, is quieter and has no before and after. `isNotStored` mutes values that aren't kept. `emptyText` without entries |
 | `ValueChange` | 9a | A value as it is and as it would be, side by side with an arrow, each with a label and a `detail`, e.g. a date of birth and the age |
 | `DialogSubject` | 9a | Whom a dialog is about to act on: initials, the name and a `details` line that tells two people of one name apart |

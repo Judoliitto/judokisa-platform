@@ -2940,13 +2940,7 @@ export interface components {
       lastName: string;
     };
     /** @enum {string} */
-    FederationRole:
-      | "administrator"
-      | "commission"
-      | "coordinator"
-      | "course_instructor"
-      | "content_editor"
-      | "maintainer";
+    FederationRole: "administrator" | "commission" | "competition_organizer" | "maintainer";
     FederationRoleGrant: {
       role: components["schemas"]["FederationRole"];
     };
@@ -4070,13 +4064,7 @@ export interface components {
       hasLogin?: boolean;
       q?: string;
       /** @enum {string} */
-      role?:
-        | "administrator"
-        | "commission"
-        | "coordinator"
-        | "course_instructor"
-        | "content_editor"
-        | "maintainer";
+      role?: "administrator" | "commission" | "competition_organizer" | "maintainer";
     };
     UserSearchList: components["schemas"]["PageInfo"] & {
       items: components["schemas"]["UserSearchResult"][];
@@ -4084,14 +4072,7 @@ export interface components {
     UserSearchResult: {
       birthYear: number | null;
       clubName: string | null;
-      federationRoles: (
-        | "administrator"
-        | "commission"
-        | "coordinator"
-        | "course_instructor"
-        | "content_editor"
-        | "maintainer"
-      )[];
+      federationRoles: ("administrator" | "commission" | "competition_organizer" | "maintainer")[];
       /** @enum {string} */
       loginStatus: "none" | "active" | "deactivated" | "blacklisted";
       name: string;

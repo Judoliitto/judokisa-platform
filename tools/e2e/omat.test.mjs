@@ -132,24 +132,25 @@ describe("AC-UI-013 — Omat shows the groups that apply", () => {
     });
   });
 
-  it("AC-UI-013: a Coordinator sees Tehtävät without a create action", async () => {
-    await onOmat("Petri Honkanen", async (_page, main) => {
+  it("AC-UI-013: a Competition Manager sees their competition without a create action", async () => {
+    await onOmat("Leena Virtanen", async (_page, main) => {
       const tasks = group(main, "Tehtävät");
+      await tasks.getByRole("link", { name: /Espoon Kevätjudo 2027/ }).waitFor();
       await tasks.getByRole("link", { name: "Kaikki tehtävät" }).waitFor();
       assert.equal(await tasks.getByRole("link", { name: "Uusi kilpailu" }).count(), 0);
     });
   });
 
   it("AC-UI-013: lists an organizer's upcoming competition and links to all tasks", async () => {
-    await onOmat("Leena Virtanen", async (page, main) => {
+    await onOmat("Antti Salo", async (page, main) => {
       const tasks = group(main, "Tehtävät");
       await tasks.getByRole("link", { name: "Uusi kilpailu" }).waitFor();
-      await tasks.getByRole("link", { name: /Espoon Kevätjudo 2027/ }).waitFor();
+      await tasks.getByRole("link", { name: /Aurajoen Judo Open 2027/ }).waitFor();
       await tasks.getByRole("link", { name: "Kaikki tehtävät" }).waitFor();
       assert.deepEqual(await layoutProblems(page), []);
       const links = await tasks.getByRole("link").allTextContents();
       assert.ok(
-        links.findIndex((text) => text.includes("Espoon Kevätjudo 2027")) <
+        links.findIndex((text) => text.includes("Aurajoen Judo Open 2027")) <
           links.indexOf("Uusi kilpailu"),
       );
       assert.ok(links.indexOf("Uusi kilpailu") < links.indexOf("Kaikki tehtävät"));

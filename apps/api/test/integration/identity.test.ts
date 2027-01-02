@@ -299,7 +299,7 @@ describe("local sign-in", () => {
       Sanna: ["video_operator"],
       Jari: ["referee"],
       Sami: ["referee"],
-      Petri: ["coordinator"],
+      Petri: ["commission"],
       Antti: ["commission", "competition_manager"],
       Kaisa: ["administrator"],
       Ville: ["maintainer"],

@@ -30,7 +30,6 @@ const SANNA = "0193a5c0-0000-7000-8000-000000004100";
 const LAHTI = "0193a5c0-0000-7000-8000-000000000201";
 const AURAJOKI = "0193a5c0-0000-7000-8000-000000000209";
 const ANTTI = "0193a5c0-0000-7000-8000-000000004109"; // Commission member, manager of AURAJOKI
-const PETRI = "0193a5c0-0000-7000-8000-000000004107"; // Coordinator
 const VANTAA = "0193a5c0-0000-7000-8000-000000000208";
 const action = "competition.edit_logistics";
 let identity: LocalIdentity;
@@ -333,7 +332,7 @@ describe("versioned and audited competition edits", () => {
           canEditSettings: true,
           canEditLogistics: true,
           canEditVideo: false,
-          canChangeKvLevel: true,
+          canChangeKvLevel: false,
           canChangeStatus: true,
         };
         if (result.outcome === "ok")
@@ -349,7 +348,7 @@ describe("versioned and audited competition edits", () => {
     },
   );
 
-  it("AC-CMP-005: Leena can change Muu to SC but only an authorized editor can move to or from KV", async () => {
+  it("AC-CMP-005: a Competition Manager changes Muu to SC, and to or from KV only as an organizer too", async () => {
     const leena = await manager(LEENA);
     const save = async (accountId: string, level: string) =>
       (await manager(accountId)).patch(
@@ -364,13 +363,27 @@ describe("versioned and audited competition edits", () => {
     const history = await audits();
     assert.equal((await save(ANTTI, "KV")).status, 403);
     assert.deepEqual(await leena.read(), sc);
+    // Managing the competition isn't enough either (BR-CMP-007).
+    assert.equal((await save(LEENA, "KV")).status, 403);
+    assert.deepEqual(await leena.read(), sc);
     assert.deepEqual(await audits(), history);
+    const organizer = (sql: string) =>
+      db.pool().query(sql, [LEENA, "0193a5c0-0000-7000-8000-000000004490"]);
+    const grant =
+      "INSERT INTO federation_roles (account_id, id, role) VALUES ($1, $2, 'competition_organizer')";
+    const remove = "DELETE FROM federation_roles WHERE account_id = $1 AND id = $2";
+    await organizer(grant);
     assert.equal((await save(LEENA, "KV")).status, 200);
     const kv = await leena.read();
     assert.equal(kv.level, "KV");
     assert.equal((await save(ANTTI, "SC")).status, 403);
     assert.deepEqual(await leena.read(), kv);
+    await organizer(remove);
+    assert.equal((await save(LEENA, "Muu")).status, 403);
+    assert.equal((await leena.read()).level, "KV");
+    await organizer(grant);
     assert.equal((await save(LEENA, "Muu")).status, 200);
+    await organizer(remove);
   });
 
   it("AC-CMP-008: PATCH rejects foreign fields even for an administrator", async () => {
@@ -578,10 +591,9 @@ describe("versioned and audited competition edits", () => {
     };
     const cases = [
       [ADMIN, ESPOO, { ...manages, canEditVideo: true, canChangeKvLevel: true }],
-      [LEENA, ESPOO, { ...none, ...manages, canChangeKvLevel: true }],
+      [LEENA, ESPOO, { ...none, ...manages }],
       [HEIDI, LAHTI, { ...none, canEditLogistics: true }],
       [SANNA, LAHTI, { ...none, canEditVideo: true }],
-      [PETRI, ESPOO, none],
       // A Commission member sees every competition, and edits the one they manage.
       [ANTTI, ESPOO, none],
       [ANTTI, AURAJOKI, { ...none, ...manages, canChangeKvLevel: true }],

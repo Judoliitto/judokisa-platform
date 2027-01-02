@@ -332,7 +332,7 @@ describe("AC-ADM-012 — Deactivating and reactivating", () => {
       );
       assert.ok(
         await roles(page)
-          .getByRole("button", { name: "Myönnä rooli: Koordinaattori" })
+          .getByRole("button", { name: "Myönnä rooli: Kilpailujen perustaja" })
           .isDisabled(),
       );
       await assertFineAt(page);
@@ -481,8 +481,8 @@ describe("F10 — Users and roles", () => {
       await act(
         page,
         roles(page),
-        "Myönnä rooli: Koordinaattori",
-        "Myönnetäänkö rooli Koordinaattori?",
+        "Myönnä rooli: Kilpailujen perustaja",
+        "Myönnetäänkö rooli Kilpailujen perustaja?",
         "Myönnä rooli",
       );
       await act(
@@ -513,12 +513,12 @@ describe("F10 — Users and roles", () => {
         .getByRole("navigation", { name: "Ylläpidon sivut" })
         .getByRole("link", { name: "Käyttäjät" })
         .click();
-      await page.getByLabel("Rooli", { exact: true }).selectOption("coordinator");
+      await page.getByLabel("Rooli", { exact: true }).selectOption("competition_organizer");
       await page.getByRole("searchbox", { name: "Nimi tai sähköposti" }).fill("");
       await page.getByRole("main").getByRole("button", { name: "Hae" }).click();
       await page
         .getByRole("table")
-        .getByRole("row", { name: /Jari Mäkelä.*Koordinaattori/ })
+        .getByRole("row", { name: /Jari Mäkelä.*Kilpailujen perustaja/ })
         .waitFor();
     });
   });

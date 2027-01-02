@@ -26,12 +26,12 @@
       "roleNames": {
         "administrator": "Administrator",
         "commission": "Commission",
-        "coordinator": "Coordinator"
+        "competition_organizer": "Competition organizer"
       },
       "roleTexts": {
         "administrator": "Has access to everything: people, roles, competitions, results, clubs and system settings.",
-        "commission": "Creates competitions of every level, supervises international ones, adds referees and chooses competition staff.",
-        "coordinator": "Looks after the competition calendar and referees: adds them, keeps licences and sees the referee directory and statistics."
+        "commission": "Creates competitions of every level, oversees international competitions and chooses competitions' staff. Adds referees, maintains their licences, and sees the referee directory and statistics.",
+        "competition_organizer": "Creates competitions of every level and is the Competition Manager of those they have created. No access to other people's competitions."
       },
       "columns": {
         "time": "When",
