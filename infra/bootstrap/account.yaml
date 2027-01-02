@@ -514,6 +514,16 @@ Resources:
                   - ssm:DescribeParameters
                   - ssm:ListTagsForResource
                 Resource: "*"
+              # Pulumi reads a function's settings with these when it compares the state with AWS.
+              # GetFunction also gives a link to the function's code, which is public anyway.
+              - Sid: ReadFunctions
+                Effect: Allow
+                Action:
+                  - lambda:GetFunction
+                  - lambda:GetFunctionCodeSigningConfig
+                  - lambda:ListVersionsByFunction
+                Resource:
+                  Fn::Sub: arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:judokisa-*
               # Reading a bucket's settings starts by asking whether the bucket exists, which needs
               # the right to list the names of its files. Not their contents.
               - Sid: FindBuckets

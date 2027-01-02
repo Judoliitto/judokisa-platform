@@ -214,6 +214,30 @@ test("the preview role reads the alarm and email list, and changes none", () => 
   }
 });
 
+// Every call that Pulumi's AWS provider makes to read a function, from its source (#1126). Only a
+// deploy that reads the real settings first makes them, so a missing right isn't seen elsewhere.
+test("the preview role reads our functions, and neither starts nor changes them", () => {
+  const ours = `arn:aws:lambda:eu-north-1:${account}:function:judokisa-staging-api`;
+  const reads = [
+    "lambda:GetFunction",
+    "lambda:GetFunctionCodeSigningConfig",
+    "lambda:ListVersionsByFunction",
+  ];
+  for (const action of reads) {
+    assert.ok(allows("PreviewRole", action, ours), action);
+    assert.ok(allows("DeployRole", action, ours), `DeployRole: ${action}`);
+    assert.ok(!allows("PreviewRole", action, ours.replace("judokisa-", "other-")), action);
+  }
+  for (const action of [
+    "lambda:InvokeFunction",
+    "lambda:UpdateFunctionCode",
+    "lambda:UpdateFunctionConfiguration",
+    "lambda:DeleteFunction",
+  ]) {
+    assert.ok(!allows("PreviewRole", action, ours), action);
+  }
+});
+
 // IAM refuses a longer policy, and that would show only when a person runs the setup.
 test("each policy fits in IAM's limit", () => {
   const size = (resource: string) => {
