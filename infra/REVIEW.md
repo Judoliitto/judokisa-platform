@@ -44,19 +44,3 @@ Only Markus approves and merges these ([AGENTS.md](../AGENTS.md#boundaries) "Bou
 - changes the account setup in `infra/bootstrap/`. Markus also runs it himself.
 
 Other infrastructure changes, such as log settings, tags, tests, stricter policies and other steps in the workflows that sign in to AWS for staging or a trial, follow the normal review.
-
-### Small additions to staging
-
-A new AWS service, a small fixed cost or a new app role follows the normal review when **all** of this holds:
-
-- Markus gave his go-ahead to the brief ([infra skill](../.agents/skills/infra/SKILL.md)) before it was built. The description quotes it with its date, and the change does what the brief says;
-- it reaches only staging;
-- it opens nothing to the internet, and adds or changes no store of data;
-- CI gets no new rights, and `infra/bootstrap/` doesn't change;
-- a new app role has the permissions boundary, only an AWS service can assume it, and it reaches only the change's own new resources and log. No existing role gets more rights;
-- the change costs at most $5 a month, use included, with the estimate in the description and in [architecture.md §7](../specs/architecture.md#7-cost-guardrails);
-- no other bullet of the list above applies. Only two give way, and only this far: the one about access rights, for a new app role that meets the condition here, and the one about a new service or a fixed cost. Any other change to access rights is significant.
-
-The reviewer checks each condition. If one fails or is unclear, the change is significant. A missing quote is enough. The reviewer can't check that the quote is genuine, so an agent that writes one without Markus's words in the chat breaks the boundary.
-
-**This ends** when production's stack exists or staging gets real data, whichever comes first. Until [#820](https://github.com/Judoliitto/judokisa-platform/issues/820) is fixed, whoever controls CI's deploy role can reach the whole database.
