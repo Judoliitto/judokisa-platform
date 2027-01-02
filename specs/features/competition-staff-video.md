@@ -7,7 +7,7 @@
 | **Requirements** | [§2.3](../requirements/2-roles-and-permissions.md#23-competition-roles), [§4.7](../requirements/4.07-results-and-video.md) video streaming, [§8](../requirements/8-screens.md) |
 | **UX flows** | F8 |
 | **Depends on** | [competitions.md](competitions.md), [authorization.md](../authorization.md) |
-| **Last updated** | 21.12.2026 |
+| **Last updated** | 2.1.2027 |
 
 Part of the competition area. Its IDs stay in that area (`BR-CMP-024` to `BR-CMP-027`, `AC-CMP-017`, `AC-CMP-018`). Competitions and people come from [sample-data.md](../sample-data.md).
 
@@ -27,7 +27,7 @@ Part of the competition area. Its IDs stay in that area (`BR-CMP-024` to `BR-CMP
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-CMP-024` | Competition roles are given to accounts by holders of `competition_staff.assign` (Administrators and Commission, any role; Coordinators Q7). On creation the creator is assigned as Competition Manager under BR-CMP-006. A Competition Manager adds Competition Managers and Competition Responsibles to their own competition and removes Competition Responsibles, but doesn't remove Competition Managers or set the primary contact (Q229). An added Competition Manager has the same rights in that competition, and no right to create competitions (BR-CMP-006). One account may hold several roles in the same competition, each role once. A role takes effect, and a removal ends it, at the account's next request. At most one Competition Manager is the primary contact; removing that manager clears it | §2.3, Q7 and Q229 (working assumptions), Q225, Q226 |
+| `BR-CMP-024` | Competition roles are given to accounts by holders of `competition_staff.assign` (Administrators and Commission, any role). On creation the creator is assigned as Competition Manager under BR-CMP-006. A Competition Manager adds Competition Managers and Competition Responsibles to their own competition and removes Competition Responsibles, but doesn't remove Competition Managers or set the primary contact (Q229). An added Competition Manager has the same rights in that competition, and no right to create competitions (BR-CMP-006). One account may hold several roles in the same competition, each role once. A role takes effect, and a removal ends it, at the account's next request. At most one Competition Manager is the primary contact; removing that manager clears it | §2.3, Q229 (working assumption), Q225, Q226, Q231 |
 | `BR-CMP-025` | The staff list (names and roles) is shown to holders of `competition.view_manage` for the competition. It is not public, and no staff contact details are shown. The primary contact's notification email is the Reply-To of the competition's emails; public contact information belongs on the Contacts info page | §2.3, Q83 |
 
 ### Video

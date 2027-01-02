@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **Requirements** | [§1](requirements/1-overview.md), [§7](requirements/7-non-functional.md) |
 | **Depends on** | Every feature spec it lists; developer-experience.md; ADR-0003, ADR-0004, ADR-0007, ADR-0008 |
-| **Last updated** | 30.12.2026 |
+| **Last updated** | 2.1.2027 |
 
 This file says **what** is built and in which order: slices, the acceptance criteria that define each one, and what is left out. GitHub says **who and when**: issues, assignments and the project board. Tests say **what is done**. See AGENTS.md "Picking up work".
 
@@ -39,7 +39,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 4d | F8 Merging classes | The manager moves entries from classes with too few competitors to another class in one action | 25.12.2026 | Delivered |
 | 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets their own login, and guardian rights end at 18. The job runner and local email | 23.12.2026 | Delivered |
 | 5b | Omat navigation | Omat is the hub of the personal pages, with a shorter menu and a way back from every subpage (Q144) | 25.12.2026 | Delivered |
-| 5c | Simpler roles | A competition has two roles, and only people with a federation role create competitions (Q225, Q226) | 1.1.2027 | Not started. The built app has the old roles until this slice |
+| 5c | Simpler roles | A competition has two roles, only people with a federation role create competitions, and there are four federation roles (Q225, Q226, Q231) | 1.1.2027, changed 2.1.2027 | Not started. The built app has the old roles until this slice |
 | 0b | Cloud foundation | The current app runs on staging: website, API and database, with sample data and mock sign-in | 28.12.2026, changed 31.12.2026 and 2.1.2027 | Delivered. Publishing results waits for file storage (slice 7b) |
 | 0c | Sign-in and email on staging | People sign in with email codes through Cognito, and the app's emails are delivered. Mock sign-in leaves staging | Not yet | After 0b |
 | 0d | Operations on staging | Nightly jobs run by themselves, a PR can get its own sandbox, and the tests run on Aurora DSQL every week | Not yet | After 0b. Doesn't need 0c |
@@ -161,17 +161,19 @@ Sections of delivered slices keep only their acceptance criteria and what still 
 
 ### Slice 5c — Simpler roles
 
-**Outcome:** a competition's staff are Competition Managers and Competition Responsibles. The JudoShiai Operator and Video Operator roles are gone, and managing one competition no longer lets anybody create others (Q225, Q226).
+**Outcome:** a competition's staff are Competition Managers and Competition Responsibles. The JudoShiai Operator and Video Operator roles are gone, and managing one competition no longer lets anybody create others (Q225, Q226). The federation roles are Administrator, Commission, Competition Organizer and Maintainer (Q231).
 
-**Agreed for build:** 1.1.2027.
+**Agreed for build:** 1.1.2027. On 2.1.2027 Markus added the federation roles (Q231).
 
-**Acceptance criteria:** the changed `AC-CMP-005`, `AC-CMP-008`, `AC-CMP-016`, `AC-CMP-017`, `AC-CMP-018`, `AC-REG-102`, `AC-REG-111`, `AC-REG-112` and `AC-RES-012`. Until the slice is built, their tests check the old rules.
+**Acceptance criteria:** the changed `AC-AUTH-007`, `AC-ADM-002`, `AC-ADM-003`, `AC-ADM-020`, `AC-CMP-005`, `AC-CMP-008`, `AC-CMP-016`, `AC-CMP-017`, `AC-CMP-018`, `AC-REG-102`, `AC-REG-111`, `AC-REG-112` and `AC-RES-012`, and the new `AC-ADM-031`. Until the slice is built, the tests of the changed ones check the old rules.
 
 **Changes with the code**, because the authorization layer and its tests are generated from `permissions.yaml`, and the API's types from `openapi.yaml`:
 
 | `permissions.yaml` | Change |
 |---|---|
-| Roles | Add `competition_organizer` (federation). Remove `judoshiai_operator` and `video_operator` |
+| Roles | Add `competition_organizer` (federation). Remove `judoshiai_operator`, `video_operator`, `coordinator`, `course_instructor` and `content_editor`, with their grants |
+| `referee_license.maintain` | Add `commission: all` |
+| `samurai_cup.generate` (on hold) | The open cell Q8 of `coordinator` moves to `commission` |
 | `competition.create`, `competition.create_kv` | Add `competition_organizer: all`, remove `competition_manager` |
 | `registration.create`, `registration.edit`, `registration.move`, `registration.manage_waitlist`, `registration.create_person` | Add `competition_responsible: competition` |
 | `video.manage` | Add `competition_manager: competition` and `competition_responsible: competition` |
@@ -182,6 +184,9 @@ Sections of delivered slices keep only their acceptance criteria and what still 
 **Notes for building**
 - A results client gets its two actions without a role. Issuing upload credentials needs an action of its own, and comes with them in the live results slice. Until then a Competition Manager or an Administrator uploads.
 - Existing operator rows are wiped with the development data; there is no conversion. In the seed and sample-data.md, Sanna Lehtinen becomes a Competition Responsible of Lahden Marraskuun Judo 2026, and Mikko Rantanen has no competition role (Markus, 1.1.2027). The captions of design/results-upload-mockup.html and design/navigation-prototype.html, which name their old roles, change too.
+- Nobody in the sample data is a Course Instructor or Content Editor. Petri Honkanen, the Coordinator, becomes a Commission member in the seed and sample-data.md. Tests that used him as somebody without rights use Ville Mattila (Maintainer). The texts of the roles in the app and in design/admin-users-mockup.html and design/admin-tasks-mockup.html change too.
+- Staging keeps old role rows until its next reset, because the seed only adds rows. A stored role that the matrix doesn't have gives no rights and must not fail the request.
+- The Users page explains each federation role (BR-ADM-031), with the same texts as the person's page.
 - The page for federation roles gets a row for Competition Organizer, in Finnish "Kilpailujen perustaja" (Markus, 1.1.2027).
 - The other decisions of the same day come with their own features: representatives aged 13–17 (Q227, `AC-CLB-015`, `AC-CLB-021`) with the club representatives' tools, and the list of accepted referees (Q228) with referees, as a new action.
 

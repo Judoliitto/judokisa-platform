@@ -71,14 +71,14 @@ The identity of an individual — adult or child, Finnish or foreign, with or wi
 
 **Contact details for minors:** for a person under 18, notifications go to their guardians (and to the child if they have a login). The event contact on a registration is pre-filled with the child's own email, otherwise a guardian's; if neither exists, the registrant types a parent's email (Q88). A registrant who may not see these details, such as a Club Representative, gets their own pre-filled instead (Q121).
 
-A Person can be created by: migration from the current system, self sign-up, a guardian adding a child, a Club Representative adding a club member, an Administrator or Coordinator adding a referee, a registrant adding a competitor not yet in the system (e.g. a foreign athlete), or — once in place — the SuomiSport sync. Every new Person is checked against existing ones (name + date of birth + club); possible matches go to a merge review instead of creating a duplicate.
+A Person can be created by: migration from the current system, self sign-up, a guardian adding a child, a Club Representative adding a club member, an Administrator or Commission member adding a referee, a registrant adding a competitor not yet in the system (e.g. a foreign athlete), or — once in place — the SuomiSport sync. Every new Person is checked against existing ones (name + date of birth + club); possible matches go to a merge review instead of creating a duplicate.
 
 ---
 
 ## Account
 A way to sign in. An Account is linked to exactly one Person; a Person has at most one Account. A Person without an Account (e.g. a young child, or a foreign athlete) can still be registered by others.
 
-**Fields:** linked person, sign-in methods (verified email one-time code / magic link, passkeys, Google, Apple, Microsoft — no passwords), notification email, language preference, federation roles (zero or more of Administrator, Commission, Competition Organizer, Coordinator, Course Instructor, Content Editor, Maintainer — see [§2.2](2-roles-and-permissions.md#22-federation-roles)), created by (self / guardian / administrator), blacklist flag (blocks sign-in), last sign-in.
+**Fields:** linked person, sign-in methods (verified email one-time code / magic link, passkeys, Google, Apple, Microsoft — no passwords), notification email, language preference, federation roles (zero or more of Administrator, Commission, Competition Organizer, Maintainer — see [§2.2](2-roles-and-permissions.md#22-federation-roles)), created by (self / guardian / administrator), blacklist flag (blocks sign-in), last sign-in.
 
 Competition roles are stored on the competition's staff list and Club Representative roles on the club, not on the account. Whether a person is a referee follows from their referee license level (see [§2.5](2-roles-and-permissions.md#25-profile-attributes-not-permissions)).
 

@@ -349,10 +349,6 @@ actions:
       commission: all
       competition_manager: all
     notes: A Competition Manager qualifies while any of their Competition Manager assignments is unremoved (BR-CMP-006).
-    open:
-      - role: coordinator
-        question: Q6
-        if_allowed: all
 
   - id: competition.create_kv
     prd_row: Create KV competition
@@ -408,10 +404,6 @@ actions:
       competition_manager: competition
     conditions:
       - A Competition Manager assigns and removes only the Competition Responsible, JudoShiai Operator and Video Operator roles, and does not set the primary contact (Q82, BR-CMP-024)
-    open:
-      - role: coordinator
-        question: Q7
-        if_allowed: all
 
   - id: video.manage
     prd_row: Manage video links / video page layout
