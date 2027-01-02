@@ -282,21 +282,23 @@ describe("competition creation", () => {
   });
 
   it("AC-CMP-005: removing the draft assignment blocks replay access without restoring it", async () => {
-    const key = randomUUID();
-    const caller = await client(commission);
-    const competition = await created(await caller.post(draft, key));
-    const staffId = await assignedManager(competition.id, commission);
-    await transactions.write("test.remove_creator_assignment", (tx) =>
-      tx.query("UPDATE competition_staff SET removed_at = $2 WHERE id = $1", [
-        staffId,
-        clock.now(),
-      ]),
-    );
-    const initial = await counts();
-    assert.equal((await caller.get("/api/v1/manage/competitions/" + competition.id)).status, 404);
-    assert.equal((await caller.post(draft, key)).status, 403);
-    assert.deepEqual(await counts(), initial);
-    assert.equal((await caller.get("/api/v1/manage/competitions/" + competition.id)).status, 404);
+    await organizer(async () => {
+      const key = randomUUID();
+      const caller = await client(manager);
+      const competition = await created(await caller.post(draft, key));
+      const staffId = await assignedManager(competition.id, manager);
+      await transactions.write("test.remove_creator_assignment", (tx) =>
+        tx.query("UPDATE competition_staff SET removed_at = $2 WHERE id = $1", [
+          staffId,
+          clock.now(),
+        ]),
+      );
+      const initial = await counts();
+      assert.equal((await caller.get("/api/v1/manage/competitions/" + competition.id)).status, 404);
+      assert.equal((await caller.post(draft, key)).status, 403);
+      assert.deepEqual(await counts(), initial);
+      assert.equal((await caller.get("/api/v1/manage/competitions/" + competition.id)).status, 404);
+    });
   });
 
   it("AC-CMP-005: an organizer who loses the role can't create, but still manages their own", async () => {
