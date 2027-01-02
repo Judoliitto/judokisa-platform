@@ -40,11 +40,12 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 5 | F4, F6 Family | A guardian adds a child, a teen approves her guardian, a child gets their own login, and guardian rights end at 18. The job runner and local email | 23.12.2026 | Delivered |
 | 5b | Omat navigation | Omat is the hub of the personal pages, with a shorter menu and a way back from every subpage (Q144) | 25.12.2026 | Delivered |
 | 5c | Simpler roles | A competition has two roles, and only people with a federation role create competitions (Q225, Q226) | 1.1.2027 | Not started. The built app has the old roles until this slice |
-| 0b | Cloud foundation | The current app works end to end on staging: website, API, database and files, with sample data and mock sign-in | 28.12.2026 (P1 to P4, A1 to A6), changed 31.12.2026 (A10 to A13 added) | P1, P2, P4 and A1 to A4 delivered: the API answers on staging with sample data. Next: A5 and the website (A6) |
+| 0b | Cloud foundation | The current app runs on staging: website, API and database, with sample data and mock sign-in | 28.12.2026, changed 31.12.2026 and 2.1.2027 | Delivered. Publishing results waits for file storage (slice 7b) |
 | 0c | Sign-in and email on staging | People sign in with email codes through Cognito, and the app's emails are delivered. Mock sign-in leaves staging | Not yet | After 0b |
 | 0d | Operations on staging | Nightly jobs run by themselves, a PR can get its own sandbox, and the tests run on Aurora DSQL every week | Not yet | After 0b. Doesn't need 0c |
 | 6 | F9 Competitor pages | Everyone who has competed has a public page and a private record with wins and losses, and an avatar | 25.12.2026 | Delivered |
 | 7 | F8, F2 Results after the event | Anyone can see a past competition's placements, matches, brackets and pools. Results are uploaded from JudoShiai after the event and link to competitor pages, and the JudoShiai file carries the entry IDs | 26.12.2026 | Delivered |
+| 7b | Publishing results on staging | An organizer can upload and publish a competition's results on staging, and the files are kept in the cloud | 31.12.2026, as step A10 of slice 0b | Not started |
 | 8a | API description | The API describes the operations it offers to outside apps, and a pilot guide explains how to use them | 27.12.2026 | Delivered |
 | 8b | Pilot access | Each tester has a key that can be revoked, and an environment can be closed to everyone without one | 27.12.2026 | Delivered |
 | 9a | F10 Users and roles | Administrators find people, correct their details, give federation roles and shut accounts out | 28.12.2026 | Delivered |
@@ -57,7 +58,7 @@ This file says **what** is built and in which order: slices, the acceptance crit
 | 8e | Pilot on real data | The same app reads real competitions, results and competitor histories | Not yet | The first production release. Needs 8c, 8d, slice 10 and the privacy decisions |
 | 8f | API documentation page | Anyone can read the API's documentation on the site and try requests there | 29.12.2026 | Delivered |
 | 10 | API to production | A hardened production environment for the first release: the API only, read-only and with a key | Not yet | Doesn't need 0c or 0d (#938) |
-| 11 | Whole service to production | The website, sign-in, registration and email are ready for real users, and the system has passed a penetration test | Not yet | After 0c, 0d and slice 10 |
+| 11 | Whole service to production | The website, sign-in, registration and email are ready for real users, and the system has passed a penetration test | Not yet | After 0c, 0d, 7b and slice 10 |
 
 **Later**, in an order still to be decided. IDs are the acceptance criteria already written; the rest need a spec first.
 
@@ -198,27 +199,25 @@ Sections of delivered slices keep only their acceptance criteria and what still 
 | Staging | Made-up, from `sample-data.md`. Always, also after we go live | The first beta: Judokisa itself, then the API for one outside app (slice 8d). Later, trying out each release | Now |
 | Production | Real. The only place for it, including the export from the current system | First the API (slices 10 and 8e), then the whole service (slice 11) | Created in slice 10 |
 
-**Agreed for build:** P1 to P4 and A1 to A6 on 28.12.2026. On 30.12.2026 and 31.12.2026 Markus narrowed A5, added A10 to A13 and moved the rest to other slices.
+**Agreed for build:** P1 to P4 and A1 to A6 on 28.12.2026. On 30.12.2026 and 31.12.2026 Markus narrowed A5, added A10 to A13 and moved the rest to other slices. On 2.1.2027 he moved A10 to slice 7b and P3 to slice 0d, so that this slice can close.
 
 **Acceptance criteria:** `AC-PRV-007` and, with A12, `AC-DEV-009` and `AC-DEV-010`. The rest have none of their own, so the agreement covers the needs as listed.
 
-Steps keep their numbers when they move to another slice. A7 is in slice 0c, A8 and the B steps are in slices 10 and 8c, and A9 is in slice 0d.
+Steps keep their numbers when they move to another slice. A7 is in slice 0c, A8 and the B steps are in slices 10 and 8c, A9 and P3 are in slice 0d, and A10 is in slice 7b.
 
 | # | Need | Notes |
 |---|---|---|
 | P1, P2, P4 | Guardrails, infrastructure policies and the API's package for Lambda | Delivered (#943, #947, #971) |
-| P3 | Offline preview: `pnpm infra:plan` and a CI step ([ADR-0008](adr/0008-infrastructure-as-code-and-ci-cd.md#test-loop)) | The trial works. Left: the command and the CI step for the real stack, and showing that they make no calls to AWS. Blocks nothing |
-| A1 to A4 | Deploys from CI, the database on Aurora DSQL, the API on Lambda behind API Gateway, and migrations, sample data and a smoke test in each deploy | Delivered (#834, #908, #975, #978, #979). Staging sets `JUDOKISA_API_ACCESS` to `open` (Q208). Left: the smoke test must not depend on the date (#982) |
-| A5 | Basic protection: a cost alert | API Gateway's throttling and the 30-day log retention exist. Logs contain no keys, search texts or other personal data |
+| A1 to A4 | Deploys from CI, the database on Aurora DSQL, the API on Lambda behind API Gateway, and migrations, sample data and a smoke test in each deploy | Delivered (#834, #908, #975, #978, #979). Staging sets `JUDOKISA_API_ACCESS` to `open` (Q208) |
+| A5 | Basic protection: a cost alert | On staging (PR #1019). Seeing its email arrive and removing its temporary alert are left to #991, outside this slice (Markus, 2.1.2027). API Gateway's throttling and the 30-day log retention exist. Logs contain no keys, search texts or other personal data |
 | A6 | The website: server rendering on Lambda, static files on S3, and CloudFront in front of both the site and `/api` | Uses the cache times of [conventions §10](api/conventions.md#10-caching). The site says that it is a test site with made-up data, and search engines are told not to index it. The deploy role needs rights to CloudFront and S3, so a person runs the account setup again |
-| A10 | Storage for uploaded result files in a private S3 bucket | Without it, publishing results answers 503. Only the API can use the bucket. The step also lowers the limit of an upload from 5 MB to 4 MB, in the code and in `BR-RES-017`, because a request through Lambda holds about 4.5 MB (Markus, 31.12.2026) |
-| A11 | A reset every week, and by hand whenever it is needed: empty the database, delete the uploaded files and load the sample data again (#980) | Both start the same workflow. Keeps the testers' keys and the list of migrations. Never runs at the same time as a deploy. Exists only on staging, so production has nothing that can wipe data |
+| A11 | A reset every week, and by hand whenever it is needed: empty the database and load the sample data again (#980) | Both start the same workflow. Keeps the testers' keys and the list of migrations. Never runs at the same time as a deploy. Exists only on staging, so production has nothing that can wipe data |
 | A12 | Mock sign-in on staging, open to everyone (Q220, BR-DEV-005) | **After A11.** Anybody can act as any sample person, Administrators included, so the sign-in page asks people to use made-up details. Any email address can sign in, and the weekly reset deletes the accounts that people make (Q222, BR-DEV-013). The key that signs its tokens is made for staging and kept in the secret store |
 | A13 | More simultaneous Lambda runs on staging | Delivered (#977). The account's quota is 1,000 instead of 10, and 35 requests at the same moment all got an answer (1.1.2027) |
 
-**Done when** a visitor can use the public pages on staging, sign in as a sample person, register for a competition, and publish results as an organizer.
+**Done when** a visitor can use the public pages on staging, sign in as a sample person, register for a competition, and edit a competition as an organizer.
 
-**What still doesn't work on staging after 0b:** no email is sent, so invitations to guardians and children can't be accepted there. Nothing runs at night, so competitions are completed by hand.
+**What still doesn't work on staging after 0b:** publishing results answers 503 until slice 7b. No email is sent, so invitations to guardians and children can't be accepted there. Nothing runs at night, so competitions are completed by hand.
 
 **To settle first:**
 - **No shared cache for requests with a key or a session (A6, A12):** CloudFront must not answer them before the key check (BR-API-026), and one person's page must never be shown to another.
@@ -247,12 +246,13 @@ Local development and the checks of a pull request stay on PostgreSQL within the
 
 **Outcome:** what runs and checks the app without a person is in place, and it is tried on staging before production needs it.
 
-**Agreed for build:** not yet. The needs don't depend on each other.
+**Agreed for build:** only P3. The needs don't depend on each other.
 
 **Acceptance criteria:** `AC-DEV-003`
 
 | # | Need | Notes |
 |---|---|---|
+| P3 | Offline preview: `pnpm infra:plan` and a CI step ([ADR-0008](adr/0008-infrastructure-as-code-and-ci-cd.md#test-loop), #997) | Agreed for build on 28.12.2026 in slice 0b, and moved here on 2.1.2027. The trial works. Left: the command and the CI step for the real stack, and showing that they make no calls to AWS. Blocks nothing |
 | O1 | Nightly jobs: the schedule, the failure queue and the alerts (#214) | ADR-0011. Retention gets a database role of its own |
 | O2 | PR sandboxes, deployed on explicit request (ADR-0008) | `AC-DEV-003` needs one |
 | A9 | The integration tests on Aurora DSQL every week ([#919](https://github.com/Judoliitto/judokisa-platform/issues/919)) | Proposed in developer-experience.md §6.1. Needs a new access right from Markus |
@@ -294,7 +294,7 @@ Local development and the checks of a pull request stay on PostgreSQL within the
 - Results is the first tab once the competition is over (Q169).
 
 **Before real use:**
-- Uploaded files are kept in a local folder. Slice 0b brings cloud storage (A10); check its size limit for an upload there. Migration 0067, which drops columns, runs on DSQL (#698).
+- Uploaded files are kept in a local folder. Slice 7b brings cloud storage. Migration 0067, which drops columns, runs on DSQL (#698).
 - Public results of children belong in the privacy check of Q11 and Q130.
 - Not tried yet: results entered with JudoTimer, JudoShiai on Windows, and a screen reader used by a person.
 - Whether Finnish competitions scan IDs with JudoWeight is open (Q171).
@@ -302,6 +302,23 @@ Local development and the checks of a pull request stay on PostgreSQL within the
 **Ready for live results later:** the tables, the import service, the linking, the API and the components. New then: the real-time API and its adapter, the sender, its credentials and automatic updating (Q61, ADR-0006).
 
 **Left out:** live results, a real-time API, the Excel export (`AC-REG-121`), the match list, several JudoShiai databases for one competition (Q63), taking results down, results from the current system, the review queue for unlinked results, following.
+
+### Slice 7b — Publishing results on staging
+
+**Outcome:** an organizer can publish results on staging as on the local stack, and the original JudoShiai files are kept in the cloud. Moved out of slice 0b on 2.1.2027 (Markus).
+
+**Agreed for build:** A10 on 31.12.2026, as a step of slice 0b.
+
+**Acceptance criteria:** none of its own. Those of slice 7 keep passing, and `AC-RES-022` holds with the cloud storage too.
+
+| # | Need | Notes |
+|---|---|---|
+| A10 | Storage for uploaded result files in a private S3 bucket (#995) | Without it, publishing results answers 503. Only the API can use the bucket. CI's right to set rules that expire uploaded files is settled here (#1013). The step also lowers the limit of an upload from 5 MB to 4 MB, in the code and in `BR-RES-017`, because a request through Lambda holds about 4.5 MB (Markus, 31.12.2026) |
+| A11 | The weekly reset (#980) deletes the uploaded files too | It already empties the database |
+
+**Done when** an organizer publishes results on staging, and the weekly reset deletes their files.
+
+**Needed by** the whole service in production (slice 11), and perhaps the import's result files (slice 8c). Slices 0c, 0d and 8d don't need it.
 
 ### Slices 8a to 8f — API pilot
 
@@ -524,13 +541,13 @@ The limits of each key are built (slice 8b), and API Gateway's throttling covers
 
 **Outcome:** the website, sign-in, registration and email run in production for real users, and the system has passed a penetration test. Tracking starts when slice 10 is under way.
 
-**Agreed for build:** not yet. This is a first grouping, extended closer to the rollout. It needs slices 0c, 0d and 10.
+**Agreed for build:** not yet. This is a first grouping, extended closer to the rollout. It needs slices 0c, 0d, 7b and 10.
 
 **Acceptance criteria so far:** `AC-OPS-008`, `AC-OPS-009`, `AC-PRV-001`
 
 | # | Need | Notes |
 |---|---|---|
-| W1 | The website, file storage, sign-in, email and nightly jobs in production | Same code as in slices 0b, 0c and 0d. The API opens to callers without a key |
+| W1 | The website, file storage, sign-in, email and nightly jobs in production | Same code as in slices 0b, 0c, 0d and 7b. The API opens to callers without a key |
 | W2 | Limits per visitor with AWS WAF, also for competitor search (#642, #810) | Isn't available in an AWS project |
 | W3 | Caching and crawlers, decided from the [current site's traffic](research/current-site-usage.md) (#909) | Needs the logs of a busy weekend |
 | W4 | Full backups: copies in a second region and the quarterly restore test | operations.md §9. B7 of slice 10 comes first |

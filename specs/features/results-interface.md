@@ -505,7 +505,7 @@ None.
 
 - The operator uploads while the competition is being completed: the right and the state are checked again when the results are to be shown, and nothing is published (403).
 - Publishing stops after the files were stored: they are removed at once. If that isn't possible either, a row in ResultFiles still names them, and the next upload that publishes, of any competition, removes them once they are an hour old. Kept files are never removed: an upload that is still running when the removal of its files starts isn't published.
-- There is no file storage outside the local stack before step A10 of slice 0b: files can be checked there, but publishing answers 503. On AWS a request through Lambda holds about 4.5 MB of files, less than the 5 MB here. The largest known export is 0.4 MB (results-judoshiai-files.md §8). A10 lowers the limit to 4 MB (Markus, 31.12.2026).
+- There is no file storage outside the local stack before slice 7b (step A10): files can be checked there, but publishing answers 503. On AWS a request through Lambda holds about 4.5 MB of files, less than the 5 MB here. The largest known export is 0.4 MB (results-judoshiai-files.md §8). A10 lowers the limit to 4 MB (Markus, 31.12.2026).
 
 Assumptions about JudoShiai's files (A1 to A11): [results-judoshiai-files.md](results-judoshiai-files.md#8-assumptions).
 
