@@ -142,7 +142,7 @@ flowchart TB
 ```
 
 - **Only a job in a protected GitHub environment can sign in,** and the environments accept only `main`. There are no stored keys, and a pull request can't get any ([account.yaml](bootstrap/account.yaml)).
-- **CI can't change its own roles.** A person sets them up with [bootstrap](bootstrap/README.md). The roles that CI makes for our functions have a limit that it can't remove, the permissions boundary `judokisa-app-boundary`. A known gap in the limits is [#820](https://github.com/Judoliitto/judokisa-platform/issues/820).
+- **CI can't change its own roles.** A person sets them up with [bootstrap](bootstrap/README.md). The roles that CI makes for our functions have a limit that it can't remove, the permissions boundary `judokisa-app-boundary`. A known gap in the limits is [#820](https://github.com/Judoliitto/judokisa-platform/issues/820). Another: an alert list is meant to send email only, but CI may change a list's access policy, so that isn't a hard limit ([#1118](https://github.com/Judoliitto/judokisa-platform/issues/1118)).
 
 **Update this section in the same pull request as the resources.**
 
