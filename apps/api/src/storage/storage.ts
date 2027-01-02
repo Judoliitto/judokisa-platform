@@ -2,7 +2,7 @@
 // a file reaches someone only through an operation that authorizes them.
 //
 // Locally the files are in a folder (local-folder.ts). On AWS they will be in a private, versioned
-// S3 bucket (architecture.md §4, operations.md §9), whose adapter comes with slice 0b.
+// S3 bucket (architecture.md §4, operations.md §9), whose adapter comes with slice 7b.
 
 export interface FileStorage {
   /** Stores a new file. A key is written once: a file that is there is never changed. */

@@ -56,7 +56,7 @@ export interface ApiConfig {
     readonly siteUrl: string;
   };
   /**
-   * The local folder in place of file storage. Only locally: until slice 0b no other environment has
+   * The local folder in place of file storage. Only locally: until slice 7b no other environment has
    * storage, and results can't be published there.
    */
   readonly filesFolder?: string;

@@ -1,6 +1,6 @@
 # Judokisa infrastructure
 
-The AWS infrastructure in code: Pulumi in TypeScript, deployed only by CI. The reasons are in [ADR-0008](../specs/adr/0008-infrastructure-as-code-and-ci-cd.md), and what comes next is in [slice 0b](../specs/delivery-plan.md#slice-0b--cloud-foundation).
+The AWS infrastructure in code: Pulumi in TypeScript, deployed only by CI. The reasons are in [ADR-0008](../specs/adr/0008-infrastructure-as-code-and-ci-cd.md), and what comes next is in the [delivery plan](../specs/delivery-plan.md).
 
 | Where | What |
 |---|---|
