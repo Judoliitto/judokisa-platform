@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **Requirements** | §3 Core Entities, §2.6, §2.8, §4.7, §4.12, §4.16–§4.19, §5 |
 | **Depends on** | ADR-0003 (Aurora DSQL, SQL subset), ADR-0004 (Cognito, own account ID), architecture.md |
-| **Last updated** | 26.12.2026 |
+| **Last updated** | 2.1.2027 |
 
 Entities, fields, types, constraints and state machines for the first implementation. Feature specs refer here instead of redefining data. Field-level rules that belong to one feature (validation messages, UI) stay in the feature spec.
 
@@ -72,7 +72,7 @@ The identity of an individual, with or without a login (§3 Person).
 | nationality | text | ✓ | IOC code, default `FIN`; a null column reads as the default |
 | judo_grade | enum(kyu6…kyu1, dan1…dan10) | | |
 | referee_license_level | enum(D, C, B, A, INT_B, INT_A) | | A person is a referee when set (§2.5) |
-| referee_license_expires_on | date | | Maintained by Coordinators / Administrators (§5 First Version) |
+| referee_license_expires_on | date | | Maintained by Commission members / Administrators (§5 First Version) |
 | referee_active | bool | | Default true when a license level is set |
 | area | enum(southwest, west, north, east, southeast, south) | | §5 Geographic Areas |
 | phone, email | text | | PD. Always Judokisa-owned (§5) |
@@ -135,7 +135,7 @@ Federation roles (§2.2). One row per role held.
 | Field | Type | Req | Notes |
 |---|---|---|---|
 | account_id | id | ✓ | |
-| role | enum(administrator, commission, competition_organizer, coordinator, course_instructor, content_editor, maintainer) | ✓ | Unique with account_id; names match `permissions.yaml` |
+| role | enum(administrator, commission, competition_organizer, maintainer) | ✓ | Unique with account_id; names match `permissions.yaml` |
 | granted_by_account_id | id | | Audit-logged. Null for the first Administrator, made by a command (features/admin.md BR-ADM-012), and for seeded roles |
 | created_at | timestamp | | When the role was given. Null for seeded roles |
 
@@ -338,7 +338,7 @@ Capacity counts entries with status `registered` per competition and per categor
 | RefereeAvailability | person_id, starts_on, ends_on, type enum(available, unavailable), note | §3 |
 | RefereeLicenseHistory | person_id, level, valid_from, expires_on, set_by_account_id | Feeds the career page (§4.2); Person holds the current value |
 | TrainingCourse | name, location, starts_on, ends_on, level enum(update, main_training, other, seminar), suomisport_course_id | §3; improvements on hold |
-| CourseInstructor | course_id, person_id | |
+| CourseInstructor | course_id, person_id | Who teaches the course. Gives no rights (Q231) |
 | CourseParticipant | course_id, person_id, completion enum(enrolled, completed, not_completed), recorded_by_account_id, recorded_at | |
 
 ## 7. Results and records (module `results`, `records`)

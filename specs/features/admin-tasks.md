@@ -7,7 +7,7 @@
 | **Requirements** | [§2.6](../requirements/2-roles-and-permissions.md), [§2.7](../requirements/2-roles-and-permissions.md#27-permission-matrix) user rows, [§2.8](../requirements/2-roles-and-permissions.md#28-audit-log), [§4.16](../requirements/4.16-identity-and-delegation.md), [§8](../requirements/8-screens.md) User management |
 | **UX flows** | F10 (family and access help) |
 | **Depends on** | [admin.md](admin.md), [delegations.md](delegations.md) BR-ID-033 to BR-ID-041, [identity-accounts.md](identity-accounts.md) BR-ID-018 and BR-ID-019, [authorization.md](../authorization.md) §6.3 and §7, [design-system.md](../design-system.md) §5.3 |
-| **Last updated** | 31.12.2026 |
+| **Last updated** | 2.1.2027 |
 
 ## 1. Goal
 
@@ -132,7 +132,7 @@ Then her highlight is gone, and Leena's is gone when she next loads a page or re
 ### `AC-ADM-020` — Nobody else sees or asks for it
 Verifies: `BR-ADM-019`, `BR-ADM-020`
 ```gherkin
-Given Petri Honkanen (Coordinator), Antti Salo (Commission) and Sanna Lehtinen
+Given Ville Mattila (Maintainer), Antti Salo (Commission) and Sanna Lehtinen
 When each of them signs in
 Then they see no highlight, and their browser doesn't call getAdminTasks
 And getAdminTasks and listAdminGuardianRequests answer them 403

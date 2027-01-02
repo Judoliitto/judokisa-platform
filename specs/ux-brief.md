@@ -22,7 +22,7 @@ Judokisa is the Finnish Judo Federation's (Judoliitto) web service for judo comp
 | **Jari, referee** | B-license referee, refs 6–10 competitions a season | Answer invitations quickly, tell when he's available, see the practical details | Phone, mostly from email |
 | **Leena, competition manager** | Organizes her club's annual tournament | Set up the competition, get enough referees, handle registrations and changes, publish info | Laptop; intense in the last two weeks before the event |
 | **Spectator** | Grandparent, fan, journalist — not signed in | Find the competition, see who competes, watch streams and see results | Phone or TV-sized screen |
-| *Secondary:* **Coordinator / Admin** | Federation staff and volunteers | Calendar, referee pool and licenses, users, clubs, duplicate review | Laptop |
+| *Secondary:* **Commission / Admin** | Federation staff and volunteers | Calendar, referee pool and licenses, users, clubs, duplicate review | Laptop |
 
 ---
 
@@ -210,7 +210,7 @@ Each flow lists the goal, the steps, the screens involved and the states the des
 **States:** claim pending / rejected · guardian request waiting for her approval · under-18 limits (cannot edit identity fields or add guardians)
 *Refs: §4.16, §2.6, §5 Age Rules*
 
-### F10. Admin housekeeping — *Coordinator / Admin (secondary)*
+### F10. Admin housekeeping — *Commission / Admin (secondary)*
 Duplicate person review & merge · unmatched results and result reports · inappropriate picture reports · pending clubs (approve/merge) · federation role assignment · referee license levels & expiry · user search, deactivate, blacklist · GDPR export/deletion requests · audit log.
 **Screens:** simple list + detail patterns; laptop-first.
 *Refs: §2.7, §4.14, §5*

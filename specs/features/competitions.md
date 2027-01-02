@@ -7,7 +7,7 @@
 | **Requirements** | [§4.1](../requirements/4.01-competition-lifecycle.md), [§3 Competition](../requirements/3-core-entities.md#competition-contest) (incl. categories), [§2.3](../requirements/2-roles-and-permissions.md#23-competition-roles), [§2.7](../requirements/2-roles-and-permissions.md#27-permission-matrix) competition rows, [§5 Competition Levels](../requirements/5-business-rules.md#competition-levels), [§5 Category Definition Rules](../requirements/5-business-rules.md#category-definition-rules), [§4.7](../requirements/4.07-results-and-video.md) video streaming, [§8](../requirements/8-screens.md) |
 | **UX flows** | F1, F8 steps 1, 3 and 8 |
 | **Depends on** | [domain-model.md](../domain-model.md) §4 and §10.1, [authorization.md](../authorization.md), [api/conventions.md](../api/conventions.md) |
-| **Last updated** | 21.12.2026 |
+| **Last updated** | 2.1.2027 |
 
 ## 1. Goal
 
@@ -140,7 +140,7 @@ Staff and video screens are in [competition-staff-video.md](competition-staff-vi
 
 | ID | Rule | Source |
 |---|---|---|
-| `BR-CMP-006` | A new competition starts as `draft`. Administrators, Commission members and Competition Organizers can create any level. A Competition Manager assignment gives no right to create (Q226). They use `createCompetition` for non-KV and `createKvCompetition` for KV. The same transaction assigns the creator as Competition Manager of the new draft, with the primary contact unset, and audits the creation and assignment. Whether Coordinators may create competitions is Q6 | §2.7, §5 Competition Levels, Q6 (working assumption), Q226 |
+| `BR-CMP-006` | A new competition starts as `draft`. Administrators, Commission members and Competition Organizers can create any level. A Competition Manager assignment gives no right to create (Q226). They use `createCompetition` for non-KV and `createKvCompetition` for KV. The same transaction assigns the creator as Competition Manager of the new draft, with the primary contact unset, and audits the creation and assignment. | §2.7, §5 Competition Levels, Q226, Q231 |
 | `BR-CMP-007` | Changing a competition's level to or from KV also needs `competition.create_kv`; without it the change is denied with 403, also for the competition's own Competition Manager | §5 Competition Levels |
 | `BR-CMP-008` | Creating needs name, level, `starts_on` and `ends_on`. Everything else may be filled in later (BR-CMP-020) | F8 |
 | `BR-CMP-009` | Whenever set, dates and times must be in order: `starts_on` ≤ `ends_on`; `registration_opens_at` < `registration_closes_at` ≤ `changes_allowed_until` ≤ the end of `ends_on` (Finnish time). Otherwise 422 naming the fields | §3 Competition |
@@ -233,7 +233,7 @@ And its video page is not found, although a stream is set
 Verifies: `BR-CMP-006`, `BR-CMP-007`, `BR-CMP-008`
 
 ```gherkin
-Given Petri Honkanen holds only the Coordinator role
+Given Ville Mattila holds only the Maintainer role
 When he tries either competition creation operation
 Then the request is denied with 403
 Given Leena Virtanen is a Competition Manager of Espoon Kevätjudo 2027 and has no federation role
@@ -465,8 +465,7 @@ Then NTF-CMP-001 goes to the 58 entries' contacts and to the competition's staff
 |---|---|---|
 | Q1, Q2 — What NSM and FJO mean (open) | Kept as level codes; only the labels are uncertain | BR-CMP-006 |
 | Q4 — N21 minimum age 15 vs M21 18 (open) | The default table is used as is | BR-CMP-010 |
-| Q6 — May Coordinators create competitions? (open) | Coordinators have no creation grant; Administrator, Commission and Competition Organizer can create every level | BR-CMP-006 |
-| Q7 — May Coordinators assign staff? (open) | No | BR-CMP-024 |
+| Q231 — Which federation roles there are (answered) | Administrator, Commission, Competition Organizer and Maintainer. Coordinators became Commission members, who create competitions and assign staff, so Q6 and Q7 no longer apply | BR-CMP-006, BR-CMP-024 |
 | Q80 — Editing categories that have entries (answered) | Used categories and weight classes can't be deleted; other changes allowed and flags re-evaluated; lower capacity moves nobody | BR-CMP-017 |
 | Q81 — Completing and changes afterwards (answered) | Manager completes from `ends_on`; job completes after 7 days; afterwards staff and Administrators keep their edit rights | BR-CMP-022, BR-CMP-023 |
 | Q82 — May Competition Managers assign other staff to their own competition? (answered) | Yes; changed by Q225 and Q226 | BR-CMP-024 |

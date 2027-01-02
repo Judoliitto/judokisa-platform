@@ -73,10 +73,10 @@ The SuomiSport sync is on hold (see [Scope](1-overview.md#scope-of-the-first-imp
 |---|---|
 | Club membership (decides whom a Club Representative can register) | Recorded in Judokisa, confirmed by both sides: when a Club Representative adds a member, the athlete (13+) or a guardian confirms it; when an athlete or guardian selects the club, a Club Representative of that club confirms it. If nobody can answer for the athlete in Judokisa (no account or under 13, and no guardian), the club's addition is confirmed at once. Until confirmed, the membership shows as the person's club but gives the club's representatives no rights; requests in a club without a representative go to an Administrator after 14 days (Q75, Q76) |
 | Competitor license check | The competition manager marks each competitor's license as checked (who and when are recorded); unchecked licenses are flagged to organizers |
-| Referee license levels and expiry dates | Entered and maintained by Administrators or Coordinators; initial values come from the migrated data |
+| Referee license levels and expiry dates | Entered and maintained by Administrators or Commission members; initial values come from the migrated data |
 | Automatic guardian verification from SuomiSport guardian contacts | Not available; the other verification methods apply (athlete approval, Club Representative vouching, existing guardian invite, Administrator) |
 | Read-only SuomiSport-owned fields | All fields are Judokisa-owned and editable by those allowed in §2.6; the read-only marking applies once the sync is in place |
-| Course completions | Recorded in Judokisa by the course instructor |
+| Course completions | Recorded in Judokisa by an Administrator |
 
 ## SuomiSport-owned Fields
 
