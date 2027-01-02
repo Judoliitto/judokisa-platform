@@ -63,7 +63,7 @@
     },
     "filters": {
       "label": "Search competitions",
-      "search": "Search by competition or town",
+      "search": "Competition or town",
       "area": "Area",
       "allAreas": "All areas",
       "level": "Level",
@@ -72,7 +72,7 @@
       "allMonths": "All months",
       "monthOption": "{month} {year}",
       "submit": "Search",
-      "clear": "Clear filters",
+      "clear": "Clear search",
       "resultCount": "{count, plural, =0 {No upcoming competitions} one {# upcoming competition} other {# upcoming competitions}}",
       "noMatches": "No competitions match."
     },

@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { ChevronDown } from "lucide-react";
+import { cx } from "./classes.ts";
 import { DESCRIPTION, ERROR, LabelText, type FieldLabelProps } from "./field-parts.tsx";
 
 export interface SelectOption {
@@ -20,6 +21,8 @@ export interface SelectProps extends FieldLabelProps {
   description?: string;
   /** The visible label, from the message catalogue. */
   label: string;
+  /** Keeps the label for screen readers only, when the first option tells what it chooses. */
+  labelHidden?: boolean;
   /** The form field name. */
   name: string;
   options: readonly (SelectOption | SelectOptionGroup)[];
@@ -50,6 +53,7 @@ function renderOption(option: SelectOption) {
  */
 export function Select({
   label,
+  labelHidden,
   note,
   flag,
   description,
@@ -73,7 +77,7 @@ export function Select({
     .join(" ");
   return (
     <span className="flex min-w-0 flex-col gap-1">
-      <label htmlFor={selectId}>
+      <label htmlFor={selectId} className={cx(labelHidden && "sr-only")}>
         <LabelText label={label} note={note} flag={flag} />
       </label>
       <span className="relative flex">

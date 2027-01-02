@@ -147,6 +147,13 @@ Where the prototype gives a range, slice 0a fixes one value per token and record
 | Tab underline | 4 px; tabs 48 px high on the phone, 56 px on the web | `TabNav` (Link variant `tab`) |
 | Side column | 420 px on the web | `w-side` |
 
+**Fixed for the front page's band:**
+
+| Token group | Value | Class |
+|---|---|---|
+| Band | At least 280 px high on the phone, 420 px on the web; the photo is cropped 32 % from the top | `min-h-hero`, `object-hero` |
+| Skew | −12° | `skew-band` and `unskew-band` |
+
 **Fixed in slice 2** (#142):
 
 | Token group | Value | Class |
@@ -233,6 +240,7 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | Notice (info, warning, error; `banner` or `block`) | Base | Warning and flag patterns | 1 |
 | Empty state, loading skeleton | Base | Empty states | 1 |
 | Competition card, date block | Domain | — | 1 |
+| Front page band: `PageHero`, a decorative photo with the heading and one sentence on skewed blocks, and the search over its lower edge. The blocks are opaque, so contrast doesn't depend on the photo | Base | — | Front page look |
 | Deadline and countdown indicator: `RegistrationPanel`, `CapacityBar` | Domain | Deadline indicators | 1 |
 | Text field, select | Base | — | 1 (pulled forward from slice 2 for the calendar search, AC-CMP-002; orchestrator decision 20.12.2026, #54) |
 | Video player (click-to-load): a first-party placeholder with the tatami label, a play button and a notice naming the video service; the service's player loads only when the viewer starts it, then takes focus (privacy-and-data.md BR-PRV-013) | Domain | — | 1 |

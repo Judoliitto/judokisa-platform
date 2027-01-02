@@ -66,7 +66,7 @@ for (const javaScript of [true, false]) {
             node.dataset.original = "true";
           });
         }
-        await page.getByLabel("Hae kilpailua tai paikkakuntaa").fill("pohjoisen");
+        await page.getByLabel("Kilpailu tai paikkakunta").fill("pohjoisen");
         await page.getByRole("button", { name: "Hae" }).click();
         await page.waitForURL(/q=pohjoisen/);
         await page.getByText("1 tuleva kilpailu").waitFor();
@@ -82,19 +82,16 @@ for (const javaScript of [true, false]) {
           await page.goBack();
           await page.waitForURL(origin + "/");
           await page.getByText("Tampereen Talvijudo 2026").waitFor();
-          assert.equal(await page.getByLabel("Hae kilpailua tai paikkakuntaa").inputValue(), "");
+          assert.equal(await page.getByLabel("Kilpailu tai paikkakunta").inputValue(), "");
           await page.goForward();
           await page.getByText("1 tuleva kilpailu").waitFor();
-          assert.equal(
-            await page.getByLabel("Hae kilpailua tai paikkakuntaa").inputValue(),
-            "pohjoisen",
-          );
+          assert.equal(await page.getByLabel("Kilpailu tai paikkakunta").inputValue(), "pohjoisen");
           // Submitting unchanged filters must not leave a pending focus restoration.
           await page.getByRole("button", { name: "Hae" }).click();
           await page.waitForLoadState("networkidle");
-          await page.getByRole("link", { name: "Tyhjennä suodattimet" }).focus();
+          await page.getByRole("link", { name: "Tyhjennä haku" }).focus();
         }
-        await page.getByRole("link", { name: "Tyhjennä suodattimet" }).click();
+        await page.getByRole("link", { name: "Tyhjennä haku" }).click();
         await page.getByText("Tampereen Talvijudo 2026").waitFor();
         assert.equal((await upcomingNames(page)).length, 8);
         if (javaScript) {
@@ -105,7 +102,7 @@ for (const javaScript of [true, false]) {
             false,
           );
         }
-        assert.equal(await page.getByLabel("Hae kilpailua tai paikkakuntaa").inputValue(), "");
+        assert.equal(await page.getByLabel("Kilpailu tai paikkakunta").inputValue(), "");
       });
     });
   });
