@@ -43,7 +43,7 @@ export const taps = [
     id: "calendar-competition",
     from: "/?menneet=1",
     to: syysjudo,
-    shows: { selector: "main h1", text: "Turun Syysjudo 2026" },
+    shows: { selector: "main h1", text: "Turun Syysjudo 2026 (testi: tulokset)" },
   },
   {
     id: "competition-competitors",

@@ -235,6 +235,7 @@ The function [site-check](functions/site-check.ts) calls the site once a minute,
 
 - **A merged migration can't be edited.** The next deploy would stop, because the database already has the old one. Add a new migration instead.
 - **The sample data only adds rows.** Rows that are there already stay as they are, so an edit in the seed files reaches staging with the next [reset](#resetting-the-database).
+- **Competitions that have ended are loaded as completed.** The sample data is written for 22.11.2026 and staging uses the real date. The next reset completes those that have ended since.
 - **Only staging gets sample data.** The code names the environment, and the function refuses it everywhere else.
 - **The results of Turun Syysjudo 2026** are imported after the sample data, through the same import service as an upload. If the competition shows results already, they stay until the next reset.
 

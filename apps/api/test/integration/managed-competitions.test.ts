@@ -135,8 +135,8 @@ describe("management reads on the seeded database", () => {
     assert.ok(drafts.items.every((item) => item.status === "draft"));
     // Newest first. Those before Savon Judo 2026 are Aino's record (sample-data.md §6).
     assert.deepEqual(names(await managed(token, "?when=past")), [
+      "Turun Syysjudo 2026 (testi: tulokset)",
       "Savon Judo 2026",
-      "Turun Syysjudo 2026",
       "Espoon Kevätjudo 2026",
       "Savon Judo 2025",
       "Pohjanmaan Kevätjudo 2025",

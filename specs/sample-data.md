@@ -3,6 +3,8 @@
 > **Purpose:** Realistic content for UX prototypes (Claude Design). **Clubs are real** (from [appendix-clubs.md](appendix-clubs.md)); **all people, competitions, addresses, results and payment details are made up**, except the video stream address in section 5. Any resemblance to real persons is coincidental. Do not use in production.
 >
 > **"Today"** in the prototypes is **Sunday 22.11.2026**. Category ages use birth year vs. competition year (§5 Category Definition Rules).
+>
+> **On staging** the real date decides. When the sample data is loaded there, each published competition that has ended by then is loaded as completed (`BR-CMP-022`). So Lahden Marraskuun Judo 2026 and Tampereen Talvijudo 2026 are completed there once their dates have passed. The seed files and the local stack keep the state of 22.11.2026; on the real date, `pnpm job complete-competitions` completes the ones that ended at least 7 days ago.
 
 ---
 
@@ -225,9 +227,11 @@ The seed code (`packages/db/src/seed-entries.ts`) adds made-up competitors until
 
 A completed competition with results of many kinds, for building and trying the results pages and the records of others than Aino. It is not used in the flows, and is apart from Savon Judo 2026 so that Aino's record (section 6) stays as it is.
 
+Its name says that it has results, so that testers find it. It is dated the day before the "today" of this data, so it is the newest past competition then. The other texts call it Turun Syysjudo 2026.
+
 | Competition | Slug | Date | City | Area | Level | Tatami | Entrants |
 |---|---|---|---|---|---|---|---|
-| Turun Syysjudo 2026 | `turun-syysjudo-2026` | Sat 19.9.2026 | Turku | Lounais-Suomi (southwest) | Muu | 3 | 101 |
+| Turun Syysjudo 2026 (testi: tulokset) | `turun-syysjudo-2026` | Sat 21.11.2026 | Turku | Lounais-Suomi (southwest) | Muu | 3 | 101 |
 
 It has the twelve default categories, and no venue, weigh-in or fee. The entrants are generated competitors of section 2.7 who are also entered here, in the same category and weight class and for the same club: 100 of those of Savon Judo 2026, and Oona Pihlajamaa of Lahden Marraskuun Judo 2026.
 
