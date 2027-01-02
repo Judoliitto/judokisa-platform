@@ -91,7 +91,6 @@ describe("listCompetitions on the seeded database", () => {
         "Lahden Marraskuun Judo 2026",
         "Tampereen Talvijudo 2026",
         "Rovaniemen Joulujudo 2026",
-        "Turun Syysjudo 2026 (testi: tulokset)",
         "Pohjoisen Judokisat 2027",
         "Judon SM-kilpailut 2027",
         "Vantaan Kesäjudo 2027",
@@ -106,6 +105,7 @@ describe("listCompetitions on the seeded database", () => {
       const past = await list("?when=past");
       // Newest first. Those before Savon Judo 2026 are Aino's record (sample-data.md §6).
       assert.deepEqual(names(past), [
+        "Turun Syysjudo 2026 (testi: tulokset)",
         "Savon Judo 2026",
         "Espoon Kevätjudo 2026",
         "Savon Judo 2025",
@@ -146,7 +146,7 @@ describe("listCompetitions on the seeded database", () => {
         pages += 1;
       } while (cursor !== null && pages < 10);
       assert.deepEqual(seen, names(await list()));
-      assert.equal(pages, 5);
+      assert.equal(pages, 4);
     });
 
     it("AC-CMP-002: a crafted cursor with a date that does not exist, or a bad ID, is a 400", async () => {
