@@ -55,6 +55,13 @@ for (const environment of environments) {
     assert.deepEqual(rights, [
       ["api", "dsql:DbConnect", database],
       ["database-setup", "dsql:DbConnectAdmin", database],
+      // The site's check writes its log, and its schedule only starts it.
+      ["site-check", ["logs:CreateLogStream", "logs:PutLogEvents"], `${logs("site-check")}:*`],
+      [
+        "site-check-schedule",
+        "lambda:InvokeFunction",
+        "arn:aws:lambda/function:Function:site-check",
+      ],
       // The website writes its log and nothing else: it reads through the API.
       ["web", ["logs:CreateLogStream", "logs:PutLogEvents"], `${logs("web")}:*`],
     ]);
@@ -66,6 +73,7 @@ for (const environment of environments) {
         ? [["database-reset", "arn:aws:iam/role:Role:database-setup"]]
         : []),
       ["database-setup", "arn:aws:iam/role:Role:database-setup"],
+      ["site-check", "arn:aws:iam/role:Role:site-check"],
       ["web", "arn:aws:iam/role:Role:web"],
     ]);
     // Only our API Gateway can start the API and the website, and nothing but CI's own right the
@@ -138,10 +146,51 @@ test("the website and the API have a whole processor, and the database functions
       api: 1769,
       web: 1769,
       "database-check": 512,
+      "site-check": 128,
       "database-setup": 512,
       ...(environment === "staging" && { "database-reset": 512 }),
     });
   }
+});
+
+test("the site's check, alarm and email list are on or off by the environment's settings", async () => {
+  const all = (setting: string) => offlineStack("staging", { "judokisa:siteCheck": setting });
+  const [off, on] = [await all("false"), await all("true")];
+  const added = on.filter(
+    ({ type, name }) => !off.some((other) => other.type === type && other.name === name),
+  );
+  assert.deepEqual(added.map(({ type }) => type.split("/")[1]?.split(":")[0]).sort(), [
+    "function",
+    "functionEventInvokeConfig",
+    "logGroup",
+    "metricAlarm",
+    "role",
+    "role",
+    "rolePolicy",
+    "rolePolicy",
+    "schedule",
+    "topic",
+    "topicSubscription",
+  ]);
+
+  const props = (kind: string) => added.find(({ type }) => type.endsWith(`:${kind}`))?.props ?? {};
+  assert.equal(props("Schedule").scheduleExpression, "rate(1 minute)");
+  // Neither the schedule nor Lambda tries a failed run again.
+  assert.equal(props("FunctionEventInvokeConfig").maximumRetryAttempts, 0);
+  const target = props("Schedule").target as { retryPolicy: { maximumRetryAttempts: number } };
+  assert.equal(target.retryPolicy.maximumRetryAttempts, 0);
+  const alarm = props("MetricAlarm");
+  // 5 failed minutes in a row, also when the function didn't run, and an email both ways.
+  assert.deepEqual(
+    [alarm.metricName, alarm.period, alarm.evaluationPeriods, alarm.treatMissingData],
+    ["Errors", 60, 5, "breaching"],
+  );
+  assert.deepEqual(alarm.alarmActions, ["arn:aws:sns/topic:Topic:alerts"]);
+  assert.deepEqual(alarm.okActions, alarm.alarmActions);
+  assert.deepEqual(props("TopicSubscription").endpoint, {
+    [secretMark]: "1b47061264138c4ac30d75fd1eb44270",
+    value: "alerts@example.com",
+  });
 });
 
 test("staging tells about its costs, and the receiver's address is a secret", async () => {

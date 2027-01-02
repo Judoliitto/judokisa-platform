@@ -35,9 +35,16 @@ interface Monitor {
 let runs = 0;
 
 /** Builds the stack of an environment with Pulumi mocks, without AWS or the Pulumi CLI. */
-export async function offlineStack(environment: string): Promise<Declared[]> {
+export async function offlineStack(
+  environment: string,
+  /** In place of the settings file's `judokisa:` values. */
+  override: Record<string, string> = {},
+): Promise<Declared[]> {
   const settings = readFileSync(new URL(`Pulumi.${environment}.yaml`, project), "utf8");
   const region = /^\s+aws:region:\s*(\S+)/m.exec(settings)?.[1];
+  const own = [...settings.matchAll(/^\s+(judokisa:\w+):\s*"?([^"\n]*)"?\s*$/gm)];
+  const values = own.map(([, key = "", value = ""]) => [key, value] as const);
+  runtime.setAllConfig({ ...Object.fromEntries(values), ...override });
   const declared: Declared[] = [];
 
   await runtime.setMocks(

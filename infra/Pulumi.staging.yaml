@@ -1,3 +1,6 @@
 # Plain settings only. The stack's encrypted key stays in the S3 state (ADR-0008).
 config:
   aws:region: eu-north-1
+  # The check of the site, its alarm and email list (README.md "The site's check"). Off for
+  # staging once production has it (#1115).
+  judokisa:siteCheck: "true"

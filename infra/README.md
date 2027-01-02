@@ -43,7 +43,7 @@ A broken rule stops the check, the preview and the deploy, and the message names
 
 ## What runs on staging
 
-The whole site at one public address, the API behind it, its database with the sample data, and the functions that prepare, check and reset the database. An email tells when the costs grow.
+The whole site at one public address, the API behind it, its database with the sample data, and the functions that prepare, check and reset the database. An email tells when the costs grow, and another when the site is down.
 
 ```mermaid
 flowchart LR
@@ -64,6 +64,8 @@ flowchart LR
     key[(Sign-in key<br/>Parameter Store)]
     logs[(Logs<br/>CloudWatch)]
     cost[Cost alert<br/>AWS Budgets]
+    sitecheck[site-check<br/>Lambda, every minute]
+    alarm[Alarm and email list<br/>CloudWatch, SNS]
   end
   admin([Federation IT])
   internet -- HTTPS --> cdn
@@ -90,6 +92,9 @@ flowchart LR
   check -- writes --> logs
   reset -- writes --> logs
   cost -- email --> admin
+  sitecheck -- calendar, health --> cdn
+  sitecheck -- failed runs --> alarm
+  alarm -- email --> admin
 ```
 
 | Resource | What it is for | Who can use it | Code |
@@ -106,6 +111,7 @@ flowchart LR
 | `database-reset` | [Empties the database](#resetting-the-database) and loads the sample data again. Exists only on staging. It uses the IAM role of `database-setup` | The deploy role | [database-functions.ts](src/database-functions.ts) |
 | Logs | Three log groups, kept for 30 days: `/judokisa/staging/api` (`api-logs` in the code), `/judokisa/staging/database` (`database-logs`) and `/judokisa/staging/web` (`web-logs`). CloudFront keeps no log of visits | `api` and `database-check` write to the first, with the API's role, `database-setup` and `database-reset` to the second and `web` to the third. People with access to the account read them | [logging.ts](src/logging.ts) |
 | Cost alert | [Sends an email](#the-cost-alert) when the account's costs grow | Nobody calls it. AWS Budgets follows the bill of the whole account | [cost-alert.ts](src/cost-alert.ts) |
+| Site check | [Calls the site](#the-sites-check) every minute, and sends an email when it is down | EventBridge Scheduler starts it. It can only write its log | [site-check.ts](src/site-check.ts) |
 
 **Not built yet:** sign-in with Cognito, email and nightly jobs ([slices 0b to 0d](../specs/delivery-plan.md#slice-0b--cloud-foundation)).
 
@@ -199,6 +205,21 @@ Anybody can sign in on staging as any sample person, Administrators included, un
 The budget is $20 a month for the whole staging account. The federation's IT admin gets an email when the forecast for the month passes 80 % or 100 % of it, and when 80 % has been spent. The last one is there because AWS makes no forecast before it has about five weeks of costs. The alert stops nothing, and AWS updates the costs only a few times a day.
 
 **The receiver's address** is the GitHub secret `STAGING_COST_ALERT_EMAIL`, so it isn't in the repository or the logs, and it is encrypted in the state. To change it, change the secret and run Deploy staging by hand. Use a role mailbox, not a person's own address: AWS Budgets is a global service, so the address may be kept outside the EU ([architecture.md §4](../specs/architecture.md#4-service-mapping)).
+
+## The site's check
+
+The function [site-check](functions/site-check.ts) calls the site once a minute, as a visitor would. An email comes when it has failed 5 minutes in a row, so about 6 minutes after the site goes down, and another when it answers again. A minute also counts as failed when the function didn't run.
+
+| Call, through CloudFront | Must | Covers |
+|---|---|---|
+| `/?menneet=1` with a cookie, so that no cached page answers | Answer 200 within 10 seconds | CloudFront, the website, the API and the database |
+| `/api/v1/health` | Answer 200 within 10 seconds | The `/api/` path, the API, and the database answering within 1 second |
+
+**Not noticed:** missing static files or broken JavaScript, sign-in, registration, uploads and other pages, a slow answer under 10 seconds, failures that don't last 5 minutes in a row, and trouble only in the network far from Stockholm. **If the whole eu-north-1 region is down, the check, the alarm and the email are down with it.**
+
+**On or off** by `judokisa:siteCheck` in the environment's settings file. Turning it off and deploying removes the function, its schedule, the alarm and the email list.
+
+**The receiver** is the cost alert's mailbox (`STAGING_COST_ALERT_EMAIL`). AWS sends it a confirmation email, and nothing arrives before somebody clicks its link.
 
 ## The database
 

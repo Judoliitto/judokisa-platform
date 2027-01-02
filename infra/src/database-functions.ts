@@ -19,8 +19,8 @@ const schema = "judokisa";
 /** The environments that get the sample data. The function itself refuses it outside staging. */
 const withSampleData: readonly string[] = ["staging"];
 
-/** An IAM role for our functions. CI may make it only with the boundary. */
-export function functionRole(stack: string, accountId: string, use: string): Role {
+/** An IAM role that a service of AWS uses for us. CI may make it only with the boundary. */
+export function appRole(stack: string, accountId: string, use: string, service: string): Role {
   return new Role(use, {
     name: `judokisa-app-${stack}-${use}`,
     permissionsBoundary: `arn:aws:iam::${accountId}:policy/judokisa-app-boundary`,
@@ -29,7 +29,7 @@ export function functionRole(stack: string, accountId: string, use: string): Rol
       Statement: [
         {
           Effect: "Allow",
-          Principal: { Service: "lambda.amazonaws.com" },
+          Principal: { Service: service },
           Action: "sts:AssumeRole",
         },
       ],
@@ -37,9 +37,10 @@ export function functionRole(stack: string, accountId: string, use: string): Rol
   });
 }
 
-function bundle(): string {
+/** One of `functions/` with everything that it imports, as one file. */
+export function bundle(file: string): string {
   const { outputFiles } = buildSync({
-    entryPoints: [fileURLToPath(new URL("../functions/database.ts", import.meta.url))],
+    entryPoints: [fileURLToPath(new URL(`../functions/${file}`, import.meta.url))],
     bundle: true,
     write: false,
     platform: "node",
@@ -48,7 +49,7 @@ function bundle(): string {
     external: ["pg-native"],
   });
   const code = outputFiles[0]?.text;
-  if (!code) throw new Error("The bundle of the database functions is empty.");
+  if (!code) throw new Error(`The bundle of ${file} is empty.`);
   return code;
 }
 
@@ -93,7 +94,7 @@ export function createDatabaseFunctions(
   database: Cluster,
   logs: { api: LogGroup; database: LogGroup },
 ) {
-  const code = { "index.js": bundle() };
+  const code = { "index.js": bundle("database.ts") };
   const setupCode = { ...code, ...databaseFiles() };
   const host = interpolate`${database.identifier}.dsql.${database.region}.on.aws`;
 
@@ -146,7 +147,7 @@ export function createDatabaseFunctions(
       { dependsOn: policy },
     );
 
-  const api = functionRole(stack, accountId, "api");
+  const api = appRole(stack, accountId, "api", "lambda.amazonaws.com");
   const signInKey = mockSignInKey(stack);
   const readsKey = signInKey && {
     Effect: "Allow" as const,
@@ -154,7 +155,7 @@ export function createDatabaseFunctions(
     Resource: interpolate`arn:aws:ssm:${database.region}:${accountId}:parameter${signInKey}`,
   };
   const apiRights = rights(api, "api", "dsql:DbConnect", logs.api, readsKey ? [readsKey] : []);
-  const setup = functionRole(stack, accountId, "database-setup");
+  const setup = appRole(stack, accountId, "database-setup", "lambda.amazonaws.com");
   const setupRights = rights(setup, "database-setup", "dsql:DbConnectAdmin", logs.database);
 
   const settings = {
