@@ -30,15 +30,16 @@ Write the brief in the chat, in plain language and at most about 15 lines. Expla
 **Data:** what it stores, and what could be lost
 **Cost:** per month when idle and in use, with the source of the estimate
 **Undo:** how to go back, and what can't be undone
-**Risk:** routine, significant or account setup, and why
+**Risk:** routine, small staging addition, significant or account setup, and why
 **Your part:** what only Markus can do or decide
 ```
 
 - **Routine:** give the brief and go on.
+- **Small staging addition** ([conditions](../../../infra/REVIEW.md#small-additions-to-staging)): wait for Markus's go-ahead, and quote it with its date in the pull request. It covers only what the brief says. If the design, the access or the cost changes while you build, ask again.
 - **Significant or account setup** (AGENTS.md "Boundaries" 3): wait for Markus's go-ahead. If the design changes while you build, update the brief and say what changed.
 
 - **No resource changes:** combine Access, Data and Cost in one line.
-- **You can't talk to Markus,** for example as a subagent: put the brief in the pull request and in your final report. For a significant change or account setup, stop after the brief and report it.
+- **You can't talk to Markus,** for example as a subagent: put the brief in the pull request and in your final report. For anything but a routine change, stop after the brief and report it.
 
 Check AWS and Pulumi facts, such as limits, prices and defaults, from current documentation. Say what you couldn't verify. Try an uncertain service with a throwaway stack first, as `infra/probe` does.
 
@@ -64,6 +65,7 @@ The repository is public. Leave account numbers, addresses that aren't public an
 | Risk | Who merges |
 |---|---|
 | Routine | You, when the required checks are green and the review has no open P0 or P1 |
+| Small staging addition | You, as for routine, when the description quotes Markus's go-ahead. If the review reports a boundary change, it is significant |
 | Significant | Markus. Add `needs-decision`, link the pull request and repeat the Access, Data, Cost and Undo lines |
 | Account setup (`infra/bootstrap/`) | Markus merges, and then runs the command in `infra/bootstrap/README.md` |
 

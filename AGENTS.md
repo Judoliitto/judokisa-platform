@@ -40,7 +40,7 @@ Some changes are never merged by an agent, however small, and whatever the revie
    - checked-in agent settings and skills (`.claude/`, `.agents/`, `.codex/`);
    - CI checks or branch rules that gate merging.
 2. **Product decisions:** changes to the requirements (`specs/requirements/`), setting a spec's status to **Approved** (in the spec or the [spec index](specs/README.md)), marking a slice *agreed for build* in `delivery-plan.md` or adding, removing or replacing ACs in an agreed slice, `permissions.yaml` grants, and answers in `open-questions.md`. Agents may otherwise shape the delivery plan: slices, their scope and their order.
-3. **Significant infrastructure changes:** access rights, internet exposure, data stores, new AWS services or fixed monthly costs, how deploys work, loosened policies and `infra/bootstrap/`. The [exact list](infra/REVIEW.md#significant-changes) decides. Other infrastructure changes follow the normal review.
+3. **Significant infrastructure changes:** access rights, internet exposure, data stores, new AWS services or fixed monthly costs, how deploys work, loosened policies and `infra/bootstrap/`. The [exact list](infra/REVIEW.md#significant-changes) decides, with its one exception for [small additions to staging](infra/REVIEW.md#small-additions-to-staging). Other infrastructure changes follow the normal review.
 
 A PR that mixes one of these with other work is split, and only the other part may merge on its own. Splitting a change out doesn't move it out of these boundaries.
 
