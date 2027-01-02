@@ -52,7 +52,7 @@ A loose direction. The full palette, typography scale and components were develo
   - Clear: plenty of white space, strong hierarchy, high contrast, few colors per screen, plain language — easy to scan on a phone at a noisy venue
   - Sporty: energy from the logo's italic, forward-leaning shapes; bold condensed headings; crisp results tables and live indicators — but not loud or gimmicky
 - **Typography:** a bold, condensed sans-serif for headings (echoing the logo) and a highly legible sans-serif for body text and tables; must support Finnish characters (ä, ö, å) and long Finnish words
-- **Imagery:** judo action photos; example hero images are in `images/` (`hero.avif`, `fjo-2022c-scaled-1.jpg`, `emmakrapuljubljana2025.jpg`) — check usage rights before production use
+- **Imagery:** judo action photos; example hero images are in `images/` (`hero.avif`, `fjo-2022c-scaled-1.jpg`, `emmakrapuljubljana2025.jpg`) — check usage rights before production use. The front page uses an AI-generated image, with no real people in it, until there is a photo whose rights and people's consent are in order
 - **Avoid:** heavy gradients, decorative clutter, red as a brand color (keep red for errors), dark-pattern styling
 
 ### 3b. Navigation
@@ -103,7 +103,7 @@ Each flow lists the goal, the steps, the screens involved and the states the des
 
 ### F1. Find a competition and get the essentials — *Spectator, Sanna*
 **Goal:** Find an upcoming competition and understand when, where, and what to do.
-1. Open the front page → upcoming competitions list (filter by area, level, month; search)
+1. Open the front page → upcoming competitions list (search; filter by area, level, month, on the phone behind a button)
 2. Open a competition → **Overview** tab: name, dates, venue with map, status, key facts (weigh-in times, entry fee, payment instructions, invitation PDF), registration status and deadline
 3. Browse the **Info** tab pages (schedule, travel, contacts)
 

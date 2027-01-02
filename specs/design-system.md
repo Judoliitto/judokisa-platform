@@ -147,6 +147,13 @@ Where the prototype gives a range, slice 0a fixes one value per token and record
 | Tab underline | 4 px; tabs 48 px high on the phone, 56 px on the web | `TabNav` (Link variant `tab`) |
 | Side column | 420 px on the web | `w-side` |
 
+**Fixed for the front page's band:**
+
+| Token group | Value | Class |
+|---|---|---|
+| Band | At least 280 px high on the phone, 420 px on the web; the photo is cropped 32 % from the top | `min-h-hero`, `object-hero` |
+| Skew | −12° | `skew-band` and `unskew-band` |
+
 **Fixed in slice 2** (#142):
 
 | Token group | Value | Class |
@@ -233,6 +240,7 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | Notice (info, warning, error; `banner` or `block`) | Base | Warning and flag patterns | 1 |
 | Empty state, loading skeleton | Base | Empty states | 1 |
 | Competition card, date block | Domain | — | 1 |
+| Front page band: `PageHero`, a decorative photo with the heading and one sentence on skewed blocks, and the search over its lower edge. The blocks are opaque, so contrast doesn't depend on the photo | Base | — | Front page look |
 | Deadline and countdown indicator: `RegistrationPanel`, `CapacityBar` | Domain | Deadline indicators | 1 |
 | Text field, select | Base | — | 1 (pulled forward from slice 2 for the calendar search, AC-CMP-002; orchestrator decision 20.12.2026, #54) |
 | Video player (click-to-load): a first-party placeholder with the tatami label, a play button and a notice naming the video service; the service's player loads only when the viewer starts it, then takes focus (privacy-and-data.md BR-PRV-013) | Domain | — | 1 |
@@ -285,7 +293,8 @@ Base components wrap React Aria Components, which provide keyboard, focus and sc
 | `NavigationProgress` | Site performance (#1066) | A thin bar along the top of the window while the next page is on its way, shown at once after a tap on a link. It lies over the page, so nothing moves. Screen readers hear `label` only if the wait passes half a second. `AppShell` draws it from the router's state; a form or list that loads in place has its own sign |
 | `SetupChecklist` | 3 | What a draft still needs before publishing: done and missing items, missing ones linking to where they are filled in |
 | `TextField` | 1 | React Aria TextField with a visible label above; `type` `text`, `search`, `email` or (slice 4) `tel`; optional leading icon; optional `description` (a hint below, read with the field) and `errorMessage` (shown below in `error-fg`, marks the field invalid and turns the border `error-fg`); `border-strong` 1.5 px border, 3 px radius, at least 44 px high Slice 3 adds `textBefore` and `textAfter` (fixed text or a unit inside the box, read with the field), `successText` (a check mark and a word, e.g. "YouTube"; hidden when there is an error, announced when it appears), `placeholder`, `labelHidden`, and `note` and `flag` after the label ("valinnainen"; the warning chip "Tarvitaan julkaisuun"), both part of the field's name. `Select`, `TextArea`, `RadioGroup`, `DateField`, `DateTimeField` and `BilingualField` take `note` and `flag` too |
-| `Select` | 1 | A styled native `<select>` with a visible label and a chevron, same box as `TextField`. Slice 4 adds option groups and `describedBy`, for text elsewhere that is read with it. Native rather than React Aria's Select: it works in a plain GET form before JavaScript loads, the phone's own picker is the most usable one, and it adds no JavaScript. Optional `errorMessage`, as in `TextField`, linked with `aria-describedby`; `value` and `onChange` when the screen keeps the choice. Slice 3 adds an optional `description` |
+| `Select` | 1 | A styled native `<select>` with a visible label and a chevron, same box as `TextField`. Slice 4 adds option groups and `describedBy`, for text elsewhere that is read with it. Native rather than React Aria's Select: it works in a plain GET form before JavaScript loads, the phone's own picker is the most usable one, and it adds no JavaScript. Optional `errorMessage`, as in `TextField`, linked with `aria-describedby`; `value` and `onChange` when the screen keeps the choice. Slice 3 adds an optional `description`. `labelHidden` leaves the label to screen readers only; use it only when the first option says what is chosen, e.g. "Kaikki alueet" in the front page's search |
+| `FilterFields` | Front page look | A search form's extra fields: in the row with the search from `lg` up, and below it behind a button ("Rajaa") with a chevron, so the phone and a zoomed browser have them too (WCAG 1.4.10). A native `<details>`, so it opens without JavaScript; closed fields are still sent |
 | `DateField` | 2 | A date typed as d.m.yyyy (both languages) in a text field with a visible label, `description` and `errorMessage` as `TextField`, and a button that opens React Aria's `Calendar` in a popover: month and year selects, previous and next month, weeks from Monday, the typed date selected. Typing is the fast way to a date decades back, so it is never replaced by picking; the calendar lists the years from `minValue` to `maxValue`, both required. For a date of birth `maxValue` is today in Finland from the app's injectable clock, passed down by the page's loader, never the browser's own date (developer-experience.md §5.5). Picking writes the date in the field and returns focus to the button. It validates nothing: the screen reads it with `isoFromFinnishDate` and the server decides. The screen passes the calendar's names from the message catalogue; month and weekday names follow `locale`. React Aria's segmented date input is not used: it changes an impossible date (29.2.2015) to another one and accepts a two-digit year |
 | `TextArea` | 3 | As `TextField`, several lines (`rows`, default 3); the user can drag it taller |
 | `Checkbox` | 3 | React Aria's checkbox with a 20 px box; label, box and row are the 44 px target; optional `description` and `errorMessage`. `isLabelHidden` keeps the label for screen readers, with a 44 px square target (slice 4d), and `isIndeterminate` shows a dash when some of what the box stands for is chosen. Slice 7 adds `labelDetail`, read after the label and not shown, for boxes with the same label such as each warning's "Accept" |

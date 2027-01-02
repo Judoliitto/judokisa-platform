@@ -250,6 +250,23 @@
 @utility unskew-control {
   transform: skewX(calc(-1 * var(--skew-control)));
 }
+@utility skew-band {
+  transform: skewX(var(--skew-band));
+}
+@utility unskew-band {
+  transform: skewX(calc(-1 * var(--skew-band)));
+}
+/* The front page's band with a photo (PageHero): 280 px on the phone, 420 px on the web. */
+@utility min-h-hero {
+  min-height: 17.5rem;
+  @media (width >= 64rem) {
+    min-height: 26.25rem;
+  }
+}
+/* Where the hero photo is cropped: 32 % from the top keeps the heads and the mat in sight. */
+@utility object-hero {
+  object-position: 50% 32%;
+}
 @utility border-outline {
   border-width: var(--border-outline);
   border-style: solid;

@@ -97,8 +97,8 @@ These operations go into `api/openapi.yaml` when this spec is approved. Public r
 
 | Screen | State | What the user sees | Flow |
 |---|---|---|---|
-| Competition list | Normal | Running competitions first, then upcoming competitions. Cards show name, dates, city, level and registration state with its date (Q96); an open registration with no closing time ahead (reopened by hand) shows "Registration open" without a date. Filters: area, level, month; search. "Show all" under the first 10. Expand or collapse past competitions below the upcoming list | F1 |
-| Competition list | Empty / cancelled | "No upcoming competitions." / "No competitions match. Clear filters." A cancelled competition keeps its card, with a "Cancelled" badge | F1 |
+| Competition list | Normal | Running competitions first, then upcoming competitions. Cards show name, dates, city, level and registration state with its date (Q96); an open registration with no closing time ahead (reopened by hand) shows "Registration open" without a date. Search by name and town on every screen size; the area, level and month filters are in the same bar from 1024 px up, and behind a "Filter" button ("Rajaa") below it, where the active filters are named beside the number of results. "Show all" under the first 10. Expand or collapse past competitions below the upcoming list | F1 |
+| Competition list | Empty / cancelled | "No upcoming competitions." / "No competitions match. Clear search." A cancelled competition keeps its card, with a "Cancelled" badge | F1 |
 | Past competitions | Normal | Newest first; "Results" on competitions that have them | F1 |
 | Overview | Registration not open yet | "Registration opens 1.2.2027 at 00:00" | F1 |
 | Overview | Registration open | "Registration open until 1.12.2026 at 23:59", countdown in the last 7 days, "231 / 250 registered", button "Register"; no closing time once it has passed (reopened by hand), also when full | F1 |

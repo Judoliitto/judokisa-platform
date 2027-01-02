@@ -58,6 +58,30 @@ for (const javaScript of [true, false]) {
       });
     });
 
+    it("AC-CMP-002: on the phone, a filter of the address is named and can be cleared", async () => {
+      await calendar(async (page) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto(origin + "/?kuukausi=2027-04&alue=west", { waitUntil: "networkidle" });
+        assert.equal(await page.getByLabel("Kuukausi").isVisible(), false);
+        await page.getByText("Rajaus: Länsi-Suomi · huhtikuu 2027").waitFor();
+        await page.getByRole("link", { name: "Tyhjennä haku" }).click();
+        await page.getByText("Tampereen Talvijudo 2026").waitFor();
+        assert.equal(await page.getByText("Rajaus:").count(), 0);
+      });
+    });
+
+    it("AC-CMP-002: on the phone, the filters open from a button", async () => {
+      await calendar(async (page) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.getByText("Rajaa", { exact: true }).click();
+        await page.getByLabel("Kuukausi").selectOption("2027-04");
+        await page.getByRole("button", { name: "Hae" }).click();
+        await page.waitForURL(/kuukausi=2027-04/);
+        await page.getByText("1 tuleva kilpailu").waitFor();
+        assert.deepEqual(await upcomingNames(page), ["Judon SM-kilpailut 2027"]);
+      });
+    });
+
     it('AC-CMP-002: searching "pohjoisen" finds Pohjoisen Judokisat 2027', async () => {
       await calendar(async (page) => {
         if (javaScript) {
@@ -66,7 +90,7 @@ for (const javaScript of [true, false]) {
             node.dataset.original = "true";
           });
         }
-        await page.getByLabel("Hae kilpailua tai paikkakuntaa").fill("pohjoisen");
+        await page.getByLabel("Kilpailu tai paikkakunta").fill("pohjoisen");
         await page.getByRole("button", { name: "Hae" }).click();
         await page.waitForURL(/q=pohjoisen/);
         await page.getByText("1 tuleva kilpailu").waitFor();
@@ -82,19 +106,16 @@ for (const javaScript of [true, false]) {
           await page.goBack();
           await page.waitForURL(origin + "/");
           await page.getByText("Tampereen Talvijudo 2026").waitFor();
-          assert.equal(await page.getByLabel("Hae kilpailua tai paikkakuntaa").inputValue(), "");
+          assert.equal(await page.getByLabel("Kilpailu tai paikkakunta").inputValue(), "");
           await page.goForward();
           await page.getByText("1 tuleva kilpailu").waitFor();
-          assert.equal(
-            await page.getByLabel("Hae kilpailua tai paikkakuntaa").inputValue(),
-            "pohjoisen",
-          );
+          assert.equal(await page.getByLabel("Kilpailu tai paikkakunta").inputValue(), "pohjoisen");
           // Submitting unchanged filters must not leave a pending focus restoration.
           await page.getByRole("button", { name: "Hae" }).click();
           await page.waitForLoadState("networkidle");
-          await page.getByRole("link", { name: "Tyhjennä suodattimet" }).focus();
+          await page.getByRole("link", { name: "Tyhjennä haku" }).focus();
         }
-        await page.getByRole("link", { name: "Tyhjennä suodattimet" }).click();
+        await page.getByRole("link", { name: "Tyhjennä haku" }).click();
         await page.getByText("Tampereen Talvijudo 2026").waitFor();
         assert.equal((await upcomingNames(page)).length, 8);
         if (javaScript) {
@@ -105,7 +126,7 @@ for (const javaScript of [true, false]) {
             false,
           );
         }
-        assert.equal(await page.getByLabel("Hae kilpailua tai paikkakuntaa").inputValue(), "");
+        assert.equal(await page.getByLabel("Kilpailu tai paikkakunta").inputValue(), "");
       });
     });
   });
