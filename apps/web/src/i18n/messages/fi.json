@@ -71,6 +71,7 @@
       "month": "Kuukausi",
       "allMonths": "Kaikki kuukaudet",
       "monthOption": "{month} {year}",
+      "more": "Rajaa",
       "submit": "Hae",
       "active": "Rajaus: {filters}",
       "clear": "Tyhjennä haku",

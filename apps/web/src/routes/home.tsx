@@ -1,6 +1,7 @@
 import {
   Button,
   CompetitionCard,
+  FilterFields,
   HiddenField,
   Link,
   PageHero,
@@ -39,8 +40,8 @@ import heroWeb from "../assets/front-page-hero.webp";
 import type { Route } from "./+types/home";
 
 // Front page: the competition calendar (ux-brief.md F1, features/competitions.md §5).
-// The photo and the search on top; the area, level and month filters have fields on the web only,
-// but an address that has them works everywhere. Upcoming competitions first, the first 10
+// The photo and the search on top; the area, level and month filters are behind a button below
+// `lg`. Upcoming competitions first, the first 10
 // and "show all"; the past list on request. The filters apply to both lists.
 // Server-rendered from the public API: the same page for every visitor of an address.
 
@@ -190,8 +191,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           aria-label={t("calendar.filters.label")}
           className="flex flex-wrap items-center gap-2 rounded-sm border-2 border-navy-600 bg-bg p-2 lg:gap-3 lg:p-3 shadow-search"
         >
-          {/* With very large text the button goes under the field (BR-UI-008). */}
-          <div className="min-w-0 flex-1 basis-line-part">
+          <div className="w-full min-w-0 lg:w-auto lg:flex-1 lg:basis-line-part">
             <TextField
               label={t("calendar.filters.search")}
               labelHidden
@@ -203,8 +203,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               maxLength={100}
             />
           </div>
-          {/* Hidden on the phone, they still send the filters of the address. */}
-          <div className="hidden flex-wrap items-center gap-2 lg:flex">
+          <FilterFields label={t("calendar.filters.more")}>
             <Select
               label={t("calendar.filters.area")}
               labelHidden
@@ -238,9 +237,11 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 ...months.map((month) => ({ value: month, label: monthLabel(month) })),
               ]}
             />
-          </div>
+          </FilterFields>
           {past && <HiddenField name={PAST_PARAM} value="1" />}
-          <Button type="submit">{t("calendar.filters.submit")}</Button>
+          <div className="ml-auto">
+            <Button type="submit">{t("calendar.filters.submit")}</Button>
+          </div>
         </Form>
       </PageHero>
 
@@ -258,7 +259,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 <span className="font-semibold">
                   {t("calendar.filters.resultCount", { count: upcoming.total })}
                 </span>
-                {/* The phone has no fields that show the filters of the address. */}
+                {/* Below `lg` the fields that show the filters are closed. */}
                 {shownFilters.length > 0 && (
                   <span className="lg:hidden">
                     {t("calendar.filters.active", { filters: shownFilters.join(" · ") })}

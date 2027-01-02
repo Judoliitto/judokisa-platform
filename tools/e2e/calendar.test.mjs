@@ -70,6 +70,18 @@ for (const javaScript of [true, false]) {
       });
     });
 
+    it("AC-CMP-002: on the phone, the filters open from a button", async () => {
+      await calendar(async (page) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.getByText("Rajaa", { exact: true }).click();
+        await page.getByLabel("Kuukausi").selectOption("2027-04");
+        await page.getByRole("button", { name: "Hae" }).click();
+        await page.waitForURL(/kuukausi=2027-04/);
+        await page.getByText("1 tuleva kilpailu").waitFor();
+        assert.deepEqual(await upcomingNames(page), ["Judon SM-kilpailut 2027"]);
+      });
+    });
+
     it('AC-CMP-002: searching "pohjoisen" finds Pohjoisen Judokisat 2027', async () => {
       await calendar(async (page) => {
         if (javaScript) {

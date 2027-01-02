@@ -103,7 +103,7 @@ Each flow lists the goal, the steps, the screens involved and the states the des
 
 ### F1. Find a competition and get the essentials — *Spectator, Sanna*
 **Goal:** Find an upcoming competition and understand when, where, and what to do.
-1. Open the front page → upcoming competitions list (search; on the web also filter by area, level, month)
+1. Open the front page → upcoming competitions list (search; filter by area, level, month, on the phone behind a button)
 2. Open a competition → **Overview** tab: name, dates, venue with map, status, key facts (weigh-in times, entry fee, payment instructions, invitation PDF), registration status and deadline
 3. Browse the **Info** tab pages (schedule, travel, contacts)
 

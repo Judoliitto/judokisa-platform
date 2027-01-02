@@ -71,6 +71,7 @@
       "month": "Month",
       "allMonths": "All months",
       "monthOption": "{month} {year}",
+      "more": "Filter",
       "submit": "Search",
       "active": "Filtered by: {filters}",
       "clear": "Clear search",
