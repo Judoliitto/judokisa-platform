@@ -225,7 +225,7 @@ The seed code (`packages/db/src/seed-entries.ts`) adds made-up competitors until
 
 A completed competition with results of many kinds, for building and trying the results pages and the records of others than Aino. It is not used in the flows, and is apart from Savon Judo 2026 so that Aino's record (section 6) stays as it is.
 
-Its name says that it has results, so that testers find it. For the same reason it is dated the day after Rovaniemen Joulujudo 2026: on staging, which uses the real date, it was the newest past competition when this was set. On the "today" of this data (22.11.2026) it is therefore in the upcoming list, although it is completed. The other texts call it Turun Syysjudo 2026.
+Its name says that it has results, so that testers find it. For the same reason it is dated the day after Rovaniemen Joulujudo 2026: on staging, which uses the real date, it was the newest past competition when this was set. On the "today" of this data (22.11.2026) it is therefore in the upcoming list, although it is completed. The system itself can't complete a competition before its end date (`BR-CMP-022`): only the seed does, and only on that date. The other texts call it Turun Syysjudo 2026.
 
 | Competition | Slug | Date | City | Area | Level | Tatami | Entrants |
 |---|---|---|---|---|---|---|---|
